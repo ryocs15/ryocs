@@ -21,6 +21,7 @@ esit('screen empty: headers',bas(o),[L('Kart','Card'),L('Ekran süresi','Screen 
 dogru('screen empty: delete data kept',duz(o).includes('Delete measured data…'));
 S.ayar.ekranGizli=['a.exe'];o=bos('ekran');delete S.ayar.ekranGizli;
 dogru('screen empty: hidden programs submenu',o.some(t=>Array.isArray(t?.[1])&&t[0].startsWith('Hidden programs')));
+dogru('hidden programs submenu label has no ellipsis',o.some(t=>Array.isArray(t?.[1])&&t[0]==='Hidden programs (1)'));
 dogru('card section items',kartMenuOgeleri('saat').length>=4&&kartAltMenu('saat')[0]===L('Kart','Card'));
 
 // Item menus: the old actions are all still there (content), then sections and the card submenu (structure)
@@ -68,7 +69,8 @@ dogru('news 2 sources: flat under the header',bas(o).includes(L('Kaynakta aç','
 sonKart('news',o,'haber');
 haberMenu(1,1,hh(3));o=son;
 dogru('news 3 sources: submenu',o.find(x=>x?.[0]===L('Kaynakta aç','Open at source'))?.[1]?.length===3&&!bas(o).includes(L('Kaynakta aç','Open at source')));
-hep('news 3 sources',o,['Open at S0','Open at S1','Open at S2']);
+hep('news 3 sources',o,['S0','S1','S2']);
+esit('news 3 sources: submenu items show only the source',o.find(x=>x?.[0]===L('Kaynakta aç','Open at source'))[1].map(x=>x[0]),['S0','S1','S2']);
 S.haberKayit=kay;
 // clipboard
 const pl0=panoL;panoL=[{m:'metin',t:1,s:false},{m:'pinli',t:2,s:true}];

@@ -46,3 +46,27 @@ menu(20,20,[['Alt',[['Kısa',()=>{}],['Çok uzun bir etiket '.repeat(5),()=>{}]]
 m.querySelector('button').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
 const [k1,k2]=q('.altMenu').querySelectorAll('button');
 esit('long submenu label does not wrap',k2.offsetHeight,k1.offsetHeight);
+// hover closing a keyboard-opened submenu must not drop focus to body
+menu(20,20,[['A',[['a1',()=>{}]]],['Düz',()=>{}]]);
+{const [pa,dz]=m.querySelectorAll(':scope>button');pa.focus();tus('ArrowRight');
+dogru('focus is inside the submenu',!!document.activeElement.closest('.altMenu'));
+dz.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));await bek(400);
+dogru('submenu closed by hover',!m.querySelector('.altMenu'));
+dogru('focus returns to the parent button',document.activeElement===pa);}
+// the parent item stays highlighted while its submenu is open
+menu(20,20,[['A',[['a1',()=>{}]]],['Düz',()=>{}]]);
+{const [pa,dz]=m.querySelectorAll(':scope>button');pa.click();
+dogru('expanded parent has a highlight background',getComputedStyle(pa).backgroundColor!==getComputedStyle(dz).backgroundColor);}
+// separator pruning for any run of nulls
+const hr=og=>{menu(10,10,og);return m.querySelectorAll(':scope>hr').length};
+const f=()=>{};
+esit('two trailing nulls leave no hr',hr([['a',f],null,null]),0);
+esit('runs of nulls collapse to one hr',hr([null,null,['a',f],null,null,['b',f],null]),1);
+// glass skin: the submenu sits in #menu's backdrop root, so it needs its own opaque background
+{const sk=K.dataset.skin,th=K.dataset.theme;K.dataset.skin='cam';delete K.dataset.theme;
+menu(20,20,[['A',[['a1',f]]]]);m.querySelector('button').click();
+const cs=getComputedStyle(q('.altMenu'));
+esit('glass submenu: no backdrop blur',cs.backdropFilter,'none');
+const al=cs.backgroundColor.match(/[\d.]+/g);
+dogru('glass submenu: background is near-opaque',al.length>=4&&+al[3]>=.9||al.length===3);
+K.dataset.skin=sk;if(th!==undefined)K.dataset.theme=th;}
