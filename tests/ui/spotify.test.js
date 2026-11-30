@@ -31,7 +31,7 @@ await bek(700);
 durum={...durum,item:parca};spSon='';await spotify('');await bek(50);
 q('#sp .spCihaz').click();await bek(80);
 const ogeler=()=>[...q('#menu').querySelectorAll('button')].map(b=>b.textContent);
-esit('menu items',ogeler(),['Karışık çal','Listeyi tekrarla','Spotify’da aç','Şurada çal: Telefon']);
+esit('menu items',ogeler(),['Karışık çal','Listeyi tekrarla','Şurada çal: Telefon','Spotify’da aç','Kart']);
 istek.length=0;[...q('#menu').querySelectorAll('button')].find(b=>b.textContent==='Şurada çal: Telefon').click();await bek(30);
 esit('transfer',istek[0],['/api/spotify/transfer',{id:'d2'}]);
 await bek(700);istek.length=0;spMenu(10,10);await bek(80);

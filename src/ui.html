@@ -1414,6 +1414,8 @@ function saatYuz(){
 const kartMenuOgeleri=k=>[[KART_AD[k]+L(' ayarları…',' settings…'),()=>kartAyar(k)],[L('Kartı büyüt','Enlarge card'),()=>kartBoyDeg(k,1.25)],[L('Kartı küçült','Shrink card'),()=>kartBoyDeg(k,.8)],
   A('kartBoy')?.[k]||A('kartMin')?.[k]?[L('Boyutu sıfırla','Reset size'),()=>kartBoyDeg(k,0)]:0,[L('Kartı kapat','Close card'),()=>kartAc(k,false)]];
 const kartAltMenu=k=>[L('Kart','Card'),kartMenuOgeleri(k)];
+// A titled group of items: 2+ get a header, a lone item only a separator, none nothing (falsy entries are dropped)
+const grup=(b,...o)=>{o=o.filter(Boolean);return o.length>1?[null,b,...o]:o.length?[null,...o]:[]};
 function saatMenu(x,y){
   const m=SAAT_MOD[A('saatModel')]?A('saatModel'):'sade',sec=(k,v)=>()=>{S.ayar[k]=v;saatYuz();tick();kaydet()},
     mod=([k,ad])=>[ad,sec('saatModel',k),k===m?'sec':''],ml=Object.entries(SAAT_MOD);
@@ -1979,10 +1981,11 @@ async function duzenle(i){
 const gorevMenu=(x,y,i)=>{
   const t=S.todos[i],oncelik=k=>()=>{if(k)t.p=k;else delete t.p;ciz();kaydet()};
   menu(x,y,[[t.d?L('Geri al','Undo'):t.tek?L('Tamamla (sonrakine geç)','Complete (move to next)'):L('Tamamla','Complete'),()=>isaretle(i)],[L('Düzenle…','Edit…'),()=>duzenle(i)],[L('Alt görev ekle…','Add subtask…'),()=>altEkle(i)],null,
-    ...P.map((p,k)=>[p.ad,oncelik(k),(t.p||0)===k?'sec':'']),null,
-    i>0?[L('Yukarı taşı','Move up'),()=>tasi(i,i-1)]:0,i<S.todos.length-1?[L('Aşağı taşı','Move down'),()=>tasi(i,i+1)]:0,
-    t.due&&!t.d?[L('1 saat ertele','Snooze 1 hour'),()=>ertele(t,'saat')]:0,t.due&&!t.d?[L('Yarına ertele','Snooze until tomorrow'),()=>ertele(t,'yarin')]:0,
-    t.due?[L('Hatırlatıcıyı kaldır','Remove reminder'),()=>{delete t.due;delete t.n;delete t.tek;ciz();kaydet()}]:0,null,[L('Sil','Delete'),()=>sil(i),'teh']]);
+    [L('Öncelik','Priority'),P.map((p,k)=>[p.ad,oncelik(k),(t.p||0)===k?'sec':''])],
+    ...grup(L('Hatırlatıcı','Reminder'),t.due&&!t.d&&[L('1 saat ertele','Snooze 1 hour'),()=>ertele(t,'saat')],t.due&&!t.d&&[L('Yarına ertele','Snooze until tomorrow'),()=>ertele(t,'yarin')],
+      t.due&&[L('Hatırlatıcıyı kaldır','Remove reminder'),()=>{delete t.due;delete t.n;delete t.tek;ciz();kaydet()}]),
+    ...grup(L('Sıra','Order'),i>0&&[L('Yukarı taşı','Move up'),()=>tasi(i,i-1)],i<S.todos.length-1&&[L('Aşağı taşı','Move down'),()=>tasi(i,i+1)]),
+    null,[L('Sil','Delete'),()=>sil(i),'teh'],null,kartAltMenu('gorevler')]);
 };
 // Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again
 function ertele(t,ne){
@@ -2032,7 +2035,7 @@ function aliskanlikCiz(){
 const aliskanlikMenu=(x,y,i)=>{
   const h=S.aliskanlik[i];
   menu(x,y,[[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Alışkanlık','Habit'),[{ad:L('Ad','Name'),v:h.ad,zorunlu:1}]);if(v?.[0]){h.ad=v[0].slice(0,100);ciz();kaydet()}}],null,
-    [L('Sil','Delete'),()=>{S.aliskanlik.splice(i,1);ciz();kaydet();tost(`"${h.ad}" ${L('silindi','deleted')}`,L('Geri al','Undo'),()=>{S.aliskanlik.splice(i,0,h);ciz();kaydet()})},'teh']]);
+    [L('Sil','Delete'),()=>{S.aliskanlik.splice(i,1);ciz();kaydet();tost(`"${h.ad}" ${L('silindi','deleted')}`,L('Geri al','Undo'),()=>{S.aliskanlik.splice(i,0,h);ciz();kaydet()})},'teh'],null,kartAltMenu('gorevler')]);
 };
 // Subtasks: t.alt = [{t, d}]. Ticking them does not complete the task; a repeating task starts its subtasks over at the next date.
 function altIsaretle(i,j){const a=S.todos[i]?.alt?.[j];if(!a)return;a.d=!a.d;ciz();kaydet()}
@@ -2144,11 +2147,11 @@ const notMenu=(x,y,i)=>{const n=S.notlar[i],isaretli=/^\s*- \[[xX]\]/m.test(n.me
   [L('Panoya kopyala','Copy to clipboard'),()=>navigator.clipboard.writeText(n.metin).then(()=>tost(L('Not kopyalandı','Note copied')),()=>tost(L('Kopyalanamadı','Could not copy')))],
   isaretli?[L('İşaretlenenleri temizle','Clear checked items'),()=>{const eski=n.metin;n.metin=isaretliSil(eski);n.t=Date.now();notCiz();kaydet();
     tost(L('İşaretlenenler temizlendi','Checked items cleared'),L('Geri al','Undo'),()=>{n.metin=eski;notCiz();kaydet()})}]:0,
-  i>0?[L('Sola taşı','Move left'),()=>notTasi(i,i-1)]:0,i<S.notlar.length-1?[L('Sağa taşı','Move right'),()=>notTasi(i,i+1)]:0,
+  ...grup(L('Sıra','Order'),i>0&&[L('Sola taşı','Move left'),()=>notTasi(i,i-1)],i<S.notlar.length-1&&[L('Sağa taşı','Move right'),()=>notTasi(i,i+1)]),
   S.notlar.length>1?null:0,S.notlar.length>1?[L('Sil','Delete'),()=>{
     const n=S.notlar.splice(i,1)[0];S.aktifNot=i<S.aktifNot?S.aktifNot-1:Math.min(S.aktifNot,S.notlar.length-1);notCiz();kaydet(); // a note on the left gone: the open one moves one place left
     tost(`"${n.ad}" ${L('silindi','deleted')}`,L('Geri al','Undo'),()=>{S.notlar.splice(i,0,n);S.aktifNot=i;notCiz();kaydet()});
-  },'teh']:0])};
+  },'teh']:0,null,kartAltMenu('notlar')])};
 $('#nsek').onclick=e=>{
   const n=e.target.dataset.n;if(n===undefined||!S)return;
   if(n!=='+')return notSec(+n);
@@ -2465,8 +2468,8 @@ addEventListener('keydown',e=>{
   const i=+e.code.slice(5)-1;if(S.uygulamalar[i]){e.preventDefault();uygAc(i)}
 });
 const uygMenu=(x,y,i)=>{const l=S.uygulamalar,u=l[i];menu(x,y,[[L('Aç','Open'),()=>uygAc(i)],/\.exe$/i.test(u.yol)?[L('Yönetici olarak aç','Open as administrator'),()=>uygAc(i,true)]:0,[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Yeniden adlandır','Rename'),[{ad:L('Ad','Name'),v:u.ad,zorunlu:1}]);if(v?.[0]){u.ad=v[0].slice(0,60);uygCiz();kaydet()}}],
-  i>0?[L('Sola taşı','Move left'),()=>{l.splice(i-1,0,l.splice(i,1)[0]);uygCiz();kaydet()}]:0,i<l.length-1?[L('Sağa taşı','Move right'),()=>{l.splice(i+1,0,l.splice(i,1)[0]);uygCiz();kaydet()}]:0,
-  null,[L('Kaldır','Remove'),()=>{l.splice(i,1);uygCiz();kaydet();tost(`"${u.ad}${L('" kaldırıldı','" removed')}`,L('Geri al','Undo'),()=>{l.splice(i,0,u);uygCiz();kaydet()})},'teh']])};
+  ...grup(L('Sıra','Order'),i>0&&[L('Sola taşı','Move left'),()=>{l.splice(i-1,0,l.splice(i,1)[0]);uygCiz();kaydet()}],i<l.length-1&&[L('Sağa taşı','Move right'),()=>{l.splice(i+1,0,l.splice(i,1)[0]);uygCiz();kaydet()}]),
+  null,[L('Kaldır','Remove'),()=>{l.splice(i,1);uygCiz();kaydet();tost(`"${u.ad}${L('" kaldırıldı','" removed')}`,L('Geri al','Undo'),()=>{l.splice(i,0,u);uygCiz();kaydet()})},'teh'],null,kartAltMenu('uygulamalar')])};
 // Add dialog: pick a desktop shortcut or find a file with Browse
 async function uygEkle(){
   const d=pencere(`${L('<div class="ic"><div class="dh"><h1>Uygulama ya da oyun ekle</h1><button class="rb" data-kapat aria-label="Kapat" title="Kapat (Esc)">','<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">Masaüstündeki kısayollardan seç ya da bilgisayarında bir uygulama bul (.exe, .lnk, Steam kısayolu).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Masaüstü kısayolları okunuyor…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Gözat…</button><button class="btn" data-kapat>Vazgeç</button><button class="btn ana" id="uygTamam" disabled>Ekle</button></div></div>','</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,true);
@@ -2549,7 +2552,7 @@ $('#linkler').onclick=e=>{
   const l=e.target.dataset.l;if(l===undefined||!S)return;
   if(l!=='+')return linkAc(+l);
   const k=e.target.closest('button').getBoundingClientRect();
-  menu(k.left,k.bottom+6,[
+  menu(k.left,k.bottom+6,[L('Ekle','Add'),
     [L('Görev ekle','Add task'),()=>{if(sekme!=='gorev')$('#sekme [data-v=gorev]').click();$('#yeni').focus()}],
     [L('Etkinlik ekle','Add event'),async()=>{if(!gBagli)return tost(L('Etkinlik eklemek için önce Google Takvim’i bağlayın','Connect Google Calendar first to add events'));await ayGit(0);secili=new Date();secili.setHours(0,0,0,0);izgara();formCiz();$('#etkAd')?.focus()}],
     [L('Önemli tarih ekle','Add important date'),()=>gBagli?onemliEkle():tost(L('Önce Google Takvim’i bağlayın','Connect Google Calendar first'))],
@@ -3608,9 +3611,14 @@ function haberMenu(x,y,h){
       S.haberKayit=hbKayitli(h)?S.haberKayit.filter(y=>y.l!==h.l):[{b:h.b.slice(0,300),l:h.l,k:h.k,t:Date.now()},...S.haberKayit||[]].slice(0,50);kaydet();
       tost(hbKayitli(h)?L('Sonra okumak için kaydedildi','Saved for later'):L('Kaydedilenlerden çıkarıldı','Removed from saved'))}]:0,
     ok?[L('Bağlantıyı kopyala','Copy link'),()=>navigator.clipboard.writeText(h.l).then(()=>tost(L('Bağlantı kopyalandı','Link copied')),()=>tost(L('Kopyalanamadı','Could not copy')))]:0,
-    ...(h.d||[]).filter(d=>/^https?:\/\//i.test(d.l)).flatMap((d,i)=>[i?0:null,[L('Kaynakta aç: ','Open at ')+d.k,()=>api('/api/open',{url:d.l})]]),
+    ...kaynakOgeleri(h),
     h.k?null:0,h.k?[h.k+L(' haberlerini gizle',' – hide its news'),()=>hbKaynakGizle(h.k)]:0,
-    S.haberKayit?.length?null:0,S.haberKayit?.length?[L('Sonra okunacaklar','Saved for later')+` (${S.haberKayit.length})…`,hbKayitPencere]:0].filter(o=>o!==0));
+    S.haberKayit?.length?null:0,S.haberKayit?.length?[L('Sonra okunacaklar','Saved for later')+` (${S.haberKayit.length})…`,hbKayitPencere]:0,null,kartAltMenu('haber')].filter(o=>o!==0));
+}
+// "Open at <source>": up to 2 flat, 3+ in a submenu so the menu stays short
+function kaynakOgeleri(h){
+  const l=(h.d||[]).filter(d=>/^https?:\/\//i.test(d.l)).map(d=>[L('Kaynakta aç: ','Open at ')+d.k,()=>api('/api/open',{url:d.l})]);
+  return l.length>2?[null,[L('Kaynakta aç','Open at source'),l]]:grup(L('Kaynakta aç','Open at source'),...l);
 }
 function hbKayitPencere(){
   const l=S.haberKayit||[];
@@ -3843,14 +3851,14 @@ function ekranSinirYaz(p,dk){const o={...A('ekranSinir')};if(dk)o[p]=dk;else del
 // hidden programs: bring one back, or all
 function ekranGizliOgeler(){const gz=A('ekranGizli')||[],yaz=l=>{if(l.length)S.ayar.ekranGizli=l;else delete S.ayar.ekranGizli;kaydet();ekranCiz()};
   return[...gz.map(p=>[L('Göster: ','Show: ')+p,()=>yaz(gz.filter(z=>z!==p))]),null,[L('Hepsini göster','Show all'),()=>yaz([])]]}
-function ekranMenu(x,y,p){const s=A('ekranSinir')||{};menu(x,y,[
+function ekranMenu(x,y,p){const s=A('ekranSinir')||{};menu(x,y,[...grup(L('Sınır','Limit'),
   [s[p]?L('Günlük sınırı değiştir…','Change daily limit…'):L('Günlük sınır koy…','Set a daily limit…'),async()=>{
     const v=await sor(esc(p)+L(': günlük sınır',': daily limit'),[{ad:L('Dakika','Minutes'),tip:'number',v:s[p]||60,zorunlu:true}]),dk=Math.round(+v?.[0]);
     if(v&&dk>0)ekranSinirYaz(p,Math.min(1440,dk))}],
-  s[p]?[L('Sınırı kaldır','Remove limit'),()=>ekranSinirYaz(p,0)]:0,
-  null,[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Programın adı','Program name'),[{ad:L('Ad','Name'),v:p}]);if(v)ekranAdYaz(p,v[0])}],
-  Object.values(A('ekranAd')||{}).includes(p)?[L('Özgün adına dön','Back to its own name'),()=>ekranAdYaz(p,'')]:0,
-  [L('Listeden gizle','Hide from the list'),()=>{S.ayar.ekranGizli=[...(A('ekranGizli')||[]),p];kaydet();ekranCiz()}]])}
+  s[p]&&[L('Sınırı kaldır','Remove limit'),()=>ekranSinirYaz(p,0)]),
+  ...grup(L('Liste','List'),[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Programın adı','Program name'),[{ad:L('Ad','Name'),v:p}]);if(v)ekranAdYaz(p,v[0])}],
+  Object.values(A('ekranAd')||{}).includes(p)&&[L('Özgün adına dön','Back to its own name'),()=>ekranAdYaz(p,'')],
+  [L('Listeden gizle','Hide from the list'),()=>{S.ayar.ekranGizli=[...(A('ekranGizli')||[]),p];kaydet();ekranCiz()}]),null,kartAltMenu('ekran')])}
 // Clipboard history: the last 20 texts in memory (cleared when RYOCS closes; pinned ones are kept in pano.json), collected only while the card is open.
 // Copies that password managers mark "exclude from history" are skipped on the Rust side. Clicking a row copies the text again.
 // panoL: [{m: text, t: copied (ms), s: pinned}]; panoSurum: the server's version of the list we have (only a change is sent)
@@ -3880,8 +3888,8 @@ const panoIs=async b=>{panoCiz(await api('/api/pano',b))};
 function panoMenu(x,y,m){
   const o=panoL.find(x=>x.m===m);
   menu(x,y,[o?[o.s?L('Sabitlemeyi kaldır','Unpin'):L('Sabitle','Pin'),()=>panoIs({sabitle:{m,on:!o.s}})]:0,
-    o?[L('Sil','Delete'),()=>satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)],()=>panoIs({sil:m})),'teh']:0,null,[L('Görev olarak ekle','Add as task'),()=>{S.todos.push({t:m.split('\n')[0].slice(0,300),d:false});ciz();kaydet();tost(L('Görevlere eklendi','Added to tasks'))}],
-    [L('Nota ekle','Add to note'),()=>{const n=S.notlar[S.aktifNot];n.metin+=(n.metin&&!n.metin.endsWith('\n')?'\n':'')+m;n.t=Date.now();notCiz();kaydet();tost(`"${n.ad}" ${L('notuna eklendi','note updated')}`)}]])}
+    o?[L('Sil','Delete'),()=>satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)],()=>panoIs({sil:m})),'teh']:0,null,L('Gönder','Send to'),[L('Görev olarak ekle','Add as task'),()=>{S.todos.push({t:m.split('\n')[0].slice(0,300),d:false});ciz();kaydet();tost(L('Görevlere eklendi','Added to tasks'))}],
+    [L('Nota ekle','Add to note'),()=>{const n=S.notlar[S.aktifNot];n.metin+=(n.metin&&!n.metin.endsWith('\n')?'\n':'')+m;n.t=Date.now();notCiz();kaydet();tost(`"${n.ad}" ${L('notuna eklendi','note updated')}`)}],null,kartAltMenu('pano')])}
 $('#panoDur').onclick=()=>{panoDurdu=!panoDurdu;try{localStorage.panoDur=panoDurdu?'1':''}catch{}panoAyar()};
 $('#panoSil').onclick=()=>panoAyar(true);
 // Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
@@ -3972,8 +3980,8 @@ const mailAc=m=>{
   if(/^[0-9a-z]+$/i.test(m.zincir)){api('/api/open',{url:'https://mail.google.com/mail/u/'+(m.hesap?encodeURIComponent(m.hesap):'0')+'/#inbox/'+m.zincir});mailOkundu(m,true)}
 };
 function mailMenu(x,y,m){
-  menu(x,y,[[mailOutlook(m)?L('Outlook’ta aç','Open in Outlook'):L('Gmail’de aç','Open in Gmail'),()=>mailAc(m)],m.yeni?[L('Okundu olarak işaretle','Mark as read'),()=>mailIslem(m,'okundu')]:[L('Okunmadı olarak işaretle','Mark as unread'),()=>mailIslem(m,'okunmadi')],
-    [L('Arşivle','Archive'),()=>mailIslem(m,'arsiv')]]);
+  menu(x,y,[[mailOutlook(m)?L('Outlook’ta aç','Open in Outlook'):L('Gmail’de aç','Open in Gmail'),()=>mailAc(m)],null,m.yeni?[L('Okundu olarak işaretle','Mark as read'),()=>mailIslem(m,'okundu')]:[L('Okunmadı olarak işaretle','Mark as unread'),()=>mailIslem(m,'okunmadi')],
+    [L('Arşivle','Archive'),()=>mailIslem(m,'arsiv')],null,kartAltMenu('mail')]);
 }
 $('#mail').onclick=e=>{
   const h=e.target.closest('[data-mh]');if(h){if(h.dataset.mh)S.ayar.mailHesap=h.dataset.mh;else delete S.ayar.mailHesap;kaydet();mailCiz();return gecisOynat('#mail .hb')}
@@ -4074,10 +4082,10 @@ async function spMenu(x,y){
   if(!spDurum)return;
   const r=await Promise.race([api('/api/spotify/devices'),new Promise(t=>setTimeout(()=>t({}),1500))]),cihazlar=r.durum==='ok'?(r.veri?.devices||[]).filter(d=>d.id&&!d.is_active&&!d.is_restricted):[];
   const sonraki={off:['context',L('Listeyi tekrarla','Repeat the list')],context:['track',L('Bu şarkıyı tekrarla','Repeat this track')],track:['off',L('Tekrarı kapat','Turn repeat off')]}[spDurum.repeat]||['off',L('Tekrarı kapat','Turn repeat off')];
-  menu(x,y,[[spDurum.shuffle?L('Karışık çalmayı kapat','Turn shuffle off'):L('Karışık çal','Shuffle'),()=>spKomut('shuffle',{on:!spDurum.shuffle})],
+  menu(x,y,[L('Çalma','Playback'),[spDurum.shuffle?L('Karışık çalmayı kapat','Turn shuffle off'):L('Karışık çal','Shuffle'),()=>spKomut('shuffle',{on:!spDurum.shuffle})],
     [sonraki[1],()=>spKomut('repeat',{mod:sonraki[0]})],
-    spDurum.url?[L('Spotify’da aç','Open in Spotify'),()=>api('/api/open',{url:spDurum.url})]:0,
-    ...(cihazlar.length?[null,...cihazlar.map(d=>[L('Şurada çal: ','Play on ')+d.name,()=>spKomut('transfer',{id:d.id},L('Çalma aktarıldı: ','Playback moved to ')+d.name)])]:[])]);
+    ...(cihazlar.length?[null,L('Cihaz','Device'),...cihazlar.map(d=>[L('Şurada çal: ','Play on ')+d.name,()=>spKomut('transfer',{id:d.id},L('Çalma aktarıldı: ','Playback moved to ')+d.name)])]:[]),
+    spDurum.url?null:0,spDurum.url?[L('Spotify’da aç','Open in Spotify'),()=>api('/api/open',{url:spDurum.url})]:0,null,kartAltMenu('spotify')]);
 }
 // Seek: click on the bar or the arrow keys (±10 s); the bar moves at once
 function spAtla(ms){

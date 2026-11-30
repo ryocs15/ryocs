@@ -33,7 +33,7 @@ panoCiz({durum:'ok',veri:{liste:['Faturayı öde\nikinci satır','x']}});
 const n0=S.todos.length,b=q('#pano [data-p="0"]');
 b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:10,clientY:10}));
 const m=[...document.querySelectorAll('#menu button')];
-esit('menu items',m.map(x=>x.textContent),['Sabitle','Sil','Görev olarak ekle','Nota ekle']);
+esit('menu items',m.map(x=>x.textContent),['Sabitle','Sil','Görev olarak ekle','Nota ekle','Kart']);
 m[2].click();
 esit('task added from the first line',S.todos.slice(n0).map(t=>t.t),['Faturayı öde']);
 const not=S.notlar[S.aktifNot],once=not.metin;

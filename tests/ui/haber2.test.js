@@ -7,7 +7,7 @@ for(const x of document.querySelectorAll('dialog[open]'))x.close();
 const k=haberK();haberV[k]=[{b:'Birinci haber',l:'https://ornek.com/1',k:'Kaynak A',t:''},{b:'İkinci haber',l:'https://ornek.com/2',k:'Kaynak B',t:''}];S.haberKayit=[];S.ayar.haberGizli=[];S.ayar.haberKelime='';haberCiz();
 const sec=t=>[...q('#menu').querySelectorAll('button')].find(b=>b.textContent===t);
 q('#haberler [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:10,clientY:10}));await bek(30);
-esit('story menu',[...q('#menu').querySelectorAll('button')].map(b=>b.textContent),['Sonra oku','Bağlantıyı kopyala','Kaynak A haberlerini gizle']);
+esit('story menu',[...q('#menu').querySelectorAll('button')].map(b=>b.textContent),['Sonra oku','Bağlantıyı kopyala','Kaynak A haberlerini gizle','Kart']);
 sec('Sonra oku').click();esit('saved',S.haberKayit.map(x=>[x.b,x.l]),[['Birinci haber','https://ornek.com/1']]);
 haberMenu(10,10,haberV[k][0]);await bek(20);dogru('saved: remove offered',!!sec('Kaydedilenlerden çıkar'));
 dogru('saved list reachable from a story',!!sec('Sonra okunacaklar (1)…'));q('#menu').hidePopover();
