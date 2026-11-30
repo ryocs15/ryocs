@@ -2,9 +2,9 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
-## 1.2.1 (2026-11-28)
+## 1.2.1 (2026-11-30)
 
-A like button on the Spotify card, Polish and Spanish texts that fit, and Gmail that loads all emails at once with 50 per account.
+Seven Win7-style clock dials, right-click menus grouped into sections, a like button on the Spotify card, Polish and Spanish texts that fit, and Gmail that loads all emails at once with 50 per account.
 
 **New**
 - Win7-style clock dials: seven new ones (Chrome, Night, Wood, Flower, Station, Glass, Silver). Right-click the clock and pick Style, or open the clock settings.
