@@ -52,9 +52,9 @@ ekranSinirYaz('Microsoft Edge',0);
 // hidden programs come back one by one, or all at once
 const menuBas=t=>[...q('#menu').querySelectorAll('button')].find(b=>b.textContent===t).click();
 S.ayar.ekranGizli=['A','B'];ekranCiz();
-ekranGizliMenu(10,10);menuBas('Göster: A');
+menu(10,10,ekranGizliOgeler());menuBas('Göster: A');
 esit('one comes back',A('ekranGizli'),['B']);
-ekranGizliMenu(10,10);menuBas('Hepsini göster');
+menu(10,10,ekranGizliOgeler());menuBas('Hepsini göster');
 esit('all come back',A('ekranGizli'),undefined);
 
 // rename: the row shows the new name; two programs with the same name share one row and their time adds up
