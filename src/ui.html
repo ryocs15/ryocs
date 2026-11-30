@@ -345,13 +345,14 @@ html.tasiyor,html.tasiyor *{cursor:grabbing!important;user-select:none}
 
 .saatUst{display:flex;align-items:flex-end;justify-content:space-between;flex:none}
 .dial{width:118px;height:118px;border-radius:50%;box-shadow:var(--up-s),var(--in)}
-.dial .tk{stroke:var(--mu)}.dial .hd{stroke:var(--tx)}.dial circle{fill:var(--tx)}
+.dial .tk{stroke:var(--mu)}.dial .hd{stroke:var(--tx)}.dial:not(.w7) circle{fill:var(--tx)}.dial #sh{stroke:var(--tu)}
 .dial line{transform-origin:50px 50px}
 /* Clock styles (right-click): dial marks are drawn into #yuz */
 .dial{position:relative;container-type:inline-size}
-#yuz line,#yuz path{stroke:var(--mu)}
-#yuz circle{fill:var(--mu)}
-#yuz text{fill:var(--tx);stroke:none;font:400 8.5px "Segoe UI Variable Display","Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:central}
+.dial:not(.w7) #yuz :is(line,path){stroke:var(--mu)}
+.dial:not(.w7) #yuz circle{fill:var(--mu)}
+#yuz text{text-anchor:middle;dominant-baseline:central}
+.dial:not(.w7) #yuz text{fill:var(--tx);stroke:none;font:400 8.5px "Segoe UI Variable Display","Segoe UI",sans-serif}
 #yuz.romen text{font-size:6.6px;letter-spacing:-.2px}
 #yuz.kucuk text{font-size:6.4px;fill:var(--mu)}
 #dijital{display:none;position:absolute;inset:0;place-content:center;text-align:center;font:200 23cqw/1 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:1px}
@@ -359,6 +360,17 @@ html.tasiyor,html.tasiyor *{cursor:grabbing!important;user-select:none}
 .dial[data-m=dijital] svg{display:none}
 .dial[data-m=dijital] #dijital{display:grid}
 .dial.saniyesiz #sh{display:none}
+/* Win7-style dials draw their own body (attributes in saatYuz); only the hands are themed here. !important beats the glass skin's .dial background */
+.dial.w7{box-shadow:none;background:none!important}
+.dial.w7 :is(#hh,#mh){stroke:var(--el)}.dial.w7 #sh{stroke:var(--sn)}.dial.w7 .hd~circle{fill:var(--gb)}
+.dial.w7 #hh{stroke-width:var(--hw)}.dial.w7 #mh{stroke-width:var(--mw)}.dial.w7 #sh{stroke-width:var(--sw)}
+.dial[data-m=krom]{--el:#111;--sn:#d22;--gb:#d22;--hw:3;--mw:2;--sw:1}
+.dial[data-m=gece]{--el:#fff;--sn:#ff8a1f;--gb:#ff8a1f;--hw:3;--mw:2;--sw:.9}
+.dial[data-m=ahsap]{--el:#b8892e;--sn:#8a2a1a;--gb:#8a2a1a;--hw:3;--mw:2;--sw:.9}
+.dial[data-m=cicek]{--el:#6b4a2a;--sn:#e0457b;--gb:#c98a1c;--hw:2.4;--mw:1.7;--sw:.8}
+.dial[data-m=istasyon]{--el:#000;--sn:#c00;--gb:#c00;--hw:4.5;--mw:3;--sw:1}
+.dial[data-m=cam]{--el:#16344f;--sn:#2a8bdc;--gb:#2a8bdc;--hw:2.6;--mw:1.8;--sw:.9}
+.dial[data-m=gumus]{--el:#2c3a42;--sn:#1d2329;--gb:#2f5566;--hw:1.8;--mw:1.3;--sw:.8}
 .dial.canli line{transition:transform .35s cubic-bezier(.4,2.2,.6,1)} /* the second hand ticks with a small spring */
 .saatUst{flex-wrap:wrap;row-gap:10px}
 .date{text-align:right}
@@ -918,7 +930,7 @@ const gunesO=()=>{try{return JSON.parse(localStorage.gunes||'null')}catch{return
           <g class="hd" stroke-linecap="round">
             <line id="hh" x1="50" y1="50" x2="50" y2="28" stroke-width="2.4"/>
             <line id="mh" x1="50" y1="50" x2="50" y2="17" stroke-width="1.5"/>
-            <line id="sh" x1="50" y1="56" x2="50" y2="15" stroke-width=".7" style="stroke:var(--tu)"/>
+            <line id="sh" x1="50" y1="56" x2="50" y2="15" stroke-width=".7"/>
           </g><circle cx="50" cy="50" r="2"/></svg><b id="dijital" aria-hidden="true"></b></div>
         <div class="date"><span id="gun"></span><b id="tarih"></b><span id="saat"></span><span id="saat2" hidden></span><span id="sAlarm" role="button" tabindex="0" aria-label="Alarmlar" hidden></span></div>
         <div class="saatalt"><span id="geriSay" role="button" tabindex="0"></span><span id="gunes"></span></div><div id="saatSay"></div></div>
@@ -1363,8 +1375,25 @@ function alarmPencere(){
   };
 }
 // Clock styles: dial marks are drawn by setting; chosen by right-clicking the clock card
-const SAAT_MOD={sade:L('Sade','Plain'),cizgi:L('Dakika çizgili','Minute ticks'),nokta:L('Noktalı','Dots'),rakam:L('Rakamlı','Numbers'),klasik:L('Klasik (rakam + çizgi)','Classic (numbers + ticks)'),dort:L('Dört rakam','Four numbers'),romen:L('Romen rakamlı','Roman numerals'),romenDort:L('Dört Romen rakamı','Four Roman numerals'),minimal:'Minimal',dijital:L('Dijital','Digital')};
 const ROMEN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const SAAT_MOD={sade:L('Sade','Plain'),cizgi:L('Dakika çizgili','Minute ticks'),nokta:L('Noktalı','Dots'),rakam:L('Rakamlı','Numbers'),klasik:L('Klasik (rakam + çizgi)','Classic (numbers + ticks)'),dort:L('Dört rakam','Four numbers'),romen:L('Romen rakamlı','Roman numerals'),romenDort:L('Dört Romen rakamı','Four Roman numerals'),minimal:'Minimal',dijital:L('Dijital','Digital'),
+  krom:L('Krom','Chrome'),gece:L('Gece','Night'),ahsap:L('Ahşap','Wood'),cicek:L('Çiçek','Flower'),istasyon:L('İstasyon','Station'),cam:L('Cam','Glass'),gumus:L('Gümüş','Silver')};
+const SAAT_W7=new Set(['krom','gece','ahsap','cicek','istasyon','cam','gumus']);
+// Win7-style dial bodies; gradient ids are prefixed per model so redraws never clash
+function saatW7(m){
+  const P=(dk,r)=>[50+r*Math.sin(dk*Math.PI/30),50-r*Math.cos(dk*Math.PI/30)],g=n=>`saatG-${m}-${n}`;
+  const L=(dk,r1,r2,w,c)=>{const[a,b]=P(dk,r1),[x,y]=P(dk,r2);return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const T=(i,t,r,c,fs,ff)=>{const[x,y]=P(i*5,r);return `<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" font-family="${ff}" text-anchor="middle" dominant-baseline="central">${t}</text>`};
+  const on2=[...Array(12).keys()],alt=[...Array(60).keys()];
+  return {
+krom:`<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="42" fill="#fff" stroke="#777" stroke-width=".6"/>`+alt.map(i=>L(i,i%5?39:36,40.5,i%5?.4:1.4,'#333')).join('')+on2.map(i=>T(i,i||12,30,'#222',7,'Segoe UI')).join(''),
+gece:`<circle cx="50" cy="50" r="48" fill="#2b2b2b"/><circle cx="50" cy="50" r="44" fill="#0d0d0d"/>`+on2.map(i=>T(i,i||12,35,'#eee',8,'Segoe UI')).join('')+alt.filter(i=>i%5).map(i=>L(i,41,42.5,.5,'#777')).join(''),
+ahsap:`<defs><radialGradient id="${g(1)}"><stop offset=".7" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a12"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="38" fill="#f3e6c8" stroke="#c9a15a" stroke-width="1.5"/>`+on2.map(i=>T(i,ROMEN[i],30,'#5a3a1a',6,'Georgia')).join(''),
+cicek:`<circle cx="50" cy="50" r="48" fill="#fff6ea" stroke="#e7c9a0" stroke-width="1.5"/>`+[...Array(14).keys()].map(i=>`<ellipse cx="50" cy="31" rx="5" ry="13" fill="#fff" stroke="#f1d8b5" stroke-width=".6" transform="rotate(${i*360/14} 50 50)"/>`).join('')+`<circle cx="50" cy="50" r="7" fill="#f6c343"/>`+on2.map(i=>T(i,i||12,41.5,'#9a6a3a',6.5,'Segoe UI')).join(''),
+istasyon:`<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50" r="44" fill="#fafafa"/>`+alt.map(i=>L(i,i%5?40:36,42,i%5?.6:2.2,'#000')).join('')+on2.map(i=>T(i,i||12,28,'#000',9,'Arial Black')).join(''),
+cam:`<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>`+on2.map(i=>L(i*5,36,41,i%3?1:2.2,'#1f4e75')).join('')+`<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
+gumus:`<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>`+alt.filter(i=>i%5).map(i=>{const[x,y]=P(i,40);return `<circle cx="${x}" cy="${y}" r=".55" fill="#7c8a93"/>`}).join('')+on2.map(i=>L(i*5,33,40,1.6,'#3f5664')).join('')+`<path d="M12 44 A39 39 0 0 1 88 30 L 20 68 Z" fill="#fff" opacity=".35"/>`}[m];
+}
 function saatYuz(){
   const m=SAAT_MOD[A('saatModel')]?A('saatModel'):'sade',nok=(dk,r)=>[50+r*Math.sin(dk*Math.PI/30),50-r*Math.cos(dk*Math.PI/30)].map(v=>v.toFixed(2)); // dk: 0-59
   const yazi=(i,t,r=37)=>{const[x,y]=nok(i*5,r);return `<text x="${x}" y="${y}">${t}</text>`};
@@ -1378,8 +1407,8 @@ function saatYuz(){
   else if(m==='dort')h=on2.map(i=>dort.includes(i)?yazi(i,i||12):cizgi(i*5,40,43,1)).join('');
   else if(m==='romen')h=on2.map(i=>yazi(i,ROMEN[i])).join('');
   else if(m==='romenDort')h=on2.map(i=>dort.includes(i)?yazi(i,ROMEN[i]):`<circle cx="${nok(i*5,39)[0]}" cy="${nok(i*5,39)[1]}" r=".9"/>`).join('');
-  const y=$('#yuz');y.innerHTML=h;y.setAttribute('class','tk'+(m.startsWith('romen')?' romen':''));
-  const d=$('.dial');d.dataset.m=m;d.classList.toggle('saniyesiz',A('saniye')===false);
+  const w7=SAAT_W7.has(m),y=$('#yuz');y.innerHTML=w7?saatW7(m):h;y.setAttribute('class',w7?'':'tk'+(m.startsWith('romen')?' romen':''));
+  const d=$('.dial');d.dataset.m=m;d.classList.toggle('w7',w7);d.classList.toggle('saniyesiz',A('saniye')===false);
 }
 function saatMenu(x,y){
   const m=SAAT_MOD[A('saatModel')]?A('saatModel'):'sade',sec=(k,v)=>()=>{S.ayar[k]=v;saatYuz();tick();kaydet()};
