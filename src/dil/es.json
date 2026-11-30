@@ -430,7 +430,6 @@
 "Clipboard history": "Historial del portapapeles",
 "Clipboard history is kept in memory and cleared when RYOCS closes; only what you pin is stored, encrypted. The exported file and an OneDrive copy without a password are not encrypted.": "El historial del portapapeles se guarda en memoria y se borra al cerrar RYOCS; solo se almacena lo que fijas, cifrado. El archivo exportado y una copia de OneDrive sin contraseña no están cifrados.",
 "Clock": "Reloj",
-"Clock settings…": "Ajustes del reloj…",
 "Clock style": "Estilo del reloj",
 "Close": "Cerrar",
 "Close (Esc)": "Cerrar (Esc)",

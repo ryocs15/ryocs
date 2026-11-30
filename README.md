@@ -50,7 +50,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 <details open>
 <summary><b>Everything on the dashboard</b></summary>
 
-- **Clock** with several dial styles, alarms, a second clock (about 35 cities), sunrise/sunset, countdowns, a free timer you can pause and a stopwatch
+- **Clock** with many dial styles (plain ones and seven Win7-style dials: Chrome, Night, Wood, Flower, Station, Glass, Silver), alarms, a second clock (about 35 cities), sunrise/sunset, countdowns, a free timer you can pause and a stopwatch
 - **Google Calendar**: month and week views, add, edit and delete events, birthdays and important dates, regional holidays
 - **Tasks and habits** with reminders (type "tomorrow 15:00" at the end of a task), snooze, repeats (daily, weekdays, weekly, monthly or specific days), subtasks and streaks
 - **Notes** with checklists

@@ -486,7 +486,6 @@
 "Clipboard history": "Historia schowka",
 "Clipboard history is kept in memory and cleared when RYOCS closes; only what you pin is stored, encrypted. The exported file and an OneDrive copy without a password are not encrypted.": "Historia schowka jest przechowywana w pamięci i czyszczona po zamknięciu RYOCS; zapisywane jest tylko to, co przypniesz, w postaci zaszyfrowanej. Wyeksportowany plik i kopia w OneDrive bez hasła nie są szyfrowane.",
 "Clock": "Zegar",
-"Clock settings…": "Ustawienia zegara…",
 "Clock style": "Styl zegara",
 "Close": "Zamknij",
 "Close (Esc)": "Zamknij (Esc)",

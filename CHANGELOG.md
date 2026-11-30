@@ -7,6 +7,8 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 A like button on the Spotify card, Polish and Spanish texts that fit, and Gmail that loads all emails at once with 50 per account.
 
 **New**
+- Win7-style clock dials: seven new ones (Chrome, Night, Wood, Flower, Station, Glass, Silver). Right-click the clock and pick Style, or open the clock settings.
+- Right-click menus are grouped into sections with submenus. From the keyboard, → opens a submenu, ← or Esc closes it.
 - Spotify card: a heart next to the controls adds the playing song (or podcast episode) to your Liked Songs, or takes it out; filled means it is already there. If you connected Spotify before this version, connect it again once (Settings → Accounts) so RYOCS may change your library; until then the heart says so.
 
 **Fixes**

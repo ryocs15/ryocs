@@ -36,6 +36,20 @@ for(const gen of ['',420]){
   for(const b of document.querySelectorAll('#ayarlar .ayNav [role=tab]')){b.click();await bek(30);bak('settings/'+b.dataset.b+(gen&&' '+gen),d)}
   d.close();d.style.width='';
 }
+// right-click clock menu and its open Model submenu: no cut text, menu and submenu inside the window (also at the right edge, where the submenu flips left)
+for(const [yer,x] of [['clock menu',300],['clock menu at right edge',innerWidth]]){
+  saatMenu(x,60);const m=$('#menu');
+  m.querySelector('[aria-haspopup]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await bek(30);
+  const a=m.querySelector('.altMenu');
+  if(!a){bulunan.add(yer+': submenu did not open');m.hidePopover();continue}
+  for(const [ad,k] of [['menu',m],['submenu',a]]){
+    const r=k.getBoundingClientRect();
+    if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)bulunan.add(`${yer}: ${ad} outside the window`);
+    for(const e of k.querySelectorAll(':scope>button,:scope>.mBas'))if(e.scrollWidth>e.clientWidth+1)bulunan.add(`${yer}: "${e.innerText.trim()}" cut`);
+  }
+  if(x===innerWidth&&a.getBoundingClientRect().left>=$('#menu button').getBoundingClientRect().right)bulunan.add(yer+': submenu did not flip left');
+  m.hidePopover();
+}
 // Spanish month titles: only the first letter is raised (text-transform:capitalize gave "Noviembre De 2026")
 RT.esit('calendar title not capitalized word by word',getComputedStyle($('.head h1')).textTransform,'none');
 dogru('translated texts fit'+(bulunan.size?': '+[...bulunan].join(' | '):''),!bulunan.size);
