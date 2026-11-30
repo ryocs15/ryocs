@@ -15,8 +15,15 @@ esit('focus moves into it',document.activeElement.textContent,'X');
 tus('ArrowDown');esit('checked item',document.activeElement.getAttribute('aria-checked'),'true');
 tus('ArrowLeft');
 dogru('ArrowLeft closes only the submenu',!m.querySelector('.altMenu')&&m.matches(':popover-open')&&document.activeElement===alt);
-tus('Enter');tus('Escape');
-dogru('Escape closes only the submenu',!m.querySelector('.altMenu')&&m.matches(':popover-open'));
+tus('ArrowRight');tus('Escape');
+dogru('Escape closes only the submenu',!m.querySelector('.altMenu')&&m.matches(':popover-open')&&document.activeElement===alt);
+alt.click();
+esit('click on the submenu button opens it and focuses inside',[!!m.querySelector('.altMenu'),document.activeElement.textContent],[true,'X']);
+// opened by hover, focus still on the main button: Escape must still close only the submenu
+alt.focus();alt.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));await bek(400);
+dogru('hover opened it',!!m.querySelector('.altMenu')&&document.activeElement===alt);
+tus('Escape');
+dogru('Escape closes only the hover-opened submenu',!m.querySelector('.altMenu')&&m.matches(':popover-open'));
 tus('ArrowRight');q('.altMenu button').click();
 esit('submenu item runs and both close',[vurulan,m.matches(':popover-open')],['x',false]);
 // edge: opened at the bottom-right corner, the submenu stays inside the window
@@ -31,5 +38,11 @@ ba.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));await bek(400);
 bb.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));await bek(80);
 q('.altMenu').dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));await bek(400);
 esit('crossing B briefly keeps A open',q('.altMenu button').textContent,'a1');
+dogru('submenu lives inside #menu, so one dismiss closes both',m.contains(q('.altMenu')));
 document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));m.hidePopover();
 dogru('closed together',!m.matches(':popover-open'));
+// long labels do not wrap
+menu(20,20,[['Alt',[['Kısa',()=>{}],['Çok uzun bir etiket '.repeat(5),()=>{}]]]]);
+m.querySelector('button').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+const [k1,k2]=q('.altMenu').querySelectorAll('button');
+esit('long submenu label does not wrap',k2.offsetHeight,k1.offsetHeight);

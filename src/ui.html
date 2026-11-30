@@ -669,7 +669,7 @@ kbd{font:12px Consolas,monospace;padding:2px 6px;border-radius:6px;box-shadow:va
 .menu{overflow:visible} /* the submenu is absolutely placed outside the box */
 .menu button[aria-haspopup]::after{content:"▸";float:right;margin-left:14px}
 .menu .mBas{padding:8px 14px 4px;font-size:.78em;font-weight:600;opacity:.6}
-.altMenu{position:absolute;min-width:190px;max-height:calc(100vh - 16px);overflow:auto;padding:6px;border-radius:16px;background:var(--bg);color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.altMenu{position:absolute;width:max-content;white-space:nowrap;min-width:190px;max-height:calc(100vh - 16px);overflow:auto;padding:6px;border-radius:16px;background:var(--bg);color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .menu hr{border:0;border-top:1px solid var(--ln);margin:4px 8px}
 #tost{inset:auto auto 30px 50%;translate:-50% 0;margin:0;border:0;border-radius:20px;padding:10px 20px;background:var(--tx);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.28);align-items:center;gap:14px;max-width:calc(100vw - 48px)}
 #tost:popover-open{display:flex;animation:tost .3s cubic-bezier(.2,.9,.3,1.2)}
@@ -1251,7 +1251,8 @@ $('#menu').addEventListener('mouseover',e=>{
 $('#menu').onkeydown=e=>{
   const m=$('#menu'),f=document.activeElement,a=f.closest('.altMenu');
   if(e.key==='ArrowRight'&&Array.isArray(f._o?.[1])){e.preventDefault();return altAc(f,1)}
-  if(a&&(e.key==='ArrowLeft'||e.key==='Escape')){e.preventDefault();const s=m.querySelector('[aria-expanded=true]');altKapat();return s.focus()}
+  // Escape closes only the submenu whenever one is open (it may have been opened by hover)
+  if(m.querySelector('.altMenu')&&(e.key==='Escape'||(a&&e.key==='ArrowLeft'))){e.preventDefault();const s=m.querySelector('[aria-expanded=true]');altKapat();return s.focus()}
   if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
   const b=[...(a||m).querySelectorAll(':scope>button')],i=b.indexOf(f);
   b[(i+(e.key==='ArrowUp'?-1:1)+b.length)%b.length].focus();
