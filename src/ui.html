@@ -666,6 +666,10 @@ kbd{font:12px Consolas,monospace;padding:2px 6px;border-radius:6px;box-shadow:va
 .menu button:hover,.menu button:focus-visible{background:var(--ln);outline:0}
 .menu .teh{color:var(--kr)}
 .menu .sec::before{content:"✓";margin:0 8px 0 -6px}
+.menu{overflow:visible} /* the submenu is absolutely placed outside the box */
+.menu button[aria-haspopup]::after{content:"▸";float:right;margin-left:14px}
+.menu .mBas{padding:8px 14px 4px;font-size:.78em;font-weight:600;opacity:.6}
+.altMenu{position:absolute;min-width:190px;max-height:calc(100vh - 16px);overflow:auto;padding:6px;border-radius:16px;background:var(--bg);color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .menu hr{border:0;border-top:1px solid var(--ln);margin:4px 8px}
 #tost{inset:auto auto 30px 50%;translate:-50% 0;margin:0;border:0;border-radius:20px;padding:10px 20px;background:var(--tx);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.28);align-items:center;gap:14px;max-width:calc(100vw - 48px)}
 #tost:popover-open{display:flex;animation:tost .3s cubic-bezier(.2,.9,.3,1.2)}
@@ -830,7 +834,7 @@ kbd{font:12px Consolas,monospace;padding:2px 6px;border-radius:6px;box-shadow:va
 :root[data-skin=cam]:not([data-theme=dark]) .done .dot{background:rgba(255,255,255,.3)}
 :root[data-skin=cam]:not([data-theme=dark]) .ana{background:radial-gradient(130% 70% at 18% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),linear-gradient(180deg,color-mix(in srgb,var(--ye),#fff 15%),color-mix(in srgb,var(--ye),#000 6%))}
 :root[data-skin=cam]:not([data-theme=dark]) :is(.in,.seg,.sw,.cip){background:rgba(255,255,255,.3)}
-:root[data-skin=cam]:not([data-theme=dark]) :is(dialog,.menu){background:var(--cam),rgba(246,247,250,.55);backdrop-filter:blur(26px) saturate(1.5);box-shadow:var(--up)}
+:root[data-skin=cam]:not([data-theme=dark]) :is(dialog,.menu,.altMenu){background:var(--cam),rgba(246,247,250,.55);backdrop-filter:blur(26px) saturate(1.5);box-shadow:var(--up)}
 :root[data-skin=cam]:not([data-theme=dark]) dialog::backdrop{background:rgba(120,130,150,.18);backdrop-filter:blur(3px)}
 :root[data-skin=cam]:not([data-theme=dark]) #acilis{background:inherit}
 :root[data-skin=cam]:not([data-theme=dark]) ::-webkit-scrollbar-thumb{background:rgba(60,72,96,.22);border-color:transparent;background-clip:padding-box}
@@ -1200,27 +1204,56 @@ function tost(metin,eylem,fn){
   tostT=setTimeout(()=>t.hidePopover(),6000);
 }
 
-// Popup menu: og = [name, function, class] | null (separator) | 0 (skip)
+// Popup menu: og = [name, function, class] | [name, [items]] (one-level submenu) | 'Header' | null (separator) | 0 (skip)
 // When the button that opened the menu is pressed again, light dismiss closes the menu; the following click must not reopen it
 let basilan=null;
 addEventListener('pointerdown',e=>{
   basilan=e.target.closest('button');const m=$('#menu');
   if(basilan&&basilan===m.sahip&&m.matches(':popover-open')){m.kapanan=basilan;m.kapanT=performance.now()} // the toggle event comes after the click, it is marked here
 },true);
+const menuHtml=l=>l.map(o=>o===null?'<hr>':typeof o==='string'?`<div class="mBas" role="presentation">${esc(o)}</div>`
+  :Array.isArray(o[1])?`<button role="menuitem" aria-haspopup="menu" aria-expanded="false">${esc(o[0])}</button>`
+  :`<button role="${o[2]==='sec'?'menuitemradio" aria-checked="true':'menuitem'}" class="${o[2]||''}">${esc(o[0])}</button>`).join('');
+// buttons come in the same order as the item entries; headers and separators have no button
+const menuBagla=(k,l)=>{const it=l.filter(Array.isArray);k.querySelectorAll(':scope>button').forEach((b,i)=>b._o=it[i])};
+function altKapat(){const m=$('#menu');clearTimeout(m.hT);m.querySelector('.altMenu')?.remove();for(const b of m.querySelectorAll('[aria-expanded]'))b.setAttribute('aria-expanded','false')}
+function altAc(b,odak){
+  const m=$('#menu');altKapat();b.setAttribute('aria-expanded','true');
+  const a=document.createElement('div');a.className='altMenu';a.setAttribute('role','menu');a.innerHTML=menuHtml(b._o[1]);
+  menuBagla(a,b._o[1]);m.append(a);
+  // absolute inside #menu (a fixed child would be offset by the skin's backdrop-filter); measured after insert
+  const mr=m.getBoundingClientRect(),br=b.getBoundingClientRect(),w=a.offsetWidth,h=a.offsetHeight;
+  let x=br.right;if(x+w>innerWidth-8)x=Math.max(8,br.left-w);
+  a.style.left=x-mr.left+'px';a.style.top=Math.max(8,Math.min(br.top-6,innerHeight-8-h))-mr.top+'px';
+  if(odak)a.querySelector('button')?.focus();
+}
 function menu(x,y,og){
-  const m=$('#menu');og=og.filter(o=>o!==0);
+  const m=$('#menu');
   if(basilan&&basilan===m.kapanan&&performance.now()-m.kapanT<500){m.kapanan=null;return}
   m.sahip=basilan;
-  m.innerHTML=og.map((o,i)=>o?`<button role="menuitem" data-m="${i}" class="${o[2]||''}">${esc(o[0])}</button>`:'<hr>').join('');
-  m.onclick=e=>{const o=og[e.target.dataset.m];if(o){m.hidePopover();o[1]()}};
+  // drop headers with nothing under them, then leading/trailing/double separators
+  og=og.filter(o=>o!==0);og=og.filter((o,i)=>typeof o!=='string'||Array.isArray(og[i+1]));
+  og=og.filter((o,i)=>o!==null||(i>0&&og[i-1]!==null&&i<og.length-1));
+  clearTimeout(m.hT);m.innerHTML=menuHtml(og);menuBagla(m,og);
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(Array.isArray(b._o[1]))return altAc(b,1);m.hidePopover();b._o[1]()};
   m.hidePopover();m.showPopover();
   m.style.left=Math.max(8,Math.min(x,innerWidth-m.offsetWidth-8))+'px';
   m.style.top=Math.max(8,Math.min(y,innerHeight-m.offsetHeight-8))+'px';
-  m.querySelector('button').focus();
+  m.querySelector('button')?.focus();
 }
+// hover opens/switches a submenu after a delay, so the pointer can cross other buttons on the way to it
+$('#menu').addEventListener('mouseover',e=>{
+  const m=$('#menu');clearTimeout(m.hT);
+  const b=e.target.closest('button');if(!b||b.closest('.altMenu')||e.target.closest('.altMenu'))return;
+  if(b.getAttribute('aria-expanded')==='true')return;
+  m.hT=setTimeout(()=>Array.isArray(b._o[1])?altAc(b):altKapat(),250);
+});
 $('#menu').onkeydown=e=>{
+  const m=$('#menu'),f=document.activeElement,a=f.closest('.altMenu');
+  if(e.key==='ArrowRight'&&Array.isArray(f._o?.[1])){e.preventDefault();return altAc(f,1)}
+  if(a&&(e.key==='ArrowLeft'||e.key==='Escape')){e.preventDefault();const s=m.querySelector('[aria-expanded=true]');altKapat();return s.focus()}
   if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
-  const b=[...$('#menu').querySelectorAll('button')],i=b.indexOf(document.activeElement);
+  const b=[...(a||m).querySelectorAll(':scope>button')],i=b.indexOf(f);
   b[(i+(e.key==='ArrowUp'?-1:1)+b.length)%b.length].focus();
 };
 
