@@ -2467,7 +2467,7 @@ addEventListener('keydown',e=>{
   if(!S||!e.altKey||e.ctrlKey||e.shiftKey||!/^Digit[1-9]$/.test(e.code)||e.target.closest?.('input,textarea')||document.querySelector('dialog[open]'))return;
   const i=+e.code.slice(5)-1;if(S.uygulamalar[i]){e.preventDefault();uygAc(i)}
 });
-const uygMenu=(x,y,i)=>{const l=S.uygulamalar,u=l[i];menu(x,y,[[L('Aç','Open'),()=>uygAc(i)],/\.exe$/i.test(u.yol)?[L('Yönetici olarak aç','Open as administrator'),()=>uygAc(i,true)]:0,[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Yeniden adlandır','Rename'),[{ad:L('Ad','Name'),v:u.ad,zorunlu:1}]);if(v?.[0]){u.ad=v[0].slice(0,60);uygCiz();kaydet()}}],
+const uygMenu=(x,y,i)=>{const l=S.uygulamalar,u=l[i];menu(x,y,[[L('Aç','Open'),()=>uygAc(i)],/\.exe$/i.test(u.yol)?[L('Yönetici olarak aç','Open as administrator'),()=>uygAc(i,true)]:0,null,[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Yeniden adlandır','Rename'),[{ad:L('Ad','Name'),v:u.ad,zorunlu:1}]);if(v?.[0]){u.ad=v[0].slice(0,60);uygCiz();kaydet()}}],
   ...grup(L('Sıra','Order'),i>0&&[L('Sola taşı','Move left'),()=>{l.splice(i-1,0,l.splice(i,1)[0]);uygCiz();kaydet()}],i<l.length-1&&[L('Sağa taşı','Move right'),()=>{l.splice(i+1,0,l.splice(i,1)[0]);uygCiz();kaydet()}]),
   null,[L('Kaldır','Remove'),()=>{l.splice(i,1);uygCiz();kaydet();tost(`"${u.ad}${L('" kaldırıldı','" removed')}`,L('Geri al','Undo'),()=>{l.splice(i,0,u);uygCiz();kaydet()})},'teh'],null,kartAltMenu('uygulamalar')])};
 // Add dialog: pick a desktop shortcut or find a file with Browse
@@ -4084,7 +4084,7 @@ async function spMenu(x,y){
   const sonraki={off:['context',L('Listeyi tekrarla','Repeat the list')],context:['track',L('Bu şarkıyı tekrarla','Repeat this track')],track:['off',L('Tekrarı kapat','Turn repeat off')]}[spDurum.repeat]||['off',L('Tekrarı kapat','Turn repeat off')];
   menu(x,y,[L('Çalma','Playback'),[spDurum.shuffle?L('Karışık çalmayı kapat','Turn shuffle off'):L('Karışık çal','Shuffle'),()=>spKomut('shuffle',{on:!spDurum.shuffle})],
     [sonraki[1],()=>spKomut('repeat',{mod:sonraki[0]})],
-    ...(cihazlar.length?[null,L('Cihaz','Device'),...cihazlar.map(d=>[L('Şurada çal: ','Play on ')+d.name,()=>spKomut('transfer',{id:d.id},L('Çalma aktarıldı: ','Playback moved to ')+d.name)])]:[]),
+    ...grup(L('Cihaz','Device'),...cihazlar.map(d=>[L('Şurada çal: ','Play on ')+d.name,()=>spKomut('transfer',{id:d.id},L('Çalma aktarıldı: ','Playback moved to ')+d.name)])),
     spDurum.url?null:0,spDurum.url?[L('Spotify’da aç','Open in Spotify'),()=>api('/api/open',{url:spDurum.url})]:0,null,kartAltMenu('spotify')]);
 }
 // Seek: click on the bar or the arrow keys (±10 s); the bar moves at once
