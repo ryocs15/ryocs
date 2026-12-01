@@ -8,6 +8,9 @@ A test file is the body of an async function. Helpers on window.RT:
   RT.dogru(name, value)             truthy
   RT.bek(ms), RT.q(selector), RT.FIX (tests/fixtures/*.json by file name without .json)
 First-line options:  // dil: tr|en|pl|es, or several as pl,es (runs once per language; default en)     // sure: <virtual ms>   (default 15000)
+  // bundle: shipped   runs on the shipped src/ui.gen.html instead of the test build target/ui.test.html (which has window.R)
+Also on RT: NAMES (functions that must be on window: Rust's and the inline handlers'), SHIPPED (shipped page text; only if the test uses it).
+The test build is made once with npm run build:test before the tests. Tests read the page's state through window.R and set it with R.set({...}).
 Window errors fail the test. Exit code 1 when anything fails.
 """
 import datetime as dt
@@ -62,8 +65,19 @@ def doldur(kalip, *degerler):
     return ''.join(x + y for x, y in zip(p, list(degerler) + ['']))
 
 
+SHIPPED = os.path.join(KOK, 'src', 'ui.gen.html')
+TEST_BUILD = os.path.join(KOK, 'target', 'ui.test.html')
+
+
+def published_names():
+    """Functions called from outside the bundle: by Rust (src/main.rs evaluate_script) and by inline on…="f(…)" handlers in the sources."""
+    k = ''.join(open(f, encoding='utf-8').read() for f in [os.path.join(KOK, 'src', 'ui', 'index.html')]
+                + glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
+    return sorted({'gizlendi', 'kapandi', 'kaydetSimdi', 'pencereDurum'} | set(re.findall(r'\bon\w+="(\w+)\(', k)))
+
+
 def sayfa(test, dil):
-    s = open(os.path.join(KOK, 'src', 'ui.gen.html'), encoding='utf-8').read()
+    s = open(SHIPPED if re.search(r'^//\s*bundle:\s*shipped', test, re.M) else TEST_BUILD, encoding='utf-8').read()
     # the dictionaries go in as the server does (src/main.rs soz_js)
     soz = {d: json.load(open(os.path.join(KOK, 'src', 'dil', d + '.json'), encoding='utf-8')) for d in ('pl', 'es')}
     s = s.replace('__SOZ__', js(soz), 1)
@@ -72,11 +86,12 @@ def sayfa(test, dil):
     on = ("<script>window.HATA=[];addEventListener('error',e=>HATA.push(e.message+' @'+e.lineno));"
           f"try{{localStorage.dil='{dil}'}}catch{{}}"
           "window.fetch=async p=>({json:async()=>p==='/api/state'?{durum:'ok',veri:%s}:p.split('?')[0]==='/api/weather'?{durum:'ok',veri:%s}:p.startsWith('/api/calendar')?{durum:'ok',veri:{items:%s,takvimler:[{id:'primary',ad:'Ana',renk:'#8fb996',yaz:true}]}}:p==='/api/kisayollar'?{durum:'ok',veri:%s}:p==='/api/simgeler'?{durum:'ok',veri:{}}:p==='/api/haber'?{durum:'ok',veri:%s}:p==='/api/uygulama'?{durum:'ok'}:{durum:'kimlik_yok'}});"
-          "window.RT={ok:0,fail:[],FIX:%s,"
+          "window.RT={ok:0,fail:[],FIX:%s,NAMES:%s,SHIPPED:%s,"
           "esit(a,g,b){const x=JSON.stringify(g),y=JSON.stringify(b);if(x===y)this.ok++;else this.fail.push(a+': '+x+' != '+y)},"
           "dogru(a,v){if(v)this.ok++;else this.fail.push(a)},bek:ms=>new Promise(r=>setTimeout(r,ms)),q:s=>document.querySelector(s)};"
           "RT.esit=RT.esit.bind(RT);RT.dogru=RT.dogru.bind(RT);</script>")
-    on = doldur(on, js(st), js(hv), js(ev), js(ks), js(hb), js(fix))
+    on = doldur(on, js(st), js(hv), js(ev), js(ks), js(hb), js(fix), js(published_names()),
+                js(open(SHIPPED, encoding='utf-8').read() if 'RT.SHIPPED' in test else ''))
     son = ("<script>setTimeout(async()=>{try{\n%s\n}catch(e){RT.fail.push('exception: '+(e.stack||e))}"
            "const h=HATA.filter(m=>!/ResizeObserver loop/.test(m));for(const m of h)RT.fail.push('window error: '+m);"
            "const p=document.createElement('pre');p.id='SONUC';p.textContent=JSON.stringify({ok:RT.ok,fail:RT.fail});document.body.append(p)},2500)</script>")
@@ -127,6 +142,7 @@ def main():
     if not EDGE:
         print('SKIP ui tests: Microsoft Edge not found')
         return 0
+    subprocess.run('npm run build:test', shell=True, cwd=KOK, check=True)
     ok = sozdizimi()
     sys.path.insert(0, os.path.join(KOK, 'tools'))
     import ceviri

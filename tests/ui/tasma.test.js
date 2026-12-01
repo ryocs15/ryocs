@@ -27,18 +27,18 @@ const bak=(yer,kok)=>{
 await bek(800);
 // air quality words in a weather tile as narrow as the card makes them (3 tiles per row on a small card); the demo weather has no air quality
 {const g=document.createElement('div');g.className='hvDet';g.style.width='260px';document.querySelector('[data-kart=hava]').append(g);
- for(const v of [10,30,50,70,90,120]){g.innerHTML=havaKalite({european_aqi:v,pm2_5:5});bak('air quality '+v,g)}g.remove()}
+ for(const v of [10,30,50,70,90,120]){g.innerHTML=R.havaKalite({european_aqi:v,pm2_5:5});bak('air quality '+v,g)}g.remove()}
 bak('dashboard',document.querySelector('main'));
 for(const gen of ['',420]){
-  for(const k of Object.keys(KART_AYAR)){kartAyar(k);const d=document.querySelector('dialog[open]');if(gen)d.style.width=gen+'px';await bek(30);bak(k+(gen&&' '+gen),d);d.close()}
-  ayarAc();const d=$('#ayarlar');if(gen)d.style.width=gen+200+'px';
+  for(const k of Object.keys(R.KART_AYAR)){R.kartAyar(k);const d=document.querySelector('dialog[open]');if(gen)d.style.width=gen+'px';await bek(30);bak(k+(gen&&' '+gen),d);d.close()}
+  R.ayarAc();const d=R.$('#ayarlar');if(gen)d.style.width=gen+200+'px';
   await bek(50);
   for(const b of document.querySelectorAll('#ayarlar .ayNav [role=tab]')){b.click();await bek(30);bak('settings/'+b.dataset.b+(gen&&' '+gen),d)}
   d.close();d.style.width='';
 }
 // right-click clock menu and its open Model submenu: no cut text, menu and submenu inside the window (also at the right edge, where the submenu flips left)
 for(const [yer,x] of [['clock menu',300],['clock menu at right edge',innerWidth]]){
-  saatMenu(x,60);const m=$('#menu');
+  R.saatMenu(x,60);const m=R.$('#menu');
   m.querySelector('[aria-haspopup]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await bek(30);
   const a=m.querySelector('.altMenu');
   if(!a){bulunan.add(yer+': submenu did not open');m.hidePopover();continue}
@@ -47,9 +47,9 @@ for(const [yer,x] of [['clock menu',300],['clock menu at right edge',innerWidth]
     if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)bulunan.add(`${yer}: ${ad} outside the window`);
     for(const e of k.querySelectorAll(':scope>button,:scope>.mBas'))if(e.scrollWidth>e.clientWidth+1)bulunan.add(`${yer}: "${e.innerText.trim()}" cut`);
   }
-  if(x===innerWidth&&a.getBoundingClientRect().left>=$('#menu button').getBoundingClientRect().right)bulunan.add(yer+': submenu did not flip left');
+  if(x===innerWidth&&a.getBoundingClientRect().left>=R.$('#menu button').getBoundingClientRect().right)bulunan.add(yer+': submenu did not flip left');
   m.hidePopover();
 }
 // Spanish month titles: only the first letter is raised (text-transform:capitalize gave "Noviembre De 2026")
-RT.esit('calendar title not capitalized word by word',getComputedStyle($('.head h1')).textTransform,'none');
+RT.esit('calendar title not capitalized word by word',getComputedStyle(R.$('.head h1')).textTransform,'none');
 dogru('translated texts fit'+(bulunan.size?': '+[...bulunan].join(' | '):''),!bulunan.size);

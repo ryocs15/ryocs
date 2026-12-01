@@ -10,48 +10,48 @@ window.fetch=async(p,a)=>{
 const d=new Date(2026,10,4,18,5);
 
 // time format
-esit('12 h by default in en-US',[OTO12,saat(d),saatS('07:30'),saat24(d)],[true,'6:05 PM','7:30 AM','18:05']);
-S.ayar.saatBicim='h24';esit('24 h when chosen',[saat(d),saatS('07:30')],['18:05','07:30']);
-S.ayar.saatBicim='h12';esit('12 h when chosen',saat(new Date(2026,0,1,0,7)),'12:07 AM');
-esit('second clock follows the format',dilimSaat('UTC',new Date(Date.UTC(2026,0,1,15,4))),'03:04 PM');
-S.ayar.saatBicim='h24';esit('second clock in 24 h',dilimSaat('UTC',new Date(Date.UTC(2026,0,1,15,4))),'15:04');
-delete S.ayar.saatBicim;
-esit('datetime-local stays 24 h',yerel(d),'2026-11-04T18:05');
+esit('12 h by default in en-US',[R.OTO12,R.saat(d),R.saatS('07:30'),R.saat24(d)],[true,'6:05 PM','7:30 AM','18:05']);
+R.S.ayar.saatBicim='h24';esit('24 h when chosen',[R.saat(d),R.saatS('07:30')],['18:05','07:30']);
+R.S.ayar.saatBicim='h12';esit('12 h when chosen',R.saat(new Date(2026,0,1,0,7)),'12:07 AM');
+esit('second clock follows the format',R.dilimSaat('UTC',new Date(Date.UTC(2026,0,1,15,4))),'03:04 PM');
+R.S.ayar.saatBicim='h24';esit('second clock in 24 h',R.dilimSaat('UTC',new Date(Date.UTC(2026,0,1,15,4))),'15:04');
+delete R.S.ayar.saatBicim;
+esit('datetime-local stays 24 h',R.yerel(d),'2026-11-04T18:05');
 // the second clock is not shown twice when it is the computer's own zone
 const yerelTz=Intl.DateTimeFormat().resolvedOptions().timeZone;
-if(SAAT2[yerelTz]!==undefined){S.ayar.saat2=yerelTz;ustSon='';ustCiz();dogru('own zone not repeated',q('#saat2').hidden||!q('#saat2').textContent.startsWith(SAAT2[yerelTz]+' '))}
+if(R.SAAT2[yerelTz]!==undefined){R.S.ayar.saat2=yerelTz;R.set({ustSon:''});R.ustCiz();dogru('own zone not repeated',q('#saat2').hidden||!q('#saat2').textContent.startsWith(R.SAAT2[yerelTz]+' '))}
 
 // first day of the week: 1 Nov 2026 is a Sunday
 const ilk=()=>[...q('#grid').children].slice(0,7).map(x=>x.textContent);
 const bosluk=()=>q('#grid').querySelectorAll(':scope>span').length;
-ref=new Date(2026,10,1);gorunum='ay';izgara();
-esit('Sunday first in en-US',[OTO_HB,ilk()[0],ilk()[6],bosluk()],[0,'Sun','Sat',0]);
-S.ayar.haftaBasi='pzt';izgara();
+R.set({ref:new Date(2026,10,1)});R.set({gorunum:'ay'});R.izgara();
+esit('Sunday first in en-US',[R.OTO_HB,ilk()[0],ilk()[6],bosluk()],[0,'Sun','Sat',0]);
+R.S.ayar.haftaBasi='pzt';R.izgara();
 esit('Monday first when chosen',[ilk()[0],bosluk()],['Mon',6]);
-gorunum='hafta';ref=new Date(2026,10,4);
-esit('week view starts on Monday',gunStr(aralik().bas),'2026-11-02');
-S.ayar.haftaBasi='paz';esit('week view starts on Sunday',gunStr(aralik().bas),'2026-11-01');
-gorunum='ay';ref=new Date();ref.setHours(0,0,0,0);delete S.ayar.haftaBasi;
+R.set({gorunum:'hafta'});R.set({ref:new Date(2026,10,4)});
+esit('week view starts on Monday',R.gunStr(R.aralik().bas),'2026-11-02');
+R.S.ayar.haftaBasi='paz';esit('week view starts on Sunday',R.gunStr(R.aralik().bas),'2026-11-01');
+R.set({gorunum:'ay'});R.set({ref:new Date()});R.ref.setHours(0,0,0,0);delete R.S.ayar.haftaBasi;
 
 // units: °F, mph, inch in en-US; the request asks for them and the labels follow the data
-istek.length=0;await hava();
+istek.length=0;await R.hava();
 dogru('weather asked in °F',istek.some(x=>x.startsWith('/api/weather?birim=f ')));
 dogru('mph shown',q('#hava .now').textContent.includes('6 mph'));
 dogru('inch shown',q('#havaEk')?.textContent.includes('0.01 in')??true);
-S.ayar.birim='c';istek.length=0;await hava();
+R.S.ayar.birim='c';istek.length=0;await R.hava();
 dogru('metric when chosen',istek.some(x=>x.startsWith('/api/weather '))&&q('#hava .now').textContent.includes('km/h'));
-delete S.ayar.birim;
+delete R.S.ayar.birim;
 
 // public holidays: by region, a chosen country, or off
-esit('holidays by region',tatilId(),'en.usa#holiday@group.v.calendar.google.com');
-S.ayar.tatil='turkish';esit('chosen country',tatilId(),'en.turkish#holiday@group.v.calendar.google.com');
-S.ayar.tatil='yok';esit('off',tatilId(),'yok');
-istek.length=0;await takvimAl(new Date(2026,10,1),new Date(2026,11,1),true);
+esit('holidays by region',R.tatilId(),'en.usa#holiday@group.v.calendar.google.com');
+R.S.ayar.tatil='turkish';esit('chosen country',R.tatilId(),'en.turkish#holiday@group.v.calendar.google.com');
+R.S.ayar.tatil='yok';esit('off',R.tatilId(),'yok');
+istek.length=0;await R.takvimAl(new Date(2026,10,1),new Date(2026,11,1),true);
 dogru('calendar request carries the choice',istek.some(x=>x.includes('"tatil":"yok"')));
-S.ayar.tatil='bilinmeyen';esit('unknown value falls back',tatilId(),'en.usa#holiday@group.v.calendar.google.com');
-delete S.ayar.tatil;
+R.S.ayar.tatil='bilinmeyen';esit('unknown value falls back',R.tatilId(),'en.usa#holiday@group.v.calendar.google.com');
+delete R.S.ayar.tatil;
 
 // the new settings exist in the card dialogs
-kartAyar('saat');await bek(100);dogru('clock: time format setting',!!q('#sor [data-a="saatBicim"]'));
-kartAyar('takvim');await bek(100);dogru('calendar: week start and holidays',!!q('#sor [data-a="haftaBasi"]')&&q('#sor select[data-a="tatil"]')?.options.length===19);
-kartAyar('hava');await bek(100);dogru('weather: units',!!q('#sor [data-a="birim"]'));
+R.kartAyar('saat');await bek(100);dogru('clock: time format setting',!!q('#sor [data-a="saatBicim"]'));
+R.kartAyar('takvim');await bek(100);dogru('calendar: week start and holidays',!!q('#sor [data-a="haftaBasi"]')&&q('#sor select[data-a="tatil"]')?.options.length===19);
+R.kartAyar('hava');await bek(100);dogru('weather: units',!!q('#sor [data-a="birim"]'));

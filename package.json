@@ -4,7 +4,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "build": "node tools/paketle.mjs",
-    "build:test": "node tools/paketle.mjs"
+    "build:test": "node tools/paketle.mjs --test"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

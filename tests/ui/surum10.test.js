@@ -2,15 +2,15 @@
 // sure: 20000
 // 1.0: every background animation shows moving objects, new themes are offered, every settings category has its panel
 const {esit,dogru,q,bek}=RT;
-S.ayar.anim=true;ayarUygula();
+R.S.ayar.anim=true;R.ayarUygula();
 const bos=[];
-for(const o of q('#aArka').options){if(o.value==='yok')continue;S.ayar.arka=o.value;ayarUygula();await bek(30);
+for(const o of q('#aArka').options){if(o.value==='yok')continue;R.S.ayar.arka=o.value;R.ayarUygula();await bek(30);
   const g=[...document.querySelectorAll('#arka i')].filter(i=>getComputedStyle(i).display!=='none'&&getComputedStyle(i).animationName!=='none');
   if(!g.length)bos.push(o.value||'isik')}
 esit('every background has animated objects',bos,[]);
-S.ayar.arka='lav';ayarUygula();await bek(30);
+R.S.ayar.arka='lav';R.ayarUygula();await bek(30);
 dogru('lava lamp: blobs start at the bottom and rise',[...document.querySelectorAll('#arka i')].every(i=>getComputedStyle(i).animationName==='lav'&&parseFloat(getComputedStyle(i).top)>innerHeight*.5));
-ayarAc();await bek(200);
+R.ayarAc();await bek(200);
 dogru('new themes in the picker',['nane','seftali','okyanus','erik'].every(v=>q(`#aTemaDiger [data-v="${v}"], #aTemaDiger [data-t="${v}"]`)||q('#aTemaDiger').innerHTML.includes(TEMALAR[v].ad)));
 const kat=[...document.querySelectorAll('.ayNav [data-b]')].map(b=>b.dataset.b);
 esit('categories',kat,['profil','gorunum','kartlar','bildirim','takvim','odak','bolge','genel','hesaplar','gizlilik','veri']);

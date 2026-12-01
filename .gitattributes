@@ -1,1 +1,2 @@
-src/ui.gen.html linguist-generated
+src/ui.gen.html linguist-generated eol=lf
+src/ui/** eol=lf

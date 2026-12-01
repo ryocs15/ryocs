@@ -23,8 +23,8 @@ const tara=etiket=>{for(const e of document.querySelectorAll('button,input:not([
   const n=(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')&&document.getElementById(e.getAttribute('aria-labelledby'))?.textContent||e.title||e.textContent||e.placeholder||e.closest('label')?.textContent||lbl?.textContent||e.value&&e.type==='submit'||'').toString().trim();
   if(!n)adsiz.add(etiket+': '+e.outerHTML.slice(0,90))}};
 document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-for(const k of ['kur','sistem','pano','mail'])kartAc(k,true);await bek(300);tara('main');
-for(const k of Object.keys(KART_AD)){kartAyar(k);await bek(60);tara('card settings '+k);q('dialog[open] [data-kapat]')?.click();await bek(250)}
-ayarAc();await bek(300);for(const b of document.querySelectorAll('.ayNav [data-b]')){b.click();await bek(60);tara('settings '+b.dataset.b)}
+for(const k of ['kur','sistem','pano','mail'])R.kartAc(k,true);await bek(300);tara('main');
+for(const k of Object.keys(R.KART_AD)){R.kartAyar(k);await bek(60);tara('card settings '+k);q('dialog[open] [data-kapat]')?.click();await bek(250)}
+R.ayarAc();await bek(300);for(const b of document.querySelectorAll('.ayNav [data-b]')){b.click();await bek(60);tara('settings '+b.dataset.b)}
 document.querySelectorAll('dialog[open]').forEach(d=>d.close());
 esit('every control has a name',[...adsiz],[]);

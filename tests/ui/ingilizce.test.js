@@ -12,16 +12,16 @@ const bul=new Map();
 const tara=etiket=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   for(let n;n=w.nextNode();){const t=n.nodeValue.trim(),e=n.parentElement;if(!t||!TRW.test(t)||e.closest('script,style,pre'))continue;if(e.closest('[hidden]')&&!e.closest('dialog[open]'))continue;if(!izinli(t))bul.set(t.slice(0,90),etiket)}
   for(const e of document.querySelectorAll('[title],[aria-label],[placeholder]'))for(const k of ['title','aria-label','placeholder']){const t=e.getAttribute(k);if(t&&TRW.test(t)&&!izinli(t))bul.set('@'+k+': '+t.slice(0,90),etiket)}};
-for(const k of ['kur','sistem','pano','mail'])kartAc(k,true);await bek(300);tara('main');
+for(const k of ['kur','sistem','pano','mail'])R.kartAc(k,true);await bek(300);tara('main');
 document.querySelectorAll('main [data-kart]').forEach(k=>k.classList.add('genis'));
-for(const k of Object.keys(KART_AD)){kartAyar(k);await bek(60);tara('card settings: '+k);q('dialog[open] [data-kapat]')?.click();await bek(30)}
-ayarAc();await bek(400);
+for(const k of Object.keys(R.KART_AD)){R.kartAyar(k);await bek(60);tara('card settings: '+k);q('dialog[open] [data-kapat]')?.click();await bek(30)}
+R.ayarAc();await bek(400);
 for(const b of document.querySelectorAll('.ayNav button')){b.click();await bek(80);tara('settings: '+b.textContent)}
 document.querySelectorAll('dialog[open]').forEach(d=>d.close());
 const ara=q('#ara');ara.focus();
 for(const v of ['a','zzqx']){ara.value=v;ara.dispatchEvent(new Event('input',{bubbles:true}));await bek(200);tara('search '+v)}
 ara.value='';ara.dispatchEvent(new Event('input',{bubbles:true}));
-for(const k of Object.keys(KART_AD)){const el=q(`[data-kart="${k}"]`);if(!el)continue;const r=el.getBoundingClientRect();
+for(const k of Object.keys(R.KART_AD)){const el=q(`[data-kart="${k}"]`);if(!el)continue;const r=el.getBoundingClientRect();
   el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+5,clientY:r.top+5}));await bek(40);tara('menu: '+k);q('#menu').hidePopover?.()}
-sayimPencere();await bek(80);tara('countdowns');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+R.sayimPencere();await bek(80);tara('countdowns');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
 esit('Turkish text in the English UI',[...bul].map(([t,e])=>e+' | '+t),[]);

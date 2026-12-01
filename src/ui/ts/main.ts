@@ -1,19 +1,23 @@
 // @ts-nocheck
+import { publish } from './publish';
+import * as mod from './main';
+// set by the inline scripts that run first (erken.ts in <head>, acilis.ts at the top of <body>)
+declare const DIL, BOLGE, SOZ, PLR, L, Ln, Lf, yz, LOC, TEMALAR, selamAd, selamYazi, gunesO: any;
 // Static HTML text is written in Turkish; in English it is replaced once at startup (exact text and title/aria-label/placeholder/alt). Dynamic text uses L().
 if(DIL!=='tr'){const T={"Alarmlar":"Alarms","Çevirici":"Converter","Dil ve bölge":"Language and region","Kişisel":"Personal","Özellikler":"Features","Kartlar ve yerleşim":"Cards and layout","Bildirimler":"Notifications","Gizlilik ve güvenlik":"Privacy and security","Veri ve yedekler":"Data and backups","Hatırlatmalar":"Reminders","Hava uyarısı":"Weather alert","sabah, bugün yağış, don, fırtına, kar, kuvvetli rüzgâr, aşırı sıcak ya da kötü hava kalitesi bekleniyorsa":"in the morning, if rain, frost, thunderstorms, snow, strong wind, extreme heat or poor air is expected today","Yarının havası":"Tomorrow's weather","akşam 18:00'den sonra bir kez, ana şehir için":"once after 6 pm, for the main city","Rahatsız etme":"Do not disturb","Odaklanırken sessiz":"Quiet while focusing","çalışma turunda bildirimler bekletilir, tur bitince tek bildirim olarak gelir":"notifications are held during a work round and arrive as one when it ends","Görev hatırlatıcıları görevin kendi zamanıyla, kur alarmları döviz kartında bir kura tıklanarak kurulur.":"Task reminders use the task's own time; rate alerts are set by clicking a rate on the currency card.","Klavye":"Keyboard","Geliştirici":"Developer","Geliştirici seçenekleri":"Developer options","tanı ve test araçlarını gösterir; Ctrl+F aramasında da çıkarlar":"shows the diagnostic and test tools; they also appear in Ctrl+F search","Kare hızı":"Frame rate","animasyonlar takılıyorsa: 3 sn olduğu gibi, 3 sn arka plan gizli ölçer":"if animations stutter: measures 3 s as is, 3 s with the background hidden","Ölç":"Measure","kartlar üst üste biniyorsa: sütunlardaki kartları ve çakışmaları listeler":"if cards overlap: lists the cards in each column and the overlaps","Denetle":"Check","Hakkında":"About","Pano geçmişi bellekte tutulur ve RYOCS kapanınca silinir; yalnız sabitlediklerin şifreli olarak saklanır. Dışa aktarılan dosya ve parolasız OneDrive kopyası şifresizdir.":"Clipboard history is kept in memory and cleared when RYOCS closes; only what you pin is stored, encrypted. The exported file and an OneDrive copy without a password are not encrypted.","Uygulama":"App","Efektler":"Effects","Yerleşim":"Layout","Başlangıç ve pencere":"Startup and window","Bildirimler ve güncellemeler":"Notifications and updates","Lav lambası":"Lava lamp","Kar":"Snow","Ateş böceği":"Fireflies","Rastgele":"Random","Saat biçimi, haftanın ilk günü, hava birimleri ve resmî tatiller ilgili kartın ayarlarındadır.":"Time format, first day of the week, weather units and public holidays are in the settings of each card.","Hata kaydı":"Error log","bir sorunu bildirirken işe yarar":"useful when reporting a problem","Aç":"Open","Ayarlarda ara":"Search settings","Göster / gizle kısayolu":"Show / hide shortcut","Güncellemeler":"Updates","Şimdi denetle":"Check now","Ay":"Month","Hafta":"Week","Bugün":"Today","Uygulamalar ve oyunlar":"Apps and games","Görevler":"Tasks","Alışkanlıklar":"Habits","Ekle":"Add","Haberler":"News","Hava durumu yükleniyor…":"Loading weather…","Odak":"Focus","Döviz ve altın":"Currency and gold","Sistem":"System","Ekran süresi":"Screen time","Pano":"Clipboard","Temizle":"Clear","Ayarlar":"Settings","Görünüm":"Appearance","Kartlar":"Cards","Takvim":"Calendar","Genel ve bildirimler":"General and notifications","Hesaplar":"Accounts","Veri":"Data","Temel temalar":"Basic themes","Diğer temalar":"Other themes","Otomatik geçiş":"Automatic switch","gündüz ve gece için iki tema arasında kendiliğinden geçer":"switches between two themes for day and night","Kapalı":"Off","Gün ışığı":"Daylight","Gündüz / gece":"Day / night","otomatik geçişte kullanılan temalar":"themes used by the automatic switch","Cam görünüm":"Glass look","yalnızca açık temada: saydam, parlak yüzeyler":"light themes only: translucent, glossy surfaces","Vurgu rengi":"Accent color","düğmeler, çubuklar, anahtarlar ve odak çerçevesi":"buttons, bars, switches and the focus ring","Arka plan":"Background","kartların arkasında hareketli desen":"animated pattern behind the cards","Yok":"None","Işık":"Light","Kabarcık":"Bubbles","Şerit":"Ribbon","Geometri":"Geometry","Dalga":"Wave","Yıldız":"Stars","Animasyonlar":"Animations","Anahtarla kartı aç ya da kapat; kapatılan kart açılınca eski yerine döner. “Ayarlar” kartın kendi ayarlarını açar (kartta boş bir yere sağ tıklayarak da açılır).":"Turn a card on or off with the switch; a closed card returns to its old place when reopened. “Settings” opens the card's own settings (also by right-clicking an empty spot on the card)","Genel":"General","Uygulama simgeleri":"App icons","Küçük":"Small","Orta":"Medium","Büyük":"Large","Kart yerleşimi":"Card layout","kartları başlıklarından sürükleyerek yerlerini, aralarındaki boşluktan sürükleyerek boyutlarını değiştirebilirsin":"drag cards by their titles to move them, and the gaps between them to resize","Varsayılana dön":"Reset to default","Yerleşim yedekleri":"Layout backups","kartların yeri, boyutu ve açık/kapalı durumu; uygulamadan önceki hâl \"Önceki yerleşim\" olarak saklanır":"card places, sizes and open/closed state; the state before applying is kept as \"Previous layout\"","Kaydet":"Save","Uygula":"Apply","Sil":"Delete","Hava durumu şehri":"Weather city","Yer listeleri: GeoNames (CC BY 4.0)":"Place lists: GeoNames (CC BY 4.0)","Listeden seç":"Pick from list","İkinci saat":"Second clock","saat kartında; aynı saat dilimindeysen Türkiye gösterilir":"on the clock card; if you are in the same time zone, Turkey is shown","Çalışma süresi (dk)":"Work time (min)","Mola süresi (dk)":"Break time (min)","Günlük hedef (tur)":"Daily goal (rounds)","kart büyükken ilerlemesi görünür":"progress shows when the card is large","Etkinlik bildirimi":"Event notification","takvim etkinliğinden önce (süre: takvim kartının ayarlarında)":"before a calendar event (how long: in the calendar card settings)","Etkinlik görünümü":"Event look","Türe göre renk ve simge. Tek bir etkinliği değiştirmek için etkinliğe tıklayıp “Renk ve simge”yi seç.":"Color and icon by type. To change a single event, click it and choose “Color and icon”.","Gösterilen takvimler":"Calendars shown","Adın":"Your name","selamlarda sana adınla hitap edilir":"greetings use your name","Profil fotoğrafı":"Profile picture","yoksa adının baş harfi gösterilir":"your initial is shown if empty","Seç":"Choose","Kaldır":"Remove","PIN kilidi":"PIN lock","Windows açılınca başlat":"Start with Windows","tepside, pencere açılmadan başlar":"starts in the tray without opening the window","Göster / gizle":"Show / hide","her yerden":"from anywhere","Kapat düğmesi":"Close button","RYOCS tepside çalışmaya devam eder; çıkmak için simgeye sağ tıklayın":"RYOCS keeps running in the tray; right-click the icon to exit","Sabah özeti":"Morning summary","Ek Gmail hesapları":"Extra Gmail accounts","yalnızca mail; takvim ana Google hesabında kalır":"mail only; the calendar stays with the main Google account","Outlook kimliği":"Outlook ID","Gmail ekle":"Add Gmail","Outlook ekle":"Add Outlook","Outlook uygulama kaydı ve kurulum adımları":"Outlook app registration and setup steps","Kart yüksekliği":"Card height","kartlar boşluğu doldursun ya da içerikleri kadar olsun":"cards fill the free space or are as tall as their content","Boşluğu doldur":"Fill the space","İçeriği kadar":"Fit content","Haftalık özet":"Weekly summary","pazar 20:00'de bir kez; istediğin zaman Ctrl+F → özet":"once on Sunday at 20:00; any time with Ctrl+F → summary","günün ilk açılışında görevler, etkinlikler ve hava":"tasks, events and weather on the first open of the day","Kısayollar":"Shortcuts","Ctrl+F ara · Ctrl+N yeni öğe · Ctrl+, ayarlar · F5 yenile":"Ctrl+F search · Ctrl+N new item · Ctrl+, settings · F5 refresh","Göreve çift tık: düzenle · Sağ tık: menü · Alt+↑/↓: görevi taşı":"Task double-click: edit · Right-click: menu · Alt+↑/↓: move task","Notlarda Ctrl+Enter: yapılacak kutusu ekle / işaretle":"In notes Ctrl+Enter: add / tick a checkbox","Google Takvim":"Google Calendar","Kimlikler":"Credentials","Bağla":"Connect","Gelişmiş":"Advanced","kimlikleri config.json dosyasında elle düzenle":"edit the credentials in config.json by hand","Dosyayı aç":"Open file","Yedekten geri yükle":"Restore from backup","her gün otomatik, son 14 gün":"automatic every day, last 14 days","Yükle":"Load","OneDrive ile eşitle":"Sync with OneDrive","kapalı":"off","Çöz…":"Resolve…","Yedek klasörü":"Backup folder","Klasörü aç":"Open folder","Dışa / içe aktar":"Export / import","tüm veriler tek bir JSON dosyasında, şifresiz: güvenli bir yerde sakla":"all data in a single JSON file, not encrypted: keep it somewhere safe","Şifreleme":"Encryption","veriler bu Windows hesabına kilitli; Windows yeniden kurulursa yalnız dışa aktarılan dosya açılır":"the data is locked to this Windows account; after a Windows reinstall only an exported file opens","Parola…":"Password…","Dışa aktar":"Export","İçe aktar":"Import","Simge durumuna küçült":"Minimize","Önceki boyutuna getir":"Restore down","Kapat (tepside çalışmaya devam eder)":"Close (keeps running in the tray)","Yenile":"Refresh","Yenile (F5)":"Refresh (F5)","Profil":"Profile","Hızlı bağlantılar":"Quick links","Ara ya da komut yaz (Ctrl+F)":"Search or type a command (Ctrl+F)","Uygulamalar, görevler, notlar, etkinlikler, bağlantılar ve komutlar":"Apps, tasks, notes, events, links and commands","Ara":"Search","Ayarlar (Ctrl+,)":"Settings (Ctrl+,)","Saat":"Clock","Takvim görünümü":"Calendar view","Bugüne dön":"Back to today","Önceki":"Previous","Sonraki":"Next","Uygulama ekle":"Add app","Uygulama ya da oyun ekle":"Add an app or game","Uygulama ara…  Enter: ilkini aç":"Search apps…  Enter: open the first","Uygulama ara":"Search apps","Yapılacaklar ve alışkanlıklar":"Tasks and habits","Liste":"List","Süzgeci kaldır":"Remove filter","Liste seçenekleri":"List options","Yeni görev (Ctrl+N)":"New task (Ctrl+N)","Yeni görev":"New task","Hatırlatma zamanı ekle":"Add a reminder time","Hatırlatma zamanı":"Reminder time","Notlar":"Notes","Not listesi":"Note list","Aklındakini yaz…  Ctrl+Enter: yapılacak kutusu":"Write what's on your mind…  Ctrl+Enter: checkbox","Not":"Note","Haberleri yenile":"Refresh news","Haber kategorisi":"News category","Hava durumu":"Weather","Ses düzeyi":"Volume","Başlat":"Start","Sıfırla":"Reset","Mailleri yenile":"Refresh mail","Pano geçmişi":"Clipboard history","Geçmişi temizle":"Clear history","Ayar kategorileri":"Settings categories","Kapat":"Close","Kapat (Esc)":"Close (Esc)","Otomatik tema geçişi":"Automatic theme switch","Gündüz teması":"Day theme","Gece teması":"Night theme","Arka plan animasyonu":"Background animation","Uygulama simgelerinin boyutu":"App icon size","Kayıtlı yerleşim":"Saved layout","Etkinlikten önce bildir":"Notify before events","Ad":"Name","Kurulum adımları ve istemci kimliği":"Setup steps and client ID"},c=v=>{const t=v.trim();return T[t]?v.replace(t,SOZ[T[t]]??T[t]):v};
   for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),_=0;w.nextNode();)if(w.currentNode.nodeValue.trim())w.currentNode.nodeValue=c(w.currentNode.nodeValue);
   for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const k of ['title','aria-label','placeholder','alt'])if(e.hasAttribute(k))e.setAttribute(k,c(e.getAttribute(k)));}
 // the window is shown at once (on hidden start Rust does not show it): the user sees the splash screen in the first frame
 // title bar: background and text colour match the top edge of the theme
-function baslikRengi(){window.ipc?.postMessage(document.documentElement.dataset.theme==='dark'?'koyu':'acik')} // Windows menus and scrollbars follow the theme
-const acilisT=performance.now();baslikRengi();window.ipc?.postMessage('hazir');
+export function baslikRengi(){window.ipc?.postMessage(document.documentElement.dataset.theme==='dark'?'koyu':'acik')} // Windows menus and scrollbars follow the theme
+export const acilisT=performance.now();baslikRengi();window.ipc?.postMessage('hazir');
 // Title bar: drag on empty space, double-click to maximize; buttons minimize / maximize / close to tray
-const pencereKomut=k=>window.ipc?.postMessage(k);
+export const pencereKomut=k=>window.ipc?.postMessage(k);
 // An open dialog (settings, details) makes the rest of the page unclickable; so the title bar keeps working,
 // events are caught at window level, from the mouse position
-const basEl=document.getElementById('baslik'),icinde=(el,e)=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom};
-const basDugme=e=>[...basEl.querySelectorAll('[data-p]')].find(b=>icinde(b,e));
-let basBasilan=null;
+export const basEl=document.getElementById('baslik'),icinde=(el,e)=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom};
+export const basDugme=e=>[...basEl.querySelectorAll('[data-p]')].find(b=>icinde(b,e));
+export let basBasilan=null;
 addEventListener('mousedown',e=>{
   if(e.button||!icinde(basEl,e)||kenarYon(e))return;
   e.preventDefault();e.stopPropagation(); // and the open dialog's "close on outside click" is not triggered either
@@ -23,31 +27,31 @@ addEventListener('mousedown',e=>{
 addEventListener('mouseup',e=>{const b=basBasilan;basBasilan=null;if(b&&basDugme(e)===b){e.stopPropagation();pencereKomut(b.dataset.p)}},true);
 basEl.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&!e.detail)pencereKomut(b.dataset.p)}); // by keyboard (Enter/Space)
 // Resizing from the edge (when not maximized): within 6 px of an edge the cursor changes and pressing lets Windows resize
-let pencereBuyuk=true;
-function pencereDurum(b){
+export let pencereBuyuk=true;
+export function pencereDurum(b){
   pencereBuyuk=b;const d=document.getElementById('pBuyut'),t=b?L('Önceki boyutuna getir','Restore down'):L('Ekranı kapla','Maximize');
   d.title=d.ariaLabel=t;d.querySelector('path').setAttribute('d',b?'M3.5 4.5h5v5h-5zM5 3h4.5v4.5':'M3 3h6v6H3z');
 }
-const kenarYon=e=>{if(pencereBuyuk)return'';const k=8,y=(e.clientY<k?'n':e.clientY>=innerHeight-k?'s':'')+(e.clientX<k?'w':e.clientX>=innerWidth-k?'e':'');return y};
-const IMLEC={n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',ne:'nesw-resize',sw:'nesw-resize',nw:'nwse-resize',se:'nwse-resize'};
+export const kenarYon=e=>{if(pencereBuyuk)return'';const k=8,y=(e.clientY<k?'n':e.clientY>=innerHeight-k?'s':'')+(e.clientX<k?'w':e.clientX>=innerWidth-k?'e':'');return y};
+export const IMLEC={n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',ne:'nesw-resize',sw:'nesw-resize',nw:'nwse-resize',se:'nwse-resize'};
 addEventListener('mousemove',e=>{const y=kenarYon(e),h=document.documentElement;h.classList.toggle('kenar',!!y);if(y)h.style.setProperty('--imlec',IMLEC[y])},{passive:true});
 addEventListener('mousedown',e=>{const y=!e.button&&kenarYon(e);if(y){e.preventDefault();e.stopPropagation();pencereKomut('boyut:'+y)}},true);
-const $=s=>document.querySelector(s), K=document.documentElement, C=['#8fb996','#e9a25b','#e8b4b8','#e6c35c'], iki=n=>String(n).padStart(2,'0');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-async function api(p,b){
+export const $=s=>document.querySelector(s), K=document.documentElement, C=['#8fb996','#e9a25b','#e8b4b8','#e6c35c'], iki=n=>String(n).padStart(2,'0');
+export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+export async function api(p,b){
   // keepalive (finishes while the page closes) only for small bodies: Chromium rejects keepalive bodies over 64 KB
   const headers={'X-Ryocs':window.RYOCS_ANAHTAR||''}; // key from the app window (Rust); without it the server answers 403
   try{const s=b===undefined?null:JSON.stringify(b);return await (await fetch(p,s===null?{headers}:{method:'POST',headers,body:s,keepalive:s.length<30000})).json()}
   catch(e){return{durum:L('Sunucuya ulaşılamadı','Could not reach the server')}}
 }
 // Do not disturb: while a focus work round runs, notifications are held and arrive as one notification when the round ends or stops (kept in the cache: if the app closes, they arrive at the next start)
-let bekleyen=[];
-const bekSakla=()=>onbSakla();
+export let bekleyen=[];
+export const bekSakla=()=>onbSakla();
 // Calendar events and held notifications are cached for a fast start in RYOCS's DPAPI-encrypted onbellek.json, not in localStorage (plain text on disk)
 // Weather (with the place and its coordinates), the last Spotify track and the user's name are kept there too.
-let onbT=0,havaO=null,spO=null,adO='';
-const onbSakla=()=>{onbT||=setTimeout(()=>{onbT=0;api('/api/onbellek',{ileri,tCache:[...tCache].slice(-6).map(([k,v])=>[k,v.r]),bekleyen:bekleyen.slice(-50),hava:havaO,sp:spO,ad:adO})},500)}; // at most one write per 0.5 s, with the state at that moment
-async function onbYukle(){
+export let onbT=0,havaO=null,spO=null,adO='';
+export const onbSakla=()=>{onbT||=setTimeout(()=>{onbT=0;api('/api/onbellek',{ileri,tCache:[...tCache].slice(-6).map(([k,v])=>[k,v.r]),bekleyen:bekleyen.slice(-50),hava:havaO,sp:spO,ad:adO})},500)}; // at most one write per 0.5 s, with the state at that moment
+export async function onbYukle(){
   const r=await api('/api/onbellek');const o=r.durum==='ok'&&r.veri||{};
   try{ // older versions kept these in localStorage (plain text on disk): moved once, then removed from there
     for(const k of ['ileri','tCache','bekleyen','hava','sp','ad'])if(localStorage[k]!==undefined){if(o[k]==null)o[k]=k==='ad'?localStorage[k]:JSON.parse(localStorage[k]);localStorage.removeItem(k)}
@@ -60,44 +64,44 @@ async function onbYukle(){
   if(Array.isArray(o.bekleyen))bekleyen=[...o.bekleyen.filter(x=>typeof x==='string'),...bekleyen];
   if(r.durum==='ok')onbSakla();
 }
-const bildir=(baslik,metin,metin2)=>odakSessiz()?(bekleyen.push(baslik+': '+metin),bekSakla(),Promise.resolve({durum:'ok'})):api('/api/notify',{baslik,metin,metin2});
-const bekleyenYazi=()=>{const b=bekleyen;bekleyen=[];bekSakla();return b.length>2?b.slice(0,2).join(' · ')+`${L(' ve ',' and ')}${b.length-2}${Ln(' bildirim daha',' more notifications',b.length-2,' more notification')}`:b.join(' · ')};
+export const bildir=(baslik,metin,metin2)=>odakSessiz()?(bekleyen.push(baslik+': '+metin),bekSakla(),Promise.resolve({durum:'ok'})):api('/api/notify',{baslik,metin,metin2});
+export const bekleyenYazi=()=>{const b=bekleyen;bekleyen=[];bekSakla();return b.length>2?b.slice(0,2).join(' · ')+`${L(' ve ',' and ')}${b.length-2}${Ln(' bildirim daha',' more notifications',b.length-2,' more notification')}`:b.join(' · ')};
 // UI errors are written to %APPDATA%\RYOCS\hata.log (at most 20 per session)
-let hataSay=0;
-const hataGonder=m=>{if(hataSay++<20)api('/api/log',{mesaj:String(m).slice(0,2000)})};
+export let hataSay=0;
+export const hataGonder=m=>{if(hataSay++<20)api('/api/log',{mesaj:String(m).slice(0,2000)})};
 // the browser's harmless ResizeObserver notice is not an error: it filled most of hata.log and pushed real errors out
 addEventListener('error',e=>/ResizeObserver loop/.test(e.message)||hataGonder(`${e.message} @ ${e.lineno}:${e.colno}`));
 addEventListener('unhandledrejection',e=>hataGonder('promise: '+(e.reason?.stack||e.reason)));
-const animMs=ms=>K.dataset.anim==='off'?0:ms;
-const gunStr=d=>d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate());
-const saat24=d=>iki(d.getHours())+':'+iki(d.getMinutes()); // machine format (datetime-local, API times)
-const yerel=d=>gunStr(d)+'T'+saat24(d); // datetime-local format
-const offTarih=d=>{const o=-d.getTimezoneOffset(),a=Math.abs(o);return gunStr(d)+'T'+saat24(d)+':00'+(o<0?'-':'+')+iki(a/60|0)+':'+iki(a%60)}; // RFC 3339 with the local offset
+export const animMs=ms=>K.dataset.anim==='off'?0:ms;
+export const gunStr=d=>d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate());
+export const saat24=d=>iki(d.getHours())+':'+iki(d.getMinutes()); // machine format (datetime-local, API times)
+export const yerel=d=>gunStr(d)+'T'+saat24(d); // datetime-local format
+export const offTarih=d=>{const o=-d.getTimezoneOffset(),a=Math.abs(o);return gunStr(d)+'T'+saat24(d)+':00'+(o<0?'-':'+')+iki(a/60|0)+':'+iki(a%60)}; // RFC 3339 with the local offset
 // Shown times: 24 or 12 hours (S.ayar.saatBicim 'h24' | 'h12'; missing: the locale's habit, e.g. 12 h for en-US)
-const OTO12=(()=>{try{return/^h1[12]$/.test(new Intl.DateTimeFormat(LOC,{hour:'numeric'}).resolvedOptions().hourCycle)}catch{return false}})();
-const SAAT12=()=>{const b=A('saatBicim');return b==='h12'||(!b&&OTO12)};
-const ampm=h=>h<12?L('ÖÖ','AM'):L('ÖS','PM');
-const saatHM=(h,m)=>SAAT12()?`${h%12||12}:${iki(m)} ${ampm(h)}`:iki(h)+':'+iki(m);
-const saat=d=>saatHM(d.getHours(),d.getMinutes());
-const saatS=s=>saatHM(+s.slice(0,2),+s.slice(3,5)); // "HH:MM" text (weather times are in the city's own zone)
-const kisaTarih=d=>d.toLocaleDateString(LOC,{day:'numeric',month:'short'})+' '+saat(d);
+export const OTO12=(()=>{try{return/^h1[12]$/.test(new Intl.DateTimeFormat(LOC,{hour:'numeric'}).resolvedOptions().hourCycle)}catch{return false}})();
+export const SAAT12=()=>{const b=A('saatBicim');return b==='h12'||(!b&&OTO12)};
+export const ampm=h=>h<12?L('ÖÖ','AM'):L('ÖS','PM');
+export const saatHM=(h,m)=>SAAT12()?`${h%12||12}:${iki(m)} ${ampm(h)}`:iki(h)+':'+iki(m);
+export const saat=d=>saatHM(d.getHours(),d.getMinutes());
+export const saatS=s=>saatHM(+s.slice(0,2),+s.slice(3,5)); // "HH:MM" text (weather times are in the city's own zone)
+export const kisaTarih=d=>d.toLocaleDateString(LOC,{day:'numeric',month:'short'})+' '+saat(d);
 // UI icons (all on the same 24-unit grid, not text characters)
-const SVG=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const IKON={kapat:'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z',arti:'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',
+export const SVG=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+export const IKON={kapat:'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z',arti:'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',
   tekrar:'M17 3.5 21 7.5l-4 4V8.5H8.5A3.5 3.5 0 0 0 5 12H3a5.5 5.5 0 0 1 5.5-5.5H17zM7 20.5l-4-4 4-4v3h8.5A3.5 3.5 0 0 0 19 12h2a5.5 5.5 0 0 1-5.5 5.5H7z'};
-const P=[{ad:'Normal',c:'#8fb996'},{ad:L('Önemli','Important'),c:'#e6c35c'},{ad:L('Acil','Urgent'),c:'#e9a25b'}];
-const TEK={'':L('Tekrar yok','No repeat'),gun:L('Her gün','Every day'),isgunu:L('Hafta içi her gün','Every weekday'),hafta:L('Her hafta','Every week'),ay:L('Her ay','Every month')};
-const GUNK=[L('Paz','Sun'),L('Pzt','Mon'),L('Sal','Tue'),L('Çar','Wed'),L('Per','Thu'),L('Cum','Fri'),L('Cmt','Sat')]; // getDay order
-const tekGun=tek=>/^g:[0-6](,[0-6])*$/.test(tek||'')?tek.slice(2).split(',').map(Number):null;
-const tekAd=tek=>{const g=tekGun(tek);return g?L('Her ','Every ')+[1,2,3,4,5,6,0].filter(x=>g.includes(x)).map(x=>GUNK[x]).join(', '):TEK[tek]||''};
+export const P=[{ad:'Normal',c:'#8fb996'},{ad:L('Önemli','Important'),c:'#e6c35c'},{ad:L('Acil','Urgent'),c:'#e9a25b'}];
+export const TEK={'':L('Tekrar yok','No repeat'),gun:L('Her gün','Every day'),isgunu:L('Hafta içi her gün','Every weekday'),hafta:L('Her hafta','Every week'),ay:L('Her ay','Every month')};
+export const GUNK=[L('Paz','Sun'),L('Pzt','Mon'),L('Sal','Tue'),L('Çar','Wed'),L('Per','Thu'),L('Cum','Fri'),L('Cmt','Sat')]; // getDay order
+export const tekGun=tek=>/^g:[0-6](,[0-6])*$/.test(tek||'')?tek.slice(2).split(',').map(Number):null;
+export const tekAd=tek=>{const g=tekGun(tek);return g?L('Her ','Every ')+[1,2,3,4,5,6,0].filter(x=>g.includes(x)).map(x=>GUNK[x]).join(', '):TEK[tek]||''};
 // "Mon, wed fri" → 'g:1,3,5'; unknown words are ignored, '' if no day
-const tekCoz=m=>{const g=[...new Set(String(m).toLocaleLowerCase(LOC).split(/[\s,;]+/).map(w=>w.startsWith('pazart')?1:w.startsWith('cumart')?6:GUNK.findIndex(k=>w.length>=3&&w.startsWith(k.toLocaleLowerCase(LOC)))).filter(x=>x>=0))].sort();return g.length?'g:'+g.join(','):''};
+export const tekCoz=m=>{const g=[...new Set(String(m).toLocaleLowerCase(LOC).split(/[\s,;]+/).map(w=>w.startsWith('pazart')?1:w.startsWith('cumart')?6:GUNK.findIndex(k=>w.length>=3&&w.startsWith(k.toLocaleLowerCase(LOC)))).filter(x=>x>=0))].sort();return g.length?'g:'+g.join(','):''};
 // Shared "connect" state of service cards; if the status is not ok, fills the card and returns true.
 // Offline: a plain message; cards marked .ag refresh by themselves when the connection is back (polling below)
-const AG_YOK='No internet connection';
-const tekrarB=()=>L('<button class="btn k" onclick="hepsi()">Tekrar dene</button>','<button class="btn k" onclick="hepsi()">Try again</button>');
-const agYok=()=>L('<p class="m ag">İnternet bağlantısı yok. Bağlantı gelince kendiliğinden yenilenecek.</p>','<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
-function baglan(el,r,ad,p){
+export const AG_YOK='No internet connection';
+export const tekrarB=()=>L('<button class="btn k" onclick="hepsi()">Tekrar dene</button>','<button class="btn k" onclick="hepsi()">Try again</button>');
+export const agYok=()=>L('<p class="m ag">İnternet bağlantısı yok. Bağlantı gelince kendiliğinden yenilenecek.</p>','<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
+export function baglan(el,r,ad,p){
   if(r.durum==='ok')return false;
   el.innerHTML=r.durum==='kimlik_yok'
     ?`<div><p class="m">${ad}${L(' henüz bağlanmadı. Bir kerelik kurulum birkaç dakika sürer.</p><button class="btn ana" onclick="kurulum(\'',' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum(\'')}${p}${L('\')">Bağla</button></div>','\')">Connect</button></div>')}`
@@ -108,8 +112,8 @@ function baglan(el,r,ad,p){
 }
 
 // Toast bar (with one optional action: "Undo")
-let tostT;
-function tost(metin,eylem,fn){
+export let tostT;
+export function tost(metin,eylem,fn){
   const t=$('#tost');clearTimeout(tostT);
   t.innerHTML=`<span>${esc(metin)}</span>`+(eylem?`<button>${eylem}</button>`:'');
   if(eylem)t.lastChild.onclick=()=>{t.hidePopover();fn()};
@@ -119,20 +123,20 @@ function tost(metin,eylem,fn){
 
 // Popup menu: og = [name, function, class] | [name, [items]] (one-level submenu) | 'Header' | null (separator) | 0 (skip)
 // When the button that opened the menu is pressed again, light dismiss closes the menu; the following click must not reopen it
-let basilan=null;
+export let basilan=null;
 addEventListener('pointerdown',e=>{
   basilan=e.target.closest('button');const m=$('#menu');
   if(basilan&&basilan===m.sahip&&m.matches(':popover-open')){m.kapanan=basilan;m.kapanT=performance.now()} // the toggle event comes after the click, it is marked here
 },true);
-const menuHtml=l=>l.map(o=>o===null?'<hr>':typeof o==='string'?`<div class="mBas" role="presentation">${esc(o)}</div>`
+export const menuHtml=l=>l.map(o=>o===null?'<hr>':typeof o==='string'?`<div class="mBas" role="presentation">${esc(o)}</div>`
   :Array.isArray(o[1])?`<button role="menuitem" aria-haspopup="menu" aria-expanded="false">${esc(o[0])}</button>`
   :`<button role="${o[2]==='sec'?'menuitemradio" aria-checked="true':'menuitem'}" class="${o[2]||''}">${esc(o[0])}</button>`).join('');
 // buttons come in the same order as the item entries; headers and separators have no button
-const menuBagla=(k,l)=>{const it=l.filter(Array.isArray);k.querySelectorAll(':scope>button').forEach((b,i)=>b._o=it[i])};
-function altKapat(){const m=$('#menu');clearTimeout(m.hT);const a=m.querySelector('.altMenu');
+export const menuBagla=(k,l)=>{const it=l.filter(Array.isArray);k.querySelectorAll(':scope>button').forEach((b,i)=>b._o=it[i])};
+export function altKapat(){const m=$('#menu');clearTimeout(m.hT);const a=m.querySelector('.altMenu');
   if(a?.contains(document.activeElement))m.querySelector('[aria-expanded=true]')?.focus(); // else focus falls to body
   a?.remove();for(const b of m.querySelectorAll('[aria-expanded]'))b.setAttribute('aria-expanded','false')}
-function altAc(b,odak){
+export function altAc(b,odak){
   const m=$('#menu');altKapat();b.setAttribute('aria-expanded','true');
   const a=document.createElement('div');a.className='altMenu';a.setAttribute('role','menu');a.innerHTML=menuHtml(b._o[1]);
   menuBagla(a,b._o[1]);m.append(a);
@@ -142,13 +146,14 @@ function altAc(b,odak){
   a.style.left=x-mr.left+'px';a.style.top=Math.max(8,Math.min(br.top-6,innerHeight-8-h))-mr.top+'px';
   if(odak)a.querySelector('button')?.focus();
 }
-function menu(x,y,og){
+export function menu(x,y,og){
   const m=$('#menu');
   if(basilan&&basilan===m.kapanan&&performance.now()-m.kapanT<500){m.kapanan=null;return}
   m.sahip=basilan;
   // drop headers with nothing under them, then leading/trailing/double separators
   og=og.filter(o=>o!==0);og=og.filter((o,i)=>typeof o!=='string'||Array.isArray(og[i+1]));
   og=og.filter((o,i)=>o!==null||(i>0&&og[i-1]!==null));while(og.at(-1)===null)og.pop();
+  m.og=og; // the menu last shown (tests read it)
   clearTimeout(m.hT);m.innerHTML=menuHtml(og);menuBagla(m,og);
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(Array.isArray(b._o[1]))return altAc(b,1);m.hidePopover();b._o[1]()};
   m.hidePopover();m.showPopover();
@@ -174,9 +179,9 @@ $('#menu').onkeydown=e=>{
 };
 
 // Dialogs: animated close; Esc and outside click close them
-let kilitli=false;
-const ac=d=>{if(kilitli)return;if(!d.open){d.classList.remove('kapan');d.showModal()}};
-function kapat(d,v=''){
+export let kilitli=false;
+export const ac=d=>{if(kilitli)return;if(!d.open){d.classList.remove('kapan');d.showModal()}};
+export function kapat(d,v=''){
   if(!d.open||d.classList.contains('kapan')||d.id==='kilit')return;
   // the browser's 'close' event waits for the next frame; the result is reported directly from here
   d.classList.add('kapan');setTimeout(()=>{d.classList.remove('kapan');d.close();d.bitti?.(v)},animMs(150));
@@ -186,9 +191,9 @@ for(const d of document.querySelectorAll('dialog')){
   d.addEventListener('mousedown',e=>{if(e.target===d)kapat(d)}); // mousedown: a drag that leaves the dialog while selecting text must not close it
   d.addEventListener('click',e=>{if(e.target.closest('[data-kapat]'))kapat(d)});
 }
-function pencere(html,genis,d=$('#sor')){d.bitti=null;clearInterval(d.yokla);d.classList.toggle('genis',!!genis);d.innerHTML=html;ac(d);return d}
+export function pencere(html,genis,d=$('#sor')){d.bitti=null;clearInterval(d.yokla);d.classList.toggle('genis',!!genis);d.innerHTML=html;ac(d);return d}
 // Small form dialog; returns an array of values or (if cancelled) null. With no fields it is a confirm dialog.
-function sor(baslik,alanlar,tamam=L('Kaydet','Save'),metin='',tehlike=false,dlg){
+export function sor(baslik,alanlar,tamam=L('Kaydet','Save'),metin='',tehlike=false,dlg){
   const d=pencere(`<form class="ic"><h1>${baslik}</h1>${metin?`<p class="m">${esc(metin)}</p>`:''}`
     +alanlar.map((a,i)=>`<label>${a.ad}${a.secenek
       ?`<select class="in" name="a${i}">${Object.entries(a.secenek).map(([k,v])=>`<option value="${k}"${k===String(a.v??'')?' selected':''}>${esc(v)}</option>`).join('')}</select>`
@@ -200,21 +205,21 @@ function sor(baslik,alanlar,tamam=L('Kaydet','Save'),metin='',tehlike=false,dlg)
 }
 
 // Saat
-let ilkTik=true,sonGun=gunStr(new Date()),sonDk=-1;
+export let ilkTik=true,sonGun=gunStr(new Date()),sonDk=-1;
 // Hidden window (in the tray, set by Rust through gizlendi(), or minimized): reminders, timers and the focus round keep running,
 // but nothing is redrawn every second and Spotify / news / mail / system / clipboard are not polled.
-let gorunmez=false;
-const gizliMi=()=>gorunmez||document.hidden;
+export let gorunmez=false;
+export const gizliMi=()=>gorunmez||document.hidden;
 // Idle: no mouse or keyboard input for 5 minutes also pauses the moving background and the Spotify bars (the next input resumes them)
-const BOSTA_MS=3e5;let sonGirdi=Date.now(),bosta=false;
-const uykuYaz=()=>K.classList.toggle('uyku',gorunmez||bosta||!document.hasFocus());
-const girdi=()=>{sonGirdi=Date.now();if(bosta){bosta=false;uykuYaz()}};
-const bostaDenetle=()=>{const b=!gorunmez&&Date.now()-sonGirdi>=BOSTA_MS;if(b!==bosta){bosta=b;uykuYaz()}};
+export const BOSTA_MS=3e5;export let sonGirdi=Date.now(),bosta=false;
+export const uykuYaz=()=>K.classList.toggle('uyku',gorunmez||bosta||!document.hasFocus());
+export const girdi=()=>{sonGirdi=Date.now();if(bosta){bosta=false;uykuYaz()}};
+export const bostaDenetle=()=>{const b=!gorunmez&&Date.now()-sonGirdi>=BOSTA_MS;if(b!==bosta){bosta=b;uykuYaz()}};
 for(const o of ['pointermove','pointerdown','keydown','wheel'])addEventListener(o,girdi,{passive:true,capture:true});
 setInterval(bostaDenetle,3e4);
 addEventListener('blur',uykuYaz);addEventListener('focus',girdi);addEventListener('focus',uykuYaz);
-function gizlendi(g){gorunmez=g;if(g)arkaYenile();if(!g){sonGirdi=Date.now();bosta=false}uykuYaz();if(!g&&S){ustSon='';sonDk=-1;tick();saatEk();takvimEk();notBilgi();hbIsle(haberK());haberCiz();spotify();haber();mail();sistem();pano()}}
-function tick(){
+export function gizlendi(g){gorunmez=g;if(g)arkaYenile();if(!g){sonGirdi=Date.now();bosta=false}uykuYaz();if(!g&&S){ustSon='';sonDk=-1;tick();saatEk();takvimEk();notBilgi();hbIsle(haberK());haberCiz();spotify();haber();mail();sistem();pano()}}
+export function tick(){
   const d=new Date(),sn=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
   if(gunStr(d)!==sonGun){sonGun=gunStr(d);if(S){ciz();odakIstat()}takvim()} // midnight: refresh everything tied to "today"
   odakCiz();serbestCiz();alarmBak(d); // these also finish rounds, timers and alarms (in the tray too)
@@ -236,15 +241,15 @@ function tick(){
   if(yeniDk||!$('#saatEk')._h){saatEk();takvimEk();alarmBilgi();if(S){notBilgi();haberCiz()}} // once a minute: card extras, news times
   if(yeniDk&&S?.tema==='gunes'&&temaHedef()!==K.dataset.palet)temaGecis(); // theme switch at sunrise/sunset (applied on showing too, through tick)
 }
-const metinYaz=(sec,t)=>{const e=$(sec);if(e&&e.textContent!==t)e.textContent=t};
+export const metinYaz=(sec,t)=>{const e=$(sec);if(e&&e.textContent!==t)e.textContent=t};
 // Alarms: S.alarmlar = [{s:'HH:MM', ad, tekrar (every day), acik}]. Checked once per minute from tick, also in the tray;
 // a one-time alarm turns itself off after it rings. Comes through do-not-disturb (the user set it, like the free timer).
-const alarmGecerli=x=>x&&typeof x.ad==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.s);
-const alarmlar=()=>(Array.isArray(S?.alarmlar)?S.alarmlar:[]).filter(alarmGecerli);
+export const alarmGecerli=x=>x&&typeof x.ad==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.s);
+export const alarmlar=()=>(Array.isArray(S?.alarmlar)?S.alarmlar:[]).filter(alarmGecerli);
 // Every minute since the last check is looked at: after the PC slept through 07:30, the alarm rings on waking, marked as missed.
 // A gap over 3 hours (a night off) rings nothing late. The clock moving back (time change) rings nothing twice.
-let alarmSon=0;
-function alarmBak(d){
+export let alarmSon=0;
+export function alarmBak(d){
   if(!S)return;const su=Math.floor(+d/6e4)*6e4;if(su<=alarmSon)return;
   const once=alarmSon;alarmSon=su;
   if(!once)return; // the minute RYOCS starts in does not ring (an alarm for "now" would ring at every start)
@@ -256,11 +261,11 @@ function alarmBak(d){
   if(degisti){kaydet();alarmBilgi()}
 }
 // next active alarm under the time, e.g. "⏰ 07:30"
-function alarmBilgi(){
+export function alarmBilgi(){
   const n=saat24(new Date()),l=alarmlar().filter(a=>a.acik!==false).map(a=>a.s).sort(),s=l.find(x=>x>n)||l[0],e=$('#sAlarm');
   e.hidden=!s;e.textContent=s?'⏰ '+saatS(s):'';e.title=L('Sonraki alarm · tıkla: alarmlar','Next alarm · click: alarms');e.ariaLabel=s?L('Sonraki alarm ','Next alarm ')+saatS(s):L('Alarmlar','Alarms');
 }
-function alarmPencere(){
+export function alarmPencere(){
   const l=alarmlar().sort((a,b)=>a.s<b.s?-1:1);
   const sat=a=>{const i=S.alarmlar.indexOf(a);return `<div class="ar"><span>${saatS(a.s)} · ${esc(a.ad||L('Alarm','Alarm'))}<small>${a.tekrar?L('her gün','every day'):L('bir kez','once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik!==false}" aria-label="${saatS(a.s)} ${esc(a.ad||L('Alarm','Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Düzenle','Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Sil','Delete')}</button></div></div>`};
   const d=pencere(`<div class="ic"><div class="dh"><h1>${L('Alarmlar','Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}</button></div>`
@@ -278,12 +283,12 @@ function alarmPencere(){
   };
 }
 // Clock styles: dial marks are drawn by setting; chosen by right-clicking the clock card
-const ROMEN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
-const SAAT_MOD={sade:L('Sade','Plain'),cizgi:L('Dakika çizgili','Minute ticks'),nokta:L('Noktalı','Dots'),rakam:L('Rakamlı','Numbers'),klasik:L('Klasik (rakam + çizgi)','Classic (numbers + ticks)'),dort:L('Dört rakam','Four numbers'),romen:L('Romen rakamlı','Roman numerals'),romenDort:L('Dört Romen rakamı','Four Roman numerals'),minimal:'Minimal',dijital:L('Dijital','Digital'),
+export const ROMEN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+export const SAAT_MOD={sade:L('Sade','Plain'),cizgi:L('Dakika çizgili','Minute ticks'),nokta:L('Noktalı','Dots'),rakam:L('Rakamlı','Numbers'),klasik:L('Klasik (rakam + çizgi)','Classic (numbers + ticks)'),dort:L('Dört rakam','Four numbers'),romen:L('Romen rakamlı','Roman numerals'),romenDort:L('Dört Romen rakamı','Four Roman numerals'),minimal:'Minimal',dijital:L('Dijital','Digital'),
   krom:L('Krom','Chrome'),gece:L('Gece','Night'),ahsap:L('Ahşap','Wood'),cicek:L('Çiçek','Flower'),istasyon:L('İstasyon','Station'),cam:L('Cam','Glass'),gumus:L('Gümüş','Silver')};
-const SAAT_W7=new Set(['krom','gece','ahsap','cicek','istasyon','cam','gumus']);
+export const SAAT_W7=new Set(['krom','gece','ahsap','cicek','istasyon','cam','gumus']);
 // Win7-style dial bodies; gradient ids are prefixed per model so redraws never clash
-function saatW7(m){
+export function saatW7(m){
   const P=(dk,r)=>[50+r*Math.sin(dk*Math.PI/30),50-r*Math.cos(dk*Math.PI/30)],g=n=>`saatG-${m}-${n}`;
   const ln=(dk,r1,r2,w,c)=>{const[a,b]=P(dk,r1),[x,y]=P(dk,r2);return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
   const T=(i,t,r,c,fs,ff)=>{const[x,y]=P(i*5,r);return `<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" font-family="${ff}" text-anchor="middle" dominant-baseline="central">${t}</text>`};
@@ -297,7 +302,7 @@ istasyon:`<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50"
 cam:`<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>`+on2.map(i=>ln(i*5,36,41,i%3?1:2.2,'#1f4e75')).join('')+`<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
 gumus:`<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>`+alt.filter(i=>i%5).map(i=>{const[x,y]=P(i,40);return `<circle cx="${x}" cy="${y}" r=".55" fill="#7c8a93"/>`}).join('')+on2.map(i=>ln(i*5,33,40,1.6,'#3f5664')).join('')+`<path d="M12 44 A39 39 0 0 1 88 30 L 20 68 Z" fill="#fff" opacity=".35"/>`}[m];
 }
-function saatYuz(){
+export function saatYuz(){
   const m=SAAT_MOD[A('saatModel')]?A('saatModel'):'sade',nok=(dk,r)=>[50+r*Math.sin(dk*Math.PI/30),50-r*Math.cos(dk*Math.PI/30)].map(v=>v.toFixed(2)); // dk: 0-59
   const yazi=(i,t,r=37)=>{const[x,y]=nok(i*5,r);return `<text x="${x}" y="${y}">${t}</text>`};
   const cizgi=(i,r1,r2,k)=>{const[a,b]=nok(i,r1),[c,d]=nok(i,r2);return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${k}"/>`};
@@ -314,12 +319,12 @@ function saatYuz(){
   const d=$('.dial');d.dataset.m=m;d.classList.toggle('w7',w7);d.classList.toggle('saniyesiz',A('saniye')===false);
 }
 // Shared "Card" section: settings, resize, close (empty-space menu inline, item menus as a submenu)
-const kartMenuOgeleri=k=>[[KART_AD[k]+L(' ayarları…',' settings…'),()=>kartAyar(k)],[L('Kartı büyüt','Enlarge card'),()=>kartBoyDeg(k,1.25)],[L('Kartı küçült','Shrink card'),()=>kartBoyDeg(k,.8)],
+export const kartMenuOgeleri=k=>[[KART_AD[k]+L(' ayarları…',' settings…'),()=>kartAyar(k)],[L('Kartı büyüt','Enlarge card'),()=>kartBoyDeg(k,1.25)],[L('Kartı küçült','Shrink card'),()=>kartBoyDeg(k,.8)],
   A('kartBoy')?.[k]||A('kartMin')?.[k]?[L('Boyutu sıfırla','Reset size'),()=>kartBoyDeg(k,0)]:0,[L('Kartı kapat','Close card'),()=>kartAc(k,false)]];
-const kartAltMenu=k=>[L('Kart','Card'),kartMenuOgeleri(k)];
+export const kartAltMenu=k=>[L('Kart','Card'),kartMenuOgeleri(k)];
 // A titled group of items: 2+ get a header, a lone item only a separator, none nothing (falsy entries are dropped)
-const grup=(b,...o)=>{o=o.filter(Boolean);return o.length>1?[null,b,...o]:o.length?[null,...o]:[]};
-function saatMenu(x,y){
+export const grup=(b,...o)=>{o=o.filter(Boolean);return o.length>1?[null,b,...o]:o.length?[null,...o]:[]};
+export function saatMenu(x,y){
   const m=SAAT_MOD[A('saatModel')]?A('saatModel'):'sade',sec=(k,v)=>()=>{S.ayar[k]=v;saatYuz();tick();kaydet()},
     mod=([k,ad])=>[ad,sec('saatModel',k),k===m?'sec':''],ml=Object.entries(SAAT_MOD);
   menu(x,y,[L('Görünüm','View'),[L('Model','Style'),[L('Sade modeller','Plain styles'),...ml.filter(e=>!SAAT_W7.has(e[0])).map(mod),L('Win7 kadranları','Win7 dials'),...ml.filter(e=>SAAT_W7.has(e[0])).map(mod)]],
@@ -330,11 +335,11 @@ function saatMenu(x,y){
     L('Kart','Card'),...kartMenuOgeleri('saat')]);
 }
 // Countdown list: local dates in data.json (S.sayimlar); special days from the calendar appear next to them read-only.
-let sayimTk=[];
-const sayimGecerli=x=>x&&typeof x.ad==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.t);
-const sayimSirali=()=>(Array.isArray(S?.sayimlar)?S.sayimlar:[]).filter(sayimGecerli).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
-const sayimYazi=(t,bugun)=>{const f=Math.round((new Date(t+'T00:00')-new Date(bugun+'T00:00'))/864e5);return f===0?L('Bugün','Today'):f===1?L('Yarın','Tomorrow'):f>0?f+Ln(' gün',' days',f,' day'):f===-1?L('Dün','Yesterday'):-f+Ln(' gün önce',' days ago',-f,' day ago')};
-function sayimPencere(){
+export let sayimTk=[];
+export const sayimGecerli=x=>x&&typeof x.ad==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.t);
+export const sayimSirali=()=>(Array.isArray(S?.sayimlar)?S.sayimlar:[]).filter(sayimGecerli).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+export const sayimYazi=(t,bugun)=>{const f=Math.round((new Date(t+'T00:00')-new Date(bugun+'T00:00'))/864e5);return f===0?L('Bugün','Today'):f===1?L('Yarın','Tomorrow'):f>0?f+Ln(' gün',' days',f,' day'):f===-1?L('Dün','Yesterday'):-f+Ln(' gün önce',' days ago',-f,' day ago')};
+export function sayimPencere(){
   const bugun=gunStr(new Date()),l=sayimSirali(),uz=t=>new Date(t+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
   const sat=(x,i)=>`<div class="ar"${x.t<bugun?' style="opacity:.55"':''}><span>${esc(x.ad)}<small>${uz(x.t)}${i<0?L(' · takvimden',' · from calendar'):''}</small></span><div class="grp"><b>${sayimYazi(x.t,bugun)}</b>`
     +(i<0?'':`<button class="btn k" data-sd="${i}${L('">Düzenle</button><button class="btn k tehb" data-ss="','">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Sil</button>','">Delete</button>')}`)+'</div></div>';
@@ -354,7 +359,7 @@ function sayimPencere(){
   };
 }// Card extras (.ek): when a card's size changes (move, window), blocks appear in order as far as they fit.
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
-function ekSig(k){
+export function ekSig(k){
   // if turned off in the card settings, the wide note list / large cover layout is not used
   k.classList.toggle('genis',k.clientWidth>=600&&!(k.dataset.kart==='notlar'&&kartGizli(k,'liste')));
   k.classList.toggle('uzun',k.clientHeight>=400&&!(k.dataset.kart==='spotify'&&kartGizli(k,'kapak')));
@@ -384,12 +389,12 @@ function ekSig(k){
   if(!n)ek.style.flex='0 0 0px';
   else if(ls.length){const ger=Math.ceil(Math.min(son-ust+5,alt-ust)),bos=(alt-ust)+lsH;ek.style.flex=`${ger} 1 0px`;ls.forEach(c=>c.style.flex=`${Math.max(0,bos-ger)/ls.length} 1 0px`)}
 }
-function ekTazele(sec){const k=$(sec)?.closest('[data-kart]');if(k)ekSig(k)}
-function ekYaz(sec,h){const e=$(sec);if(e&&e._h!==h){e._h=h;e.innerHTML=h;ekTazele(sec)}}
-const haftaNo=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),g=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-g);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
-const sureYaz=ms=>{const m=Math.round(ms/6e4);return m<60?m+L(' dk',' min'):Math.floor(m/60)+L(' sa',' h')+(m%60?' '+m%60+L(' dk',' min'):'')};
+export function ekTazele(sec){const k=$(sec)?.closest('[data-kart]');if(k)ekSig(k)}
+export function ekYaz(sec,h){const e=$(sec);if(e&&e._h!==h){e._h=h;e.innerHTML=h;ekTazele(sec)}}
+export const haftaNo=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),g=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-g);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
+export const sureYaz=ms=>{const m=Math.round(ms/6e4);return m<60?m+L(' dk',' min'):Math.floor(m/60)+L(' sa',' h')+(m%60?' '+m%60+L(' dk',' min'):'')};
 // Bar chart of the last 7 days; o: {day: count}
-function bar7(o,ad){
+export function bar7(o,ad){
   const g=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);return[d,o[gunStr(d)]||0]}),en=Math.max(1,...g.map(x=>x[1]));
   return `${L('<div class="bar7" role="img" aria-label="Son 7 gün: ','<div class="bar7" role="img" aria-label="Last 7 days: ')}${g.map(([d,n])=>d.toLocaleDateString(LOC,{weekday:'short'})+' '+n).join(', ')} ${ad}">`
     +g.map(([d,n])=>`<span title="${d.toLocaleDateString(LOC,{weekday:'long'})}: ${n} ${ad}"><b>${n||''}</b><i style="height:${Math.max(3,n/en*52)}px"></i>${d.toLocaleDateString(LOC,{weekday:'narrow'})}</span>`).join('')+'</div>';
@@ -397,12 +402,12 @@ function bar7(o,ad){
 // Clock extra: daylight bar and long date
 // Forecast times ("2026-11-21T07:12") are on the place's own clock: with the offset they become real moments, so another
 // city's daylight is right too. An older cache without the offset: our own clock, as before.
-const yerAn=(w,t)=>w.utc_offset_seconds!=null?new Date(Date.parse(t+'Z')-w.utc_offset_seconds*1e3):new Date(t);
-const yerSaat=w=>{const n=new Date();return w.utc_offset_seconds!=null?new Date(+n+w.utc_offset_seconds*1e3).toISOString().slice(0,13):gunStr(n)+'T'+iki(n.getHours())}; // "2026-11-21T14" on the place's clock
-const yerBugun=w=>yerSaat(w).slice(0,10);
+export const yerAn=(w,t)=>w.utc_offset_seconds!=null?new Date(Date.parse(t+'Z')-w.utc_offset_seconds*1e3):new Date(t);
+export const yerSaat=w=>{const n=new Date();return w.utc_offset_seconds!=null?new Date(+n+w.utc_offset_seconds*1e3).toISOString().slice(0,13):gunStr(n)+'T'+iki(n.getHours())}; // "2026-11-21T14" on the place's clock
+export const yerBugun=w=>yerSaat(w).slice(0,10);
 // the city the weather card shows, with its name (the main city's too, so every city looks the same)
-const ustYer=()=>{const w=havaGoster();return{w,ad:String(w?.sehir||'')}};
-function saatEk(){
+export const ustYer=()=>{const w=havaGoster();return{w,ad:String(w?.sehir||'')}};
+export function saatEk(){
   const n=new Date(),{w,ad}=ustYer(),d=w?.daily;let h='';
   const gd=d?.sunrise?.[0]&&yerAn(w,d.sunrise[0]),gb=d?.sunset?.[0]&&yerAn(w,d.sunset[0]);
   if(gd&&d.sunrise[0].slice(0,10)===yerBugun(w)){
@@ -415,7 +420,7 @@ function saatEk(){
   ekYaz('#saatEk',h);
 }
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
-function takvimEk(){
+export function takvimEk(){
   let h='';
   if(ileri.length){
     const gizli=gizliT(),b=new Date();b.setHours(0,0,0,0);
@@ -430,8 +435,8 @@ function takvimEk(){
 }
 
 // Top panel and clock card: events of the next 6 months (independent of the month shown)
-let ileri=[],ileriT=0,sonGuncel=0,ustSon='';
-async function ileriAl(zorla){
+export let ileri=[],ileriT=0,sonGuncel=0,ustSon='';
+export async function ileriAl(zorla){
   if(!zorla&&Date.now()-ileriT<6e5)return;
   const b=new Date();b.setHours(0,0,0,0);const s=new Date(b);s.setDate(s.getDate()+183);
   const r=await api('/api/calendar',{min:b.toISOString(),max:s.toISOString(),tatil:tatilId()});
@@ -441,10 +446,10 @@ async function ileriAl(zorla){
   onbSakla();
   takvimEk();
 }
-const SAAT2={'':L('Kapalı','Off'),'America/Los_Angeles':'Los Angeles','America/Denver':'Denver','America/Chicago':L('Şikago','Chicago'),'America/Mexico_City':L('Meksiko','Mexico City'),'America/New_York':'New York','America/Toronto':'Toronto','America/Sao_Paulo':'São Paulo','America/Argentina/Buenos_Aires':'Buenos Aires','UTC':'UTC','Europe/London':L('Londra','London'),'Africa/Lagos':'Lagos','Europe/Paris':'Paris','Europe/Berlin':'Berlin','Europe/Amsterdam':'Amsterdam','Europe/Rome':L('Roma','Rome'),'Europe/Madrid':'Madrid','Europe/Warsaw':L('Varşova','Warsaw'),'Europe/Athens':L('Atina','Athens'),'Africa/Cairo':L('Kahire','Cairo'),'Africa/Johannesburg':'Johannesburg','Europe/Kiev':L('Kiev','Kyiv'),'Europe/Istanbul':L('Türkiye','Turkey'),'Europe/Moscow':L('Moskova','Moscow'),'Asia/Tehran':L('Tahran','Tehran'),'Asia/Dubai':'Dubai','Asia/Baku':L('Bakü','Baku'),'Asia/Karachi':L('Karaçi','Karachi'),'Asia/Kolkata':L('Hindistan','India'),'Asia/Bangkok':'Bangkok','Asia/Singapore':L('Singapur','Singapore'),'Asia/Shanghai':L('Pekin','Beijing'),'Asia/Hong_Kong':'Hong Kong','Asia/Seoul':L('Seul','Seoul'),'Asia/Tokyo':'Tokyo','Australia/Sydney':L('Sidney','Sydney'),'Pacific/Auckland':'Auckland'};
-const dilimSaat=(tz,d,mak)=>d.toLocaleTimeString(mak?'en-GB':LOC,{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:mak||!SAAT12()?'h23':'h12'}); // mak: 24 h for comparing
-const kalanYazi=dk=>dk<60?dk+L(' dk sonra',' min from now'):dk<180?Math.floor(dk/60)+L(' sa ',' h ')+(dk%60?dk%60+L(' dk ',' min '):'')+L('sonra','from now'):null;
-function ustCiz(){
+export const SAAT2={'':L('Kapalı','Off'),'America/Los_Angeles':'Los Angeles','America/Denver':'Denver','America/Chicago':L('Şikago','Chicago'),'America/Mexico_City':L('Meksiko','Mexico City'),'America/New_York':'New York','America/Toronto':'Toronto','America/Sao_Paulo':'São Paulo','America/Argentina/Buenos_Aires':'Buenos Aires','UTC':'UTC','Europe/London':L('Londra','London'),'Africa/Lagos':'Lagos','Europe/Paris':'Paris','Europe/Berlin':'Berlin','Europe/Amsterdam':'Amsterdam','Europe/Rome':L('Roma','Rome'),'Europe/Madrid':'Madrid','Europe/Warsaw':L('Varşova','Warsaw'),'Europe/Athens':L('Atina','Athens'),'Africa/Cairo':L('Kahire','Cairo'),'Africa/Johannesburg':'Johannesburg','Europe/Kiev':L('Kiev','Kyiv'),'Europe/Istanbul':L('Türkiye','Turkey'),'Europe/Moscow':L('Moskova','Moscow'),'Asia/Tehran':L('Tahran','Tehran'),'Asia/Dubai':'Dubai','Asia/Baku':L('Bakü','Baku'),'Asia/Karachi':L('Karaçi','Karachi'),'Asia/Kolkata':L('Hindistan','India'),'Asia/Bangkok':'Bangkok','Asia/Singapore':L('Singapur','Singapore'),'Asia/Shanghai':L('Pekin','Beijing'),'Asia/Hong_Kong':'Hong Kong','Asia/Seoul':L('Seul','Seoul'),'Asia/Tokyo':'Tokyo','Australia/Sydney':L('Sidney','Sydney'),'Pacific/Auckland':'Auckland'};
+export const dilimSaat=(tz,d,mak)=>d.toLocaleTimeString(mak?'en-GB':LOC,{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:mak||!SAAT12()?'h23':'h12'}); // mak: 24 h for comparing
+export const kalanYazi=dk=>dk<60?dk+L(' dk sonra',' min from now'):dk<180?Math.floor(dk/60)+L(' sa ',' h ')+(dk%60?dk%60+L(' dk ',' min '):'')+L('sonra','from now'):null;
+export function ustCiz(){
   const n=new Date(),bugun=gunStr(n),yarin=gunStr(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)),gizli=gizliT();
   const ev=ileri.filter(e=>e.start&&!gizli.includes(e._t)).sort((a,b)=>zaman(a)-zaman(b));
   // next: a timed event starting within 24 hours; otherwise tomorrow's special day
@@ -478,15 +483,15 @@ function ustCiz(){
   $('#gunes').innerHTML=gunes;$('#yenile').classList.toggle('cevrim',cevrim);
 }
 // Opens the event's month in the calendar and shows its details
-async function etkinlikAc(e){
+export async function etkinlikAc(e){
   ref=zaman(e);ref.setHours(0,0,0,0);secili=null;await takvim();
   const i=evler.findIndex(x=>x.id===e.id&&x._t===e._t);if(i>=0)detay(i);
 }
 
 // Weather (Open-Meteo WMO codes)
-const WMO={0:L('Açık','Clear'),1:L('Az bulutlu','Mostly clear'),2:L('Parçalı bulutlu','Partly cloudy'),3:L('Kapalı','Overcast'),45:L('Sisli','Fog'),48:L('Kırağılı sis','Rime fog'),51:L('Hafif çisenti','Light drizzle'),53:L('Çisenti','Drizzle'),55:L('Yoğun çisenti','Dense drizzle'),56:L('Dondurucu çisenti','Freezing drizzle'),57:L('Dondurucu çisenti','Freezing drizzle'),61:L('Hafif yağmur','Light rain'),63:L('Yağmurlu','Rain'),65:L('Kuvvetli yağmur','Heavy rain'),66:L('Dondurucu yağmur','Freezing rain'),67:L('Dondurucu yağmur','Freezing rain'),71:L('Hafif kar','Light snow'),73:L('Karlı','Snow'),75:L('Yoğun kar','Heavy snow'),77:L('Kar taneleri','Snow grains'),80:L('Sağanak','Showers'),81:L('Sağanak','Showers'),82:L('Kuvvetli sağanak','Heavy showers'),85:L('Kar sağanağı','Snow showers'),86:L('Kar sağanağı','Snow showers'),95:L('Gök gürültülü fırtına','Thunderstorm'),96:L('Dolu','Hail'),99:L('Dolu','Hail')};
+export const WMO={0:L('Açık','Clear'),1:L('Az bulutlu','Mostly clear'),2:L('Parçalı bulutlu','Partly cloudy'),3:L('Kapalı','Overcast'),45:L('Sisli','Fog'),48:L('Kırağılı sis','Rime fog'),51:L('Hafif çisenti','Light drizzle'),53:L('Çisenti','Drizzle'),55:L('Yoğun çisenti','Dense drizzle'),56:L('Dondurucu çisenti','Freezing drizzle'),57:L('Dondurucu çisenti','Freezing drizzle'),61:L('Hafif yağmur','Light rain'),63:L('Yağmurlu','Rain'),65:L('Kuvvetli yağmur','Heavy rain'),66:L('Dondurucu yağmur','Freezing rain'),67:L('Dondurucu yağmur','Freezing rain'),71:L('Hafif kar','Light snow'),73:L('Karlı','Snow'),75:L('Yoğun kar','Heavy snow'),77:L('Kar taneleri','Snow grains'),80:L('Sağanak','Showers'),81:L('Sağanak','Showers'),82:L('Kuvvetli sağanak','Heavy showers'),85:L('Kar sağanağı','Snow showers'),86:L('Kar sağanağı','Snow showers'),95:L('Gök gürültülü fırtına','Thunderstorm'),96:L('Dolu','Hail'),99:L('Dolu','Hail')};
 // Weather icons (line): WMO code → kind
-const HS={ay:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
+export const HS={ay:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
   ayBulut:'<path d="M10.6 3.6a4 4 0 0 0 .9 6.9 4 4 0 0 1-5.6-3.6 4 4 0 0 1 4.7-3.3z"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
   gunes:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   parcali:'<path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1"/><path d="M5.6 10.6A3 3 0 1 1 10.9 7.6"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
@@ -496,22 +501,22 @@ const HS={ay:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
   firtina:'<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M12.5 15.5l-2 3.5h3l-2 3"/>',
   sis:'<path d="M4 9h16M6 13h12M4 17h16"/>'};
 // gece: night (is_day 0): clear and partly cloudy get a moon. Older caches have no is_day: day icons as before.
-const havaTur=(k,gece)=>gece&&k<=2?(k===2?'ayBulut':'ay'):k===0?'gunes':k<=2?'parcali':k===3?'bulut':k<=48?'sis':k>=95?'firtina':(k>=71&&k<=77)||k===85||k===86?'kar':'yagmur';
-const havaIkon=(k,gece)=>`<svg class="hi-${havaTur(k,gece)}" viewBox="0 0 24 24" aria-hidden="true">${HS[havaTur(k,gece)]}</svg>`; // class: animates by kind on hover
-let havaSon='',havaV=null,havaDenendi=false;
+export const havaTur=(k,gece)=>gece&&k<=2?(k===2?'ayBulut':'ay'):k===0?'gunes':k<=2?'parcali':k===3?'bulut':k<=48?'sis':k>=95?'firtina':(k>=71&&k<=77)||k===85||k===86?'kar':'yagmur';
+export const havaIkon=(k,gece)=>`<svg class="hi-${havaTur(k,gece)}" viewBox="0 0 24 24" aria-hidden="true">${HS[havaTur(k,gece)]}</svg>`; // class: animates by kind on hover
+export let havaSon='',havaV=null,havaDenendi=false;
 // Extra weather cities (S.ayar.sehirler, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
 // alerts and the greeting use the main city (havaV); the clock card and the top line follow the shown city (ustYer). havaSehir / havaC are keyed by yerAnahtar.
-let havaSehir='',havaC={},havaYuk=false;
+export let havaSehir='',havaC={},havaYuk=false;
 // Units: S.ayar.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.birim from the server).
-const FAH=()=>{const b=A('birim');return b==='f'||(!b&&/-(US|LR|MM)$/i.test(LOC))};
-const birimQ=ilk=>FAH()?(ilk?'?':'&')+'birim=f':'';
-const hizB=w=>w.birim==='f'?' mph':L(' km/sa',' km/h'),yagisB=w=>w.birim==='f'?' in':' mm';
-const sehirler=()=>(Array.isArray(A('sehirler'))?A('sehirler'):[]).map(s=>typeof s==='string'?{ad:s}:s).filter(y=>y&&typeof y.ad==='string'&&y.ad.trim()).slice(0,4);
-const yerAnahtar=y=>y.lat!=null?y.lat+','+y.lon:y.ad;
-const yerSorgu=y=>y.lat!=null?`lat=${y.lat}&lon=${y.lon}&ad=${encodeURIComponent(y.ad)}&bolge=${encodeURIComponent(y.bolge||'')}`:'sehir='+encodeURIComponent(y.ad);
-const yerEtiket=y=>y.ad+(y.bolge?` (${y.bolge.replaceAll(', ',' / ')})`:''); // "Yeşilova (Tufanbeyli / Adana)": no comma, the city list is comma separated
-const havaGoster=()=>havaSehir&&havaC[havaSehir]?.v||havaV;
-async function havaDiger(zorla){
+export const FAH=()=>{const b=A('birim');return b==='f'||(!b&&/-(US|LR|MM)$/i.test(LOC))};
+export const birimQ=ilk=>FAH()?(ilk?'?':'&')+'birim=f':'';
+export const hizB=w=>w.birim==='f'?' mph':L(' km/sa',' km/h'),yagisB=w=>w.birim==='f'?' in':' mm';
+export const sehirler=()=>(Array.isArray(A('sehirler'))?A('sehirler'):[]).map(s=>typeof s==='string'?{ad:s}:s).filter(y=>y&&typeof y.ad==='string'&&y.ad.trim()).slice(0,4);
+export const yerAnahtar=y=>y.lat!=null?y.lat+','+y.lon:y.ad;
+export const yerSorgu=y=>y.lat!=null?`lat=${y.lat}&lon=${y.lon}&ad=${encodeURIComponent(y.ad)}&bolge=${encodeURIComponent(y.bolge||'')}`:'sehir='+encodeURIComponent(y.ad);
+export const yerEtiket=y=>y.ad+(y.bolge?` (${y.bolge.replaceAll(', ',' / ')})`:''); // "Yeşilova (Tufanbeyli / Adana)": no comma, the city list is comma separated
+export const havaGoster=()=>havaSehir&&havaC[havaSehir]?.v||havaV;
+export async function havaDiger(zorla){
   for(const y of sehirler()){
     const k=yerAnahtar(y);if(!zorla&&havaC[k]&&Date.now()-havaC[k].t<9e5)continue;
     const r=await api('/api/weather?'+yerSorgu(y)+birimQ());if(r.durum==='ok')havaC[k]={t:Date.now(),v:r.veri};
@@ -521,7 +526,7 @@ async function havaDiger(zorla){
 }
 // Place picker: several towns share a name (Köyceğiz, Yeşilova…). One result is taken as is; with more the user chooses.
 // "Name (region)" narrows the search. Returns {ad,bolge,lat,lon} | {hata} | null (cancelled).
-async function yerSec(metin){
+export async function yerSec(metin){
   const m=String(metin).trim().match(/^(.*?)\s*(?:\((.*)\))?$/),ad=m[1].trim(),ip=(m[2]||'').split('/').map(x=>katla(x.trim())).filter(Boolean);
   if(!ad)return null;
   const r=await api('/api/sehir_ara?q='+encodeURIComponent(ad));
@@ -534,7 +539,7 @@ async function yerSec(metin){
 }
 // Country → province → district picker: the lists are in the app (GeoNames), the chosen place's coordinates come from the
 // weather service by its public id. Returns {ad,bolge,lat,lon} | {hata} | null (cancelled).
-async function konumListe(){
+export async function konumListe(){
   if($('#sor2').open)return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
   const ul=await api('/api/yerler');if(ul.durum!=='ok')return{hata:String(ul.durum)};
   const dn=(()=>{try{return new Intl.DisplayNames([LOC],{type:'region'})}catch{return null}})(),uAd=k=>{try{return dn?.of(k)||k}catch{return k}};
@@ -555,8 +560,8 @@ async function konumListe(){
   const r=await api('/api/yerler?id='+encodeURIComponent(id));return r.durum==='ok'?r.veri:{hata:String(r.durum)};
 }
 // "Pick from list" for the main city (ek: false) or an extra city
-async function listedenSec(ek){const y=await konumListe();if(!y)return;if(y.hata)return tost(y.hata.slice(0,120));return ek?ekSehirEkle(y):konumKaydet(y)}
-async function ekSehirEkle(y){
+export async function listedenSec(ek){const y=await konumListe();if(!y)return;if(y.hata)return tost(y.hata.slice(0,120));return ek?ekSehirEkle(y):konumKaydet(y)}
+export async function ekSehirEkle(y){
   const k=x=>katla(x.ad+'|'+(x.bolge||'')),l=sehirler();
   if(k(y)===k({ad:havaV?.sehir||'',bolge:havaV?.bolge})||l.some(x=>k(x)===k(y)))return tost(L('Zaten listede: ','Already in the list: ')+yerEtiket(y));
   if(l.length>=4)return tost(L('En fazla 4 şehir eklenebilir','Up to 4 cities can be added'));
@@ -565,8 +570,8 @@ async function ekSehirEkle(y){
 // An older save keeps only the city name, and the weather took the first town with it (Köyceğiz → the one in Şırnak, not Muğla):
 // ask once which place it is. Offline or cancelled: asked again at the next start.
 // Each step goes to hata.log (names only, no coordinates): the question did not show in the real app, these lines say where it stops.
-const konumLog=m=>api('/api/log',{mesaj:'konum: '+String(m).slice(0,200)});
-async function konumDenetle(){
+export const konumLog=m=>api('/api/log',{mesaj:'konum: '+String(m).slice(0,200)});
+export async function konumDenetle(){
   if(kilitli)return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
   if(S&&A('ad')===undefined)return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c=await api('/api/config');
@@ -580,7 +585,7 @@ async function konumDenetle(){
   const r=await api('/api/config',{konum:y});konumLog('kaydedildi '+r.durum);
   if(r.durum==='ok')await hava();
 }
-async function sehirlerKaydet(v){
+export async function sehirlerKaydet(v){
   const eski=sehirler(),ok=[],yok=[],g=new Set([katla(havaV?.sehir+'|'+(havaV?.bolge||''))]); // the main city and duplicates are skipped
   for(const t of String(v).split(',').map(x=>x.trim().slice(0,120)).filter(Boolean)){
     if(ok.length>=4)break;
@@ -593,7 +598,7 @@ async function sehirlerKaydet(v){
   if(ok.length)S.ayar.sehirler=ok;else delete S.ayar.sehirler;kaydet();havaDiger();
   if(yok.length)tost(L('Eklenemedi: ','Could not add: ')+yok.join(', '));
 }
-function havaCiz(){
+export function havaCiz(){
   if(!havaV)return;
   const w=havaGoster(),c=w.current,d=w.daily,s=w.hourly,T=x=>Math.round(x)+'°',gun=A('havaGun');
   const yagis=d.precipitation_probability_max?.[0]??0;
@@ -642,7 +647,7 @@ function havaCiz(){
   }
 }
 // One line under the current weather: when rain starts or stops (next 12 hours) and the difference from yesterday at this hour.
-function havaNot(w){
+export function havaNot(w){
   const c=w.current,s=w.hourly,p=[],yag=k=>(s.precipitation_probability[k]??0)>=50&&/yagmur|kar|firtina/.test(havaTur(s.weather_code[k]));
   const i=s?.time?s.time.findIndex(t=>t.slice(0,13)>=yerSaat(w)):-1;
   if(i>=0){const simdi=c.precipitation>0;
@@ -657,20 +662,20 @@ function havaNot(w){
   return p.join(' · ');
 }
 // European air quality index: 0–20 good … over 100 extremely poor
-const aqiAd=v=>v<=20?L('İyi','Good'):v<=40?L('Makul','Fair'):v<=60?L('Orta','Moderate'):v<=80?L('Kötü','Poor'):v<=100?L('Çok kötü','Very poor'):L('Aşırı kötü','Extremely poor');
-const POLEN={alder_pollen:L('kızılağaç','alder'),birch_pollen:L('huş','birch'),grass_pollen:L('çimen','grass'),mugwort_pollen:L('pelin','mugwort'),olive_pollen:L('zeytin','olive'),ragweed_pollen:L('ambrozya','ragweed')};
+export const aqiAd=v=>v<=20?L('İyi','Good'):v<=40?L('Makul','Fair'):v<=60?L('Orta','Moderate'):v<=80?L('Kötü','Poor'):v<=100?L('Çok kötü','Very poor'):L('Aşırı kötü','Extremely poor');
+export const POLEN={alder_pollen:L('kızılağaç','alder'),birch_pollen:L('huş','birch'),grass_pollen:L('çimen','grass'),mugwort_pollen:L('pelin','mugwort'),olive_pollen:L('zeytin','olive'),ragweed_pollen:L('ambrozya','ragweed')};
 // the strongest pollen (grains/m³); null outside Europe or the season
 // shortcut: one rough scale for every plant (<10 low, <50 moderate, high); per-plant limits if users ask for more precision
-function polen(k){const [a,v]=Object.keys(POLEN).map(x=>[x,k?.[x]]).filter(([,v])=>v>=1).sort((x,y)=>y[1]-x[1])[0]||[];
+export function polen(k){const [a,v]=Object.keys(POLEN).map(x=>[x,k?.[x]]).filter(([,v])=>v>=1).sort((x,y)=>y[1]-x[1])[0]||[];
   return a?{ad:POLEN[a],sev:v<10?L('düşük','low'):v<50?L('orta','moderate'):L('yüksek','high'),v}:null}
-function havaKalite(k){
+export function havaKalite(k){
   if(k?.european_aqi==null)return '';
   const p=polen(k),t=`PM2.5 ${Math.round(k.pm2_5??0)} µg/m³`+(p?L(' · polen: ',' · pollen: ')+p.ad+` (${p.sev})`:'');
   const ad=aqiAd(k.european_aqi); // a long word (Polish "Umiarkowana") does not fit a 78 px tile: that tile takes two columns
   return `<span title="${esc(t)}"${ad.length>9?' style="grid-column:span 2"':''}><small>${L('Hava kalitesi','Air quality')}</small><b>${ad}</b></span>`+(p&&p.v>=10?`<span title="${esc(p.ad)}"><small>${L('Polen','Pollen')}</small><b>${esc(p.sev)}</b></span>`:'');
 }
 // Weather extra (when the card is large): details, 24-hour curve, 7-day forecast. A block is skipped if an old cache lacks its fields.
-function havaEk(w){
+export function havaEk(w){
   const c=w.current,d=w.daily,s=w.hourly,T=x=>Math.round(x)+'°';let h='';
   if(c.relative_humidity_2m!=null){
     const yon=({tr:['K','KD','D','GD','G','GB','B','KB'],pl:['Pn','PnW','W','PdW','Pd','PdZ','Z','PnZ'],es:['N','NE','E','SE','S','SO','O','NO']}[DIL]||['N','NE','E','SE','S','SW','W','NW'])[Math.round(c.wind_direction_10m/45)%8],uv=d.uv_index_max?.[0];
@@ -696,7 +701,7 @@ function havaEk(w){
   if(l.length>0&&sehirler().length)h+=L('<div class="hvDiger"><h3>Diğer şehirler</h3>','<div class="hvDiger"><h3>Other cities</h3>')+l.map(([s,v])=>`<button data-hs="${esc(s)}">${havaIkon(v.current.weather_code,v.current.is_day===0)}<span>${esc(v.sehir)}</span><small>${esc(WMO[v.current.weather_code]||'')}</small><b>${T(v.current.temperature_2m)}</b></button>`).join('')+'</div>';
   return h;
 }
-let havaSerit='',havaSec=null;
+export let havaSerit='',havaSec=null;
 $('#hava').onclick=async e=>{
   const g7=e.target.closest('[data-g7]'),w=havaGoster();
   if(g7&&w){const g=w.daily.time[+g7.dataset.g7],yer=g7.closest('.hv7')?'.hv7':'.saatlik';
@@ -711,8 +716,8 @@ $('#hava').onclick=async e=>{
     havaSehir=s;return havaCiz()}
   const v=e.target.dataset.hg;if(v===undefined||!S)return;havaSec=null;S.ayar.havaGun=!!v;kaydet();havaCiz()};
 $('#hava').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-g7]')){e.preventDefault();e.target.click()}});
-let havaNo=0;
-async function hava(){
+export let havaNo=0;
+export async function hava(){
   // at startup the last forecast (if newer than 12 h) is drawn without waiting and updated when the network answers
   if(!havaV){const o=havaO;if(o&&Date.now()-o.t<432e5&&(o.v?.birim==='f')===FAH()){havaV=o.v;havaCiz()}} // a cache in the other unit is not drawn
   const n=++havaNo,r=await api('/api/weather'+birimQ(1));havaDenendi=true;
@@ -724,18 +729,18 @@ async function hava(){
 }
 
 // Persistent state (data.json)
-let S=null,kt,yeniGorev=null;
-let kayitSira=Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
-const kaydetSimdi=()=>{clearTimeout(kt);if(!S)return Promise.resolve();
+export let S=null,kt,yeniGorev=null;
+export let kayitSira=Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
+export const kaydetSimdi=()=>{clearTimeout(kt);if(!S)return Promise.resolve();
   const p=kayitSira.then(()=>api('/api/state',S)).then(r=>{if(r.durum!=='ok')tost(L('Kaydedilemedi: ','Could not save: ')+String(r.durum).slice(0,120));return r});
   kayitSira=p.catch(()=>{});return p}; // Rust also calls this when the window closes
-const kaydet=()=>{clearTimeout(kt);kt=setTimeout(kaydetSimdi,300)};
-const A=k=>S?.ayar?.[k];
-const ara=()=>$('#ara').value.trim().toLocaleLowerCase(LOC);
-const eslesir=s=>{const q=katla(ara());return!q||katla(s).includes(q)}; // accent-insensitive (see fold below)
+export const kaydet=()=>{clearTimeout(kt);kt=setTimeout(kaydetSimdi,300)};
+export const A=k=>S?.ayar?.[k];
+export const ara=()=>$('#ara').value.trim().toLocaleLowerCase(LOC);
+export const eslesir=s=>{const q=katla(ara());return!q||katla(s).includes(q)}; // accent-insensitive (see fold below)
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
-const VERI_SURUM=1;
-function normal(v){
+export const VERI_SURUM=1;
+export function normal(v){
   const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{},dizi=x=>Array.isArray(x)?x:[],nesne=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   // a damaged entry (hand-edited or cut-off file) must not stop the whole panel from drawing: tasks without text are dropped, notes get text
   const notlar=dizi(o.notlar).filter(x=>x&&typeof x==='object').map(x=>({...x,ad:typeof x.ad==='string'&&x.ad?x.ad:L('Not','Note'),metin:typeof x.metin==='string'?x.metin:''}));
@@ -759,15 +764,15 @@ function normal(v){
 }
 
 // Tasks and habits
-let sekme='gorev',suz='tumu',surukI=null;
-function gorunur(t){
+export let sekme='gorev',suz='tumu',surukI=null;
+export function gorunur(t){
   if(!eslesir(t.t)&&!(ara()&&t.alt?.some(a=>eslesir(a.t))))return false; // search finds a task by its subtasks too
   if(t.d&&A('bitenGizle')&&!ara())return false; // card setting: completed tasks hidden (still found by search)
   if(suz==='bugun')return!!t.due&&t.due.slice(0,10)===gunStr(new Date());
   if(suz==='geciken')return!t.d&&!!t.due&&new Date(t.due)<new Date();
   return true;
 }
-function ciz(){
+export function ciz(){
   for(const b of $('#sekme').children)b.setAttribute('aria-pressed',b.dataset.v===sekme);
   const g=sekme==='gorev';
   $('#suzEt').hidden=!g||suz==='tumu';$('#suzEt').innerHTML=SUZ[suz]+SVG(IKON.kapat);$('#sonBtn').hidden=!g;if(!g)sonAc(false);
@@ -777,7 +782,7 @@ function ciz(){
   notSay();gorevEk();
 }
 // Tasks extra (when the card is large): today's progress ring, overdue tasks, completed in the last 7 days
-function gorevEk(){
+export function gorevEk(){
   let h='';
   if(sekme==='gorev'&&S.todos.length){
     const bg=gunStr(new Date()),bt=S.todos.filter(t=>t.due?.slice(0,10)===bg),l=bt.length?bt:S.todos,tam=l.filter(t=>t.d).length;
@@ -789,7 +794,7 @@ function gorevEk(){
   ekYaz('#gorevEk',h);
 }
 $('#gorevEk').onclick=e=>{if(e.target.closest('[data-gec]')){suz='geciken';ciz()}};
-function gorevCiz(){
+export function gorevCiz(){
   const simdi=new Date(),tasinir=!ara()&&suz==='tumu';
   const satir=(t,i)=>{
     const z=t.due&&new Date(t.due),p=P[t.p]||P[0];
@@ -804,20 +809,20 @@ function gorevCiz(){
   sayac();
 }
 // Short bounce when a number changes (counter, rounds, temperature); not on first write
-function sayiPop(el){if(!el||K.dataset.anim==='off')return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+export function sayiPop(el){if(!el||K.dataset.anim==='off')return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 // A tab the user switches to: its content fades in from slightly below (not on refreshes). sec: selector of one or more elements.
-function gecisOynat(sec){if(K.dataset.anim==='off')return;for(const el of document.querySelectorAll(sec)){el.classList.remove('gecis');void el.offsetWidth;el.classList.add('gecis')}}
+export function gecisOynat(sec){if(K.dataset.anim==='off')return;for(const el of document.querySelectorAll(sec)){el.classList.remove('gecis');void el.offsetWidth;el.classList.add('gecis')}}
 // Rows that appear on a refresh slide in; rows already on screen stay still. k: list name, l: [[row element, id]].
 // The first drawing of a list animates nothing (startup, switching tabs).
-const satirSon=new Map();
-function yeniSatirlar(k,l){
+export const satirSon=new Map();
+export function yeniSatirlar(k,l){
   const o=satirSon.get(k);satirSon.set(k,new Set(l.map(x=>x[1])));
   if(!o||K.dataset.anim==='off')return;
   for(const [el,id] of l)if(!o.has(id))el.classList.add('satirGir');
 }
 // a row leaving (deleted, hidden) shrinks away, then fn redraws
-function satirCik(els,fn){els=els.filter(Boolean);if(!els.length||K.dataset.anim==='off')return fn();for(const e of els)e.classList.add('cik');setTimeout(fn,animMs(220))}
-function sayac(){
+export function satirCik(els,fn){els=els.filter(Boolean);if(!els.length||K.dataset.anim==='off')return fn();for(const e of els)e.classList.add('cik');setTimeout(fn,animMs(220))}
+export function sayac(){
   const e=$('#sayac'),y=sekme==='gorev'
     ?(S.todos.length?S.todos.filter(t=>t.d).length+'/'+S.todos.length:'')
     :(S.aliskanlik.length?L('bugün ','today ')+S.aliskanlik.filter(h=>h.g?.[gunStr(new Date())]).length+'/'+S.aliskanlik.length:'');
@@ -825,7 +830,7 @@ function sayac(){
 }
 // Next time of a repeating task: the first repeat after now (time of day kept). gun: a monthly task's own day of the month
 // (t.ayGun), so 31 Jan → 28 Feb → 31 Mar, not 28 Mar: the stored date of a short month is not the task's day.
-function sonraki(due,tek,simdi=new Date(),gun){
+export function sonraki(due,tek,simdi=new Date(),gun){
   let d=due?new Date(due):new Date(NaN);
   if(isNaN(d)){d=new Date(simdi);d.setHours(9,0,0,0)}
   const g=gun||d.getDate(),gl=tekGun(tek);
@@ -837,8 +842,8 @@ function sonraki(due,tek,simdi=new Date(),gun){
   return yerel(d);
 }
 // Complete/undo: updates the row without redrawing so the transition is visible. A repeating task moves to its next time.
-const bitenSay=d=>{const g=gunStr(new Date());S.biten[g]=Math.max(0,(S.biten[g]||0)+d)}; // number completed per day (tasks extra chart)
-function isaretle(i){
+export const bitenSay=d=>{const g=gunStr(new Date());S.biten[g]=Math.max(0,(S.biten[g]||0)+d)}; // number completed per day (tasks extra chart)
+export function isaretle(i){
   const t=S.todos[i],r=$(`#todos [data-r="${i}"]`);
   if(t.tek&&!t.d){
     const eski={due:t.due,n:t.n,alt:t.alt&&t.alt.map(a=>({...a}))};if(t.tek==='ay')t.ayGun??=new Date(t.due).getDate();t.due=sonraki(t.due,t.tek,new Date(),t.ayGun);delete t.n;bitenSay(1);
@@ -855,7 +860,7 @@ function isaretle(i){
   if(suz!=='tumu')setTimeout(ciz,animMs(400));
   sayac();kaydet();
 }
-function sil(i){
+export function sil(i){
   const t=S.todos[i];$(`#todos [data-r="${i}"]`)?.classList.add('cik');
   setTimeout(()=>{
     const k=S.todos.indexOf(t);if(k<0)return;
@@ -863,11 +868,11 @@ function sil(i){
     tost(L('Görev silindi','Task deleted'),L('Geri al','Undo'),()=>{S.todos.splice(Math.min(k,S.todos.length),0,t);yeniGorev=t;ciz();kaydet()});
   },animMs(210));
 }
-function tasi(a,b){
+export function tasi(a,b){
   if(a===b||b<0||b>=S.todos.length)return false;
   const [t]=S.todos.splice(a,1);S.todos.splice(b,0,t);ciz();kaydet();return true;
 }
-async function duzenle(i){
+export async function duzenle(i){
   const t=S.todos[i],v=await sor(L('Görevi düzenle','Edit task'),[
     {ad:L('Görev','Task'),v:t.t,zorunlu:1},{ad:L('Hatırlatma zamanı (isteğe bağlı)','Reminder time (optional)'),tip:'datetime-local',v:t.due},
     {ad:L('Öncelik','Priority'),secenek:Object.fromEntries(P.map((p,k)=>[k,p.ad])),v:t.p||0},{ad:L('Tekrar','Repeat'),secenek:TEK,v:tekGun(t.tek)?'':t.tek||''},{ad:L('Ya da belirli günler','Or specific days'),v:tekGun(t.tek)?tekAd(t.tek).slice(4):'',ipucu:L('ör. Pzt, Çar, Cum','e.g. Mon, Wed, Fri')}]);
@@ -881,7 +886,7 @@ async function duzenle(i){
   if(tek)t.tek=tek;else delete t.tek;
   ciz();kaydet();
 }
-const gorevMenu=(x,y,i)=>{
+export const gorevMenu=(x,y,i)=>{
   const t=S.todos[i],oncelik=k=>()=>{if(k)t.p=k;else delete t.p;ciz();kaydet()};
   menu(x,y,[[t.d?L('Geri al','Undo'):t.tek?L('Tamamla (sonrakine geç)','Complete (move to next)'):L('Tamamla','Complete'),()=>isaretle(i)],[L('Düzenle…','Edit…'),()=>duzenle(i)],[L('Alt görev ekle…','Add subtask…'),()=>altEkle(i)],null,
     [L('Öncelik','Priority'),P.map((p,k)=>[p.ad,oncelik(k),(t.p||0)===k?'sec':''])],
@@ -891,16 +896,16 @@ const gorevMenu=(x,y,i)=>{
     null,[L('Sil','Delete'),()=>sil(i),'teh'],null,kartAltMenu('gorevler')]);
 };
 // Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again
-function ertele(t,ne){
+export function ertele(t,ne){
   const d=ne==='saat'?new Date(Date.now()+36e5):(()=>{const z=t.due?new Date(t.due):new Date();const y=new Date();y.setDate(y.getDate()+1);y.setHours(t.due?z.getHours():9,t.due?z.getMinutes():0,0,0);return y})();
   t.due=yerel(d);delete t.n;ciz();kaydet();tost(L('Ertelendi: ','Snoozed: ')+kisaTarih(d));
 }
 // Quick add with a date at the end of the text: "Dentist tomorrow 15:00", "Rapor cuma", "Call mom saat 18.30". Only the end is read, so
 // "Pazartesi raporu" stays a title. Only a day: 09:00; only a time: today, or tomorrow if it has passed; a weekday already past: next week.
 // No short forms that are words: "sat", "sun", "sal" are Turkish verbs ("Arabayı sat"), "per", "cum", "paz", "çar" are too close to words.
-const GUN_AD=[['pazar','sunday'],['pazartesi','pzt','monday','mon'],['salı','tuesday','tue'],['çarşamba','wednesday','wed'],['perşembe','thursday','thu'],['cuma','friday','fri'],['cumartesi','cmt','saturday']];
-const GUN_RE=new RegExp(`\\s(bugün|today|yarın|tomorrow|${GUN_AD.flat().join('|')})$`,'i');
-function gorevCoz(metin,simdi=new Date()){
+export const GUN_AD=[['pazar','sunday'],['pazartesi','pzt','monday','mon'],['salı','tuesday','tue'],['çarşamba','wednesday','wed'],['perşembe','thursday','thu'],['cuma','friday','fri'],['cumartesi','cmt','saturday']];
+export const GUN_RE=new RegExp(`\\s(bugün|today|yarın|tomorrow|${GUN_AD.flat().join('|')})$`,'i');
+export function gorevCoz(metin,simdi=new Date()){
   let t=' '+metin.trim(),gun=null,sa=null,hafta=false;
   for(let k=0;k<2;k++){ // "yarın 15:00" or "15:00 yarın"
     // 18:30 is always a time; 18.30 only after "saat" (else "Fatura öde 12.50" would be a 12:50 reminder)
@@ -920,13 +925,13 @@ function gorevCoz(metin,simdi=new Date()){
   return{t,due:yerel(d)};
 }
 // Habits: ticks of the last 7 days and streak length
-function seri(h){
+export function seri(h){
   const d=new Date();let n=0;
   if(!h.g?.[gunStr(d)])d.setDate(d.getDate()-1); // if today is not ticked yet, the streak is not counted as broken
   while(h.g?.[gunStr(d)]){n++;d.setDate(d.getDate()-1)}
   return n;
 }
-function aliskanlikCiz(){
+export function aliskanlikCiz(){
   const gunler=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);return d});
   const html=S.aliskanlik.map((h,i)=>!eslesir(h.ad)?'':`<div class="row" data-h="${i}"><span class="dot" style="--c:${C[i%4]}"></span><span title="${esc(h.ad)}">${esc(h.ad)}</span><span class="hafta7">${gunler.map(d=>{
     const g=gunStr(d),on=!!h.g?.[g];
@@ -935,19 +940,19 @@ function aliskanlikCiz(){
   $('#todos').innerHTML=html||`<p class="m">${ara()?L('Eşleşen alışkanlık yok.','No matching habits.'):L('Su içmek, yürüyüş, kitap… Her gün işaretlemek istediğin şeyleri aşağıdan ekle.','Drinking water, a walk, reading… Add the things you want to tick off every day below.')}</p>`;
   sayac();
 }
-const aliskanlikMenu=(x,y,i)=>{
+export const aliskanlikMenu=(x,y,i)=>{
   const h=S.aliskanlik[i];
   menu(x,y,[[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Alışkanlık','Habit'),[{ad:L('Ad','Name'),v:h.ad,zorunlu:1}]);if(v?.[0]){h.ad=v[0].slice(0,100);ciz();kaydet()}}],null,
     [L('Sil','Delete'),()=>{S.aliskanlik.splice(i,1);ciz();kaydet();tost(`"${h.ad}" ${L('silindi','deleted')}`,L('Geri al','Undo'),()=>{S.aliskanlik.splice(i,0,h);ciz();kaydet()})},'teh'],null,kartAltMenu('gorevler')]);
 };
 // Subtasks: t.alt = [{t, d}]. Ticking them does not complete the task; a repeating task starts its subtasks over at the next date.
-function altIsaretle(i,j){const a=S.todos[i]?.alt?.[j];if(!a)return;a.d=!a.d;ciz();kaydet()}
-async function altEkle(i){
+export function altIsaretle(i,j){const a=S.todos[i]?.alt?.[j];if(!a)return;a.d=!a.d;ciz();kaydet()}
+export async function altEkle(i){
   const t=S.todos[i],v=await sor(L('Alt görev ekle','Add subtask'),[{ad:L('Alt görev','Subtask'),zorunlu:1,ipucu:L('Birden çok için virgülle ayır','Separate several with commas')}],L('Ekle','Add'));
   const l=(v?.[0]||'').split(',').map(s=>s.trim().slice(0,200)).filter(Boolean);if(!t||!l.length)return;
   t.alt=[...(t.alt||[]),...l.map(s=>({t:s,d:false}))].slice(0,30);ciz();kaydet();
 }
-function altMenu(x,y,i,j){
+export function altMenu(x,y,i,j){
   const t=S.todos[i],a=t?.alt?.[j];if(!a)return;
   menu(x,y,[[a.d?L('Geri al','Undo'):L('Tamamla','Complete'),()=>altIsaretle(i,j)],[L('Düzenle…','Edit…'),async()=>{const v=await sor(L('Alt görevi düzenle','Edit subtask'),[{ad:L('Alt görev','Subtask'),v:a.t,zorunlu:1}]);if(v?.[0]){a.t=v[0].slice(0,200);ciz();kaydet()}}],
     null,[L('Sil','Delete'),()=>{const el=$(`#todos [data-ao="${i}:${j}"]`);const bitir=()=>{t.alt.splice(j,1);if(!t.alt.length)delete t.alt;ciz();kaydet()};if(el&&K.dataset.anim!=='off'){el.classList.add('cik');setTimeout(bitir,animMs(250))}else bitir()},'teh']]);
@@ -966,7 +971,7 @@ $('#todos').onkeydown=e=>{
 };
 $('#todos').ondragstart=e=>{const r=e.target.closest('[data-r]');if(!r)return;surukI=+r.dataset.r;r.classList.add('suruk');e.dataTransfer.effectAllowed='move'};
 // the row under the pointer; a task's subtask list counts as the task
-const hedefSatir=e=>e.target.closest('[data-r]')||$(`#todos [data-r="${e.target.closest('[data-ar]')?.dataset.ar}"]`);
+export const hedefSatir=e=>e.target.closest('[data-r]')||$(`#todos [data-r="${e.target.closest('[data-ar]')?.dataset.ar}"]`);
 $('#todos').ondragover=e=>{
   if(surukI===null)return;e.preventDefault();
   const r=hedefSatir(e);
@@ -976,7 +981,7 @@ $('#todos').ondragover=e=>{
 $('#todos').ondrop=e=>{e.preventDefault();const r=hedefSatir(e);if(r&&surukI!==null){const a=surukI;surukI=null;tasi(a,+r.dataset.r)}};
 $('#todos').ondragend=()=>{surukI=null;ciz()};
 $('#sekme').onclick=e=>{const v=e.target.dataset.v;if(v&&S&&v!==sekme){sekme=v;ciz();gecisOynat('#todos')}};
-const SUZ={tumu:L('Tümü','All'),bugun:L('Bugün','Today'),geciken:L('Geciken','Overdue')};
+export const SUZ={tumu:L('Tümü','All'),bugun:L('Bugün','Today'),geciken:L('Geciken','Overdue')};
 $('#suzEt').onclick=()=>{suz='tumu';ciz()};
 $('#tmenu').onclick=e=>{
   if(!S)return;
@@ -994,7 +999,7 @@ $('#tmenu').onclick=e=>{
       tost(biten+Ln(' görev silindi',' tasks deleted',biten,' task deleted'),L('Geri al','Undo'),()=>{S.todos=eski;ciz();kaydet()});
     },'teh']]);
 };
-function sonAc(ac){
+export function sonAc(ac){
   $('#son').hidden=!ac;$('#sonBtn').setAttribute('aria-expanded',ac);
   if(!ac)$('#son').value='';
   $('#sonBtn').classList.toggle('dolu',ac&&!!$('#son').value);
@@ -1014,30 +1019,30 @@ $('#tform').onsubmit=e=>{
 };
 
 // Notlar: sekmeler, yapılacak kutuları
-function notCiz(){
+export function notCiz(){
   $('#nsek').innerHTML=S.notlar.map((n,i)=>`<button class="sek" data-n="${i}" aria-pressed="${i===S.aktifNot}" title="${esc(n.ad)}${L(' (çift tık: yeniden adlandır)">',' (double-click: rename)">')}${esc(n.ad)}</button>`).join('')
     +`<button class="sek" data-n="+" aria-label="${L('Yeni not','New note')}" title="${L('Yeni not','New note')}">${SVG(IKON.arti)}</button>`;
   $('#not').value=S.notlar[S.aktifNot].metin;notSay();notListe();
 }
 // On a wide card a note list on the left (name + first line) instead of tabs
-const notIlk=()=>S.aktifNot+'|'+S.notlar[S.aktifNot].metin.trim().split('\n',1)[0].slice(0,80); // what the list shows of the open note
-const notListe=()=>(notListe.ilk=notIlk(),$('#nliste').innerHTML=S.notlar.map((n,i)=>`<button data-n="${i}" aria-pressed="${i===S.aktifNot}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0,80))||L('Boş not','Empty note')}</small></button>`).join('')
+export const notIlk=()=>S.aktifNot+'|'+S.notlar[S.aktifNot].metin.trim().split('\n',1)[0].slice(0,80); // what the list shows of the open note
+export const notListe=()=>(notListe.ilk=notIlk(),$('#nliste').innerHTML=S.notlar.map((n,i)=>`<button data-n="${i}" aria-pressed="${i===S.aktifNot}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0,80))||L('Boş not','Empty note')}</small></button>`).join('')
   +`${L('<button data-n="+" title="Yeni not"><b>+ Yeni not</b></button>','<button data-n="+" title="New note"><b>+ New note</b></button>')}`);
 // Notes extra: words, characters, last edit
-function notBilgi(){
+export function notBilgi(){
   const n=S.notlar[S.aktifNot],m=n.metin.trim();
   ekYaz('#notEk',m?`<p>${m.split(/\s+/).length}${Ln(' kelime · ',' words · ',m.split(/\s+/).length,' word · ')}${n.metin.length}${Ln(' karakter',' characters',n.metin.length,' character')}${n.t?' · '+oncesi(n.t)+L(' düzenlendi',' edited'):''}</p>`:'');
 }
-function notSay(){
+export function notSay(){
   const q=ara(),m=S.notlar[S.aktifNot].metin;let t='';
   if(q){const n=S.notlar.reduce((a,x)=>a+x.metin.toLocaleLowerCase(LOC).split(q).length-1,0);t=n+Ln(' eşleşme',' matches',n,' match')+(n?L(' · Enter ile git',' · Enter to go'):'')}
   else{const k=(m.match(/^\s*- \[[ xX]\]/gm)||[]).length;if(k)t=(m.match(/^\s*- \[[xX]\]/gm)||[]).length+'/'+k+' ✓'}
   $('#nsay').textContent=t;notBilgi();
 }
-const notSec=i=>{const d=i!==S.aktifNot;S.aktifNot=i;araPos=0;notCiz();kaydet();if(d)gecisOynat('#not')};
-async function notAdi(i){const n=S.notlar[i],v=await sor(L('Notun adı','Note name'),[{ad:L('Ad','Name'),v:n.ad,zorunlu:1}]);if(v?.[0]){n.ad=v[0].slice(0,40);notCiz();kaydet()}}
+export const notSec=i=>{const d=i!==S.aktifNot;S.aktifNot=i;araPos=0;notCiz();kaydet();if(d)gecisOynat('#not')};
+export async function notAdi(i){const n=S.notlar[i],v=await sor(L('Notun adı','Note name'),[{ad:L('Ad','Name'),v:n.ad,zorunlu:1}]);if(v?.[0]){n.ad=v[0].slice(0,40);notCiz();kaydet()}}
 // checked list items ("- [x] …") of a note, with what is nested under them (deeper indented lines)
-function isaretliSil(m){
+export function isaretliSil(m){
   const l=m.split('\n'),o=[];let derin=-1;
   for(const s of l){const g=s.match(/^\s*/)[0].length;
     if(derin>=0&&g>derin&&s.trim())continue;derin=-1;
@@ -1045,8 +1050,8 @@ function isaretliSil(m){
     o.push(s)}
   return o.join('\n');
 }
-const notTasi=(i,j)=>{const l=S.notlar,a=l[S.aktifNot];l.splice(j,0,l.splice(i,1)[0]);S.aktifNot=l.indexOf(a);notCiz();kaydet()};
-const notMenu=(x,y,i)=>{const n=S.notlar[i],isaretli=/^\s*- \[[xX]\]/m.test(n.metin);menu(x,y,[[L('Yeniden adlandır…','Rename…'),()=>notAdi(i)],
+export const notTasi=(i,j)=>{const l=S.notlar,a=l[S.aktifNot];l.splice(j,0,l.splice(i,1)[0]);S.aktifNot=l.indexOf(a);notCiz();kaydet()};
+export const notMenu=(x,y,i)=>{const n=S.notlar[i],isaretli=/^\s*- \[[xX]\]/m.test(n.metin);menu(x,y,[[L('Yeniden adlandır…','Rename…'),()=>notAdi(i)],
   [L('Panoya kopyala','Copy to clipboard'),()=>navigator.clipboard.writeText(n.metin).then(()=>tost(L('Not kopyalandı','Note copied')),()=>tost(L('Kopyalanamadı','Could not copy')))],
   isaretli?[L('İşaretlenenleri temizle','Clear checked items'),()=>{const eski=n.metin;n.metin=isaretliSil(eski);n.t=Date.now();notCiz();kaydet();
     tost(L('İşaretlenenler temizlendi','Checked items cleared'),L('Geri al','Undo'),()=>{n.metin=eski;notCiz();kaydet()})}]:0,
@@ -1086,11 +1091,11 @@ $('#not').onkeydown=e=>{
 };
 
 // Reminders: one Windows notification for due tasks and (if enabled) events starting within 10 minutes
-const bildirilen=new Set();
-const etkDk=()=>[5,10,15,30].includes(+A('etkDk'))?+A('etkDk'):10; // reminder lead time (card setting)
+export const bildirilen=new Set();
+export const etkDk=()=>[5,10,15,30].includes(+A('etkDk'))?+A('etkDk'):10; // reminder lead time (card setting)
 // events of the next 6 months (ileri) without hidden calendars: reminders and the summary use these, whatever month the calendar shows
-const ileriGor=()=>{const g=gizliT();return ileri.filter(e=>e.start&&!g.includes(e._t))};
-function hatirlat(){
+export const ileriGor=()=>{const g=gizliT();return ileri.filter(e=>e.start&&!g.includes(e._t))};
+export function hatirlat(){
   if(!S)return;
   const simdi=new Date();let degisti=false;
   for(const t of S.todos)if(t.due&&!t.d&&!t.n&&new Date(t.due)<=simdi){bildir(t.tek?L('Hatırlatıcı · ','Reminder · ')+tekAd(t.tek):L('Hatırlatıcı','Reminder'),t.t);t.n=true;degisti=true}
@@ -1103,7 +1108,7 @@ function hatirlat(){
 }
 // Weather alert: once a day in the morning (05–12) for today's rain (≥60%), frost, thunderstorm, snow,
 // strong gusts (≥60 km/h), extreme heat (≥35°) or poor air (European AQI over 60)
-function havaUyar(){
+export function havaUyar(){
   const n=new Date(),g=gunStr(n),d=havaV?.daily;
   if(!S||A('havaUyari')===false||S.havaUyari===g||n.getHours()<5||n.getHours()>=12||d?.time?.[0]!==g)return; // wait if the data is not for today (old cache)
   const f=havaV.birim==='f',y=d.precipitation_probability_max?.[0],mn=d.temperature_2m_min?.[0],mx=d.temperature_2m_max?.[0],rz=d.wind_gusts_10m_max?.[0],tr=havaTur(d.weather_code?.[0]),aq=havaV.kalite?.european_aqi,u=[];
@@ -1115,7 +1120,7 @@ function havaUyar(){
   S.havaUyari=g;kaydet();if(u.length)bildir(L('Hava uyarısı','Weather alert'),L('Bugün ','Today ')+u.join(', ')+'.');
 }
 // Evening note: once a day after 18:00, tomorrow's weather in the main city
-function havaAksam(){
+export function havaAksam(){
   const n=new Date(),g=gunStr(n),d=havaV?.daily;
   if(!S||A('havaAksam')===false||S.havaAksam===g||n.getHours()<18||d?.time?.[0]!==g||!d.time[1])return;
   const y=d.precipitation_probability_max?.[1]??0;
@@ -1124,9 +1129,9 @@ function havaAksam(){
 }
 // Weekly summary, Monday to Sunday: focus, tasks, habits, screen time, each compared with the same days of the week before.
 // Lines only for cards in use. Sunday 20:00: one notification (if RYOCS was closed then, at the next start until Monday night).
-const pztGun=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
-const gunListe=(bas,n)=>[...Array(n)].map((_,i)=>{const d=new Date(bas);d.setDate(d.getDate()+i);return gunStr(d)});
-async function haftaVeri(bas,n){
+export const pztGun=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+export const gunListe=(bas,n)=>[...Array(n)].map((_,i)=>{const d=new Date(bas);d.setDate(d.getDate()+i);return gunStr(d)});
+export async function haftaVeri(bas,n){
   const bu=gunListe(bas,n),ob=new Date(bas);ob.setDate(ob.getDate()-7);const once=gunListe(ob,n);
   const top=(o,g)=>g.reduce((t,k)=>t+(+o?.[k]||0),0),r={};
   if(kartAcik('odak')){
@@ -1149,7 +1154,7 @@ async function haftaVeri(bas,n){
   return r;
 }
 // tam: a finished week (from the notification); otherwise this week so far, against the same days of last week
-async function haftaOzet(bas,tam=false){
+export async function haftaOzet(bas,tam=false){
   // on Monday the new week has one day: the finished week before it is the useful one
   if(!bas){bas=pztGun(new Date());if(new Date().getDay()===1){bas.setDate(bas.getDate()-7);tam=true}}
   const n=tam||pztGun(new Date())-bas!==0?7:(new Date().getDay()+6)%7+1,r=await haftaVeri(bas,n);
@@ -1167,8 +1172,8 @@ async function haftaOzet(bas,tam=false){
     +(h||`<p class="m">${L('Bu hafta için gösterilecek bir şey yok: odak, görevler ya da ekran süresi kartı açık değil.','Nothing to show: the focus, tasks or screen time card is not open.')}</p>`)+'</div>');
 }
 // diagnosis for "animations stutter": frames per second as is and with the moving background hidden, and what draws them (GPU or software)
-const kareSay=ms=>new Promise(r=>{let n=0,uz=0;const t0=performance.now();let son=t0;const f=t=>{n++;uz=Math.max(uz,t-son);son=t;t-t0<ms?requestAnimationFrame(f):r({fps:Math.round(n*1e3/(t-t0)),uz:Math.round(uz)})};requestAnimationFrame(f)});
-async function kareOlc(){
+export const kareSay=ms=>new Promise(r=>{let n=0,uz=0;const t0=performance.now();let son=t0;const f=t=>{n++;uz=Math.max(uz,t-son);son=t;t-t0<ms?requestAnimationFrame(f):r({fps:Math.round(n*1e3/(t-t0)),uz:Math.round(uz)})};requestAnimationFrame(f)});
+export async function kareOlc(){
   tost(L('Kare hızı ölçülüyor (6 sn), pencereyi önde tutun…','Measuring the frame rate (6 s), keep the window in front…'));
   const a=await kareSay(3000),ar=$('#arka');ar.style.display='none';const b=await kareSay(3000);ar.style.display='';
   let gpu='?';try{const g=document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');gpu=g?(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'webgl'):L('WebGL yok','no WebGL')}catch{}
@@ -1178,7 +1183,7 @@ async function kareOlc(){
   pencere(`<div class="ic"><div class="dh"><h1>${L('Kare hızı','Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`);
 }
 // diagnosis for "cards overlap": each column's cards with their boxes and size rules, and which ones overlap
-function yerOlc(){
+export function yerOlc(){
   const sat=[],ust=[];
   for(const [k,s] of Object.entries(KOLON)){const c=$(s),l=[...c.children].filter(kartAd);
     sat.push(`${k} (${Math.round(c.clientHeight)}/${c.scrollHeight}${c.style.gridTemplateRows?' rows '+c.style.gridTemplateRows:''})`);
@@ -1188,7 +1193,7 @@ function yerOlc(){
   api('/api/log',{mesaj:'yer: '+m.replace(/\n/g,' | ')});
   pencere(`<div class="ic"><div class="dh"><h1>${L('Yerleşim','Layout')}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,true);
 }
-function haftaBildir(n=new Date()){
+export function haftaBildir(n=new Date()){
   if(!S||A('haftaOzet')===false)return;
   let son=pztGun(n);son.setDate(son.getDate()+6);son.setHours(20,0,0,0); // this week's Sunday 20:00
   if(son>n)son.setDate(son.getDate()-7); // the last one that has passed
@@ -1200,8 +1205,8 @@ function haftaBildir(n=new Date()){
   tost(L('Haftalık özetin hazır','Your weekly summary is ready'),L('Aç','Open'),()=>haftaOzet(bas,true));
 }
 // Morning summary: once on the first open of the day (after 05:00)
-let takvimDenendi=false;
-function ozet(){
+export let takvimDenendi=false;
+export function ozet(){
   const n=new Date(),g=gunStr(n);
   if(!S||A('ozet')===false||S.ozet===g||n.getHours()<5||!havaDenendi||!takvimDenendi)return;
   const gb=S.todos.filter(t=>!t.d&&t.due&&t.due.slice(0,10)<=g),gec=gb.filter(t=>new Date(t.due)<n).length,p=[],c=[];
@@ -1228,17 +1233,17 @@ function ozet(){
 // Search: searches everywhere as you type (apps, tasks, habits, notes, events, links, commands).
 // ↑/↓ select, Enter open, Esc close. The task and habit lists are still filtered as before.
 // Turkish- and accent-insensitive: "odev" finds "Ödev", "saglik" finds "Sağlık" (the mapping keeps the length, so the match position is used on the text as is)
-const katla=x=>String(x??'').toLocaleLowerCase(LOC).replace(/[çğıöşüâîûąćęłńóśźżáéíñú]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u',ą:'a',ć:'c',ę:'e',ł:'l',ń:'n',ó:'o',ś:'s',ź:'z',ż:'z',á:'a',é:'e',í:'i',ñ:'n',ú:'u'})[c]);
-let araL=[],araSec=0;
-const SIM={komut:'M13 3 4 14h7l-1 7 9-11h-7z',gorev:'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',not:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z',etkinlik:'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z',baglanti:'M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z',aliskanlik:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z'};
-const simgeSvg=t=>`<i class="si"><svg viewBox="0 0 24 24"><path d="${SIM[t]}"/></svg></i>`;
+export const katla=x=>String(x??'').toLocaleLowerCase(LOC).replace(/[çğıöşüâîûąćęłńóśźżáéíñú]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u',ą:'a',ć:'c',ę:'e',ł:'l',ń:'n',ó:'o',ś:'s',ź:'z',ż:'z',á:'a',é:'e',í:'i',ñ:'n',ú:'u'})[c]);
+export let araL=[],araSec=0;
+export const SIM={komut:'M13 3 4 14h7l-1 7 9-11h-7z',gorev:'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',not:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z',etkinlik:'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z',baglanti:'M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z',aliskanlik:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z'};
+export const simgeSvg=t=>`<i class="si"><svg viewBox="0 0 24 24"><path d="${SIM[t]}"/></svg></i>`;
 // highlights the matching part; if it is inside the text, gives a short excerpt around it
-function eslesmeIsaretle(m,q,kes){ // search: the matching part is <mark> (not to be confused with the task's isaretle(i))
+export function eslesmeIsaretle(m,q,kes){ // search: the matching part is <mark> (not to be confused with the task's isaretle(i))
   m=String(m??'');const i=katla(m).indexOf(q);if(i<0)return esc(kes?m.slice(0,kes):m);
   let a=0,b=m.length;if(kes&&m.length>kes){a=Math.max(0,i-Math.floor(kes/3));b=Math.min(m.length,a+kes)}
   return (a?'…':'')+esc(m.slice(a,i))+'<mark>'+esc(m.slice(i,i+q.length))+'</mark>'+esc(m.slice(i+q.length,b))+(b<m.length?'…':'');
 }
-function komutlar(){
+export function komutlar(){
   const koyu=K.dataset.theme==='dark';
   return [
     [L('Yeni görev','New task'),L('görev ekle yapılacak','add task todo'),()=>{if(sekme!=='gorev')$('#sekme [data-v=gorev]').click();$('#yeni').focus()}],
@@ -1257,7 +1262,7 @@ function komutlar(){
     [L('Yenile','Refresh'),L('güncelle','update reload'),()=>hepsi()],
   ];
 }
-function araHesapla(qHam){
+export function araHesapla(qHam){
   const q=katla(qHam.trim());if(!q)return[];
   const gruplar=[],puan=t=>{const x=katla(t),i=x.indexOf(q);return i<0?-1:i===0?3:/[\s\-·(]/.test(x[i-1])?2:1};
   const grup=(ad,l,en=5)=>{l=l.filter(o=>o.p>=0).sort((a,b)=>b.p-a.p).slice(0,en);if(l.length)gruplar.push([ad,l])};
@@ -1272,7 +1277,7 @@ function araHesapla(qHam){
   grup(L('Bağlantılar','Links'),S.links.map((l,i)=>({p:Math.max(puan(l.a),puan(l.u)-1),si:simgeSvg('baglanti'),ad:eslesmeIsaretle(l.a,q),alt:esc(l.u.replace(/^https?:\/\//,'')),fn:()=>linkAc(i)})),3);
   return gruplar;
 }
-function araCiz(){
+export function araCiz(){
   const kut=$('#araSonuc'),q=$('#ara').value.trim();
   if(!q||!S||document.activeElement!==$('#ara')){kut.hidden=true;$('#ara').setAttribute('aria-expanded','false');return}
   const g=araHesapla(q);araL=g.flatMap(x=>x[1]);araSec=Math.min(araSec,Math.max(0,araL.length-1));
@@ -1284,19 +1289,19 @@ function araCiz(){
   const r=$('#ara').getBoundingClientRect();kut.style.top=r.bottom+8+'px';kut.style.left=Math.max(8,Math.min(r.right-420,innerWidth-428))+'px';
   kut.hidden=false;$('#ara').setAttribute('aria-expanded','true');$('#ara').setAttribute('aria-activedescendant','ar'+araSec);
 }
-function araCalistir(i){
+export function araCalistir(i){
   const o=araL[i];if(!o)return;
   const q=$('#ara').value;$('#ara').value='';araPos=0;araSec=0;$('#araSonuc').hidden=true;if(S)ciz();
   $('#ara').blur();o.fn(q);
 }
 // Shows a task/habit in its list: switches tab, removes the filter, scrolls to the row and highlights it
-function gorevGoster(t,i){
+export function gorevGoster(t,i){
   if(sekme!==t)$(`#sekme [data-v=${t}]`).click();if(suz!=='tumu'){suz='tumu';ciz()}
   const r=$(`#todos [data-${t==='gorev'?'r':'h'}="${i}"]`);if(!r)return;
   r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('vurgu');void r.offsetWidth;r.classList.add('vurgu');
 }
 // Opens the note and selects the searched place
-function notBul(k,q){
+export function notBul(k,q){
   if(k!==S.aktifNot)notSec(k);
   const ta=$('#not'),i=katla(ta.value).indexOf(q);ta.focus();
   if(i>=0){ta.setSelectionRange(i,i+q.length);const satir=ta.value.slice(0,i).split('\n').length-1;ta.scrollTop=Math.max(0,satir*parseFloat(getComputedStyle(ta).lineHeight)-ta.clientHeight/3)}
@@ -1305,7 +1310,7 @@ $('#araSonuc').addEventListener('mousedown',e=>e.preventDefault()); // the searc
 $('#araSonuc').onclick=e=>{const b=e.target.closest('[data-ar]');if(b)araCalistir(+b.dataset.ar)};
 $('#ara').addEventListener('focus',araCiz);$('#ara').addEventListener('blur',()=>setTimeout(araCiz,0));
 addEventListener('resize',()=>{if(!$('#araSonuc').hidden)araCiz()});
-let araPos=0;
+export let araPos=0;
 $('#ara').oninput=()=>{araPos=0;araSec=0;if(S){ciz();araCiz()}};
 $('#ara').onkeydown=e=>{
   if(!$('#araSonuc').hidden&&araL.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();araSec=(araSec+(e.key==='ArrowDown'?1:-1)+araL.length)%araL.length;araCiz();$('#ar'+araSec)&&yaziKaydir({target:$('#ar'+araSec)});$('#ar'+araSec)?.scrollIntoView({block:'nearest'});return}
@@ -1321,9 +1326,9 @@ $('#ara').onkeydown=e=>{
 };
 
 // Apps and games: added from desktop shortcuts or with Browse, opened on click
-const harfRenk=a=>C[[...a].reduce((t,c)=>t+c.charCodeAt(0),0)%C.length];
-const uygSimge=u=>u.simge?`<img src="${esc(u.simge)}" alt="">`:`<i style="--c:${harfRenk(u.ad)}">${esc((u.ad[0]||'?').toLocaleUpperCase(LOC))}</i>`;
-function uygCiz(){
+export const harfRenk=a=>C[[...a].reduce((t,c)=>t+c.charCodeAt(0),0)%C.length];
+export const uygSimge=u=>u.simge?`<img src="${esc(u.simge)}" alt="">`:`<i style="--c:${harfRenk(u.ad)}">${esc((u.ad[0]||'?').toLocaleUpperCase(LOC))}</i>`;
+export function uygCiz(){
   const l=S.uygulamalar;
   $('#uyglar').innerHTML=l.length
     ?l.map((u,i)=>`<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.ad)}${i<9?` (Alt+${i+1})`:''}${L(' — aç (sağ tık: düzenle, sürükle: sırala)">',' — open (right-click: edit, drag: reorder)">')}${uygSimge(u)}<span>${esc(u.ad)}</span></button>`).join('')
@@ -1337,7 +1342,7 @@ function uygCiz(){
   uygSuz();
 }
 // App search (visible when the card is large): filters icons and lists, Enter opens the first
-function uygSuz(){
+export function uygSuz(){
   const q=katla($('#uygAra').value.trim());
   for(const b of document.querySelectorAll('#uyglar [data-u],#uygSon [data-u]'))if(b.dataset.u!=='+')b.hidden=!!q&&!katla(S.uygulamalar[+b.dataset.u]?.ad).includes(q);
 }
@@ -1346,8 +1351,8 @@ $('#uygAra').onkeydown=e=>{
   if(e.key==='Enter'){const b=$('#uyglar [data-u]:not([hidden]):not([data-u="+"])');if(b)uygAc(+b.dataset.u)}
   else if(e.key==='Escape'&&e.target.value){e.stopPropagation();e.target.value='';uygSuz()}
 };
-const oncesi=t=>{const dk=Math.floor((Date.now()-t)/6e4);return dk<1?L('az önce','just now'):dk<60?Lf('{0} dk önce','{0} min ago',dk):dk<1440?Lf('{0} sa önce','{0} h ago',Math.floor(dk/60)):new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short'})};
-async function uygAc(i,yonetici){
+export const oncesi=t=>{const dk=Math.floor((Date.now()-t)/6e4);return dk<1?L('az önce','just now'):dk<60?Lf('{0} dk önce','{0} min ago',dk):dk<1440?Lf('{0} sa önce','{0} h ago',Math.floor(dk/60)):new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short'})};
+export async function uygAc(i,yonetici){
   const u=S.uygulamalar[i];if(!u)return;
   $(`#uyglar [data-u="${i}"]`)?.classList.remove('acil');void document.body.offsetWidth;$(`#uyglar [data-u="${i}"]`)?.classList.add('acil');
   const r=await api('/api/uygulama',{yol:u.yol,yonetici:!!yonetici});
@@ -1359,7 +1364,7 @@ async function uygAc(i,yonetici){
 $('#uyglar').onclick=$('#uygSon').onclick=e=>{const b=e.target.closest('[data-u]');if(!b||!S)return;if(b.dataset.u==='+')uygEkle();else uygAc(+b.dataset.u)};
 $('#uygEkle').onclick=()=>S&&uygEkle();
 // Drag an icon onto another to put it there
-let uygSur=-1;
+export let uygSur=-1;
 $('#uyglar').addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-u]');if(!b||b.dataset.u==='+')return e.preventDefault();uygSur=+b.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');b.classList.add('surukle')});
 $('#uyglar').addEventListener('dragover',e=>{const b=e.target.closest?.('[data-u]');if(uygSur<0||!b||b.dataset.u==='+')return;e.preventDefault();for(const x of $('#uyglar').querySelectorAll('.hedef'))x.classList.toggle('hedef',x===b);b.classList.add('hedef')});
 $('#uyglar').addEventListener('drop',e=>{const b=e.target.closest?.('[data-u]');if(uygSur<0||!b||b.dataset.u==='+')return;e.preventDefault();const k=+b.dataset.u,l=S.uygulamalar;
@@ -1370,11 +1375,11 @@ addEventListener('keydown',e=>{
   if(!S||!e.altKey||e.ctrlKey||e.shiftKey||!/^Digit[1-9]$/.test(e.code)||e.target.closest?.('input,textarea')||document.querySelector('dialog[open]'))return;
   const i=+e.code.slice(5)-1;if(S.uygulamalar[i]){e.preventDefault();uygAc(i)}
 });
-const uygMenu=(x,y,i)=>{const l=S.uygulamalar,u=l[i];menu(x,y,[[L('Aç','Open'),()=>uygAc(i)],/\.exe$/i.test(u.yol)?[L('Yönetici olarak aç','Open as administrator'),()=>uygAc(i,true)]:0,null,[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Yeniden adlandır','Rename'),[{ad:L('Ad','Name'),v:u.ad,zorunlu:1}]);if(v?.[0]){u.ad=v[0].slice(0,60);uygCiz();kaydet()}}],
+export const uygMenu=(x,y,i)=>{const l=S.uygulamalar,u=l[i];menu(x,y,[[L('Aç','Open'),()=>uygAc(i)],/\.exe$/i.test(u.yol)?[L('Yönetici olarak aç','Open as administrator'),()=>uygAc(i,true)]:0,null,[L('Yeniden adlandır…','Rename…'),async()=>{const v=await sor(L('Yeniden adlandır','Rename'),[{ad:L('Ad','Name'),v:u.ad,zorunlu:1}]);if(v?.[0]){u.ad=v[0].slice(0,60);uygCiz();kaydet()}}],
   ...grup(L('Sıra','Order'),i>0&&[L('Sola taşı','Move left'),()=>{l.splice(i-1,0,l.splice(i,1)[0]);uygCiz();kaydet()}],i<l.length-1&&[L('Sağa taşı','Move right'),()=>{l.splice(i+1,0,l.splice(i,1)[0]);uygCiz();kaydet()}]),
   null,[L('Kaldır','Remove'),()=>{l.splice(i,1);uygCiz();kaydet();tost(`"${u.ad}${L('" kaldırıldı','" removed')}`,L('Geri al','Undo'),()=>{l.splice(i,0,u);uygCiz();kaydet()})},'teh'],null,kartAltMenu('uygulamalar')])};
 // Add dialog: pick a desktop shortcut or find a file with Browse
-async function uygEkle(){
+export async function uygEkle(){
   const d=pencere(`${L('<div class="ic"><div class="dh"><h1>Uygulama ya da oyun ekle</h1><button class="rb" data-kapat aria-label="Kapat" title="Kapat (Esc)">','<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">Masaüstündeki kısayollardan seç ya da bilgisayarında bir uygulama bul (.exe, .lnk, Steam kısayolu).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Masaüstü kısayolları okunuyor…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Gözat…</button><button class="btn" data-kapat>Vazgeç</button><button class="btn ana" id="uygTamam" disabled>Ekle</button></div></div>','</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,true);
   const var_=new Set(S.uygulamalar.map(u=>u.yol.toLocaleLowerCase(LOC))),secili=new Map();
   const tamam=()=>{const b=d.querySelector('#uygTamam');b.disabled=!secili.size;b.textContent=secili.size>1?secili.size+Ln(' uygulama ekle',' apps to add',secili.size,' app to add'):L('Ekle','Add')};
@@ -1403,9 +1408,9 @@ async function uygEkle(){
 // Quick links
 // Site icons: fetched once per host by Rust from the site itself and kept in localStorage; a failed host is tried again after a day.
 // The letter stays under the icon and shows if there is no icon or the image cannot be drawn.
-let FAV={};try{FAV=JSON.parse(localStorage.fav||'{}')}catch{}
-const favHost=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.host:''}catch{return''}},favSor=new Set();
-function linkCiz(){
+export let FAV={};try{FAV=JSON.parse(localStorage.fav||'{}')}catch{}
+export const favHost=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.host:''}catch{return''}},favSor=new Set();
+export function linkCiz(){
   $('#linkler').innerHTML=S.links.map((l,i)=>{const f=FAV[favHost(l.u)]?.v;return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' aç">',' open">')}${f?`<img src="${esc(f)}" alt="" onerror="this.remove()">`:''}<span>${esc((l.a[0]||'?').toLocaleUpperCase(LOC))}</span></button>`}).join('')
     +`<button class="rb" data-l="+" title="${L('Hızlı ekle','Quick add')}" aria-label="${L('Hızlı ekle','Quick add')}" aria-haspopup="menu">${SVG(IKON.arti)}</button>`;
   tasma($('#linkler'));
@@ -1414,26 +1419,26 @@ function linkCiz(){
       if(r.durum===AG_YOK)return favSor.delete(h); // offline: try again next time
       FAV[h]={v,t:Date.now()};try{localStorage.fav=JSON.stringify(FAV)}catch{}if(v)linkCiz()})}
 }
-const tasma=l=>l.classList.toggle('tasar',l.scrollWidth>l.clientWidth+1&&l.scrollLeft+l.clientWidth<l.scrollWidth-2);
+export const tasma=l=>l.classList.toggle('tasar',l.scrollWidth>l.clientWidth+1&&l.scrollLeft+l.clientWidth<l.scrollWidth-2);
 // a ResizeObserver also catches a card resized by hand, not only the window
-const tasmaRO=new ResizeObserver(l=>l.forEach(e=>tasma(e.target)));
+export const tasmaRO=new ResizeObserver(l=>l.forEach(e=>tasma(e.target)));
 for(const s of ['#linkler','#hKat']){tasmaRO.observe($(s));$(s).addEventListener('scroll',e=>tasma(e.currentTarget))}
-async function linkDuzenle(i){
+export async function linkDuzenle(i){
   const l=S.links[i]||{},v=await sor(l.a?L('Bağlantıyı düzenle','Edit link'):L('Bağlantı ekle','Add link'),[{ad:L('Ad','Name'),v:l.a,zorunlu:1,ipucu:L('Posta','Mail')},{ad:L('Adres','Address'),v:l.u,zorunlu:1,ipucu:'mail.google.com'}],l.a?L('Kaydet','Save'):L('Ekle','Add'));
   if(!v||!v[0]||!v[1])return;
   const yeni={a:v[0],u:/^https?:\/\//i.test(v[1])?v[1]:'https://'+v[1]};
   if(l.a)S.links[i]=yeni;else S.links.push(yeni);
   linkCiz();kaydet();
 }
-const linkAc=i=>api('/api/open',{url:S.links[i].u}).then(r=>{if(r.durum!=='ok')tost(String(r.durum).slice(0,120))});
-const linkMenu=(x,y,i)=>menu(x,y,[[L('Aç','Open'),()=>linkAc(i)],[L('Düzenle…','Edit…'),()=>linkDuzenle(i)],null,[L('Sil','Delete'),()=>{
+export const linkAc=i=>api('/api/open',{url:S.links[i].u}).then(r=>{if(r.durum!=='ok')tost(String(r.durum).slice(0,120))});
+export const linkMenu=(x,y,i)=>menu(x,y,[[L('Aç','Open'),()=>linkAc(i)],[L('Düzenle…','Edit…'),()=>linkDuzenle(i)],null,[L('Sil','Delete'),()=>{
   const l=S.links.splice(i,1)[0];linkCiz();kaydet();
   tost(`"${l.a}" ${L('silindi','deleted')}`,L('Geri al','Undo'),()=>{S.links.splice(i,0,l);linkCiz();kaydet()});
 },'teh']]);
 // Smooth scrolling: one mouse wheel step glides over a few frames instead of jumping at once.
 // Small touchpad steps and disabled animation (Settings / reduced motion in the system) are left as they are.
-let kay=null;
-function yumusak(el,yatay,px){
+export let kay=null;
+export function yumusak(el,yatay,px){
   const p=yatay?'scrollLeft':'scrollTop',max=yatay?el.scrollWidth-el.clientWidth:el.scrollHeight-el.clientHeight;
   if(K.dataset.anim==='off'||Math.abs(px)<50){el[p]+=px;return}
   if(kay?.el!==el||kay.p!==p||!kay.raf){if(kay?.raf)cancelAnimationFrame(kay.raf);kay={el,p,h:el[p],raf:0}}
@@ -1495,31 +1500,31 @@ addEventListener('contextmenu',e=>{
 
 // Ayarlar
 // S.tema: one of TEMALAR (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
-const geceMi=()=>{const n=new Date(),d=havaV?.daily;
+export const geceMi=()=>{const n=new Date(),d=havaV?.daily;
   if(d?.sunrise?.[0]&&gunStr(new Date(d.sunrise[0]))===gunStr(n))return n<new Date(d.sunrise[0])||n>=new Date(d.sunset[0]);
   const s=n.getHours();return s<7||s>=19}; // without weather data, day is 07–19
-function temaHedef(){
+export function temaHedef(){
   const t=S?.tema||'';if(t!=='auto'&&t!=='gunes')return TEMALAR[t]?t:'';
   const gece=t==='auto'?matchMedia('(prefers-color-scheme: dark)').matches:geceMi(),v=gece?A('temaGece')??'dark':A('temaGunduz')??'';
   return TEMALAR[v]?v:gece?'dark':'';
 }
 // Primary button text: whether white or dark reads better on the accent (custom colours included)
-function yaziRengi(){
+export function yaziRengi(){
   const h=getComputedStyle(K).getPropertyValue('--ye').trim(),m=/^#?([\da-f]{6})$/i.exec(h);if(!m)return K.style.removeProperty('--yeYazi');
   const c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
   K.style.setProperty('--yeYazi',1.05/(L+.05)>=4.5?'#fff':`color-mix(in srgb,${h},#000 ${L>.35?72:85}%)`);
 }
 // "Random" background: a new pattern at start and each time the window goes to the tray (so it never changes in sight),
 // never the one shown last (remembered across restarts)
-const ARKALAR=['isik','kabarcik','serit','aurora','geometri','dalga','yildiz','bokeh','lav','kar','ates'];
-let arkaR='';
-function arkaRastgele(){
+export const ARKALAR=['isik','kabarcik','serit','aurora','geometri','dalga','yildiz','bokeh','lav','kar','ates'];
+export let arkaR='';
+export function arkaRastgele(){
   if(!arkaR){let son='';try{son=localStorage.arkaSon||''}catch{}
     const l=ARKALAR.filter(x=>x!==son);arkaR=l[Math.floor(Math.random()*l.length)];try{localStorage.arkaSon=arkaR}catch{}}
   return arkaR;
 }
-const arkaYenile=()=>{arkaR='';if(S&&A('arka')==='rastgele')K.dataset.arka=arkaRastgele()};
-function ayarUygula(){
+export const arkaYenile=()=>{arkaR='';if(S&&A('arka')==='rastgele')K.dataset.arka=arkaRastgele()};
+export function ayarUygula(){
   const T=temaHedef(),koyu=!!TEMALAR[T].k;
   K.dataset.theme=koyu?'dark':'';K.dataset.palet=T;
   K.dataset.anim=(A('anim')??!matchMedia('(prefers-reduced-motion: reduce)').matches)?'':'off';
@@ -1531,7 +1536,7 @@ function ayarUygula(){
   baslikRengi(); // the window's title bar follows the theme too
 }
 // Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
-function temaGecis(x=innerWidth/2,y=innerHeight/2){
+export function temaGecis(x=innerWidth/2,y=innerHeight/2){
   const gor=()=>K.dataset.theme+'|'+K.dataset.skin+'|'+K.dataset.palet,once=gor();
   if(!document.startViewTransition||K.dataset.anim==='off')return ayarUygula();
   K.classList.add('temaGec');
@@ -1544,9 +1549,9 @@ function temaGecis(x=innerWidth/2,y=innerHeight/2){
   t.finished.finally(()=>K.classList.remove('temaGec'));
 }
 matchMedia('(prefers-color-scheme: dark)').onchange=()=>S&&temaGecis();
-const HESAP={ok:L('Bağlı','Connected'),bagli_degil:L('Bağlı değil','Not connected'),kimlik_yok:L('Kurulmadı','Not set up')};
-const yedekAd=a=>a==='data-geri-alma.json'?L('Geri yüklemeden önceki hâl','State before restore'):a==='data-onedrive.json'?L('Çakışmada OneDrive\'daki hâl','OneDrive version at conflict'):new Date(a.slice(5,15)+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric',weekday:'short'});
-async function ayarCiz(){
+export const HESAP={ok:L('Bağlı','Connected'),bagli_degil:L('Bağlı değil','Not connected'),kimlik_yok:L('Kurulmadı','Not set up')};
+export const yedekAd=a=>a==='data-geri-alma.json'?L('Geri yüklemeden önceki hâl','State before restore'):a==='data-onedrive.json'?L('Çakışmada OneDrive\'daki hâl','OneDrive version at conflict'):new Date(a.slice(5,15)+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric',weekday:'short'});
+export async function ayarCiz(){
   temaCiz();
   $('#aAnim').setAttribute('aria-checked',K.dataset.anim!=='off');
   $('#aCam').setAttribute('aria-checked',!!A('cam'));
@@ -1586,7 +1591,7 @@ async function ayarCiz(){
     $('#k_'+p).hidden=d==='kimlik_yok';
   }
 }
-function takvimAyarCiz(){
+export function takvimAyarCiz(){
   $('#aTkB').hidden=!takvimler.length;
   $('#aTk').innerHTML=takvimler.map(t=>`<div class="ar"><span><span class="dot" style="--c:${esc(t.renk)}"></span>${esc(t.ad)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.ad)}${L(' göster"></button></div>',' show"></button></div>')}`).join('');
 }
@@ -1596,7 +1601,7 @@ $('#aTk').onclick=e=>{
   S.ayar.gizliTakvim=g;e.target.setAttribute('aria-checked',!g.includes(id));kaydet();const a=aralik(),c=tCache.get(tAnahtar(a.bas,a.son));if(c)takvimCiz(c.r,a.bas,a.son);else takvim();
 };
 // Settings categories: one category at a time; the last one opened is remembered. ↑/↓ moves between categories.
-function ayKat(b){
+export function ayKat(b){
   if(!$(`.ayNav [data-b="${b}"]`))b='profil';
   $('#ayAra').value='';for(const x of document.querySelectorAll('#ayarlar .araGizli'))x.classList.remove('araGizli');for(const x of document.querySelectorAll('.ayBol.ayBulundu'))x.classList.remove('ayBulundu'); // a category click ends the search
   for(const t of document.querySelectorAll('.ayNav [data-b]')){const s=t.dataset.b===b;t.setAttribute('aria-selected',s);t.tabIndex=s?0:-1}
@@ -1620,14 +1625,14 @@ $('#ayAra').oninput=e=>{
   for(const t of document.querySelectorAll('.ayNav [data-b]'))t.setAttribute('aria-selected','false');
   $('#ayBas').textContent=n?L('Arama sonuçları','Search results'):L('Sonuç yok','No results');$('.ayIc').scrollTop=0;
 };
-const ayarAc=()=>{if(!S)return tost(L('Veriler yüklenemedi','Could not load data'));let k;try{k=localStorage.ayKat}catch{}ayKat(k||'profil');ayarCiz();takvimAyarCiz();ac($('#ayarlar'))};
+export const ayarAc=()=>{if(!S)return tost(L('Veriler yüklenemedi','Could not load data'));let k;try{k=localStorage.ayKat}catch{}ayKat(k||'profil');ayarCiz();takvimAyarCiz();ac($('#ayarlar'))};
 $('#ayar').onclick=ayarAc;
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.
-const TEMEL=['','dark'],temaL=f=>Object.entries(TEMALAR).filter(([v,t])=>f(v,t));
+export const TEMEL=['','dark'],temaL=f=>Object.entries(TEMALAR).filter(([v,t])=>f(v,t));
 {const sec=f=>temaL(f).map(([v,t])=>`<option value="${v}">${t.ad}</option>`).join('');
   $('#aGunduz').innerHTML=$('#aGece').innerHTML=`<optgroup label="${L('Temel','Basic')}">${sec(v=>TEMEL.includes(v))}</optgroup><optgroup label="${L('Açık','Light')}">${sec((v,t)=>!TEMEL.includes(v)&&!t.k)}</optgroup><optgroup label="${L('Koyu','Dark')}">${sec((v,t)=>!TEMEL.includes(v)&&t.k)}</optgroup>`}
-function temaCiz(){
+export function temaCiz(){
   const oto=['auto','gunes'].includes(S.tema),simdi=temaHedef();
   const k=([v,t])=>`<button class="temaK" data-t="${v}" aria-pressed="${!oto&&(S.tema||'')===v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${oto&&simdi===v?L('<small> · şu an</small>','<small> · now</small>'):''}</span></button>`;
   $('#aTemaTemel').innerHTML=temaL(v=>TEMEL.includes(v)).map(k).join('');
@@ -1635,46 +1640,46 @@ function temaCiz(){
   for(const b of $('#aOto').children)b.setAttribute('aria-pressed',(oto?S.tema:'')===b.dataset.v);
   $('#aTemaCift').hidden=!oto;$('#aGunduz').value=A('temaGunduz')??'';$('#aGece').value=A('temaGece')??'dark';
 }
-const temaMerkez=el=>{const k=el.getBoundingClientRect();return[k.left+k.width/2,k.top+k.height/2]}; // the reveal starts from the chosen tile
+export const temaMerkez=el=>{const k=el.getBoundingClientRect();return[k.left+k.width/2,k.top+k.height/2]}; // the reveal starts from the chosen tile
 $('#aTemaAlan').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tema=b.dataset.t;temaGecis(...temaMerkez(b));kaydet();temaCiz()};
-const kartYukCiz=()=>{for(const b of $('#aKartYuk').children)b.setAttribute('aria-pressed',(A('kartYuk')==='icerik'?'icerik':'')===b.dataset.v)};
+export const kartYukCiz=()=>{for(const b of $('#aKartYuk').children)b.setAttribute('aria-pressed',(A('kartYuk')==='icerik'?'icerik':'')===b.dataset.v)};
 $('#aKartYuk').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;if(v)S.ayar.kartYuk=v;else delete S.ayar.kartYuk;kaydirarak(boyutla);kartYukCiz();kaydet()};
 $('#aOto').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.tema=v||temaHedef();temaGecis(...temaMerkez(e.target));kaydet();temaCiz()};
 $('#aGunduz').onchange=e=>{S.ayar.temaGunduz=e.target.value;temaGecis(...temaMerkez(e.target));kaydet();temaCiz()};
 $('#aGece').onchange=e=>{S.ayar.temaGece=e.target.value;temaGecis(...temaMerkez(e.target));kaydet();temaCiz()};
-const dugmeSw=(id,fn)=>$(id).onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';e.currentTarget.setAttribute('aria-checked',on);fn(on)};
+export const dugmeSw=(id,fn)=>$(id).onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';e.currentTarget.setAttribute('aria-checked',on);fn(on)};
 $('#aUyg').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.ayar.uygBoyut=v;ayarUygula();kaydet();for(const b of $('#aUyg').children)b.setAttribute('aria-pressed',v===b.dataset.v)};
 // Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
-function vurguCiz(){
+export function vurguCiz(){
   const v=A('vurgu')||'',ozel=!!v&&!PALET.includes(v);
   $('#aVurgu').innerHTML=`<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Temanın rengi" title="Temanın rengi (tema değişince uyar)"></button>','" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}`
     +PALET.map(c=>`<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c===v}${L('" aria-label="Vurgu rengi ','" aria-label="Accent color ')}${c}" title="${c}"></button>`).join('')
     +`<label class="renkB ozel" style="--c:${ozel?v:'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="İstediğin renk" aria-pressed="','" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel?v:PALET[0]}${L('" aria-label="İstediğin vurgu rengi"></label>','" aria-label="Custom accent color"></label>')}`;
 }
-const vurguSec=c=>{S.ayar.vurgu=c;ayarUygula();kaydet();vurguCiz()};
+export const vurguSec=c=>{S.ayar.vurgu=c;ayarUygula();kaydet();vurguCiz()};
 $('#aVurgu').onclick=e=>{const c=e.target.dataset.c;if(c!==undefined)vurguSec(c)};
 $('#aVurgu').onchange=e=>{if(e.target.type==='color')vurguSec(e.target.value)};
 $('#aArka').onchange=e=>{S.ayar.arka=e.target.value;ayarUygula();kaydet()};
 // Card settings: each card has its own dialog (right-click empty space on the card, or Settings → Cards).
 // ayar: [key (S.ayar), name, type, options, default]; gizle: [id, name, selector] — a turned-off part is hidden (S.ayar.kartGizle[card]).
 // Those without a selector (note list, large cover) are turned off by ekSig not adding the class.
-const KART_AD={saat:L('Saat','Clock'),takvim:L('Takvim','Calendar'),uygulamalar:L('Uygulamalar','Apps'),gorevler:L('Görevler','Tasks'),notlar:L('Notlar','Notes'),haber:L('Haberler','News'),hava:L('Hava durumu','Weather'),spotify:'Spotify',odak:L('Odak','Focus'),kur:L('Döviz ve altın','Currency and gold'),sistem:L('Sistem','System'),ekran:L('Ekran süresi','Screen time'),pano:L('Pano geçmişi','Clipboard history'),mail:'Mail'};
-const BOYUT={kucuk:L('Küçük','Small'),'':L('Orta','Medium'),buyuk:L('Büyük','Large')};
-const HKAT=DIL==='tr'?{sondakika:'Son dakika',gundem:'Gündem',bilim:'Bilim',finans:'Finans',spor:'Spor',yasam:'Yaşam'}
+export const KART_AD={saat:L('Saat','Clock'),takvim:L('Takvim','Calendar'),uygulamalar:L('Uygulamalar','Apps'),gorevler:L('Görevler','Tasks'),notlar:L('Notlar','Notes'),haber:L('Haberler','News'),hava:L('Hava durumu','Weather'),spotify:'Spotify',odak:L('Odak','Focus'),kur:L('Döviz ve altın','Currency and gold'),sistem:L('Sistem','System'),ekran:L('Ekran süresi','Screen time'),pano:L('Pano geçmişi','Clipboard history'),mail:'Mail'};
+export const BOYUT={kucuk:L('Küçük','Small'),'':L('Orta','Medium'),buyuk:L('Büyük','Large')};
+export const HKAT=DIL==='tr'?{sondakika:'Son dakika',gundem:'Gündem',bilim:'Bilim',finans:'Finans',spor:'Spor',yasam:'Yaşam'}
   :DIL==='es'?{es_top:'Portada',es_world:'Internacional',es_business:'Economía',es_tech:'Tecnología',es_science:'Ciencia',es_sport:'Deportes'} // El País RSS
   :DIL==='pl'?{pl_top:'Najnowsze',pl_world:'Świat',pl_business:'Biznes',pl_tech:'Technologie',pl_science:'Nauka',pl_sport:'Sport'} // Polsat News RSS
   :{en_top:'Top stories',en_world:'World',en_business:'Business',en_tech:'Technology',en_science:'Science',en_sport:'Sport'}; // English: BBC News RSS // sondakika: TRT Haber RSS, the others Bundle (same as the Rust allow list)
 // Public holidays: Google's holiday calendar of a country (S.ayar.tatil: a key below or 'yok'; missing: by the system's region)
-const TATIL_YER={turkish:L('Türkiye','Turkey'),usa:L('ABD','United States'),uk:L('Birleşik Krallık','United Kingdom'),canadian:L('Kanada','Canada'),australian:L('Avustralya','Australia'),irish:L('İrlanda','Ireland'),new_zealand:L('Yeni Zelanda','New Zealand'),indian:L('Hindistan','India'),german:L('Almanya','Germany'),french:L('Fransa','France'),spain:L('İspanya','Spain'),italian:L('İtalya','Italy'),dutch:L('Hollanda','Netherlands'),polish:L('Polonya','Poland'),swedish:L('İsveç','Sweden'),japanese:L('Japonya','Japan'),brazilian:L('Brezilya','Brazil')};
-const OTO_TATIL=({TR:'turkish',US:'usa',GB:'uk',CA:'canadian',AU:'australian',IE:'irish',NZ:'new_zealand',IN:'indian',DE:'german',FR:'french',ES:'spain',IT:'italian',NL:'dutch',PL:'polish',SE:'swedish',JP:'japanese',BR:'brazilian'}[BOLGE]||(DIL==='tr'?'turkish':'usa'));
-const tatilId=()=>{const v=TATIL_YER[A('tatil')]?A('tatil'):A('tatil')==='yok'?'yok':OTO_TATIL;return v==='yok'?'yok':({turkish:'tr',polish:'pl',spain:'es'}[v]===DIL?DIL+'.':'en.')+v+'#holiday@group.v.calendar.google.com'};
+export const TATIL_YER={turkish:L('Türkiye','Turkey'),usa:L('ABD','United States'),uk:L('Birleşik Krallık','United Kingdom'),canadian:L('Kanada','Canada'),australian:L('Avustralya','Australia'),irish:L('İrlanda','Ireland'),new_zealand:L('Yeni Zelanda','New Zealand'),indian:L('Hindistan','India'),german:L('Almanya','Germany'),french:L('Fransa','France'),spain:L('İspanya','Spain'),italian:L('İtalya','Italy'),dutch:L('Hollanda','Netherlands'),polish:L('Polonya','Poland'),swedish:L('İsveç','Sweden'),japanese:L('Japonya','Japan'),brazilian:L('Brezilya','Brazil')};
+export const OTO_TATIL=({TR:'turkish',US:'usa',GB:'uk',CA:'canadian',AU:'australian',IE:'irish',NZ:'new_zealand',IN:'indian',DE:'german',FR:'french',ES:'spain',IT:'italian',NL:'dutch',PL:'polish',SE:'swedish',JP:'japanese',BR:'brazilian'}[BOLGE]||(DIL==='tr'?'turkish':'usa'));
+export const tatilId=()=>{const v=TATIL_YER[A('tatil')]?A('tatil'):A('tatil')==='yok'?'yok':OTO_TATIL;return v==='yok'?'yok':({turkish:'tr',polish:'pl',spain:'es'}[v]===DIL?DIL+'.':'en.')+v+'#holiday@group.v.calendar.google.com'};
 // Currency card defaults come from the Windows country, not the language. shortcut: countries not listed here default to USD; the user can type any code.
-const EURO='AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
-const TABAN0=EURO.includes(BOLGE)?'EUR':{TR:'TRY',US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',IN:'INR',JP:'JPY',CN:'CNY',KR:'KRW',BR:'BRL',MX:'MXN',AR:'ARS',CL:'CLP',CO:'COP',PL:'PLN',SE:'SEK',NO:'NOK',DK:'DKK',CH:'CHF',CZ:'CZK',HU:'HUF',RO:'RON',BG:'BGN',RS:'RSD',UA:'UAH',RU:'RUB',AZ:'AZN',GE:'GEL',KZ:'KZT',IL:'ILS',SA:'SAR',AE:'AED',QA:'QAR',KW:'KWD',EG:'EGP',ZA:'ZAR',NG:'NGN',SG:'SGD',HK:'HKD',ID:'IDR',TH:'THB',MY:'MYR',PH:'PHP',VN:'VND',PK:'PKR'}[BOLGE]||'USD';
-const ONS0=['US','GB','CA','AU'].includes(BOLGE)?'ons':'gram';
-const kurTaban=()=>{const b=String(A('kurTaban')??'').trim().toUpperCase();return /^[A-Z]{3}$/.test(b)?b:TABAN0};
-const kurVarsListe=b=>b==='TRY'?['USD','EUR']:['USD','EUR','GBP'].filter(c=>c!==b).slice(0,2);
-const KART_AYAR={
+export const EURO='AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
+export const TABAN0=EURO.includes(BOLGE)?'EUR':{TR:'TRY',US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',IN:'INR',JP:'JPY',CN:'CNY',KR:'KRW',BR:'BRL',MX:'MXN',AR:'ARS',CL:'CLP',CO:'COP',PL:'PLN',SE:'SEK',NO:'NOK',DK:'DKK',CH:'CHF',CZ:'CZK',HU:'HUF',RO:'RON',BG:'BGN',RS:'RSD',UA:'UAH',RU:'RUB',AZ:'AZN',GE:'GEL',KZ:'KZT',IL:'ILS',SA:'SAR',AE:'AED',QA:'QAR',KW:'KWD',EG:'EGP',ZA:'ZAR',NG:'NGN',SG:'SGD',HK:'HKD',ID:'IDR',TH:'THB',MY:'MYR',PH:'PHP',VN:'VND',PK:'PKR'}[BOLGE]||'USD';
+export const ONS0=['US','GB','CA','AU'].includes(BOLGE)?'ons':'gram';
+export const kurTaban=()=>{const b=String(A('kurTaban')??'').trim().toUpperCase();return /^[A-Z]{3}$/.test(b)?b:TABAN0};
+export const kurVarsListe=b=>b==='TRY'?['USD','EUR']:['USD','EUR','GBP'].filter(c=>c!==b).slice(0,2);
+export const KART_AYAR={
   saat:{ayar:[['saatModel',L('Saat modeli','Clock style'),'sec',SAAT_MOD,'sade'],['saatBicim',L('Saat biçimi','Time format'),'seg',{'':L('Otomatik','Auto'),h24:L('24 saat','24 h'),h12:L('12 saat','12 h')},''],['saniye',L('Saniye kolu','Second hand'),'sw',0,true],['saat2',L('İkinci saat','Second clock'),'sec',SAAT2,'']],
     gizle:[['alt',L('Geri sayım ve güneş saatleri','Countdown and sun times'),'.saatalt'],['ek',L('Gün ışığı ve uzun tarih (kart büyükken)','Daylight and long date (when the card is large)'),'#saatEk']]},
   takvim:{ayar:[['haftaBasi',L('Hafta başı','Week starts on'),'seg',{'':L('Otomatik','Auto'),pzt:L('Pazartesi','Monday'),paz:L('Pazar','Sunday')},''],['tatil',L('Resmî tatiller','Public holidays'),'sec',{'':L('Otomatik','Auto'),yok:L('Gösterme','Off'),...TATIL_YER},''],['gorunum',L('Açılış görünümü','Opening view'),'seg',{ay:L('Ay','Month'),hafta:L('Hafta','Week')},'ay'],['etk',L('Etkinlikten önce bildir','Notify before events'),'sw',0,true],['etkDk',L('Kaç dakika önce','How many minutes before'),'seg',{5:'5',10:'10',15:'15',30:'30'},'10']],
@@ -1700,12 +1705,12 @@ const KART_AYAR={
     gizle:[['ne',L('Üzerinde çalışılan iş','What you are working on'),'#odakNe'],['hafta',L('Bu hafta neye çalıştın (kart büyükken)','This week by task (when the card is large)'),'.odNe'],['sayac',L('Serbest sayaç','Free timer'),'#serbest'],['spark',L('Başlıkta 7 günlük mini grafik','7-day mini chart in the title'),'#odakIst .spark'],['ek',L('Bugün, seri, hedef ve grafik (kart büyükken)','Today, streak, goal and chart (when the card is large)'),'#odakEk']]}};
 document.head.insertAdjacentHTML('beforeend','<style>'+Object.entries(KART_AYAR).flatMap(([k,a])=>a.gizle.filter(g=>g[2]).map(([id,,sel])=>`[data-kart=${k}][data-gizle~=${id}] ${sel}{display:none!important}`)).join('')+'</style>');
 $('#aKartlar').onclick=e=>{const b=e.target.closest('[data-ka],[data-kg]');if(!b)return;if(b.dataset.ka)return kartAyar(b.dataset.ka);kartAc(b.dataset.kg,b.getAttribute('aria-checked')!=='true')};
-const kartGizli=(el,id)=>(el.dataset.gizle||'').split(' ').includes(id);
-function kartAyarUygula(){for(const el of document.querySelectorAll('main [data-kart]')){
+export const kartGizli=(el,id)=>(el.dataset.gizle||'').split(' ').includes(id);
+export function kartAyarUygula(){for(const el of document.querySelectorAll('main [data-kart]')){
   el.dataset.gizle=(A('kartGizle')?.[el.dataset.kart]||[]).join(' ');if(el.dataset.kart==='notlar')el.dataset.yazi=A('notYazi')||'';
   el.hidden=(A('kartKapali')||[]).includes(el.dataset.kart)}} // a closed card keeps its place in the layout and returns there when opened
-const kartAcik=k=>!(A('kartKapali')||[]).includes(k);
-function kartAc(k,on){
+export const kartAcik=k=>!(A('kartKapali')||[]).includes(k);
+export function kartAc(k,on){
   const l=new Set(A('kartKapali')||[]);on?l.delete(k):l.add(k);S.ayar.kartKapali=[...l];kaydet();
   kaydirarak(()=>{kartAyarUygula();boyutla()});
   if(on&&k==='haber')haber(true);if(on&&k==='spotify')spotify();if(on&&k==='kur')kur(true);if(on&&k==='sistem')sistem();if(on&&k==='mail')mail(true);if(k==='pano')panoAyar();if(k==='ekran')ekranAyar();
@@ -1713,25 +1718,25 @@ function kartAc(k,on){
   if(!on)tost(KART_AD[k]+L(' kartı kapatıldı',' card closed'),L('Geri al','Undo'),()=>kartAc(k,true));
 }
 // Settings → Cards: an on/off switch and own settings for each card
-function kartListeCiz(){
+export function kartListeCiz(){
   $('#aKartlar').innerHTML=Object.entries(KART_AD).map(([k,ad])=>`<div class="ar"><span>${ad}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Ayarlar</button><button class="sw" role="switch" data-kg="','">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${ad}${L(' kartını göster"></button></div></div>',' card"></button></div></div>')}`).join('');
 }
-async function sehirKaydet(sehir){
+export async function sehirKaydet(sehir){
   if(!sehir)return;const y=await yerSec(sehir);if(!y)return;if(y.hata)return tost(y.hata.slice(0,120));
   return konumKaydet(y);
 }
-async function konumKaydet(y){
+export async function konumKaydet(y){
   const r=await api('/api/config',{konum:y});
   tost(r.durum==='ok'?L('Hava durumu şehri: ','Weather city: ')+yerEtiket(y):String(r.durum).slice(0,120));if(r.durum==='ok')await hava();
 }
 // the card updates itself when a value changes
-const KART_SONRA={saatBicim:()=>{ustSon='';tick();ciz();havaSerit='';havaCiz();$('#grid').dataset.ay='';takvim()},haftaBasi:()=>{secili=null;$('#grid').dataset.ay='';takvim()},
+export const KART_SONRA={saatBicim:()=>{ustSon='';tick();ciz();havaSerit='';havaCiz();$('#grid').dataset.ay='';takvim()},haftaBasi:()=>{secili=null;$('#grid').dataset.ay='';takvim()},
   birim:()=>{havaC={};havaO=null;onbSakla();hava()},tatil:()=>takvimYenile(),saatModel:()=>{saatYuz();tick()},saniye:()=>saatYuz(),saat2:()=>{ustSon='';ustCiz()},gorunum:v=>{gorunum=v;secili=null;takvim()},
   uygBoyut:()=>ayarUygula(),bitenGizle:()=>ciz(),notYazi:()=>kartAyarUygula(),havaGun:()=>havaCiz(),hedef:()=>odakIstat(),haberKat:()=>{$('#haberler').scrollTop=0;haber()},haberKelime:()=>haberCiz(),mailSayi:()=>mail(true),kurTaban:()=>kur(true),kurListe:()=>{kurCiz();if(kurKodlar().some(c=>kurV&&!kurV.k[c]))kur(true)},kurTur:()=>kurCiz(),altinBirim:()=>kurCiz(),gumus:v=>v?kur(true):kurCiz(),kurDegisim:()=>kurCiz(),
   calisma:()=>{if(!O.bitis)O={mod:'calisma',kalan:sure('calisma'),bitis:0};odakCiz()},mola:()=>{if(!O.bitis)O={mod:'calisma',kalan:sure('calisma'),bitis:0};odakCiz()},
   // a long break waiting to start takes the new length; 0 turns it into a normal break
   uzunMola:()=>{if(!O.bitis&&O.uzun)O=uzunDk()>0?{...O,kalan:uzunDk()*60}:{mod:'mola',kalan:sure('mola'),bitis:0};odakCiz()}};
-function kartAyar(k){
+export function kartAyar(k){
   const a=KART_AYAR[k],gz=A('kartGizle')?.[k]||[],deger=(key,vars)=>key==='sehir'?havaV?yerEtiket({ad:havaV.sehir,bolge:havaV.bolge}):'':key==='sehirler'?sehirler().map(yerEtiket).join(', '):A(key)??vars;
   const sat=([key,ad,tur,sec,vars])=>{const v=deger(key,vars),s=v===true?'gun':v===false?'':String(v); /* single logical seg: havaGun */return `<div class="ar"><span>${ad}</span>`+(
     tur==='sw'?`<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${ad}"></button>`
@@ -1801,7 +1806,7 @@ for(const p of ['google','spotify']){
 }
 
 // Account setup: a step-by-step dialog; credentials are written to config.json through the server, no need to open the file by hand
-const KUR={
+export const KUR={
   google:{ad:L('Google Takvim','Google Calendar'),gizli:true,ipucu:'1234…apps.googleusercontent.com',
     adim:[
       [L('Google Cloud’da yeni bir proje oluştur (adı önemli değil, ör. RYOCS).','Create a new project in Google Cloud (any name, e.g. RYOCS).'),'https://console.cloud.google.com/projectcreate'],
@@ -1827,9 +1832,9 @@ const KUR={
       [L('Genel bakış sayfasındaki “Uygulama (istemci) kimliği”ni aşağıya yapıştır. Gizli anahtar gerekmez.','Paste the “Application (client) ID” from the Overview page below. No secret is needed.')]],
     not:L('RYOCS maillerini okur; okundu ya da okunmadı işaretleyebilir ve Arşiv klasörüne taşıyabilir; silemez, gönderemez.','RYOCS reads your mail and can mark it read or unread and move it to the Archive folder; it cannot delete or send.')}
 };
-const idGecerli=(p,v)=>p==='google'?/^[\x21-\x7e]{1,200}\.apps\.googleusercontent\.com$/.test(v):p==='microsoft'?/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v):/^[0-9a-f]{32}$/i.test(v);
-const idHata=p=>p==='google'?L('Google istemci kimliği “.apps.googleusercontent.com” ile biter.','A Google client ID ends with “.apps.googleusercontent.com”.'):p==='microsoft'?L('Uygulama (istemci) kimliği 8-4-4-4-12 biçimindedir, ör. 0a1b2c3d-4e5f-….','An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….'):L('Spotify Client ID 32 karakterlik bir koddur (0-9, a-f).','A Spotify Client ID is a 32-character code (0-9, a-f).');
-async function kurulum(p){
+export const idGecerli=(p,v)=>p==='google'?/^[\x21-\x7e]{1,200}\.apps\.googleusercontent\.com$/.test(v):p==='microsoft'?/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v):/^[0-9a-f]{32}$/i.test(v);
+export const idHata=p=>p==='google'?L('Google istemci kimliği “.apps.googleusercontent.com” ile biter.','A Google client ID ends with “.apps.googleusercontent.com”.'):p==='microsoft'?L('Uygulama (istemci) kimliği 8-4-4-4-12 biçimindedir, ör. 0a1b2c3d-4e5f-….','An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….'):L('Spotify Client ID 32 karakterlik bir koddur (0-9, a-f).','A Spotify Client ID is a 32-character code (0-9, a-f).');
+export async function kurulum(p){
   const k=KUR[p],c=await api('/api/config'),id=c.veri?.[p+'_id']||'',kurulu=!!id;
   const d=pencere(`<form class="ic"><div class="dh"><h1>${k.ad}${L(' bağlantısı</h1><button class="rb" type="button" data-kapat aria-label="Kapat" title="Kapat (Esc)">',' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">Bir kerelik kurulum, birkaç dakika sürer. Kimlikler yalnızca bu bilgisayarda saklanır.</p>\n    <ol class="adim">','</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m,url,kopya])=>`<li><span>${m}${kopya?`<code>${kopya}</code>`:''}</span>${url?`<button type="button" class="btn k" data-ac="${url}${L('" title="Tarayıcıda aç">Aç ↗</button>','" title="Open in browser">Open ↗</button>')}`:kopya?`<button type="button" class="btn k" data-kopya="${kopya}${L('">Kopyala</button>','">Copy</button>')}`:''}</li>`).join('')}</ol>
     ${k.gizli?L('<button type="button" class="btn k" id="kJson">İndirilen JSON dosyasını seç…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>','<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>'):''}${L('\n    <label>İstemci kimliği (Client ID)<input class="in" name="id" value="','\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
@@ -1873,7 +1878,7 @@ async function kurulum(p){
 }
 // An extra mail account (tur: 'gmail' | 'microsoft'): the service asks which account in the browser; done once the settings
 // list a new connected address. Gmail uses the main Google client (connected first), Outlook its own app registration.
-async function postaEkle(tur='gmail'){
+export async function postaEkle(tur='gmail'){
   const c0=await api('/api/config');
   if(tur==='gmail'){
     if(c0.veri?.google==='kimlik_yok')return kurulum('google');
@@ -1884,7 +1889,7 @@ async function postaEkle(tur='gmail'){
   postaBekle(tur,bas);
 }
 // waits for an account of this type signed in after bas (seconds): an account already there, or re-added, is told apart by that
-function postaBekle(tur,bas){
+export function postaBekle(tur,bas){
   const ms=tur==='microsoft';
   const d=pencere(`<div class="ic"><div class="dh"><h1>${ms?'Outlook':'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}</button></div>`
     +`<div class="durum" aria-live="polite"><span class="cark"></span><p>${L('Tarayıcıda eklemek istediğin hesabı seçip izin ver.','Choose the account to add in your browser and allow access.')}<br><small class="m">${ms?L('Microsoft “Bu uygulama doğrulanmadı” derse, kaydı sen yaptığın için Kabul et’e basabilirsin.','If Microsoft says the app is unverified, you can accept: you registered it yourself.'):L('Hesap Google Cloud’da test kullanıcısı olarak ekli olmalı.','The account must be a test user in Google Cloud.')}</small></p></div>`
@@ -1907,14 +1912,14 @@ $('#aPosta').onclick=async e=>{
   if(!await sor(L('Hesap kaldırılsın mı?','Remove the account?'),[],L('Kaldır','Remove'),s+L(': RYOCS bu hesabın maillerini artık göstermez. Hesaptaki maillere dokunulmaz.',': RYOCS no longer shows its mail. Nothing changes in the mailbox.'),true))return;
   await api('/api/posta_sil',{eposta:s});if(A('mailHesap')===s)delete S.ayar.mailHesap;ayarCiz();mail(true);
 };
-async function bagla(p){
+export async function bagla(p){
   const r=await api('/api/connect/'+p,{});
   if(r.durum==='kimlik_yok')return kurulum(p);
   if(r.durum!=='ok')return tost(String(r.durum).slice(0,120));
   bekle(p);
 }
 // Waits for permission in the browser; the dialog updates itself once connected
-function bekle(p){
+export function bekle(p){
   const k=KUR[p],d=pencere(`<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Tarayıcıda açılan sayfada hesabını seçip izin ver.<br><small class="m">Bu pencere bağlantı kurulunca kendiliğinden güncellenir.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Tarayıcıyı tekrar aç</button><button class="btn" data-kapat>Kapat</button></div></div>','</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`);
   d.querySelector('#kTekrar').onclick=()=>api('/api/connect/'+p,{});
   d.yokla=setInterval(async()=>{
@@ -1941,7 +1946,7 @@ $('#aDis').onclick=async()=>{
   tost(r.durum==='ok'?L('İndirilenler klasörüne kaydedildi (şifresiz)','Saved to the Downloads folder (not encrypted)'):String(r.durum).slice(0,120));
 };
 // Operations that replace all data: the current state is saved first, then the page reloads
-async function veriDegistir(yol,govde){
+export async function veriDegistir(yol,govde){
   await kaydetSimdi();
   clearTimeout(kt);const eski=S;S=null; // S empty: no autosave during the request or on close writes the old data over the new
   const r=await api(yol,govde);
@@ -1963,24 +1968,24 @@ $('#aDosya').onchange=async e=>{
 };
 
 // Focus timer; the end time is stored, so timers slowed down in the background do not drift
-const VARS={calisma:25,mola:5},dk=m=>A(m)||VARS[m],sure=m=>dk(m)*60;
-let O={mod:'calisma',kalan:sure('calisma'),bitis:0},odakGeri=false;
+export const VARS={calisma:25,mola:5},dk=m=>A(m)||VARS[m],sure=m=>dk(m)*60;
+export let O={mod:'calisma',kalan:sure('calisma'),bitis:0},odakGeri=false;
 try{const o=JSON.parse(localStorage.odakO||'null');if((o?.mod==='calisma'||o?.mod==='mola')&&o.kalan>=0&&o.bitis>=0){O={mod:o.mod,kalan:+o.kalan,bitis:+o.bitis,...o.uzun&&o.mod==='mola'?{uzun:1}:{}};odakGeri=true}}catch{}
 // Long break: after every N-th work round of the day (card settings; 0 minutes turns it off)
-const uzunDk=()=>{const v=A('uzunMola');return typeof v==='number'?v:15},uzunAra=()=>A('uzunAralik')||4;
-const sureO=()=>O.uzun?uzunDk()*60:sure(O.mod); // length of the current round
+export const uzunDk=()=>{const v=A('uzunMola');return typeof v==='number'?v:15},uzunAra=()=>A('uzunAralik')||4;
+export const sureO=()=>O.uzun?uzunDk()*60:sure(O.mod); // length of the current round
 // the next round after the current one ends or is skipped; a finished work round counts toward the long break
-function sonrakiTur(sayildi){
+export function sonrakiTur(sayildi){
   if(O.mod==='mola')return{mod:'calisma',kalan:sure('calisma'),bitis:0};
   const n=S?.odak[gunStr(new Date())]||0,uzun=sayildi&&uzunDk()>0&&n>0&&n%uzunAra()===0;
   return uzun?{mod:'mola',uzun:1,kalan:uzunDk()*60,bitis:0}:{mod:'mola',kalan:sure('mola'),bitis:0};
 }
-function odakSessiz(){return A('rahatsiz')!==false&&O.mod==='calisma'&&O.bitis>Date.now()}
+export function odakSessiz(){return A('rahatsiz')!==false&&O.mod==='calisma'&&O.bitis>Date.now()}
 // mode names: the user's own (card settings) or Work / Break
-const modAd=(m,uzun)=>uzun?L('Uzun mola','Long break'):String(A(m==='calisma'?'calismaAd':'molaAd')||'').trim().slice(0,20)||(m==='calisma'?L('Çalışma','Work'):L('Mola','Break'));
+export const modAd=(m,uzun)=>uzun?L('Uzun mola','Long break'):String(A(m==='calisma'?'calismaAd':'molaAd')||'').trim().slice(0,20)||(m==='calisma'?L('Çalışma','Work'):L('Mola','Break'));
 // notification when a round ends, with the "what I'm working on" text
-const odakMetin=(yeni,uzun)=>{const ne=A('odakNe')?` (${A('odakNe')})`:'';return yeni==='mola'?`${modAd('calisma')}${L(' bitti',' done')}${ne}. ${modAd('mola',uzun)}: ${uzun?uzunDk():dk('mola')}${L(' dakika.',' min.')}`:`${modAd('mola')}${L(' bitti. Sıradaki: ',' over. Next: ')}${modAd('calisma')}${ne}.`};
-function odakCiz(){
+export const odakMetin=(yeni,uzun)=>{const ne=A('odakNe')?` (${A('odakNe')})`:'';return yeni==='mola'?`${modAd('calisma')}${L(' bitti',' done')}${ne}. ${modAd('mola',uzun)}: ${uzun?uzunDk():dk('mola')}${L(' dakika.',' min.')}`:`${modAd('mola')}${L(' bitti. Sıradaki: ',' over. Next: ')}${modAd('calisma')}${ne}.`};
+export function odakCiz(){
   if(O.bitis){
     O.kalan=Math.max(0,Math.round((O.bitis-Date.now())/1000));
     // the data must be loaded first: a round that ended while RYOCS was closed is counted, not lost at startup
@@ -2001,7 +2006,7 @@ function odakCiz(){
   const et=O.bitis?L('Duraklat','Pause'):O.kalan<sureO()?L('Devam et','Resume'):L('Başlat','Start'),ob=$('#obas');
   if(ob.title!==et){ob.title=et;ob.setAttribute('aria-label',et);ob.innerHTML=SVG(O.bitis?IK.pause:IK.play)}
 }
-function odakIstat(){
+export function odakIstat(){
   if(!S)return;
   const g=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);return[d,S.odak[gunStr(d)]||0]}),en=Math.max(4,...g.map(x=>x[1]));
   $('#odakIst').innerHTML=`${L('<span class="spark" role="img" aria-label="Son 7 gün: ','<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d,n])=>d.toLocaleDateString(LOC,{weekday:'short'})+' '+n).join(', ')}">${g.map(([d,n])=>`<i style="height:${Math.max(2,n/en*14)}px" title="${d.toLocaleDateString(LOC,{weekday:'long'})}: ${n}${Ln(' tur',' rounds',n,' round')}"></i>`).join('')}</span>${g[6][1]}${Ln(' tur',' rounds',g[6][1],' round')}`;$('#odakIst').title=`${L('Bugün ','Today ')}${g[6][1]}${Ln(' odak turu',' focus rounds',g[6][1],' focus round')}`;
@@ -2014,7 +2019,7 @@ function odakIstat(){
     +`${L('<div><h3>Son 7 gün</h3>','<div><h3>Last 7 days</h3>')}${bar7(S.odak,L('tur','rounds'))}</div>`+odakNeEk());
 }
 // This week by "working on" text (when the card is large): minutes of finished work rounds in the last 7 days
-function odakNeEk(){
+export function odakNeEk(){
   const bas=gunStr(new Date(Date.now()-6*864e5)),t={};
   for(const x of S.odakLog||[])if(x.g>=bas){const k=x.ne||L('Not yok','No note');t[k]=(t[k]||0)+x.dk}
   const l=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,4),en=l[0]?.[1]||1;
@@ -2023,34 +2028,34 @@ function odakNeEk(){
 $('#obas').onclick=()=>{O.bitis=O.bitis?0:Date.now()+O.kalan*1000;odakCiz()};
 // Free timer ("10 min tea"): a single timer independent of focus. The end time is in localStorage: it continues after a restart.
 // Paused: dur = the milliseconds left (bitis is then not used). Shown on the focus card and on the clock card.
-let SY=null;try{SY=JSON.parse(localStorage.sayac||'null')}catch{}
+export let SY=null;try{SY=JSON.parse(localStorage.sayac||'null')}catch{}
 if(!SY||typeof SY.ad!=='string'||!(SY.bitis>0||SY.dur>0))SY=null;
-const sySakla=()=>{try{SY?localStorage.sayac=JSON.stringify(SY):localStorage.removeItem('sayac')}catch{}};
-const sySure=k=>(k>=3600?(k/3600|0)+':'+iki(k%3600/60|0):iki(k/60|0))+':'+iki(k%60);
-const syKalan=()=>SY?Math.max(0,Math.round((SY.dur>0?SY.dur:SY.bitis-Date.now())/1000)):0;
-function syDuraklat(){if(!SY)return;if(SY.dur>0){SY.bitis=Date.now()+SY.dur;delete SY.dur}else SY.dur=Math.max(1e3,SY.bitis-Date.now());sySakla();serbestCiz()}
-function serbestCiz(){
+export const sySakla=()=>{try{SY?localStorage.sayac=JSON.stringify(SY):localStorage.removeItem('sayac')}catch{}};
+export const sySure=k=>(k>=3600?(k/3600|0)+':'+iki(k%3600/60|0):iki(k/60|0))+':'+iki(k%60);
+export const syKalan=()=>SY?Math.max(0,Math.round((SY.dur>0?SY.dur:SY.bitis-Date.now())/1000)):0;
+export function syDuraklat(){if(!SY)return;if(SY.dur>0){SY.bitis=Date.now()+SY.dur;delete SY.dur}else SY.dur=Math.max(1e3,SY.bitis-Date.now());sySakla();serbestCiz()}
+export function serbestCiz(){
   if(SY&&!(SY.dur>0)&&SY.bitis<=Date.now()){if(S){api('/api/notify',{baslik:L('Sayaç','Timer'),metin:SY.ad+L(' süresi doldu.',' is up.')});/* a timer the user set: comes through during do-not-disturb too */tost(SY.ad+L(' süresi doldu',' is up'))}else return;SY=null;sySakla()} // do not notify before the data loads (lock/startup)
   const dur=SY?.dur>0,ip=L('Sayacı iptal et','Cancel timer'),da=dur?L('Sürdür','Resume'):L('Duraklat','Pause');
   ekYaz('#serbest',SY?`<span>${esc(SY.ad)} · <b class="${dur?'durdu':''}" data-sy="d" role="button" tabindex="0" title="${da}" aria-label="${da}: ${sySure(syKalan())}">${sySure(syKalan())}</b></span><button class="mb" data-sy="x" aria-label="${ip}" title="${ip}">${SVG(IKON.kapat)}</button>`
     :`<button class="btn k" data-sy="yeni" title="${L('Serbest sayaç başlat (ör. 10 dk çay)','Start a free timer (e.g. 10 min tea)')}">${SVG(IKON.arti)}${L('Sayaç</button>','Timer</button>')}`);
   saatSayCiz();
 }
-async function sayacBaslat(){
+export async function sayacBaslat(){
   const v=await sor(L('Sayaç başlat','Start timer'),[{ad:L('Ad','Name'),v:localStorage.sayacAd||L('Çay','Tea'),zorunlu:1},{ad:L('Süre (dakika)','Duration (minutes)'),tip:'number',v:localStorage.sayacDk||10,zorunlu:1}],L('Başlat','Start'));
   if(!v)return;const dk=Math.min(600,Math.max(1,Math.round(+v[1])||0));if(!v[0])return;
   SY={ad:v[0].slice(0,40),bitis:Date.now()+dk*6e4};sySakla();try{localStorage.sayacAd=SY.ad;localStorage.sayacDk=dk}catch{}serbestCiz();
 }
 // Stopwatch on the clock card: KR = {bas: start ms while running (0: paused), top: ms counted before}; kept across restarts
-let KR=null;try{KR=JSON.parse(localStorage.kronometre||'null')}catch{}
+export let KR=null;try{KR=JSON.parse(localStorage.kronometre||'null')}catch{}
 if(!KR||!(KR.bas>=0)||!(KR.top>=0))KR=null;
-const krSakla=()=>{try{KR?localStorage.kronometre=JSON.stringify(KR):localStorage.removeItem('kronometre')}catch{}};
-const krMs=()=>KR?KR.top+(KR.bas?Date.now()-KR.bas:0):0;
-function krDuraklat(){if(!KR)return;if(KR.bas){KR.top=krMs();KR.bas=0}else KR.bas=Date.now();krSakla();saatSayCiz()}
-function krBaslat(){KR={bas:Date.now(),top:0};krSakla();saatSayCiz()}
-function krDurdur(){KR=null;krSakla();saatSayCiz()}
+export const krSakla=()=>{try{KR?localStorage.kronometre=JSON.stringify(KR):localStorage.removeItem('kronometre')}catch{}};
+export const krMs=()=>KR?KR.top+(KR.bas?Date.now()-KR.bas:0):0;
+export function krDuraklat(){if(!KR)return;if(KR.bas){KR.top=krMs();KR.bas=0}else KR.bas=Date.now();krSakla();saatSayCiz()}
+export function krBaslat(){KR={bas:Date.now(),top:0};krSakla();saatSayCiz()}
+export function krDurdur(){KR=null;krSakla();saatSayCiz()}
 // the clock card's line for the running timer and stopwatch: click pauses / resumes, × stops
-function saatSayCiz(){
+export function saatSayCiz(){
   const kr=KR?Math.floor(krMs()/1000):0,ip=L('Durdur','Stop');
   const p=(ad,cls,sure,durdu,veri)=>`<span class="ssOge ${cls}"><b class="${durdu?'durdu':''}" data-ss="${veri}" role="button" tabindex="0" title="${durdu?L('Sürdür','Resume'):L('Duraklat','Pause')}">${ad}${sure}</b><button class="mb" data-ss="${veri}x" aria-label="${ip}" title="${ip}">${SVG(IKON.kapat)}</button></span>`;
   ekYaz('#saatSay',(SY?p('⏳ '+esc(SY.ad)+' · ','sy',sySure(syKalan()),SY.dur>0,'sy'):'')+(KR?p('⏱ ','kr',sySure(kr),!KR.bas,'kr'):''));
@@ -2067,28 +2072,28 @@ $('#serbest').onclick=e=>{
 $('#serbest').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.sy==='d')syDuraklat()};
 $('#osif').onclick=()=>{O={mod:'calisma',kalan:sure('calisma'),bitis:0};odakCiz()};
 // Right-click on the timer: skip the round (a skipped work round is not counted) or add 5 minutes
-function odakMenu(x,y){
+export function odakMenu(x,y){
   const y2=sonrakiTur(false);
   menu(x,y,[[L('Turu atla → ','Skip round → ')+modAd(y2.mod,y2.uzun),()=>{const calis=!!O.bitis;O={...y2,bitis:calis?Date.now()+y2.kalan*1000:0};odakCiz()}],
     [L('+5 dakika','+5 minutes'),()=>{if(O.bitis)O.bitis+=3e5;else O.kalan+=300;odakCiz()}],
     O.bitis||O.kalan!==sureO()||O.mod!=='calisma'?[L('Sıfırla','Reset'),()=>$('#osif').click()]:0]);
 }
 // "What are you working on?": stays until changed (several rounds on the same thing are common)
-function odakNeCiz(){const b=$('#odakNe'),t=A('odakNe')||'',y=t||L('+ Ne üzerinde çalışıyorsun?','+ What are you working on?');if(b.textContent!==y){b.textContent=y;b.classList.toggle('bos',!t);b.title=t?L('Değiştirmek için tıkla','Click to change'):''}}
+export function odakNeCiz(){const b=$('#odakNe'),t=A('odakNe')||'',y=t||L('+ Ne üzerinde çalışıyorsun?','+ What are you working on?');if(b.textContent!==y){b.textContent=y;b.classList.toggle('bos',!t);b.title=t?L('Değiştirmek için tıkla','Click to change'):''}}
 $('#odakNe').onclick=async()=>{if(!S)return;
   const v=await sor(L('Üzerinde çalıştığın iş','What you are working on'),[{ad:L('Ne üzerinde çalışıyorsun?','What are you working on?'),v:A('odakNe')||'',ipucu:L('ör. Matematik ödevi','e.g. Math homework')}],L('Kaydet','Save'),L('Kartta ve tur bitince gelen bildirimde görünür. Boş bırakırsan kaldırılır.','Shows on the card and in the notification when a round ends. Leave it empty to remove it.'));
   if(!v)return;if(v[0])S.ayar.odakNe=v[0].slice(0,60);else delete S.ayar.odakNe;kaydet();odakNeCiz()};
 
 // Calendar (month / week view)
 // First day of the week: S.ayar.haftaBasi 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
-const OTO_HB=(()=>{try{const l=new Intl.Locale(LOC),w=l.getWeekInfo?.()||l.weekInfo;return w?.firstDay===7?0:1}catch{return 1}})();
-const HB=()=>{const v=A('haftaBasi');return v==='paz'?0:v==='pzt'?1:OTO_HB};
-const GUN=()=>[...Array(7)].map((_,i)=>GUNK[(i+HB())%7]); // column titles, in week order
-const sutun=d=>(d.getDay()-HB()+7)%7; // column of a day in a week row
-let ref=new Date();ref.setHours(0,0,0,0);
-let gorunum='ay',evler=[],secili=null,gBagli=false;
-const zaman=e=>new Date(e.start.dateTime||e.start.date+'T00:00'),evGun=e=>gunStr(zaman(e));
-function gunleri(e){
+export const OTO_HB=(()=>{try{const l=new Intl.Locale(LOC),w=l.getWeekInfo?.()||l.weekInfo;return w?.firstDay===7?0:1}catch{return 1}})();
+export const HB=()=>{const v=A('haftaBasi');return v==='paz'?0:v==='pzt'?1:OTO_HB};
+export const GUN=()=>[...Array(7)].map((_,i)=>GUNK[(i+HB())%7]); // column titles, in week order
+export const sutun=d=>(d.getDay()-HB()+7)%7; // column of a day in a week row
+export let ref=new Date();ref.setHours(0,0,0,0);
+export let gorunum='ay',evler=[],secili=null,gBagli=false;
+export const zaman=e=>new Date(e.start.dateTime||e.start.date+'T00:00'),evGun=e=>gunStr(zaman(e));
+export function gunleri(e){
   const d=zaman(e);d.setHours(0,0,0,0);
   let son=e.end?.date?new Date(e.end.date+'T00:00'):e.end?.dateTime?new Date(+new Date(e.end.dateTime)-1):null; // -1 ms: ending at 00:00 is not on the next day
   if(son&&e.end.date)son.setDate(son.getDate()-1); // all day: the end date is exclusive
@@ -2096,32 +2101,32 @@ function gunleri(e){
   for(let n=0;son&&n<62;n++){d.setDate(d.getDate()+1);if(d>son)break;g.push(gunStr(d))}
   return g;
 }
-const evGunde=(e,t)=>gunleri(e).includes(t);
+export const evGunde=(e,t)=>gunleri(e).includes(t);
 // same month: "4–13 Jan"; different months: "26 Mar – 3 Apr" (so it does not crowd the title on a narrow row)
-const aralikYazi=e=>{const g=gunleri(e),[a,b]=[g[0],g.at(-1)].map(d=>new Date(d+'T00:00')),k=d=>d.toLocaleDateString(LOC,{day:'numeric',month:'short'});
+export const aralikYazi=e=>{const g=gunleri(e),[a,b]=[g[0],g.at(-1)].map(d=>new Date(d+'T00:00')),k=d=>d.toLocaleDateString(LOC,{day:'numeric',month:'short'});
   return a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?a.getDate()+'–'+k(b):k(a)+' – '+k(b)};
 // an ongoing period in the list: days left says more than the date range
-const surecYazi=e=>{const g=gunleri(e),b=g.indexOf(gunStr(new Date()));return b<0?aralikYazi(e):b===g.length-1?L('son gün','last day'):L('bitişe ','to the end ')+(g.length-1-b)+Ln(' gün',' days',g.length-1-b,' day')};
-let takvimler=[],eksikIzin=false;
+export const surecYazi=e=>{const g=gunleri(e),b=g.indexOf(gunStr(new Date()));return b<0?aralikYazi(e):b===g.length-1?L('son gün','last day'):L('bitişe ','to the end ')+(g.length-1-b)+Ln(' gün',' days',g.length-1-b,' day')};
+export let takvimler=[],eksikIzin=false;
 // If the user has not chosen: while the regional holiday calendar is present, holiday calendars in other languages should not repeat the same days
 // Holiday calendar by language/region (Google's public holiday calendars); other holiday calendars are hidden unless the user picks
 
-const gizliT=()=>{if(A('gizliTakvim'))return A('gizliTakvim');const t=tatilId();return takvimler.some(x=>x.id===t)?takvimler.filter(x=>x.id.includes('#holiday')&&x.id!==t).map(x=>x.id):[]};
-const TUR={dogum:'🎂',yildonumu:'💐',onemli:'⭐',tatil:'🎉'};
-const tur=e=>e.extendedProperties?.private?.ryocs||(e.eventType==='birthday'||String(e._t).startsWith('addressbook#')?'dogum':String(e._t).includes('#holiday')?'tatil':'');
-const tBilgi=e=>takvimler.find(t=>t.id===e._t)||{};
+export const gizliT=()=>{if(A('gizliTakvim'))return A('gizliTakvim');const t=tatilId();return takvimler.some(x=>x.id===t)?takvimler.filter(x=>x.id.includes('#holiday')&&x.id!==t).map(x=>x.id):[]};
+export const TUR={dogum:'🎂',yildonumu:'💐',onemli:'⭐',tatil:'🎉'};
+export const tur=e=>e.extendedProperties?.private?.ryocs||(e.eventType==='birthday'||String(e._t).startsWith('addressbook#')?'dogum':String(e._t).includes('#holiday')?'tatil':'');
+export const tBilgi=e=>takvimler.find(t=>t.id===e._t)||{};
 // the colour tells the event type (Google's calendar colours did not match the app palette)
-const RENK={onemli:'#e9a25b',tatil:'#e6c35c',dogum:'#e8b4b8',yildonumu:'#e8b4b8','':'#8fb996'};
+export const RENK={onemli:'#e9a25b',tatil:'#e6c35c',dogum:'#e8b4b8',yildonumu:'#e8b4b8','':'#8fb996'};
 // Colour/icon chosen by the user: first the event's own (for repeating ones the whole series), then its type's
-const evAnahtar=e=>e.recurringEventId||e.id;
-const stilAl=e=>({...A('stil')?.tur?.[tur(e)||'diger'],...A('stil')?.ev?.[evAnahtar(e)]});
-const renk=e=>stilAl(e).c||RENK[tur(e)]||RENK[''];
-const simge=e=>{const s=stilAl(e);return s.i!==undefined?s.i:TUR[tur(e)]||''};
-const TUR_AD={dogum:L('Doğum günleri','Birthdays'),yildonumu:L('Yıldönümleri','Anniversaries'),onemli:L('Önemli tarihler','Important dates'),tatil:L('Tatiller','Holidays'),diger:L('Diğer etkinlikler','Other events')};
-const PALET=['#8fb996','#79b4a9','#8db5dd','#a99bd6','#e8b4b8','#e58f9a','#e9a25b','#e6c35c','#c4a484','#9aa1ab'];
-const SIMGE=['','⭐','🎂','💐','🎉','🎓','📚','📝','💼','✈️','🏠','❤️','🎵','⚽','🏥','💊','🛒','💰','📌','🔔','🎁','🍽️','🌙','☀️'];
+export const evAnahtar=e=>e.recurringEventId||e.id;
+export const stilAl=e=>({...A('stil')?.tur?.[tur(e)||'diger'],...A('stil')?.ev?.[evAnahtar(e)]});
+export const renk=e=>stilAl(e).c||RENK[tur(e)]||RENK[''];
+export const simge=e=>{const s=stilAl(e);return s.i!==undefined?s.i:TUR[tur(e)]||''};
+export const TUR_AD={dogum:L('Doğum günleri','Birthdays'),yildonumu:L('Yıldönümleri','Anniversaries'),onemli:L('Önemli tarihler','Important dates'),tatil:L('Tatiller','Holidays'),diger:L('Diğer etkinlikler','Other events')};
+export const PALET=['#8fb996','#79b4a9','#8db5dd','#a99bd6','#e8b4b8','#e58f9a','#e9a25b','#e6c35c','#c4a484','#9aa1ab'];
+export const SIMGE=['','⭐','🎂','💐','🎉','🎓','📚','📝','💼','✈️','🏠','❤️','🎵','⚽','🏥','💊','🛒','💰','📌','🔔','🎁','🍽️','🌙','☀️'];
 // Colour/icon picker: {c,i} | 'sifir' | null (cancel)
-function stilSec(baslik,s,ornek){
+export function stilSec(baslik,s,ornek){
   let c=s.c,i=s.i;
   const d=pencere(`<div class="ic"><div class="dh"><h1>${esc(baslik)}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Renk</h3><div class="palet">','</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALET.map(p=>`<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Renk','Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Simge</h3><div class="simgeler">','</div>\n    <h3>Icon</h3><div class="simgeler">')}${SIMGE.map(x=>`<button class="simB" data-i="${x}" aria-label="${x?L('Simge ','Icon ')+x:L('Simge yok','No icon')}"${x?'':L(' title="Simge yok"',' title="No icon"')}>${x||'—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Varsayılana dön</button><button class="btn ana" data-tamam>Kaydet</button></div></div>','</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`);
   const ciz=()=>{
@@ -2137,19 +2142,19 @@ function stilSec(baslik,s,ornek){
     ciz()};
   return new Promise(t=>d.bitti=v=>{d.onclick=null;t(v==='ok'?{c,i}:v==='sifir'?'sifir':null)});
 }
-function stilYaz(alan,k,v){
+export function stilYaz(alan,k,v){
   const st=S.ayar.stil??={};const o=st[alan]??={};
   if(v==='sifir')delete o[k];else{o[k]={};if(v.c)o[k].c=v.c;if(v.i!==undefined)o[k].i=v.i}
   kaydet();const a=aralik(),c=tCache.get(tAnahtar(a.bas,a.son));if(c)takvimCiz(c.r,a.bas,a.son);ustSon='';
   if($('#ayarlar').open)stilAyarCiz();
 }
-async function evStil(e){
+export async function evStil(e){
   const ts=A('stil')?.tur?.[tur(e)||'diger']||{};
   const v=await stilSec(L('Renk ve simge','Color and icon'),A('stil')?.ev?.[evAnahtar(e)]||{},{c:ts.c||RENK[tur(e)]||RENK[''],i:ts.i??TUR[tur(e)]??'',ad:e.summary||L('(başlıksız)','(untitled)')});
   if(v)stilYaz('ev',evAnahtar(e),v);
   const i=evler.findIndex(x=>x.id===e.id&&x._t===e._t);if(i>=0)detay(i);
 }
-function stilAyarCiz(){
+export function stilAyarCiz(){
   $('#aStil').innerHTML=Object.entries(TUR_AD).map(([t,ad])=>{const s=A('stil')?.tur?.[t]||{},sm=s.i!==undefined?s.i:TUR[t]||'';
     return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c||RENK[t==='diger'?'':t]}"></span>${sm?sm+' ':''}${ad}</button>`}).join('');
 }
@@ -2159,13 +2164,13 @@ $('#aStil').onclick=async e=>{
   if(v)stilYaz('tur',t,v);
 };
 // Icon + title; age / anniversary year for birthdays and anniversaries added in RYOCS
-function etkAd(e){
+export function etkAd(e){
   const t=tur(e),y=+e.extendedProperties?.private?.yil,yil=zaman(e).getFullYear();
   const sm=simge(e);let s=(sm?sm+' ':'')+(e.summary||L('(başlıksız)','(untitled)'));
   if(y&&y<yil)s+=t==='dogum'?` · ${yil-y}${Ln(' yaşında',' years old',yil-y,' year old')}`:t==='yildonumu'?` · ${yil-y}${L('. yıl','. year')}`:'';
   return s;
 }
-function aralik(r=ref){
+export function aralik(r=ref){
   if(gorunum==='ay'){const bas=new Date(r.getFullYear(),r.getMonth(),1);return{bas,son:new Date(r.getFullYear(),r.getMonth()+1,1),baslik:bas.toLocaleDateString(LOC,{month:'long',year:'numeric'})}}
   const bas=new Date(r);bas.setDate(bas.getDate()-sutun(bas));
   const son=new Date(bas);son.setDate(son.getDate()+7);
@@ -2173,8 +2178,8 @@ function aralik(r=ref){
   const ay=d=>d.toLocaleDateString(LOC,{month:'long'});
   return{bas,son,baslik:bas.getMonth()===sg.getMonth()?`${bas.getDate()} – ${sg.getDate()} ${ay(sg)} ${sg.getFullYear()}`:`${bas.getDate()} ${ay(bas)} – ${sg.getDate()} ${ay(sg)} ${sg.getFullYear()}`};
 }
-const kaydir=(r,n)=>{if(gorunum==='ay'){r.setDate(1);r.setMonth(r.getMonth()+n)}else r.setDate(r.getDate()+7*n);return r};
-function izgara(){
+export const kaydir=(r,n)=>{if(gorunum==='ay'){r.setDate(1);r.setMonth(r.getMonth()+n)}else r.setDate(r.getDate()+7*n);return r};
+export function izgara(){
   const {bas}=aralik(),bugun=gunStr(new Date()),sec=secili&&gunStr(secili),g=$('#grid');
   for(const b of $('#gor').children)b.setAttribute('aria-pressed',b.dataset.v===gorunum);
   g.classList.toggle('hafta',gorunum==='hafta');
@@ -2219,7 +2224,7 @@ $('#grid').onclick=e=>{
   if(!gBagli)return tost(L('Etkinlik eklemek için önce Google Takvim’i bağlayın','Connect Google Calendar first to add events'));
   secili=new Date(b.dataset.t+'T00:00');izgara();formCiz();$('#etkAd').focus();
 };
-function formCiz(){
+export function formCiz(){
   const f=$('#etk');if(!f)return;
   // events of the selected day (past days included): click opens details; the new event form is below
   const sg=secili&&gunStr(secili),gunun=secili?evler.map((e,i)=>[e,i]).filter(([e])=>evGunde(e,sg)):[];
@@ -2230,7 +2235,7 @@ function formCiz(){
     :L('<p class="m">Etkinlikler için takvimde bir güne tıklayın.</p>','<p class="m">Click a day in the calendar to see its events.</p>');
   ekTazele('#olay'); // when the form opens, the extra below makes room
 }
-function detay(i){
+export function detay(i){
   const e=evler[i];if(!e)return;
   const tb=tBilgi(e),z=zaman(e),bit=e.end&&new Date(e.end.dateTime||e.end.date+'T00:00'),gun=z.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   const gs=gunleri(e),uz=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
@@ -2262,7 +2267,7 @@ function detay(i){
 }
 // Edit title, date and time. The duration stays the same (all-day: the number of days). A repeating event: "only this" changes the
 // date too; "all repeats" changes the title only (moving a whole series is done in Google Calendar).
-async function etkDuzenle(e){
+export async function etkDuzenle(e){
   const tum=!e.start.dateTime,z=zaman(e),gun=gunleri(e).length,dk=tum?0:Math.max(15,Math.round(((e.end?.dateTime?new Date(e.end.dateTime):new Date(z.getTime()+36e5))-z)/6e4));
   const alan=[{ad:L('Başlık','Title'),v:e.summary||'',zorunlu:1},{ad:L('Tarih','Date'),tip:'date',v:gunStr(z),zorunlu:1},{ad:L('Saat (boşsa tüm gün)','Time (empty for all day)'),tip:'time',v:tum?'':saat24(z)}];
   if(e.recurringEventId)alan.push({ad:L('Değişiklik','Apply to'),secenek:{tek:L('Yalnızca bu','Only this one'),seri:L('Tüm tekrarlar (yalnız başlık)','All repeats (title only)')},v:'tek'});
@@ -2277,7 +2282,7 @@ async function etkDuzenle(e){
   tost(L('Etkinlik güncellendi','Event updated'));takvimYenile();
 }
 // Birthday, anniversary or important day: added to Google as an all-day event that repeats every year
-async function onemliEkle(gun){
+export async function onemliEkle(gun){
   const v=await sor(L('Önemli tarih ekle','Add important date'),[
     {ad:L('Tür','Type'),secenek:{dogum:L('🎂 Doğum günü','🎂 Birthday'),yildonumu:L('💐 Yıldönümü','💐 Anniversary'),onemli:L('⭐ Önemli gün','⭐ Important day')},v:'dogum'},
     {ad:L('Kim / ne','Who / what'),zorunlu:1,ipucu:L('ör. Ayşe','e.g. Alex')},
@@ -2317,9 +2322,9 @@ $('#olay').addEventListener('keydown',e=>{
 });
 // Calendar cache: a known period is drawn at once while navigating and refreshed in the background if older than 1 minute.
 // Recent periods are kept on disk too: at startup and on a slow network the calendar shows without waiting (t:0 = refresh now)
-const tCache=new Map(),tAnahtar=(b,s)=>b.getTime()+'|'+s.getTime();
-const tSakla=()=>onbSakla();
-async function takvimAl(bas,son,zorla){
+export const tCache=new Map(),tAnahtar=(b,s)=>b.getTime()+'|'+s.getTime();
+export const tSakla=()=>onbSakla();
+export async function takvimAl(bas,son,zorla){
   const k=tAnahtar(bas,son),c=tCache.get(k);
   if(c&&!zorla&&Date.now()-c.t<6e4)return c.r;
   const r=await api('/api/calendar',{min:bas.toISOString(),max:son.toISOString(),tatil:tatilId()});
@@ -2328,9 +2333,9 @@ async function takvimAl(bas,son,zorla){
   else if(c)return {...c.r,eski:true}; // network error: keep showing the last known data
   return r;
 }
-let takvimUyarildi=false;
-const takvimYenile=()=>{tCache.clear();tSakla();ileriAl(true);return takvim(true)}; // after add/delete/connect
-async function takvim(zorla){
+export let takvimUyarildi=false;
+export const takvimYenile=()=>{tCache.clear();tSakla();ileriAl(true);return takvim(true)}; // after add/delete/connect
+export async function takvim(zorla){
   const {bas,son,baslik}=aralik(),istek=gorunum+bas.getTime(),c=tCache.get(tAnahtar(bas,son));
   $('#ayad').textContent=baslik;
   if($('#grid').dataset.ay!==istek){
@@ -2346,7 +2351,7 @@ async function takvim(zorla){
   // neighbouring periods: open without waiting when going forward/back
   for(const n of [-1,1]){const a=aralik(kaydir(new Date(ref),n));if(!tCache.has(tAnahtar(a.bas,a.son)))takvimAl(a.bas,a.son)}
 }
-function takvimCiz(r,bas,son){
+export function takvimCiz(r,bas,son){
   const el=$('#olay'),simdi=new Date(),icinde=bas<=simdi&&simdi<son;
   if(icinde)takvimDenendi=true;
   if(document.activeElement&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // refresh while the form is being typed
@@ -2367,7 +2372,7 @@ function takvimCiz(r,bas,son){
   if($('#ayarlar').open)takvimAyarCiz();
 }
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
-function ayGit(n,hedef){ // hedef: go to that day's month / week (keyboard)
+export function ayGit(n,hedef){ // hedef: go to that day's month / week (keyboard)
   const eski=aralik().bas.getTime();
   if(hedef){ref=new Date(hedef);ref.setHours(0,0,0,0)}else if(!n){ref=new Date();ref.setHours(0,0,0,0)}else kaydir(ref,n);
   secili=null;
@@ -2387,12 +2392,12 @@ $('#gor').onclick=e=>{
 };
 
 // Spotify
-const IK={previous:'M6 5h2v14H6zM20 5v14L9 12z',next:'M16 5h2v14h-2zM4 5v14l11-7z',play:'M7 4v16l13-8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z'};
-const AD={previous:L('Önceki parça','Previous track'),next:L('Sonraki parça','Next track'),play:L('Oynat','Play'),pause:L('Duraklat','Pause')};
-const dugme=c=>`<button class="rb" data-c="${c}" aria-label="${AD[c]}" title="${AD[c]}"><svg viewBox="0 0 24 24"><path d="${IK[c]}"/></svg></button>`;
-const dkSn=ms=>(ms/6e4|0)+':'+iki((ms/1e3|0)%60);
-let spSon='',spPos=null,sesBekle=0,spIstekT=0;
-async function spotify(hata){
+export const IK={previous:'M6 5h2v14H6zM20 5v14L9 12z',next:'M16 5h2v14h-2zM4 5v14l11-7z',play:'M7 4v16l13-8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z'};
+export const AD={previous:L('Önceki parça','Previous track'),next:L('Sonraki parça','Next track'),play:L('Oynat','Play'),pause:L('Duraklat','Pause')};
+export const dugme=c=>`<button class="rb" data-c="${c}" aria-label="${AD[c]}" title="${AD[c]}"><svg viewBox="0 0 24 24"><path d="${IK[c]}"/></svg></button>`;
+export const dkSn=ms=>(ms/6e4|0)+':'+iki((ms/1e3|0)%60);
+export let spSon='',spPos=null,sesBekle=0,spIstekT=0;
+export async function spotify(hata){
   if(spMesgul&&hata===undefined)return; // the 5 s poll must not interfere while a command runs
   if(S&&!kartAcik('spotify'))return; // closed card: do not ask every 5 s
   spIstekT=Date.now();const r=await api('/api/spotify');
@@ -2401,7 +2406,7 @@ async function spotify(hata){
   spCiz(r,hata);
   if(r.durum==='ok'&&r.veri?.item?.id!==spO?.veri?.item?.id){spO=r;onbSakla()} // written when the track changes, not every 5 s
 }
-function spCiz(r,hata){
+export function spCiz(r,hata){
   const el=$('#sp');
   if(baglan(el,r,'Spotify','spotify')){spSon='';spPos=null;$('#ses').hidden=true;spSiraId=null;ekYaz('#spEk','');return}
   // a podcast episode has the show instead of an album and artists
@@ -2426,23 +2431,23 @@ function spCiz(r,hata){
 // News (Bundle feed through Rust /api/haber): per category in memory and the last fetched in localStorage; refreshed every 15 min.
 // Clicking a row opens the story at its original source in the browser.
 $('#hKat').innerHTML=Object.entries(HKAT).map(([v,ad])=>`<button data-v="${v}">${ad}</button>`).join('');tasma($('#hKat'));
-const hGizli=v=>(A('kartGizle')?.haber||[]).includes('k'+v);
-const haberK=()=>{const v0=DIL==='tr'?'gundem':DIL+'_top',k=A('haberKat')??v0;return HKAT[k]&&!hGizli(k)?k:Object.keys(HKAT).find(v=>!hGizli(v))||v0};
-const rssMi=k=>k==='sondakika'||/^(en|es|pl)_/.test(k),hKaynak=k=>k==='sondakika'?(hbKaynakSay?hbKaynakSay+Ln(' kaynak',' sources',hbKaynakSay,' source'):L('Son dakika kaynakları','Breaking news sources')):k.startsWith('en_')?'BBC News':k.startsWith('es_')?'El País':k.startsWith('pl_')?'Polsat News':'Bundle'; // if the selected tab was hidden, the first visible one
-let haberV={},haberT={},haberHata={},hbOkundu=[],hbKaynakSay=0;
+export const hGizli=v=>(A('kartGizle')?.haber||[]).includes('k'+v);
+export const haberK=()=>{const v0=DIL==='tr'?'gundem':DIL+'_top',k=A('haberKat')??v0;return HKAT[k]&&!hGizli(k)?k:Object.keys(HKAT).find(v=>!hGizli(v))||v0};
+export const rssMi=k=>k==='sondakika'||/^(en|es|pl)_/.test(k),hKaynak=k=>k==='sondakika'?(hbKaynakSay?hbKaynakSay+Ln(' kaynak',' sources',hbKaynakSay,' source'):L('Son dakika kaynakları','Breaking news sources')):k.startsWith('en_')?'BBC News':k.startsWith('es_')?'El País':k.startsWith('pl_')?'Polsat News':'Bundle'; // if the selected tab was hidden, the first visible one
+export let haberV={},haberT={},haberHata={},hbOkundu=[],hbKaynakSay=0;
 try{haberT=JSON.parse(localStorage.hbT||'{}');hbOkundu=JSON.parse(localStorage.hbOkundu||'[]')}catch{}
 // publication time in ms; a feed that writes Turkish time but labels it GMT (CNN Türk) lands in the future: taken back 3 hours
-function hbZaman(t){
+export function hbZaman(t){
   let v=Date.parse(t);if(isNaN(v))v=Date.parse(String(t).replace(/\s+Z$/,' GMT').replace(/\s{2,}/g,' '));
   if(isNaN(v))return 0;
   return v>Date.now()+3e5?v-108e5:v;
 }
-const trtAyir=(s,kay='TRT Haber')=>[...new DOMParser().parseFromString(s,'text/xml').querySelectorAll('item')].map(i=>{const g=n=>i.querySelector(n)?.textContent.trim()||'';const z=hbZaman(g('pubDate'));return {b:g('title'),l:g('link'),k:kay,lg:'',g:g('imageUrl')||i.getElementsByTagName('media:thumbnail')[0]?.getAttribute('url')||'',t:z?new Date(z).toISOString():'',o:g('description').slice(0,300)}});
+export const trtAyir=(s,kay='TRT Haber')=>[...new DOMParser().parseFromString(s,'text/xml').querySelectorAll('item')].map(i=>{const g=n=>i.querySelector(n)?.textContent.trim()||'';const z=hbZaman(g('pubDate'));return {b:g('title'),l:g('link'),k:kay,lg:'',g:g('imageUrl')||i.getElementsByTagName('media:thumbnail')[0]?.getAttribute('url')||'',t:z?new Date(z).toISOString():'',o:g('description').slice(0,300)}});
 // Same story from several outlets: the words of 4+ letters of the two headlines, at least half of the shorter one's (and at least 2)
 // in common, published within 3 hours. The first outlet stays as the row, the others go to d: [{k, l, t}].
-const HB_BOS=new Set(['için','olarak','sonra','kadar','daha','gibi','değil','oldu','yeni','büyük','önce','ilgili','yaptı','dedi','geldi']); // in almost every headline
-const hbKelimeler=b=>new Set(trK(b).replace(/son dakika|flaş|haberi|açıklama/g,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=4&&!HB_BOS.has(w)));
-function hbBirlestir(l){
+export const HB_BOS=new Set(['için','olarak','sonra','kadar','daha','gibi','değil','oldu','yeni','büyük','önce','ilgili','yaptı','dedi','geldi']); // in almost every headline
+export const hbKelimeler=b=>new Set(trK(b).replace(/son dakika|flaş|haberi|açıklama/g,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=4&&!HB_BOS.has(w)));
+export function hbBirlestir(l){
   const gruplar=[];
   for(const x of [...l].sort((a,b)=>(hbZaman(a.t)||0)-(hbZaman(b.t)||0))){
     const w=hbKelimeler(x.b),t=hbZaman(x.t);
@@ -2453,20 +2458,20 @@ function hbBirlestir(l){
   return gruplar.map(g=>g.x);
 }
 // what a row shows once hidden sources are left out: the first outlet that is not hidden; null if all are
-function hbGoster(x,gz){
+export function hbGoster(x,gz){
   const l=[x,...(x.d||[])].filter(y=>!gz.includes(y.k));
   return l.length?{...x,k:l[0].k,l:l[0].l,d:l.slice(1)}:null;
 }
 // "New" dot: a story counts as seen once it was on screen while the window was visible; that is taken into account on the next
 // refresh (or when the window comes back), so the dot stays for that look. hbGor: {category: seen links (500)}, hbBek: shown, not yet counted.
-let hbGor={};const hbBek={};
+export let hbGor={};export const hbBek={};
 try{hbGor=JSON.parse(localStorage.hbGorulen||'{}')||{}}catch{}
-const hbGorYaz=()=>{try{localStorage.hbGorulen=JSON.stringify(hbGor)}catch{}};
-function hbIsle(k){
+export const hbGorYaz=()=>{try{localStorage.hbGorulen=JSON.stringify(hbGor)}catch{}};
+export function hbIsle(k){
   const b=hbBek[k];if(!b?.size)return;
   hbGor[k]=[...b,...(hbGor[k]||[]).filter(u=>!b.has(u))].slice(0,500);hbBek[k]=new Set();hbGorYaz();
 }
-async function haber(zorla){
+export async function haber(zorla){
   if(!S||!kartAcik('haber'))return;const k=haberK(); // no request for a closed card
   for(const b of $('#hKat').children)b.setAttribute('aria-pressed',b.dataset.v===k);
   if(!haberV[k])try{const o=JSON.parse(localStorage['haber_'+k]||'null');if(o)haberV[k]=o}catch{}
@@ -2489,9 +2494,9 @@ async function haber(zorla){
   haberCiz();
 }
 // tr-TR lowercasing: İ→i, I→ı; "MAGAZİN" matches "magazin"
-const trK=s=>String(s).toLocaleLowerCase(LOC);
-const hbKelime=()=>trK(A('haberKelime')||'').split(',').map(x=>x.trim()).filter(Boolean);
-function haberCiz(){
+export const trK=s=>String(s).toLocaleLowerCase(LOC);
+export const hbKelime=()=>trK(A('haberKelime')||'').split(',').map(x=>x.trim()).filter(Boolean);
+export function haberCiz(){
   const k=haberK(),l=haberV[k],gz=A('haberGizli')||[],kl=hbKelime();
   $('#hbAlt').textContent=hKaynak(k)+(haberT[k]?' · '+Lf('{0} güncellendi','updated {0}',oncesi(haberT[k])):'')+(haberHata[k]&&haberV[k]?L(' · yenilenemedi',' · could not refresh'):'');
   if(!l)return;
@@ -2507,8 +2512,8 @@ function haberCiz(){
   yeniSatirlar('haber:'+k,[...$('#haberler').querySelectorAll('[data-h]')].map(b=>[b,l[+b.dataset.h].l]));
 }
 // Saved for later: S.haberKayit = [{b,l,k,t}] (newest first, at most 50); read from the card's menu
-const hbKayitli=x=>(S.haberKayit||[]).some(y=>y.l===x.l);
-function haberMenu(x,y,h){
+export const hbKayitli=x=>(S.haberKayit||[]).some(y=>y.l===x.l);
+export function haberMenu(x,y,h){
   const ok=/^https?:\/\//i.test(h.l);if(!ok&&!h.k&&!S.haberKayit?.length)return; // nothing to offer: no empty menu
   menu(x,y,[ok?[hbKayitli(h)?L('Kaydedilenlerden çıkar','Remove from saved'):L('Sonra oku','Save for later'),()=>{
       S.haberKayit=hbKayitli(h)?S.haberKayit.filter(y=>y.l!==h.l):[{b:h.b.slice(0,300),l:h.l,k:h.k,t:Date.now()},...S.haberKayit||[]].slice(0,50);kaydet();
@@ -2519,11 +2524,11 @@ function haberMenu(x,y,h){
     S.haberKayit?.length?null:0,S.haberKayit?.length?[L('Sonra okunacaklar','Saved for later')+` (${S.haberKayit.length})…`,hbKayitPencere]:0,null,kartAltMenu('haber')].filter(o=>o!==0));
 }
 // "Open at <source>": up to 2 flat, 3+ in a submenu so the menu stays short
-function kaynakOgeleri(h){
+export function kaynakOgeleri(h){
   const k=(h.d||[]).filter(d=>/^https?:\/\//i.test(d.l)),ack=d=>()=>api('/api/open',{url:d.l});
   return k.length>2?[null,[L('Kaynakta aç','Open at source'),k.map(d=>[d.k,ack(d)])]]:grup(L('Kaynakta aç','Open at source'),...k.map(d=>[L('Kaynakta aç: ','Open at ')+d.k,ack(d)]));
 }
-function hbKayitPencere(){
+export function hbKayitPencere(){
   const l=S.haberKayit||[];
   const d=pencere(`<div class="ic"><div class="dh"><h1>${L('Sonra okunacaklar','Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Kapat','Close')}" title="${L('Kapat (Esc)','Close (Esc)')}">${SVG(IKON.kapat)}</button></div>`
     +(l.map((x,i)=>`<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k?' · ':''}${L('kaydedildi ','saved ')}${oncesi(x.t)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Aç','Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Kaldır','Remove')}</button></div></div>`).join('')
@@ -2533,44 +2538,44 @@ function hbKayitPencere(){
     if(s!==undefined){S.haberKayit=l.filter((_,i)=>i!==+s);kaydet();hbKayitPencere()}};
 }
 // every story of the open category counts as read (the dimmed look); kept to the same 300 as clicks
-function hbTumOkundu(){
+export function hbTumOkundu(){
   const l=(haberV[haberK()]||[]).map(x=>x.l).filter(u=>u&&!hbOkundu.includes(u));
   hbOkundu=[...l,...hbOkundu].slice(0,300);try{localStorage.hbOkundu=JSON.stringify(hbOkundu)}catch{}haberCiz();
 }
-function hbKaynakGizle(k){
+export function hbKaynakGizle(k){
   const gz=A('haberGizli')||[],l=haberV[haberK()]||[];
   satirCik([...$('#haberler').querySelectorAll('[data-h]')].filter(b=>{const y=l[+b.dataset.h];return y&&hbGoster(y,gz)?.k===k}),()=>hbKaynakGizle2(k));
 }
-function hbKaynakGizle2(k){
+export function hbKaynakGizle2(k){
   S.ayar.haberGizli=[...new Set([...(A('haberGizli')||[]),k])];kaydet();haberCiz();
   tost(k+L(' haberleri gizlendi',' news hidden'),L('Geri al','Undo'),()=>{S.ayar.haberGizli=(A('haberGizli')||[]).filter(x=>x!==k);kaydet();haberCiz()});
 }
 $('#hYenile').onclick=()=>{$('#haberler').scrollTop=0;haber(true)};
 $('#hKat').onclick=e=>{const v=e.target.dataset.v;if(!v||!S||v===haberK())return;S.ayar.haberKat=v;kaydet();$('#haberler').scrollTop=0;haber();gecisOynat('#haberler')};
-const hbSatir=b=>{const y=b&&haberV[haberK()]?.[+b.dataset.h];return y&&hbGoster(y,A('haberGizli')||[])};
+export const hbSatir=b=>{const y=b&&haberV[haberK()]?.[+b.dataset.h];return y&&hbGoster(y,A('haberGizli')||[])};
 $('#haberler').onclick=e=>{const b=e.target.closest('[data-h]'),x=hbSatir(b);if(!x||!/^https?:\/\//i.test(x.l))return;api('/api/open',{url:x.l});
   if(!hbOkundu.includes(x.l)){hbOkundu=[x.l,...hbOkundu].slice(0,300);try{localStorage.hbOkundu=JSON.stringify(hbOkundu)}catch{}b.classList.add('okundu')}};
 // Currency and gold: USD/EUR from the TCMB daily rate (renewed at 15:30 on working days; on weekends the last working day),
 // gram gold is computed from the gold-api.com ounce price (ounce × dollar ÷ 31.1035). The last successful data is in localStorage.
-let kurV=null,kurHata=false;try{kurV=JSON.parse(localStorage.kur||'null');if(!kurV?.k)kurV=null}catch{} // cache from before 1.1 (no k) is dropped
+export let kurV=null,kurHata=false;try{kurV=JSON.parse(localStorage.kur||'null');if(!kurV?.k)kurV=null}catch{} // cache from before 1.1 (no k) is dropped
 // TCMB: per currency, TL for one unit (JPY is quoted per 100): s selling, a buying, e banknote selling
 // codes the central bank lacks (e.g. PLN) are cross-calculated from world rates per dollar: TL per X = TL per USD ÷ X per USD
-const capraz=(k,dunya,f)=>Object.entries(dunya&&typeof dunya==='object'?dunya:{}).filter(([c,r])=>/^[A-Z]{3}$/.test(c)&&r>0&&!k[c]&&c!=='TRY').map(([c,r])=>(k[c]=f(r),c));
-const kurAyir=(xml,ons,ag,dunya)=>{const d=new DOMParser().parseFromString(xml,'text/xml'),k={};
+export const capraz=(k,dunya,f)=>Object.entries(dunya&&typeof dunya==='object'?dunya:{}).filter(([c,r])=>/^[A-Z]{3}$/.test(c)&&r>0&&!k[c]&&c!=='TRY').map(([c,r])=>(k[c]=f(r),c));
+export const kurAyir=(xml,ons,ag,dunya)=>{const d=new DOMParser().parseFromString(xml,'text/xml'),k={};
   for(const c of d.querySelectorAll('Currency[CurrencyCode]')){const u=+c.querySelector('Unit')?.textContent||1,al=t=>+c.querySelector(t)?.textContent/u||0;
     k[c.getAttribute('CurrencyCode')]={s:al('ForexSelling'),a:al('ForexBuying'),e:al('BanknoteSelling')}}
   const u=k.USD,w=u?.s>0?capraz(k,dunya,r=>({s:u.s/r,a:u.a/r,e:u.e/r})):[];
   return u?.s>0?{t:Date.now(),tarih:d.documentElement.getAttribute('Tarih')||'',k,w,ons:ons>0?ons:null,ag:ag>0?ag:null}:null};
 // English: ECB reference rates per euro; dollar values are derived (USD per X = USD per EUR / X per EUR).
-const ecbAyir=(xml,ons,ag,dunya)=>{const d=new DOMParser().parseFromString(xml,'text/xml'),k={EUR:1};
+export const ecbAyir=(xml,ons,ag,dunya)=>{const d=new DOMParser().parseFromString(xml,'text/xml'),k={EUR:1};
   for(const c of d.querySelectorAll('Cube[currency]'))k[c.getAttribute('currency')]=+c.getAttribute('rate');
   const w=k.USD>0?capraz(k,dunya,r=>r*k.USD):[]; // X per EUR = X per USD × USD per EUR
   return k.USD>0?{t:Date.now(),tarih:d.querySelector('Cube[time]')?.getAttribute('time')||'',ecb:1,k,w,ons:ons>0?ons:null,ag:ag>0?ag:null}:null};
 // TRY as home currency: TCMB (buying / selling / banknote). Any other: ECB + world rates, value of X in home B = (B per EUR) / (X per EUR).
-const kurTR=()=>kurTaban()==='TRY',kurUygun=v=>!!v&&!v.ecb===kurTR(); // cached rates of the other source wait for a new fetch
+export const kurTR=()=>kurTaban()==='TRY',kurUygun=v=>!!v&&!v.ecb===kurTR(); // cached rates of the other source wait for a new fetch
 // codes typed in the card settings: three letters, no repeats, at most 10, not the home currency
-const kurKodlar=()=>{const b=kurTaban(),l=[...new Set(String(A('kurListe')??'').toUpperCase().split(/[^A-Z]+/).filter(x=>x.length===3&&x!==b))].slice(0,10);return l.length?l:kurVarsListe(b)};
-async function kur(zorla){
+export const kurKodlar=()=>{const b=kurTaban(),l=[...new Set(String(A('kurListe')??'').toUpperCase().split(/[^A-Z]+/).filter(x=>x.length===3&&x!==b))].slice(0,10);return l.length?l:kurVarsListe(b)};
+export async function kur(zorla){
   if(!S||!kartAcik('kur'))return;kurCiz();
   if(!zorla&&kurUygun(kurV)&&Date.now()-kurV.t<18e5)return; // 30 dk
   // world rates are needed if a code (or the home currency) was not in the bank's own feed last time, or nothing was fetched yet
@@ -2584,14 +2589,14 @@ async function kur(zorla){
   kurCiz();
 }
 // Rate alert: S.ayar.kurAlarm = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
-let kurDeg=()=>0;
+export let kurDeg=()=>0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
-const MADEN={XAU:L('Altın','Gold'),XAG:L('Gümüş','Silver')},kurBirim=()=>(A('altinBirim')||ONS0)==='gram'?'gram':'ons';
-const kurAlarmlar=()=>Object.fromEntries(Object.entries(A('kurAlarm')||{}).filter(([c,a])=>(a?.y==='<'||a?.y==='>')&&typeof a.v==='number'&&a.v>0&&a.b===kurTaban()&&(!MADEN[c]||a.u===kurBirim())));
+export const MADEN={XAU:L('Altın','Gold'),XAG:L('Gümüş','Silver')},kurBirim=()=>(A('altinBirim')||ONS0)==='gram'?'gram':'ons';
+export const kurAlarmlar=()=>Object.fromEntries(Object.entries(A('kurAlarm')||{}).filter(([c,a])=>(a?.y==='<'||a?.y==='>')&&typeof a.v==='number'&&a.v>0&&a.b===kurTaban()&&(!MADEN[c]||a.u===kurBirim())));
 // home currency per dollar in a set of rates (TCMB: TL per USD; ECB: home per EUR ÷ USD per EUR)
-const kurUsd=V=>!V?.k?0:!V.ecb?V.k.USD?.s||0:V.k[kurTaban()]>0&&V.k.USD>0?V.k[kurTaban()]/V.k.USD:0;
-const kurAlarmSil=c=>{const a={...A('kurAlarm')};delete a[c];S.ayar.kurAlarm=a;kaydet()};
-async function kurAlarm(c){
+export const kurUsd=V=>!V?.k?0:!V.ecb?V.k.USD?.s||0:V.k[kurTaban()]>0&&V.k.USD>0?V.k[kurTaban()]/V.k.USD:0;
+export const kurAlarmSil=c=>{const a={...A('kurAlarm')};delete a[c];S.ayar.kurAlarm=a;kaydet()};
+export async function kurAlarm(c){
   const al=kurAlarmlar(),su=kurDeg(c);
   if(!su)return tost(L('Bu kur şu an alınamıyor, alarm kurulamaz','This rate is not available right now, so no alert can be set'));
   const v=await sor(`${MADEN[c]?MADEN[c]+(kurBirim()==='gram'?L(' (gram)',' (gram)'):L(' (ons)',' (ounce)')):c} ${L('alarmı','alert')}`,[{ad:(MADEN[c]?L('Hedef fiyat','Target price'):L('Hedef kur','Target rate'))+` (${kurTaban()})`,v:al[c]?.v??'',zorunlu:1}],L('Kur','Set'),su?L('Şu an: ','Now: ')+su.toLocaleString(LOC)+L('. Kur bu değere ulaşınca bildirim gelir (kart açıkken, 30 dakikada bir kontrol edilir).','. You get a notification when the rate reaches it (checked every 30 minutes while the card is open).'):'');
@@ -2600,11 +2605,11 @@ async function kurAlarm(c){
   if(h===su)return tost(L('Hedef şu anki kurdan farklı olmalı','The target must differ from the current rate'));
   S.ayar.kurAlarm={...A('kurAlarm'),[c]:{y:h>=su?'>':'<',v:h,b:kurTaban(),...MADEN[c]?{u:kurBirim()}:{}}};kaydet();kurCiz();tost(L('Alarm kuruldu','Alert set'));
 }
-function kurAlarmMenu(x,y,c){const al=kurAlarmlar();menu(x,y,[[al[c]?L('Alarmı değiştir…','Change alert…'):L('Alarm kur…','Set alert…'),()=>kurAlarm(c)],
+export function kurAlarmMenu(x,y,c){const al=kurAlarmlar();menu(x,y,[[al[c]?L('Alarmı değiştir…','Change alert…'):L('Alarm kur…','Set alert…'),()=>kurAlarm(c)],
   al[c]?[L('Alarmı kaldır','Remove alert'),()=>{kurAlarmSil(c);kurCiz()},'teh']:0])}
 $('#kur').onclick=e=>{const r=e.target.closest('[data-c]');if(r){const b=r.getBoundingClientRect();kurAlarmMenu(b.left+20,b.bottom,r.dataset.c)}};
 $('#kur').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.c){e.preventDefault();e.target.click()}};
-function kurCiz(){
+export function kurCiz(){
   const B=kurTaban(),V=kurUygun(kurV)?kurV:null;
   if(!V)return ekYaz('#kur',kurHata==='ag'?agYok():kurHata?L('<p class="m">Kurlar alınamadı. Kaynak geçici olarak kapalı ya da değişmiş olabilir.</p>','<p class="m">Could not load the rates. The source may be down or may have changed.</p>')+tekrarB():L('<p class="m yuk">Kurlar yükleniyor…</p>','<p class="m yuk">Loading rates…</p>'));
   const tr=!V.ecb,k=V.k;
@@ -2637,8 +2642,8 @@ function kurCiz(){
     :`ECB ${V.tarih} `+L('referans kuru','reference rate'))+` · ${Lf('{0} güncellendi','updated {0}',oncesi(V.t))}${eksik}${yenilenmedi}`;
 }
 // Converter (opened with ⇄ in the title, remembered): an amount in one of the shown currencies ⇄ the home currency (the card's rates)
-let kurCevYon=0; // 0: currency → home, 1: home → currency
-function kurCevCiz(){
+export let kurCevYon=0; // 0: currency → home, 1: home → currency
+export function kurCevCiz(){
   const el=$('#kurCev'),B=kurTaban(),kod=kurKodlar().filter(c=>kurDeg(c)>0);const ac=A('kurCevir')===true,b=$('#kurCevB');b.setAttribute('aria-pressed',ac);b.title=b.ariaLabel=ac?L('Çeviriciyi kapat','Close the converter'):L('Çevirici','Converter');
   el.hidden=!ac||!kod.length;if(el.hidden)return;
   const imza=B+kod.join()+kurCevYon;
@@ -2655,8 +2660,8 @@ $('#kurCevB').onclick=()=>{if(!S)return;S.ayar.kurCevir=A('kurCevir')!==true;kay
 $('#kurCev').onclick=e=>{if(e.target.closest('[data-yon]')){kurCevYon^=1;kurCevCiz()}};
 // System card: every 3 s while the card is open and the window visible. CPU percent is the difference of two readings: empty on the first read.
 // CPU of the last minute (20 readings, 3 s apart) for the small line next to the CPU value; cleared after a pause
-let cpuGecmis=[],cpuSonT=0;
-async function sistem(){
+export let cpuGecmis=[],cpuSonT=0;
+export async function sistem(){
   if(!S||!kartAcik('sistem')||gizliMi())return;
   const r=await api('/api/sistem'),v=r.durum==='ok'&&r.veri;
   if(!v)return ekYaz('#sistem',L('<p class="m">Sistem bilgisi alınamadı.</p>','<p class="m">Could not read system info.</p>'));
@@ -2675,14 +2680,14 @@ async function sistem(){
 }
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
 // in the tray too while a daily limit is set. S.ayar.ekranGizli: programs left out; S.ayar.ekranSinir: {program: daily minutes}
-let ekranV=null,ekranU=null,ekranGun=null;
+export let ekranV=null,ekranU=null,ekranGun=null;
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
-const ekranSure=s=>s>0&&s<60?'<'+sureYaz(6e4):sureYaz(s*1e3);
+export const ekranSure=s=>s>0&&s<60?'<'+sureYaz(6e4):sureYaz(s*1e3);
 // S.ayar.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
-const ekranAdi=p=>A('ekranAd')?.[p]||p;
-function ekranTopla(g){const o={};for(const [p,s] of Object.entries(ekranV.gunler[g]||{}))o[ekranAdi(p)]=(o[ekranAdi(p)]||0)+s;return o}
+export const ekranAdi=p=>A('ekranAd')?.[p]||p;
+export function ekranTopla(g){const o={};for(const [p,s] of Object.entries(ekranV.gunler[g]||{}))o[ekranAdi(p)]=(o[ekranAdi(p)]||0)+s;return o}
 // rename the row shown as p (every measured name behind it); an empty name, or the measured one, goes back to the measured names
-function ekranAdYaz(p,yeni){
+export function ekranAdYaz(p,yeni){
   yeni=String(yeni||'').trim().slice(0,60);
   const ad={...A('ekranAd')},asil=[...new Set(Object.values(ekranV?.gunler||{}).flatMap(Object.keys).concat(p))].filter(k=>ekranAdi(k)===p);
   for(const k of asil)if(!yeni||yeni===k)delete ad[k];else ad[k]=yeni;
@@ -2698,9 +2703,9 @@ function ekranAdYaz(p,yeni){
   }
   S.ayar.ekranAd=ad;kaydet();ekranCiz();
 }
-async function ekranAyar(sil){ekranCiz(await api('/api/ekran',{acik:!!S&&kartAcik('ekran'),...sil?{sil:true}:{}}))}
-async function ekran(){if(S&&kartAcik('ekran')&&(!gizliMi()||+A('ekranToplam')>0||Object.keys(A('ekranSinir')||{}).length))ekranCiz(await api('/api/ekran',{}))}
-function ekranCiz(r){
+export async function ekranAyar(sil){ekranCiz(await api('/api/ekran',{acik:!!S&&kartAcik('ekran'),...sil?{sil:true}:{}}))}
+export async function ekran(){if(S&&kartAcik('ekran')&&(!gizliMi()||+A('ekranToplam')>0||Object.keys(A('ekranSinir')||{}).length))ekranCiz(await api('/api/ekran',{}))}
+export function ekranCiz(r){
   if(r){if(r.durum!=='ok'||!r.veri?.gunler)return ekYaz('#ekran',L('<p class="m">Ekran süresi okunamadı.</p>','<p class="m">Could not read screen time.</p>'));ekranV=r.veri}
   if(!ekranV)return;
   const gz=Array.isArray(A('ekranGizli'))?A('ekranGizli'):[],sinir=A('ekranSinir')||{},say=g=>Object.entries(ekranTopla(g)).filter(([p,s])=>!gz.includes(p)&&s>0);
@@ -2728,7 +2733,7 @@ function ekranCiz(r){
 }
 // a daily limit: one notification 10 minutes before it (limits over 10 minutes) and one when it is passed, per program per day,
 // remembered across restarts (in memory if storage fails). ekranU: {g: day, p: passed, o: warned before}
-function ekranUyar(bugun,sinir,top){
+export function ekranUyar(bugun,sinir,top){
   if(!ekranU)try{ekranU=JSON.parse(localStorage.ekranUyar||'null')}catch{}
   if(ekranU?.g!==ekranV.bugun||!Array.isArray(ekranU.p))ekranU={g:ekranV.bugun,p:[]};
   if(!Array.isArray(ekranU.o))ekranU.o=[];
@@ -2746,15 +2751,15 @@ function ekranUyar(bugun,sinir,top){
   if(yeni)try{localStorage.ekranUyar=JSON.stringify(ekranU)}catch{}
 }
 // total daily limit in minutes, 0 removes it; a changed limit may warn again today
-function ekranToplamYaz(dk){if(dk===(+A('ekranToplam')||0))return;if(dk)S.ayar.ekranToplam=dk;else delete S.ayar.ekranToplam;if(ekranU)ekranU.tp=ekranU.to=false;kaydet();ekranCiz()}
-async function ekranToplamSor(){const dk=+A('ekranToplam')||360,v=await sor(L('Günlük toplam ekran süresi sınırı','Daily total screen time limit'),
+export function ekranToplamYaz(dk){if(dk===(+A('ekranToplam')||0))return;if(dk)S.ayar.ekranToplam=dk;else delete S.ayar.ekranToplam;if(ekranU)ekranU.tp=ekranU.to=false;kaydet();ekranCiz()}
+export async function ekranToplamSor(){const dk=+A('ekranToplam')||360,v=await sor(L('Günlük toplam ekran süresi sınırı','Daily total screen time limit'),
     [{ad:L('Saat','Hours'),tip:'number',v:Math.floor(dk/60)},{ad:L('Dakika','Minutes'),tip:'number',v:dk%60}]);
   if(!v)return;const m=Math.round(Math.max(0,+v[0]||0)*60+Math.max(0,+v[1]||0));if(m>0)ekranToplamYaz(Math.min(1440,m))}
-function ekranSinirYaz(p,dk){const o={...A('ekranSinir')};if(dk)o[p]=dk;else delete o[p];S.ayar.ekranSinir=o;if(ekranU){ekranU.p=ekranU.p.filter(x=>x!==p);ekranU.o=(ekranU.o||[]).filter(x=>x!==p)}kaydet();ekranCiz()}
+export function ekranSinirYaz(p,dk){const o={...A('ekranSinir')};if(dk)o[p]=dk;else delete o[p];S.ayar.ekranSinir=o;if(ekranU){ekranU.p=ekranU.p.filter(x=>x!==p);ekranU.o=(ekranU.o||[]).filter(x=>x!==p)}kaydet();ekranCiz()}
 // hidden programs: bring one back, or all
-function ekranGizliOgeler(){const gz=A('ekranGizli')||[],yaz=l=>{if(l.length)S.ayar.ekranGizli=l;else delete S.ayar.ekranGizli;kaydet();ekranCiz()};
+export function ekranGizliOgeler(){const gz=A('ekranGizli')||[],yaz=l=>{if(l.length)S.ayar.ekranGizli=l;else delete S.ayar.ekranGizli;kaydet();ekranCiz()};
   return[...gz.map(p=>[L('Göster: ','Show: ')+p,()=>yaz(gz.filter(z=>z!==p))]),null,[L('Hepsini göster','Show all'),()=>yaz([])]]}
-function ekranMenu(x,y,p){const s=A('ekranSinir')||{};menu(x,y,[...grup(L('Sınır','Limit'),
+export function ekranMenu(x,y,p){const s=A('ekranSinir')||{};menu(x,y,[...grup(L('Sınır','Limit'),
   [s[p]?L('Günlük sınırı değiştir…','Change daily limit…'):L('Günlük sınır koy…','Set a daily limit…'),async()=>{
     const v=await sor(esc(p)+L(': günlük sınır',': daily limit'),[{ad:L('Dakika','Minutes'),tip:'number',v:s[p]||60,zorunlu:true}]),dk=Math.round(+v?.[0]);
     if(v&&dk>0)ekranSinirYaz(p,Math.min(1440,dk))}],
@@ -2765,8 +2770,8 @@ function ekranMenu(x,y,p){const s=A('ekranSinir')||{};menu(x,y,[...grup(L('Sın�
 // Clipboard history: the last 20 texts in memory (cleared when RYOCS closes; pinned ones are kept in pano.json), collected only while the card is open.
 // Copies that password managers mark "exclude from history" are skipped on the Rust side. Clicking a row copies the text again.
 // panoL: [{m: text, t: copied (ms), s: pinned}]; panoSurum: the server's version of the list we have (only a change is sent)
-let panoL=[],panoDurdu=false,panoSurum=0,panoCizT=0;try{panoDurdu=localStorage.panoDur==='1'}catch{}
-async function panoAyar(temizle){
+export let panoL=[],panoDurdu=false,panoSurum=0,panoCizT=0;try{panoDurdu=localStorage.panoDur==='1'}catch{}
+export async function panoAyar(temizle){
   const acik=!!S&&kartAcik('pano');
   // closing the card and "Clear" both drop the unpinned copies; pinned ones stay until you unpin or delete them (an undone close
   // must not lose them, nor a start whose data could not load)
@@ -2775,8 +2780,8 @@ async function panoAyar(temizle){
   panoCiz(r);
 }
 // every 2 s: only the version is exchanged until something changes; the "… ago" times are redrawn once a minute
-async function pano(){if(S&&kartAcik('pano')&&!gizliMi())panoCiz(await api('/api/pano',{surum:panoSurum}))}
-function panoCiz(r){
+export async function pano(){if(S&&kartAcik('pano')&&!gizliMi())panoCiz(await api('/api/pano',{surum:panoSurum}))}
+export function panoCiz(r){
   if(r.durum!=='ok'||(!Array.isArray(r.veri?.liste)&&r.veri?.surum!==panoSurum))return ekYaz('#pano',L('<p class="m">Pano okunamadı.</p>','<p class="m">Could not read the clipboard.</p>'));
   if(Array.isArray(r.veri.liste)){panoL=r.veri.liste.map(x=>typeof x==='string'?{m:x}:x).filter(x=>typeof x?.m==='string');panoSurum=r.veri.surum||0}
   else if(Date.now()-panoCizT<6e4)return;
@@ -2787,8 +2792,8 @@ function panoCiz(r){
 }
 $('#pano').onclick=e=>{const b=e.target.closest('[data-p]'),m=b&&panoL[+b.dataset.p]?.m;if(m)navigator.clipboard.writeText(m).then(()=>tost(L('Panoya kopyalandı','Copied to clipboard')),()=>tost(L('Kopyalanamadı','Could not copy')))};
 // server change from the menu: the answer carries the new list
-const panoIs=async b=>{panoCiz(await api('/api/pano',b))};
-function panoMenu(x,y,m){
+export const panoIs=async b=>{panoCiz(await api('/api/pano',b))};
+export function panoMenu(x,y,m){
   const o=panoL.find(x=>x.m===m);
   menu(x,y,[o?[o.s?L('Sabitlemeyi kaldır','Unpin'):L('Sabitle','Pin'),()=>panoIs({sabitle:{m,on:!o.s}})]:0,
     o?[L('Sil','Delete'),()=>satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)],()=>panoIs({sil:m})),'teh']:0,null,L('Gönder','Send to'),[L('Görev olarak ekle','Add as task'),()=>{S.todos.push({t:m.split('\n')[0].slice(0,300),d:false});ciz();kaydet();tost(L('Görevlere eklendi','Added to tasks'))}],
@@ -2797,8 +2802,8 @@ $('#panoDur').onclick=()=>{panoDurdu=!panoDurdu;try{localStorage.panoDur=panoDur
 $('#panoSil').onclick=()=>panoAyar(true);
 // Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
 // clicking opens the mail in the browser and marks it read, the right-click menu marks it read without opening.
-let mailV=null,mailHata='',mailT=0;const mailOkunan=new Set(),mailArsiv=new Set(); // marked read here until a refresh shows them read: an older refresh must not make them bold again
-async function mail(zorla){
+export let mailV=null,mailHata='',mailT=0;export const mailOkunan=new Set(),mailArsiv=new Set(); // marked read here until a refresh shows them read: an older refresh must not make them bold again
+export async function mail(zorla){
   if(!S||!kartAcik('mail'))return;
   if(!zorla&&mailV&&Date.now()-mailT<3e5)return mailCiz();
   const r=await api('/api/mail?n='+(A('mailSayi')||15));mailT=Date.now();
@@ -2810,8 +2815,8 @@ async function mail(zorla){
 }
 // New mail: a notification for unread mail not seen before (card setting). The first fetch only remembers what is there.
 // An account seen for the first time (just added) counts as a first fetch too: its inbox is remembered, not announced.
-let mailGorulen=null;const mailHesapGor=new Set();
-function mailYeniBildir(l){
+export let mailGorulen=null;export const mailHesapGor=new Set();
+export function mailYeniBildir(l){
   const y=mailGorulen?l.filter(m=>m.yeni&&!mailGorulen.has(m.id)&&mailHesapGor.has(m.hesap||'')):[];
   for(const m of l)mailHesapGor.add(m.hesap||'');
   mailGorulen=new Set([...l.map(m=>m.id),...mailGorulen||[]].slice(0,300));
@@ -2821,23 +2826,23 @@ function mailYeniBildir(l){
   bildir((y.length>1?y.length+Ln(' yeni mail',' new emails',y.length,' new email'):L('Yeni mail','New email'))+tek,y.slice(0,3).map(m=>(cok&&!tek&&m.hesap?m.hesap.split('@')[0]+' · ':'')+mailAd(m.kimden)+': '+(m.konu||L('(konusuz)','(no subject)'))).join('\n'));
 }
 // Several accounts: S.ayar.mailHesap = the address shown ('' or unknown: all, newest first, a colour dot per account)
-const mailHesaplar=()=>mailV?.hesaplar||[];
-const mailSecili=()=>{const h=A('mailHesap')||'';return mailHesaplar().some(x=>x.eposta===h)?h:''};
+export const mailHesaplar=()=>mailV?.hesaplar||[];
+export const mailSecili=()=>{const h=A('mailHesap')||'';return mailHesaplar().some(x=>x.eposta===h)?h:''};
 // colour of an account: the one chosen (S.ayar.mailRenk {address: #rrggbb}, checked: it goes into a style), else by its place
-const mailRenk=e=>{const r=A('mailRenk')?.[e];return /^#[0-9a-f]{6}$/i.test(r||'')?r:C[Math.max(0,mailHesaplar().findIndex(x=>x.eposta===e))%4]};
-async function mailRenkSec(e){
+export const mailRenk=e=>{const r=A('mailRenk')?.[e];return /^#[0-9a-f]{6}$/i.test(r||'')?r:C[Math.max(0,mailHesaplar().findIndex(x=>x.eposta===e))%4]};
+export async function mailRenkSec(e){
   const v=await sor(L('Hesap rengi','Account colour'),[{ad:e,tip:'color',v:mailRenk(e)}],L('Kaydet','Save'));
   if(!v||!/^#[0-9a-f]{6}$/i.test(v[0]))return;
   S.ayar.mailRenk={...A('mailRenk'),[e]:v[0].toLowerCase()};kaydet();mailCiz();if($('#ayarlar').open)ayarCiz();
 }
-function mailRenkSifirla(e){const o={...A('mailRenk')};delete o[e];if(Object.keys(o).length)S.ayar.mailRenk=o;else delete S.ayar.mailRenk;kaydet();mailCiz();if($('#ayarlar').open)ayarCiz()}
-function mailHesapMenu(x,y,e){
+export function mailRenkSifirla(e){const o={...A('mailRenk')};delete o[e];if(Object.keys(o).length)S.ayar.mailRenk=o;else delete S.ayar.mailRenk;kaydet();mailCiz();if($('#ayarlar').open)ayarCiz()}
+export function mailHesapMenu(x,y,e){
   menu(x,y,[[L('Rengini değiştir…','Change its colour…'),()=>mailRenkSec(e)],A('mailRenk')?.[e]?[L('Varsayılan renk','Default colour'),()=>mailRenkSifirla(e)]:0]);
 }
 // Gmail's preview text comes HTML-escaped (&#39; …): turned into plain text (DOMParser runs no scripts)
-const mailOzet=t=>t?new DOMParser().parseFromString(String(t),'text/html').documentElement.textContent.trim():'';
-const mailAd=f=>{const m=String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);return m?m[1].trim()||m[2]:String(f)}; // "Ali Veli <ali@x>" → Ali Veli
-function mailCiz(){
+export const mailOzet=t=>t?new DOMParser().parseFromString(String(t),'text/html').documentElement.textContent.trim():'';
+export const mailAd=f=>{const m=String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);return m?m[1].trim()||m[2]:String(f)}; // "Ali Veli <ali@x>" → Ali Veli
+export function mailCiz(){
   const el=$('#mail'),sec=mailSecili(),hl=mailHesaplar(),hs=hl.find(x=>x.eposta===sec),say=sec?+hs?.okunmamis||0:+mailV?.okunmamis||0;
   $('#mailSay').textContent=!mailHata&&say>0?say:'';
   if(mailHata==='izin_yok')return el.innerHTML=`${L('<div><p class="m">Gmail için Google iznini güncellemen gerekiyor. RYOCS maillerini okur; okundu ya da okunmadı işaretleyebilir ve arşivleyebilir; silemez, gönderemez.</p><button class="btn ana" onclick="bagla(\'google\')">İzni güncelle</button></div>','<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla(\'google\')">Update permission</button></div>')}`;
@@ -2856,8 +2861,8 @@ function mailCiz(){
   $('#mailAlt').textContent='Mail · '+Lf('{0} güncellendi','updated {0}',oncesi(mailT))+(mailHata?L(' · yenilenemedi',' · could not refresh'):'');
 }
 // The card changes at once; a failed request puts it back (opening the mail in Gmail marks it read anyway, so a click stays quiet)
-const mailSay=(d,e)=>{mailV.okunmamis=Math.max(0,(+mailV.okunmamis||0)+d);const h=mailHesaplar().find(x=>x.eposta===e);if(h)h.okunmamis=Math.max(0,(+h.okunmamis||0)+d)};
-async function mailIslem(m,islem,sessiz){
+export const mailSay=(d,e)=>{mailV.okunmamis=Math.max(0,(+mailV.okunmamis||0)+d);const h=mailHesaplar().find(x=>x.eposta===e);if(h)h.okunmamis=Math.max(0,(+h.okunmamis||0)+d)};
+export async function mailIslem(m,islem,sessiz){
   if(!m||!mailV||(islem==='okundu'&&!m.yeni)||(islem==='okunmadi'&&m.yeni))return;
   const i=mailV.liste.indexOf(m),yeni=m.yeni;
   if(islem==='okundu'){m.yeni=false;mailOkunan.add(m.id);mailSay(-1,m.hesap)}
@@ -2874,15 +2879,15 @@ async function mailIslem(m,islem,sessiz){
   if(r.durum==='izin_yok')tost(L('Bunun için Google iznini güncelle','Update the Google permission for this'),L('İzni güncelle','Update permission'),()=>bagla('google'));
   else tost(L('Yapılamadı: ','Could not do it: ')+r.durum);
 }
-const mailOkundu=(m,sessiz)=>mailIslem(m,'okundu',sessiz);
+export const mailOkundu=(m,sessiz)=>mailIslem(m,'okundu',sessiz);
 // Gmail: /u/<address> opens the right account when several are signed in. Outlook: the message's own web link from Graph.
-const mailOutlook=m=>!!m&&!m.zincir&&'link' in m;
-const mailAc=m=>{
+export const mailOutlook=m=>!!m&&!m.zincir&&'link' in m;
+export const mailAc=m=>{
   if(!m)return;
   if(mailOutlook(m)){api('/api/open',{url:/^https:\/\/outlook\.(live|office|office365)\.com\//.test(m.link||'')?m.link:'https://outlook.live.com/mail/'});return mailOkundu(m,true)}
   if(/^[0-9a-z]+$/i.test(m.zincir)){api('/api/open',{url:'https://mail.google.com/mail/u/'+(m.hesap?encodeURIComponent(m.hesap):'0')+'/#inbox/'+m.zincir});mailOkundu(m,true)}
 };
-function mailMenu(x,y,m){
+export function mailMenu(x,y,m){
   menu(x,y,[[mailOutlook(m)?L('Outlook’ta aç','Open in Outlook'):L('Gmail’de aç','Open in Gmail'),()=>mailAc(m)],null,m.yeni?[L('Okundu olarak işaretle','Mark as read'),()=>mailIslem(m,'okundu')]:[L('Okunmadı olarak işaretle','Mark as unread'),()=>mailIslem(m,'okunmadi')],
     [L('Arşivle','Archive'),()=>mailIslem(m,'arsiv')],null,kartAltMenu('mail')]);
 }
@@ -2892,9 +2897,9 @@ $('#mail').onclick=e=>{
   const b=e.target.closest('[data-m]');mailAc(b&&mailV?.liste[+b.dataset.m])};
 $('#mailYenile').onclick=()=>mail(true);
 // Layout backups (Settings → Appearance): S.ayar.yerYedek=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
-const YER_ANAH=['yerlesim','kartBoy','sutunEn','yanOran','kartMin','kartKapali','kartGizle'];
-const yerAl=()=>JSON.parse(JSON.stringify(Object.fromEntries(YER_ANAH.filter(k=>S.ayar[k]!==undefined).map(k=>[k,S.ayar[k]]))));
-function yerListe(){
+export const YER_ANAH=['yerlesim','kartBoy','sutunEn','yanOran','kartMin','kartKapali','kartGizle'];
+export const yerAl=()=>JSON.parse(JSON.stringify(Object.fromEntries(YER_ANAH.filter(k=>S.ayar[k]!==undefined).map(k=>[k,S.ayar[k]]))));
+export function yerListe(){
   const l=(Array.isArray(A('yerYedek'))?A('yerYedek'):[]).filter(y=>y&&typeof y.ad==='string'&&y.v&&typeof y.v==='object');
   $('#aYerSec').innerHTML=l.map((y,i)=>`<option value="${i}">${esc(y.ad)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join('')||L('<option value="">Kayıtlı yedek yok</option>','<option value="">No saved layouts</option>');
   $('#aYerYukle').disabled=$('#aYerSilB').disabled=!l.length;return l;
@@ -2914,8 +2919,8 @@ $('#aYerYukle').onclick=async()=>{
 $('#aDil').onchange=async e=>{const v=e.target.value;try{v?localStorage.dil=v:localStorage.removeItem('dil')}catch{}v?S.ayar.dil=v:delete S.ayar.dil;await kaydetSimdi();location.reload()}; // Rust tray and notifications read ayar.dil too
 $('#aYerSilB').onclick=()=>{const l=yerListe(),i=+$('#aYerSec').value;if(!l[i])return;S.ayar.yerYedek=l.filter((_,j)=>j!==i);kaydet();yerListe();tost(L('Yedek silindi','Backup deleted'))};
 // OneDrive sync (Settings → Data). If both computers have changes, the user is asked which one stays; the loser stays in the backups.
-let esDurum='';
-function esitleYaz(r){
+export let esDurum='';
+export function esitleYaz(r){
   const v=r.durum==='ok'&&r.veri?r.veri:{durum:'hata'};esDurum=v.durum;
   $('#aEs').setAttribute('aria-checked',!!v.acik);$('#aEsCoz').hidden=v.durum!=='catisma';$('#aEsPar').hidden=!v.acik;
   const sif=v.parola?L(' · parolayla şifreli',' · password-encrypted'):L(' · kopya şifresiz (Parola…)',' · copy not encrypted (Password…)');
@@ -2923,8 +2928,8 @@ function esitleYaz(r){
     klasor_yok:L('OneDrive klasörü bulunamadı','OneDrive folder not found'),catisma:L('iki bilgisayarda farklı değişiklik var: eşitleme bekliyor','different changes on two computers: sync is waiting')}[v.durum]||L('durum okunamadı: ','could not read status: ')+String(r.durum).slice(0,80);
   return v;
 }
-function esitleBildir(){const d=esDurum;esDurum='';if(d==='guncellendi')tost(L('OneDrive\'daki daha yeni veri alındı','Loaded the newer data from OneDrive'));else if(d==='catisma')esitleSor();else if(d==='parola')tost(L('OneDrive kopyası parolalı: Ayarlar → Veri ve yedekler → Parola…','The OneDrive copy has a password: Settings → Data and backups → Password…'))} // once at startup
-async function esitleSor(){
+export function esitleBildir(){const d=esDurum;esDurum='';if(d==='guncellendi')tost(L('OneDrive\'daki daha yeni veri alındı','Loaded the newer data from OneDrive'));else if(d==='catisma')esitleSor();else if(d==='parola')tost(L('OneDrive kopyası parolalı: Ayarlar → Veri ve yedekler → Parola…','The OneDrive copy has a password: Settings → Data and backups → Password…'))} // once at startup
+export async function esitleSor(){
   const d=pencere(`${L('<div class="ic"><h1>Eşitleme çakışması</h1><p class="m">Bu bilgisayardaki veri ile OneDrive\'daki veri birbirinden farklı değişmiş. Hangisi kalsın? Diğeri silinmez: Ayarlar → Veri ve yedekler → "Yedekten geri yükle" listesinde durur.</p>','<div class="ic"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}`
     +`${L('<div class="db"><button class="btn" data-kapat>Sonra</button><button class="btn" data-es="uzak">OneDrive\'daki</button><button class="btn ana" data-es="yerel">Bu bilgisayardaki</button></div></div>','<div class="db"><button class="btn" data-kapat>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn ana" data-es="yerel">This computer\'s</button></div></div>')}`);
   d.onclick=async e=>{const s=e.target.dataset?.es;if(!s)return;kapat(d);
@@ -2952,8 +2957,8 @@ dugmeSw('#aEs',async on=>{
   if(v.durum==='catisma')esitleSor();
 });
 // Spotify extra: upcoming tracks (fetched once per track change). If the old connection lacks the permission, reconnecting is suggested.
-let spSiraId=null;
-async function spSira(){
+export let spSiraId=null;
+export async function spSira(){
   let h='';
   if(spSiraId){
     const r=await api('/api/spotify/queue',{});
@@ -2963,8 +2968,8 @@ async function spSira(){
   }
   ekYaz('#spEk',h);
 }
-const spIlerleAn=()=>({...spPos,p:Math.min(spPos.d,spPos.p+(spPos.on?Date.now()-spPos.t:0)),t:Date.now()});
-function spIlerle(){
+export const spIlerleAn=()=>({...spPos,p:Math.min(spPos.d,spPos.p+(spPos.on?Date.now()-spPos.t:0)),t:Date.now()});
+export function spIlerle(){
   const b=$('#spBar');if(!spPos||!b)return;
   const p=spIlerleAn().p;
   b.style.width=(spPos.d?p/spPos.d*100:0)+'%';$('#spZaman').textContent=dkSn(p)+' / '+dkSn(spPos.d);
@@ -2973,15 +2978,15 @@ function spIlerle(){
   if(spPos.on&&spPos.d&&p>=spPos.d&&!spPos.son){spPos.son=1;setTimeout(()=>gizliMi()||spotify(),900)}
 }
 // Device line: device name, shuffle and repeat; a click (or right-click on the card) opens the player menu
-let spDurum=null;
-const spCihazYazi=()=>spDurum?[spDurum.cihaz,spDurum.shuffle&&L('karışık','shuffle'),spDurum.repeat==='track'?L('tekrar: şarkı','repeat: track'):spDurum.repeat==='context'&&L('tekrar','repeat')].filter(Boolean).join(' · '):'';
-async function spKomut(c,b,tamam){
+export let spDurum=null;
+export const spCihazYazi=()=>spDurum?[spDurum.cihaz,spDurum.shuffle&&L('karışık','shuffle'),spDurum.repeat==='track'?L('tekrar: şarkı','repeat: track'):spDurum.repeat==='context'&&L('tekrar','repeat')].filter(Boolean).join(' · '):'';
+export async function spKomut(c,b,tamam){
   const r=await api('/api/spotify/'+c,b||{});
   if(r.durum!=='ok')tost(L('Komut reddedildi (Premium ve açık bir cihaz gerekir)','Command refused (needs Premium and an active device)'));else if(tamam)tost(tamam);
   if(r.durum==='ok')await new Promise(t=>setTimeout(t,500)); // Spotify reports the new state a little later
   spSon='';spotify(''); // refused too: the bar or the menu state shown in advance goes back to the real one
 }
-async function spMenu(x,y){
+export async function spMenu(x,y){
   if(!spDurum)return;
   const r=await Promise.race([api('/api/spotify/devices'),new Promise(t=>setTimeout(()=>t({}),1500))]),cihazlar=r.durum==='ok'?(r.veri?.devices||[]).filter(d=>d.id&&!d.is_active&&!d.is_restricted):[];
   const sonraki={off:['context',L('Listeyi tekrarla','Repeat the list')],context:['track',L('Bu şarkıyı tekrarla','Repeat this track')],track:['off',L('Tekrarı kapat','Turn repeat off')]}[spDurum.repeat]||['off',L('Tekrarı kapat','Turn repeat off')];
@@ -2991,24 +2996,24 @@ async function spMenu(x,y){
     spDurum.url?null:0,spDurum.url?[L('Spotify’da aç','Open in Spotify'),()=>api('/api/open',{url:spDurum.url})]:0,null,kartAltMenu('spotify')]);
 }
 // Seek: click on the bar or the arrow keys (±10 s); the bar moves at once
-function spAtla(ms){
+export function spAtla(ms){
   if(!spPos?.d)return;ms=Math.max(0,Math.min(spPos.d-1000,Math.round(ms)));
   spPos={...spIlerleAn(),p:ms,son:0};spIlerle();
   clearTimeout(spAtla.t);spAtla.t=setTimeout(()=>spKomut('seek',{ms}),400); // a held arrow key: one request, not 30 a second
 }
-let spMesgul=false;
+export let spMesgul=false;
 // Like (save to Your Library): asked once per track, not every 5 s; null = not known yet (or no permission)
-let spBegen={uri:null,on:null};
-function begenCiz(){
+export let spBegen={uri:null,on:null};
+export function begenCiz(){
   const b=$('#sp .spBegen');if(!b)return;const on=!!spBegen.on;
   b.setAttribute('aria-pressed',on);b.title=b.ariaLabel=on?L('Beğenilenlerden çıkar','Remove from Liked Songs'):L('Beğenilenlere ekle','Add to Liked Songs');
 }
-async function spBegenOku(uri){
+export async function spBegenOku(uri){
   spBegen={uri,on:null};begenCiz();if(!uri)return;
   const r=await api('/api/spotify/begen_mi',{uri});
   if(spBegen.uri===uri&&r.durum==='ok'&&Array.isArray(r.veri)){spBegen.on=!!r.veri[0];begenCiz()}
 }
-async function spBegenDegistir(){
+export async function spBegenDegistir(){
   const {uri}=spBegen,on=!spBegen.on;if(!uri)return;
   spBegen.on=on;begenCiz(); // shown at once; put back if Spotify refuses
   const r=await api('/api/spotify/'+(on?'begen':'begenme'),{uri});
@@ -3047,8 +3052,8 @@ $('#ses').onchange=async e=>{
 
 // Sliding selection indicator: .seg transitions and note tabs. Even when the card is redrawn (weather, notes) the indicator
 // starts from the last position of the same set, so it slides on every click.
-const kayanSon=new Map();
-function kayanGuncelle(){
+export const kayanSon=new Map();
+export function kayanGuncelle(){
   for(const g of document.querySelectorAll('.seg,#nsek')){
     const a=g.querySelector('[aria-pressed=true]'),k=g.id||g.getAttribute('aria-label')||'';
     if(!a||!a.offsetWidth){g.classList.remove('kayan');delete g.dataset.kp;continue} // no selection, or in a closed dialog
@@ -3062,16 +3067,16 @@ function kayanGuncelle(){
     yaz(p);g.dataset.kp=yeni;kayanSon.set(k,p);
   }
 }
-let kayanIstek=0;
-const kayanPlanla=()=>{if(!kayanIstek)kayanIstek=requestAnimationFrame(()=>{kayanIstek=0;kayanGuncelle()})};
+export let kayanIstek=0;
+export const kayanPlanla=()=>{if(!kayanIstek)kayanIstek=requestAnimationFrame(()=>{kayanIstek=0;kayanGuncelle()})};
 new MutationObserver(kayanPlanla).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','open']});
 addEventListener('resize',kayanPlanla);document.fonts?.ready.then(kayanPlanla);
 
 
 // Marquee: text cut with "…" scrolls to show all of it on hover (or keyboard focus)
-let kayYazi=null;
-const kisa=x=>x.nodeType===1&&x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).textOverflow==='ellipsis';
-function yaziKaydir(e){
+export let kayYazi=null;
+export const kisa=x=>x.nodeType===1&&x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).textOverflow==='ellipsis';
+export function yaziKaydir(e){
   const t=e.target;if(t.nodeType!==1||kayYazi?.kap.contains(t))return;
   const sat=t.closest('button,[role=button],[role=option],.row,li,a,h2,label,.cip'),kap=sat||t;
   let el=null;for(let x=t;x&&x!==kap.parentElement;x=x.parentElement)if(kisa(x)){el=x;break}
@@ -3080,24 +3085,24 @@ function yaziKaydir(e){
   const d=el.scrollWidth-el.clientWidth;el.style.textOverflow='clip';
   kayYazi={el,kap,a:el.animate([{textIndent:'0'},{textIndent:'0',offset:.12},{textIndent:-d+'px',offset:.88},{textIndent:-d+'px'}],{duration:1400+d*28,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})};
 }
-function yaziDur(){if(!kayYazi)return;kayYazi.a.cancel();kayYazi.el.style.textOverflow='';kayYazi=null}
+export function yaziDur(){if(!kayYazi)return;kayYazi.a.cancel();kayYazi.el.style.textOverflow='';kayYazi=null}
 document.addEventListener('mouseover',yaziKaydir);document.addEventListener('focusin',yaziKaydir);
 document.addEventListener('mouseout',e=>{if(kayYazi&&!kayYazi.kap.contains(e.relatedTarget))yaziDur()});
 document.addEventListener('focusout',e=>{if(kayYazi&&!kayYazi.kap.contains(e.relatedTarget))yaziDur()});
 
 // ===== Card layout: every card can be grabbed by its title and dragged elsewhere; sizes adjust by themselves
-const KOLON={sol:'.left',orta:'.orta',sag:'.sag'};
-const VARSAYILAN_YER={sol:['saat','takvim'],orta:['uygulamalar','gorevler','notlar','haber'],sag:['hava','spotify','odak','kur','sistem','ekran','pano','mail']};
-const BUYUYEN=new Set(['takvim','gorevler','notlar','spotify','odak','haber','pano','mail']); // cards whose content scrolls or is centred
-const GENIS=new Set(['uygulamalar','takvim']); // a row of its own in the middle
-const kartAd=el=>el.classList.contains('tasinan')||el.hidden?undefined:el.dataset.kart||el.dataset.yer; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
-function yerlesim(){
+export const KOLON={sol:'.left',orta:'.orta',sag:'.sag'};
+export const VARSAYILAN_YER={sol:['saat','takvim'],orta:['uygulamalar','gorevler','notlar','haber'],sag:['hava','spotify','odak','kur','sistem','ekran','pano','mail']};
+export const BUYUYEN=new Set(['takvim','gorevler','notlar','spotify','odak','haber','pano','mail']); // cards whose content scrolls or is centred
+export const GENIS=new Set(['uygulamalar','takvim']); // a row of its own in the middle
+export const kartAd=el=>el.classList.contains('tasinan')||el.hidden?undefined:el.dataset.kart||el.dataset.yer; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
+export function yerlesim(){
   const y=A('yerlesim'),gorulen=new Set(),o={sol:[],orta:[],sag:[]};
   if(y&&typeof y==='object')for(const k in o)for(const id of (Array.isArray(y[k])?y[k]:[]))if(VARSAYILAN_YER.sol.concat(VARSAYILAN_YER.orta,VARSAYILAN_YER.sag).includes(id)&&!gorulen.has(id)){gorulen.add(id);o[k].push(id)}
   for(const k in o)for(const id of VARSAYILAN_YER[k])if(!gorulen.has(id))o[k].push(id); // a missing card goes to its default place (a broken save does not lose cards)
   return o;
 }
-function yerlesimUygula(){
+export function yerlesimUygula(){
   const y=yerlesim();
   for(const k in y)for(const id of y[k])$(KOLON[k]).append($(`[data-kart="${id}"]`));
   boyutla();
@@ -3106,15 +3111,15 @@ function yerlesimUygula(){
 addEventListener('resize',()=>{sutunUygula();ortaOran();const d=$(KOLON.orta).clientWidth<560;if(d!==boyutla.dar){boyutla.dar=d;boyutla()}});
 // Card size: S.ayar.kartBoy[card] is the share weight of a growing card (a ratio, not pixels; missing → 1, so old saves look the same),
 // S.ayar.sutunEn={sol,sag} side column widths (px). Cards stay in the flow, so they cannot overlap.
-const buyuyenMi=k=>BUYUYEN.has(k)||typeof A('kartBoy')?.[k]==='number'; // a card resized by hand also shares the remaining space
-const kb=k=>{const v=A('kartBoy')?.[k];return typeof v==='number'&&v>0&&isFinite(v)?Math.min(8,Math.max(.1,v)):1};
-function sutunUygula(){
+export const buyuyenMi=k=>BUYUYEN.has(k)||typeof A('kartBoy')?.[k]==='number'; // a card resized by hand also shares the remaining space
+export const kb=k=>{const v=A('kartBoy')?.[k];return typeof v==='number'&&v>0&&isFinite(v)?Math.min(8,Math.max(.1,v)):1};
+export function sutunUygula(){
   const m=document.querySelector('main'),se=A('sutunEn'),px=v=>typeof v==='number'&&v>=240&&v<=420?Math.round(v):0;
   const sol=px(se?.sol),sag=px(se?.sag),varS=innerWidth<=1200?[276,250]:[300,310]; // the defaults in CSS
   // if the middle column would fall below 400 px (small window), the saved width is not applied
   m.style.gridTemplateColumns=(sol||sag)&&m.clientWidth-(sol||varS[0])-(sag||varS[1])-28>=400?`${sol||varS[0]}px minmax(0,1fr) ${sag||varS[1]}px`:'';
 }
-function kartBoyDeg(k,carpan){
+export function kartBoyDeg(k,carpan){
   const el=$(`[data-kart="${k}"]`),eski=[A('kartBoy')?.[k]??null,A('kartMin')?.[k]??null],h0=el.getBoundingClientRect().height;
   kaydirarak(()=>{
     const km=S.ayar.kartMin??={};delete km[k];
@@ -3127,8 +3132,8 @@ function kartBoyDeg(k,carpan){
     b===null?delete S.ayar.kartBoy?.[k]:(S.ayar.kartBoy??={})[k]=b;m===null?delete S.ayar.kartMin?.[k]:(S.ayar.kartMin??={})[k]=m;kaydirarak(boyutla);kaydet()});
 }
 // Two cards side by side in the middle column: S.ayar.yanOran["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
-const ciftAd=s=>s.map(kartAd).join('|');
-function ortaOran(){
+export const ciftAd=s=>s.map(kartAd).join('|');
+export function ortaOran(){
   const W=$(KOLON.orta).clientWidth-12,lo=Math.min(50,Math.max(30,Math.ceil(100*267/W)));
   for(const s of boyutla.cift||[]){
     const v=A('yanOran')?.[ciftAd(s)],f=typeof v==='number'&&isFinite(v)?v:innerWidth<=1200?1.35/2.35:.5,n=Math.min(100-lo,Math.max(lo,Math.round(f*100)));
@@ -3136,8 +3141,8 @@ function ortaOran(){
   }
 }
 // Drag-resizing: the gap between two stacked/side-by-side cards and the gap between columns are handles.
-const buyuyor=e=>e.classList.contains('buyur')||e.parentElement===$(KOLON.orta)&&buyuyenMi(kartAd(e));
-function boslukBul(e){
+export const buyuyor=e=>e.classList.contains('buyur')||e.parentElement===$(KOLON.orta)&&buyuyenMi(kartAd(e));
+export function boslukBul(e){
   const m=document.querySelector('main'),t=e.target;if(!S||!(t===m||t.parentElement===m))return null;
   const R=k=>$(KOLON[k]).getBoundingClientRect(),o=R('orta'),x=e.clientX,y=e.clientY;
   if(Math.abs(x-(R('sol').right+o.left)/2)<=7)return {yan:'sol'};
@@ -3151,18 +3156,18 @@ function boslukBul(e){
   const ust=us.filter(([,r])=>ub-r.bottom<2).map(x=>x[0]),alt=al.filter(([,r])=>r.top-at<2).map(x=>x[0]);
   return ust.length&&alt.length?{ust,alt}:null;
 }
-const icYuk=el=>{const c=getComputedStyle(el);return el.getBoundingClientRect().height-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-parseFloat(c.borderTopWidth)-parseFloat(c.borderBottomWidth)}; // padding is not divided by weight
+export const icYuk=el=>{const c=getComputedStyle(el);return el.getBoundingClientRect().height-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-parseFloat(c.borderTopWidth)-parseFloat(c.borderBottomWidth)}; // padding is not divided by weight
 // If there is no free space to share (the column overflows or the card below is at its minimum), the weight does nothing:
 // the upper card then grows with S.ayar.kartMin[card] (px, minimum height) and the column scrolls. When shrinking, this record is undone first.
-const kmGecerli=v=>typeof v==='number'&&v>=40&&v<=4000;
-function minUygula(b){
+export const kmGecerli=v=>typeof v==='number'&&v>=40&&v<=4000;
+export function minUygula(b){
   const km=S.ayar.kartMin??={};
   for(const el of b.ust){delete km[kartAd(el)];el.style.minHeight=''}
   const el=b.ust[0],ek=b.hU+b.dy-icYuk(el);
   if(ek>1){const px=Math.round(el.getBoundingClientRect().height+ek);for(const e of b.ust){km[kartAd(e)]=px;e.style.minHeight=px+'px'}}
   if(!Object.keys(km).length)delete S.ayar.kartMin;
 }
-let boyS=null;
+export let boyS=null;
 {const m=document.querySelector('main');
 m.addEventListener('pointermove',e=>{if(!boyS&&!tas?.basladi){const b=boslukBul(e);m.style.cursor=b?b.yan||b.cift?'col-resize':'row-resize':''}});
 m.addEventListener('pointerdown',e=>{
@@ -3187,7 +3192,7 @@ addEventListener('pointermove',e=>{
   }
   b.dy=e.clientY-b.y;b.raf||=requestAnimationFrame(()=>{b.raf=0;const kt=Object.values(KOLON).map(x=>[$(x),$(x).scrollTop]);boyutla();if(b.ust)minUygula(b);for(const [x,t] of kt)x.scrollTop=t}); // a column scrolled down must not jump to the top // one layout per frame; the card contents are not redrawn
 });
-function boyBitir(iptal){
+export function boyBitir(iptal){
   if(!boyS)return;const b=boyS,[kb0,se0,yo0,km0]=JSON.parse(b.eski);boyS=null;K.classList.remove('boyutlaniyor');
   const geri=()=>{kb0?S.ayar.kartBoy=kb0:delete S.ayar.kartBoy;se0?S.ayar.sutunEn=se0:delete S.ayar.sutunEn;yo0?S.ayar.yanOran=yo0:delete S.ayar.yanOran;km0?S.ayar.kartMin=km0:delete S.ayar.kartMin;boyutla();kaydet()};
   if(iptal)return geri();
@@ -3206,7 +3211,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('pointerup',()=>boyBitir());addEventListener('pointercancel',()=>boyBitir(true));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&boyS)boyBitir(true)});
-function boyutla(){
+export function boyutla(){
   // "Fit content" (S.ayar.kartYuk='icerik'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (kartMin) still count.
   const icerik=A('kartYuk')==='icerik';K.dataset.kartYuk=icerik?'icerik':'';
   for(const k of ['sol','sag']){
@@ -3228,18 +3233,18 @@ function boyutla(){
   boyutla.cift=satir.filter(s=>s.length===2);ortaOran();
   sutunUygula();
 }
-const ekRO=new ResizeObserver(l=>l.forEach(e=>ekSig(e.target)));
+export const ekRO=new ResizeObserver(l=>l.forEach(e=>ekSig(e.target)));
 document.querySelectorAll('main [data-kart]').forEach(k=>ekRO.observe(k));
 // FLIP: cards that change place slide in from their old positions
-function kaydirarak(fn){
+export function kaydirarak(fn){
   const els=[...document.querySelectorAll('main [data-kart],main .kartYer')].filter(e=>!e.classList.contains('tasinan'));
   const once=new Map(els.map(e=>[e,e.getBoundingClientRect()]));fn();
   if(K.dataset.anim==='off')return;
   for(const [e,r] of once){if(!e.isConnected)continue;const n=e.getBoundingClientRect(),dx=r.left-n.left,dy=r.top-n.top;
     if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.75,.3,1)'})}
 }
-let tas=null;
-const tutulabilir=(e,k)=>!e.target.closest('button,input,textarea,select,a,.seg,label')&&(e.target===k||!!e.target.closest('h2,.head h1,.saatUst'));
+export let tas=null;
+export const tutulabilir=(e,k)=>!e.target.closest('button,input,textarea,select,a,.seg,label')&&(e.target===k||!!e.target.closest('h2,.head h1,.saatUst'));
 document.querySelector('main').addEventListener('pointerdown',e=>{
   const k=e.target.closest('[data-kart]');
   if(e.button||!k||!S||!tutulabilir(e,k))return;
@@ -3282,7 +3287,7 @@ addEventListener('pointermove',e=>{
   if(tas.yer.parentNode===kol&&sonra===hedef)return; // place did not change: cards must not jump
   kaydirarak(()=>{kol.insertBefore(tas.yer,hedef);boyutla();tas.yer.style.height=tas.yer.classList.contains('buyur')||(orta&&kol!==tas.kol0)?'':tas.r.height+'px'});
 });
-const tasBitir=e=>{
+export const tasBitir=e=>{
   if(!tas||(e&&e.pointerId!==tas.id))return;
   const t=tas;tas=null;if(!t.basladi)return;
   const {k,yer,hedef}=t,r=k.getBoundingClientRect();
@@ -3298,12 +3303,12 @@ const tasBitir=e=>{
   tasBitti=performance.now();
   kayanPlanla();
 };
-let tasBitti=0;addEventListener('click',e=>{if(performance.now()-tasBitti<80){e.stopPropagation();e.preventDefault()}},true); // the thing underneath must not be clicked on drop
+export let tasBitti=0;addEventListener('click',e=>{if(performance.now()-tasBitti<80){e.stopPropagation();e.preventDefault()}},true); // the thing underneath must not be clicked on drop
 addEventListener('pointerup',tasBitir);addEventListener('pointercancel',tasBitir);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tas?.basladi){const t=tas;tas=null;t.hedef?.classList.remove('degisHedef');t.k.classList.remove('tasinan');K.classList.remove('tasiyor');t.k.style.cssText='';t.yer.remove();yerlesimUygula()}});
 
 // data.json does not open (damaged, locked, or encrypted in another Windows account). Settings need the data, so the way out is offered here.
-async function veriKurtar(m){
+export async function veriKurtar(m){
   $('#todos').innerHTML=`<p class="m">${esc(m)}</p>`;
   const y=await api('/api/backups/list?acilan=1'),l=y.durum==='ok'?y.veri:[]; // only backups that open here (after a Windows reinstall none do)
   const d=pencere(`<div class="ic" id="kurtar"><h1>${L('Veriler açılamadı','Could not open the data')}</h1><p class="m">${esc(m)}</p>`
@@ -3313,7 +3318,7 @@ async function veriKurtar(m){
     +(l.length?`<button class="btn ana" data-k="yedek">${L('Geri yükle','Restore')}</button>`:'')+'</div></div>');
   d.onclick=e=>{const k=e.target.dataset?.k;if(k==='klasor')api('/api/klasor',{});else if(k==='ice')$('#aDosya').click();else if(k==='yedek')veriDegistir('/api/backups/restore',{ad:$('#kurtarSec').value})};
 }
-async function yukle(){
+export async function yukle(){
   const es=await api('/api/esitle',{baslangic:true});esDurum=es.veri?.durum||''; // if sync is off or fails, continue with the local data
   const [r]=await Promise.all([api('/api/state'),onbYukle()]);
   if(r.durum!=='ok')veriKurtar(r.durum); // S stays null: do not overwrite data that failed to load
@@ -3327,9 +3332,9 @@ async function yukle(){
   // let the splash animation finish (at least ~1.7 s), then it fades while the panel entrance plays
   setTimeout(()=>{K.classList.add('hazir');$('#acilis').classList.add('bitti');setTimeout(()=>$('#acilis').remove(),600);if(S&&A('ad')===undefined&&!kilitli)adSor();else if(S&&!kilitli){esitleBildir();turGoster()}},Math.max(0,(K.dataset.anim==='off'?300:1700)-(performance.now()-acilisT)));
 }
-function adKaydet(a){a=String(a||'').trim().slice(0,40);S.ayar.ad=a;adO=a;onbSakla();kaydet();tick();profilCiz()}
+export function adKaydet(a){a=String(a||'').trim().slice(0,40);S.ayar.ad=a;adO=a;onbSakla();kaydet();tick();profilCiz()}
 // A few tips, once (S.ayar.tur); people updating from an older version see them once too
-function turGoster(){
+export function turGoster(){
   if(!S||A('tur')||kilitli||$('#sor').open)return;S.ayar.tur=1;kaydet();
   pencere(`<div class="ic"><h1>${L('Birkaç ipucu','A few tips')}</h1><ul class="tur">${[
     L('Kartları başlıklarından sürükleyip taşı; aralarındaki boşluğu sürükleyerek boyutlarını değiştir.','Drag a card by its title to move it; drag the gap between cards to resize them.'),
@@ -3338,12 +3343,12 @@ function turGoster(){
     L('Google Takvim, Gmail ve Spotify için Ayarlar → Hesaplar.','Connect Google Calendar, Gmail and Spotify in Settings → Accounts.')].map(t=>`<li>${t}</li>`).join('')}</ul><div class="db"><button class="btn ana" data-kapat>${L('Anladım','Got it')}</button></div></div>`);
   $('#sor [data-kapat]').focus();
 }
-async function adSor(){const v=await sor(L('Hoş geldin','Welcome'),[{ad:L('Adın','Your name'),ipucu:L('Sana nasıl hitap edelim?','What should we call you?')}],L('Başla','Start'),L('RYOCS seni adınla selamlasın. Sonradan Ayarlar → Profil’den değiştirebilirsin.','RYOCS will greet you by name. You can change it later in Settings → Profile.'));adKaydet(v?.[0]);setTimeout(turGoster,animMs(200))}
+export async function adSor(){const v=await sor(L('Hoş geldin','Welcome'),[{ad:L('Adın','Your name'),ipucu:L('Sana nasıl hitap edelim?','What should we call you?')}],L('Başla','Start'),L('RYOCS seni adınla selamlasın. Sonradan Ayarlar → Profil’den değiştirebilirsin.','RYOCS will greet you by name. You can change it later in Settings → Profile.'));adKaydet(v?.[0]);setTimeout(turGoster,animMs(200))}
 // Profile: avatar (photo or initial) and PIN lock.
 // The PIN is stored only as a salted SHA-256 hash; this is a privacy lock, data.json is not encrypted.
-function avatarHtml(){const f=A('foto'),a=(A('ad')||'').trim();
+export function avatarHtml(){const f=A('foto'),a=(A('ad')||'').trim();
   return f?`<img src="${esc(f)}" alt="">`:a?esc(a[0].toLocaleUpperCase(LOC)):'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>'}
-function profilCiz(){const h=avatarHtml();$('#avatar').innerHTML=$('#aAvatar').innerHTML=$('#kilit .avatar').innerHTML=h;
+export function profilCiz(){const h=avatarHtml();$('#avatar').innerHTML=$('#aAvatar').innerHTML=$('#kilit .avatar').innerHTML=h;
   $('#avatar').title=A('ad')||L('Profil','Profile');const p=!!A('pin');$('#aPinD').textContent=p?L('açık: açılışta ve tepsiden dönüşte PIN sorulur','on: the PIN is asked at startup and when restoring from the tray'):L('kapalı','off');
   $('#aPin').textContent=p?L('Değiştir','Change'):L('PIN belirle','Set PIN');$('#aPinSil').hidden=!p;$('#aFotoSil').hidden=!A('foto')}
 $('#avatar').onclick=()=>{try{localStorage.ayKat='profil'}catch{};ayarAc()};
@@ -3353,9 +3358,9 @@ $('#aFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
     c.getContext('2d').drawImage(b,(b.width-k)/2,(b.height-k)/2,k,k,0,0,128,128);S.ayar.foto=c.toDataURL('image/jpeg',.85);kaydet();profilCiz()}
   catch{tost(L('Bu resim açılamadı','Could not open this image'))}};
 $('#aFotoSil').onclick=()=>{delete S.ayar.foto;kaydet();profilCiz()};
-async function pinOz(pin,tuz){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tuz+':'+pin));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const pinDogru=async pin=>!!A('pin')&&await pinOz(pin,A('pin').tuz)===A('pin').oz;
-async function pinSor(baslik){const v=await sor(baslik,[{ad:L('Mevcut PIN','Current PIN'),tip:'pin',zorunlu:true}],L('Devam','Continue'));if(!v)return false;
+export async function pinOz(pin,tuz){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tuz+':'+pin));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+export const pinDogru=async pin=>!!A('pin')&&await pinOz(pin,A('pin').tuz)===A('pin').oz;
+export async function pinSor(baslik){const v=await sor(baslik,[{ad:L('Mevcut PIN','Current PIN'),tip:'pin',zorunlu:true}],L('Devam','Continue'));if(!v)return false;
   if(await pinDogru(v[0]))return true;tost(L('PIN yanlış','Wrong PIN'));return false}
 $('#aPin').onclick=async()=>{if(A('pin')&&!await pinSor(L('PIN’i değiştir','Change PIN')))return;
   const v=await sor(L('PIN belirle','Set PIN'),[{ad:L('Yeni PIN (4–8 rakam)','New PIN (4–8 digits)'),tip:'pin',zorunlu:true},{ad:L('Yeni PIN tekrar','Repeat new PIN'),tip:'pin',zorunlu:true}],L('Kaydet','Save'),L('Unutursan: %APPDATA%\\RYOCS\\data.json içindeki "pin" alanını silerek kaldırabilirsin.','If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.'));
@@ -3364,8 +3369,8 @@ $('#aPin').onclick=async()=>{if(A('pin')&&!await pinSor(L('PIN’i değiştir','
   S.ayar.pin={tuz,oz:await pinOz(v[0],tuz)};kaydet();profilCiz();tost(L('PIN kilidi açık','PIN lock is on'))};
 $('#aPinSil').onclick=async()=>{if(!await pinSor(L('PIN kilidini kaldır','Remove PIN lock')))return;delete S.ayar.pin;kaydet();profilCiz();tost(L('PIN kilidi kaldırıldı','PIN lock removed'))};
 addEventListener('input',e=>{const i=e.target;if(i.inputMode==='numeric'&&/\D/.test(i.value))i.value=i.value.replace(/\D/g,'')});
-let kilitYanlis=0;
-function kilitle(){if(kilitli)return;for(const d of document.querySelectorAll('dialog[open]'))if(d.id!=='kilit'){d.classList.remove('kapan');d.close();d.bitti?.('')}
+export let kilitYanlis=0;
+export function kilitle(){if(kilitli)return;for(const d of document.querySelectorAll('dialog[open]'))if(d.id!=='kilit'){d.classList.remove('kapan');d.close();d.bitti?.('')}
   kilitli=true;$('#kilitB').textContent=selamAd(selamYazi(new Date(),havaV?.daily),A('ad'));$('#kilitHata').textContent='';$('#kilitPin').value='';
   $('#kilit').showModal();$('#kilitPin').focus()}
 $('#kilit').addEventListener('keydown',e=>e.stopPropagation()); // global shortcuts (Ctrl+N etc.) must not work while locked
@@ -3374,13 +3379,13 @@ $('#kilit form').onsubmit=async e=>{e.preventDefault();const i=$('#kilitPin');if
   kilitYanlis++;i.value='';$('#kilitHata').textContent=L('PIN yanlış','Wrong PIN');
   if(kilitYanlis>=5){i.disabled=true;$('#kilitHata').textContent=L('Çok fazla deneme, 30 sn bekle','Too many attempts, wait 30 s');setTimeout(()=>{i.disabled=false;i.focus();$('#kilitHata').textContent=''},30e3)}};
 // Rust calls this when the window is closed (hidden to the tray)
-function kapandi(){
+export function kapandi(){
   gorunmez=true;uykuYaz();arkaYenile();
   for(const d of document.querySelectorAll('dialog[open]'))kapat(d);
   if(S&&!A('tepsiBilgi')){S.ayar.tepsiBilgi=true;api('/api/config').then(c=>bildir(L('RYOCS arka planda çalışıyor','RYOCS is running in the background'),`${L('Açmak için ','To open it use ')}${c.veri?.kisayol?c.veri.kisayol+L(' ya da ',' or '):''}${L('tepsideki simge. Tamamen kapatmak için simgeye sağ tıklayıp Çıkış’ı seçin.','the tray icon. To quit completely, right-click the icon and choose Exit.')}`))}
   kaydetSimdi();if(A('pin'))kilitle();
 }
-async function hepsi(){
+export async function hepsi(){
   const b=$('#yenile');b.classList.add('don');
   panoAyar();sistem();ekranAyar();
   await Promise.all([hava(),takvim(true),spotify(),ileriAl(true),haber(true),kur(),mail()]);
@@ -3399,24 +3404,24 @@ addEventListener('focus',()=>{takvim();spotify();if($('#ayarlar').open)ayarCiz()
 addEventListener('pagehide',kaydetSimdi);
 // Update check: once a day (also while running in the tray for days) and from Settings → General.
 // "Update" installs it in one click: Rust downloads and checks the installer, runs it silently, RYOCS quits and starts again.
-let gunV=null;
-const gunYaz=m=>{$('#aGunD').textContent=m||(gunV?gunV.yeni?L('yeni sürüm var: ','new version available: ')+gunV.son:L('güncel · ','up to date · ')+gunV.surum:'');$('#aGunB').textContent=gunV?.yeni?L('Güncelle','Update'):L('Şimdi denetle','Check now')};
-let gunKuruyor=false;
-async function gunKur(){
+export let gunV=null;
+export const gunYaz=m=>{$('#aGunD').textContent=m||(gunV?gunV.yeni?L('yeni sürüm var: ','new version available: ')+gunV.son:L('güncel · ','up to date · ')+gunV.surum:'');$('#aGunB').textContent=gunV?.yeni?L('Güncelle','Update'):L('Şimdi denetle','Check now')};
+export let gunKuruyor=false;
+export async function gunKur(){
   if(gunKuruyor)return;gunKuruyor=true;gunYaz(L('indiriliyor ve doğrulanıyor…','downloading and checking…'));tost(L('Güncelleme indiriliyor…','Downloading the update…'));
   const k=await kaydetSimdi(); // the installer closes RYOCS: nothing may be left unsaved
   const r=k?.durum==='ok'?await api('/api/guncelle',{}):{durum:L('veriler kaydedilemedi','the data could not be saved')};
   if(r.durum==='ok')return tost(L('RYOCS güncelleniyor, birazdan yeniden açılacak','RYOCS is updating and will open again shortly'));
   gunKuruyor=false;gunYaz(L('güncellenemedi: ','could not update: ')+String(r.durum).slice(0,100));tost(L('Güncellenemedi: ','Could not update: ')+String(r.durum).slice(0,100));
 }
-async function guncelle(elle){
+export async function guncelle(elle){
   const r=await api('/api/guncelleme');
   if(r.durum!=='ok'){if(elle)gunYaz(L('denetlenemedi: ','could not check: ')+String(r.durum).slice(0,80));return}
   gunV=r.veri;let once='';try{localStorage.gunT=Date.now();once=localStorage.gunGoster||''}catch{}gunYaz();
   if(gunV.yeni&&(elle||once!==gunV.son)){try{localStorage.gunGoster=gunV.son}catch{}tost(L('Yeni sürüm var: RYOCS ','A new version is available: RYOCS ')+gunV.son,L('Güncelle','Update'),gunKur)} // the toast once per new version
   else if(elle&&!gunV.yeni)tost(L('RYOCS güncel','RYOCS is up to date'));
 }
-const gunDenetle=()=>{let t=0;try{t=+localStorage.gunT||0}catch{}if(Date.now()-t>864e5)guncelle()};
+export const gunDenetle=()=>{let t=0;try{t=+localStorage.gunT||0}catch{}if(Date.now()-t>864e5)guncelle()};
 $('#aGunB').onclick=()=>gunV?.yeni?gunKur():guncelle(true);
 tick();setInterval(tick,1000);setInterval(gunDenetle,36e5);
 yukle().then(()=>{konumDenetle();return hepsi()}).then(gunDenetle); // the city question must not wait for (or be lost with) a slow or failing card
@@ -3424,3 +3429,61 @@ addEventListener('online',hepsi);setInterval(()=>{if($('main .ag'))hepsi()},3e4)
 setInterval(sistem,3000);setInterval(ekran,6e4);setInterval(()=>(!gizliMi()||A('mailBildir')!==false)&&mail(),6e4); // in the tray too while new-mail notifications are on (every 5 min)
 setInterval(pano,2000);setInterval(kur,18e5);setInterval(()=>gizliMi()||(!spPos?.on&&Date.now()-spIstekT<14e3)||spotify(),5000); // paused or nothing playing: every 15 s
 setInterval(hava,9e5);setInterval(()=>gizliMi()||haber(),18e4);setInterval(()=>{takvim(true);ileriAl()},6e5);addEventListener('offline',()=>ustSon='');setInterval(hatirlat,15e3);
+// Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML.
+publish({ gizlendi, kapandi, kaydetSimdi, pencereDurum, bagla, hepsi, kurulum });
+// Test build only (the shipped build drops this label): R reads the module live, R.set rebinds what tests replace, R.lastMenu is the menu last shown.
+TEST: {
+  const setters = {
+    adO: (v) => (adO = v),
+    alarmSon: (v) => (alarmSon = v),
+    bekleyen: (v) => (bekleyen = v),
+    bosta: (v) => (bosta = v),
+    cpuGecmis: (v) => (cpuGecmis = v),
+    cpuSonT: (v) => (cpuSonT = v),
+    evler: (v) => (evler = v),
+    FAV: (v) => (FAV = v),
+    gorunmez: (v) => (gorunmez = v),
+    gorunum: (v) => (gorunum = v),
+    gunKuruyor: (v) => (gunKuruyor = v),
+    havaC: (v) => (havaC = v),
+    havaO: (v) => (havaO = v),
+    havaSec: (v) => (havaSec = v),
+    havaSehir: (v) => (havaSehir = v),
+    havaV: (v) => (havaV = v),
+    hbGor: (v) => (hbGor = v),
+    hbOkundu: (v) => (hbOkundu = v),
+    ileri: (v) => (ileri = v),
+    kilitli: (v) => (kilitli = v),
+    KR: (v) => (KR = v),
+    kurHata: (v) => (kurHata = v),
+    kurV: (v) => (kurV = v),
+    mailGorulen: (v) => (mailGorulen = v),
+    O: (v) => (O = v),
+    panoL: (v) => (panoL = v),
+    panoSurum: (v) => (panoSurum = v),
+    ref: (v) => (ref = v),
+    S: (v) => (S = v),
+    sekme: (v) => (sekme = v),
+    sonDk: (v) => (sonDk = v),
+    sonGirdi: (v) => (sonGirdi = v),
+    sor: (v) => (sor = v),
+    spDurum: (v) => (spDurum = v),
+    spMesgul: (v) => (spMesgul = v),
+    spO: (v) => (spO = v),
+    spPos: (v) => (spPos = v),
+    spSon: (v) => (spSon = v),
+    suz: (v) => (suz = v),
+    SY: (v) => (SY = v),
+    temaGecis: (v) => (temaGecis = v),
+    ustSon: (v) => (ustSon = v),
+  };
+  window.R = Object.assign(Object.create(mod), {
+    set(o) {
+      for (const k in o) {
+        if (!setters[k]) throw new Error('R.set: ' + k);
+        setters[k](o[k]);
+      }
+    },
+    lastMenu: () => $('#menu').og,
+  });
+}

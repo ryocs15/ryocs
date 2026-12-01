@@ -11,8 +11,8 @@ const sikisik=[],bak=ad=>{for(const r of document.querySelectorAll('dialog[open]
   if(k.right>r.getBoundingClientRect().right+1)sikisik.push(`${ad}: ${e.textContent.trim().slice(0,40)} control sticks out`);
 }};
 for(const gen of ['',400]){
-  for(const k of Object.keys(KART_AYAR)){kartAyar(k);const d=document.querySelector('dialog[open]');if(gen)d.style.width=gen+'px';await bek(30);bak(k+gen);d.close()}
-  ayarAc();const d=$('#ayarlar');if(gen)d.style.width=gen+200+'px'; // settings has its 200 px category list beside the rows
+  for(const k of Object.keys(R.KART_AYAR)){R.kartAyar(k);const d=document.querySelector('dialog[open]');if(gen)d.style.width=gen+'px';await bek(30);bak(k+gen);d.close()}
+  R.ayarAc();const d=R.$('#ayarlar');if(gen)d.style.width=gen+200+'px'; // settings has its 200 px category list beside the rows
   await bek(50);
   for(const b of document.querySelectorAll('#ayarlar .ayNav [role=tab]')){b.click();await bek(30);bak('ayar/'+b.dataset.b+gen)}
   d.close();d.style.width='';
