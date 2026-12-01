@@ -36,11 +36,11 @@ declare const PLR: false | Intl.PluralRules;
 declare const LOC: string;
 declare const L: (tr: string, en: string) => string;
 declare const Ln: (tr: string, en: string, n: number, en1?: string) => string;
-declare const Lf: (tr: string, en: string, ...a: (string | number)[]) => string;
+declare const Lf: (tr: string, en: string, ...a: (string | number | null | undefined)[]) => string;
 declare const yz: (x: number | string) => string;
 declare const TEMALAR: Record<string, { ad: string; k?: number; r: string[]; cz?: string; ek?: string }>;
 declare const selamAd: (s: string, a: string | undefined) => string;
-declare function selamYazi(n: Date, d?: { sunrise?: string[]; sunset: string[] } | null): string;
+declare function selamYazi(n: Date, d?: { sunrise?: string[]; sunset?: string[] } | null): string;
 declare const gunesO: () => any; // JSON.parse of localStorage.gunes
 
 // Tests look elements up by CSS selector in the app's own markup: results are loosely typed.

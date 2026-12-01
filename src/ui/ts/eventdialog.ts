@@ -62,7 +62,7 @@ export async function etkDuzenle(e){
   tost(L('Etkinlik güncellendi','Event updated'));takvimYenile();
 }
 // Birthday, anniversary or important day: added to Google as an all-day event that repeats every year
-export async function onemliEkle(gun){
+export async function onemliEkle(gun?){
   const v=await sor(L('Önemli tarih ekle','Add important date'),[
     {ad:L('Tür','Type'),secenek:{dogum:L('🎂 Doğum günü','🎂 Birthday'),yildonumu:L('💐 Yıldönümü','💐 Anniversary'),onemli:L('⭐ Önemli gün','⭐ Important day')},v:'dogum'},
     {ad:L('Kim / ne','Who / what'),zorunlu:1,ipucu:L('ör. Ayşe','e.g. Alex')},

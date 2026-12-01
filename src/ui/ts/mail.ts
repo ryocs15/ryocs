@@ -13,7 +13,7 @@ import { bagla, postaEkle } from './setup';
 import { setters } from './test';
 // Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
 // clicking opens the mail in the browser and marks it read, the right-click menu marks it read without opening.
-export let mailV=null,mailHata='',mailT=0;export const mailOkunan=new Set(),mailArsiv=new Set(); // marked read here until a refresh shows them read: an older refresh must not make them bold again
+export let mailV: any=null,mailHata='',mailT=0;export const mailOkunan=new Set(),mailArsiv=new Set(); // marked read here until a refresh shows them read: an older refresh must not make them bold again
 export async function mail(zorla?){
   if(!S||!kartAcik('mail'))return;
   if(!zorla&&mailV&&Date.now()-mailT<3e5)return mailCiz();

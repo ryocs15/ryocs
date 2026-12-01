@@ -1,6 +1,9 @@
 // Shared types: the shape of data.json (State / Settings), the elements of src/ui/index.html, and the window members the
 // page publishes or the host (Rust) sets. Every field of data.json that an older save may lack is optional: normal() fills in only some.
 
+// A Date the code also uses in arithmetic (`a-b`, `n<gd-60e3`): JavaScript converts it to milliseconds, TypeScript wants this intersection to allow both
+export type DateN = Date & number;
+
 export interface Subtask { t: string; d: boolean }
 export interface Todo {
   t: string; d: boolean;
@@ -21,6 +24,7 @@ export interface FocusLog { g: string; dk: number; ne?: string }
 export interface SavedNews { l: string; b: string; [k: string]: unknown }
 
 export interface Place { ad: string; bolge?: string; lat?: number; lon?: number }
+export interface GeoItem { ad: string; id?: string | number; kod?: string; bolge?: string; ulke?: string } // an entry of the country / province / district lists
 export interface LayoutBackup { ad: string; t: number; v: Record<string, unknown> }
 export interface EventStyle { c?: string; i?: string; ad?: string }
 export interface CurrencyAlarm { y: '>' | '<'; v: number; b: string; u?: string }
@@ -57,9 +61,19 @@ export interface State {
 // Answer of the local server (src/main.rs): durum is 'ok' or an error text; veri is the payload and differs per endpoint, so each caller narrows it.
 export interface Reply {
   durum: string;
+  eski?: boolean; // a cached answer shown because the network failed
   veri?: any; // why: the payload differs per endpoint (calendar, weather, mail, ...); typed at the use sites that matter
 }
-export interface WeatherCache { t: number; v: any } // why: the weather payload (typed in weather.ts)
+// Open-Meteo forecast as src/main.rs forwards it (+ sehir/bolge/birim). The hourly/daily/air series are read by index; their keys depend on the query.
+export interface Weather {
+  sehir: string; bolge?: string; birim?: string; utc_offset_seconds?: number; dun?: number; // dun: yesterday's temperature at this hour
+ 
+  current: { time: string; temperature_2m: number; apparent_temperature: number; weather_code: number; is_day?: number; [k: string]: any }; // why: series values are numbers or text by key
+  hourly: { time: string[]; weather_code: number[]; temperature_2m: number[]; precipitation_probability: number[]; is_day?: number[]; [k: string]: any[] | undefined }; // why: as above
+  daily: { time: string[]; weather_code: number[]; sunrise?: string[]; sunset?: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max?: number[]; wind_gusts_10m_max?: number[]; [k: string]: any[] | undefined }; // why: as above
+  kalite?: { european_aqi?: number; [k: string]: any }; // why: air-quality values by key
+}
+export interface WeatherCache { t: number; v: Weather }
 
 // One field of the small form dialog sor(): a text input, or a select when `secenek` is given
 export interface Field {
@@ -71,10 +85,10 @@ export interface Field {
 export interface CalTime { date?: string; dateTime?: string; timeZone?: string }
 export interface CalEvent {
   id: string; _t: string; summary?: string; start: CalTime; end?: CalTime;
-  description?: string; location?: string; htmlLink?: string; recurringEventId?: string; recurrence?: string[];
+  description?: string; location?: string; htmlLink?: string; recurringEventId?: string; recurrence?: string[]; eventType?: string;
   extendedProperties?: { private?: Record<string, string> };
 }
-export interface CalInfo { id: string; summary?: string; [k: string]: unknown }
+export interface CalInfo { id: string; summary?: string; ad?: string; [k: string]: unknown }
 
 // Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
 export type MenuItem = [string, (() => unknown) | MenuEntry[], string?]; // [name, function | submenu items, class]

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { baslikRengi } from './titlebar';
 import { K, gunStr } from './core';
 import { saatYuz } from './clock';
@@ -11,7 +10,7 @@ import { setters } from './test';
 // Ayarlar
 // S.tema: one of TEMALAR (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
 export const geceMi=()=>{const n=new Date(),d=havaV?.daily;
-  if(d?.sunrise?.[0]&&gunStr(new Date(d.sunrise[0]))===gunStr(n))return n<new Date(d.sunrise[0])||n>=new Date(d.sunset[0]);
+  if(d?.sunrise?.[0]&&gunStr(new Date(d.sunrise[0]))===gunStr(n))return n<new Date(d.sunrise[0])||n>=new Date(d.sunset![0]);
   const s=n.getHours();return s<7||s>=19}; // without weather data, day is 07–19
 export function temaHedef(){
   const t=S?.tema||'';if(t!=='auto'&&t!=='gunes')return TEMALAR[t]?t:'';
@@ -29,7 +28,7 @@ export function ayarUygula(){
   K.dataset.theme=koyu?'dark':'';K.dataset.palet=T;
   K.dataset.anim=(A('anim')??!matchMedia('(prefers-reduced-motion: reduce)').matches)?'':'off';
   K.dataset.skin=A('cam')?'cam':'';K.dataset.uyg=A('uygBoyut')||'';K.dataset.arka=A('arka')==='rastgele'?arkaRastgele():A('arka')||'isik';
-  if(A('vurgu'))K.style.setProperty('--ye',A('vurgu'));else K.style.removeProperty('--ye');
+  if(A('vurgu'))K.style.setProperty('--ye',A('vurgu')!);else K.style.removeProperty('--ye');
   yaziRengi();kartAyarUygula();
   try{localStorage.tema=koyu?'dark':'light';localStorage.palet=T;localStorage.anim=K.dataset.anim;localStorage.skin=K.dataset.skin}catch{}
   saatYuz();
@@ -54,5 +53,6 @@ matchMedia('(prefers-color-scheme: dark)').onchange=()=>S&&temaGecis();
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  temaGecis: (v) => (temaGecis = v),
+  // @ts-expect-error -- test-only rebinding of a function declaration
+  temaGecis: (v: typeof temaGecis) => (temaGecis = v),
 });

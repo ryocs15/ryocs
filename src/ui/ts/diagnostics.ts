@@ -27,7 +27,7 @@ export function yerOlc(){
 }
 export function haftaBildir(n=new Date()){
   if(!S||A('haftaOzet')===false)return;
-  let son=pztGun(n);son.setDate(son.getDate()+6);son.setHours(20,0,0,0); // this week's Sunday 20:00
+  let son: Date=pztGun(n);son.setDate(son.getDate()+6);son.setHours(20,0,0,0); // this week's Sunday 20:00
   if(son>n)son.setDate(son.getDate()-7); // the last one that has passed
   const k=gunStr(son);if(S.haftaOzet===k)return;
   const ilk=S.haftaOzet===undefined;S.haftaOzet=k;kaydet();
