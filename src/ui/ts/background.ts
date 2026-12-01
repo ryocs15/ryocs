@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { K } from './core';
 import { A, S } from './state';
 // "Random" background: a new pattern at start and each time the window goes to the tray (so it never changes in sight),

@@ -108,11 +108,11 @@ export function kurCevCiz(){
 }
 // wiring, run once by main.ts at startup
 export function initCurrency(){
-$('#kur').onclick=e=>{const r=e.target.closest('[data-c]');if(r){const b=r.getBoundingClientRect();kurAlarmMenu(b.left+20,b.bottom,r.dataset.c)}};
+$('#kur').onclick=e=>{const r=(e.target as Element).closest<HTMLElement>('[data-c]');if(r){const b=r.getBoundingClientRect();kurAlarmMenu(b.left+20,b.bottom,r.dataset.c)}};
 $('#kur').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.c){e.preventDefault();e.target.click()}};
 $('#kurCev').oninput=$('#kurCev').onchange=()=>kurCevCiz();
 $('#kurCevB').onclick=()=>{if(!S)return;S.ayar.kurCevir=A('kurCevir')!==true;kaydet();kurCevCiz();if(S.ayar.kurCevir)$('#kurCev input')?.focus()};
-$('#kurCev').onclick=e=>{if(e.target.closest('[data-yon]')){kurCevYon^=1;kurCevCiz()}};
+$('#kurCev').onclick=e=>{if((e.target as Element).closest<HTMLElement>('[data-yon]')){kurCevYon^=1;kurCevCiz()}};
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

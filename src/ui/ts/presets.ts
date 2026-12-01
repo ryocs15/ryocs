@@ -1,12 +1,12 @@
-// @ts-nocheck
 import { $, esc, tost } from './core';
 import { sor } from './dialog';
 import { A, S, kaydet, kaydetSimdi } from './state';
+import type { LayoutBackup, Settings } from './types';
 // Layout backups (Settings → Appearance): S.ayar.yerYedek=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
-export const YER_ANAH=['yerlesim','kartBoy','sutunEn','yanOran','kartMin','kartKapali','kartGizle'];
+export const YER_ANAH: (keyof Settings)[]=['yerlesim','kartBoy','sutunEn','yanOran','kartMin','kartKapali','kartGizle'];
 export const yerAl=()=>JSON.parse(JSON.stringify(Object.fromEntries(YER_ANAH.filter(k=>S.ayar[k]!==undefined).map(k=>[k,S.ayar[k]]))));
 export function yerListe(){
-  const l=(Array.isArray(A('yerYedek'))?A('yerYedek'):[]).filter(y=>y&&typeof y.ad==='string'&&y.v&&typeof y.v==='object');
+  const l=(Array.isArray(A('yerYedek'))?A('yerYedek') as LayoutBackup[]:[]).filter(y=>y&&typeof y.ad==='string'&&y.v&&typeof y.v==='object');
   $('#aYerSec').innerHTML=l.map((y,i)=>`<option value="${i}">${esc(y.ad)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join('')||L('<option value="">Kayıtlı yedek yok</option>','<option value="">No saved layouts</option>');
   $('#aYerYukle').disabled=$('#aYerSilB').disabled=!l.length;return l;
 }

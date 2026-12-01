@@ -138,9 +138,9 @@ export async function veriDegistir(yol,govde){
 export function initSetup(){
 $('#b_posta').onclick=()=>postaEkle('gmail');$('#b_outlook').onclick=()=>postaEkle('microsoft');$('#k_microsoft').onclick=()=>kurulum('microsoft');
 $('#aPosta').onclick=async e=>{
-  const pb=e.target.closest('[data-pb]');if(pb)return postaEkle(pb.dataset.pb);
-  const pr=e.target.closest('[data-pr]');if(pr)return mailRenkSec(pr.dataset.pr);
-  const s=e.target.closest('[data-ps]')?.dataset.ps;if(!s)return;
+  const pb=(e.target as Element).closest<HTMLElement>('[data-pb]');if(pb)return postaEkle(pb.dataset.pb);
+  const pr=(e.target as Element).closest<HTMLElement>('[data-pr]');if(pr)return mailRenkSec(pr.dataset.pr);
+  const s=(e.target as Element).closest<HTMLElement>('[data-ps]')?.dataset.ps;if(!s)return;
   if(!await sor(L('Hesap kaldırılsın mı?','Remove the account?'),[],L('Kaldır','Remove'),s+L(': RYOCS bu hesabın maillerini artık göstermez. Hesaptaki maillere dokunulmaz.',': RYOCS no longer shows its mail. Nothing changes in the mailbox.'),true))return;
   await api('/api/posta_sil',{eposta:s});if(A('mailHesap')===s)delete S.ayar.mailHesap;ayarCiz();mail(true);
 };

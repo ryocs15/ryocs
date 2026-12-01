@@ -110,7 +110,7 @@ export async function takvimAl(bas,son,zorla){
 }
 export let takvimUyarildi=false;
 export const takvimYenile=()=>{tCache.clear();tSakla();ileriAl(true);return takvim(true)}; // after add/delete/connect
-export async function takvim(zorla){
+export async function takvim(zorla?){
   const {bas,son,baslik}=aralik(),istek=gorunum+bas.getTime(),c=tCache.get(tAnahtar(bas,son));
   $('#ayad').textContent=baslik;
   if($('#grid').dataset.ay!==istek){
@@ -159,13 +159,13 @@ export function ayGit(n,hedef){ // hedef: go to that day's month / week (keyboar
 export function initCalendar(){
 // arrow keys move between days (left/right a day, up/down a week); past the edge the month or week turns
 $('#grid').addEventListener('keydown',async e=>{
-  const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],t=e.target.closest?.('[data-t]')?.dataset.t;if(!n||!t)return;
+  const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],t=(e.target as Element).closest?.('[data-t]')?.dataset.t;if(!n||!t)return;
   e.preventDefault();const d=new Date(t+'T00:00');d.setDate(d.getDate()+n);const h=gunStr(d);
   if(!$(`#grid [data-t="${h}"]`))await ayGit(0,d)
   $(`#grid [data-t="${h}"]`)?.focus();
 });
 $('#grid').onclick=e=>{
-  const b=e.target.closest('[data-t],[data-e]');if(!b)return;
+  const b=(e.target as Element).closest<HTMLElement>('[data-t],[data-e]');if(!b)return;
   if(b.dataset.e!==undefined)return detay(+b.dataset.e);
   if(!gBagli)return tost(L('Etkinlik eklemek için önce Google Takvim’i bağlayın','Connect Google Calendar first to add events'));
   secili=new Date(b.dataset.t+'T00:00');izgara();formCiz();$('#etkAd').focus();

@@ -14,7 +14,7 @@ import { setters } from './test';
 // Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
 // clicking opens the mail in the browser and marks it read, the right-click menu marks it read without opening.
 export let mailV=null,mailHata='',mailT=0;export const mailOkunan=new Set(),mailArsiv=new Set(); // marked read here until a refresh shows them read: an older refresh must not make them bold again
-export async function mail(zorla){
+export async function mail(zorla?){
   if(!S||!kartAcik('mail'))return;
   if(!zorla&&mailV&&Date.now()-mailT<3e5)return mailCiz();
   const r=await api('/api/mail?n='+(A('mailSayi')||15));mailT=Date.now();
@@ -105,9 +105,9 @@ export function mailMenu(x,y,m){
 // wiring, run once by main.ts at startup
 export function initMail(){
 $('#mail').onclick=e=>{
-  const h=e.target.closest('[data-mh]');if(h){if(h.dataset.mh)S.ayar.mailHesap=h.dataset.mh;else delete S.ayar.mailHesap;kaydet();mailCiz();return gecisOynat('#mail .hb')}
-  if(e.target.closest('[data-mbagla]'))return postaEkle();
-  const b=e.target.closest('[data-m]');mailAc(b&&mailV?.liste[+b.dataset.m])};
+  const h=(e.target as Element).closest<HTMLElement>('[data-mh]');if(h){if(h.dataset.mh)S.ayar.mailHesap=h.dataset.mh;else delete S.ayar.mailHesap;kaydet();mailCiz();return gecisOynat('#mail .hb')}
+  if((e.target as Element).closest<HTMLElement>('[data-mbagla]'))return postaEkle();
+  const b=(e.target as Element).closest<HTMLElement>('[data-m]');mailAc(b&&mailV?.liste[+b.dataset.m])};
 $('#mailYenile').onclick=()=>mail(true);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

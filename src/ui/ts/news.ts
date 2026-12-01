@@ -52,7 +52,7 @@ export function hbIsle(k){
   const b=hbBek[k];if(!b?.size)return;
   hbGor[k]=[...b,...(hbGor[k]||[]).filter(u=>!b.has(u))].slice(0,500);hbBek[k]=new Set();hbGorYaz();
 }
-export async function haber(zorla){
+export async function haber(zorla?){
   if(!S||!kartAcik('haber'))return;const k=haberK(); // no request for a closed card
   for(const b of $('#hKat').children)b.setAttribute('aria-pressed',b.dataset.v===k);
   if(!haberV[k])try{const o=JSON.parse(localStorage['haber_'+k]||'null');if(o)haberV[k]=o}catch{}
@@ -139,7 +139,7 @@ export function initNews(){
 $('#hKat').innerHTML=Object.entries(HKAT).map(([v,ad])=>`<button data-v="${v}">${ad}</button>`).join('');tasma($('#hKat'));
 $('#hYenile').onclick=()=>{$('#haberler').scrollTop=0;haber(true)};
 $('#hKat').onclick=e=>{const v=e.target.dataset.v;if(!v||!S||v===haberK())return;S.ayar.haberKat=v;kaydet();$('#haberler').scrollTop=0;haber();gecisOynat('#haberler')};
-$('#haberler').onclick=e=>{const b=e.target.closest('[data-h]'),x=hbSatir(b);if(!x||!/^https?:\/\//i.test(x.l))return;api('/api/open',{url:x.l});
+$('#haberler').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-h]'),x=hbSatir(b);if(!x||!/^https?:\/\//i.test(x.l))return;api('/api/open',{url:x.l});
   if(!hbOkundu.includes(x.l)){hbOkundu=[x.l,...hbOkundu].slice(0,300);try{localStorage.hbOkundu=JSON.stringify(hbOkundu)}catch{}b.classList.add('okundu')}};
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

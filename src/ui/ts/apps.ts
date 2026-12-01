@@ -64,7 +64,7 @@ export async function uygEkle(){
   const l=r.durum==='ok'?r.veri:[],kut=d.querySelector('#uygSec');
   if(!l.length){kut.innerHTML=L('<p class="m">Masaüstünde kısayol bulunamadı. Gözat ile ekleyebilirsin.</p>','<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>');return}
   kut.innerHTML=l.map((u,i)=>{const ekli=var_.has(u.yol.toLocaleLowerCase(LOC));return `<button data-k="${i}" aria-pressed="false"${ekli?L(' disabled title="Zaten ekli"',' disabled title="Already added"'):''}><i></i><span>${esc(u.ad)}</span></button>`}).join('');
-  kut.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const u=l[+b.dataset.k],on=!secili.has(u.yol);on?secili.set(u.yol,u):secili.delete(u.yol);b.setAttribute('aria-pressed',on);tamam()};
+  kut.onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-k]');if(!b)return;const u=l[+b.dataset.k],on=!secili.has(u.yol);on?secili.set(u.yol,u):secili.delete(u.yol);b.setAttribute('aria-pressed',on);tamam()};
   const sm=await api('/api/simgeler',{yollar:l.map(u=>u.yol)});
   if(sm.durum==='ok'&&d.open)for(const b of kut.querySelectorAll('[data-k]')){const s=sm.veri[l[+b.dataset.k].yol];if(s)b.querySelector('i').outerHTML=`<img src="${esc(s)}" alt="">`}
 }
@@ -75,16 +75,16 @@ $('#uygAra').onkeydown=e=>{
   if(e.key==='Enter'){const b=$('#uyglar [data-u]:not([hidden]):not([data-u="+"])');if(b)uygAc(+b.dataset.u)}
   else if(e.key==='Escape'&&e.target.value){e.stopPropagation();e.target.value='';uygSuz()}
 };
-$('#uyglar').onclick=$('#uygSon').onclick=e=>{const b=e.target.closest('[data-u]');if(!b||!S)return;if(b.dataset.u==='+')uygEkle();else uygAc(+b.dataset.u)};
+$('#uyglar').onclick=$('#uygSon').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-u]');if(!b||!S)return;if(b.dataset.u==='+')uygEkle();else uygAc(+b.dataset.u)};
 $('#uygEkle').onclick=()=>S&&uygEkle();
-$('#uyglar').addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-u]');if(!b||b.dataset.u==='+')return e.preventDefault();uygSur=+b.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');b.classList.add('surukle')});
-$('#uyglar').addEventListener('dragover',e=>{const b=e.target.closest?.('[data-u]');if(uygSur<0||!b||b.dataset.u==='+')return;e.preventDefault();for(const x of $('#uyglar').querySelectorAll('.hedef'))x.classList.toggle('hedef',x===b);b.classList.add('hedef')});
-$('#uyglar').addEventListener('drop',e=>{const b=e.target.closest?.('[data-u]');if(uygSur<0||!b||b.dataset.u==='+')return;e.preventDefault();const k=+b.dataset.u,l=S.uygulamalar;
+$('#uyglar').addEventListener('dragstart',e=>{const b=(e.target as Element).closest?.('[data-u]');if(!b||b.dataset.u==='+')return e.preventDefault();uygSur=+b.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');b.classList.add('surukle')});
+$('#uyglar').addEventListener('dragover',e=>{const b=(e.target as Element).closest?.('[data-u]');if(uygSur<0||!b||b.dataset.u==='+')return;e.preventDefault();for(const x of $('#uyglar').querySelectorAll('.hedef'))x.classList.toggle('hedef',x===b);b.classList.add('hedef')});
+$('#uyglar').addEventListener('drop',e=>{const b=(e.target as Element).closest?.('[data-u]');if(uygSur<0||!b||b.dataset.u==='+')return;e.preventDefault();const k=+b.dataset.u,l=S.uygulamalar;
   if(k!==uygSur){l.splice(k,0,l.splice(uygSur,1)[0]);kaydet()}uygSur=-1;uygCiz()});
 $('#uyglar').addEventListener('dragend',()=>{uygSur=-1;for(const x of $('#uyglar').querySelectorAll('.surukle,.hedef'))x.classList.remove('surukle','hedef')});
 // Alt+1…9: the first nine apps (while RYOCS has the focus, not while typing or in a dialog)
 addEventListener('keydown',e=>{
-  if(!S||!e.altKey||e.ctrlKey||e.shiftKey||!/^Digit[1-9]$/.test(e.code)||e.target.closest?.('input,textarea')||document.querySelector('dialog[open]'))return;
+  if(!S||!e.altKey||e.ctrlKey||e.shiftKey||!/^Digit[1-9]$/.test(e.code)||(e.target as Element).closest?.('input,textarea')||document.querySelector('dialog[open]'))return;
   const i=+e.code.slice(5)-1;if(S.uygulamalar[i]){e.preventDefault();uygAc(i)}
 });
 }

@@ -67,11 +67,21 @@ export interface Field {
   secenek?: Record<string, string>;
 }
 
+// Google Calendar event as the server returns it (src/main.rs adds `_t`: the calendar it came from)
+export interface CalTime { date?: string; dateTime?: string; timeZone?: string }
+export interface CalEvent {
+  id: string; _t: string; summary?: string; start: CalTime; end?: CalTime;
+  description?: string; location?: string; htmlLink?: string; recurringEventId?: string; recurrence?: string[];
+  extendedProperties?: { private?: Record<string, string> };
+}
+export interface CalInfo { id: string; summary?: string; [k: string]: unknown }
+
 // Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
-export type MenuItem = [string, (() => unknown) | (MenuItem | string | null)[], string?]; // [name, function | submenu items, class]
+export type MenuItem = [string, (() => unknown) | MenuEntry[], string?]; // [name, function | submenu items, class]
 export type MenuEntry = MenuItem | string | null | 0; // a string is a header, null a separator, 0 is skipped
 export interface MenuButton extends HTMLButtonElement { _o: MenuItem }
 export interface MenuEl extends HTMLElement { og?: MenuEntry[]; hT?: ReturnType<typeof setTimeout>; sahip?: Element | null; kapanan?: Element | null; kapanT: number }
+export interface ExtraEl extends HTMLElement { _h?: string } // the last text written by ekYaz()
 export interface DialogEl extends HTMLDialogElement { bitti?: ((v: string) => void) | null; yokla?: ReturnType<typeof setInterval> }
 export interface Ids {
   menu: MenuEl; tost: HTMLElement;
@@ -103,7 +113,7 @@ export interface Ids {
   geriSay: HTMLElement;
   gunes: HTMLElement;
   saatSay: HTMLElement;
-  saatEk: HTMLElement;
+  saatEk: ExtraEl;
   ayad: HTMLElement;
   gor: HTMLElement;
   bugun: HTMLButtonElement;
@@ -249,6 +259,9 @@ declare global {
     ipc?: { postMessage(m: string): void }; // the host (wry) provides it; missing in a plain browser
     R?: object; // test build only: every module's exports (main.ts)
     RYOCS_ANAHTAR?: string; // the server key the host injects; without it the server answers 403
+  }
+  interface Element {
+    setAttribute(qualifiedName: string, value: boolean | number): void; // the DOM turns it into text
   }
   // placeholder the server fills in (src/dil/*.json by language)
   const __SOZ__: Record<string, Record<string, string>>;

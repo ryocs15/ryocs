@@ -136,7 +136,7 @@ export function ertele(t,ne){
   t.due=yerel(d);delete t.n;ciz();kaydet();tost(L('Ertelendi: ','Snoozed: ')+kisaTarih(d));
 }
 // the row under the pointer; a task's subtask list counts as the task
-export const hedefSatir=e=>e.target.closest('[data-r]')||$(`#todos [data-r="${e.target.closest('[data-ar]')?.dataset.ar}"]`);
+export const hedefSatir=e=>(e.target as Element).closest<HTMLElement>('[data-r]')||$(`#todos [data-r="${(e.target as Element).closest<HTMLElement>('[data-ar]')?.dataset.ar}"]`);
 export const SUZ={tumu:L('Tümü','All'),bugun:L('Bugün','Today'),geciken:L('Geciken','Overdue')};
 export function sonAc(ac){
   $('#son').hidden=!ac;$('#sonBtn').setAttribute('aria-expanded',ac);
@@ -151,20 +151,20 @@ export function gorevGoster(t,i){
 }
 // wiring, run once by main.ts at startup
 export function initTasks(){
-$('#gorevEk').onclick=e=>{if(e.target.closest('[data-gec]')){suz='geciken';ciz()}};
+$('#gorevEk').onclick=e=>{if((e.target as Element).closest<HTMLElement>('[data-gec]')){suz='geciken';ciz()}};
 $('#todos').onclick=e=>{
-  const ai=e.target.closest('[data-ai]')?.dataset.ai;if(ai){const [i,j]=ai.split(':');return altIsaretle(+i,+j)}
+  const ai=(e.target as Element).closest<HTMLElement>('[data-ai]')?.dataset.ai;if(ai){const [i,j]=ai.split(':');return altIsaretle(+i,+j)}
   const {i,x,h,gun}=e.target.dataset;
   if(gun!==undefined){const a=S.aliskanlik[h];a.g=a.g||{};if(a.g[gun])delete a.g[gun];else a.g[gun]=1;ciz();kaydet();return}
   if(i!==undefined)isaretle(+i);else if(x!==undefined)sil(+x);
 };
-$('#todos').ondblclick=e=>{const r=e.target.closest('[data-r]');if(r&&!e.target.closest('button'))duzenle(+r.dataset.r)};
+$('#todos').ondblclick=e=>{const r=(e.target as Element).closest<HTMLElement>('[data-r]');if(r&&!(e.target as Element).closest<HTMLElement>('button'))duzenle(+r.dataset.r)};
 $('#todos').onkeydown=e=>{
   const i=e.target.dataset.i;if(i===undefined||!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();const j=+i+(e.key==='ArrowUp'?-1:1);
   if(tasi(+i,j))$(`#todos [data-i="${j}"]`)?.focus();
 };
-$('#todos').ondragstart=e=>{const r=e.target.closest('[data-r]');if(!r)return;surukI=+r.dataset.r;r.classList.add('suruk');e.dataTransfer.effectAllowed='move'};
+$('#todos').ondragstart=e=>{const r=(e.target as Element).closest<HTMLElement>('[data-r]');if(!r)return;surukI=+r.dataset.r;r.classList.add('suruk');e.dataTransfer.effectAllowed='move'};
 $('#todos').ondragover=e=>{
   if(surukI===null)return;e.preventDefault();
   const r=hedefSatir(e);

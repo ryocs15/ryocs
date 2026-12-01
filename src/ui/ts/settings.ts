@@ -107,7 +107,7 @@ $('#aTk').onclick=e=>{
   const g=gizliT().filter(x=>x!==id);if(e.target.getAttribute('aria-checked')==='true')g.push(id);
   S.ayar.gizliTakvim=g;e.target.setAttribute('aria-checked',!g.includes(id));kaydet();const a=aralik(),c=tCache.get(tAnahtar(a.bas,a.son));if(c)takvimCiz(c.r,a.bas,a.son);else takvim();
 };
-$('.ayNav').onclick=e=>{const b=e.target.closest('[data-b]');if(b)ayKat(b.dataset.b)};
+$('.ayNav').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-b]');if(b)ayKat(b.dataset.b)};
 $('.ayNav').onkeydown=e=>{
   if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
   const l=[...document.querySelectorAll('.ayNav [data-b]')],i=l.indexOf(document.activeElement),n=l[(i+(e.key==='ArrowDown'?1:l.length-1))%l.length];
@@ -126,7 +126,7 @@ $('#ayAra').oninput=e=>{
 $('#ayar').onclick=ayarAc;
 {const sec=f=>temaL(f).map(([v,t])=>`<option value="${v}">${t.ad}</option>`).join('');
   $('#aGunduz').innerHTML=$('#aGece').innerHTML=`<optgroup label="${L('Temel','Basic')}">${sec(v=>TEMEL.includes(v))}</optgroup><optgroup label="${L('Açık','Light')}">${sec((v,t)=>!TEMEL.includes(v)&&!t.k)}</optgroup><optgroup label="${L('Koyu','Dark')}">${sec((v,t)=>!TEMEL.includes(v)&&t.k)}</optgroup>`}
-$('#aTemaAlan').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tema=b.dataset.t;temaGecis(...temaMerkez(b));kaydet();temaCiz()};
+$('#aTemaAlan').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-t]');if(!b)return;S.tema=b.dataset.t;temaGecis(...temaMerkez(b));kaydet();temaCiz()};
 $('#aKartYuk').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;if(v)S.ayar.kartYuk=v;else delete S.ayar.kartYuk;kaydirarak(boyutla);kartYukCiz();kaydet()};
 $('#aOto').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.tema=v||temaHedef();temaGecis(...temaMerkez(e.target));kaydet();temaCiz()};
 $('#aGunduz').onchange=e=>{S.ayar.temaGunduz=e.target.value;temaGecis(...temaMerkez(e.target));kaydet();temaCiz()};

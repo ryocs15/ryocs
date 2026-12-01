@@ -116,11 +116,11 @@ export function initFocus(){
 O={mod:'calisma',kalan:sure('calisma'),bitis:0}; // at startup: sure() reads the settings
 try{const o=JSON.parse(localStorage.odakO||'null');if((o?.mod==='calisma'||o?.mod==='mola')&&o.kalan>=0&&o.bitis>=0){O={mod:o.mod,kalan:+o.kalan,bitis:+o.bitis,...o.uzun&&o.mod==='mola'?{uzun:1}:{}};odakGeri=true}}catch{}
 $('#obas').onclick=()=>{O.bitis=O.bitis?0:Date.now()+O.kalan*1000;odakCiz()};
-$('#saatSay').onclick=e=>{const b=e.target.closest('[data-ss]');if(!b)return;({sy:syDuraklat,syx:()=>{SY=null;sySakla();serbestCiz()},kr:krDuraklat,krx:krDurdur})[b.dataset.ss]?.()};
+$('#saatSay').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-ss]');if(!b)return;({sy:syDuraklat,syx:()=>{SY=null;sySakla();serbestCiz()},kr:krDuraklat,krx:krDurdur})[b.dataset.ss]?.()};
 $('#saatSay').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.ss)e.target.click()};
 $('#geriSay').onclick=()=>S&&sayimPencere();$('#geriSay').onkeydown=e=>{if(e.key==='Enter'&&S)sayimPencere()};
 $('#serbest').onclick=e=>{
-  const b=e.target.closest('[data-sy]');if(!b)return;
+  const b=(e.target as Element).closest<HTMLElement>('[data-sy]');if(!b)return;
   if(b.dataset.sy==='x'){SY=null;sySakla();return serbestCiz()}
   if(b.dataset.sy==='d')return syDuraklat();
   sayacBaslat();

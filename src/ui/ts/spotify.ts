@@ -14,7 +14,7 @@ export const AD={previous:L('Önceki parça','Previous track'),next:L('Sonraki p
 export const dugme=c=>`<button class="rb" data-c="${c}" aria-label="${AD[c]}" title="${AD[c]}"><svg viewBox="0 0 24 24"><path d="${IK[c]}"/></svg></button>`;
 export const dkSn=ms=>(ms/6e4|0)+':'+iki((ms/1e3|0)%60);
 export let spSon='',spPos=null,sesBekle=0,spIstekT=0;
-export async function spotify(hata){
+export async function spotify(hata?){
   if(spMesgul&&hata===undefined)return; // the 5 s poll must not interfere while a command runs
   if(S&&!kartAcik('spotify'))return; // closed card: do not ask every 5 s
   spIstekT=Date.now();const r=await api('/api/spotify');
@@ -113,11 +113,11 @@ export async function spBegenDegistir(){
 // wiring, run once by main.ts at startup
 export function initSpotify(){
 $('#sp').onclick=async e=>{
-  if(e.target.closest('.spBegen'))return spBegenDegistir();
-  const il=e.target.closest('#spIlerle');if(il&&spPos){const k=il.getBoundingClientRect();return spAtla((e.clientX-k.left)/k.width*spPos.d)}
-  if(e.target.closest('.spCihaz')){const k=e.target.getBoundingClientRect();return spMenu(k.left,k.bottom+4)}
-  if(e.target.closest('.tr b[data-u]')&&spDurum?.url)return api('/api/open',{url:spDurum.url});
-  const b=e.target.closest('[data-c]');if(!b||spMesgul)return;
+  if((e.target as Element).closest<HTMLElement>('.spBegen'))return spBegenDegistir();
+  const il=(e.target as Element).closest<HTMLElement>('#spIlerle');if(il&&spPos){const k=il.getBoundingClientRect();return spAtla((e.clientX-k.left)/k.width*spPos.d)}
+  if((e.target as Element).closest<HTMLElement>('.spCihaz')){const k=e.target.getBoundingClientRect();return spMenu(k.left,k.bottom+4)}
+  if((e.target as Element).closest<HTMLElement>('.tr b[data-u]')&&spDurum?.url)return api('/api/open',{url:spDurum.url});
+  const b=(e.target as Element).closest<HTMLElement>('[data-c]');if(!b||spMesgul)return;
   spMesgul=true;
   // optimistic view: the button responds at once without waiting for the answer on a slow network; on error the refresh below corrects it
   const c=b.dataset.c;

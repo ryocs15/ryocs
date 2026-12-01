@@ -22,7 +22,7 @@ export const HS={ay:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"
 // gece: night (is_day 0): clear and partly cloudy get a moon. Older caches have no is_day: day icons as before.
 export const havaTur=(k,gece)=>gece&&k<=2?(k===2?'ayBulut':'ay'):k===0?'gunes':k<=2?'parcali':k===3?'bulut':k<=48?'sis':k>=95?'firtina':(k>=71&&k<=77)||k===85||k===86?'kar':'yagmur';
 export const havaIkon=(k,gece)=>`<svg class="hi-${havaTur(k,gece)}" viewBox="0 0 24 24" aria-hidden="true">${HS[havaTur(k,gece)]}</svg>`; // class: animates by kind on hover
-export let havaSon='',havaV=null,havaDenendi=false;
+export let havaSon='',havaV: any=null,havaDenendi=false;
 export function havaCiz(){
   if(!havaV)return;
   const w=havaGoster(),c=w.current,d=w.daily,s=w.hourly,T=x=>Math.round(x)+'°',gun=A('havaGun');
@@ -142,12 +142,12 @@ export async function hava(){
 // wiring, run once by main.ts at startup
 export function initWeather(){
 $('#hava').onclick=async e=>{
-  const g7=e.target.closest('[data-g7]'),w=havaGoster();
+  const g7=(e.target as Element).closest<HTMLElement>('[data-g7]'),w=havaGoster();
   if(g7&&w){const g=w.daily.time[+g7.dataset.g7],yer=g7.closest('.hv7')?'.hv7':'.saatlik';
     havaSec=+g7.dataset.g7&&!(havaSec?.k===havaSehir&&havaSec.g===g)?{k:havaSehir,g}:null;havaCiz(); // the same day again: back to the normal strip
     // redrawn: keyboard focus stays on the row; the 3-day strip is replaced by the hours, so focus goes to "3 days" (which goes back)
     return ($('#hava').querySelector(`${yer} [data-g7="${g7.dataset.g7}"]`)||$('#hava').querySelector('[data-hg="1"]'))?.focus()}
-  const hs=e.target.closest('[data-hs]');
+  const hs=(e.target as Element).closest<HTMLElement>('[data-hs]');
   if(hs){const s=hs.dataset.hs;if(s===havaSehir||havaYuk)return;
     if(s&&!havaC[s]){const y=sehirler().find(y=>yerAnahtar(y)===s);if(!y)return;
       setHavaYuk(true);hs.classList.add('yuk');const r=await api('/api/weather?'+yerSorgu(y)+birimQ());setHavaYuk(false);hs.classList.remove('yuk');

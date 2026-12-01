@@ -61,9 +61,9 @@ export function kartAyar(k){
     +L('<p class="m kaIpucu">Bu pencereyi kartta boş bir yere sağ tıklayarak da açabilirsin.</p></div>','<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>'));
   const kart=$(`main [data-kart="${k}"]`),yaz=(key,v)=>{S.ayar[key]=v;kaydet();KART_SONRA[key]?.(v);ekSig(kart)};
   d.onclick=e=>{
-    const ls=e.target.closest('[data-liste]');if(ls){const key=ls.dataset.liste,x=d.querySelector(`input[data-a="${key}"]`);return listedenSec(key==='sehirler').then(()=>{x.value=deger(key,'')})}
-    const kg=e.target.closest('[data-kg]');if(kg){const on=kg.getAttribute('aria-checked')!=='true';kg.setAttribute('aria-checked',on);return kartAc(k,on)}
-    const b=e.target.closest('[data-g],[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+    const ls=(e.target as Element).closest<HTMLElement>('[data-liste]');if(ls){const key=ls.dataset.liste,x=d.querySelector(`input[data-a="${key}"]`);return listedenSec(key==='sehirler').then(()=>{x.value=deger(key,'')})}
+    const kg=(e.target as Element).closest<HTMLElement>('[data-kg]');if(kg){const on=kg.getAttribute('aria-checked')!=='true';kg.setAttribute('aria-checked',on);return kartAc(k,on)}
+    const b=(e.target as Element).closest<HTMLElement>('[data-g],[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
     if(b.dataset.g){const on=b.getAttribute('aria-checked')!=='true',l=new Set(A('kartGizle')?.[k]||[]);b.setAttribute('aria-checked',on);on?l.delete(b.dataset.g):l.add(b.dataset.g);
       (S.ayar.kartGizle??={})[k]=[...l];kaydet();kartAyarUygula();if(k==='uygulamalar'&&!on){$('#uygAra').value='';uygSuz()}if(k==='haber')haber();ekSig(kart);return}
     if(b.classList.contains('sw')){const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);return yaz(b.dataset.a,on)}
@@ -80,5 +80,5 @@ export function kartAyar(k){
 // wiring, run once by main.ts at startup
 export function initCards(){
 document.head.insertAdjacentHTML('beforeend','<style>'+Object.entries(KART_AYAR).flatMap(([k,a])=>a.gizle.filter(g=>g[2]).map(([id,,sel])=>`[data-kart=${k}][data-gizle~=${id}] ${sel}{display:none!important}`)).join('')+'</style>');
-$('#aKartlar').onclick=e=>{const b=e.target.closest('[data-ka],[data-kg]');if(!b)return;if(b.dataset.ka)return kartAyar(b.dataset.ka);kartAc(b.dataset.kg,b.getAttribute('aria-checked')!=='true')};
+$('#aKartlar').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-ka],[data-kg]');if(!b)return;if(b.dataset.ka)return kartAyar(b.dataset.ka);kartAc(b.dataset.kg,b.getAttribute('aria-checked')!=='true')};
 }

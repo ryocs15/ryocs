@@ -80,7 +80,7 @@ export async function onemliEkle(gun){
 // wiring, run once by main.ts at startup
 export function initEventdialog(){
 $('#olay').addEventListener('click',async e=>{
-  const row=e.target.closest('[data-e]');if(row)return detay(+row.dataset.e);
+  const row=(e.target as Element).closest<HTMLElement>('[data-e]');if(row)return detay(+row.dataset.e);
   if(e.target.id==='onemliEkle')return onemliEkle(secili&&gunStr(secili));
   if(e.target.id!=='etkEkle')return;
   const ad=$('#etkAd').value.trim(),st=$('#etkSaat').value;if(!ad)return $('#etkAd').focus();

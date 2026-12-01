@@ -12,7 +12,7 @@ export function kaydirarak(fn){
     if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.75,.3,1)'})}
 }
 export let tas=null;
-export const tutulabilir=(e,k)=>!e.target.closest('button,input,textarea,select,a,.seg,label')&&(e.target===k||!!e.target.closest('h2,.head h1,.saatUst'));
+export const tutulabilir=(e,k)=>!(e.target as Element).closest<HTMLElement>('button,input,textarea,select,a,.seg,label')&&(e.target===k||!!(e.target as Element).closest<HTMLElement>('h2,.head h1,.saatUst'));
 export const tasBitir=e=>{
   if(!tas||(e&&e.pointerId!==tas.id))return;
   const t=tas;tas=null;if(!t.basladi)return;
@@ -33,7 +33,7 @@ export let tasBitti=0;
 // wiring, run once by main.ts at startup
 export function initDrag(){
 document.querySelector('main').addEventListener('pointerdown',e=>{
-  const k=e.target.closest('[data-kart]');
+  const k=(e.target as Element).closest<HTMLElement>('[data-kart]');
   if(e.button||!k||!S||!tutulabilir(e,k))return;
   tas={k,x:e.clientX,y:e.clientY,basladi:false,id:e.pointerId};
 });

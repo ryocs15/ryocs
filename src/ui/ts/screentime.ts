@@ -59,7 +59,7 @@ export function ekranCiz(r){
       :L('<p class="m">Henüz ölçüm yok. Bu kart açıkken programlarda geçirdiğin süre burada birikir.</p>','<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>'))
     +`<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Son 7 gün','Last 7 days')}">${gun.map(g=>`<button type="button" data-g="${g.g}" class="${g===sec?'bu':''}" aria-pressed="${g===sec}" style="height:${Math.max(6,100*g.t/enG)}%" title="${g.ad}: ${sureYaz(g.t*1e3)}" aria-label="${esc(g.uzun)}: ${sureYaz(g.t*1e3)}"></button>`).join('')}</div>`
     +(ort?`<small class="ekOrt">${L('Günlük ort. ','Daily avg. ')+ekranSure(ort)}${top&&Math.abs(fark)>=60?' · '+(fark>0?Lf('ortalamadan {0} fazla','{0} above average',ekranSure(fark)):Lf('ortalamadan {0} az','{0} below average',ekranSure(-fark))):''}</small>`:'')+'</div>');
-  $('#ekran .ekHafta').onclick=e=>{const b=e.target.closest('[data-g]');if(b){ekranGun=b.dataset.g===ekranGun||b.dataset.g===ekranV.bugun?null:b.dataset.g;ekranCiz();gecisOynat('#ekran :is(.ekTop,[data-e],p.m)')}};
+  $('#ekran .ekHafta').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-g]');if(b){ekranGun=b.dataset.g===ekranGun||b.dataset.g===ekranV.bugun?null:b.dataset.g;ekranCiz();gecisOynat('#ekran :is(.ekTop,[data-e],p.m)')}};
 }
 // a daily limit: one notification 10 minutes before it (limits over 10 minutes) and one when it is passed, per program per day,
 // remembered across restarts (in memory if storage fails). ekranU: {g: day, p: passed, o: warned before}

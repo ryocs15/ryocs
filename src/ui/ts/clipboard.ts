@@ -14,7 +14,7 @@ import { setters } from './test';
 // Copies that password managers mark "exclude from history" are skipped on the Rust side. Clicking a row copies the text again.
 // panoL: [{m: text, t: copied (ms), s: pinned}]; panoSurum: the server's version of the list we have (only a change is sent)
 export let panoL=[],panoDurdu=false,panoSurum=0,panoCizT=0;try{panoDurdu=localStorage.panoDur==='1'}catch{}
-export async function panoAyar(temizle){
+export async function panoAyar(temizle?){
   const acik=!!S&&kartAcik('pano');
   // closing the card and "Clear" both drop the unpinned copies; pinned ones stay until you unpin or delete them (an undone close
   // must not lose them, nor a start whose data could not load)
@@ -42,7 +42,7 @@ export function panoMenu(x,y,m){
     [L('Nota ekle','Add to note'),()=>{const n=S.notlar[S.aktifNot];n.metin+=(n.metin&&!n.metin.endsWith('\n')?'\n':'')+m;n.t=Date.now();notCiz();kaydet();tost(`"${n.ad}" ${L('notuna eklendi','note updated')}`)}],null,kartAltMenu('pano')])}
 // wiring, run once by main.ts at startup
 export function initClipboard(){
-$('#pano').onclick=e=>{const b=e.target.closest('[data-p]'),m=b&&panoL[+b.dataset.p]?.m;if(m)navigator.clipboard.writeText(m).then(()=>tost(L('Panoya kopyalandı','Copied to clipboard')),()=>tost(L('Kopyalanamadı','Could not copy')))};
+$('#pano').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-p]'),m=b&&panoL[+b.dataset.p]?.m;if(m)navigator.clipboard.writeText(m).then(()=>tost(L('Panoya kopyalandı','Copied to clipboard')),()=>tost(L('Kopyalanamadı','Could not copy')))};
 $('#panoDur').onclick=()=>{panoDurdu=!panoDurdu;try{localStorage.panoDur=panoDurdu?'1':''}catch{}panoAyar()};
 $('#panoSil').onclick=()=>panoAyar(true);
 }

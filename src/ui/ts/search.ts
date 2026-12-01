@@ -91,7 +91,7 @@ export const setAraPos=v=>{araPos=v}; // other modules assign through these (an 
 // wiring, run once by main.ts at startup
 export function initSearch(){
 $('#araSonuc').addEventListener('mousedown',e=>e.preventDefault()); // the search box must not lose focus on click
-$('#araSonuc').onclick=e=>{const b=e.target.closest('[data-ar]');if(b)araCalistir(+b.dataset.ar)};
+$('#araSonuc').onclick=e=>{const b=(e.target as Element).closest<HTMLElement>('[data-ar]');if(b)araCalistir(+b.dataset.ar)};
 $('#ara').addEventListener('focus',araCiz);$('#ara').addEventListener('blur',()=>setTimeout(araCiz,0));
 addEventListener('resize',()=>{if(!$('#araSonuc').hidden)araCiz()});
 $('#ara').oninput=()=>{araPos=0;araSec=0;if(S){ciz();araCiz()}};

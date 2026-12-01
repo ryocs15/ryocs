@@ -4,18 +4,18 @@ import type { MenuButton, MenuEntry, MenuItem } from './types';
 // Popup menu: og = [name, function, class] | [name, [items]] (one-level submenu) | 'Header' | null (separator) | 0 (skip)
 // When the button that opened the menu is pressed again, light dismiss closes the menu; the following click must not reopen it
 export let basilan: Element|null=null;
-export const menuHtml=(l: (MenuItem|string|null)[])=>l.map(o=>o===null?'<hr>':typeof o==='string'?`<div class="mBas" role="presentation">${esc(o)}</div>`
+export const menuHtml=(l: MenuEntry[])=>(l as (MenuItem|string|null)[]).map(o=>o===null?'<hr>':typeof o==='string'?`<div class="mBas" role="presentation">${esc(o)}</div>`
   :Array.isArray(o[1])?`<button role="menuitem" aria-haspopup="menu" aria-expanded="false">${esc(o[0])}</button>`
   :`<button role="${o[2]==='sec'?'menuitemradio" aria-checked="true':'menuitem'}" class="${o[2]||''}">${esc(o[0])}</button>`).join('');
 // buttons come in the same order as the item entries; headers and separators have no button
-export const menuBagla=(k: HTMLElement,l: (MenuItem|string|null)[])=>{const it=l.filter(Array.isArray) as MenuItem[];k.querySelectorAll<MenuButton>(':scope>button').forEach((b,i)=>b._o=it[i])};
+export const menuBagla=(k: HTMLElement,l: MenuEntry[])=>{const it=l.filter(Array.isArray) as MenuItem[];k.querySelectorAll<MenuButton>(':scope>button').forEach((b,i)=>b._o=it[i])};
 export function altKapat(){const m=$('#menu');clearTimeout(m.hT);const a=m.querySelector('.altMenu');
   if(a?.contains(document.activeElement))m.querySelector<HTMLElement>('[aria-expanded=true]')?.focus(); // else focus falls to body
   a?.remove();for(const b of m.querySelectorAll('[aria-expanded]'))b.setAttribute('aria-expanded','false')}
 export function altAc(b: MenuButton,odak?: number){
   const m=$('#menu');altKapat();b.setAttribute('aria-expanded','true');
-  const a=document.createElement('div');a.className='altMenu';a.setAttribute('role','menu');a.innerHTML=menuHtml(b._o[1] as (MenuItem|string|null)[]);
-  menuBagla(a,b._o[1] as (MenuItem|string|null)[]);m.append(a);
+  const a=document.createElement('div');a.className='altMenu';a.setAttribute('role','menu');a.innerHTML=menuHtml(b._o[1] as MenuEntry[]);
+  menuBagla(a,b._o[1] as MenuEntry[]);m.append(a);
   // absolute inside #menu (a fixed child would be offset by the skin's backdrop-filter); measured after insert
   const mr=m.getBoundingClientRect(),br=b.getBoundingClientRect(),w=a.offsetWidth,h=a.offsetHeight;
   let x=br.right;if(x+w>innerWidth-8)x=Math.max(8,br.left-w);
@@ -30,7 +30,7 @@ export function menu(x: number,y: number,og: MenuEntry[]){
   og=og.filter(o=>o!==0);og=og.filter((o,i)=>typeof o!=='string'||Array.isArray(og[i+1]));
   og=og.filter((o,i)=>o!==null||(i>0&&og[i-1]!==null));while(og.at(-1)===null)og.pop();
   m.og=og; // the menu last shown (tests read it)
-  clearTimeout(m.hT);m.innerHTML=menuHtml(og as (MenuItem|string|null)[]);menuBagla(m,og as (MenuItem|string|null)[]); // the 0 entries were filtered out above
+  clearTimeout(m.hT);m.innerHTML=menuHtml(og);menuBagla(m,og);
   m.onclick=e=>{const b=(e.target as Element).closest<MenuButton>('button');if(!b)return;if(Array.isArray(b._o[1]))return altAc(b,1);m.hidePopover();b._o[1]()};
   m.hidePopover();m.showPopover();
   m.style.left=Math.max(8,Math.min(x,innerWidth-m.offsetWidth-8))+'px';
