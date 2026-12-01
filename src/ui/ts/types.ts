@@ -1,0 +1,255 @@
+// Shared types: the shape of data.json (State / Settings), the elements of src/ui/index.html, and the window members the
+// page publishes or the host (Rust) sets. Every field of data.json that an older save may lack is optional: normal() fills in only some.
+
+export interface Subtask { t: string; d: boolean }
+export interface Todo {
+  t: string; d: boolean;
+  due?: string;
+  p?: number; // priority: 1 important, 2 urgent, missing: normal
+  tek?: string; // repeat: 'gun' | 'isgunu' | 'hafta' | 'ay' | 'g:1,3,5'
+  ayGun?: number; // a monthly task's own day of the month
+  n?: boolean; // reminder already sent
+  alt?: Subtask[];
+}
+export interface Note { ad: string; metin: string; t?: number }
+export interface Link { a: string; u: string }
+export interface AppEntry { ad: string; yol: string; simge?: string; n?: number; son?: number }
+export interface Habit { ad: string; g?: Record<string, number> }
+export interface Alarm { s: string; ad: string; tekrar?: boolean; acik?: boolean }
+export interface Countdown { ad: string; t: string }
+export interface FocusLog { g: string; dk: number; ne?: string }
+export interface SavedNews { l: string; b: string; [k: string]: unknown }
+
+export interface Place { ad: string; bolge?: string; lat?: number; lon?: number }
+export interface LayoutBackup { ad: string; t: number; v: Record<string, unknown> }
+export interface EventStyle { c?: string; i?: string; ad?: string }
+export interface CurrencyAlarm { y: '>' | '<'; v: number; b: string; u?: string }
+
+export interface Settings {
+  ad?: string; foto?: string; pin?: { tuz: string; oz: string }; dil?: string; tur?: number;
+  saatBicim?: 'h24' | 'h12'; saat2?: string; saatModel?: string; saniye?: boolean;
+  temaGunduz?: string; temaGece?: string; vurgu?: string; arka?: string; cam?: boolean; anim?: string; gorunum?: string;
+  kartKapali?: string[]; kartBilinen?: string[]; kartGizle?: Record<string, string[]>; kartYuk?: string;
+  kartBoy?: Record<string, number>; kartMin?: Record<string, number>;
+  sutunEn?: { sol?: number; sag?: number }; yanOran?: Record<string, number>;
+  yerlesim?: Record<string, string[]>; yerYedek?: LayoutBackup[]; uygBoyut?: string;
+  sehirler?: (Place | string)[]; yerUlke?: string; birim?: string; havaGun?: boolean; haftaBasi?: string; tatil?: string; gizliTakvim?: string[];
+  etk?: boolean; etkDk?: number; havaUyari?: boolean; havaAksam?: boolean; ozet?: boolean; haftaOzet?: boolean; rahatsiz?: boolean;
+  stil?: { tur?: Record<string, EventStyle>; ev?: Record<string, EventStyle> };
+  mailHesap?: string; mailRenk?: Record<string, string>; mailBildir?: boolean; mailSayi?: number;
+  ekranGizli?: string[]; ekranToplam?: number; ekranSinir?: Record<string, number>; ekranAd?: Record<string, string>;
+  kurAlarm?: Record<string, CurrencyAlarm>; kurCevir?: boolean; kurListe?: string; kurTaban?: string; kurTur?: string; kurDegisim?: boolean;
+  altinBirim?: string; gumus?: boolean;
+  haberGizli?: string[]; haberKat?: string; haberKelime?: string; bitenGizle?: boolean;
+  odakNe?: string; odakOto?: boolean; uzunMola?: boolean; uzunAralik?: number; hedef?: number;
+  notYazi?: string; gelistirici?: boolean; kisayol?: string; tepsiBilgi?: boolean;
+}
+
+export interface State {
+  surum: number;
+  todos: Todo[]; notlar: Note[]; aktifNot: number; links: Link[]; uygulamalar: AppEntry[]; aliskanlik: Habit[];
+  haberKayit: SavedNews[]; ayar: Settings;
+  odak: Record<string, number>; biten: Record<string, number>; odakLog: FocusLog[];
+  alarmlar?: Alarm[]; sayimlar?: Countdown[];
+  tema?: string; ozet?: string; haftaOzet?: string; havaUyari?: string; havaAksam?: string;
+}
+
+// Answer of the local server (src/main.rs): durum is 'ok' or an error text; veri is the payload and differs per endpoint, so each caller narrows it.
+export interface Reply {
+  durum: string;
+  veri?: any; // why: the payload differs per endpoint (calendar, weather, mail, ...); typed at the use sites that matter
+}
+export interface WeatherCache { t: number; v: any } // why: the weather payload (typed in weather.ts)
+
+// One field of the small form dialog sor(): a text input, or a select when `secenek` is given
+export interface Field {
+  ad: string; v?: string | number | null; tip?: string; ipucu?: string; zorunlu?: boolean | number;
+  secenek?: Record<string, string>;
+}
+
+// Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
+export type MenuItem = [string, (() => unknown) | (MenuItem | string | null)[], string?]; // [name, function | submenu items, class]
+export type MenuEntry = MenuItem | string | null | 0; // a string is a header, null a separator, 0 is skipped
+export interface MenuButton extends HTMLButtonElement { _o: MenuItem }
+export interface MenuEl extends HTMLElement { og?: MenuEntry[]; hT?: ReturnType<typeof setTimeout>; sahip?: Element | null; kapanan?: Element | null; kapanT: number }
+export interface DialogEl extends HTMLDialogElement { bitti?: ((v: string) => void) | null; yokla?: ReturnType<typeof setInterval> }
+export interface Ids {
+  menu: MenuEl; tost: HTMLElement;
+  sor: DialogEl; sor2: DialogEl; ayarlar: DialogEl; kilit: DialogEl;
+  arka: HTMLElement;
+  baslik: HTMLElement;
+  pBuyut: HTMLButtonElement;
+  acilis: HTMLElement;
+  acSelam: HTMLElement;
+  acTarih: HTMLElement;
+  yenile: HTMLButtonElement;
+  avatar: HTMLButtonElement;
+  selam: HTMLElement;
+  gunOzet: HTMLElement;
+  siradaki: HTMLButtonElement;
+  linkler: HTMLElement;
+  ara: HTMLInputElement;
+  ayar: HTMLButtonElement;
+  yuz: SVGGElement;
+  hh: SVGLineElement;
+  mh: SVGLineElement;
+  sh: SVGLineElement;
+  dijital: HTMLElement;
+  gun: HTMLElement;
+  tarih: HTMLElement;
+  saat: HTMLElement;
+  saat2: HTMLElement;
+  sAlarm: HTMLElement;
+  geriSay: HTMLElement;
+  gunes: HTMLElement;
+  saatSay: HTMLElement;
+  saatEk: HTMLElement;
+  ayad: HTMLElement;
+  gor: HTMLElement;
+  bugun: HTMLButtonElement;
+  geri: HTMLButtonElement;
+  ileri: HTMLButtonElement;
+  grid: HTMLElement;
+  olay: HTMLElement;
+  uygEkle: HTMLButtonElement;
+  uyglar: HTMLElement;
+  uygAra: HTMLInputElement;
+  uygSon: HTMLElement;
+  sekme: HTMLElement;
+  suzEt: HTMLButtonElement;
+  sayac: HTMLElement;
+  tmenu: HTMLButtonElement;
+  todos: HTMLElement;
+  gorevEk: HTMLElement;
+  tform: HTMLFormElement;
+  yeni: HTMLInputElement;
+  sonBtn: HTMLButtonElement;
+  son: HTMLInputElement;
+  nsek: HTMLElement;
+  nsay: HTMLElement;
+  nliste: HTMLElement;
+  not: HTMLTextAreaElement;
+  notEk: HTMLElement;
+  hYenile: HTMLButtonElement;
+  hKat: HTMLElement;
+  haberler: HTMLElement;
+  hbAlt: HTMLElement;
+  hava: HTMLElement;
+  ses: HTMLInputElement;
+  sp: HTMLElement;
+  spEk: HTMLElement;
+  odakIst: HTMLElement;
+  ilerleme: SVGCircleElement;
+  sure: HTMLElement;
+  mod: HTMLElement;
+  obas: HTMLButtonElement;
+  osif: HTMLButtonElement;
+  odakNe: HTMLButtonElement;
+  serbest: HTMLElement;
+  odakEk: HTMLElement;
+  kurCevB: HTMLButtonElement;
+  kur: HTMLElement;
+  kurCev: HTMLElement;
+  kurAlt: HTMLElement;
+  sistem: HTMLElement;
+  ekran: HTMLElement;
+  mailSay: HTMLElement;
+  mailYenile: HTMLButtonElement;
+  mail: HTMLElement;
+  mailAlt: HTMLElement;
+  panoDur: HTMLButtonElement;
+  panoSil: HTMLButtonElement;
+  pano: HTMLElement;
+  ayB: HTMLElement;
+  ayAra: HTMLInputElement;
+  ayBas: HTMLElement;
+  aAd: HTMLInputElement;
+  aAvatar: HTMLElement;
+  aFotoSec: HTMLButtonElement;
+  aFotoSil: HTMLButtonElement;
+  aFoto: HTMLInputElement;
+  aTemaAlan: HTMLElement;
+  aTemaTemel: HTMLElement;
+  aTemaDiger: HTMLElement;
+  aOto: HTMLElement;
+  aTemaCift: HTMLElement;
+  aGunduz: HTMLSelectElement;
+  aGece: HTMLSelectElement;
+  aKartYuk: HTMLElement;
+  aCam: HTMLButtonElement;
+  aVurgu: HTMLElement;
+  aArka: HTMLSelectElement;
+  aAnim: HTMLButtonElement;
+  aKartlar: HTMLElement;
+  aYerSifir: HTMLButtonElement;
+  aYerSec: HTMLSelectElement;
+  aYerKaydet: HTMLButtonElement;
+  aYerYukle: HTMLButtonElement;
+  aYerSilB: HTMLButtonElement;
+  aUyg: HTMLElement;
+  aEtk: HTMLButtonElement;
+  aHavaUy: HTMLButtonElement;
+  aHavaAksam: HTMLButtonElement;
+  aOzet: HTMLButtonElement;
+  aHaftaOzet: HTMLButtonElement;
+  aRahatsiz: HTMLButtonElement;
+  aStil: HTMLElement;
+  aTkB: HTMLElement;
+  aTk: HTMLElement;
+  aCal: HTMLInputElement;
+  aMola: HTMLInputElement;
+  aHedef: HTMLInputElement;
+  aDil: HTMLSelectElement;
+  aSehir: HTMLInputElement;
+  aSehirL: HTMLButtonElement;
+  aSaat2: HTMLSelectElement;
+  aBaslat: HTMLButtonElement;
+  aKisa: HTMLElement;
+  aKbd: HTMLSelectElement;
+  aGelis: HTMLButtonElement;
+  aGelisAlan: HTMLElement;
+  aKare: HTMLButtonElement;
+  aYerOlc: HTMLButtonElement;
+  aGunD: HTMLElement;
+  aGunB: HTMLButtonElement;
+  surum: HTMLElement;
+  h_google: HTMLElement;
+  k_google: HTMLButtonElement;
+  b_google: HTMLButtonElement;
+  k_microsoft: HTMLButtonElement;
+  b_posta: HTMLButtonElement;
+  b_outlook: HTMLButtonElement;
+  aPosta: HTMLElement;
+  h_spotify: HTMLElement;
+  k_spotify: HTMLButtonElement;
+  b_spotify: HTMLButtonElement;
+  aCfg: HTMLButtonElement;
+  aPinD: HTMLElement;
+  aPin: HTMLButtonElement;
+  aPinSil: HTMLButtonElement;
+  aYedekSec: HTMLSelectElement;
+  aGeri: HTMLButtonElement;
+  aEsD: HTMLElement;
+  aEsCoz: HTMLButtonElement;
+  aEsPar: HTMLButtonElement;
+  aEs: HTMLButtonElement;
+  aYedek: HTMLButtonElement;
+  aLog: HTMLButtonElement;
+  aDis: HTMLButtonElement;
+  aIc: HTMLButtonElement;
+  aDosya: HTMLInputElement;
+  kilitB: HTMLElement;
+  kilitPin: HTMLInputElement;
+  kilitHata: HTMLElement;
+  araSonuc: HTMLElement;
+}
+
+declare global {
+  interface Window {
+    ipc?: { postMessage(m: string): void }; // the host (wry) provides it; missing in a plain browser
+    R?: object; // test build only: every module's exports (main.ts)
+    RYOCS_ANAHTAR?: string; // the server key the host injects; without it the server answers 403
+  }
+  // placeholder the server fills in (src/dil/*.json by language)
+  const __SOZ__: Record<string, Record<string, string>>;
+}

@@ -1,11 +1,12 @@
 // Self-check for the "next time" calculation of repeating tasks. Run: node tests/sonraki.test.ts
 // The functions are taken from the sources src/ui/ts/*.ts (the bundled page is reformatted by esbuild), so the tested code is the app's.
-const fs = require('fs'), assert = require('assert');
+const fs = require('fs'), assert = require('assert'), esbuild = require('esbuild'); // sources are type-stripped (and reformatted) before pieces are cut out
 const d = __dirname + '/../src/ui/ts/';
-const s = fs.readdirSync(d).filter((f:any) => f.endsWith('.ts')).map((f:any) => fs.readFileSync(d + f, 'utf8')).join('\n').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
-const al = (bas:any, son:any) => { const i = s.indexOf(bas); assert(i >= 0, bas); return s.slice(i, s.indexOf(son, i) + son.length); };
-const kur = (dil:any) => new Function(`const DIL='${dil}',L=(tr,en)=>DIL==='tr'?tr:en,LOC=DIL==='tr'?'tr-TR':'en-US',iki=n=>String(n).padStart(2,'0');` + al('const gunStr=', '\n') + al('const saat24=d=>', '\n') + al('const yerel=', '\n')
-  + al("const GUNK=", '\n') + al('const tekGun=', '\n') + al('const tekAd=', '\n') + al('const tekCoz=', '\n') + al('function sonraki(', '\n}\n')
+const s = fs.readdirSync(d).filter((f:any) => f.endsWith('.ts')).map((f:any) => esbuild.transformSync(fs.readFileSync(d + f, 'utf8'), { loader: 'ts' }).code).join('\n').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
+// from `bas` up to the next top-level statement (the code is esbuild-formatted: a statement may span several lines)
+const al = (bas:any, _son?:any) => { const i = s.indexOf(bas); assert(i >= 0, bas); return s.slice(i, i + s.slice(i).search(/\n(?=[^\s}\])])/)); };
+const kur = (dil:any) => new Function(`const DIL='${dil}',L=(tr,en)=>DIL==='tr'?tr:en,LOC=DIL==='tr'?'tr-TR':'en-US',iki=n=>String(n).padStart(2,'0');` + al('const gunStr =', ';\n') + al('const saat24 =', ';\n') + al('const yerel =', ';\n')
+  + al("const GUNK =", ';\n') + al('const tekGun =', ';\n') + al('const tekAd =', ';\n') + al('const tekCoz =', ';\n') + al('function sonraki(', '\n}\n')
   + ';return {sonraki,tekCoz,tekAd,tekGun}')();
 const { sonraki, tekCoz, tekAd, tekGun } = kur('tr'), N = (t:any) => new Date(t);
 const es = (due:any, tek:any, simdi:any, beklenen:any) => assert.strictEqual(sonraki(due, tek, N(simdi)), beklenen, `${due} ${tek} @${simdi}`);

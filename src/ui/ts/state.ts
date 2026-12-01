@@ -1,23 +1,23 @@
-// @ts-nocheck
 import { $, api, gunStr, tost } from './core';
 import { katla } from './search';
 import { setters } from './test';
+import type { Settings, State } from './types';
 
 // Persistent state (data.json)
-export let S=null,kt;
-export const setS=v=>{S=v}; // other modules assign through these (an imported binding is read-only)
-export let kayitSira=Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
+export let S: State=null!,kt: ReturnType<typeof setTimeout>|undefined; // S is null until yukle() has loaded data.json; code that can run earlier checks `if(!S)`
+export const setS=(v: State)=>{S=v}; // other modules assign through these (an imported binding is read-only)
+export let kayitSira: Promise<unknown>=Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
 export const kaydetSimdi=()=>{clearTimeout(kt);if(!S)return Promise.resolve();
   const p=kayitSira.then(()=>api('/api/state',S)).then(r=>{if(r.durum!=='ok')tost(L('Kaydedilemedi: ','Could not save: ')+String(r.durum).slice(0,120));return r});
   kayitSira=p.catch(()=>{});return p}; // Rust also calls this when the window closes
 export const kaydet=()=>{clearTimeout(kt);kt=setTimeout(kaydetSimdi,300)};
-export const A=k=>S?.ayar?.[k];
+export const A=<K extends keyof Settings>(k: K): Settings[K]|undefined=>S?.ayar?.[k];
 export const ara=()=>$('#ara').value.trim().toLocaleLowerCase(LOC);
-export const eslesir=s=>{const q=katla(ara());return!q||katla(s).includes(q)}; // accent-insensitive (see fold below)
+export const eslesir=(s: string)=>{const q=katla(ara());return!q||katla(s).includes(q)}; // accent-insensitive (see fold below)
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
 export const VERI_SURUM=1;
-export function normal(v){
-  const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{},dizi=x=>Array.isArray(x)?x:[],nesne=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+export function normal(v: any): State{ // why: data.json is parsed from disk and may be damaged: every field is checked below
+  const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{},dizi=(x: unknown): any[]=>Array.isArray(x)?x:[],nesne=(x: unknown): any=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   // a damaged entry (hand-edited or cut-off file) must not stop the whole panel from drawing: tasks without text are dropped, notes get text
   const notlar=dizi(o.notlar).filter(x=>x&&typeof x==='object').map(x=>({...x,ad:typeof x.ad==='string'&&x.ad?x.ad:L('Not','Note'),metin:typeof x.metin==='string'?x.metin:''}));
   const n={...o,todos:dizi(o.todos).filter(t=>typeof t?.t==='string').map(t=>{if(t.alt===undefined)return t;const alt=dizi(t.alt).filter(a=>typeof a?.t==='string').map(a=>({t:a.t,d:!!a.d}));const {alt:_,...r}=t;return alt.length?{...r,alt}:r}),links:dizi(o.links),uygulamalar:dizi(o.uygulamalar),aliskanlik:dizi(o.aliskanlik),haberKayit:dizi(o.haberKayit).filter(x=>typeof x?.l==='string'&&typeof x.b==='string'),ayar:nesne(o.ayar),odak:nesne(o.odak),biten:nesne(o.biten),
@@ -40,5 +40,5 @@ export function normal(v){
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  S: (v) => (S = v),
+  S: (v: State) => (S = v),
 });

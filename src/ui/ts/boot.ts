@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Language: Settings → Language and region (kept in localStorage so it is known before the data loads); otherwise the Windows language if it is one of these, English otherwise.
 const DIL=(()=>{const D=['tr','en','pl','es'];try{const d=localStorage.dil;if(D.includes(d))return d}catch{}const n=navigator.language.slice(0,2).toLowerCase();return D.includes(n)?n:'en'})();
 // Country: Windows "Country or region" (filled in by the server); otherwise (opened as a file) Turkey in Turkish, the browser's region in English. The language only says which words to use,
@@ -9,12 +8,13 @@ const SOZ=(()=>{try{return __SOZ__[DIL]||{}}catch{return{}}})();
 // Ln(tr, en, n, en1): a text after the number n. en is the plural, en1 the English singular when it differs; the dictionaries keep
 // the other forms as "<English>#one" (Spanish 1 tarea, Polish 1 zadanie) and "#few"/"#many" (Polish 2 zadania, 5 zadań).
 const PLR=DIL!=='tr'&&new Intl.PluralRules(DIL);
-const L=(tr,en)=>DIL==='tr'?tr:SOZ[en]??en,Ln=(tr,en,n,en1)=>{if(!PLR)return tr;const c=PLR.select(n);return DIL==='en'?c==='one'&&en1||en:SOZ[en+'#'+c]||L(tr,en)},Lf=(tr,en,...a)=>L(tr,en).replace(/\{(\d)\}/g,(_,i)=>a[i]),yz=x=>DIL==='tr'?'%'+x:x+'%',LOC=(()=>{try{return new Intl.Locale(DIL+'-'+BOLGE).toString()}catch{return DIL==='tr'?'tr-TR':'en-US'}})();
+const L=(tr: string,en: string): string=>DIL==='tr'?tr:SOZ[en]??en,Ln=(tr: string,en: string,n: number,en1?: string): string=>{if(!PLR)return tr;const c=PLR.select(n);return DIL==='en'?c==='one'&&en1||en:SOZ[en+'#'+c]||L(tr,en)},Lf=(tr: string,en: string,...a: (string|number)[]): string=>L(tr,en).replace(/\{(\d)\}/g,(_: string,i: string)=>a[i as unknown as number] as string),yz=(x: number|string): string=>DIL==='tr'?'%'+x:x+'%',LOC=(()=>{try{return new Intl.Locale(DIL+'-'+BOLGE).toString()}catch{return DIL==='tr'?'tr-TR':'en-US'}})();
 document.documentElement.lang=DIL;
 // Themes in one place: r = [background, light shadow, dark shadow, text, muted text, line, accent]; k: dark; cz: glass background; ek: extra variables.
 // '' (Light) and dark (Dark) are the base themes and come from the :root rules in CSS; the rules of the others are generated here.
 // Contrast (tests/ui/erisim.test.js): text ≥ 7:1, muted text ≥ 4.5:1 on the background and the glass background, focus ring ≥ 3:1.
-var TEMALAR={'':{ad:L('Açık','Light'),r:['#e9eaec','#fff','#c5c7cc','#4a4d55','#65686f','#dcdde1','#8fb996']},
+interface Theme{ad:string;k?:number;r:string[];cz?:string;ek?:string}
+var TEMALAR: Record<string,Theme>={'':{ad:L('Açık','Light'),r:['#e9eaec','#fff','#c5c7cc','#4a4d55','#65686f','#dcdde1','#8fb996']},
   dark:{ad:L('Koyu','Dark'),k:1,r:['#2a2d32','#363a41','#1c1e22','#d9dbe0','#959aa3','#3a3e45','#8fb996']},
   kum:{ad:L('Kum','Sand'),r:['#ece6dc','#fffaf2','#cfc6b6','#4d463c','#6d6355','#ddd5c7','#c98b55'],cz:'#ebe4d8'},
   buz:{ad:L('Buz','Ice'),r:['#e4ebf2','#fbfdff','#c3ccd8','#3f4a57','#5d6978','#d3dce6','#5f95c9'],cz:'#e3eaf3'},

@@ -23,7 +23,7 @@ export async function spotify(hata){
   spCiz(r,hata);
   if(r.durum==='ok'&&r.veri?.item?.id!==spO?.veri?.item?.id){setSpO(r);onbSakla()} // written when the track changes, not every 5 s
 }
-export function spCiz(r,hata){
+export function spCiz(r,hata?){
   const el=$('#sp');
   if(baglan(el,r,'Spotify','spotify')){spSon='';spPos=null;$('#ses').hidden=true;spSiraId=null;ekYaz('#spEk','');return}
   // a podcast episode has the show instead of an album and artists

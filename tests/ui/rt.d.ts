@@ -27,14 +27,21 @@ declare const RT: TestHelpers;
 declare const require: (id: string) => any;
 declare const __dirname: string;
 
-// The test page is one script: these app bindings (not module exports) are also visible to tests as bare names.
-declare const L: any;
-declare const Lf: any;
-declare const Ln: any;
-declare const DIL: any;
-declare const LOC: any;
-declare const SOZ: any;
-declare const TEMALAR: any;
+// Bindings of the two inline scripts that run first (src/ui/ts/boot.ts, splash.ts). Those files are plain scripts, so under
+// the main tsconfig their top-level names are globals by themselves; this config makes every file a module, so they are restated here.
+declare const DIL: string;
+declare const BOLGE: string;
+declare const SOZ: Record<string, string>;
+declare const PLR: false | Intl.PluralRules;
+declare const LOC: string;
+declare const L: (tr: string, en: string) => string;
+declare const Ln: (tr: string, en: string, n: number, en1?: string) => string;
+declare const Lf: (tr: string, en: string, ...a: (string | number)[]) => string;
+declare const yz: (x: number | string) => string;
+declare const TEMALAR: Record<string, { ad: string; k?: number; r: string[]; cz?: string; ek?: string }>;
+declare const selamAd: (s: string, a: string | undefined) => string;
+declare function selamYazi(n: Date, d?: { sunrise?: string[]; sunset: string[] } | null): string;
+declare const gunesO: () => any; // JSON.parse of localStorage.gunes
 
 // Tests look elements up by CSS selector in the app's own markup: results are loosely typed.
 interface ParentNode {

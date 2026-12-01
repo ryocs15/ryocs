@@ -1,23 +1,22 @@
-// @ts-nocheck
 
 // title bar: background and text colour match the top edge of the theme
 export function baslikRengi(){window.ipc?.postMessage(document.documentElement.dataset.theme==='dark'?'koyu':'acik')} // Windows menus and scrollbars follow the theme
 export const acilisT=performance.now();
 // Title bar: drag on empty space, double-click to maximize; buttons minimize / maximize / close to tray
-export const pencereKomut=k=>window.ipc?.postMessage(k);
+export const pencereKomut=(k: string)=>window.ipc?.postMessage(k);
 // An open dialog (settings, details) makes the rest of the page unclickable; so the title bar keeps working,
 // events are caught at window level, from the mouse position
-export const basEl=document.getElementById('baslik'),icinde=(el,e)=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom};
-export const basDugme=e=>[...basEl.querySelectorAll('[data-p]')].find(b=>icinde(b,e));
-export let basBasilan=null;
+export const basEl=document.getElementById('baslik')!,icinde=(el: Element,e: MouseEvent)=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom};
+export const basDugme=(e: MouseEvent)=>[...basEl.querySelectorAll<HTMLElement>('[data-p]')].find(b=>icinde(b,e));
+export let basBasilan: HTMLElement|null=null;
 // Resizing from the edge (when not maximized): within 6 px of an edge the cursor changes and pressing lets Windows resize
 export let pencereBuyuk=true;
-export function pencereDurum(b){
-  pencereBuyuk=b;const d=document.getElementById('pBuyut'),t=b?L('Önceki boyutuna getir','Restore down'):L('Ekranı kapla','Maximize');
-  d.title=d.ariaLabel=t;d.querySelector('path').setAttribute('d',b?'M3.5 4.5h5v5h-5zM5 3h4.5v4.5':'M3 3h6v6H3z');
+export function pencereDurum(b: boolean){
+  pencereBuyuk=b;const d=document.getElementById('pBuyut')!,t=b?L('Önceki boyutuna getir','Restore down'):L('Ekranı kapla','Maximize');
+  d.title=d.ariaLabel=t;d.querySelector('path')!.setAttribute('d',b?'M3.5 4.5h5v5h-5zM5 3h4.5v4.5':'M3 3h6v6H3z');
 }
-export const kenarYon=e=>{if(pencereBuyuk)return'';const k=8,y=(e.clientY<k?'n':e.clientY>=innerHeight-k?'s':'')+(e.clientX<k?'w':e.clientX>=innerWidth-k?'e':'');return y};
-export const IMLEC={n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',ne:'nesw-resize',sw:'nesw-resize',nw:'nwse-resize',se:'nwse-resize'};
+export const kenarYon=(e: MouseEvent)=>{if(pencereBuyuk)return'';const k=8,y=(e.clientY<k?'n':e.clientY>=innerHeight-k?'s':'')+(e.clientX<k?'w':e.clientX>=innerWidth-k?'e':'');return y};
+export const IMLEC: Record<string,string>={n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',ne:'nesw-resize',sw:'nesw-resize',nw:'nwse-resize',se:'nwse-resize'};
 // wiring, run once by main.ts at startup
 export function initTitlebar(){
 addEventListener('mousedown',e=>{
@@ -26,8 +25,8 @@ addEventListener('mousedown',e=>{
   basBasilan=basDugme(e)||null;
   if(!basBasilan)pencereKomut(e.detail===2?'buyut':'surukle');
 },true);
-addEventListener('mouseup',e=>{const b=basBasilan;basBasilan=null;if(b&&basDugme(e)===b){e.stopPropagation();pencereKomut(b.dataset.p)}},true);
-basEl.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&!e.detail)pencereKomut(b.dataset.p)}); // by keyboard (Enter/Space)
+addEventListener('mouseup',e=>{const b=basBasilan;basBasilan=null;if(b&&basDugme(e)===b){e.stopPropagation();pencereKomut(b.dataset.p!)}},true);
+basEl.addEventListener('click',e=>{const b=(e.target as Element).closest<HTMLElement>('[data-p]');if(b&&!e.detail)pencereKomut(b.dataset.p!)}); // by keyboard (Enter/Space)
 addEventListener('mousemove',e=>{const y=kenarYon(e),h=document.documentElement;h.classList.toggle('kenar',!!y);if(y)h.style.setProperty('--imlec',IMLEC[y])},{passive:true});
 addEventListener('mousedown',e=>{const y=!e.button&&kenarYon(e);if(y){e.preventDefault();e.stopPropagation();pencereKomut('boyut:'+y)}},true);
 }
