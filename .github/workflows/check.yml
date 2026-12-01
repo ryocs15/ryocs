@@ -37,7 +37,7 @@ jobs:
         run: cargo test --release --locked
 
       - name: Repeat logic
-        run: node tests/sonraki.test.js
+        run: node tests/sonraki.test.ts
 
       - name: UI tests (headless Edge)
         run: python tests/ui/calis.py

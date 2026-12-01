@@ -1,6 +1,6 @@
 """Headless UI tests for src/ui.gen.html.
 
-Builds the page with stubbed /api answers and demo data, then runs every tests/ui/*.test.js in headless Edge.
+Builds the page with stubbed /api answers and demo data, then runs every tests/ui/*.test.ts (types stripped by esbuild) in headless Edge.
 Usage:  python tests/ui/calis.py [name ...]     (no names: all tests; the JS syntax and the bundler's export check run with node first)
 
 A test file is the body of an async function. Helpers on window.RT:
@@ -100,9 +100,18 @@ def sayfa(test, dil):
     return s[:i] + on + s[i:].replace('</body>', son + '</body>', 1)
 
 
+def strip_types(kaynak):
+    """TypeScript -> JavaScript with esbuild (types are checked separately by tsc -p tsconfig.test.json)."""
+    r = subprocess.run('npx --no-install esbuild --loader=ts --target=esnext', shell=True, cwd=KOK, input=kaynak, capture_output=True, text=True, encoding='utf-8')
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
 def calistir(yol, dil):
     test = open(yol, encoding='utf-8').read()
     secenek = dict(re.findall(r'^//\s*(dil|sure):\s*(\S+)', test, re.M))
+    # esbuild drops line comments: keep the option the page builder reads (// bundle:) from the original text
+    test = ''.join(l + '\n' for l in re.findall(r'^//\s*bundle:.*$', test, re.M)) + strip_types(test)
     gecici = tempfile.mkdtemp(prefix='ryocs-ui-')
     try:
         html = os.path.join(gecici, 'sayfa.html')
@@ -156,7 +165,7 @@ def main():
     import ceviri
     ok = ceviri.denetle() and ok
     adlar = sys.argv[1:]
-    for yol in sorted(glob.glob(os.path.join(BURA, '*.test.js'))):
+    for yol in sorted(glob.glob(os.path.join(BURA, '*.test.ts'))):
         ad = os.path.basename(yol)[:-8]
         if adlar and ad not in adlar:
             continue

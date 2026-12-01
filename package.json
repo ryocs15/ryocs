@@ -2,7 +2,7 @@
   "name": "ryocs-ui",
   "private": true,
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc -p tsconfig.test.json",
     "build": "node tools/bundle.mjs",
     "build:test": "node tools/bundle.mjs --test"
   },

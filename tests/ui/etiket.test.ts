@@ -1,0 +1,6 @@
+// Icon-only buttons without an accessible name
+const ad=(b:any)=>(b.getAttribute('aria-label')||b.getAttribute('title')||b.textContent||'').trim()||b.getAttribute('aria-labelledby');
+for(const k of Object.keys(R.KART_AYAR||{}))try{R.kartAc(k,true)}catch{}
+await RT.bek(300);
+const l=[...document.querySelectorAll('button,[role=button],[role=switch]')].filter(b=>!b.closest('[hidden]')&&!ad(b)).map(b=>b.outerHTML.slice(0,140)); // a hidden button is not read out (e.g. #siradaki with no upcoming event)
+RT.esit('unnamed',l,[]);
