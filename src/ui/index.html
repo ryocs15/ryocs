@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>RYOCS</title>
+<script>
+<!--ERKEN-->
+</script>
+<style>
+<!--STIL-->
+</style>
+</head>
+<body>
+<div id="arka" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<header id="baslik">
+  <svg class="lg" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="96" rx="40" ry="15" fill="#8fb996"/><ellipse cx="59" cy="70" rx="32" ry="13" fill="#e8b4b8"/><ellipse cx="61" cy="46" rx="25" ry="11" fill="#e9a25b"/><ellipse cx="59" cy="26" rx="18" ry="9" fill="#e6c35c"/></svg>
+  <span>RYOCS</span><span class="sp"></span>
+  <button class="pd" data-p="kucult" aria-label="Simge durumuna küçült" title="Simge durumuna küçült"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+  <button class="pd" data-p="buyut" id="pBuyut" aria-label="Önceki boyutuna getir" title="Önceki boyutuna getir"><svg viewBox="0 0 12 12"><path d="M3.5 4.5h5v5h-5zM5 3h4.5v4.5"/></svg></button>
+  <button class="pd kap" data-p="kapat" aria-label="Kapat (tepside çalışmaya devam eder)" title="Kapat (tepside çalışmaya devam eder)"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+</header>
+<div id="acilis" aria-hidden="true"><div class="ic">
+  <svg viewBox="0 0 120 120"><ellipse class="t1" cx="60" cy="96" rx="40" ry="13" fill="#8fb996"/><ellipse class="t2" cx="59" cy="73" rx="33" ry="11" fill="#e8b4b8"/><ellipse class="t3" cx="61" cy="52" rx="26" ry="9.5" fill="#e9a25b"/><ellipse class="t4" cx="59" cy="34" rx="19" ry="8" fill="#e6c35c"/></svg>
+  <b>RYOCS</b><span id="acSelam"></span><small id="acTarih"></small>
+</div></div>
+<script>
+<!--ACILIS-->
+</script>
+<div class="frame">
+  <nav>
+    <button class="rb" id="yenile" aria-label="Yenile" title="Yenile (F5)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+    <b class="logo">RYOCS</b><button class="avatar" id="avatar" aria-label="Profil" title="Profil"></button><div class="selam"><b id="selam"></b><small id="gunOzet"></small></div>
+    <button class="cip" id="siradaki" hidden></button>
+    <div id="linkler" aria-label="Hızlı bağlantılar"></div>
+    <span class="sp"></span>
+    <input id="ara" class="in" type="search" placeholder="Ara ya da komut yaz (Ctrl+F)" title="Uygulamalar, görevler, notlar, etkinlikler, bağlantılar ve komutlar" aria-label="Ara" role="combobox" aria-controls="araSonuc" aria-expanded="false" autocomplete="off">
+    <button class="rb" id="ayar" aria-label="Ayarlar" title="Ayarlar (Ctrl+,)"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+  </nav>
+  <main>
+    <div class="left">
+      <section class="card clock" data-kart="saat" aria-label="Saat"><div class="saatUst">
+        <div class="dial"><svg viewBox="0 0 100 100">
+          <g id="yuz" class="tk" stroke-linecap="round"></g>
+          <g class="hd" stroke-linecap="round">
+            <line id="hh" x1="50" y1="50" x2="50" y2="28" stroke-width="2.4"/>
+            <line id="mh" x1="50" y1="50" x2="50" y2="17" stroke-width="1.5"/>
+            <line id="sh" x1="50" y1="56" x2="50" y2="15" stroke-width=".7"/>
+          </g><circle cx="50" cy="50" r="2"/></svg><b id="dijital" aria-hidden="true"></b></div>
+        <div class="date"><span id="gun"></span><b id="tarih"></b><span id="saat"></span><span id="saat2" hidden></span><span id="sAlarm" role="button" tabindex="0" aria-label="Alarmlar" hidden></span></div>
+        <div class="saatalt"><span id="geriSay" role="button" tabindex="0"></span><span id="gunes"></span></div><div id="saatSay"></div></div>
+        <div class="ek" id="saatEk"></div>
+      </section>
+      <section class="card panel" data-kart="takvim" aria-label="Takvim">
+      <div class="head">
+        <h1 id="ayad"></h1>
+        <div class="seg k" id="gor" role="group" aria-label="Takvim görünümü"><button data-v="ay">Ay</button><button data-v="hafta">Hafta</button></div>
+        <button class="btn" id="bugun" title="Bugüne dön">Bugün</button>
+        <button class="rb" id="geri" aria-label="Önceki" title="Önceki"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button>
+        <button class="rb" id="ileri" aria-label="Sonraki" title="Sonraki"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button>
+      </div>
+        <div class="grid" id="grid"></div>
+        <div id="olay"></div>
+      </section>
+    </div>
+    <div class="orta">
+      <section class="card uyg" data-kart="uygulamalar" aria-label="Uygulamalar ve oyunlar">
+        <h2>Uygulamalar ve oyunlar<span><button class="mb" id="uygEkle" aria-label="Uygulama ekle" title="Uygulama ya da oyun ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></span></h2>
+        <div id="uyglar"></div>
+        <input class="in" id="uygAra" type="search" placeholder="Uygulama ara…  Enter: ilkini aç" aria-label="Uygulama ara" autocomplete="off">
+        <div class="uygSon" id="uygSon"></div>
+      </section>
+      <section class="card todo" data-kart="gorevler" aria-label="Yapılacaklar ve alışkanlıklar">
+        <h2><div class="seg k" id="sekme" role="group" aria-label="Liste"><button data-v="gorev">Görevler</button><button data-v="aliskanlik">Alışkanlıklar</button></div>
+          <span><button class="cip" id="suzEt" hidden title="Süzgeci kaldır"></button><span id="sayac"></span><button class="mb" id="tmenu" aria-label="Liste seçenekleri" title="Liste seçenekleri" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z"/></svg></button></span></h2>
+        <div id="todos"></div>
+        <div class="ek" id="gorevEk"></div>
+        <form class="ekle" id="tform">
+          <input class="in t" id="yeni" placeholder="Yeni görev (Ctrl+N)" aria-label="Yeni görev" maxlength="200">
+          <button type="button" class="rb k" id="sonBtn" aria-label="Hatırlatma zamanı ekle" title="Hatırlatma zamanı ekle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM11 9v4.4l3.3 2 1-1.6-2.3-1.4V9zM6 2.3 2.3 5.4l1.3 1.5 3.7-3.1zm12 0-1.3 1.5 3.7 3.1 1.3-1.5z"/></svg></button>
+          <button class="btn">Ekle</button>
+          <input class="in" id="son" type="datetime-local" hidden aria-label="Hatırlatma zamanı" title="Hatırlatma zamanı">
+        </form>
+      </section>
+      <section class="card notk" data-kart="notlar" aria-label="Notlar"><h2><div id="nsek" aria-label="Notlar"></div><span id="nsay"></span></h2><div id="nliste" aria-label="Not listesi"></div><textarea class="in" id="not" placeholder="Aklındakini yaz…  Ctrl+Enter: yapılacak kutusu" aria-label="Not"></textarea><div class="ek" id="notEk"></div></section>
+      <section class="card haberK" data-kart="haber" aria-label="Haberler"><h2>Haberler<button class="rb" id="hYenile" aria-label="Haberleri yenile" title="Yenile"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><div class="seg k" id="hKat" role="group" aria-label="Haber kategorisi"></div></h2><div id="haberler"></div><small class="hbKaynak" id="hbAlt">Bundle</small></section>
+    </div>
+    <div class="sag">
+      <section class="card" data-kart="hava" aria-label="Hava durumu" id="hava"><p class="m yuk">Hava durumu yükleniyor…</p></section>
+      <section class="card" data-kart="spotify" aria-label="Spotify"><h2>Spotify<span class="dalga" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input type="range" id="ses" min="0" max="100" hidden aria-label="Ses düzeyi" title="Ses düzeyi"></h2><div id="sp"></div><div class="ek" id="spEk"></div></section>
+      <section class="card" data-kart="odak" aria-label="Odak"><h2>Odak <span id="odakIst"></span></h2>
+          <div class="odak">
+            <div class="halka"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ln)" stroke-width="6"/><circle id="ilerleme" cx="55" cy="55" r="46" fill="none" stroke="var(--ye)" stroke-width="6" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><b id="sure">25:00</b><small id="mod"></small></div>
+            <div class="ctl"><button class="rb" id="obas" aria-label="Başlat" title="Başlat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button class="rb" id="osif" aria-label="Sıfırla" title="Sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button></div>
+          </div>
+          <button class="odakNe bos" id="odakNe"></button>
+          <div id="serbest"></div>
+          <div class="ek" id="odakEk"></div>
+      </section>
+      <section class="card" data-kart="kur" aria-label="Döviz ve altın"><h2>Döviz ve altın<button class="rb" id="kurCevB" aria-pressed="false" aria-label="Çevirici" title="Çevirici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2><div id="kur"></div><div class="kurCev" id="kurCev" hidden></div><small class="hbKaynak" id="kurAlt"></small></section>
+      <section class="card" data-kart="sistem" aria-label="Sistem"><h2>Sistem</h2><div id="sistem"></div></section>
+      <section class="card" data-kart="ekran" aria-label="Ekran süresi"><h2>Ekran süresi</h2><div id="ekran"></div></section>
+      <section class="card mailK" data-kart="mail" aria-label="Mail"><h2>Mail<span id="mailSay"></span><button class="rb" id="mailYenile" aria-label="Mailleri yenile" title="Yenile"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></h2><div id="mail"></div><small class="hbKaynak" id="mailAlt"></small></section>
+      <section class="card panoK" data-kart="pano" aria-label="Pano geçmişi"><h2>Pano<span><button class="btn k" id="panoDur"></button><button class="btn k" id="panoSil" title="Geçmişi temizle">Temizle</button></span></h2><div id="pano"></div></section>
+    </div>
+  </main>
+</div>
+
+<dialog id="ayarlar" aria-labelledby="ayB"><div class="ayKap">
+  <nav class="ayNav" role="tablist" aria-label="Ayar kategorileri" aria-orientation="vertical"><h1 id="ayB">Ayarlar</h1><input class="in ayAra" id="ayAra" type="search" placeholder="Ayarlarda ara" aria-label="Ayarlarda ara" autocomplete="off"><p class="ayGrup" role="presentation">Kişisel</p><button role="tab" data-b="profil" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>Profil</button><button role="tab" data-b="gorunum" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Görünüm</button><button role="tab" data-b="kartlar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zm9 0h7v5h-7zm0 7h7v9h-7zM4 15h7v5H4z"/></svg>Kartlar ve yerleşim</button><p class="ayGrup" role="presentation">Özellikler</p><button role="tab" data-b="bildirim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg>Bildirimler</button><button role="tab" data-b="takvim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5z"/></svg>Takvim</button><button role="tab" data-b="odak" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1h6v2H9zm10 6.4 1.4-1.4L19 4.6l-1.5 1.5A9 9 0 1 0 21 13a9 9 0 0 0-2-5.6zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm-1-12h2v6h-2z"/></svg>Odak</button><button role="tab" data-b="bolge" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6H16a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2H8c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg>Dil ve bölge</button><p class="ayGrup" role="presentation">Uygulama</p><button role="tab" data-b="genel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H7v-2h3v-2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v10h16V6z"/></svg>Sistem</button><button role="tab" data-b="hesaplar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12A3.1 3.1 0 0 1 7 8.9h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>Hesaplar</button><button role="tab" data-b="gizlilik" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11V5zm0 5a2.5 2.5 0 0 1 2.5 2.5V11h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h.5V9.5A2.5 2.5 0 0 1 12 7zm0 1.5a1 1 0 0 0-1 1V11h2V9.5a1 1 0 0 0-1-1z"/></svg>Gizlilik ve güvenlik</button><button role="tab" data-b="veri" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v5H3zm1 6h16v12H4zm5 3v2h6v-2z"/></svg>Veri ve yedekler</button></nav>
+  <div class="ic ayIc">
+  <div class="dh"><h2 class="ayBas" id="ayBas">Görünüm</h2><button class="rb" data-kapat aria-label="Kapat" title="Kapat (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button></div>
+  <section class="ayBol" data-b="profil" role="tabpanel" aria-label="Profil">
+  <div class="ar"><label for="aAd">Adın<small>selamlarda sana adınla hitap edilir</small></label><input class="in" id="aAd" maxlength="40" placeholder="Ad"></div>
+  <div class="ar"><span>Profil fotoğrafı<small>yoksa adının baş harfi gösterilir</small></span><div class="grp"><span class="avatar" id="aAvatar" aria-hidden="true"></span><button class="btn" id="aFotoSec">Seç</button><button class="btn" id="aFotoSil">Kaldır</button><input type="file" id="aFoto" accept="image/*" hidden></div></div>
+  </section>
+  <section class="ayBol" data-b="gorunum" role="tabpanel" aria-label="Görünüm" hidden>
+  <h3>Temel temalar</h3>
+  <div id="aTemaAlan"><div class="temaTemel" id="aTemaTemel"></div>
+  <h3>Diğer temalar</h3>
+  <div class="temaDiger" id="aTemaDiger"></div></div>
+  <div class="ar"><span>Otomatik geçiş<small>gündüz ve gece için iki tema arasında kendiliğinden geçer</small></span><div class="seg" id="aOto" role="group" aria-label="Otomatik tema geçişi"><button data-v="">Kapalı</button><button data-v="auto">Windows</button><button data-v="gunes">Gün ışığı</button></div></div>
+  <div class="ar" id="aTemaCift" hidden><span>Gündüz / gece<small>otomatik geçişte kullanılan temalar</small></span><div class="grp"><select class="in" id="aGunduz" aria-label="Gündüz teması"></select><select class="in" id="aGece" aria-label="Gece teması"></select></div></div>
+  <div class="ar"><span>Kart yüksekliği<small>kartlar boşluğu doldursun ya da içerikleri kadar olsun</small></span><div class="seg" id="aKartYuk" role="group" aria-label="Kart yüksekliği"><button data-v="">Boşluğu doldur</button><button data-v="icerik">İçeriği kadar</button></div></div>
+  <h3>Efektler</h3>
+  <div class="ar"><span>Cam görünüm<small>yalnızca açık temada: saydam, parlak yüzeyler</small></span><button class="sw" role="switch" id="aCam" aria-label="Cam görünüm"></button></div>
+  <div class="ar"><span>Vurgu rengi<small>düğmeler, çubuklar, anahtarlar ve odak çerçevesi</small></span><div class="palet" id="aVurgu" role="group" aria-label="Vurgu rengi"></div></div>
+  <div class="ar"><span>Arka plan<small>kartların arkasında hareketli desen</small></span><select class="in" id="aArka" aria-label="Arka plan animasyonu"><option value="yok">Yok</option><option value="">Işık</option><option value="kabarcik">Kabarcık</option><option value="serit">Şerit</option><option value="aurora">Aurora</option><option value="geometri">Geometri</option><option value="dalga">Dalga</option><option value="yildiz">Yıldız</option><option value="bokeh">Bokeh</option><option value="lav">Lav lambası</option><option value="kar">Kar</option><option value="ates">Ateş böceği</option><option value="rastgele">Rastgele</option></select></div>
+  <div class="ar"><span>Animasyonlar</span><button class="sw" role="switch" id="aAnim" aria-label="Animasyonlar"></button></div>
+  </section>
+  <section class="ayBol" data-b="kartlar" role="tabpanel" aria-label="Kartlar ve yerleşim" hidden>
+  <h3>Kartlar</h3>
+  <p class="m">Anahtarla kartı aç ya da kapat; kapatılan kart açılınca eski yerine döner. “Ayarlar” kartın kendi ayarlarını açar (kartta boş bir yere sağ tıklayarak da açılır).</p>
+  <div id="aKartlar"></div>
+  <h3>Yerleşim</h3>
+  <div class="ar"><span>Kart yerleşimi<small>kartları başlıklarından sürükleyerek yerlerini, aralarındaki boşluktan sürükleyerek boyutlarını değiştirebilirsin</small></span><button class="btn" id="aYerSifir">Varsayılana dön</button></div>
+  <div class="ar"><span>Yerleşim yedekleri<small>kartların yeri, boyutu ve açık/kapalı durumu; uygulamadan önceki hâl "Önceki yerleşim" olarak saklanır</small></span><span class="yy"><select class="in" id="aYerSec" aria-label="Kayıtlı yerleşim"></select><button class="btn" id="aYerKaydet">Kaydet</button><button class="btn" id="aYerYukle">Uygula</button><button class="btn" id="aYerSilB">Sil</button></span></div>
+  <div class="ar"><span>Uygulama simgeleri</span><div class="seg" id="aUyg" role="group" aria-label="Uygulama simgelerinin boyutu"><button data-v="kucuk">Küçük</button><button data-v="">Orta</button><button data-v="buyuk">Büyük</button></div></div>
+  </section>
+  <section class="ayBol" data-b="bildirim" role="tabpanel" aria-label="Bildirimler" hidden>
+  <h3>Hatırlatmalar</h3>
+  <div class="ar"><span>Etkinlik bildirimi<small>takvim etkinliğinden önce (süre: takvim kartının ayarlarında)</small></span><button class="sw" role="switch" id="aEtk" aria-label="Etkinlikten önce bildir"></button></div>
+  <div class="ar"><span>Hava uyarısı<small>sabah, bugün yağış, don, fırtına, kar, kuvvetli rüzgâr, aşırı sıcak ya da kötü hava kalitesi bekleniyorsa</small></span><button class="sw" role="switch" id="aHavaUy" aria-label="Hava uyarısı"></button></div>
+  <div class="ar"><span>Yarının havası<small>akşam 18:00'den sonra bir kez, ana şehir için</small></span><button class="sw" role="switch" id="aHavaAksam" aria-label="Yarının havası"></button></div>
+  <div class="ar"><span>Sabah özeti<small>günün ilk açılışında görevler, etkinlikler ve hava</small></span><button class="sw" role="switch" id="aOzet" aria-label="Sabah özeti"></button></div>
+  <div class="ar"><span>Haftalık özet<small>pazar 20:00'de bir kez; istediğin zaman Ctrl+F → özet</small></span><button class="sw" role="switch" id="aHaftaOzet" aria-label="Haftalık özet"></button></div>
+  <h3>Rahatsız etme</h3>
+  <div class="ar"><span>Odaklanırken sessiz<small>çalışma turunda bildirimler bekletilir, tur bitince tek bildirim olarak gelir</small></span><button class="sw" role="switch" id="aRahatsiz" aria-label="Odaklanırken sessiz"></button></div>
+  <p class="m">Görev hatırlatıcıları görevin kendi zamanıyla, kur alarmları döviz kartında bir kura tıklanarak kurulur.</p>
+  </section>
+  <section class="ayBol" data-b="takvim" role="tabpanel" aria-label="Takvim" hidden>
+  <h3>Etkinlik görünümü</h3>
+  <p class="m">Türe göre renk ve simge. Tek bir etkinliği değiştirmek için etkinliğe tıklayıp “Renk ve simge”yi seç.</p>
+  <div id="aStil"></div>
+  <h3 id="aTkB" hidden>Gösterilen takvimler</h3>
+  <div id="aTk"></div>
+  </section>
+  <section class="ayBol" data-b="odak" role="tabpanel" aria-label="Odak" hidden>
+  <div class="ar"><label for="aCal">Çalışma süresi (dk)</label><input class="in" id="aCal" type="number" min="1" max="180"></div>
+  <div class="ar"><label for="aMola">Mola süresi (dk)</label><input class="in" id="aMola" type="number" min="1" max="180"></div>
+  <div class="ar"><label for="aHedef">Günlük hedef (tur)<small>kart büyükken ilerlemesi görünür</small></label><input class="in" id="aHedef" type="number" min="1" max="20"></div>
+  </section>
+  <section class="ayBol" data-b="bolge" role="tabpanel" aria-label="Dil ve bölge" hidden>
+  <div class="ar"><label for="aDil">Dil / Language<small>uygulama yeniden yüklenir / the app reloads</small></label><select class="in" id="aDil"><option value="">Windows</option><option value="en">English</option><option value="es">Español</option><option value="pl">Polski</option><option value="tr">Türkçe</option></select></div>
+  <div class="ar"><label for="aSehir">Hava durumu şehri</label><div class="arL"><input class="in" id="aSehir" maxlength="80"><button class="btn" type="button" id="aSehirL">Listeden seç</button></div></div>
+  <div class="ar"><label for="aSaat2">İkinci saat<small>saat kartında; aynı saat dilimindeysen Türkiye gösterilir</small></label><select class="in" id="aSaat2"></select></div>
+  <p class="m">Saat biçimi, haftanın ilk günü, hava birimleri ve resmî tatiller ilgili kartın ayarlarındadır.</p>
+  </section>
+  <section class="ayBol" data-b="genel" role="tabpanel" aria-label="Sistem" hidden>
+  <h3>Başlangıç ve pencere</h3>
+  <div class="ar"><span>Windows açılınca başlat<small>tepside, pencere açılmadan başlar</small></span><button class="sw" role="switch" id="aBaslat" aria-label="Windows açılınca başlat"></button></div>
+  <div class="ar"><span>Kapat düğmesi<small>RYOCS tepside çalışmaya devam eder; çıkmak için simgeye sağ tıklayın</small></span></div>
+  <h3>Klavye</h3>
+  <div class="ar"><span>Göster / gizle<small id="aKisa">her yerden</small></span><select class="in" id="aKbd" aria-label="Göster / gizle kısayolu"></select></div>
+  <p class="m">Ctrl+F ara · Ctrl+N yeni öğe · Ctrl+, ayarlar · F5 yenile<br>Göreve çift tık: düzenle · Sağ tık: menü · Alt+↑/↓: görevi taşı<br>Notlarda Ctrl+Enter: yapılacak kutusu ekle / işaretle</p>
+  <h3>Geliştirici</h3>
+  <div class="ar"><span>Geliştirici seçenekleri<small>tanı ve test araçlarını gösterir; Ctrl+F aramasında da çıkarlar</small></span><button class="sw" role="switch" id="aGelis" aria-label="Geliştirici seçenekleri"></button></div>
+  <div id="aGelisAlan" hidden>
+  <div class="ar"><span>Kare hızı<small>animasyonlar takılıyorsa: 3 sn olduğu gibi, 3 sn arka plan gizli ölçer</small></span><button class="btn" id="aKare">Ölç</button></div>
+  <div class="ar"><span>Yerleşim<small>kartlar üst üste biniyorsa: sütunlardaki kartları ve çakışmaları listeler</small></span><button class="btn" id="aYerOlc">Denetle</button></div>
+  </div>
+  <h3>Hakkında</h3>
+  <div class="ar"><span>Güncellemeler<small id="aGunD"></small></span><button class="btn" id="aGunB">Şimdi denetle</button></div>
+  <p class="m" id="surum"></p>
+  <p class="m">Yer listeleri: GeoNames (CC BY 4.0)</p>
+  </section>
+  <section class="ayBol" data-b="hesaplar" role="tabpanel" aria-label="Hesaplar" hidden>
+  <div class="ar"><span>Google Takvim<small id="h_google"></small></span><div class="grp"><button class="btn" id="k_google" hidden title="Kurulum adımları ve istemci kimliği">Kimlikler</button><button class="btn" id="b_google">Bağla</button></div></div>
+  <div class="ar"><span>Ek Gmail hesapları<small>yalnızca mail; takvim ana Google hesabında kalır</small></span><div class="grp"><button class="btn" id="k_microsoft" hidden title="Outlook uygulama kaydı ve kurulum adımları">Outlook kimliği</button><button class="btn" id="b_posta">Gmail ekle</button><button class="btn" id="b_outlook" hidden>Outlook ekle</button></div></div>
+  <div id="aPosta"></div>
+  <div class="ar"><span>Spotify<small id="h_spotify"></small></span><div class="grp"><button class="btn" id="k_spotify" hidden title="Kurulum adımları ve istemci kimliği">Kimlikler</button><button class="btn" id="b_spotify">Bağla</button></div></div>
+  <div class="ar"><span>Gelişmiş<small>kimlikleri config.json dosyasında elle düzenle</small></span><button class="btn" id="aCfg">Dosyayı aç</button></div>
+  </section>
+  <section class="ayBol" data-b="gizlilik" role="tabpanel" aria-label="Gizlilik ve güvenlik" hidden>
+  <div class="ar"><span>PIN kilidi<small id="aPinD"></small></span><div class="grp"><button class="btn" id="aPin"></button><button class="btn" id="aPinSil">Kaldır</button></div></div>
+  <div class="ar"><span>Şifreleme<small>veriler bu Windows hesabına kilitli; Windows yeniden kurulursa yalnız dışa aktarılan dosya açılır</small></span></div>
+  <p class="m">Pano geçmişi bellekte tutulur ve RYOCS kapanınca silinir; yalnız sabitlediklerin şifreli olarak saklanır. Dışa aktarılan dosya ve parolasız OneDrive kopyası şifresizdir.</p>
+  </section>
+  <section class="ayBol" data-b="veri" role="tabpanel" aria-label="Veri ve yedekler" hidden>
+  <div class="ar"><label for="aYedekSec">Yedekten geri yükle<small>her gün otomatik, son 14 gün</small></label><div class="grp"><select class="in" id="aYedekSec"></select><button class="btn" id="aGeri">Yükle</button></div></div>
+  <div class="ar"><span>OneDrive ile eşitle<small id="aEsD">kapalı</small></span><div class="grp"><button class="btn" id="aEsCoz" hidden>Çöz…</button><button class="btn" id="aEsPar" hidden>Parola…</button><button class="sw" role="switch" id="aEs" aria-checked="false" aria-label="OneDrive ile eşitle"></button></div></div>
+  <div class="ar"><span>Yedek klasörü</span><button class="btn" id="aYedek">Klasörü aç</button></div>
+  <div class="ar"><span>Hata kaydı<small>bir sorunu bildirirken işe yarar</small></span><button class="btn" id="aLog">Aç</button></div>
+  <div class="ar"><span>Dışa / içe aktar<small>tüm veriler tek bir JSON dosyasında, şifresiz: güvenli bir yerde sakla</small></span><div class="grp"><button class="btn" id="aDis">Dışa aktar</button><button class="btn" id="aIc">İçe aktar</button><input type="file" id="aDosya" accept=".json,application/json" hidden></div></div>
+  </section>
+  </div>
+</div></dialog>
+<dialog id="sor"></dialog>
+<dialog id="sor2"></dialog>
+<dialog id="kilit" aria-labelledby="kilitB"><form class="ic"><div class="avatar" aria-hidden="true"></div><h1 id="kilitB"></h1><input class="in" id="kilitPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN" placeholder="PIN"><p class="m" id="kilitHata" aria-live="polite"></p></form></dialog>
+<div id="menu" class="menu" popover role="menu"></div>
+<div id="araSonuc" class="araSonuc" role="listbox" hidden></div>
+<div id="tost" popover="manual" role="status"></div>
+
+<script>
+<!--ANA-->
+</script>
+</body>
+</html>

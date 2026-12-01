@@ -1,6 +1,6 @@
 """Polish and Spanish texts: src/dil/pl.json and es.json map each English text of the app to its translation.
 
-The English texts are collected from src/ui.html (the second argument of L, Lf and Ln, the values of the static table T)
+The English texts are collected from src/ui/ (index.html and ts/*.ts) (the second argument of L, Lf and Ln, the values of the static table T)
 and src/main.rs (the second argument of l("tr", "en")).
 
   python tools/ceviri.py            report missing and unused keys per language (exit 1 if any is missing)
@@ -8,6 +8,7 @@ and src/main.rs (the second argument of l("tr", "en")).
   python tools/ceviri.py temizle    drop unused keys from both files
 """
 import json
+import glob
 import os
 import re
 import sys
@@ -30,11 +31,11 @@ def coz(s):
 
 def tara():
     """(texts, texts after a number, calls the dictionary cannot match)."""
-    ui = open(os.path.join(KOK, 'src', 'ui.html'), encoding='utf-8').read()
+    ui = ''.join(open(f, encoding='utf-8').read() for f in [os.path.join(KOK, 'src', 'ui', 'index.html')] + sorted(glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True)))
     rs = open(os.path.join(KOK, 'src', 'main.rs'), encoding='utf-8').read()
     # L('tr','en'), Lf('tr','en',...) (fills {0}, {1}…) and Ln('tr','en',n) (text after the number n); either text in '' or ""
     q = '(?:' + JS + '|' + RS + ')'
-    ui_k = re.compile(r'\bL([fn]?)\(' + q + ',' + q + r'[,)]')
+    ui_k = re.compile(r'\bL([fn]?)\(\s*' + q + r'\s*,\s*' + q + r'\s*[,)]')
     rs_k = re.compile(r'\bl\(\s*' + RS + r',\s*' + RS + r'\s*\)')
     bul = list(ui_k.finditer(ui))
     k = {coz(m[4] or m[5]) for m in bul}

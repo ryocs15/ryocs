@@ -1,0 +1,22 @@
+/* Search results: grouped list below the search box */
+.araSonuc{position:fixed;z-index:40;width:420px;max-height:min(62vh,520px);overflow:auto;padding:8px;border-radius:20px;background:var(--bg);box-shadow:0 18px 44px rgba(0,0,0,.22),var(--up-s);animation:pop .14s var(--yay)}
+:root[data-skin=cam]:not([data-theme=dark]) .araSonuc{background:var(--cam),rgba(246,247,250,.7);backdrop-filter:blur(26px) saturate(1.5)}
+.araSonuc h6{margin:8px 10px 4px;font-size:11px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--mu)}
+.araSonuc button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:12px;background:none;text-align:left;min-width:0}
+.araSonuc button[aria-selected=true]{background:var(--ln)}
+.araSonuc .si{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:6px;font-size:14px;font-style:normal}
+.araSonuc img.si{object-fit:contain}
+.araSonuc .si svg{width:15px;height:15px;fill:var(--mu)}
+.araSonuc b{font-weight:400;flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.araSonuc small{color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.araSonuc mark{background:color-mix(in srgb,var(--tu) 35%,transparent);color:inherit;border-radius:3px}
+.araSonuc .ipucu{display:flex;justify-content:center;gap:14px;padding:8px 6px 2px;font-size:11px;color:var(--mu);border-top:1px solid var(--ln);margin-top:6px}
+.araSonuc kbd{font:11px Consolas,monospace;padding:0 5px;border-radius:5px;box-shadow:var(--in)}
+.vurgu{animation:vurgu 1.4s ease}
+@keyframes vurgu{0%,60%{background:color-mix(in srgb,var(--tu) 28%,transparent)}100%{background:transparent}}
+/* Screen size rules come last: they always beat base rules with the same selector */
+@media (max-height:860px){.clock{padding:12px 18px}.dial{width:96px;height:96px}.date b{font-size:26px}}
+@media (max-height:800px){.card{padding:15px 16px}.clock{padding:10px 16px}.dial{width:80px;height:80px}.date b{font-size:24px}.now b{font-size:28px}.saatlik{padding:4px 0}}
+@media (max-width:1200px){main{grid-template-columns:276px minmax(0,1fr) 250px}#tform .btn,#sayac{display:none}#tform{grid-template-columns:minmax(0,1fr) auto}#sp img,#sp .noart{display:none}.odak .halka{width:80px;height:80px}.odak .halka b{font-size:19px}.odak .rb{width:34px;height:34px}.head{column-gap:5px}.head .btn{padding:5px 9px}.head .rb{width:28px;height:28px}} /* the calendar header fits in the narrow left column (English labels are longer) */
+@media (max-height:800px){.grid button{height:27px}.head h1{font-size:17px}}
+@media (max-height:760px){.dial{display:none}.date{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;text-align:left}.date span{display:inline}.date b{order:-1}.grid button{height:25px}.panel{gap:8px}} /* short screen: leave room for the event list, the clock stays digital */

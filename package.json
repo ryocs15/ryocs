@@ -1,0 +1,14 @@
+{
+  "name": "ryocs-ui",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node tools/paketle.mjs",
+    "build:test": "node tools/paketle.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2"
+  }
+}

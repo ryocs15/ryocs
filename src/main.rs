@@ -2349,7 +2349,7 @@ fn handle(mut req: Request) {
     const HTML: &str = "text/html; charset=utf-8";
 
     if !post && path == "/" {
-        return send(req, 200, HTML, include_str!("ui.html").replace("__BOLGE__", &bolge()).replacen("__SOZ__", &soz_js(), 1));
+        return send(req, 200, HTML, include_str!("ui.gen.html").replace("__BOLGE__", &bolge()).replacen("__SOZ__", &soz_js(), 1));
     }
     if let (false, Some(ad)) = (post, path.strip_prefix("/yazi/")) {
         let Some((_, b)) = YAZILAR.iter().find(|y| y.0 == ad) else { return send(req, 404, "text/plain", "yok".into()) };
@@ -2905,7 +2905,7 @@ mod tests {
 
     #[test]
     fn yazilar_gomulu() {
-        let ui = include_str!("ui.html");
+        let ui = include_str!("ui.gen.html");
         for (ad, b) in YAZILAR {
             assert!(b.starts_with(b"wOF2") && ui.contains(&format!("/yazi/{ad}")), "{ad}");
         }
@@ -2922,7 +2922,7 @@ mod tests {
     fn api_anahtarsiz_kapali() {
         assert!(anahtar_gerekli("/api/state") && anahtar_gerekli("/api/uygulama") && anahtar_gerekli("/api/favicon"));
         assert!(!anahtar_gerekli("/") && !anahtar_gerekli("/callback/google") && !anahtar_gerekli("/api/show"));
-        assert!(ANAHTAR.len() >= 40 && !include_str!("ui.html").contains(ANAHTAR.as_str()));
+        assert!(ANAHTAR.len() >= 40 && !include_str!("ui.gen.html").contains(ANAHTAR.as_str()));
     }
 
     #[test]
@@ -2955,8 +2955,8 @@ mod tests {
     fn bolge_yalniz_ulke_kodu() {
         assert_eq!([bolge_kodu("TR"), bolge_kodu("001"), bolge_kodu("tr"), bolge_kodu("")], ["TR", "", "", ""]);
         assert!(bolge().is_empty() || bolge().len() == 2); // the real Windows setting
-        assert!(include_str!("ui.html").matches("__BOLGE__").count() == 1); // exactly one placeholder is replaced
-        assert!(include_str!("ui.html").matches("__SOZ__").count() == 1);
+        assert!(include_str!("ui.gen.html").matches("__BOLGE__").count() == 1); // exactly one placeholder is replaced
+        assert!(include_str!("ui.gen.html").matches("__SOZ__").count() == 1);
         for d in ["pl", "es"] { assert!(SOZ[d].is_object(), "src/dil/{d}.json is not a JSON object"); }
         assert!(!soz_js().contains("</"));
     }

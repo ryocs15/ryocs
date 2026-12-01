@@ -19,6 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+
+      - name: UI source
+        run: |
+          npm ci
+          npm run check
+          npm run build
+          git diff --exit-code src/ui.gen.html
+
       - name: Clippy
         run: cargo clippy --release --locked -- -D warnings
 

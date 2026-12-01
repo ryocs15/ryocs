@@ -1,4 +1,4 @@
-"""Headless UI tests for src/ui.html.
+"""Headless UI tests for src/ui.gen.html.
 
 Builds the page with stubbed /api answers and demo data, then runs every tests/ui/*.test.js in headless Edge.
 Usage:  python tests/ui/calis.py [name ...]     (no names: all tests; the JS syntax is checked with node first)
@@ -63,7 +63,7 @@ def doldur(kalip, *degerler):
 
 
 def sayfa(test, dil):
-    s = open(os.path.join(KOK, 'src', 'ui.html'), encoding='utf-8').read()
+    s = open(os.path.join(KOK, 'src', 'ui.gen.html'), encoding='utf-8').read()
     # the dictionaries go in as the server does (src/main.rs soz_js)
     soz = {d: json.load(open(os.path.join(KOK, 'src', 'dil', d + '.json'), encoding='utf-8')) for d in ('pl', 'es')}
     s = s.replace('__SOZ__', js(soz), 1)
@@ -110,7 +110,7 @@ def sozdizimi():
     if not shutil.which('node'):
         print('SKIP js syntax (node not found)')
         return True
-    s = open(os.path.join(KOK, 'src', 'ui.html'), encoding='utf-8').read()
+    s = open(os.path.join(KOK, 'src', 'ui.gen.html'), encoding='utf-8').read()
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
         f.write('\n'.join(re.findall(r'<script>(.*?)</script>', s, re.S)))
     r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
