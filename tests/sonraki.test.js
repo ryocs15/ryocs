@@ -1,7 +1,8 @@
 // Self-check for the "next time" calculation of repeating tasks. Run: node tests/sonraki.test.js
-// The functions are taken from the source src/ui/ts/main.ts (the bundled page is reformatted by esbuild), so the tested code is the app's.
+// The functions are taken from the sources src/ui/ts/*.ts (the bundled page is reformatted by esbuild), so the tested code is the app's.
 const fs = require('fs'), assert = require('assert');
-const s = fs.readFileSync(__dirname + '/../src/ui/ts/main.ts', 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
+const d = __dirname + '/../src/ui/ts/';
+const s = fs.readdirSync(d).filter(f => f.endsWith('.ts')).map(f => fs.readFileSync(d + f, 'utf8')).join('\n').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
 const al = (bas, son) => { const i = s.indexOf(bas); assert(i >= 0, bas); return s.slice(i, s.indexOf(son, i) + son.length); };
 const kur = dil => new Function(`const DIL='${dil}',L=(tr,en)=>DIL==='tr'?tr:en,LOC=DIL==='tr'?'tr-TR':'en-US',iki=n=>String(n).padStart(2,'0');` + al('const gunStr=', '\n') + al('const saat24=d=>', '\n') + al('const yerel=', '\n')
   + al("const GUNK=", '\n') + al('const tekGun=', '\n') + al('const tekAd=', '\n') + al('const tekCoz=', '\n') + al('function sonraki(', '\n}\n')

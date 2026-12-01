@@ -1,0 +1,58 @@
+// @ts-nocheck
+import { baslikRengi } from './titlebar';
+import { K, gunStr } from './core';
+import { saatYuz } from './clock';
+import { havaV } from './weather';
+import { A, S } from './state';
+import { arkaRastgele } from './background';
+import { kartAyarUygula } from './cards';
+import { setters } from './test';
+
+// Ayarlar
+// S.tema: one of TEMALAR (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
+export const geceMi=()=>{const n=new Date(),d=havaV?.daily;
+  if(d?.sunrise?.[0]&&gunStr(new Date(d.sunrise[0]))===gunStr(n))return n<new Date(d.sunrise[0])||n>=new Date(d.sunset[0]);
+  const s=n.getHours();return s<7||s>=19}; // without weather data, day is 07–19
+export function temaHedef(){
+  const t=S?.tema||'';if(t!=='auto'&&t!=='gunes')return TEMALAR[t]?t:'';
+  const gece=t==='auto'?matchMedia('(prefers-color-scheme: dark)').matches:geceMi(),v=gece?A('temaGece')??'dark':A('temaGunduz')??'';
+  return TEMALAR[v]?v:gece?'dark':'';
+}
+// Primary button text: whether white or dark reads better on the accent (custom colours included)
+export function yaziRengi(){
+  const h=getComputedStyle(K).getPropertyValue('--ye').trim(),m=/^#?([\da-f]{6})$/i.exec(h);if(!m)return K.style.removeProperty('--yeYazi');
+  const c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
+  K.style.setProperty('--yeYazi',1.05/(L+.05)>=4.5?'#fff':`color-mix(in srgb,${h},#000 ${L>.35?72:85}%)`);
+}
+export function ayarUygula(){
+  const T=temaHedef(),koyu=!!TEMALAR[T].k;
+  K.dataset.theme=koyu?'dark':'';K.dataset.palet=T;
+  K.dataset.anim=(A('anim')??!matchMedia('(prefers-reduced-motion: reduce)').matches)?'':'off';
+  K.dataset.skin=A('cam')?'cam':'';K.dataset.uyg=A('uygBoyut')||'';K.dataset.arka=A('arka')==='rastgele'?arkaRastgele():A('arka')||'isik';
+  if(A('vurgu'))K.style.setProperty('--ye',A('vurgu'));else K.style.removeProperty('--ye');
+  yaziRengi();kartAyarUygula();
+  try{localStorage.tema=koyu?'dark':'light';localStorage.palet=T;localStorage.anim=K.dataset.anim;localStorage.skin=K.dataset.skin}catch{}
+  saatYuz();
+  baslikRengi(); // the window's title bar follows the theme too
+}
+// Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
+export function temaGecis(x=innerWidth/2,y=innerHeight/2){
+  const gor=()=>K.dataset.theme+'|'+K.dataset.skin+'|'+K.dataset.palet,once=gor();
+  if(!document.startViewTransition||K.dataset.anim==='off')return ayarUygula();
+  K.classList.add('temaGec');
+  const t=document.startViewTransition(ayarUygula);
+  t.ready.then(()=>{
+    if(once===gor())return; // the look did not change (e.g. System = Light)
+    const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    K.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.45,0,.2,1)',pseudoElement:'::view-transition-new(root)'});
+  }).catch(()=>{});
+  t.finished.finally(()=>K.classList.remove('temaGec'));
+}
+// wiring, run once by main.ts at startup
+export function initTheme(){
+matchMedia('(prefers-color-scheme: dark)').onchange=()=>S&&temaGecis();
+}
+// Test build only (the shipped build drops this label): R.set rebinds the state tests replace
+TEST: Object.assign(setters, {
+  temaGecis: (v) => (temaGecis = v),
+});

@@ -1,7 +1,7 @@
 """Headless UI tests for src/ui.gen.html.
 
 Builds the page with stubbed /api answers and demo data, then runs every tests/ui/*.test.js in headless Edge.
-Usage:  python tests/ui/calis.py [name ...]     (no names: all tests; the JS syntax is checked with node first)
+Usage:  python tests/ui/calis.py [name ...]     (no names: all tests; the JS syntax and the bundler's export check run with node first)
 
 A test file is the body of an async function. Helpers on window.RT:
   RT.esit(name, actual, expected)   deep equality through JSON
@@ -138,12 +138,20 @@ def sozdizimi():
     return r.returncode == 0 and not yutulan
 
 
+def export_check():
+    """The bundler refuses a name exported by two modules (tests/exports.test.mjs)."""
+    r = subprocess.run(['node', os.path.join(KOK, 'tests', 'exports.test.mjs')], capture_output=True, text=True)
+    print('PASS exports' if r.returncode == 0 else 'FAIL exports\n' + r.stdout + r.stderr)
+    return r.returncode == 0
+
+
 def main():
     if not EDGE:
         print('SKIP ui tests: Microsoft Edge not found')
         return 0
     subprocess.run('npm run build:test', shell=True, cwd=KOK, check=True)
     ok = sozdizimi()
+    ok = export_check() and ok
     sys.path.insert(0, os.path.join(KOK, 'tools'))
     import ceviri
     ok = ceviri.denetle() and ok

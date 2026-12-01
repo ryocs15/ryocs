@@ -1,6 +1,6 @@
 """Polish and Spanish texts: src/dil/pl.json and es.json map each English text of the app to its translation.
 
-The English texts are collected from src/ui/ (index.html and ts/*.ts) (the second argument of L, Lf and Ln, the values of the static table T)
+The English texts are collected from src/ui/ (index.html and ts/*.ts: the second argument of L, Lf and Ln; ts/texts.json: the static HTML texts)
 and src/main.rs (the second argument of l("tr", "en")).
 
   python tools/ceviri.py            report missing and unused keys per language (exit 1 if any is missing)
@@ -40,8 +40,7 @@ def tara():
     bul = list(ui_k.finditer(ui))
     k = {coz(m[4] or m[5]) for m in bul}
     sayili = {coz(m[4] or m[5]) for m in bul if m[1] == 'n'}
-    i = ui.index('const T={') + len('const T=')
-    k |= set(json.JSONDecoder().raw_decode(ui, i)[0].values())
+    k |= set(json.load(open(os.path.join(KOK, 'src', 'ui', 'ts', 'texts.json'), encoding='utf-8')).values())
     k |= {coz(m[2]) for m in rs_k.finditer(rs)}
     # a call whose text is not one plain literal (a template, a joined string, a raw string) never finds its translation
     def kacan(metin, desen, cagri):
