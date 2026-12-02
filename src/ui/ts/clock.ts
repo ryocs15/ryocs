@@ -124,7 +124,7 @@ export const kartMenuOgeleri=(k: string): MenuEntry[]=>[[KART_AD[k]+L(' ayarlar�
   A('kartBoy')?.[k]||A('kartMin')?.[k]?[L('Boyutu sıfırla','Reset size'),()=>kartBoyDeg(k,0)]:0,[L('Kartı kapat','Close card'),()=>kartAc(k,false)]];
 export const kartAltMenu=(k: string): MenuItem=>[L('Kart','Card'),kartMenuOgeleri(k)];
 // A titled group of items: 2+ get a header, a lone item only a separator, none nothing (falsy entries are dropped)
-export const grup=(b: string,...o: (MenuEntry|false|undefined|null)[])=>{o=o.filter(Boolean);return o.length>1?[null,b,...o]:o.length?[null,...o]:[]};
+export const grup=(b: string,...o: (MenuEntry|false|undefined|null)[]): MenuEntry[]=>{o=o.filter(Boolean);return o.length>1?[null,b,...o as MenuEntry[]]:o.length?[null,...o as MenuEntry[]]:[]};
 export function saatMenu(x: number,y: number){
   const m=SAAT_MOD[A('saatModel') as string]?A('saatModel') as string:'sade',sec=(k: string,v: string|boolean)=>()=>{(S.ayar as Record<string,unknown>)[k]=v;saatYuz();tick();kaydet()},
     mod=([k,ad]: [string,string]): MenuItem=>[ad,sec('saatModel',k),k===m?'sec':''],ml=Object.entries(SAAT_MOD);

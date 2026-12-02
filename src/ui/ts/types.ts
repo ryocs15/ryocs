@@ -86,6 +86,7 @@ export interface CalTime { date?: string; dateTime?: string; timeZone?: string }
 export interface CalEvent {
   id: string; _t: string; summary?: string; start: CalTime; end?: CalTime;
   description?: string; location?: string; htmlLink?: string; recurringEventId?: string; recurrence?: string[]; eventType?: string;
+  hangoutLink?: string; conferenceData?: { entryPoints?: { entryPointType: string; uri: string }[] };
   extendedProperties?: { private?: Record<string, string> };
 }
 export interface CalInfo { id: string; summary?: string; ad?: string; [k: string]: unknown }

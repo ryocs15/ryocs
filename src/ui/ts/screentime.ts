@@ -33,7 +33,7 @@ export function ekranAdYaz(p,yeni){
   }
   S.ayar.ekranAd=ad;kaydet();ekranCiz();
 }
-export async function ekranAyar(sil){ekranCiz(await api('/api/ekran',{acik:!!S&&kartAcik('ekran'),...sil?{sil:true}:{}}))}
+export async function ekranAyar(sil?: boolean){ekranCiz(await api('/api/ekran',{acik:!!S&&kartAcik('ekran'),...sil?{sil:true}:{}}))}
 export async function ekran(){if(S&&kartAcik('ekran')&&(!gizliMi()||+A('ekranToplam')>0||Object.keys(A('ekranSinir')||{}).length))ekranCiz(await api('/api/ekran',{}))}
 export function ekranCiz(r){
   if(r){if(r.durum!=='ok'||!r.veri?.gunler)return ekYaz('#ekran',L('<p class="m">Ekran süresi okunamadı.</p>','<p class="m">Could not read screen time.</p>'));ekranV=r.veri}

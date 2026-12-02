@@ -10,7 +10,8 @@ import { kartAcik } from './cards';
 import { setters } from './test';
 // Currency and gold: USD/EUR from the TCMB daily rate (renewed at 15:30 on working days; on weekends the last working day),
 // gram gold is computed from the gold-api.com ounce price (ounce × dollar ÷ 31.1035). The last successful data is in localStorage.
-export let kurV=null,kurHata=false;try{kurV=JSON.parse(localStorage.kur||'null');if(!kurV?.k)kurV=null}catch{} // cache from before 1.1 (no k) is dropped
+export let kurV: any=null,kurHata=false; // TODO typed in the currency batch
+;try{kurV=JSON.parse(localStorage.kur||'null');if(!kurV?.k)kurV=null}catch{} // cache from before 1.1 (no k) is dropped
 // TCMB: per currency, TL for one unit (JPY is quoted per 100): s selling, a buying, e banknote selling
 // codes the central bank lacks (e.g. PLN) are cross-calculated from world rates per dollar: TL per X = TL per USD ÷ X per USD
 export const capraz=(k,dunya,f)=>Object.entries(dunya&&typeof dunya==='object'?dunya:{}).filter(([c,r])=>/^[A-Z]{3}$/.test(c)&&r>0&&!k[c]&&c!=='TRY').map(([c,r])=>(k[c]=f(r),c));
