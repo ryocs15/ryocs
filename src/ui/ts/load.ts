@@ -50,7 +50,7 @@ export async function yukle(){
     yerlesimUygula();ciz();notCiz();linkCiz();uygCiz();ayarUygula();hatirlat();odakCiz();odakIstat();
   }
   // let the splash animation finish (at least ~1.7 s), then it fades while the panel entrance plays
-  setTimeout(()=>{K.classList.add('hazir');$('#acilis').classList.add('bitti');setTimeout(()=>$('#acilis').remove(),600);if(S&&A('ad')===undefined&&!kilitli)adSor();else if(S&&!kilitli){esitleBildir();turGoster()}},Math.max(0,(K.dataset.anim==='off'?300:1700)-(performance.now()-acilisT)));
+  setTimeout(()=>{K.classList.add('hazir');$('#acilis')!.classList.add('bitti');setTimeout(()=>$('#acilis')!.remove(),600);if(S&&A('ad')===undefined&&!kilitli)adSor();else if(S&&!kilitli){esitleBildir();turGoster()}},Math.max(0,(K.dataset.anim==='off'?300:1700)-(performance.now()-acilisT)));
 }
 export function adKaydet(a: string|null|undefined){a=String(a||'').trim().slice(0,40);S.ayar.ad=a;setAdO(a);onbSakla();kaydet();tick();profilCiz()}
 // A few tips, once (S.ayar.tur); people updating from an older version see them once too

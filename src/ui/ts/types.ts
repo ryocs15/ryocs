@@ -38,14 +38,14 @@ export interface Settings {
   sutunEn?: { sol?: number; sag?: number }; yanOran?: Record<string, number>;
   yerlesim?: Record<string, string[]>; yerYedek?: LayoutBackup[]; uygBoyut?: string;
   sehirler?: (Place | string)[]; yerUlke?: string; birim?: string; havaGun?: boolean; haftaBasi?: string; tatil?: string; gizliTakvim?: string[];
-  etk?: boolean; etkDk?: number; havaUyari?: boolean; havaAksam?: boolean; ozet?: boolean; haftaOzet?: boolean; rahatsiz?: boolean;
+  etk?: boolean; etkDk?: string; havaUyari?: boolean; havaAksam?: boolean; ozet?: boolean; haftaOzet?: boolean; rahatsiz?: boolean;
   stil?: { tur?: Record<string, EventStyle>; ev?: Record<string, EventStyle> };
   mailHesap?: string; mailRenk?: Record<string, string>; mailBildir?: boolean; mailSayi?: number;
   ekranGizli?: string[]; ekranToplam?: number; ekranSinir?: Record<string, number>; ekranAd?: Record<string, string>;
   kurAlarm?: Record<string, CurrencyAlarm>; kurCevir?: boolean; kurListe?: string; kurTaban?: string; kurTur?: string; kurDegisim?: boolean;
   altinBirim?: string; gumus?: boolean;
   haberGizli?: string[]; haberKat?: string; haberKelime?: string; bitenGizle?: boolean;
-  odakNe?: string; calisma?: number; mola?: number; calismaAd?: string; molaAd?: string; odakOto?: boolean; uzunMola?: boolean; uzunAralik?: number; hedef?: number;
+  odakNe?: string; calisma?: number; mola?: number; calismaAd?: string; molaAd?: string; odakOto?: boolean; uzunMola?: number; uzunAralik?: number; hedef?: number;
   notYazi?: string; gelistirici?: boolean; kisayol?: string; tepsiBilgi?: boolean;
 }
 
@@ -111,9 +111,6 @@ export interface Ids {
   arka: HTMLElement;
   baslik: HTMLElement;
   pBuyut: HTMLButtonElement;
-  acilis: HTMLElement;
-  acSelam: HTMLElement;
-  acTarih: HTMLElement;
   yenile: HTMLButtonElement;
   avatar: HTMLButtonElement;
   selam: HTMLElement;
