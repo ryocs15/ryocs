@@ -172,7 +172,7 @@ export async function spMenu(x: number, y: number) {
   menu(x, y, [
     L('Playback'),
     [spDurum!.shuffle ? L('Turn shuffle off') : L('Shuffle'), () => spKomut('shuffle', { on: !spDurum!.shuffle })],
-    [sonraki[1], () => spKomut('repeat', { mod: sonraki[0] })],
+    [sonraki[1], () => spKomut('repeat', { mode: sonraki[0] })],
     ...grup(
       L('Device'),
       ...cihazlar.map((d: any): MenuItem => [
@@ -210,7 +210,7 @@ export async function spBegenOku(uri: string) {
   spBegen = { uri, on: null };
   begenCiz();
   if (!uri) return;
-  const r = await api('/api/spotify/begen_mi', { uri });
+  const r = await api('/api/spotify/liked', { uri });
   if (spBegen.uri === uri && r.status === 'ok' && Array.isArray(r.data)) {
     spBegen.on = !!r.data[0];
     begenCiz();
@@ -222,7 +222,7 @@ export async function spBegenDegistir() {
   if (!uri) return;
   spBegen.on = on;
   begenCiz(); // shown at once; put back if Spotify refuses
-  const r = await api('/api/spotify/' + (on ? 'begen' : 'begenme'), { uri });
+  const r = await api('/api/spotify/' + (on ? 'like' : 'unlike'), { uri });
   if (r.status === 'ok') {
     if (spBegen.uri === uri) tost(on ? L('Added to Liked Songs') : L('Removed from Liked Songs'));
     return;

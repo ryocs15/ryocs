@@ -97,15 +97,17 @@ export async function kur(zorla?: boolean) {
   const b = kurTaban(),
     son = kurUygun(kurV) ? kurV : null,
     capr = !son || [...kurKodlar(), ...(kurTR() ? [] : [b])].some((c) => !son.k[c] || son.w?.includes(c));
-  const r = await api((kurTR() ? '/api/kur' : '/api/kur_ecb') + `?ag=${A('gumus') ? 1 : 0}&dunya=${capr ? 1 : 0}`),
+  const r = await api(
+      (kurTR() ? '/api/rates' : '/api/rates/ecb') + `?silver=${A('gumus') ? 1 : 0}&world=${capr ? 1 : 0}`,
+    ),
     x = r.data || {},
     v =
       r.status !== 'ok'
         ? null
         : typeof x.tcmb === 'string'
-          ? kurAyir(x.tcmb, x.ons, x.ag, x.dunya)
+          ? kurAyir(x.tcmb, x.gold, x.silver, x.world)
           : typeof x.ecb === 'string'
-            ? ecbAyir(x.ecb, x.ons, x.ag, x.dunya)
+            ? ecbAyir(x.ecb, x.gold, x.silver, x.world)
             : null;
   kurHata = !v && (r.status === AG_YOK ? 'ag' : true);
   if (v) {

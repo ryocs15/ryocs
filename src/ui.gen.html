@@ -8051,7 +8051,7 @@ const gunesO = () => {
     else ekYaz("#haberler", L('<p class="m yuk">Loading news…</p>'));
     if (!zorla && Date.now() - (haberT[k] || 0) < (k === "sondakika" ? 18e4 : 9e5)) return;
     $("#hYenile").classList.add("don");
-    const r = await api("/api/haber", { kat: k });
+    const r = await api("/api/news", { category: k });
     $("#hYenile").classList.remove("don");
     if (k !== haberK()) return;
     const l = r.status !== "ok" ? null : k === "sondakika" ? Array.isArray(r.data) && (hbKaynakSay = r.data.length, hbBirlestir(r.data.flatMap((f) => typeof f?.x === "string" ? trtAyir(f.x, String(f.k || "")) : []))) : rssMi(k) ? typeof r.data === "string" && trtAyir(r.data, hKaynak(k)) : (
@@ -8920,7 +8920,9 @@ const gunesO = () => {
     kurCiz();
     if (!zorla && kurUygun(kurV) && Date.now() - kurV.t < 18e5) return;
     const b = kurTaban(), son = kurUygun(kurV) ? kurV : null, capr = !son || [...kurKodlar(), ...kurTR() ? [] : [b]].some((c) => !son.k[c] || son.w?.includes(c));
-    const r = await api((kurTR() ? "/api/kur" : "/api/kur_ecb") + `?ag=${A("gumus") ? 1 : 0}&dunya=${capr ? 1 : 0}`), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? kurAyir(x.tcmb, x.ons, x.ag, x.dunya) : typeof x.ecb === "string" ? ecbAyir(x.ecb, x.ons, x.ag, x.dunya) : null;
+    const r = await api(
+      (kurTR() ? "/api/rates" : "/api/rates/ecb") + `?silver=${A("gumus") ? 1 : 0}&world=${capr ? 1 : 0}`
+    ), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? kurAyir(x.tcmb, x.gold, x.silver, x.world) : typeof x.ecb === "string" ? ecbAyir(x.ecb, x.gold, x.silver, x.world) : null;
     kurHata = !v && (r.status === AG_YOK ? "ag" : true);
     if (v) {
       if (!!v.ecb !== !!kurV?.ecb) kurV = null;
@@ -9454,8 +9456,8 @@ const gunesO = () => {
   // src/ui/ts/update.ts
   var gunV = null;
   var gunYaz = (m) => {
-    $("#aGunD").textContent = m || (gunV ? gunV.yeni ? L("new version available: ") + gunV.son : L("up to date · ") + gunV.surum : "");
-    $("#aGunB").textContent = gunV?.yeni ? L("Update") : L("Check now");
+    $("#aGunD").textContent = m || (gunV ? gunV.newer ? L("new version available: ") + gunV.latest : L("up to date · ") + gunV.version : "");
+    $("#aGunB").textContent = gunV?.newer ? L("Update") : L("Check now");
   };
   var gunKuruyor = false;
   async function gunKur() {
@@ -9464,14 +9466,14 @@ const gunesO = () => {
     gunYaz(L("downloading and checking…"));
     tost(L("Downloading the update…"));
     const k = await kaydetSimdi();
-    const r = k?.status === "ok" ? await api("/api/guncelle", {}) : { status: L("the data could not be saved") };
+    const r = k?.status === "ok" ? await api("/api/update/install", {}) : { status: L("the data could not be saved") };
     if (r.status === "ok") return tost(L("RYOCS is updating and will open again shortly"));
     gunKuruyor = false;
     gunYaz(L("could not update: ") + String(r.status).slice(0, 100));
     tost(L("Could not update: ") + String(r.status).slice(0, 100));
   }
   async function guncelle(elle) {
-    const r = await api("/api/guncelleme");
+    const r = await api("/api/update");
     if (r.status !== "ok") {
       if (elle) gunYaz(L("could not check: ") + String(r.status).slice(0, 80));
       return;
@@ -9484,13 +9486,13 @@ const gunesO = () => {
     } catch {
     }
     gunYaz();
-    if (gunV.yeni && (elle || once !== gunV.son)) {
+    if (gunV.newer && (elle || once !== gunV.latest)) {
       try {
-        localStorage.gunGoster = gunV.son;
+        localStorage.gunGoster = gunV.latest;
       } catch {
       }
-      tost(L("A new version is available: RYOCS ") + gunV.son, L("Update"), gunKur);
-    } else if (elle && !gunV.yeni) tost(L("RYOCS is up to date"));
+      tost(L("A new version is available: RYOCS ") + gunV.latest, L("Update"), gunKur);
+    } else if (elle && !gunV.newer) tost(L("RYOCS is up to date"));
   }
   var gunDenetle = () => {
     let t = 0;
@@ -9501,7 +9503,7 @@ const gunesO = () => {
     if (Date.now() - t > 864e5) guncelle();
   };
   function initUpdate() {
-    $("#aGunB").onclick = () => gunV?.yeni ? gunKur() : guncelle(true);
+    $("#aGunB").onclick = () => gunV?.newer ? gunKur() : guncelle(true);
   }
 
   // src/ui/ts/settings.ts
@@ -10284,7 +10286,7 @@ const gunesO = () => {
     menu(x, y, [
       L("Playback"),
       [spDurum.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spKomut("shuffle", { on: !spDurum.shuffle })],
-      [sonraki2[1], () => spKomut("repeat", { mod: sonraki2[0] })],
+      [sonraki2[1], () => spKomut("repeat", { mode: sonraki2[0] })],
       ...grup(
         L("Device"),
         ...cihazlar.map((d) => [
@@ -10319,7 +10321,7 @@ const gunesO = () => {
     spBegen = { uri, on: null };
     begenCiz();
     if (!uri) return;
-    const r = await api("/api/spotify/begen_mi", { uri });
+    const r = await api("/api/spotify/liked", { uri });
     if (spBegen.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
       spBegen.on = !!r.data[0];
       begenCiz();
@@ -10330,7 +10332,7 @@ const gunesO = () => {
     if (!uri) return;
     spBegen.on = on;
     begenCiz();
-    const r = await api("/api/spotify/" + (on ? "begen" : "begenme"), { uri });
+    const r = await api("/api/spotify/" + (on ? "like" : "unlike"), { uri });
     if (r.status === "ok") {
       if (spBegen.uri === uri) tost(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
       return;

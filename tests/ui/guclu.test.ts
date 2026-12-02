@@ -135,8 +135,8 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   let cevap = { status: 'ok', data: '9.9.9' };
   (window as any).fetch = async (p: any, a: any) => {
     yol.push(p);
-    if (p === '/api/guncelle' || (p === '/api/state' && a?.method === 'POST'))
-      return { json: async () => (p === '/api/guncelle' ? cevap : { status: 'ok' }) };
+    if (p === '/api/update/install' || (p === '/api/state' && a?.method === 'POST'))
+      return { json: async () => (p === '/api/update/install' ? cevap : { status: 'ok' }) };
     return f1(p, a);
   };
   cevap = { status: 'HTTP 404' } as any;
@@ -145,12 +145,12 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   cevap = { status: 'ok', data: '9.9.9' };
   await R.gunKur();
   (window as any).fetch = f1;
-  const i = yol.lastIndexOf('/api/guncelle');
+  const i = yol.lastIndexOf('/api/update/install');
   dogru('saved before installing', yol.slice(0, i).includes('/api/state'));
   dogru('no web page opened', !yol.includes('/api/open'));
   dogru(
     'second click while installing does nothing',
-    (await R.gunKur(), yol.filter((p: any) => p === '/api/guncelle').length === 2),
+    (await R.gunKur(), yol.filter((p: any) => p === '/api/update/install').length === 2),
   );
 }
 // settings: notifications in one place, the new switches use the same keys as the card settings; PIN under privacy
@@ -185,11 +185,14 @@ R.gizlendi(false);
   (window as any).fetch = async (p: any, a: any) => {
     yol.push(p);
     if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'disk dolu' }) };
-    if (p === '/api/guncelle') return { json: async () => ({ status: 'ok' }) };
+    if (p === '/api/update/install') return { json: async () => ({ status: 'ok' }) };
     return f1(p, a);
   };
   await R.gunKur();
   (window as any).fetch = f1;
-  dogru('failed save: no install', !yol.includes('/api/guncelle') && q('#aGunD').textContent.includes('kaydedilemedi'));
+  dogru(
+    'failed save: no install',
+    !yol.includes('/api/update/install') && q('#aGunD').textContent.includes('kaydedilemedi'),
+  );
   R.set({ gunKuruyor: false });
 }

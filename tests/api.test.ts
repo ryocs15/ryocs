@@ -21,8 +21,15 @@ assert.deepStrictEqual(set([...handle.matchAll(/(?:Ok|Err)\([ve]\) => json!\(\{(
 const reply = pages['types.ts'].match(/export interface Reply \{([\s\S]*?)\n\}/)![1];
 for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').test(reply), 'types.ts Reply: ' + k);
 
+// the currency card's query
+for (const k of ['silver', 'world']) assert(handle.includes(`q("${k}")`) && new RegExp('[?&]' + k + '=').test(pages['currency.ts']), 'rates query: ' + k);
+
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['spotify_value', '', 'v ms on mode id uri', 'spotify.ts'],
+  ['news_category', '', 'category', 'news.ts'],
+  ['collect_rates', 'gold silver world', '', 'currency.ts'],
+  ['check_update', 'version latest newer', '', 'update.ts'],
   ['handle', 'status data ~path', 'path admin', 'apps.ts types.ts'],
   ['app_icons', '', 'paths', 'apps.ts'],
   ['desktop_shortcuts', 'name path', '', 'apps.ts'],
@@ -57,12 +64,13 @@ for (const [fns, writes, reads, files] of FIELDS) {
 const VALUES: [string, string][] = [
   ['read unread archive', 'mail.ts'],
   ['none', 'cardoptions.ts'],
+  ['like unlike liked', 'spotify.ts'],
   ['off no_folder remote_newer conflict unreadable password updated remote local', 'sync.ts'],
   ['no_credentials not_connected no_permission', 'core.ts setup.ts settings.ts mail.ts'],
 ];
 for (const [values, files] of VALUES) for (const v of values.split(' ')) {
   assert(rust.includes(`"${v}"`), 'main.rs does not answer ' + v);
-  assert(new RegExp(`'${v}'|\\b${v}:`).test(files.split(' ').map((f) => pages[f]).join('\n')), files + ' does not know ' + v);
+  assert(new RegExp(`['/]${v}'|\\b${v}:`).test(files.split(' ').map((f) => pages[f]).join('\n')), files + ' does not know ' + v);
 }
 
 console.log('api: all checks passed');

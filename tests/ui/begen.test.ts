@@ -38,22 +38,22 @@ let durum: any = {
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 const begen = () => q('#sp .spBegen')?.getAttribute('aria-pressed'),
   sor = (c: any) => istek.filter(([p]: any) => p === '/api/spotify/' + c);
-yanit.begen_mi = { status: 'ok', data: [true] };
+yanit.liked = { status: 'ok', data: [true] };
 R.set({ spMesgul: false });
 await R.spotify('');
 await bek(50);
 esit(
   'liked state comes from the library',
-  [begen(), sor('begen_mi').map((x: any) => x[1])],
+  [begen(), sor('liked').map((x: any) => x[1])],
   ['true', [{ uri: 'spotify:track:A1' }]],
 );
 await R.spotify('');
 await bek(50);
-esit('asked once per track, not on every poll', sor('begen_mi').length, 1);
+esit('asked once per track, not on every poll', sor('liked').length, 1);
 q('#sp .spBegen').click();
 await bek(50);
-esit('click removes it', [begen(), sor('begenme').map((x: any) => x[1].uri)], ['false', ['spotify:track:A1']]);
-yanit.begen = { status: 'no_permission' };
+esit('click removes it', [begen(), sor('unlike').map((x: any) => x[1].uri)], ['false', ['spotify:track:A1']]);
+yanit.like = { status: 'no_permission' };
 q('#sp .spBegen').click();
 await bek(50);
 dogru(
@@ -61,10 +61,10 @@ dogru(
   begen() === 'false' && /connect Spotify again/.test(document.body.innerText),
 );
 durum = { ...durum, item: parca('B2') };
-yanit.begen_mi = { status: 'ok', data: [false] };
+yanit.liked = { status: 'ok', data: [false] };
 await R.spotify('');
 await bek(50);
-esit('next track asks again', [begen(), sor('begen_mi').at(-1)[1].uri], ['false', 'spotify:track:B2']);
+esit('next track asks again', [begen(), sor('liked').at(-1)[1].uri], ['false', 'spotify:track:B2']);
 durum = { ...durum, item: null };
 await R.spotify('');
 await bek(50);

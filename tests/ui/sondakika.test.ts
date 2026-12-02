@@ -24,7 +24,7 @@ let akis = [
 ];
 let cevap = () => ({ status: 'ok', data: akis });
 (window as any).fetch = async (p: any, a: any) =>
-  p === '/api/haber' && JSON.parse(a.body).kat === 'sondakika' ? { json: async () => cevap() } : f0(p, a);
+  p === '/api/news' && JSON.parse(a.body).category === 'sondakika' ? { json: async () => cevap() } : f0(p, a);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.set({ hbGor: {} });
 try {

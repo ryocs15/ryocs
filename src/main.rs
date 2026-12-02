@@ -692,7 +692,7 @@ fn split_yesterday(w: &mut Value) {
 /// shortcut: not an official API; if Bundle changes it the card says "could not load"; switch to an official API/RSS if one appears.
 fn news_category(b: &str) -> &'static str {
     // the category in the request comes only from the allow list: an outside value must not reach the URL path
-    let k = serde_json::from_str::<Value>(b).ok().and_then(|v| v["kat"].as_str().map(String::from)).unwrap_or_default();
+    let k = serde_json::from_str::<Value>(b).ok().and_then(|v| v["category"].as_str().map(String::from)).unwrap_or_default();
     stored::NEWS_CATEGORIES.into_iter().find(|x| *x == k).unwrap_or(stored::NEWS_DEFAULT)
 }
 
@@ -766,8 +766,8 @@ fn check_update() -> Result<Value, String> {
     let latest = r["tag_name"].as_str().and_then(version_numbers).ok_or(l("Could not read the version info"))?;
     let s = format!("{}.{}.{}", latest.0, latest.1, latest.2);
     Ok(json!({
-        "surum": env!("CARGO_PKG_VERSION"), "son": s,
-        "yeni": Some(latest) > version_numbers(env!("CARGO_PKG_VERSION")),
+        "version": env!("CARGO_PKG_VERSION"), "latest": s,
+        "newer": Some(latest) > version_numbers(env!("CARGO_PKG_VERSION")),
     }))
 }
 
@@ -828,7 +828,7 @@ fn collect_rates(name: &str, bank_url: &str, silver: bool, with_world: bool) -> 
     thread::scope(|k| {
         let (o, a, d) = (k.spawn(|| metal_price("XAU")), k.spawn(move || silver.then(|| metal_price("XAG")).flatten()), k.spawn(move || with_world.then(world_rates).flatten()));
         let b = fetch_text(bank_url)?;
-        Ok(json!({ name: b, "ons": o.join().ok().flatten(), "ag": a.join().ok().flatten(), "dunya": d.join().ok().flatten() }))
+        Ok(json!({ name: b, "gold": o.join().ok().flatten(), "silver": a.join().ok().flatten(), "world": d.join().ok().flatten() }))
     })
 }
 
@@ -2342,11 +2342,11 @@ fn spotify_value(cmd: &str, b: &str) -> Result<String, String> {
         "volume" => v["v"].as_u64().filter(|v| *v <= 100).map(|v| v.to_string()).ok_or(l("Invalid volume").into()),
         "seek" => v["ms"].as_u64().filter(|v| *v <= 24 * 3_600_000).map(|v| v.to_string()).ok_or_else(error),
         "shuffle" => v["on"].as_bool().map(|v| v.to_string()).ok_or_else(error),
-        "repeat" => v["mod"].as_str().filter(|m| ["off", "context", "track"].contains(m)).map(String::from).ok_or_else(error),
+        "repeat" => v["mode"].as_str().filter(|m| ["off", "context", "track"].contains(m)).map(String::from).ok_or_else(error),
         // device ids are letters and digits; the id goes into the JSON body
         "transfer" => v["id"].as_str().filter(|i| !i.is_empty() && i.len() <= 128 && i.bytes().all(|c| c.is_ascii_alphanumeric())).map(String::from).ok_or_else(error),
         // the playing track or podcast episode, as Spotify names it (spotify:track:<base62 id>); it goes into the query
-        "begen" | "begenme" | "begen_mi" => v["uri"].as_str()
+        "like" | "unlike" | "liked" => v["uri"].as_str()
             .filter(|u| ["spotify:track:", "spotify:episode:"].iter().any(|o| u.strip_prefix(o).is_some_and(|i| !i.is_empty() && i.len() <= 64 && i.bytes().all(|c| c.is_ascii_alphanumeric()))))
             .map(String::from).ok_or_else(error),
         _ => Ok(String::new()),
@@ -2358,15 +2358,15 @@ fn spotify(cmd: &str, b: &str) -> Result<Value, String> {
     let auth = format!("Bearer {}", token(&provider("spotify")?)?);
     let base = "https://api.spotify.com/v1/me/player";
     // liking needs the library permission added in 1.2.1: an older sign-in has to connect again once
-    if cmd.starts_with("begen") && !read_tokens()["spotify"]["scope"].as_str().is_some_and(|s| s.contains("user-library-modify")) {
+    if matches!(cmd, "like" | "unlike" | "liked") && !read_tokens()["spotify"]["scope"].as_str().is_some_and(|s| s.contains("user-library-modify")) {
         return Err("no_permission".into());
     }
     // the library endpoints Spotify has had since February 2026 (/me/tracks was removed); contains answers [true] or [false]
     let library = "https://api.spotify.com/v1/me/library";
     body(match cmd {
-        "begen_mi" => AGENT.get(&format!("{library}/contains")).query("uris", &value).set("Authorization", &auth).call(),
-        "begen" => AGENT.put(library).query("uris", &value).set("Authorization", &auth).send_string(""),
-        "begenme" => AGENT.delete(library).query("uris", &value).set("Authorization", &auth).call(),
+        "liked" => AGENT.get(&format!("{library}/contains")).query("uris", &value).set("Authorization", &auth).call(),
+        "like" => AGENT.put(library).query("uris", &value).set("Authorization", &auth).send_string(""),
+        "unlike" => AGENT.delete(library).query("uris", &value).set("Authorization", &auth).call(),
         // market: so the hundreds of country codes (available_markets) are not returned; episode: podcasts too (else item is null)
         "" => AGENT.get(base).query("market", "from_token").query("additional_types", "track,episode").set("Authorization", &auth).call(),
         "play" | "pause" => AGENT.put(&format!("{base}/{cmd}")).set("Authorization", &auth).send_string(""),
@@ -2571,9 +2571,9 @@ fn handle(mut req: Request) {
     } else if !post && path == "/api/places/search" {
         url::Url::parse(&format!("{ORIGIN}{url}")).map_err(|e| e.to_string())
             .and_then(|u| search_city(&u.query_pairs().find(|(k, _)| k == "q").map(|(_, v)| v.into_owned()).unwrap_or_default()))
-    } else if !post && path == "/api/guncelleme" {
+    } else if !post && path == "/api/update" {
         check_update()
-    } else if post && path == "/api/guncelle" {
+    } else if post && path == "/api/update/install" {
         install_update()
     } else if !post && path == "/api/mail" {
         mail(url::Url::parse(&format!("{ORIGIN}{url}")).ok().and_then(|u| u.query_pairs().find(|(k, _)| k == "n").and_then(|(_, v)| v.parse().ok())).unwrap_or(15))
@@ -2581,9 +2581,9 @@ fn handle(mut req: Request) {
         mail_action(&b)
     } else if post && path == "/api/mail/remove" {
         remove_mail_account(&b)
-    } else if let (false, "/api/kur" | "/api/kur_ecb") = (post, path) {
+    } else if let (false, "/api/rates" | "/api/rates/ecb") = (post, path) {
         let q = |k: &str| url.split_once('?').is_some_and(|(_, s)| url::form_urlencoded::parse(s.as_bytes()).any(|(a, b)| a == k && b == "1"));
-        if path == "/api/kur" { rates(q("ag"), q("dunya")) } else { rates_ecb(q("ag"), q("dunya")) }
+        if path == "/api/rates" { rates(q("silver"), q("world")) } else { rates_ecb(q("silver"), q("world")) }
     } else if !post && path == "/api/system" {
         Ok(system_info())
     } else if post && path == "/api/clipboard" {
@@ -2599,7 +2599,7 @@ fn handle(mut req: Request) {
         serde_json::from_str::<Value>(&b).ok().filter(Value::is_object).ok_or("geçersiz".to_string()).and_then(|v| write_json(stored::file::CACHE, &v)).map(|_| Value::Null)
     } else if post && path == "/api/klasor" {
         quiet("explorer").arg(dir()).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
-    } else if post && path == "/api/haber" {
+    } else if post && path == "/api/news" {
         news(&b)
     } else if post && path == "/api/calendar" {
         calendar(&b)
@@ -3429,13 +3429,13 @@ mod tests {
         assert_eq!(spotify_value("seek", r#"{"ms":61000}"#), Ok("61000".into()));
         assert!(spotify_value("seek", r#"{"ms":-1}"#).is_err() && spotify_value("volume", r#"{"v":101}"#).is_err());
         assert_eq!(spotify_value("shuffle", r#"{"on":true}"#), Ok("true".into()));
-        assert_eq!(spotify_value("repeat", r#"{"mod":"track"}"#), Ok("track".into()));
-        assert!(spotify_value("repeat", r#"{"mod":"all&x=1"}"#).is_err());
+        assert_eq!(spotify_value("repeat", r#"{"mode":"track"}"#), Ok("track".into()));
+        assert!(spotify_value("repeat", r#"{"mode":"all&x=1"}"#).is_err());
         assert!(spotify_value("transfer", r#"{"id":"a1b2"}"#).is_ok() && spotify_value("transfer", r#"{"id":"../x"}"#).is_err());
-        assert_eq!(spotify_value("begen", r#"{"uri":"spotify:track:7a3LWj5xSFhFRYmztS8wgK"}"#), Ok("spotify:track:7a3LWj5xSFhFRYmztS8wgK".into()));
-        assert!(spotify_value("begen_mi", r#"{"uri":"spotify:episode:0Q86acNRm6V9GYx55SXKwf"}"#).is_ok());
+        assert_eq!(spotify_value("like", r#"{"uri":"spotify:track:7a3LWj5xSFhFRYmztS8wgK"}"#), Ok("spotify:track:7a3LWj5xSFhFRYmztS8wgK".into()));
+        assert!(spotify_value("liked", r#"{"uri":"spotify:episode:0Q86acNRm6V9GYx55SXKwf"}"#).is_ok());
         for u in ["spotify:track:", "spotify:track:a&uris=spotify:track:b", "spotify:playlist:abc", "https://open.spotify.com/track/abc"] {
-            assert!(spotify_value("begenme", &json!({ "uri": u }).to_string()).is_err(), "{u}");
+            assert!(spotify_value("unlike", &json!({ "uri": u }).to_string()).is_err(), "{u}");
         }
     }
 
@@ -3562,10 +3562,10 @@ mod tests {
 
     #[test]
     fn news_category_from_the_allow_list() {
-        assert_eq!(news_category(r#"{"kat":"spor"}"#), "spor");
-        assert_eq!(news_category(r#"{"kat":"sondakika"}"#), "sondakika");
-        assert_eq!(news_category(r#"{"kat":"../api/x"}"#), "gundem");
-        assert_eq!(news_category(r#"{"kat":"en_tech"}"#), "en_tech");
+        assert_eq!(news_category(r#"{"category":"spor"}"#), "spor");
+        assert_eq!(news_category(r#"{"category":"sondakika"}"#), "sondakika");
+        assert_eq!(news_category(r#"{"category":"../api/x"}"#), "gundem");
+        assert_eq!(news_category(r#"{"category":"en_tech"}"#), "en_tech");
         assert_eq!(news_category("bozuk"), "gundem");
     }
 

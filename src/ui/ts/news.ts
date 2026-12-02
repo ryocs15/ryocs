@@ -162,7 +162,7 @@ export async function haber(zorla?: boolean) {
   else ekYaz('#haberler', L('<p class="m yuk">Loading news…</p>'));
   if (!zorla && Date.now() - (haberT[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
   $('#hYenile').classList.add('don');
-  const r = await api('/api/haber', { kat: k });
+  const r = await api('/api/news', { category: k });
   $('#hYenile').classList.remove('don');
   if (k !== haberK()) return; // the category changed in the meantime
   const l = (
@@ -374,7 +374,7 @@ export const hbSatir = (b: HTMLElement | null) => {
 };
 // wiring, run once by main.ts at startup
 export function initNews() {
-  // News (Bundle feed through Rust /api/haber): per category in memory and the last fetched in localStorage; refreshed every 15 min.
+  // News (Bundle feed through Rust /api/news): per category in memory and the last fetched in localStorage; refreshed every 15 min.
   // Clicking a row opens the story at its original source in the browser.
   $('#hKat').innerHTML = Object.entries(HKAT)
     .map(([v, ad]) => `<button data-v="${v}">${ad}</button>`)

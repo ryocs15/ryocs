@@ -4,8 +4,8 @@ const { esit, dogru, q, bek } = RT;
 const f0 = window.fetch;
 let acilan = null;
 (window as any).fetch = async (p: any, a: any) => {
-  if (p === '/api/guncelleme')
-    return { json: async () => ({ status: 'ok', data: { surum: '0.4.2', son: '0.5.0', yeni: true } }) };
+  if (p === '/api/update')
+    return { json: async () => ({ status: 'ok', data: { version: '0.4.2', latest: '0.5.0', newer: true } }) };
   if (p === '/api/open') {
     acilan = JSON.parse(a.body).url;
     return { json: async () => ({ status: 'ok' }) };

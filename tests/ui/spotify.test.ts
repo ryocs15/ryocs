@@ -113,6 +113,9 @@ esit('device line shows shuffle and repeat', q('#sp .spCihaz').textContent, 'Mas
 R.spMenu(10, 10);
 await bek(80);
 esit('repeat goes on to the track', ogeler().slice(0, 2), ['Karışık çalmayı kapat', 'Bu şarkıyı tekrarla']);
+[...q('#menu').querySelectorAll('button')].find((x) => x.textContent === 'Bu şarkıyı tekrarla').click();
+await bek(700);
+esit('repeat sent', istek.find((x: any) => x[0] === '/api/spotify/repeat')?.[1], { mode: 'track' });
 q('#menu').hidePopover();
 // right-click: the player opens the same menu, the title bar keeps the card menu
 q('#sp .tr span').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: 20 }));

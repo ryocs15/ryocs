@@ -50,6 +50,34 @@ esit(
     return f(p, o);
   };
   R.kartAc('kur', true);
+  R.S.ayar.kurTaban = 'TRY';
+  R.S.ayar.gumus = true;
+  {
+    const f1 = window.fetch;
+    (window as any).fetch = async (p: any, o: any) =>
+      p.startsWith('/api/rates')
+        ? {
+            json: async () => ({
+              status: 'ok',
+              data: {
+                tcmb: '<T Tarih="18.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency></T>',
+                gold: 3000,
+                silver: 41,
+                world: { PLN: 4 },
+              },
+            }),
+          }
+        : f1(p, o);
+    R.set({ kurV: null });
+    await R.kur(true);
+    esit(
+      'rates, gold, silver and cross rates',
+      [R.kurV?.k.USD.s, R.kurV?.ons, R.kurV?.ag, R.kurV?.w],
+      [40, 3000, 41, ['PLN']],
+    );
+    (window as any).fetch = f1;
+  }
+  R.S.ayar.gumus = false;
   R.S.ayar.kurTaban = '';
   const xml =
     '<T Tarih="19.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency><Currency CurrencyCode="EUR"><Unit>1</Unit><ForexSelling>46</ForexSelling></Currency></T>';
@@ -69,10 +97,15 @@ esit(
   esit(
     'only what is shown',
     yol
-      .filter(([p]: any) => p.startsWith('/api/kur'))
+      .filter(([p]: any) => p.startsWith('/api/rates'))
       .map(([p]: any) => p)
       .slice(-4),
-    ['/api/kur?ag=0&dunya=1', '/api/kur?ag=0&dunya=0', '/api/kur?ag=1&dunya=1', '/api/kur?ag=0&dunya=1'],
+    [
+      '/api/rates?silver=0&world=1',
+      '/api/rates?silver=0&world=0',
+      '/api/rates?silver=1&world=1',
+      '/api/rates?silver=0&world=1',
+    ],
   );
   esit(
     'key header sent',
