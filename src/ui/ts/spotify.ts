@@ -232,7 +232,7 @@ export async function spBegenDegistir() {
     begenCiz();
   }
   tost(
-    r.status === 'izin_yok'
+    r.status === 'no_permission'
       ? L('To like songs, connect Spotify again once (Settings → Accounts)')
       : L('Spotify could not save the like'),
   );

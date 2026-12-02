@@ -44,7 +44,7 @@ export async function ileriAl(zorla?: boolean) {
   const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), tatil: tatilId() });
   setTakvimDenendi(true);
   if (r.status !== 'ok') {
-    if (r.status === 'kimlik_yok' || r.status === 'bagli_degil') {
+    if (r.status === 'no_credentials' || r.status === 'not_connected') {
       ileri = [];
       ileriT = 0;
     }

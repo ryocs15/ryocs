@@ -53,7 +53,7 @@ esit('asked once per track, not on every poll', sor('begen_mi').length, 1);
 q('#sp .spBegen').click();
 await bek(50);
 esit('click removes it', [begen(), sor('begenme').map((x: any) => x[1].uri)], ['false', ['spotify:track:A1']]);
-yanit.begen = { status: 'izin_yok' };
+yanit.begen = { status: 'no_permission' };
 q('#sp .spBegen').click();
 await bek(50);
 dogru(

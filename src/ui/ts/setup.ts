@@ -188,7 +188,7 @@ export async function kurulum(p: string) {
 export async function postaEkle(tur = 'gmail') {
   const c0 = await api('/api/config');
   if (tur === 'gmail') {
-    if (c0.data?.google === 'kimlik_yok') return kurulum('google');
+    if (c0.data?.google === 'no_credentials') return kurulum('google');
     if (c0.data?.google !== 'ok') return tost(L('Connect your main Google account first'));
   } else if (c0.data?.microsoft !== 'ok') return kurulum('microsoft');
   const bas = Math.floor(Date.now() / 1000) - 2;
@@ -223,7 +223,7 @@ export function postaBekle(tur: string, bas: number) {
 }
 export async function bagla(p: string) {
   const r = await api('/api/connect/' + p, {});
-  if (r.status === 'kimlik_yok') return kurulum(p);
+  if (r.status === 'no_credentials') return kurulum(p);
   if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
   bekle(p);
 }

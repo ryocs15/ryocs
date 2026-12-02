@@ -1,7 +1,7 @@
 // dil: en
 // Gmail card states and layout backups
 const { esit, dogru, q, bek } = RT;
-let cevap: any = { status: 'izin_yok' },
+let cevap: any = { status: 'no_permission' },
   acilan = null,
   durum: any = null,
   okundu: any = [],
@@ -34,7 +34,7 @@ cevap = {
 };
 await R.mail(true);
 dogru('API turned off', q('#mail').textContent.startsWith('The Gmail API is turned off'));
-cevap = { status: 'bagli_degil' };
+cevap = { status: 'not_connected' };
 await R.mail(true);
 dogru('not connected', q('#mail').textContent.startsWith('Google connection is missing or has expired.'));
 
@@ -80,7 +80,7 @@ esit(
 acilan = null;
 q('#mail .hb:nth-child(2)').click();
 esit('bad thread id is not opened', [acilan, okundu.length], [null, 1]);
-okCevap = { status: 'izin_yok' };
+okCevap = { status: 'no_permission' };
 R.mailMenu(10, 10, R.mailV.liste[1]);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Mark as read').click();
 await bek(50);

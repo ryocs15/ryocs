@@ -30,7 +30,7 @@ let cevap: any = {
     hesaplar: [
       { eposta: 'ben@gmail.com', ana: true, okunmamis: 2 },
       { eposta: 'is@gmail.com', okunmamis: 1 },
-      { eposta: 'eski@gmail.com', hata: 'bagli_degil' },
+      { eposta: 'eski@gmail.com', hata: 'not_connected' },
     ],
   },
 };
@@ -38,10 +38,10 @@ let ayar: any = {
   status: 'ok',
   data: {
     google: 'ok',
-    spotify: 'kimlik_yok',
+    spotify: 'no_credentials',
     posta: [
       { eposta: 'is@gmail.com', status: 'ok' },
-      { eposta: 'eski@gmail.com', status: 'bagli_degil' },
+      { eposta: 'eski@gmail.com', status: 'not_connected' },
     ],
     kisayollar: [],
     surum: 'x',
@@ -197,7 +197,7 @@ R.mailRenkSifirla('ben@outlook.com');
 esit('default again', R.S.ayar.mailRenk, undefined);
 delete R.S.ayar.mailHesap;
 // Outlook setup: the guide opens with the redirect address to copy, a wrong ID is refused
-ayar.data.microsoft = 'kimlik_yok';
+ayar.data.microsoft = 'no_credentials';
 await R.postaEkle('microsoft');
 await bek(80);
 dogru('guide with the redirect address', q('#sor').textContent.includes('http://localhost:8765/callback/microsoft'));

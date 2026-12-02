@@ -24,8 +24,8 @@ import { adKaydet } from './load';
 import { gunYaz } from './update';
 export const HESAP: Record<string, string> = {
   ok: L('Connected'),
-  bagli_degil: L('Not connected'),
-  kimlik_yok: L('Not set up'),
+  not_connected: L('Not connected'),
+  no_credentials: L('Not set up'),
 };
 export const yedekAd = (a: string) =>
   a === 'data-geri-alma.json'
@@ -103,9 +103,9 @@ export async function ayarCiz() {
     const d = c.data[p],
       btn = $('#b_' + p)!;
     $('#h_' + p)!.textContent = HESAP[d];
-    btn.textContent = d === 'ok' ? L('Disconnect') : d === 'kimlik_yok' ? L('Set up and connect') : L('Connect');
+    btn.textContent = d === 'ok' ? L('Disconnect') : d === 'no_credentials' ? L('Set up and connect') : L('Connect');
     btn.dataset.d = d;
-    $('#k_' + p)!.hidden = d === 'kimlik_yok';
+    $('#k_' + p)!.hidden = d === 'no_credentials';
   }
 }
 export function takvimAyarCiz() {
@@ -421,7 +421,7 @@ export function initSettings() {
     $('#k_' + p)!.onclick = () => kurulum(p);
     $('#b_' + p)!.onclick = async (e) => {
       const d = (e.currentTarget as HTMLElement).dataset.d;
-      if (d === 'kimlik_yok') return kurulum(p);
+      if (d === 'no_credentials') return kurulum(p);
       if (d !== 'ok') return bagla(p);
       if (
         !(await sor(

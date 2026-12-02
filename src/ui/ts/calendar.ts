@@ -251,7 +251,7 @@ export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
     tCache.delete(k);
     tCache.set(k, { t: Date.now(), r });
     tSakla();
-  } else if (r.status === 'kimlik_yok' || r.status === 'bagli_degil') {
+  } else if (r.status === 'no_credentials' || r.status === 'not_connected') {
     tCache.clear();
     tSakla();
   } else if (c) return { ...c.r, eski: true }; // network error: keep showing the last known data

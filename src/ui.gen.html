@@ -8565,7 +8565,7 @@ const gunesO = () => {
   async function postaEkle(tur2 = "gmail") {
     const c0 = await api("/api/config");
     if (tur2 === "gmail") {
-      if (c0.data?.google === "kimlik_yok") return kurulum("google");
+      if (c0.data?.google === "no_credentials") return kurulum("google");
       if (c0.data?.google !== "ok") return tost(L("Connect your main Google account first"));
     } else if (c0.data?.microsoft !== "ok") return kurulum("microsoft");
     const bas = Math.floor(Date.now() / 1e3) - 2;
@@ -8594,7 +8594,7 @@ const gunesO = () => {
   }
   async function bagla(p) {
     const r = await api("/api/connect/" + p, {});
-    if (r.status === "kimlik_yok") return kurulum(p);
+    if (r.status === "no_credentials") return kurulum(p);
     if (r.status !== "ok") return tost(String(r.status).slice(0, 120));
     bekle(p);
   }
@@ -9489,8 +9489,8 @@ const gunesO = () => {
   // src/ui/ts/settings.ts
   var HESAP = {
     ok: L("Connected"),
-    bagli_degil: L("Not connected"),
-    kimlik_yok: L("Not set up")
+    not_connected: L("Not connected"),
+    no_credentials: L("Not set up")
   };
   var yedekAd = (a) => a === "data-geri-alma.json" ? L("State before restore") : a === "data-onedrive.json" ? L("OneDrive version at conflict") : (/* @__PURE__ */ new Date(a.slice(5, 15) + "T00:00")).toLocaleDateString(LOC, {
     day: "numeric",
@@ -9549,9 +9549,9 @@ const gunesO = () => {
     for (const p of ["google", "spotify"]) {
       const d = c.data[p], btn = $("#b_" + p);
       $("#h_" + p).textContent = HESAP[d];
-      btn.textContent = d === "ok" ? L("Disconnect") : d === "kimlik_yok" ? L("Set up and connect") : L("Connect");
+      btn.textContent = d === "ok" ? L("Disconnect") : d === "no_credentials" ? L("Set up and connect") : L("Connect");
       btn.dataset.d = d;
-      $("#k_" + p).hidden = d === "kimlik_yok";
+      $("#k_" + p).hidden = d === "no_credentials";
     }
   }
   function takvimAyarCiz() {
@@ -9836,7 +9836,7 @@ const gunesO = () => {
       $("#k_" + p).onclick = () => kurulum(p);
       $("#b_" + p).onclick = async (e) => {
         const d = e.currentTarget.dataset.d;
-        if (d === "kimlik_yok") return kurulum(p);
+        if (d === "no_credentials") return kurulum(p);
         if (d !== "ok") return bagla(p);
         if (!await sor(
           KUR[p].ad + L(" – disconnect?"),
@@ -9949,7 +9949,7 @@ const gunesO = () => {
   function mailCiz() {
     const el = $("#mail"), sec = mailSecili(), hl = mailHesaplar(), hs = hl.find((x) => x.eposta === sec), say = sec ? +hs?.okunmamis || 0 : +mailV?.okunmamis || 0;
     $("#mailSay").textContent = !mailHata && say > 0 ? say : "";
-    if (mailHata === "izin_yok")
+    if (mailHata === "no_permission")
       return el.innerHTML = `${L(`<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla('google')">Update permission</button></div>`)}`;
     if (mailHata && /^403/.test(mailHata) && /Gmail API|accessNotConfigured|has not been used/i.test(mailHata))
       return el.innerHTML = L(
@@ -9961,7 +9961,7 @@ const gunesO = () => {
       const n = h.eposta ? +h.okunmamis || 0 : +mailV.okunmamis || 0;
       return `<button data-mh="${esc(h.eposta)}" aria-pressed="${h.eposta === sec}" title="${esc(h.eposta || L("All accounts"))}">${h.eposta ? `<i class="mhN" style="--c:${mailRenk(h.eposta)}"></i>${esc(h.eposta.split("@")[0])}` : L("All")}${h.hata ? " !" : n ? " · " + n : ""}</button>`;
     }).join("")}</div>` : "";
-    const hata = hs?.hata ? `<div><p class="m">${esc(sec)}${hs.hata === "bagli_degil" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L("Connect again")}</button></div>` : "";
+    const hata = hs?.hata ? `<div><p class="m">${esc(sec)}${hs.hata === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L("Connect again")}</button></div>` : "";
     const l = mailV.liste.map((m, i) => [m, i]).filter(([m]) => !sec || m.hesap === sec);
     ekYaz(
       "#mail",
@@ -10015,7 +10015,7 @@ const gunesO = () => {
       mailSay(yeni ? 1 : -1, m.hesap);
     }
     mailCiz();
-    if (r.status === "izin_yok")
+    if (r.status === "no_permission")
       tost(L("Update the Google permission for this"), L("Update permission"), () => bagla("google"));
     else tost(L("Could not do it: ") + r.status);
   }
@@ -10322,7 +10322,7 @@ const gunesO = () => {
       begenCiz();
     }
     tost(
-      r.status === "izin_yok" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
+      r.status === "no_permission" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
     );
   }
   function initSpotify() {
@@ -11983,7 +11983,7 @@ const gunesO = () => {
       tCache.delete(k);
       tCache.set(k, { t: Date.now(), r });
       tSakla();
-    } else if (r.status === "kimlik_yok" || r.status === "bagli_degil") {
+    } else if (r.status === "no_credentials" || r.status === "not_connected") {
       tCache.clear();
       tSakla();
     } else if (c) return { ...c.r, eski: true };
@@ -13075,7 +13075,7 @@ const gunesO = () => {
     const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), tatil: tatilId() });
     setTakvimDenendi(true);
     if (r.status !== "ok") {
-      if (r.status === "kimlik_yok" || r.status === "bagli_degil") {
+      if (r.status === "no_credentials" || r.status === "not_connected") {
         ileri = [];
         ileriT = 0;
       }
@@ -13309,7 +13309,7 @@ const gunesO = () => {
   var agYok = () => L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
   function baglan(el, r, ad, p) {
     if (r.status === "ok") return false;
-    el.innerHTML = r.status === "kimlik_yok" ? `<div><p class="m">${ad}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum('`)}${p}${L(`')">Connect</button></div>`)}` : r.status === "bagli_degil" ? `<div><p class="m">${ad}${L(` connection is missing or has expired.</p><button class="btn ana" onclick="bagla('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.status === AG_YOK ? agYok() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${tekrarB()}</div>`;
+    el.innerHTML = r.status === "no_credentials" ? `<div><p class="m">${ad}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum('`)}${p}${L(`')">Connect</button></div>`)}` : r.status === "not_connected" ? `<div><p class="m">${ad}${L(` connection is missing or has expired.</p><button class="btn ana" onclick="bagla('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.status === AG_YOK ? agYok() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${tekrarB()}</div>`;
     return true;
   }
   var tostT;

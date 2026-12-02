@@ -121,7 +121,7 @@ export function mailCiz() {
     hs = hl.find((x) => x.eposta === sec),
     say = sec ? +hs?.okunmamis! || 0 : +mailV?.okunmamis! || 0;
   $('#mailSay').textContent = (!mailHata && say > 0 ? say : '') as string;
-  if (mailHata === 'izin_yok')
+  if (mailHata === 'no_permission')
     return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla(\'google\')">Update permission</button></div>')}`);
   if (mailHata && /^403/.test(mailHata) && /Gmail API|accessNotConfigured|has not been used/i.test(mailHata))
     return (el.innerHTML = L(
@@ -140,7 +140,7 @@ export function mailCiz() {
           .join('')}</div>`
       : '';
   const hata = hs?.hata
-    ? `<div><p class="m">${esc(sec)}${hs.hata === 'bagli_degil' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L('Connect again')}</button></div>`
+    ? `<div><p class="m">${esc(sec)}${hs.hata === 'not_connected' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L('Connect again')}</button></div>`
     : '';
   const l = mailV!.liste.map((m, i): [MailItem, number] => [m, i]).filter(([m]) => !sec || m.hesap === sec);
   ekYaz(
@@ -205,7 +205,7 @@ export async function mailIslem(m: MailItem, islem: string, sessiz?: boolean) {
     mailSay(yeni ? 1 : -1, m.hesap);
   }
   mailCiz();
-  if (r.status === 'izin_yok')
+  if (r.status === 'no_permission')
     tost(L('Update the Google permission for this'), L('Update permission'), () => bagla('google'));
   else tost(L('Could not do it: ') + r.status);
 }

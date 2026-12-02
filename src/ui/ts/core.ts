@@ -197,9 +197,9 @@ export const agYok = () =>
 export function baglan(el: HTMLElement, r: Reply, ad: string, p: string) {
   if (r.status === 'ok') return false;
   el.innerHTML =
-    r.status === 'kimlik_yok'
+    r.status === 'no_credentials'
       ? `<div><p class="m">${ad}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum(\'')}${p}${L('\')">Connect</button></div>')}`
-      : r.status === 'bagli_degil'
+      : r.status === 'not_connected'
         ? `<div><p class="m">${ad}${L(' connection is missing or has expired.</p><button class="btn ana" onclick="bagla(\'')}${p}${L('\')">Reconnect</button></div>')}`
         : r.status === AG_YOK
           ? agYok()

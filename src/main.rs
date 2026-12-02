@@ -1448,7 +1448,7 @@ fn creds(p: &str) -> Result<(String, String), String> {
     let c = read_json(stored::file::CONFIG);
     let id = c[p]["client_id"].as_str().unwrap_or("").trim();
     if id.is_empty() {
-        return Err("kimlik_yok".into());
+        return Err("no_credentials".into());
     }
     // DPAPI-encrypted by RYOCS, or plain as the user typed it into the file (encrypted at the next start)
     Ok((id.into(), dpapi_decrypt(c[p]["client_secret"].as_str().unwrap_or(""))?))
@@ -1458,7 +1458,7 @@ fn creds(p: &str) -> Result<(String, String), String> {
 fn config_get() -> Value {
     let (c, t) = (read_json(stored::file::CONFIG), read_tokens());
     let account_state = |p: &str| {
-        if creds(p).is_err() { "kimlik_yok" } else if t[p]["refresh_token"].is_string() { "ok" } else { "bagli_degil" }
+        if creds(p).is_err() { "no_credentials" } else if t[p]["refresh_token"].is_string() { "ok" } else { "not_connected" }
     };
     json!({
         "sehir": c[stored::config::CITY].as_str().unwrap_or(default_city()),
@@ -1469,12 +1469,12 @@ fn config_get() -> Value {
         "google_izin": google_full_permission(), // whether the calendar list permission was granted too
         "google": account_state("google"), "spotify": account_state("spotify"),
         // Outlook: only whether the app registration is there (the accounts are in "posta")
-        "microsoft": if creds("microsoft").is_ok() { "ok" } else { "kimlik_yok" },
+        "microsoft": if creds("microsoft").is_ok() { "ok" } else { "no_credentials" },
         "microsoft_id": c["microsoft"]["client_id"].as_str().unwrap_or(""),
         // extra mail accounts: address, Gmail or Outlook, and whether they still work
         "posta": t[stored::tokens::MAIL].as_object().into_iter().flatten()
             .map(|(e, v)| json!({ "eposta": e, "tur": mail_kind(v), "eklendi": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
-                "status": if v["refresh_token"].is_string() { "ok" } else { "bagli_degil" } })).collect::<Vec<_>>(),
+                "status": if v["refresh_token"].is_string() { "ok" } else { "not_connected" } })).collect::<Vec<_>>(),
         "surum": env!("CARGO_PKG_VERSION"),
         "kisayol": tray::shortcut(),
         "kisayollar": tray::names(),
@@ -1526,15 +1526,15 @@ fn save_token(p: &str, mut t: Value, old: Option<&str>) {
     }
 }
 
-/// Valid access token; refreshes if needed. Error: "kimlik_yok" | "bagli_degil" | message.
+/// Valid access token; refreshes if needed. Error: "no_credentials" | "not_connected" | message.
 fn token(p: &Provider) -> Result<String, String> {
     let (id, secret) = creds(p.name)?;
     let _one = lock(&REFRESH_LOCKS[(p.name == "spotify") as usize]); // if another request is refreshing, wait for it and use its result
     let t = read_tokens()[p.name].clone();
     match refresh(p, &t, &id, &secret)? {
         Refresh::Valid(a) => Ok(a),
-        Refresh::Renewed(n) => { save_token(p.name, n.clone(), t["refresh_token"].as_str()); n["access_token"].as_str().map(String::from).ok_or("bagli_degil".into()) }
-        Refresh::Revoked => { disconnect(p).ok(); Err("bagli_degil".into()) }
+        Refresh::Renewed(n) => { save_token(p.name, n.clone(), t["refresh_token"].as_str()); n["access_token"].as_str().map(String::from).ok_or("not_connected".into()) }
+        Refresh::Revoked => { disconnect(p).ok(); Err("not_connected".into()) }
     }
 }
 enum Refresh { Valid(String), Renewed(Value), Revoked }
@@ -1544,7 +1544,7 @@ fn refresh(p: &Provider, t: &Value, id: &str, secret: &str) -> Result<Refresh, S
     if t["expires_at"].as_u64().unwrap_or(0) > now() + 60 {
         if let Some(a) = t["access_token"].as_str() { return Ok(Refresh::Valid(a.into())); }
     }
-    let rt = t["refresh_token"].as_str().ok_or("bagli_degil")?;
+    let rt = t["refresh_token"].as_str().ok_or("not_connected")?;
     match body(AGENT.post(p.token).send_form(&add_secret(vec![("grant_type", "refresh_token"), ("refresh_token", rt), ("client_id", id)], secret))) {
         Err(e) if is_revoked(&e) => Ok(Refresh::Revoked),
         r => Ok(Refresh::Renewed(r?)),
@@ -1566,8 +1566,8 @@ fn mail_token(email: &str) -> Result<String, String> {
     let old = t["refresh_token"].as_str();
     match refresh(&p, &t, &id, &secret)? {
         Refresh::Valid(a) => Ok(a),
-        Refresh::Renewed(n) => { save_mail_account(email, Some(n.clone()), old); n["access_token"].as_str().map(String::from).ok_or("bagli_degil".into()) }
-        Refresh::Revoked => { save_mail_account(email, None, old); Err("bagli_degil".into()) }
+        Refresh::Renewed(n) => { save_mail_account(email, Some(n.clone()), old); n["access_token"].as_str().map(String::from).ok_or("not_connected".into()) }
+        Refresh::Revoked => { save_mail_account(email, None, old); Err("not_connected".into()) }
     }
 }
 /// Writes an extra account's token (None: revoked, the address stays without tokens). old: as in save_token.
@@ -1610,7 +1610,7 @@ fn outlook_address(auth: &str) -> Result<String, String> {
 /// After signing in an extra account (kind: "gmail" | "microsoft"): its address is read and the token stored under it.
 /// The main Google account is not added twice.
 fn add_mail_account(kind: &str, mut t: Value) -> Result<(), String> {
-    let a = t["access_token"].as_str().ok_or("bagli_degil")?;
+    let a = t["access_token"].as_str().ok_or("not_connected")?;
     let auth = format!("Bearer {a}");
     let e = if kind == "microsoft" { outlook_address(&auth)? } else { gmail_address(&auth)? };
     let main_address = token(&provider("google")?).ok().and_then(|x| main_email(&format!("Bearer {x}")));
@@ -1951,7 +1951,7 @@ fn is_mail_id(i: &str) -> bool {
 }
 
 /// Gmail: unread count in the inbox and the headers of the last `n` inbox messages (card setting, 15 by default), each with its unread state.
-/// Reading works with the old gmail.readonly permission too; marking as read needs gmail.modify ("izin_yok" otherwise).
+/// Reading works with the old gmail.readonly permission too; marking as read needs gmail.modify ("no_permission" otherwise).
 /// All accounts: the main Google one (its failure is the card's error, as before) and the extra Gmail accounts (each fetched at
 /// the same time; a failing one is reported in "hesaplar" and the others still come). Mail of all accounts, newest first.
 fn mail(n: usize) -> Result<Value, String> {
@@ -1960,11 +1960,11 @@ fn mail(n: usize) -> Result<Value, String> {
     let has_extra = read_tokens()[stored::tokens::MAIL].as_object().is_some_and(|o| !o.is_empty());
     let main_auth = match token(&provider("google")?) {
         Ok(t) => Some(format!("Bearer {t}")),
-        Err(e) if has_extra && (e == "kimlik_yok" || e == "bagli_degil") => None,
+        Err(e) if has_extra && (e == "no_credentials" || e == "not_connected") => None,
         Err(e) => return Err(e),
     };
     if main_auth.is_some() && !read_tokens()["google"]["scope"].as_str().is_some_and(|s| s.contains("gmail.readonly") || s.contains("gmail.modify")) {
-        return Err("izin_yok".into());
+        return Err("no_permission".into());
     }
     let main_address = main_auth.as_deref().and_then(main_email).unwrap_or_default();
     let extras: Vec<(String, bool)> = read_tokens()[stored::tokens::MAIL].as_object()
@@ -2095,7 +2095,7 @@ fn mail_action(req_body: &str) -> Result<Value, String> {
     } else {
         let a = format!("Bearer {}", token(&provider("google")?)?);
         if !read_tokens()["google"]["scope"].as_str().is_some_and(|s| s.contains("gmail.modify")) {
-            return Err("izin_yok".into());
+            return Err("no_permission".into());
         }
         a
     };
@@ -2359,7 +2359,7 @@ fn spotify(cmd: &str, b: &str) -> Result<Value, String> {
     let base = "https://api.spotify.com/v1/me/player";
     // liking needs the library permission added in 1.2.1: an older sign-in has to connect again once
     if cmd.starts_with("begen") && !read_tokens()["spotify"]["scope"].as_str().is_some_and(|s| s.contains("user-library-modify")) {
-        return Err("izin_yok".into());
+        return Err("no_permission".into());
     }
     // the library endpoints Spotify has had since February 2026 (/me/tracks was removed); contains answers [true] or [false]
     let library = "https://api.spotify.com/v1/me/library";
@@ -3217,8 +3217,8 @@ mod tests {
         save_mail_account("is@gmail.com", Some(json!({ "access_token": "b", "expires_in": 3600 })), None);
         assert_eq!(read_tokens()["posta"]["is@gmail.com"]["refresh_token"], "r"); // a refresh without a new refresh token keeps the old one
         save_mail_account("is@gmail.com", None, None); // revoked: listed, to reconnect
-        assert_eq!(config_get()["posta"], json!([{ "eposta": "is@gmail.com", "tur": "gmail", "eklendi": 0, "status": "bagli_degil" }]));
-        assert_eq!(mail_token("is@gmail.com"), Err("bagli_degil".into()));
+        assert_eq!(config_get()["posta"], json!([{ "eposta": "is@gmail.com", "tur": "gmail", "eklendi": 0, "status": "not_connected" }]));
+        assert_eq!(mail_token("is@gmail.com"), Err("not_connected".into()));
         // the main account's address survives a token refresh, a new sign-in drops it
         save_token("google", json!({ "access_token": "x", "refresh_token": "r", "expires_in": 3600 }), None);
         let mut all = read_tokens(); all["google"]["eposta"] = json!("ben@gmail.com"); write_tokens(&all).unwrap();
@@ -3341,7 +3341,7 @@ mod tests {
         assert_eq!(read_tokens()["google"]["refresh_token"], "r");
         assert!(load("config.json").contains(DPAPI_PREFIX) && !load("config.json").contains("gizli1"));
         assert_eq!(creds("google").unwrap().1, "gizli1");
-        assert_eq!(creds("spotify"), Err("kimlik_yok".into()));
+        assert_eq!(creds("spotify"), Err("no_credentials".into()));
         let previous = load("data.json");
         encrypt_old_files(); // second start: nothing to do
         assert_eq!(load("data.json"), previous);

@@ -34,4 +34,13 @@ for (const [fns, writes, reads, files] of FIELDS) {
   for (const k of [...words(writes), ...words(reads)]) assert(new RegExp(`[.?]${k}\\b|[{,]\\s*${k}\\s*[:,}]|^\\s*${k}\\??:|[?&]${k}=`, 'm').test(text), `${files}: the page does not use "${k}" of ${fns}`);
 }
 
+// words the server answers that the page acts on
+const VALUES: [string, string][] = [
+  ['no_credentials not_connected no_permission', 'core.ts setup.ts settings.ts mail.ts'],
+];
+for (const [values, files] of VALUES) for (const v of values.split(' ')) {
+  assert(rust.includes(`"${v}"`), 'main.rs does not answer ' + v);
+  assert(new RegExp(`'${v}'|\\b${v}:`).test(files.split(' ').map((f) => pages[f]).join('\n')), files + ' does not know ' + v);
+}
+
 console.log('api: all checks passed');
