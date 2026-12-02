@@ -10,14 +10,88 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 const ADDR: &str = "127.0.0.1:8765";
 const ORIGIN: &str = "http://127.0.0.1:8765";
-const CONFIG_TEMPLATE: &str = r#"{
+const AUMID: &str = "RYOCS";
+
+/// Names in the files on users' PCs (docs/DATA.md) and in Google Calendar. Never change a value: an older version, another PC
+/// and a later version read the same files. The page has its own list: src/ui/ts/stored.ts.
+mod stored {
+    pub const DPAPI_PREFIX: &str = "RYOCS-DPAPI1:";
+    pub const PASSWORD_PREFIX: &str = "RYOCS-PAROLA1:";
+    /// Argument in the startup entry that starts RYOCS in the tray.
+    pub const START_HIDDEN: &str = "--gizli";
+    /// data.json ayar.haberKat, also the name Bundle and the page's cache use.
+    pub const NEWS_CATEGORIES: [&str; 24] = ["sondakika", "gundem", "bilim", "finans", "yasam", "spor", "en_top", "en_world", "en_business", "en_tech", "en_science", "en_sport",
+        "es_top", "es_world", "es_business", "es_tech", "es_science", "es_sport", "pl_top", "pl_world", "pl_business", "pl_tech", "pl_science", "pl_sport"];
+    pub const NEWS_BREAKING: &str = "sondakika";
+    pub const NEWS_DEFAULT: &str = "gundem";
+    pub mod file {
+        pub const DATA: &str = "data.json";
+        pub const CONFIG: &str = "config.json";
+        pub const TOKENS: &str = "tokens.json";
+        pub const CACHE: &str = "onbellek.json";
+        pub const SYNC: &str = "esitle.json";
+        pub const PINS: &str = "pano.json";
+        pub const SCREEN: &str = "ekran.json";
+        pub const WINDOW: &str = "pencere.json";
+        pub const LOG: &str = "hata.log";
+        /// extension of a file that did not open and was kept aside
+        pub const DAMAGED: &str = "bozuk.json";
+        pub const BACKUPS: &str = "yedekler";
+        pub const UNDO_BACKUP: &str = "data-geri-alma.json";
+        pub const ONEDRIVE_BACKUP: &str = "data-onedrive.json";
+    }
+    pub mod data {
+        pub const SETTINGS: &str = "ayar";
+        pub const LANGUAGE: &str = "dil";
+        pub const SHORTCUT: &str = "kisayol";
+        pub const SHORTCUT_OFF: &str = "yok";
+    }
+    pub mod config {
+        pub const TEMPLATE: &str = r#"{
   "sehir": "Istanbul",
   "google": { "client_id": "", "client_secret": "" },
   "spotify": { "client_id": "", "client_secret": "" }
 }
 "#;
-
-const AUMID: &str = "RYOCS";
+        pub const CITY: &str = "sehir";
+        pub const PLACE: &str = "konum";
+        /// in a place, with lat and lon
+        pub const NAME: &str = "ad";
+        pub const REGION: &str = "bolge";
+    }
+    pub mod tokens {
+        pub const MAIL: &str = "posta";
+        pub const KIND: &str = "tur";
+        pub const ADDED: &str = "eklendi";
+        pub const EMAIL: &str = "eposta";
+    }
+    pub mod sync {
+        pub const ON: &str = "acik";
+        pub const FOLDER: &str = "klasor";
+        pub const FINGERPRINT: &str = "oz";
+        pub const PASSWORD: &str = "parola";
+    }
+    pub mod pins {
+        pub const TEXT: &str = "m";
+        pub const TIME: &str = "t";
+    }
+    pub mod screen {
+        pub const DAYS: &str = "g";
+    }
+    pub mod window {
+        pub const MAXIMIZED: &str = "maks";
+        pub const X: &str = "x";
+        pub const Y: &str = "y";
+        pub const W: &str = "w";
+        pub const H: &str = "h";
+    }
+    /// Private properties of the events RYOCS adds to Google Calendar.
+    pub mod event {
+        pub const KIND: &str = "ryocs";
+        pub const YEAR: &str = "yil";
+        pub const KINDS: [&str; 3] = ["dogum", "yildonumu", "onemli"];
+    }
+}
 
 /// Window events: from the server and UI threads to the event loop.
 enum AppEvent {
@@ -121,7 +195,7 @@ fn lang() -> &'static str {
     if let Some(d) = LANGS.get((LANG.load(Relaxed) as usize).wrapping_sub(1)) {
         return d;
     }
-    let setting = read_json("data.json")["ayar"]["dil"].as_str().and_then(|d| LANGS.iter().position(|x| *x == d));
+    let setting = read_json(stored::file::DATA)[stored::data::SETTINGS][stored::data::LANGUAGE].as_str().and_then(|d| LANGS.iter().position(|x| *x == d));
     // Windows primary language ids: 0x1f Turkish, 0x15 Polish, 0x0a Spanish
     let i = setting.unwrap_or(match unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff { 0x1f => 0, 0x15 => 2, 0x0a => 3, _ => 1 });
     LANG.store(i as u8 + 1, Relaxed);
@@ -197,7 +271,7 @@ fn read_for_update(name: &str) -> Result<Value, String> {
         Ok(b) => match String::from_utf8(b).ok().and_then(|s| dpapi_try_decrypt(&s)).and_then(|s| serde_json::from_str(&s).ok()) {
             Some(v) => Ok(v),
             None => {
-                fs::rename(&p, p.with_extension("bozuk.json")).map_err(|e| format!("{name}: {e}"))?;
+                fs::rename(&p, p.with_extension(stored::file::DAMAGED)).map_err(|e| format!("{name}: {e}"))?;
                 Ok(json!({}))
             }
         },
@@ -206,7 +280,7 @@ fn read_for_update(name: &str) -> Result<Value, String> {
 
 /// data.json: empty data if the file does not exist; an error if it exists but cannot be read (so the UI does not save empty data over the real data).
 fn read_data() -> Result<Value, String> {
-    parse_data(fs::read_to_string(dir().join("data.json")))
+    parse_data(fs::read_to_string(dir().join(stored::file::DATA)))
 }
 /// Only "file not found" gives empty data. Any other read error (locked by antivirus or OneDrive, not UTF-8) is an error:
 /// the UI then does not start with empty data that it would later save over the real file.
@@ -222,7 +296,7 @@ fn parse_data(r: std::io::Result<String>) -> Result<Value, String> {
 /// Appends crashes and UI errors to %APPDATA%\RYOCS\hata.log (over 1 MB the old one becomes .old).
 fn log_error(text: &str) {
     use std::io::Write;
-    let p = dir().join("hata.log");
+    let p = dir().join(stored::file::LOG);
     if fs::metadata(&p).is_ok_and(|m| m.len() > 1 << 20) {
         fs::rename(&p, p.with_extension("old")).ok();
     }
@@ -255,25 +329,26 @@ fn dpapi(data: &[u8], encrypt: bool) -> Option<Vec<u8>> {
 
 /// tokens.json is DPAPI-encrypted (base64); a plain JSON file from an older version is still read and encrypted on the next write.
 fn read_tokens() -> Value {
-    read_json("tokens.json")
+    read_json(stored::file::TOKENS)
 }
 /// Changes tokens.json under its lock.
 fn update_tokens(f: impl FnOnce(&mut Value)) -> Result<(), String> {
     let _d = lock(&TOKENS_FILE_LOCK);
-    let mut all = read_for_update("tokens.json")?;
+    let mut all = read_for_update(stored::file::TOKENS)?;
     if !all.is_object() { all = json!({}); }
     f(&mut all);
     write_tokens(&all)
 }
 fn write_tokens(v: &Value) -> Result<(), String> {
-    write_json("tokens.json", v)
+    write_json(stored::file::TOKENS, v)
 }
 
 /// Files with personal data are stored DPAPI-encrypted with this prefix: data.json, its backups, the calendar/notification cache.
 /// Only this Windows user on this PC can open them; config.json keeps only its secrets encrypted (it stays editable by hand).
-const DPAPI_PREFIX: &str = "RYOCS-DPAPI1:";
+use stored::DPAPI_PREFIX;
 fn is_encrypted_file(name: &str) -> bool {
-    matches!(name, "data.json" | "onbellek.json" | "tokens.json" | "ekran.json" | "pano.json") || name.starts_with("yedekler")
+    use stored::file::*;
+    matches!(name, DATA | CACHE | TOKENS | SCREEN | PINS) || name.starts_with(BACKUPS)
 }
 fn dpapi_encrypt(s: &str) -> Result<String, String> {
     use base64::Engine;
@@ -304,7 +379,7 @@ fn write_json(name: &str, v: &Value) -> Result<(), String> {
 
 fn write_text(name: &str, s: &str) -> Result<(), String> {
     let data = if is_encrypted_file(name) { dpapi_encrypt(s)? } else { s.to_string() };
-    if name == "data.json" {
+    if name == stored::file::DATA {
         LANG.store(0, std::sync::atomic::Ordering::Relaxed);
     }
     durable_write(&dir().join(name), data.as_bytes())
@@ -328,7 +403,7 @@ fn durable_write(p: &std::path::Path, b: &[u8]) -> Result<(), String> {
 
 /// OneDrive copy with a password: AES-256-GCM, key from PBKDF2-HMAC-SHA256, both from Windows CNG (no extra crate).
 /// File: prefix + base64(salt 16 | nonce 12 | tag 16 | ciphertext). Opens on any PC that knows the password.
-const PASSWORD_PREFIX: &str = "RYOCS-PAROLA1:";
+use stored::PASSWORD_PREFIX;
 fn aes_gcm(key: &[u8; 32], nonce: &mut [u8; 12], tag: &mut [u8; 16], input: &[u8], encrypt: bool) -> Option<Vec<u8>> {
     use windows_sys::Win32::Security::Cryptography::*;
     let mut h = std::ptr::null_mut();
@@ -398,7 +473,7 @@ fn password_decrypt(password: &str, s: &str) -> Option<String> {
 fn encrypt_old_files() {
     let old = |name: &str| fs::read_to_string(dir().join(name)).ok().filter(|s| !s.trim_start_matches('\u{feff}').trim_start().starts_with(DPAPI_PREFIX));
     let backups = backup_list();
-    let names = ["data.json", "tokens.json"].map(String::from).into_iter().chain(backups.as_array().into_iter().flatten().filter_map(|v| v.as_str().map(|s| format!("yedekler/{s}"))));
+    let names = [stored::file::DATA, stored::file::TOKENS].map(String::from).into_iter().chain(backups.as_array().into_iter().flatten().filter_map(|v| v.as_str().map(|s| format!("{}/{s}", stored::file::BACKUPS))));
     for name in names {
         // only valid JSON is rewritten: a damaged file stays as it is for the user to inspect
         if let Some(s) = old(&name).and_then(|s| dpapi_try_decrypt(&s)).filter(|s| serde_json::from_str::<Value>(s).is_ok()) {
@@ -462,6 +537,7 @@ fn locate(city: &str) -> Result<Value, String> {
 
 /// A place in the short form the UI uses: name, region (district, province / state), country, coordinates.
 fn place(r: &Value) -> Value {
+    use stored::config::{NAME, REGION};
     let name = r["name"].as_str().unwrap_or("");
     let mut b: Vec<&str> = vec![];
     for k in ["admin2", "admin1"] {
@@ -471,15 +547,16 @@ fn place(r: &Value) -> Value {
             }
         }
     }
-    json!({ "ad": name, "bolge": b.join(", "), "ulke": r["country"], "lat": r["latitude"], "lon": r["longitude"] })
+    json!({ (NAME): name, (REGION): b.join(", "), "ulke": r["country"], "lat": r["latitude"], "lon": r["longitude"] })
 }
 
 /// A place sent by the UI (picker result, saved extra city): coordinates in range, short texts only.
 fn check_place(v: &Value) -> Result<Value, String> {
+    use stored::config::{NAME, REGION};
     let k = |s: &str, n: usize| v[s].as_str().map(|x| x.trim().chars().take(n).collect::<String>()).unwrap_or_default();
-    let name = k("ad", 80);
+    let name = k(NAME, 80);
     match (v["lat"].as_f64().filter(|x| x.abs() <= 90.0), v["lon"].as_f64().filter(|x| x.abs() <= 180.0)) {
-        (Some(lat), Some(lon)) if !name.is_empty() => Ok(json!({ "ad": name, "bolge": k("bolge", 120), "lat": lat, "lon": lon })),
+        (Some(lat), Some(lon)) if !name.is_empty() => Ok(json!({ (NAME): name, (REGION): k(REGION, 120), "lat": lat, "lon": lon })),
         _ => Err(l("Invalid location").into()),
     }
 }
@@ -557,16 +634,16 @@ fn sort_places(r: &mut [Value], name: &str) {
 
 /// Weather of a place: ?lat=&lon=&ad=&bolge= (chosen in the picker), ?sehir= (a name, older saves), else the main city in config.json.
 fn weather(q: &HashMap<String, String>) -> Result<Value, String> {
-    let cfg = read_json("config.json");
+    let cfg = read_json(stored::file::CONFIG);
     let s = |k: &str| q.get(k).cloned().unwrap_or_default();
     let loc = if q.contains_key("lat") {
-        check_place(&json!({ "ad": s("ad"), "bolge": s("bolge"), "lat": s("lat").parse::<f64>().ok(), "lon": s("lon").parse::<f64>().ok() }))?
+        check_place(&json!({ (stored::config::NAME): s("ad"), (stored::config::REGION): s("bolge"), "lat": s("lat").parse::<f64>().ok(), "lon": s("lon").parse::<f64>().ok() }))?
     } else if let Some(c) = q.get("sehir") {
         locate(city_name(c)?)?
-    } else if cfg["konum"].is_object() {
-        check_place(&cfg["konum"])?
+    } else if cfg[stored::config::PLACE].is_object() {
+        check_place(&cfg[stored::config::PLACE])?
     } else {
-        locate(city_name(cfg["sehir"].as_str().unwrap_or(default_city()))?)?
+        locate(city_name(cfg[stored::config::CITY].as_str().unwrap_or(default_city()))?)?
     };
     let f = q.get("birim").is_some_and(|b| b == "f"); // °F, mph, inch; anything else is metric
     let (lat, lon) = (loc["lat"].to_string(), loc["lon"].to_string());
@@ -591,8 +668,8 @@ fn weather(q: &HashMap<String, String>) -> Result<Value, String> {
     split_yesterday(&mut w);
     w["kalite"] = air.join().unwrap_or(Value::Null);
     w["birim"] = json!(if f { "f" } else { "c" });
-    w["sehir"] = loc["ad"].clone();
-    w["bolge"] = loc["bolge"].clone();
+    w["sehir"] = loc[stored::config::NAME].clone();
+    w["bolge"] = loc[stored::config::REGION].clone();
     Ok(w)
 }
 
@@ -616,9 +693,7 @@ fn split_yesterday(w: &mut Value) {
 fn news_category(b: &str) -> &'static str {
     // the category in the request comes only from the allow list: an outside value must not reach the URL path
     let k = serde_json::from_str::<Value>(b).ok().and_then(|v| v["kat"].as_str().map(String::from)).unwrap_or_default();
-    ["sondakika", "gundem", "bilim", "finans", "yasam", "spor", "en_top", "en_world", "en_business", "en_tech", "en_science", "en_sport",
-     "es_top", "es_world", "es_business", "es_tech", "es_science", "es_sport", "pl_top", "pl_world", "pl_business", "pl_tech", "pl_science", "pl_sport"]
-        .into_iter().find(|x| *x == k).unwrap_or("gundem")
+    stored::NEWS_CATEGORIES.into_iter().find(|x| *x == k).unwrap_or(stored::NEWS_DEFAULT)
 }
 
 /// Breaking news: several outlets' RSS feeds, merged in the UI. Addresses only from here, never from the request.
@@ -647,7 +722,7 @@ fn news(b: &str) -> Result<Value, String> {
     // Bundle has no breaking news: several outlets' RSS feeds go to the UI as raw text and are parsed there with DOMParser.
     // English tabs: BBC News RSS feeds, parsed in the UI the same way.
     let rss = match news_category(b) {
-        "sondakika" => return breaking_news(fetch_text),
+        stored::NEWS_BREAKING => return breaking_news(fetch_text),
         "en_top" => Some("https://feeds.bbci.co.uk/news/rss.xml"),
         "en_world" => Some("https://feeds.bbci.co.uk/news/world/rss.xml"),
         "en_business" => Some("https://feeds.bbci.co.uk/news/business/rss.xml"),
@@ -909,16 +984,16 @@ fn watch_clipboard() {
 /// Pinned items survive a restart: pano.json (DPAPI) holds them, [{m, t}]. Unpinned copies stay in memory only.
 fn save_pins(l: &[ClipItem]) {
     // not read at startup (locked then): the stored pins are not in the list, so it must not replace them
-    if !PINS_READ.load(std::sync::atomic::Ordering::Relaxed) { return log_error("pano.json was not read at startup: not saved"); }
-    let s: Vec<Value> = l.iter().filter(|x| x.pinned).map(|x| json!({ "m": x.m, "t": x.t })).collect();
-    if let Err(e) = write_json("pano.json", &json!(s)) { log_error(&format!("pano.json: {e}")); }
+    if !PINS_READ.load(std::sync::atomic::Ordering::Relaxed) { return log_error(&format!("{} was not read at startup: not saved", stored::file::PINS)); }
+    let s: Vec<Value> = l.iter().filter(|x| x.pinned).map(|x| json!({ (stored::pins::TEXT): x.m, (stored::pins::TIME): x.t })).collect();
+    if let Err(e) = write_json(stored::file::PINS, &json!(s)) { log_error(&format!("{}: {e}", stored::file::PINS)); }
 }
 static PINS_READ: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 fn load_pins() -> Vec<ClipItem> {
-    let r = read_for_update("pano.json");
+    let r = read_for_update(stored::file::PINS);
     PINS_READ.store(r.is_ok(), std::sync::atomic::Ordering::Relaxed);
     r.unwrap_or_default().as_array().into_iter().flatten()
-        .filter_map(|x| Some(ClipItem { m: x["m"].as_str().filter(|m| !m.trim().is_empty())?.to_string(), t: x["t"].as_u64().unwrap_or(0), pinned: true }))
+        .filter_map(|x| Some(ClipItem { m: x[stored::pins::TEXT].as_str().filter(|m| !m.trim().is_empty())?.to_string(), t: x[stored::pins::TIME].as_u64().unwrap_or(0), pinned: true }))
         .take(200).collect()
 }
 /// {acik, temizle: true (the unpinned ones; also when the card closes), sil: text, sabitle: {m, on}, surum}
@@ -960,9 +1035,10 @@ static SCREEN: Mutex<Option<Value>> = Mutex::new(None);
 static SCREEN_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SCREEN_DIRTY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 fn screen_add(v: &mut Value, day: &str, exe: &str, secs: u64) {
+    use stored::screen::DAYS;
     if !v.is_object() { *v = json!({}); }
-    if !v["g"].is_object() { v["g"] = json!({}); }
-    let g = v["g"].as_object_mut().expect("object");
+    if !v[DAYS].is_object() { v[DAYS] = json!({}); }
+    let g = v[DAYS].as_object_mut().expect("object");
     let d = g.entry(day).or_insert_with(|| json!({}));
     if !d.is_object() { *d = json!({}); }
     d[exe] = json!(d[exe].as_u64().unwrap_or(0) + secs);
@@ -979,20 +1055,20 @@ fn screen_data() -> std::sync::MutexGuard<'static, Option<Value>> {
 /// ekran.json, or empty when there is none. A file that does not open here (another Windows account, damaged) is kept aside
 /// as ekran.bozuk.json, not overwritten by the next save.
 fn load_screen() -> Value {
-    let p = dir().join("ekran.json");
+    let p = dir().join(stored::file::SCREEN);
     // only "not found" is empty; any other read error (locked by antivirus or OneDrive) also keeps the file aside
     let v = match fs::read_to_string(&p) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return json!({}),
         r => r.ok().and_then(|s| dpapi_try_decrypt(&s)).and_then(|s| serde_json::from_str::<Value>(&s).ok()).filter(Value::is_object),
     };
-    if v.is_none() { fs::rename(&p, dir().join("ekran.bozuk.json")).ok(); }
+    if v.is_none() { fs::rename(&p, p.with_extension(stored::file::DAMAGED)).ok(); }
     v.unwrap_or_else(|| json!({}))
 }
 fn save_screen() {
     use std::sync::atomic::Ordering::Relaxed;
     if !SCREEN_DIRTY.swap(false, Relaxed) { return; }
     let v = screen_data().clone().unwrap_or_default();
-    if write_json("ekran.json", &v).is_err() { SCREEN_DIRTY.store(true, Relaxed); }
+    if write_json(stored::file::SCREEN, &v).is_err() { SCREEN_DIRTY.store(true, Relaxed); }
 }
 /// The program of the window in front, by its readable name (program_name); None when there is none or the screen is locked.
 fn front_program() -> Option<String> {
@@ -1122,7 +1198,7 @@ fn screen_time(b: &str) -> Value {
         SCREEN_DIRTY.store(true, Relaxed);
     }
     let mut days = serde_json::Map::new();
-    if let Some(g) = v["g"].as_object() {
+    if let Some(g) = v[stored::screen::DAYS].as_object() {
         let mut k: Vec<&String> = g.keys().collect();
         k.sort();
         for d in k.into_iter().rev().take(14) { days.insert(d.clone(), g[d].clone()); } // 14: the weekly summary compares with the week before
@@ -1139,8 +1215,8 @@ fn fingerprint(b: &[u8]) -> String {
     b64(&Sha256::digest(b))
 }
 fn onedrive() -> Option<PathBuf> {
-    let e = read_json("esitle.json");
-    e["klasor"].as_str().filter(|s| !s.is_empty()).map(PathBuf::from)
+    let e = read_json(stored::file::SYNC);
+    e[stored::sync::FOLDER].as_str().filter(|s| !s.is_empty()).map(PathBuf::from)
         .or_else(|| ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"].iter().find_map(|k| std::env::var(k).ok()).map(PathBuf::from))
         .or_else(|| std::env::var("USERPROFILE").ok().map(|u| PathBuf::from(u).join("OneDrive")))
         .filter(|p| p.is_dir())
@@ -1157,16 +1233,16 @@ fn sync_decision(local: Option<&str>, remote: Option<&str>, last: Option<&str>) 
 }
 /// Plain JSON text of local data.json (decrypted); None if missing or not openable.
 fn local_text() -> Option<String> {
-    fs::read_to_string(dir().join("data.json")).ok().and_then(|s| dpapi_decrypt(&s).ok())
+    fs::read_to_string(dir().join(stored::file::DATA)).ok().and_then(|s| dpapi_decrypt(&s).ok())
 }
 /// Password of the OneDrive copy on this PC (kept DPAPI-encrypted in esitle.json).
 fn onedrive_password() -> Option<String> {
-    read_json("esitle.json")["parola"].as_str().and_then(dpapi_try_decrypt).filter(|p| !p.is_empty())
+    read_json(stored::file::SYNC)[stored::sync::PASSWORD].as_str().and_then(dpapi_try_decrypt).filter(|p| !p.is_empty())
 }
 /// The OneDrive copy as stored; None only if there is none. Any other read error (locked, online-only without internet) is an error:
 /// taken for "no copy", it would be overwritten together with another computer's newer changes.
 fn read_remote(k: &std::path::Path) -> Option<std::io::Result<Vec<u8>>> {
-    Some(fs::read(k.join("RYOCS").join("data.json"))).filter(|r| r.as_ref().err().is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound))
+    Some(fs::read(k.join("RYOCS").join(stored::file::DATA))).filter(|r| r.as_ref().err().is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound))
 }
 /// Plain text of the OneDrive copy: None if there is none; Err is the sync state: "okunamadi" (cannot be read now) or "parola"
 /// (password-encrypted and the password here is missing or wrong).
@@ -1177,8 +1253,8 @@ fn remote_text(k: &std::path::Path) -> Option<Result<String, &'static str>> {
 }
 /// Hashes are over the plain JSON: encrypted bytes differ at every write. (Older versions hashed the plain file, so old "oz" values still match.)
 fn sync_state() -> (&'static str, Option<PathBuf>) {
-    let e = read_json("esitle.json");
-    if e["acik"] != true { return ("kapali", onedrive()); }
+    let e = read_json(stored::file::SYNC);
+    if e[stored::sync::ON] != true { return ("kapali", onedrive()); }
     let Some(k) = onedrive() else { return ("klasor_yok", None) };
     let u = match remote_text(&k) {
         None => None,
@@ -1186,11 +1262,11 @@ fn sync_state() -> (&'static str, Option<PathBuf>) {
         Some(Err(d)) => return (d, Some(k)),
     };
     let y = local_text().map(|s| fingerprint(s.as_bytes()));
-    (sync_decision(y.as_deref(), u.as_deref(), e["oz"].as_str()), Some(k))
+    (sync_decision(y.as_deref(), u.as_deref(), e[stored::sync::FINGERPRINT].as_str()), Some(k))
 }
 fn save_fingerprint(o: &str) {
-    let r = read_for_update("esitle.json").and_then(|mut e| { e["oz"] = json!(o); write_json("esitle.json", &e) });
-    if let Err(e) = r { log_error(&format!("esitle.json: {e}")); }
+    let r = read_for_update(stored::file::SYNC).and_then(|mut e| { e[stored::sync::FINGERPRINT] = json!(o); write_json(stored::file::SYNC, &e) });
+    if let Err(e) = r { log_error(&format!("{}: {e}", stored::file::SYNC)); }
 }
 /// Writes local to OneDrive (temp file + rename). On conflict or error it quietly gives up: it does not stop the save flow.
 fn sync_push() {
@@ -1200,9 +1276,9 @@ fn sync_push() {
     let target = k.join("RYOCS");
     // with a password the copy is encrypted; without one it stays plain JSON as before (the UI warns about that)
     // a password that is set but cannot be read now must not turn into a plain copy
-    let Ok(e) = read_for_update("esitle.json") else { return };
-    let Some(data) = (match e["parola"].as_str().filter(|p| !p.is_empty()) { Some(p) => dpapi_try_decrypt(p).and_then(|p| password_encrypt(&p, &plain)), None => Some(plain.clone()) }) else { return };
-    let outcome = fs::create_dir_all(&target).map_err(|e| e.to_string()).and_then(|_| durable_write(&target.join("data.json"), data.as_bytes()));
+    let Ok(e) = read_for_update(stored::file::SYNC) else { return };
+    let Some(data) = (match e[stored::sync::PASSWORD].as_str().filter(|p| !p.is_empty()) { Some(p) => dpapi_try_decrypt(p).and_then(|p| password_encrypt(&p, &plain)), None => Some(plain.clone()) }) else { return };
+    let outcome = fs::create_dir_all(&target).map_err(|e| e.to_string()).and_then(|_| durable_write(&target.join(stored::file::DATA), data.as_bytes()));
     match outcome {
         Ok(()) => save_fingerprint(&fingerprint(plain.as_bytes())),
         Err(e) => log_error(&format!("OneDrive sync write failed: {e}")),
@@ -1219,22 +1295,22 @@ fn sync_pull(k: &std::path::Path) -> Result<(), String> {
     if !serde_json::from_str::<Value>(&s).is_ok_and(|v| v.is_object()) { return Err(corrupt()); }
     keep_undo_copy()?;
     // the same plain text is written (encrypted): its hash becomes the last synced hash, so the next remote change is not a "conflict"
-    write_text("data.json", &s)?;
+    write_text(stored::file::DATA, &s)?;
     save_fingerprint(&fingerprint(s.as_bytes()));
     Ok(())
 }
 fn sync_request(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).unwrap_or_default();
     if r["acik"].is_boolean() || r["klasor"].is_string() || r["parola"].is_string() {
-        let mut e = read_for_update("esitle.json")?;
-        if let Some(a) = r["acik"].as_bool() { e["acik"] = json!(a); }
+        let mut e = read_for_update(stored::file::SYNC)?;
+        if let Some(a) = r["acik"].as_bool() { e[stored::sync::ON] = json!(a); }
         if let Some(p) = r["parola"].as_str() {
             if !p.is_empty() && p.chars().count() < 8 { return Err(l("The password needs at least 8 characters").into()); }
             // A copy already password-encrypted on OneDrive is opened with the password this PC has (or the one typed: the first time
             // on a second PC) and written again under the new setting. Otherwise removing or changing the password would leave a copy
             // that this PC can no longer open, and sync would stop. A password that opens nothing is refused (a typo would split the PCs).
             if let Some(k) = onedrive() {
-                let path = k.join("RYOCS").join("data.json");
+                let path = k.join("RYOCS").join(stored::file::DATA);
                 let remote = read_remote(&k).transpose().map_err(|_| l("Could not read the OneDrive copy"))?.unwrap_or_default();
                 let remote = String::from_utf8_lossy(&remote);
                 if remote.trim_start().starts_with(PASSWORD_PREFIX) {
@@ -1248,16 +1324,16 @@ fn sync_request(b: &str) -> Result<Value, String> {
                 }
             }
             if p.is_empty() {
-                e.as_object_mut().map(|o| o.remove("parola"));
+                e.as_object_mut().map(|o| o.remove(stored::sync::PASSWORD));
             } else {
-                e["parola"] = json!(dpapi_encrypt(p)?);
+                e[stored::sync::PASSWORD] = json!(dpapi_encrypt(p)?);
             }
         }
         if let Some(k) = r["klasor"].as_str() {
             if !k.is_empty() && !PathBuf::from(k).is_dir() { return Err(l("Folder not found").into()); }
-            e["klasor"] = json!(k);
+            e[stored::sync::FOLDER] = json!(k);
         }
-        write_json("esitle.json", &e)?;
+        write_json(stored::file::SYNC, &e)?;
     }
     let (mut d, k) = sync_state();
     if let (Some(choice), Some(k)) = (r["sec"].as_str(), k.as_ref()) {
@@ -1267,8 +1343,8 @@ fn sync_request(b: &str) -> Result<Value, String> {
             } else if choice == "yerel" {
                 // the losing side is backed up, then overwritten
                 let remote = remote_text(k).and_then(Result::ok).ok_or(l("Could not read the OneDrive copy"))?;
-                fs::create_dir_all(dir().join("yedekler")).ok();
-                write_text("yedekler/data-onedrive.json", &remote)?;
+                fs::create_dir_all(dir().join(stored::file::BACKUPS)).ok();
+                write_text(&format!("{}/{}", stored::file::BACKUPS, stored::file::ONEDRIVE_BACKUP), &remote)?;
                 save_fingerprint(&fingerprint(remote.as_bytes()));
             }
             d = if choice == "uzak" { "guncellendi" } else { "ok" };
@@ -1277,7 +1353,7 @@ fn sync_request(b: &str) -> Result<Value, String> {
         if let Some(k) = k.as_ref() { sync_pull(k)?; d = "guncellendi"; }
     }
     if d == "ok" { sync_push(); }
-    Ok(json!({ "durum": d, "klasor": k, "acik": read_json("esitle.json")["acik"] == true, "parola": onedrive_password().is_some() }))
+    Ok(json!({ "durum": d, "klasor": k, "acik": read_json(stored::file::SYNC)[stored::sync::ON] == true, "parola": onedrive_password().is_some() }))
 }
 
 fn b64(b: &[u8]) -> String {
@@ -1323,14 +1399,14 @@ fn check_credentials(p: &str, id: &str, secret: &str) -> Result<(), String> {
 
 /// Reads config.json; if it is corrupt returns an error so it is not overwritten (the credentials the user entered are not lost).
 fn read_config() -> Result<Value, String> {
-    fs::read_to_string(dir().join("config.json")).ok()
+    fs::read_to_string(dir().join(stored::file::CONFIG)).ok()
         .and_then(|s| serde_json::from_str(s.trim_start_matches('\u{feff}')).ok())
         .filter(Value::is_object)
         .ok_or(l("Could not read config.json; fix the file first").into())
 }
 
 fn write_config(c: &Value) -> Result<(), String> {
-    write_text("config.json", &serde_json::to_string_pretty(c).unwrap_or_default())
+    write_text(stored::file::CONFIG, &serde_json::to_string_pretty(c).unwrap_or_default())
 }
 
 /// Setup dialog: saves the credentials and opens the consent page in the browser.
@@ -1361,7 +1437,7 @@ fn creds_set(p: &Provider, b: &str) -> Result<Value, String> {
         disconnect(p)?; // old tokens do not work with new credentials; whoever redoes the setup is reconnecting anyway
         // the extra mail accounts signed in with the old client stop working too: they stay listed, to reconnect
         let kind = if p.name == "google" { "gmail" } else { p.name };
-        let e: Vec<String> = read_tokens()["posta"].as_object().map(|o| o.iter().filter(|(_, v)| mail_kind(v) == kind).map(|(k, _)| k.clone()).collect()).unwrap_or_default();
+        let e: Vec<String> = read_tokens()[stored::tokens::MAIL].as_object().map(|o| o.iter().filter(|(_, v)| mail_kind(v) == kind).map(|(k, _)| k.clone()).collect()).unwrap_or_default();
         for x in e { save_mail_account(&x, None, None); }
     }
     connect(p)
@@ -1369,7 +1445,7 @@ fn creds_set(p: &Provider, b: &str) -> Result<Value, String> {
 
 fn creds(p: &str) -> Result<(String, String), String> {
     let p = if p == "gmail" { "google" } else { p }; // extra Gmail accounts sign in with the main Google client
-    let c = read_json("config.json");
+    let c = read_json(stored::file::CONFIG);
     let id = c[p]["client_id"].as_str().unwrap_or("").trim();
     if id.is_empty() {
         return Err("kimlik_yok".into());
@@ -1380,13 +1456,13 @@ fn creds(p: &str) -> Result<(String, String), String> {
 
 /// For the settings dialog: city and account states (credential/token values are never returned).
 fn config_get() -> Value {
-    let (c, t) = (read_json("config.json"), read_tokens());
+    let (c, t) = (read_json(stored::file::CONFIG), read_tokens());
     let account_state = |p: &str| {
         if creds(p).is_err() { "kimlik_yok" } else if t[p]["refresh_token"].is_string() { "ok" } else { "bagli_degil" }
     };
     json!({
-        "sehir": c["sehir"].as_str().unwrap_or(default_city()),
-        "konum": c["konum"].is_object() || !c["sehir"].is_string(), // false: a city saved by name only, which can mean several towns
+        "sehir": c[stored::config::CITY].as_str().unwrap_or(default_city()),
+        "konum": c[stored::config::PLACE].is_object() || !c[stored::config::CITY].is_string(), // false: a city saved by name only, which can mean several towns
         // only the client ID to fill the setup dialog (never the secret)
         "google_id": c["google"]["client_id"].as_str().unwrap_or(""),
         "spotify_id": c["spotify"]["client_id"].as_str().unwrap_or(""),
@@ -1396,8 +1472,8 @@ fn config_get() -> Value {
         "microsoft": if creds("microsoft").is_ok() { "ok" } else { "kimlik_yok" },
         "microsoft_id": c["microsoft"]["client_id"].as_str().unwrap_or(""),
         // extra mail accounts: address, Gmail or Outlook, and whether they still work
-        "posta": t["posta"].as_object().into_iter().flatten()
-            .map(|(e, v)| json!({ "eposta": e, "tur": mail_kind(v), "eklendi": v["eklendi"].as_u64().unwrap_or(0),
+        "posta": t[stored::tokens::MAIL].as_object().into_iter().flatten()
+            .map(|(e, v)| json!({ "eposta": e, "tur": mail_kind(v), "eklendi": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
                 "durum": if v["refresh_token"].is_string() { "ok" } else { "bagli_degil" } })).collect::<Vec<_>>(),
         "surum": env!("CARGO_PKG_VERSION"),
         "kisayol": tray::shortcut(),
@@ -1411,10 +1487,10 @@ fn config_set(b: &str) -> Result<Value, String> {
     // a place chosen in the picker is saved with its coordinates: the name alone can mean several towns
     let y = if r["konum"].is_object() { check_place(&r["konum"])? } else { locate(city_name(r["sehir"].as_str().unwrap_or(""))?)? };
     let mut c = read_config()?;
-    c["sehir"] = y["ad"].clone();
-    c["konum"] = y.clone();
+    c[stored::config::CITY] = y[stored::config::NAME].clone();
+    c[stored::config::PLACE] = y.clone();
     write_config(&c)?;
-    Ok(y["ad"].clone())
+    Ok(y[stored::config::NAME].clone())
 }
 
 fn disconnect(p: &Provider) -> Result<Value, String> {
@@ -1440,7 +1516,7 @@ fn save_token(p: &str, mut t: Value, old: Option<&str>) {
         if old.is_some() && all[p]["refresh_token"].as_str() != old { return; }
         if t["refresh_token"].is_null() {
             t["refresh_token"] = all[p]["refresh_token"].clone(); // a renewal may come without a new refresh token
-            t["eposta"] = all[p]["eposta"].clone(); // a refresh is the same account: its address stays (a new sign-in reads it again)
+            t[stored::tokens::EMAIL] = all[p][stored::tokens::EMAIL].clone(); // a refresh is the same account: its address stays (a new sign-in reads it again)
         }
         t["expires_at"] = json!(now() + t["expires_in"].as_u64().unwrap_or(3600));
         all[p] = t;
@@ -1479,14 +1555,14 @@ fn refresh(p: &Provider, t: &Value, id: &str, secret: &str) -> Result<Refresh, S
 /// A revoked one stays listed without tokens, so the card can offer to reconnect it.
 /// "gmail" or "microsoft" (entries from before Outlook have no type: Gmail)
 fn mail_kind(v: &Value) -> &str {
-    v["tur"].as_str().filter(|t| *t == "microsoft").unwrap_or("gmail")
+    v[stored::tokens::KIND].as_str().filter(|t| *t == "microsoft").unwrap_or("gmail")
 }
 fn mail_token(email: &str) -> Result<String, String> {
-    let t = read_tokens()["posta"][email].clone();
+    let t = read_tokens()[stored::tokens::MAIL][email].clone();
     let p = provider(mail_kind(&t))?;
     let (id, secret) = creds(p.name)?;
     let _one = lock(&REFRESH_LOCKS[0]);
-    let t = read_tokens()["posta"][email].clone();
+    let t = read_tokens()[stored::tokens::MAIL][email].clone();
     let old = t["refresh_token"].as_str();
     match refresh(&p, &t, &id, &secret)? {
         Refresh::Valid(a) => Ok(a),
@@ -1497,8 +1573,8 @@ fn mail_token(email: &str) -> Result<String, String> {
 /// Writes an extra account's token (None: revoked, the address stays without tokens). old: as in save_token.
 fn save_mail_account(email: &str, t: Option<Value>, old: Option<&str>) {
     let r = update_tokens(|all| {
-        if !all["posta"].is_object() { all["posta"] = json!({}); }
-        let previous = all["posta"].get(email).cloned().unwrap_or_default();
+        if !all[stored::tokens::MAIL].is_object() { all[stored::tokens::MAIL] = json!({}); }
+        let previous = all[stored::tokens::MAIL].get(email).cloned().unwrap_or_default();
         if old.is_some() && previous["refresh_token"].as_str() != old { return; }
         let mut v = match t {
             Some(mut t) if t.is_object() => {
@@ -1509,8 +1585,8 @@ fn save_mail_account(email: &str, t: Option<Value>, old: Option<&str>) {
             _ => json!({}),
         };
         // a refresh (or a revoke) keeps whether it is Gmail or Outlook and when it was added
-        for k in ["tur", "eklendi"] { if v[k].is_null() && !previous[k].is_null() { v[k] = previous[k].clone(); } }
-        all["posta"][email] = v;
+        for k in [stored::tokens::KIND, stored::tokens::ADDED] { if v[k].is_null() && !previous[k].is_null() { v[k] = previous[k].clone(); } }
+        all[stored::tokens::MAIL][email] = v;
     });
     if let Err(e) = r { log_error(&format!("tokens.json write failed: {e}")); }
 }
@@ -1521,9 +1597,9 @@ fn gmail_address(auth: &str) -> Result<String, String> {
 }
 /// The main Google account's address, read once and kept with its token.
 fn main_email(auth: &str) -> Option<String> {
-    if let Some(e) = read_tokens()["google"]["eposta"].as_str() { return Some(e.into()); }
+    if let Some(e) = read_tokens()["google"][stored::tokens::EMAIL].as_str() { return Some(e.into()); }
     let e = gmail_address(auth).ok()?;
-    update_tokens(|all| if all["google"].is_object() { all["google"]["eposta"] = json!(e); }).ok();
+    update_tokens(|all| if all["google"].is_object() { all["google"][stored::tokens::EMAIL] = json!(e); }).ok();
     Some(e)
 }
 /// The Outlook address behind an access token (mail, else the sign-in name, which is the address for personal accounts).
@@ -1541,14 +1617,14 @@ fn add_mail_account(kind: &str, mut t: Value) -> Result<(), String> {
     if main_address.as_deref() == Some(e.as_str()) {
         return Err(l("This is already your main Google account; choose another one.").into());
     }
-    t["tur"] = json!(kind);
-    t["eklendi"] = json!(now()); // the settings dialog waits for an account added after it opened
+    t[stored::tokens::KIND] = json!(kind);
+    t[stored::tokens::ADDED] = json!(now()); // the settings dialog waits for an account added after it opened
     save_mail_account(&e, Some(t), None);
     Ok(())
 }
 fn remove_mail_account(b: &str) -> Result<Value, String> {
     let e = serde_json::from_str::<Value>(b).ok().and_then(|v| v["eposta"].as_str().map(String::from)).ok_or("eposta yok")?;
-    update_tokens(|all| { all["posta"].as_object_mut().map(|o| o.remove(&e)); })?;
+    update_tokens(|all| { all[stored::tokens::MAIL].as_object_mut().map(|o| o.remove(&e)); })?;
     Ok(Value::Null)
 }
 
@@ -1741,7 +1817,7 @@ fn autostart(set: Option<bool>) -> Result<Value, String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let mut c = quiet("reg");
         if on {
-            c.args(["add", RUN_KEY, "/v", "RYOCS", "/t", "REG_SZ", "/d", &format!("\"{}\" --gizli", exe.display()), "/f"]);
+            c.args(["add", RUN_KEY, "/v", "RYOCS", "/t", "REG_SZ", "/d", &format!("\"{}\" {}", exe.display(), stored::START_HIDDEN), "/f"]);
         } else {
             c.args(["delete", RUN_KEY, "/v", "RYOCS", "/f"]);
         }
@@ -1792,10 +1868,10 @@ fn ymd(days: i64) -> String {
 
 /// Backs up data.json before the first save of the day; keeps the last 14 days.
 fn backup() {
-    let b = dir().join("yedekler");
+    let b = dir().join(stored::file::BACKUPS);
     fs::create_dir_all(&b).ok();
     let f = b.join(format!("data-{}.json", today()));
-    if !f.exists() && fs::copy(dir().join("data.json"), &f).is_err() {
+    if !f.exists() && fs::copy(dir().join(stored::file::DATA), &f).is_err() {
         return;
     }
     // only dated files (data-YYYY-MM-DD.json) count toward the 14; the undo / OneDrive copies stay
@@ -1881,7 +1957,7 @@ fn is_mail_id(i: &str) -> bool {
 fn mail(n: usize) -> Result<Value, String> {
     let n = &n.clamp(5, 50).to_string();
     // without a main Google account the extra accounts (e.g. Outlook only) still show
-    let has_extra = read_tokens()["posta"].as_object().is_some_and(|o| !o.is_empty());
+    let has_extra = read_tokens()[stored::tokens::MAIL].as_object().is_some_and(|o| !o.is_empty());
     let main_auth = match token(&provider("google")?) {
         Ok(t) => Some(format!("Bearer {t}")),
         Err(e) if has_extra && (e == "kimlik_yok" || e == "bagli_degil") => None,
@@ -1891,7 +1967,7 @@ fn mail(n: usize) -> Result<Value, String> {
         return Err("izin_yok".into());
     }
     let main_address = main_auth.as_deref().and_then(main_email).unwrap_or_default();
-    let extras: Vec<(String, bool)> = read_tokens()["posta"].as_object()
+    let extras: Vec<(String, bool)> = read_tokens()[stored::tokens::MAIL].as_object()
         .map(|o| o.iter().filter(|(e, _)| **e != main_address).map(|(e, v)| (e.clone(), mail_kind(v) == "microsoft")).collect()).unwrap_or_default();
     let (a, extra) = thread::scope(|k| {
         let jobs: Vec<_> = extras.iter().map(|(e, ms)| k.spawn(move || (e.clone(), mail_token(e).and_then(|t| {
@@ -1995,7 +2071,7 @@ fn mail_action(req_body: &str) -> Result<Value, String> {
     let action = v["islem"].as_str().unwrap_or("okundu");
     let account = v["hesap"].as_str().unwrap_or("");
     // Outlook: Graph marks with isRead and archives by moving to the Archive folder
-    if mail_kind(&read_tokens()["posta"][account]) == "microsoft" {
+    if mail_kind(&read_tokens()[stored::tokens::MAIL][account]) == "microsoft" {
         let id = v["id"].as_str().filter(|i| is_outlook_id(i)).ok_or("geçersiz id")?;
         let u = format!("https://graph.microsoft.com/v1.0/me/messages/{}", url::form_urlencoded::byte_serialize(id.as_bytes()).collect::<String>());
         let auth = format!("Bearer {}", mail_token(account)?);
@@ -2014,7 +2090,7 @@ fn mail_action(req_body: &str) -> Result<Value, String> {
         _ => return Err("geçersiz işlem".into()),
     };
     // an extra account by its address; the main one when none is given or it is the main address
-    let auth = if !account.is_empty() && read_tokens()["posta"][account].is_object() {
+    let auth = if !account.is_empty() && read_tokens()[stored::tokens::MAIL][account].is_object() {
         format!("Bearer {}", mail_token(account)?)
     } else {
         let a = format!("Bearer {}", token(&provider("google")?)?);
@@ -2137,11 +2213,11 @@ fn calendar_add(req_body: &str) -> Result<Value, String> {
     if r["yillik"].as_bool() == Some(true) {
         event["recurrence"] = json!(["RRULE:FREQ=YEARLY"]);
     }
-    if let Some(kind) = r["tur"].as_str().filter(|t| matches!(*t, "dogum" | "yildonumu" | "onemli")) {
+    if let Some(kind) = r["tur"].as_str().filter(|t| stored::event::KINDS.contains(t)) {
         event["transparency"] = json!("transparent");
-        event["extendedProperties"] = json!({ "private": { "ryocs": kind } });
+        event["extendedProperties"] = json!({ "private": { (stored::event::KIND): kind } });
         if let Some(y) = r["yil"].as_u64().filter(|y| (1900..=2100).contains(y)) {
-            event["extendedProperties"]["private"]["yil"] = json!(y.to_string()); // for age / anniversary year
+            event["extendedProperties"]["private"][stored::event::YEAR] = json!(y.to_string()); // for age / anniversary year
         }
     }
     let t = token(&provider("google")?)?;
@@ -2194,13 +2270,13 @@ fn calendar_delete(b: &str) -> Result<Value, String> {
 
 /// Only names we generate ourselves are read from the backup folder (no escaping the path).
 fn is_backup_name(s: &str) -> bool {
-    s == "data-geri-alma.json" || s == "data-onedrive.json"
+    s == stored::file::UNDO_BACKUP || s == stored::file::ONEDRIVE_BACKUP
         || (s.len() == 20 && s.starts_with("data-") && s.ends_with(".json")
             && s[5..15].bytes().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == b'-' } else { c.is_ascii_digit() }))
 }
 
 fn backup_list() -> Value {
-    let mut v: Vec<String> = fs::read_dir(dir().join("yedekler")).into_iter().flatten().flatten()
+    let mut v: Vec<String> = fs::read_dir(dir().join(stored::file::BACKUPS)).into_iter().flatten().flatten()
         .filter_map(|e| e.file_name().into_string().ok()).filter(|s| is_backup_name(s)).collect();
     v.sort();
     v.reverse();
@@ -2209,9 +2285,9 @@ fn backup_list() -> Value {
 
 /// The current data as the "undo" backup, before something replaces it. No data yet: nothing to keep; a failed copy stops the replacing.
 fn keep_undo_copy() -> Result<(), String> {
-    let (d, b) = (dir().join("data.json"), dir().join("yedekler"));
+    let (d, b) = (dir().join(stored::file::DATA), dir().join(stored::file::BACKUPS));
     if !d.exists() { return Ok(()); }
-    fs::create_dir_all(&b).and_then(|_| fs::copy(d, b.join("data-geri-alma.json"))).map(|_| ())
+    fs::create_dir_all(&b).and_then(|_| fs::copy(d, b.join(stored::file::UNDO_BACKUP))).map(|_| ())
         .map_err(|e| format!("{} ({e})", l("Could not make the safety copy; nothing was changed")))
 }
 /// Replaces the data with new data; keeps the current state as the "undo" backup.
@@ -2220,7 +2296,7 @@ fn replace_data(v: Value) -> Result<Value, String> {
         return Err(l("Invalid backup file").into());
     }
     keep_undo_copy()?;
-    write_json("data.json", &v)?;
+    write_json(stored::file::DATA, &v)?;
     Ok(Value::Null)
 }
 
@@ -2228,7 +2304,7 @@ fn restore_backup(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
     let name = r["ad"].as_str().filter(|s| is_backup_name(s)).ok_or(l("Invalid backup name"))?;
     // read first: replace_data overwrites the "undo" file
-    let s = fs::read_to_string(dir().join("yedekler").join(name)).map_err(|e| e.to_string())?;
+    let s = fs::read_to_string(dir().join(stored::file::BACKUPS).join(name)).map_err(|e| e.to_string())?;
     replace_data(serde_json::from_str(&dpapi_decrypt(&s)?).map_err(|e| e.to_string())?)
 }
 
@@ -2416,7 +2492,7 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/state" {
         let _k = SaveRunning::begin();
         serde_json::from_str::<Value>(&b).map_err(|e| e.to_string())
-            .and_then(|v| { backup(); write_json("data.json", &v)?; sync_push(); Ok(Value::Null) })
+            .and_then(|v| { backup(); write_json(stored::file::DATA, &v)?; sync_push(); Ok(Value::Null) })
     } else if post && path == "/api/calendar/add" {
         calendar_add(&b)
     } else if post && path == "/api/calendar/edit" {
@@ -2437,7 +2513,7 @@ fn handle(mut req: Request) {
         pick_file()
     } else if post && path == "/api/backups" {
         backup();
-        quiet("explorer").arg(dir().join("yedekler")).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
+        quiet("explorer").arg(dir().join(stored::file::BACKUPS)).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if post && path == "/api/log" {
         let v: Value = serde_json::from_str(&b).unwrap_or_default();
         log_error(&format!("ui: {}", v["mesaj"].as_str().unwrap_or("?").chars().take(2000).collect::<String>()));
@@ -2451,7 +2527,7 @@ fn handle(mut req: Request) {
         // ?acilan=1 (recovery screen): only backups this Windows account can decrypt
         let l = backup_list();
         if !url.contains("acilan=1") { Ok(l) } else {
-            Ok(l.as_array().into_iter().flatten().filter(|a| a.as_str().is_some_and(|a| fs::read_to_string(dir().join("yedekler").join(a)).ok().and_then(|s| dpapi_try_decrypt(&s)).is_some_and(|s| serde_json::from_str::<Value>(&s).is_ok()))).cloned().collect())
+            Ok(l.as_array().into_iter().flatten().filter(|a| a.as_str().is_some_and(|a| fs::read_to_string(dir().join(stored::file::BACKUPS).join(a)).ok().and_then(|s| dpapi_try_decrypt(&s)).is_some_and(|s| serde_json::from_str::<Value>(&s).is_ok()))).cloned().collect())
         }
     } else if post && path == "/api/backups/restore" {
         restore_backup(&b)
@@ -2464,7 +2540,7 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/config" {
         config_set(&b)
     } else if post && path == "/api/log/open" {
-        let p = dir().join("hata.log");
+        let p = dir().join(stored::file::LOG);
         fs::OpenOptions::new().create(true).append(true).open(&p).ok(); // Notepad would ask to create a missing file
         quiet("notepad").arg(p).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if post && path == "/api/kisayol" {
@@ -2472,7 +2548,7 @@ fn handle(mut req: Request) {
         let i = serde_json::from_str::<Value>(&b).ok().and_then(|v| v["i"].as_u64()).map_or(usize::MAX, |i| i as usize);
         if tray::set_shortcut(i) { Ok(json!(tray::shortcut())) } else { Err(l("Another app already uses this shortcut").into()) }
     } else if post && path == "/api/config/open" {
-        quiet("notepad").arg(dir().join("config.json")).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
+        quiet("notepad").arg(dir().join(stored::file::CONFIG)).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if let (true, Some(n)) = (post, path.strip_prefix("/api/creds/")) {
         provider(n).and_then(|p| creds_set(&p, &b))
     } else if let (true, Some(n)) = (post, path.strip_prefix("/api/disconnect/")) {
@@ -2517,10 +2593,10 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/esitle" {
         sync_request(&b)
     } else if !post && path == "/api/onbellek" {
-        Ok(read_json("onbellek.json"))
+        Ok(read_json(stored::file::CACHE))
     } else if post && path == "/api/onbellek" {
         // calendar and held-notification cache for a fast start (was localStorage, which is plain text on disk)
-        serde_json::from_str::<Value>(&b).ok().filter(Value::is_object).ok_or("geçersiz".to_string()).and_then(|v| write_json("onbellek.json", &v)).map(|_| Value::Null)
+        serde_json::from_str::<Value>(&b).ok().filter(Value::is_object).ok_or("geçersiz".to_string()).and_then(|v| write_json(stored::file::CACHE, &v)).map(|_| Value::Null)
     } else if post && path == "/api/klasor" {
         quiet("explorer").arg(dir()).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if post && path == "/api/haber" {
@@ -2538,14 +2614,14 @@ fn handle(mut req: Request) {
     };
     let j = match out {
         Ok(v) => json!({ "durum": "ok", "veri": v }),
-        Err(e) => json!({ "durum": e, "yol": dir().join("config.json") }),
+        Err(e) => json!({ "durum": e, "yol": dir().join(stored::file::CONFIG) }),
     };
     send(req, 200, "application/json; charset=utf-8", j.to_string());
 }
 
 /// Notification area icon and global shortcut: on a separate thread with its own hidden window and message loop.
 mod tray {
-    use super::{post_event, AppEvent};
+    use super::{post_event, stored, AppEvent};
     use std::ptr::{null, null_mut};
     use std::sync::atomic::{AtomicPtr, AtomicU32, AtomicUsize, Ordering::Relaxed};
     use windows_sys::Win32::Foundation::*;
@@ -2678,8 +2754,8 @@ mod tray {
             // invisible top-level window (a message-only window does not get the "TaskbarCreated" broadcast)
             let h = CreateWindowExW(0, cls.as_ptr(), cls.as_ptr(), 0, 0, 0, 0, 0, null_mut(), null_mut(), inst, null());
             WINDOW.store(h, Relaxed);
-            let preference = super::read_json("data.json")["ayar"]["kisayol"].clone();
-            if preference != "yok" {
+            let preference = super::read_json(stored::file::DATA)[stored::data::SETTINGS][stored::data::SHORTCUT].clone();
+            if preference != stored::data::SHORTCUT_OFF {
                 let first = preference.as_u64().map(|i| i as usize).filter(|&i| i < SHORTCUTS.len());
                 for i in first.into_iter().chain((0..SHORTCUTS.len()).filter(|&i| Some(i) != first)) {
                     let (m, k, _) = SHORTCUTS[i];
@@ -2702,7 +2778,8 @@ mod tray {
 /// Saved window rectangle (physical px) if its top edge is still on a screen (a monitor may have been removed).
 fn window_place(v: &Value, screens: &[(i32, i32, i32, i32)]) -> Option<(i32, i32, u32, u32)> {
     let g = |k: &str| v[k].as_i64().and_then(|x| i32::try_from(x).ok());
-    let (x, y, w, h) = (g("x")?, g("y")?, g("w")?, g("h")?);
+    use stored::window::{H, W, X, Y};
+    let (x, y, w, h) = (g(X)?, g(Y)?, g(W)?, g(H)?);
     if w < 200 || h < 200 {
         return None;
     }
@@ -2712,15 +2789,16 @@ fn window_place(v: &Value, screens: &[(i32, i32, i32, i32)]) -> Option<(i32, i32
 
 /// Remembers maximized or not, and the normal size and position (only when the window is in its normal state).
 fn save_window(w: &tao::window::Window) {
-    let mut v = read_json("pencere.json");
-    v["maks"] = json!(w.is_maximized());
+    let mut v = read_json(stored::file::WINDOW);
+    v[stored::window::MAXIMIZED] = json!(w.is_maximized());
     if !w.is_maximized() && !w.is_minimized() {
         if let Ok(p) = w.outer_position() {
             let s = w.inner_size();
-            (v["x"], v["y"], v["w"], v["h"]) = (json!(p.x), json!(p.y), json!(s.width), json!(s.height));
+            use stored::window::{H, W, X, Y};
+            (v[X], v[Y], v[W], v[H]) = (json!(p.x), json!(p.y), json!(s.width), json!(s.height));
         }
     }
-    write_json("pencere.json", &v).ok();
+    write_json(stored::file::WINDOW, &v).ok();
 }
 
 fn main() {
@@ -2729,9 +2807,9 @@ fn main() {
         let thread_name = thread::current().name().unwrap_or("?").to_string();
         log_error(&format!("PANIC [{thread_name}] {place}: {}\n{}", info.payload_as_str().unwrap_or("?"), std::backtrace::Backtrace::force_capture()));
     }));
-    let cfg = dir().join("config.json");
+    let cfg = dir().join(stored::file::CONFIG);
     if !cfg.exists() {
-        fs::write(&cfg, CONFIG_TEMPLATE.replace("Istanbul", default_city())).ok();
+        fs::write(&cfg, stored::config::TEMPLATE.replace("Istanbul", default_city())).ok();
     }
     // If the port is taken the app is already running: bring the existing window to front instead of a second one.
     let server = match Server::http(ADDR) {
@@ -2774,7 +2852,7 @@ fn main() {
     });
     // Same ID as the Start menu shortcut: taskbar grouping and notifications under the RYOCS name
     unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(tray::w(AUMID).as_ptr()) };
-    let start_hidden = std::env::args().any(|a| a == "--gizli"); // at Windows startup: start in the tray only
+    let start_hidden = std::env::args().any(|a| a == stored::START_HIDDEN); // at Windows startup: start in the tray only
     tray::start();
     *lock(&CLIPBOARD) = load_pins();
     thread::spawn(watch_clipboard);
@@ -2785,13 +2863,13 @@ fn main() {
         post_event(AppEvent::Show(false)); // the window must not stay hidden even if the page could not say "ready"
     });
     // last size and position (pencere.json); maximized the first time or when the saved place is off every screen
-    let place = read_json("pencere.json");
+    let place = read_json(stored::file::WINDOW);
     let screens: Vec<_> = event_loop.available_monitors().map(|m| (m.position().x, m.position().y, m.size().width as i32, m.size().height as i32)).collect();
     let normal = window_place(&place, &screens);
     let mut wb = tao::window::WindowBuilder::new()
         .with_title("RYOCS")
         .with_visible(false) // shown once the UI is ready: no white flash and no theme jump
-        .with_maximized(normal.is_none() || place["maks"].as_bool() != Some(false))
+        .with_maximized(normal.is_none() || place[stored::window::MAXIMIZED].as_bool() != Some(false))
         .with_window_icon(tao::window::Icon::from_resource(1, None).ok())
         .with_taskbar_icon(tao::window::Icon::from_resource(1, None).ok())
         .with_inner_size(tao::dpi::LogicalSize::new(1180.0, 720.0))
@@ -3046,6 +3124,87 @@ mod tests {
         fs::create_dir_all(root.join("RYOCS")).unwrap();
         unsafe { std::env::set_var("APPDATA", &root) }; // dir() reads from here
         (k, root)
+    }
+
+    /// These names are in the files of every RYOCS user and in their Google Calendar: a changed value loses their data.
+    #[test]
+    fn stored_names_never_change() {
+        use stored::*;
+        assert_eq!([DPAPI_PREFIX, PASSWORD_PREFIX, START_HIDDEN, NEWS_BREAKING, NEWS_DEFAULT], ["RYOCS-DPAPI1:", "RYOCS-PAROLA1:", "--gizli", "sondakika", "gundem"]);
+        assert_eq!(NEWS_CATEGORIES[..6], ["sondakika", "gundem", "bilim", "finans", "yasam", "spor"]);
+        assert_eq!([file::DATA, file::CONFIG, file::TOKENS, file::CACHE, file::SYNC, file::PINS, file::SCREEN, file::WINDOW, file::LOG],
+            ["data.json", "config.json", "tokens.json", "onbellek.json", "esitle.json", "pano.json", "ekran.json", "pencere.json", "hata.log"]);
+        assert_eq!([file::DAMAGED, file::BACKUPS, file::UNDO_BACKUP, file::ONEDRIVE_BACKUP], ["bozuk.json", "yedekler", "data-geri-alma.json", "data-onedrive.json"]);
+        assert_eq!([data::SETTINGS, data::LANGUAGE, data::SHORTCUT, data::SHORTCUT_OFF], ["ayar", "dil", "kisayol", "yok"]);
+        assert_eq!([config::CITY, config::PLACE, config::NAME, config::REGION], ["sehir", "konum", "ad", "bolge"]);
+        assert_eq!(serde_json::from_str::<Value>(config::TEMPLATE).unwrap(), json!({ "sehir": "Istanbul", "google": { "client_id": "", "client_secret": "" }, "spotify": { "client_id": "", "client_secret": "" } }));
+        assert_eq!([tokens::MAIL, tokens::KIND, tokens::ADDED, tokens::EMAIL], ["posta", "tur", "eklendi", "eposta"]);
+        assert_eq!([sync::ON, sync::FOLDER, sync::FINGERPRINT, sync::PASSWORD], ["acik", "klasor", "oz", "parola"]);
+        assert_eq!([pins::TEXT, pins::TIME, screen::DAYS], ["m", "t", "g"]);
+        assert_eq!([window::MAXIMIZED, window::X, window::Y, window::W, window::H], ["maks", "x", "y", "w", "h"]);
+        assert_eq!([event::KIND, event::YEAR, event::KINDS[0], event::KINDS[1], event::KINDS[2]], ["ryocs", "yil", "dogum", "yildonumu", "onemli"]);
+    }
+
+    /// A file of each kind as 1.2.5 writes it (plus a field this version does not know) is understood and written back with the same names.
+    #[test]
+    fn files_of_1_2_5_are_read_and_kept() {
+        let (_k, root) = test_folder("stored");
+        let put = |name: &str, text: &str| fs::write(root.join("RYOCS").join(name), text).unwrap();
+        let on_disk = |name: &str| serde_json::from_str::<Value>(&dpapi_decrypt(&fs::read_to_string(root.join("RYOCS").join(name)).unwrap()).unwrap()).unwrap();
+        // data.json and onbellek.json: never looked into by the server, except the language and the shortcut
+        let data = r#"{"surum":1,"ayar":{"dil":"pl","kisayol":"yok"},"todos":[{"t":"a","tek":"gun"}],"future":1}"#;
+        put("data.json", data);
+        LANG.store(0, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(lang(), "pl");
+        write_json("data.json", &read_data().unwrap()).unwrap();
+        assert_eq!(on_disk("data.json"), serde_json::from_str::<Value>(data).unwrap());
+        let cache = json!({ "ileri": [], "tCache": [["k", { "durum": "ok", "veri": { "takvimler": [] } }]], "bekleyen": ["x"], "hava": { "t": 1, "v": { "sehir": "Muğla" } }, "sp": { "durum": "ok", "veri": null }, "ad": "Ali" });
+        put("onbellek.json", &cache.to_string());
+        write_json("onbellek.json", &read_json("onbellek.json")).unwrap();
+        assert_eq!(on_disk("onbellek.json"), cache);
+        // config.json: a new place replaces the old one, the rest stays
+        put("config.json", r#"{"sehir":"Eski","konum":{"ad":"Eski","bolge":"B","lat":1.0,"lon":2.0},"google":{"client_id":"x.apps.googleusercontent.com","client_secret":"s"},"future":1}"#);
+        assert_eq!(check_place(&read_json("config.json")["konum"]).unwrap(), json!({ "ad": "Eski", "bolge": "B", "lat": 1.0, "lon": 2.0 }));
+        assert_eq!(creds("google").unwrap().1, "s");
+        config_set(r#"{"konum":{"ad":"Yeni","bolge":"C","lat":3.0,"lon":4.0}}"#).unwrap();
+        assert_eq!(on_disk("config.json"), json!({ "sehir": "Yeni", "konum": { "ad": "Yeni", "bolge": "C", "lat": 3.0, "lon": 4.0 }, "google": { "client_id": "x.apps.googleusercontent.com", "client_secret": "s" }, "future": 1 }));
+        // tokens.json: a renewed token keeps the account's address, kind and date
+        put("tokens.json", r#"{"google":{"access_token":"a","refresh_token":"r","eposta":"ben@gmail.com","scope":"s","expires_at":1},"posta":{"is@outlook.com":{"refresh_token":"m","tur":"microsoft","eklendi":100}},"future":1}"#);
+        assert_eq!(main_email("").as_deref(), Some("ben@gmail.com"));
+        save_token("google", json!({ "access_token": "b" }), Some("r"));
+        save_mail_account("is@outlook.com", Some(json!({ "access_token": "c" })), Some("m"));
+        let t = on_disk("tokens.json");
+        assert_eq!((&t["google"]["eposta"], &t["google"]["refresh_token"], &t["google"]["access_token"], &t["future"]), (&json!("ben@gmail.com"), &json!("r"), &json!("b"), &json!(1)));
+        let m = &t["posta"]["is@outlook.com"];
+        assert_eq!((&m["tur"], &m["eklendi"], &m["refresh_token"], &m["access_token"]), (&json!("microsoft"), &json!(100), &json!("m"), &json!("c")));
+        // esitle.json
+        let od = root.join("od");
+        fs::create_dir_all(&od).unwrap();
+        put("esitle.json", &json!({ "acik": true, "klasor": od, "oz": "eski", "parola": dpapi_encrypt("uzun-parola").unwrap(), "future": 1 }).to_string());
+        assert_eq!((onedrive(), onedrive_password().as_deref()), (Some(od.clone()), Some("uzun-parola")));
+        sync_push();
+        let e = on_disk("esitle.json");
+        assert_eq!((&e["acik"], &e["klasor"], &e["future"], dpapi_try_decrypt(e["parola"].as_str().unwrap()).as_deref()), (&json!(true), &json!(od), &json!(1), Some("uzun-parola")));
+        assert_eq!(e["oz"], json!(fingerprint(local_text().unwrap().as_bytes())));
+        // pano.json
+        put("pano.json", r#"[{"m":"iki","t":7}]"#);
+        save_pins(&load_pins());
+        assert_eq!(on_disk("pano.json"), json!([{ "m": "iki", "t": 7 }]));
+        // ekran.json
+        put("ekran.json", r#"{"g":{"2026-11-01":{"A":5}},"future":1}"#);
+        let mut v = load_screen();
+        screen_add(&mut v, "2026-11-01", "A", 5);
+        write_json("ekran.json", &v).unwrap();
+        assert_eq!(on_disk("ekran.json"), json!({ "g": { "2026-11-01": { "A": 10 } }, "future": 1 }));
+        // pencere.json
+        put("pencere.json", r#"{"maks":false,"x":10,"y":20,"w":1200,"h":800}"#);
+        assert_eq!(window_place(&read_json("pencere.json"), &[(0, 0, 1920, 1080)]), Some((10, 20, 1200, 800)));
+        // backups: the names 1.2.5 gave them are listed
+        fs::create_dir_all(root.join("RYOCS").join("yedekler")).unwrap();
+        for n in ["data-2026-11-14.json", "data-geri-alma.json", "data-onedrive.json"] { put(&format!("yedekler/{n}"), "{}"); }
+        assert_eq!(backup_list(), json!(["data-onedrive.json", "data-geri-alma.json", "data-2026-11-14.json"]));
+        fs::remove_dir_all(&root).ok();
+        LANG.store(0, std::sync::atomic::Ordering::Relaxed);
     }
 
     #[test]
