@@ -35,7 +35,6 @@ fn olay(o: Olay) {
     }
 }
 
-/// Pending OAuth request: (state, PKCE verifier)
 /// Also unlocks a poisoned lock: one request that panicked must not lock up everything else.
 fn kilit<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
@@ -178,6 +177,29 @@ fn read_json(name: &str) -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
+/// For read-change-write: like read_json, but a file that exists and cannot be read now (locked, disk error) is an error, so the write
+/// does not replace it with almost nothing. One that does not open here (another Windows account, damaged) is kept aside as *.bozuk.json.
+fn oku_degistir(name: &str) -> Result<Value, String> {
+    let p = dir().join(name);
+    let mut r = fs::read(&p);
+    for _ in 0..4 {
+        if r.as_ref().err().is_none_or(|e| e.kind() == std::io::ErrorKind::NotFound) { break; }
+        thread::sleep(Duration::from_millis(50)); // antivirus holds a file only for a moment
+        r = fs::read(&p);
+    }
+    match r {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(json!({})),
+        Err(e) => Err(format!("{name}: {e}")),
+        Ok(b) => match String::from_utf8(b).ok().and_then(|s| dpapi_ac(&s)).and_then(|s| serde_json::from_str(&s).ok()) {
+            Some(v) => Ok(v),
+            None => {
+                fs::rename(&p, p.with_extension("bozuk.json")).map_err(|e| format!("{name}: {e}"))?;
+                Ok(json!({}))
+            }
+        },
+    }
+}
+
 /// data.json: empty data if the file does not exist; an error if it exists but cannot be read (so the UI does not save empty data over the real data).
 fn veri_oku() -> Result<Value, String> {
     veri_coz(fs::read_to_string(dir().join("data.json")))
@@ -230,6 +252,14 @@ fn dpapi(veri: &[u8], sifrele: bool) -> Option<Vec<u8>> {
 /// tokens.json is DPAPI-encrypted (base64); a plain JSON file from an older version is still read and encrypted on the next write.
 fn tokens_oku() -> Value {
     read_json("tokens.json")
+}
+/// Changes tokens.json under its lock.
+fn tokens_degistir(f: impl FnOnce(&mut Value)) -> Result<(), String> {
+    let _d = kilit(&BELIRTEC_DOSYASI);
+    let mut all = oku_degistir("tokens.json")?;
+    if !all.is_object() { all = json!({}); }
+    f(&mut all);
+    tokens_yaz(&all)
 }
 fn tokens_yaz(v: &Value) -> Result<(), String> {
     write_json("tokens.json", v)
@@ -875,11 +905,16 @@ fn pano_izle() {
 }
 /// Pinned items survive a restart: pano.json (DPAPI) holds them, [{m, t}]. Unpinned copies stay in memory only.
 fn pano_sabit_kaydet(l: &[PanoOge]) {
+    // not read at startup (locked then): the stored pins are not in the list, so it must not replace them
+    if !PANO_OKUNDU.load(std::sync::atomic::Ordering::Relaxed) { return hata_kaydet("pano.json was not read at startup: not saved"); }
     let s: Vec<Value> = l.iter().filter(|x| x.sabit).map(|x| json!({ "m": x.m, "t": x.t })).collect();
     if let Err(e) = write_json("pano.json", &json!(s)) { hata_kaydet(&format!("pano.json: {e}")); }
 }
+static PANO_OKUNDU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 fn pano_sabit_oku() -> Vec<PanoOge> {
-    read_json("pano.json").as_array().into_iter().flatten()
+    let r = oku_degistir("pano.json");
+    PANO_OKUNDU.store(r.is_ok(), std::sync::atomic::Ordering::Relaxed);
+    r.unwrap_or_default().as_array().into_iter().flatten()
         .filter_map(|x| Some(PanoOge { m: x["m"].as_str().filter(|m| !m.trim().is_empty())?.to_string(), t: x["t"].as_u64().unwrap_or(0), sabit: true }))
         .take(200).collect()
 }
@@ -1125,11 +1160,17 @@ fn yerel_metin() -> Option<String> {
 fn onedrive_parola() -> Option<String> {
     read_json("esitle.json")["parola"].as_str().and_then(dpapi_ac).filter(|p| !p.is_empty())
 }
-/// Plain text of the OneDrive copy: None if there is none; Err if it is password-encrypted and the password here is missing or wrong.
-fn uzak_metin(k: &std::path::Path) -> Option<Result<String, ()>> {
-    let b = fs::read(k.join("RYOCS").join("data.json")).ok()?;
+/// The OneDrive copy as stored; None only if there is none. Any other read error (locked, online-only without internet) is an error:
+/// taken for "no copy", it would be overwritten together with another computer's newer changes.
+fn uzak_oku(k: &std::path::Path) -> Option<std::io::Result<Vec<u8>>> {
+    Some(fs::read(k.join("RYOCS").join("data.json"))).filter(|r| r.as_ref().err().is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound))
+}
+/// Plain text of the OneDrive copy: None if there is none; Err is the sync state: "okunamadi" (cannot be read now) or "parola"
+/// (password-encrypted and the password here is missing or wrong).
+fn uzak_metin(k: &std::path::Path) -> Option<Result<String, &'static str>> {
+    let Ok(b) = uzak_oku(k)? else { return Some(Err("okunamadi")) };
     let s = String::from_utf8_lossy(b.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&b)).into_owned();
-    Some(if s.trim_start().starts_with(PAROLA_ONEK) { onedrive_parola().and_then(|p| parola_coz(&p, &s)).ok_or(()) } else { Ok(s) })
+    Some(if s.trim_start().starts_with(PAROLA_ONEK) { onedrive_parola().and_then(|p| parola_coz(&p, &s)).ok_or("parola") } else { Ok(s) })
 }
 /// Hashes are over the plain JSON: encrypted bytes differ at every write. (Older versions hashed the plain file, so old "oz" values still match.)
 fn esitle_durum() -> (&'static str, Option<PathBuf>) {
@@ -1139,15 +1180,14 @@ fn esitle_durum() -> (&'static str, Option<PathBuf>) {
     let u = match uzak_metin(&k) {
         None => None,
         Some(Ok(s)) => Some(oz(s.as_bytes())),
-        Some(Err(())) => return ("parola", Some(k)), // encrypted with a password this PC does not have
+        Some(Err(d)) => return (d, Some(k)),
     };
     let y = yerel_metin().map(|s| oz(s.as_bytes()));
     (esitle_karar(y.as_deref(), u.as_deref(), e["oz"].as_str()), Some(k))
 }
 fn esitle_oz_yaz(o: &str) {
-    let mut e = read_json("esitle.json");
-    e["oz"] = json!(o);
-    write_json("esitle.json", &e).ok();
+    let r = oku_degistir("esitle.json").and_then(|mut e| { e["oz"] = json!(o); write_json("esitle.json", &e) });
+    if let Err(e) = r { hata_kaydet(&format!("esitle.json: {e}")); }
 }
 /// Writes local to OneDrive (temp file + rename). On conflict or error it quietly gives up: it does not stop the save flow.
 fn esitle_gonder() {
@@ -1156,7 +1196,9 @@ fn esitle_gonder() {
     let Some(duz) = yerel_metin() else { return };
     let hedef = k.join("RYOCS");
     // with a password the copy is encrypted; without one it stays plain JSON as before (the UI warns about that)
-    let Some(veri) = (match onedrive_parola() { Some(p) => parola_sifrele(&p, &duz), None => Some(duz.clone()) }) else { return };
+    // a password that is set but cannot be read now must not turn into a plain copy
+    let Ok(e) = oku_degistir("esitle.json") else { return };
+    let Some(veri) = (match e["parola"].as_str().filter(|p| !p.is_empty()) { Some(p) => dpapi_ac(p).and_then(|p| parola_sifrele(&p, &duz)), None => Some(duz.clone()) }) else { return };
     let sonuc = fs::create_dir_all(&hedef).map_err(|e| e.to_string()).and_then(|_| dayanikli_yaz(&hedef.join("data.json"), veri.as_bytes()));
     match sonuc {
         Ok(()) => esitle_oz_yaz(&oz(duz.as_bytes())),
@@ -1166,11 +1208,13 @@ fn esitle_gonder() {
 /// Replaces local with the remote data; local stays as the "State before restore" backup.
 fn esitle_cek(k: &std::path::Path) -> Result<(), String> {
     let bozuk = || l("OneDrive'daki veri dosyası bozuk", "The data file on OneDrive is corrupt").to_string();
-    let s = uzak_metin(k).ok_or_else(bozuk)?.map_err(|_| l("OneDrive kopyasının parolası gerekli", "The OneDrive copy needs its password").to_string())?;
+    let s = uzak_metin(k).ok_or_else(bozuk)?.map_err(|d| if d == "parola" {
+        l("OneDrive kopyasının parolası gerekli", "The OneDrive copy needs its password")
+    } else {
+        l("OneDrive kopyası okunamadı", "Could not read the OneDrive copy")
+    }.to_string())?;
     if !serde_json::from_str::<Value>(&s).is_ok_and(|v| v.is_object()) { return Err(bozuk()); }
-    let yedek = dir().join("yedekler");
-    fs::create_dir_all(&yedek).ok();
-    fs::copy(dir().join("data.json"), yedek.join("data-geri-alma.json")).ok();
+    geri_alma_kopyasi()?;
     // the same plain text is written (encrypted): its hash becomes the last synced hash, so the next remote change is not a "conflict"
     write_text("data.json", &s)?;
     esitle_oz_yaz(&oz(s.as_bytes()));
@@ -1179,7 +1223,7 @@ fn esitle_cek(k: &std::path::Path) -> Result<(), String> {
 fn esitle(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).unwrap_or_default();
     if r["acik"].is_boolean() || r["klasor"].is_string() || r["parola"].is_string() {
-        let mut e = read_json("esitle.json");
+        let mut e = oku_degistir("esitle.json")?;
         if let Some(a) = r["acik"].as_bool() { e["acik"] = json!(a); }
         if let Some(p) = r["parola"].as_str() {
             if !p.is_empty() && p.chars().count() < 8 { return Err(l("Parola en az 8 karakter olmalı", "The password needs at least 8 characters").into()); }
@@ -1188,7 +1232,8 @@ fn esitle(b: &str) -> Result<Value, String> {
             // that this PC can no longer open, and sync would stop. A password that opens nothing is refused (a typo would split the PCs).
             if let Some(k) = onedrive() {
                 let yol = k.join("RYOCS").join("data.json");
-                let uzak = fs::read_to_string(&yol).unwrap_or_default();
+                let uzak = uzak_oku(&k).transpose().map_err(|_| l("OneDrive kopyası okunamadı", "Could not read the OneDrive copy"))?.unwrap_or_default();
+                let uzak = String::from_utf8_lossy(&uzak);
                 if uzak.trim_start().starts_with(PAROLA_ONEK) {
                     let duz = onedrive_parola().and_then(|o| parola_coz(&o, &uzak)).or_else(|| parola_coz(p, &uzak)).ok_or(if p.is_empty() {
                         l("OneDrive kopyası bu bilgisayarın bilmediği bir parolayla şifreli; önce o parolayı gir", "The OneDrive copy uses a password this computer does not know; enter that password first")
@@ -1314,7 +1359,7 @@ fn creds_set(p: &Provider, b: &str) -> Result<Value, String> {
         // the extra mail accounts signed in with the old client stop working too: they stay listed, to reconnect
         let tur = if p.name == "google" { "gmail" } else { p.name };
         let e: Vec<String> = tokens_oku()["posta"].as_object().map(|o| o.iter().filter(|(_, v)| posta_turu(v) == tur).map(|(k, _)| k.clone()).collect()).unwrap_or_default();
-        for x in e { posta_kaydet(&x, None); }
+        for x in e { posta_kaydet(&x, None, None); }
     }
     connect(p)
 }
@@ -1371,12 +1416,7 @@ fn config_set(b: &str) -> Result<Value, String> {
 
 fn disconnect(p: &Provider) -> Result<Value, String> {
     *kilit(&TAKVIM_LISTESI) = None;
-    let _d = kilit(&BELIRTEC_DOSYASI);
-    let mut all = tokens_oku();
-    if let Some(o) = all.as_object_mut() {
-        o.remove(p.name);
-    }
-    tokens_yaz(&all)?;
+    tokens_degistir(|all| { all.as_object_mut().map(|o| o.remove(p.name)); })?;
     Ok(Value::Null)
 }
 
@@ -1387,22 +1427,22 @@ fn redirect(p: &str) -> String {
 }
 const MS_HOST: &str = "localhost:8765";
 
-fn save_token(p: &str, mut t: Value) {
+/// eski: the refresh token a renewal started from. If the stored one is different by now (disconnected or connected again
+/// while the renewal ran), the renewal's answer is not saved: it would bring the old connection back.
+fn save_token(p: &str, mut t: Value, eski: Option<&str>) {
     if !t.is_object() {
         return; // unexpected response: the old token is kept
     }
-    let _d = kilit(&BELIRTEC_DOSYASI);
-    let mut all = tokens_oku();
-    if !all.is_object() {
-        all = json!({});
-    }
-    if t["refresh_token"].is_null() {
-        t["refresh_token"] = all[p]["refresh_token"].clone(); // yenilemede yeni refresh_token gelmeyebilir
-        t["eposta"] = all[p]["eposta"].clone(); // a refresh is the same account: its address stays (a new sign-in reads it again)
-    }
-    t["expires_at"] = json!(now() + t["expires_in"].as_u64().unwrap_or(3600));
-    all[p] = t;
-    if let Err(e) = tokens_yaz(&all) {
+    let r = tokens_degistir(|all| {
+        if eski.is_some() && all[p]["refresh_token"].as_str() != eski { return; }
+        if t["refresh_token"].is_null() {
+            t["refresh_token"] = all[p]["refresh_token"].clone(); // a renewal may come without a new refresh token
+            t["eposta"] = all[p]["eposta"].clone(); // a refresh is the same account: its address stays (a new sign-in reads it again)
+        }
+        t["expires_at"] = json!(now() + t["expires_in"].as_u64().unwrap_or(3600));
+        all[p] = t;
+    });
+    if let Err(e) = r {
         hata_kaydet(&format!("tokens.json write failed: {e}"));
     }
 }
@@ -1411,9 +1451,10 @@ fn save_token(p: &str, mut t: Value) {
 fn token(p: &Provider) -> Result<String, String> {
     let (id, secret) = creds(p.name)?;
     let _tek = kilit(&YENILEME[(p.name == "spotify") as usize]); // if another request is refreshing, wait for it and use its result
-    match tazele(p, &tokens_oku()[p.name], &id, &secret)? {
+    let t = tokens_oku()[p.name].clone();
+    match tazele(p, &t, &id, &secret)? {
         Tazele::Gecerli(a) => Ok(a),
-        Tazele::Yeni(n) => { save_token(p.name, n.clone()); n["access_token"].as_str().map(String::from).ok_or("bagli_degil".into()) }
+        Tazele::Yeni(n) => { save_token(p.name, n.clone(), t["refresh_token"].as_str()); n["access_token"].as_str().map(String::from).ok_or("bagli_degil".into()) }
         Tazele::Iptal => { disconnect(p).ok(); Err("bagli_degil".into()) }
     }
 }
@@ -1442,31 +1483,33 @@ fn posta_token(eposta: &str) -> Result<String, String> {
     let p = provider(posta_turu(&t))?;
     let (id, secret) = creds(p.name)?;
     let _tek = kilit(&YENILEME[0]);
-    match tazele(&p, &tokens_oku()["posta"][eposta], &id, &secret)? {
+    let t = tokens_oku()["posta"][eposta].clone();
+    let eski = t["refresh_token"].as_str();
+    match tazele(&p, &t, &id, &secret)? {
         Tazele::Gecerli(a) => Ok(a),
-        Tazele::Yeni(n) => { posta_kaydet(eposta, Some(n.clone())); n["access_token"].as_str().map(String::from).ok_or("bagli_degil".into()) }
-        Tazele::Iptal => { posta_kaydet(eposta, None); Err("bagli_degil".into()) }
+        Tazele::Yeni(n) => { posta_kaydet(eposta, Some(n.clone()), eski); n["access_token"].as_str().map(String::from).ok_or("bagli_degil".into()) }
+        Tazele::Iptal => { posta_kaydet(eposta, None, eski); Err("bagli_degil".into()) }
     }
 }
-/// Writes an extra account's token (None: revoked, the address stays without tokens).
-fn posta_kaydet(eposta: &str, t: Option<Value>) {
-    let _d = kilit(&BELIRTEC_DOSYASI);
-    let mut all = tokens_oku();
-    if !all.is_object() { all = json!({}); }
-    if !all["posta"].is_object() { all["posta"] = json!({}); }
-    let eski = all["posta"][eposta].clone();
-    let mut v = match t {
-        Some(mut t) if t.is_object() => {
-            if t["refresh_token"].is_null() { t["refresh_token"] = all["posta"][eposta]["refresh_token"].clone(); }
-            t["expires_at"] = json!(now() + t["expires_in"].as_u64().unwrap_or(3600));
-            t
-        }
-        _ => json!({}),
-    };
-    // a refresh (or a revoke) keeps whether it is Gmail or Outlook and when it was added
-    for k in ["tur", "eklendi"] { if v[k].is_null() && !eski[k].is_null() { v[k] = eski[k].clone(); } }
-    all["posta"][eposta] = v;
-    if let Err(e) = tokens_yaz(&all) { hata_kaydet(&format!("tokens.json write failed: {e}")); }
+/// Writes an extra account's token (None: revoked, the address stays without tokens). eski: as in save_token.
+fn posta_kaydet(eposta: &str, t: Option<Value>, eski: Option<&str>) {
+    let r = tokens_degistir(|all| {
+        if !all["posta"].is_object() { all["posta"] = json!({}); }
+        let once = all["posta"].get(eposta).cloned().unwrap_or_default();
+        if eski.is_some() && once["refresh_token"].as_str() != eski { return; }
+        let mut v = match t {
+            Some(mut t) if t.is_object() => {
+                if t["refresh_token"].is_null() { t["refresh_token"] = once["refresh_token"].clone(); }
+                t["expires_at"] = json!(now() + t["expires_in"].as_u64().unwrap_or(3600));
+                t
+            }
+            _ => json!({}),
+        };
+        // a refresh (or a revoke) keeps whether it is Gmail or Outlook and when it was added
+        for k in ["tur", "eklendi"] { if v[k].is_null() && !once[k].is_null() { v[k] = once[k].clone(); } }
+        all["posta"][eposta] = v;
+    });
+    if let Err(e) = r { hata_kaydet(&format!("tokens.json write failed: {e}")); }
 }
 /// The Gmail address behind an access token.
 fn gmail_adresi(auth: &str) -> Result<String, String> {
@@ -1477,9 +1520,7 @@ fn gmail_adresi(auth: &str) -> Result<String, String> {
 fn ana_eposta(auth: &str) -> Option<String> {
     if let Some(e) = tokens_oku()["google"]["eposta"].as_str() { return Some(e.into()); }
     let e = gmail_adresi(auth).ok()?;
-    let _d = kilit(&BELIRTEC_DOSYASI);
-    let mut all = tokens_oku();
-    if all["google"].is_object() { all["google"]["eposta"] = json!(e); tokens_yaz(&all).ok(); }
+    tokens_degistir(|all| if all["google"].is_object() { all["google"]["eposta"] = json!(e); }).ok();
     Some(e)
 }
 /// The Outlook address behind an access token (mail, else the sign-in name, which is the address for personal accounts).
@@ -1499,15 +1540,12 @@ fn posta_ekle(tur: &str, mut t: Value) -> Result<(), String> {
     }
     t["tur"] = json!(tur);
     t["eklendi"] = json!(now()); // the settings dialog waits for an account added after it opened
-    posta_kaydet(&e, Some(t));
+    posta_kaydet(&e, Some(t), None);
     Ok(())
 }
 fn posta_sil(b: &str) -> Result<Value, String> {
     let e = serde_json::from_str::<Value>(b).ok().and_then(|v| v["eposta"].as_str().map(String::from)).ok_or("eposta yok")?;
-    let _d = kilit(&BELIRTEC_DOSYASI);
-    let mut all = tokens_oku();
-    if let Some(o) = all["posta"].as_object_mut() { o.remove(&e); }
-    tokens_yaz(&all)?;
+    tokens_degistir(|all| { all["posta"].as_object_mut().map(|o| o.remove(&e)); })?;
     Ok(Value::Null)
 }
 
@@ -1532,7 +1570,6 @@ fn connect(p: &Provider) -> Result<Value, String> {
     open_url(url.as_str())
 }
 
-/// Opens in the default browser; http(s) only (blocks running files/programs).
 /// Target allowed in the launcher: an existing .exe/.lnk/.url/.appref-ms file or a game store link
 fn uygulama_gecerli(yol: &str) -> Result<(), String> {
     if let Some((sema, _)) = yol.split_once("://") {
@@ -1675,6 +1712,7 @@ fn dosya_sec() -> Result<Value, String> {
     Ok(json!(y))
 }
 
+/// Opens in the default browser; http(s) only (blocks running files/programs).
 fn open_url(u: &str) -> Result<Value, String> {
     let url = url::Url::parse(u).map_err(|_| l("Geçersiz adres", "Invalid address").to_string())?;
     if !matches!(url.scheme(), "http" | "https") {
@@ -1731,13 +1769,13 @@ fn aumid_kaydet() {
     quiet("reg").args(["add", &key, "/v", "IconUri", "/d", &ikon.display().to_string(), "/f"]).status().ok();
 }
 
-/// YYYY-MM-DD from a day count (since 1970) (Howard Hinnant civil_from_days).
 /// Today's local date for backup and export names: a save at 01:00 in Istanbul belongs to that day, not to yesterday in UTC.
 fn bugun() -> String {
     let mut t: windows_sys::Win32::Foundation::SYSTEMTIME = unsafe { std::mem::zeroed() };
     unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t) };
     format!("{:04}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)
 }
+/// YYYY-MM-DD from a day count (since 1970) (Howard Hinnant civil_from_days).
 fn ymd(days: i64) -> String {
     let z = days + 719_468;
     let era = z.div_euclid(146_097);
@@ -1810,7 +1848,7 @@ fn callback(p: &Provider, path_and_query: &str) -> Result<(), String> {
         ("client_id", &id), ("code_verifier", &dogrulayici),
     ], &secret)))?;
     if p.name == "gmail" || p.name == "microsoft" { return posta_ekle(p.name, t); }
-    save_token(p.name, t);
+    save_token(p.name, t, None);
     Ok(())
 }
 
@@ -2166,14 +2204,19 @@ fn yedek_listesi() -> Value {
     json!(v)
 }
 
+/// The current data as the "undo" backup, before something replaces it. No data yet: nothing to keep; a failed copy stops the replacing.
+fn geri_alma_kopyasi() -> Result<(), String> {
+    let (d, b) = (dir().join("data.json"), dir().join("yedekler"));
+    if !d.exists() { return Ok(()); }
+    fs::create_dir_all(&b).and_then(|_| fs::copy(d, b.join("data-geri-alma.json"))).map(|_| ())
+        .map_err(|e| format!("{} ({e})", l("Güvenlik kopyası alınamadı; hiçbir şey değişmedi", "Could not make the safety copy; nothing was changed")))
+}
 /// Replaces the data with new data; keeps the current state as the "undo" backup.
 fn geri_yukle(v: Value) -> Result<Value, String> {
     if !v.is_object() {
         return Err(l("Geçersiz yedek dosyası", "Invalid backup file").into());
     }
-    let b = dir().join("yedekler");
-    fs::create_dir_all(&b).ok();
-    fs::copy(dir().join("data.json"), b.join("data-geri-alma.json")).ok();
+    geri_alma_kopyasi()?;
     write_json("data.json", &v)?;
     Ok(Value::Null)
 }
@@ -2362,7 +2405,7 @@ fn handle(mut req: Request) {
         if sonuc.is_ok() {
             olay(Olay::Goster(true)); // the user should return from the browser to the app
         }
-        let servis = match name { "google" => l("Google Takvim", "Google Calendar"), "gmail" => "Gmail", _ => "Spotify" };
+        let servis = match name { "google" => l("Google Takvim", "Google Calendar"), "gmail" => "Gmail", "microsoft" => "Outlook", _ => "Spotify" };
         return send(req, 200, HTML, sonuc_sayfasi(servis, sonuc));
     }
     let out: Result<Value, String> = if !post && path == "/api/state" {
@@ -2995,23 +3038,56 @@ mod tests {
         let (_k, kok) = test_klasoru("posta");
         fs::write(kok.join("RYOCS").join("config.json"), r#"{"google":{"client_id":"x.apps.googleusercontent.com","client_secret":"gizli"}}"#).unwrap();
         assert_eq!(creds("gmail").unwrap(), creds("google").unwrap()); // the main Google client
-        posta_kaydet("is@gmail.com", Some(json!({ "access_token": "a", "refresh_token": "r", "expires_in": 3600 })));
+        posta_kaydet("is@gmail.com", Some(json!({ "access_token": "a", "refresh_token": "r", "expires_in": 3600 })), None);
         assert_eq!(posta_token("is@gmail.com").unwrap(), "a"); // still valid: no refresh
-        posta_kaydet("is@gmail.com", Some(json!({ "access_token": "b", "expires_in": 3600 })));
+        posta_kaydet("is@gmail.com", Some(json!({ "access_token": "b", "expires_in": 3600 })), None);
         assert_eq!(tokens_oku()["posta"]["is@gmail.com"]["refresh_token"], "r"); // a refresh without a new refresh token keeps the old one
-        posta_kaydet("is@gmail.com", None); // revoked: listed, to reconnect
+        posta_kaydet("is@gmail.com", None, None); // revoked: listed, to reconnect
         assert_eq!(config_get()["posta"], json!([{ "eposta": "is@gmail.com", "tur": "gmail", "eklendi": 0, "durum": "bagli_degil" }]));
         assert_eq!(posta_token("is@gmail.com"), Err("bagli_degil".into()));
         // the main account's address survives a token refresh, a new sign-in drops it
-        save_token("google", json!({ "access_token": "x", "refresh_token": "r", "expires_in": 3600 }));
+        save_token("google", json!({ "access_token": "x", "refresh_token": "r", "expires_in": 3600 }), None);
         let mut all = tokens_oku(); all["google"]["eposta"] = json!("ben@gmail.com"); tokens_yaz(&all).unwrap();
-        save_token("google", json!({ "access_token": "y", "expires_in": 3600 }));
+        save_token("google", json!({ "access_token": "y", "expires_in": 3600 }), None);
         assert_eq!(tokens_oku()["google"]["eposta"], "ben@gmail.com");
-        save_token("google", json!({ "access_token": "z", "refresh_token": "r2", "expires_in": 3600 }));
+        save_token("google", json!({ "access_token": "z", "refresh_token": "r2", "expires_in": 3600 }), None);
         assert!(tokens_oku()["google"]["eposta"].is_null());
         posta_sil(r#"{"eposta":"is@gmail.com"}"#).unwrap();
         assert_eq!(config_get()["posta"], json!([]));
+        // a renewal that was running while the account was removed or disconnected does not bring it back
+        posta_kaydet("is@gmail.com", Some(json!({ "access_token": "c" })), Some("r"));
+        assert_eq!(config_get()["posta"], json!([]));
+        disconnect(&provider("google").unwrap()).unwrap();
+        save_token("google", json!({ "access_token": "w" }), Some("r2"));
+        assert!(tokens_oku()["google"].is_null());
         assert!(fs::read_to_string(kok.join("RYOCS").join("tokens.json")).unwrap().starts_with(DPAPI_ONEK));
+        fs::remove_dir_all(&kok).ok();
+    }
+
+    #[test]
+    fn okunamayan_dosya_bos_sayilmaz() {
+        let (_k, kok) = test_klasoru("okunamayan");
+        let r = kok.join("RYOCS");
+        // a folder in the file's place: every read fails, and not with "not found"
+        for ad in ["tokens.json", "esitle.json", "pano.json"] { fs::create_dir(r.join(ad)).unwrap(); }
+        assert!(disconnect(&provider("google").unwrap()).is_err());
+        assert!(esitle(r#"{"acik":true}"#).unwrap_err().contains("esitle.json"));
+        // tokens that do not open in this Windows account: kept aside, so the user can connect again
+        fs::remove_dir(r.join("tokens.json")).unwrap();
+        fs::write(r.join("tokens.json"), format!("{DPAPI_ONEK}AAAA")).unwrap();
+        save_token("google", json!({ "access_token": "x", "refresh_token": "r" }), None);
+        assert_eq!(tokens_oku()["google"]["refresh_token"], "r");
+        assert!(r.join("tokens.bozuk.json").exists());
+        fs::remove_dir_all(&kok).ok();
+    }
+
+    #[test]
+    fn geri_yukleme_guvenlik_kopyasi_olmadan_yapilmaz() {
+        let (_k, kok) = test_klasoru("geri");
+        geri_yukle(json!({ "a": 1 })).unwrap(); // no data yet: nothing to keep
+        fs::create_dir_all(kok.join("RYOCS").join("yedekler").join("data-geri-alma.json")).unwrap(); // the safety copy cannot be written
+        assert!(geri_yukle(json!({ "a": 2 })).is_err());
+        assert_eq!(veri_oku().unwrap()["a"], 1);
         fs::remove_dir_all(&kok).ok();
     }
 
@@ -3028,11 +3104,11 @@ mod tests {
         assert_eq!(redirect("microsoft"), "http://localhost:8765/callback/microsoft");
         // the account type survives a refresh and a revoke; entries from before Outlook count as Gmail
         let (_k, kok) = test_klasoru("outlook");
-        posta_kaydet("ben@outlook.com", Some(json!({ "access_token": "a", "refresh_token": "r", "tur": "microsoft", "eklendi": 100 })));
-        posta_kaydet("ben@outlook.com", Some(json!({ "access_token": "b", "refresh_token": "r2" })));
+        posta_kaydet("ben@outlook.com", Some(json!({ "access_token": "a", "refresh_token": "r", "tur": "microsoft", "eklendi": 100 })), None);
+        posta_kaydet("ben@outlook.com", Some(json!({ "access_token": "b", "refresh_token": "r2" })), None);
         assert_eq!(posta_turu(&tokens_oku()["posta"]["ben@outlook.com"]), "microsoft");
         assert_eq!(tokens_oku()["posta"]["ben@outlook.com"]["eklendi"], 100); // a refresh is not a new account for the settings dialog
-        posta_kaydet("ben@outlook.com", None);
+        posta_kaydet("ben@outlook.com", None, None);
         assert_eq!(posta_turu(&tokens_oku()["posta"]["ben@outlook.com"]), "microsoft");
         assert_eq!(posta_turu(&json!({ "refresh_token": "r" })), "gmail");
         fs::remove_dir_all(&kok).ok();
@@ -3149,6 +3225,14 @@ mod tests {
         fs::write(&uzak, "bozuk").unwrap(); // remote file corrupt: local is kept, an error returns
         assert!(esitle(r#"{"baslangic":true}"#).is_err());
         assert_eq!(veri_oku().unwrap()["a"], 3);
+        // the copy is there but cannot be read (here: a folder; in real life an online-only file without internet): not "no copy"
+        fs::remove_file(&uzak).unwrap();
+        fs::create_dir(&uzak).unwrap();
+        assert_eq!(d("{}"), "okunamadi");
+        assert!(esitle(r#"{"parola":"uzun-parola-3"}"#).is_err());
+        fs::remove_dir(&uzak).unwrap();
+        assert_eq!(d("{}"), "ok"); // really missing: sent again
+        assert!(uzak.is_file());
         fs::remove_dir_all(&kok).ok();
     }
 
@@ -3386,7 +3470,7 @@ mod tests {
 
     #[test]
     fn bozuk_belirtec_panik_yapmaz() {
-        save_token("deneme_yok", json!("text only")); // not an object: silently ignored
+        save_token("deneme_yok", json!("text only"), None); // not an object: silently ignored
     }
 
     #[test]

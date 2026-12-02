@@ -32,6 +32,10 @@ export function esitleYaz(r: Reply) {
           "OneDrive'da daha yeni veri var; RYOCS yeniden açılınca alınır",
           'OneDrive has newer data; it will be loaded when RYOCS restarts',
         ),
+        okunamadi: L(
+          'OneDrive kopyası şu an okunamıyor: eşitleme bekliyor',
+          'The OneDrive copy cannot be read right now: sync is waiting',
+        ),
         klasor_yok: L('OneDrive klasörü bulunamadı', 'OneDrive folder not found'),
         catisma: L(
           'iki bilgisayarda farklı değişiklik var: eşitleme bekliyor',
@@ -45,6 +49,13 @@ export function esitleBildir() {
   const d = esDurum;
   esDurum = '';
   if (d === 'guncellendi') tost(L("OneDrive'daki daha yeni veri alındı", 'Loaded the newer data from OneDrive'));
+  else if (d === 'okunamadi')
+    tost(
+      L(
+        'OneDrive kopyası şu an okunamıyor: eşitleme bekliyor',
+        'The OneDrive copy cannot be read right now: sync is waiting',
+      ),
+    );
   else if (d === 'catisma') esitleSor();
   else if (d === 'parola')
     tost(

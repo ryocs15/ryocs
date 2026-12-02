@@ -92,6 +92,16 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
 // damaged entries in a loaded or imported file: the panel still draws
 {
   const eski = R.S;
+  const n = R.normal({
+    links: [null, { u: 'https://a' }, { a: 'A', u: 'https://a' }],
+    uygulamalar: [null, { ad: 'x' }, { ad: 'B', yol: 'C:/b.exe' }],
+    aliskanlik: [null, {}, { ad: 'H' }],
+  });
+  esit(
+    'damaged links, apps and habits are dropped',
+    [n.links, n.uygulamalar, n.aliskanlik],
+    [[{ a: 'A', u: 'https://a' }], [{ ad: 'B', yol: 'C:/b.exe' }], [{ ad: 'H' }]],
+  );
   R.set({ S: R.normal({ todos: [null, { t: 'ok' }, { d: true }], notlar: [{ ad: 'x' }, null, { metin: 'm' }] }) });
   let h = '';
   try {

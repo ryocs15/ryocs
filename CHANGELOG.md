@@ -6,6 +6,12 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 **Fixes**
 - Right-click a card that has no size of its own and open Card: the submenu showed an empty button, and "Close card" did nothing.
+- OneDrive sync: if the copy on OneDrive cannot be read for the moment, RYOCS waits instead of writing over it.
+- A sign-in, pinned clipboard or sync settings file that is locked for a moment is no longer replaced with an almost empty one.
+- Restoring a backup stops if the safety copy of the current data cannot be made.
+- A mail account removed during a background renewal no longer comes back.
+- A damaged link, app or habit in the data file no longer stops the dashboard from loading.
+- The page shown after connecting Outlook says Outlook, not Spotify.
 
 **Developer**
 - The UI source moved from one HTML file to TypeScript modules in `src/ui/`. Nothing changes on screen.

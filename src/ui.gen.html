@@ -9100,6 +9100,10 @@ const gunesO = () => {
         "OneDrive'da daha yeni veri var; RYOCS yeniden açılınca alınır",
         "OneDrive has newer data; it will be loaded when RYOCS restarts"
       ),
+      okunamadi: L(
+        "OneDrive kopyası şu an okunamıyor: eşitleme bekliyor",
+        "The OneDrive copy cannot be read right now: sync is waiting"
+      ),
       klasor_yok: L("OneDrive klasörü bulunamadı", "OneDrive folder not found"),
       catisma: L(
         "iki bilgisayarda farklı değişiklik var: eşitleme bekliyor",
@@ -9112,6 +9116,13 @@ const gunesO = () => {
     const d = esDurum;
     esDurum = "";
     if (d === "guncellendi") tost(L("OneDrive'daki daha yeni veri alındı", "Loaded the newer data from OneDrive"));
+    else if (d === "okunamadi")
+      tost(
+        L(
+          "OneDrive kopyası şu an okunamıyor: eşitleme bekliyor",
+          "The OneDrive copy cannot be read right now: sync is waiting"
+        )
+      );
     else if (d === "catisma") esitleSor();
     else if (d === "parola")
       tost(
@@ -11922,9 +11933,9 @@ const gunesO = () => {
         const { alt: _, ...r } = t;
         return alt.length ? { ...r, alt } : r;
       }),
-      links: dizi(o.links),
-      uygulamalar: dizi(o.uygulamalar),
-      aliskanlik: dizi(o.aliskanlik),
+      links: dizi(o.links).filter((x) => typeof x?.a === "string" && typeof x.u === "string"),
+      uygulamalar: dizi(o.uygulamalar).filter((x) => typeof x?.ad === "string" && typeof x.yol === "string"),
+      aliskanlik: dizi(o.aliskanlik).filter((x) => typeof x?.ad === "string"),
       haberKayit: dizi(o.haberKayit).filter((x) => typeof x?.l === "string" && typeof x.b === "string"),
       ayar: nesne(o.ayar),
       odak: nesne(o.odak),

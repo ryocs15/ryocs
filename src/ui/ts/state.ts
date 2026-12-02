@@ -59,9 +59,9 @@ export function normal(v: any): State {
         const { alt: _, ...r } = t;
         return alt.length ? { ...r, alt } : r;
       }),
-    links: dizi(o.links),
-    uygulamalar: dizi(o.uygulamalar),
-    aliskanlik: dizi(o.aliskanlik),
+    links: dizi(o.links).filter((x) => typeof x?.a === 'string' && typeof x.u === 'string'),
+    uygulamalar: dizi(o.uygulamalar).filter((x) => typeof x?.ad === 'string' && typeof x.yol === 'string'),
+    aliskanlik: dizi(o.aliskanlik).filter((x) => typeof x?.ad === 'string'),
     haberKayit: dizi(o.haberKayit).filter((x) => typeof x?.l === 'string' && typeof x.b === 'string'),
     ayar: nesne(o.ayar),
     odak: nesne(o.odak),

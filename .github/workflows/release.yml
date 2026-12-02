@@ -15,10 +15,10 @@ jobs:
       # the Visual C++ runtime goes into the exe: RYOCS also starts on a PC without the VC++ Redistributable (same as .cargo/config.toml locally)
       RUSTFLAGS: -C target-feature=+crt-static
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # the same checks as on every push: a tag on a commit that never went through them must not be released
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 26
 
@@ -47,7 +47,7 @@ jobs:
         run: cargo build --release --locked
 
       - name: Install Inno Setup
-        run: choco install innosetup -y --no-progress
+        run: choco install innosetup --version=6.7.1 --allow-downgrade -y --no-progress
 
       - name: WebView2 bootstrapper
         shell: pwsh
