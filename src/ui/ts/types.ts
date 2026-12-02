@@ -502,11 +502,11 @@ declare global {
   interface Window {
     ipc?: { postMessage(m: string): void }; // the host (wry) provides it; missing in a plain browser
     R?: object; // test build only: every module's exports (main.ts)
-    RYOCS_ANAHTAR?: string; // the server key the host injects; without it the server answers 403
+    RYOCS_KEY?: string; // the server key the host injects; without it the server answers 403
   }
   interface Element {
     setAttribute(qualifiedName: string, value: boolean | number): void; // the DOM turns it into text
   }
   // placeholder the server fills in (src/lang/*.json by language)
-  const __SOZ__: Record<string, Record<string, string>>;
+  const __DICT__: Record<string, Record<string, string>>;
 }

@@ -39,7 +39,7 @@ export async function kareOlc() {
     if (p) pil = ` · ${L('battery')} ${Math.round(p.level * 100)}%${p.charging ? L(' (charging)') : ''}`;
   } catch {}
   const m = `${a.fps} fps (${L('longest frame')} ${a.uz} ms) · ${L('background hidden')}: ${b.fps} fps (${b.uz} ms) · ${L('glass')}: ${A('cam') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.arka || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${pil} · GPU: ${gpu}`;
-  api('/api/log', { mesaj: 'kare: ' + m });
+  api('/api/log', { message: 'kare: ' + m });
   pencere(
     `<div class="ic"><div class="dh"><h1>${L('Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,
   );
@@ -71,7 +71,7 @@ export function yerOlc() {
       }
   }
   const m = `${L('overlapping')}: ${ust.join(', ') || L('none')} · ${innerWidth}×${innerHeight}\n` + sat.join('\n');
-  api('/api/log', { mesaj: 'yer: ' + m.replace(/\n/g, ' | ') });
+  api('/api/log', { message: 'yer: ' + m.replace(/\n/g, ' | ') });
   pencere(
     `<div class="ic"><div class="dh"><h1>${L('Layout')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
     true,

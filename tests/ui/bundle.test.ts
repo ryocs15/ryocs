@@ -24,6 +24,6 @@ dogru(
   opening.k.includes('translateStatic(document.getElementById("baslik"))') &&
     opening.i < s.indexOf('<div class="frame">'),
 );
-esit('__BOLGE__ once', s.split('__BOLGE__').length - 1, 1);
-esit('__SOZ__ once', s.split('__SOZ__').length - 1, 1);
+esit('__REGION__ once', s.split('__REGION__').length - 1, 1);
+esit('__DICT__ once', s.split('__DICT__').length - 1, 1);
 dogru('no test hook in the shipped page', !/window\.R\b|\blastMenu\b|\bsetters\b/.test(s));

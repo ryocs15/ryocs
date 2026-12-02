@@ -58,7 +58,7 @@ dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b')
     }
     return f1(p, a);
   };
-  await R.veriDegistir('/api/backups/restore', { ad: 'x' });
+  await R.veriDegistir('/api/backups/restore', { name: 'x' });
   (window as any).fetch = f1;
   dogru('S empty during the request', sirada === null);
   dogru('S back after a failure', R.S === eski);

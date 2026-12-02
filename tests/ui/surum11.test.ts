@@ -6,8 +6,8 @@ const { esit, dogru } = RT;
   const f = window.fetch,
     gonder: any = [];
   (window as any).fetch = (p: any, o: any) => {
-    if (p === '/api/onbellek' && o?.body) gonder.push(JSON.parse(o.body));
-    return p === '/api/onbellek' && !o?.body
+    if (p === '/api/cache' && o?.body) gonder.push(JSON.parse(o.body));
+    return p === '/api/cache' && !o?.body
       ? Promise.resolve({ json: async () => ({ status: 'ok', data: {} }) })
       : f(p, o);
   };
@@ -66,7 +66,7 @@ const { esit, dogru } = RT;
     };
   let gonder: any = null;
   (window as any).fetch = (p: any, o: any) => {
-    if (p !== '/api/onbellek') return f(p, o);
+    if (p !== '/api/cache') return f(p, o);
     if (o?.body) gonder = JSON.parse(o.body);
     return Promise.resolve({ json: async () => ({ status: 'ok', data: o?.body ? null : disk }) });
   };
@@ -192,8 +192,8 @@ dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
   const f = window.fetch;
   let gonder: any = null;
   (window as any).fetch = (p: any, o: any) => {
-    if (p === '/api/onbellek' && o?.body) gonder = JSON.parse(o.body);
-    return p === '/api/onbellek' && !o?.body
+    if (p === '/api/cache' && o?.body) gonder = JSON.parse(o.body);
+    return p === '/api/cache' && !o?.body
       ? Promise.resolve({ json: async () => ({ status: 'ok', data: {} }) })
       : f(p, o);
   };

@@ -11,13 +11,13 @@ const DIL = (() => {
 // Country: Windows "Country or region" (filled in by the server); otherwise (opened as a file) Turkey in Turkish, the browser's region in English. The language only says which words to use,
 // the country decides currency, °C/°F, holidays, 12/24 h clock and the first day of the week (an English user in Germany gets en-DE).
 const BOLGE = (() => {
-  const b = '__BOLGE__';
+  const b = '__REGION__';
   return /^[A-Z]{2}$/.test(b) ? b : DIL === 'tr' ? 'TR' : (navigator.language.split('-')[1] || 'US').toUpperCase();
 })();
 // src/lang/<language>.json, keyed by the English text (the server fills in the placeholder below); English has none and a missing text shows in English
 const SOZ = (() => {
   try {
-    return __SOZ__[DIL] || {};
+    return __DICT__[DIL] || {};
   } catch {
     return {};
   }

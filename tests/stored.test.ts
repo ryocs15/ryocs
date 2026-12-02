@@ -103,7 +103,7 @@ for (const v of [null, {}, { sp: null, tCache: null, hava: 3 }, { tCache: [null,
 
 // the page loads and saves only through the translation
 const calls = Object.entries(code).flatMap(([f, c]:any) => c.split('\n').filter((l:any) => l.includes('/api/state')).map((l:any) => f + ' ' + l.trim()));
-assert(/api\(\s*"\/api\/onbellek",\s*cacheToStored\(/.test(code['core.ts']) && code['core.ts'].includes('o = cacheFromStored(o)'), 'core.ts: the cache');
+assert(/api\(\s*"\/api\/cache",\s*cacheToStored\(/.test(code['core.ts']) && code['core.ts'].includes('o = cacheFromStored(o)'), 'core.ts: the cache');
 assert.deepStrictEqual(calls.map((c:any) => c.replace(/.*?(\w+\.ts).*?(api\("\/api\/state"(?:, toStored\(S\))?\)).*/, '$1 $2')), ['load.ts api("/api/state")', 'state.ts api("/api/state", toStored(S))']);
 assert(code['load.ts'].includes('setS(normal(fromStored(r.data)))'), 'load.ts: fromStored');
 

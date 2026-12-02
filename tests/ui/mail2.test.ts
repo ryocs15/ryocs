@@ -88,7 +88,7 @@ cevap = {
   },
 };
 await R.mail(true);
-esit('new mail notified', [bild.length, bild[0]?.baslik, bild[0]?.metin], [1, 'Yeni mail', 'Ayşe: Toplantı']);
+esit('new mail notified', [bild.length, bild[0]?.title, bild[0]?.text], [1, 'Yeni mail', 'Ayşe: Toplantı']);
 await R.mail(true);
 esit('the same mail again: no second notification', bild.length, 1);
 R.S.ayar.mailBildir = false;

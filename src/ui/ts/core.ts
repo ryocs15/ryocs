@@ -16,7 +16,7 @@ export const $: Dollar = (s: string): any => document.querySelector(s),
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 export async function api(p: string, b?: unknown): Promise<Reply> {
   // keepalive (finishes while the page closes) only for small bodies: Chromium rejects keepalive bodies over 64 KB
-  const headers = { 'X-Ryocs': window.RYOCS_ANAHTAR || '' }; // key from the app window (Rust); without it the server answers 403
+  const headers = { 'X-Ryocs': window.RYOCS_KEY || '' }; // key from the app window (Rust); without it the server answers 403
   try {
     const s = b === undefined ? null : JSON.stringify(b);
     return await (
@@ -48,7 +48,7 @@ export const onbSakla = () => {
   onbT ||= setTimeout(() => {
     onbT = 0;
     api(
-      '/api/onbellek',
+      '/api/cache',
       cacheToStored({
         ileri,
         tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
@@ -61,7 +61,7 @@ export const onbSakla = () => {
   }, 500);
 }; // at most one write per 0.5 s, with the state at that moment
 export async function onbYukle() {
-  const r = await api('/api/onbellek');
+  const r = await api('/api/cache');
   let o = (r.status === 'ok' && r.data) || {};
   try {
     // older versions kept these in localStorage (plain text on disk): moved once, then removed from there
@@ -94,7 +94,7 @@ export async function onbYukle() {
 export const bildir = (baslik: string, metin: string, metin2?: string) =>
   odakSessiz()
     ? (bekleyen.push(baslik + ': ' + metin), bekSakla(), Promise.resolve({ status: 'ok' }))
-    : api('/api/notify', { baslik, metin, metin2 });
+    : api('/api/notify', { title: baslik, text: metin, text2: metin2 });
 export const bekleyenYazi = () => {
   const b = bekleyen;
   bekleyen = [];
@@ -107,7 +107,7 @@ export const bekleyenYazi = () => {
 // UI errors are written to %APPDATA%\RYOCS\hata.log (at most 20 per session)
 export let hataSay = 0;
 export const hataGonder = (m: unknown) => {
-  if (hataSay++ < 20) api('/api/log', { mesaj: String(m).slice(0, 2000) });
+  if (hataSay++ < 20) api('/api/log', { message: String(m).slice(0, 2000) });
 };
 export const animMs = (ms: number) => (K.dataset.anim === 'off' ? 0 : ms);
 export const gunStr = (d: Date) => d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate());

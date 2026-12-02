@@ -162,7 +162,7 @@ notlar.length = 0;
 R.havaUyar();
 esit(
   'morning alert',
-  notlar[0]?.metin,
+  notlar[0]?.text,
   'Bugün gök gürültülü fırtına, kuvvetli rüzgâr (72 km/sa), aşırı sıcak (en yüksek 36°), hava kalitesi kötü.',
 );
 R.havaUyar();
@@ -181,7 +181,7 @@ R.havaAksam();
 R.havaAksam();
 esit(
   'evening note once',
-  [notlar.length, notlar[1]?.baslik, notlar[1]?.metin],
+  [notlar.length, notlar[1]?.title, notlar[1]?.text],
   [2, 'Yarın · ' + u.city, 'Hafif yağmur, 14° / 8°, yağış %70.'],
 );
 R.S.havaAksam = '';

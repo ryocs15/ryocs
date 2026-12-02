@@ -36,7 +36,7 @@ R.kurV.t = Date.now();
 R.kurCiz();
 esit(
   'fresh rates: alert fires and is removed',
-  [bild[0]?.metin, !!R.S.ayar.kurAlarm.USD],
+  [bild[0]?.text, !!R.S.ayar.kurAlarm.USD],
   ['USD → TRY: ₺40,00 (> ₺39,00)', false],
 );
 // gold: daily change in TRY, clickable for an alert; the alert keeps its unit
@@ -54,7 +54,7 @@ R.S.ayar.altinBirim = 'gram';
 R.kurV.ons = 3200;
 bild.length = 0;
 R.kurCiz();
-esit('gold alert fires', [bild[0]?.baslik, !!R.S.ayar.kurAlarm.XAU], ['Fiyat alarmı', false]);
+esit('gold alert fires', [bild[0]?.title, !!R.S.ayar.kurAlarm.XAU], ['Fiyat alarmı', false]);
 // converter: 100 USD = 4.000 TL; reversed: 1.000 TL = 25 USD; typing keeps the input
 R.S.ayar.kurCevir = false;
 R.set({ kurV: taze() });

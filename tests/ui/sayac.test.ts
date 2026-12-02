@@ -47,7 +47,7 @@ R.SY.bitis = Date.now() - 1;
 R.serbestCiz();
 R.serbestCiz();
 await bek(30);
-esit('one notification', bildirim.filter((b: any) => b.baslik === 'Sayaç').length, 1);
+esit('one notification', bildirim.filter((b: any) => b.title === 'Sayaç').length, 1);
 esit('timer gone', [R.SY, q('#saatSay').textContent], [null, '']);
 // stopwatch
 R.krBaslat();

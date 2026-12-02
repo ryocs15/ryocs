@@ -30,7 +30,7 @@ R.alarmBak(an(7, 31));
 R.alarmBak(an(9, 0));
 esit(
   'one-time alarm rings once and turns off',
-  [bild.map((b: any) => b.metin), R.S.alarmlar[1].acik],
+  [bild.map((b: any) => b.text), R.S.alarmlar[1].acik],
   [['Toplantı'], false],
 );
 R.alarmBak(an(9, 0));
@@ -39,7 +39,7 @@ R.alarmBak(an(10, 0));
 esit('switched-off alarm: silent', bild.length, 1);
 R.set({ alarmSon: +an(7, 29) });
 R.alarmBak(an(7, 30));
-esit('daily alarm rings, stays on', [bild.at(-1)?.metin, R.S.alarmlar[0].acik], ['Kalk', true]);
+esit('daily alarm rings, stays on', [bild.at(-1)?.text, R.S.alarmlar[0].acik], ['Kalk', true]);
 // do-not-disturb during focus does not hold an alarm
 R.S.ayar.rahatsiz = true;
 R.set({ O: { mod: 'calisma', kalan: 600, bitis: Date.now() + 6e5 } });
@@ -54,7 +54,7 @@ R.set({ alarmSon: +an(7, 0) });
 R.alarmBak(an(8, 0));
 esit(
   'missed while asleep',
-  bild.map((b: any) => [b.baslik, b.metin]),
+  bild.map((b: any) => [b.title, b.text]),
   [['Alarm · 07:30', 'Kalk (kaçırıldı: bilgisayar uykudaydı)']],
 );
 bild.length = 0;

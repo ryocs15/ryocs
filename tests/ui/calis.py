@@ -78,9 +78,9 @@ def published_names():
 
 def sayfa(test, dil):
     s = open(SHIPPED if re.search(r'^//\s*bundle:\s*shipped', test, re.M) else TEST_BUILD, encoding='utf-8').read()
-    # the dictionaries go in as the server does (src/main.rs soz_js)
+    # the dictionaries go in as the server does (src/main.rs dict_js)
     soz = {d: json.load(open(os.path.join(KOK, 'src', 'lang', d + '.json'), encoding='utf-8')) for d in ('tr', 'pl', 'es')}
-    s = s.replace('__SOZ__', js(soz), 1)
+    s = s.replace('__DICT__', js(soz), 1)
     st, hv, ev, ks, hb = demo()
     fix = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(KOK, 'tests', 'fixtures', '*.json'))}
     on = ("<script>window.HATA=[];addEventListener('error',e=>HATA.push(e.message+' @'+e.lineno));"

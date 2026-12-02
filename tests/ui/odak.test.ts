@@ -39,7 +39,7 @@ esit(
   [R.S.odak[bugun], R.O.mod, R.O.uzun, R.O.kalan, q('#mod').textContent],
   [4, 'mola', 1, 900, 'Uzun mola'],
 );
-dogru('notification names it', bild[0]?.metin.includes('Uzun mola: 15 dakika'));
+dogru('notification names it', bild[0]?.text.includes('Uzun mola: 15 dakika'));
 esit('kept for a restart', JSON.parse(localStorage.odakO).uzun, 1);
 R.set({ O: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.odakCiz();

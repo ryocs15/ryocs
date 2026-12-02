@@ -102,8 +102,8 @@ export function alarmBak(d: Date) {
       if (a.acik !== false && a.s === hm) {
         const ad = a.ad || L('Alarm');
         api('/api/notify', {
-          baslik: L('Alarm') + ' · ' + saatS(hm),
-          metin: ad + (gec ? L(' (missed: the PC was asleep)') : ''),
+          title: L('Alarm') + ' · ' + saatS(hm),
+          text: ad + (gec ? L(' (missed: the PC was asleep)') : ''),
         });
         tost('⏰ ' + ad);
         if (!a.tekrar) {

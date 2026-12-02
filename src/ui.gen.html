@@ -16,12 +16,12 @@ const DIL = (() => {
   return D.includes(n) ? n : "en";
 })();
 const BOLGE = (() => {
-  const b = "__BOLGE__";
+  const b = "__REGION__";
   return /^[A-Z]{2}$/.test(b) ? b : DIL === "tr" ? "TR" : (navigator.language.split("-")[1] || "US").toUpperCase();
 })();
 const SOZ = (() => {
   try {
-    return __SOZ__[DIL] || {};
+    return __DICT__[DIL] || {};
   } catch {
     return {};
   }
@@ -151,7 +151,7 @@ try {
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url(/yazi/poppins-300-latin.woff2) format('woff2');
+  src: url(/fonts/poppins-300-latin.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -161,7 +161,7 @@ try {
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url(/yazi/poppins-300-ext.woff2) format('woff2');
+  src: url(/fonts/poppins-300-ext.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -171,7 +171,7 @@ try {
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/yazi/poppins-400-latin.woff2) format('woff2');
+  src: url(/fonts/poppins-400-latin.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -181,7 +181,7 @@ try {
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/yazi/poppins-400-ext.woff2) format('woff2');
+  src: url(/fonts/poppins-400-ext.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -191,7 +191,7 @@ try {
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/yazi/poppins-500-latin.woff2) format('woff2');
+  src: url(/fonts/poppins-500-latin.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -201,7 +201,7 @@ try {
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/yazi/poppins-500-ext.woff2) format('woff2');
+  src: url(/fonts/poppins-500-ext.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -211,7 +211,7 @@ try {
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/yazi/poppins-600-latin.woff2) format('woff2');
+  src: url(/fonts/poppins-600-latin.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -221,7 +221,7 @@ try {
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/yazi/poppins-600-ext.woff2) format('woff2');
+  src: url(/fonts/poppins-600-ext.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -231,7 +231,7 @@ try {
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/yazi/poppins-700-latin.woff2) format('woff2');
+  src: url(/fonts/poppins-700-latin.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -241,7 +241,7 @@ try {
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/yazi/poppins-700-ext.woff2) format('woff2');
+  src: url(/fonts/poppins-700-ext.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -6642,7 +6642,7 @@ const gunesO = () => {
     kaydet();
     await havaDiger(true);
   }
-  var konumLog = (m) => api("/api/log", { mesaj: "konum: " + String(m).slice(0, 200) });
+  var konumLog = (m) => api("/api/log", { message: "konum: " + String(m).slice(0, 200) });
   async function konumDenetle() {
     if (kilitli) return;
     if (S && A("ad") === void 0) return;
@@ -7225,7 +7225,7 @@ const gunesO = () => {
     } catch {
     }
     const m = `${a.fps} fps (${L("longest frame")} ${a.uz} ms) · ${L("background hidden")}: ${b.fps} fps (${b.uz} ms) · ${L("glass")}: ${A("cam") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.arka || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${pil} · GPU: ${gpu}`;
-    api("/api/log", { mesaj: "kare: " + m });
+    api("/api/log", { message: "kare: " + m });
     pencere(
       `<div class="ic"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(IKON.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
     );
@@ -7252,7 +7252,7 @@ const gunesO = () => {
     }
     const m = `${L("overlapping")}: ${ust.join(", ") || L("none")} · ${innerWidth}×${innerHeight}
 ` + sat.join("\n");
-    api("/api/log", { mesaj: "yer: " + m.replace(/\n/g, " | ") });
+    api("/api/log", { message: "yer: " + m.replace(/\n/g, " | ") });
     pencere(
       `<div class="ic"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(IKON.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
       true
@@ -8699,7 +8699,7 @@ const gunesO = () => {
         `"${yedekAd(ad)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
         true
       ))
-        veriDegistir("/api/backups/restore", { ad });
+        veriDegistir("/api/backups/restore", { name: ad });
     };
     $("#aIc").onclick = () => $("#aDosya").click();
     $("#aDosya").onchange = async (e) => {
@@ -9325,15 +9325,15 @@ const gunesO = () => {
   // src/ui/ts/load.ts
   async function veriKurtar(m) {
     $("#todos").innerHTML = `<p class="m">${esc(m)}</p>`;
-    const y = await api("/api/backups/list?acilan=1"), l = y.status === "ok" ? y.data : [];
+    const y = await api("/api/backups/list?openable=1"), l = y.status === "ok" ? y.data : [];
     const d = pencere(
       `<div class="ic" id="kurtar"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="kurtarSec">${l.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="klasor">${L("Open folder")}</button><button class="btn" data-k="ice">${L("Import a file")}</button>` + (l.length ? `<button class="btn ana" data-k="yedek">${L("Restore")}</button>` : "") + "</div></div>"
     );
     d.onclick = (e) => {
       const k = e.target.dataset?.k;
-      if (k === "klasor") api("/api/klasor", {});
+      if (k === "klasor") api("/api/folder", {});
       else if (k === "ice") $("#aDosya").click();
-      else if (k === "yedek") veriDegistir("/api/backups/restore", { ad: $("#kurtarSec").value });
+      else if (k === "yedek") veriDegistir("/api/backups/restore", { name: $("#kurtarSec").value });
     };
   }
   async function yukle() {
@@ -10446,9 +10446,9 @@ const gunesO = () => {
         const n = bekleyen.length, y = sonrakiTur(true), taze = Date.now() - O.bitis < 6e4;
         if (taze)
           api("/api/notify", {
-            baslik: L("Focus"),
-            metin: odakMetin(y.mod, y.uzun),
-            metin2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + bekleyenYazi() : ""
+            title: L("Focus"),
+            text: odakMetin(y.mod, y.uzun),
+            text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + bekleyenYazi() : ""
           });
         O = { ...y, bitis: A("odakOto") && taze ? Date.now() + y.kalan * 1e3 : 0 };
       }
@@ -10456,8 +10456,8 @@ const gunesO = () => {
     if (bekleyen.length && !odakSessiz()) {
       const n = bekleyen.length;
       api("/api/notify", {
-        baslik: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
-        metin: bekleyenYazi()
+        title: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
+        text: bekleyenYazi()
       });
     }
     const oS = JSON.stringify(O);
@@ -10542,7 +10542,7 @@ const gunesO = () => {
   function serbestCiz() {
     if (SY && !(SY.dur > 0) && SY.bitis <= Date.now()) {
       if (S) {
-        api("/api/notify", { baslik: L("Timer"), metin: SY.ad + L(" is up.") });
+        api("/api/notify", { title: L("Timer"), text: SY.ad + L(" is up.") });
         tost(SY.ad + L(" is up"));
       } else return;
       SY = null;
@@ -12831,8 +12831,8 @@ const gunesO = () => {
         if (a.acik !== false && a.s === hm) {
           const ad = a.ad || L("Alarm");
           api("/api/notify", {
-            baslik: L("Alarm") + " · " + saatS(hm),
-            metin: ad + (gec ? L(" (missed: the PC was asleep)") : "")
+            title: L("Alarm") + " · " + saatS(hm),
+            text: ad + (gec ? L(" (missed: the PC was asleep)") : "")
           });
           tost("⏰ " + ad);
           if (!a.tekrar) {
@@ -13183,7 +13183,7 @@ const gunesO = () => {
   var iki = (n) => String(n).padStart(2, "0");
   var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   async function api(p, b) {
-    const headers = { "X-Ryocs": window.RYOCS_ANAHTAR || "" };
+    const headers = { "X-Ryocs": window.RYOCS_KEY || "" };
     try {
       const s = b === void 0 ? null : JSON.stringify(b);
       return await (await fetch(p, s === null ? { headers } : { method: "POST", headers, body: s, keepalive: s.length < 3e4 })).json();
@@ -13210,7 +13210,7 @@ const gunesO = () => {
     onbT ||= setTimeout(() => {
       onbT = 0;
       api(
-        "/api/onbellek",
+        "/api/cache",
         cacheToStored({
           ileri,
           tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
@@ -13223,7 +13223,7 @@ const gunesO = () => {
     }, 500);
   };
   async function onbYukle() {
-    const r = await api("/api/onbellek");
+    const r = await api("/api/cache");
     let o = r.status === "ok" && r.data || {};
     try {
       for (const k of ["ileri", "tCache", "bekleyen", "hava", "sp", "ad"])
@@ -13255,7 +13255,7 @@ const gunesO = () => {
     if (Array.isArray(o.bekleyen)) bekleyen = [...o.bekleyen.filter((x) => typeof x === "string"), ...bekleyen];
     if (r.status === "ok") onbSakla();
   }
-  var bildir = (baslik, metin, metin2) => odakSessiz() ? (bekleyen.push(baslik + ": " + metin), bekSakla(), Promise.resolve({ status: "ok" })) : api("/api/notify", { baslik, metin, metin2 });
+  var bildir = (baslik, metin, metin2) => odakSessiz() ? (bekleyen.push(baslik + ": " + metin), bekSakla(), Promise.resolve({ status: "ok" })) : api("/api/notify", { title: baslik, text: metin, text2: metin2 });
   var bekleyenYazi = () => {
     const b = bekleyen;
     bekleyen = [];
@@ -13264,7 +13264,7 @@ const gunesO = () => {
   };
   var hataSay = 0;
   var hataGonder = (m) => {
-    if (hataSay++ < 20) api("/api/log", { mesaj: String(m).slice(0, 2e3) });
+    if (hataSay++ < 20) api("/api/log", { message: String(m).slice(0, 2e3) });
   };
   var animMs = (ms) => K.dataset.anim === "off" ? 0 : ms;
   var gunStr = (d) => d.getFullYear() + "-" + iki(d.getMonth() + 1) + "-" + iki(d.getDate());

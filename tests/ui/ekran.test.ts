@@ -87,12 +87,12 @@ dogru('passed limit in warning colour', q('#ekran [data-e="Microsoft Edge"] .ciz
 await R.ekran();
 await R.ekran();
 await bek(50);
-esit('one notification', bildirim.filter((b: any) => b.baslik === 'Ekran süresi sınırı').length, 1);
-dogru('notification names the program', bildirim.at(-1).metin.startsWith('Microsoft Edge: bugünkü 2 sa'));
+esit('one notification', bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, 1);
+dogru('notification names the program', bildirim.at(-1).text.startsWith('Microsoft Edge: bugünkü 2 sa'));
 // changing the limit allows a new notification
 R.ekranSinirYaz('Microsoft Edge', 60);
 await bek(50);
-esit('new limit notifies again', bildirim.filter((b: any) => b.baslik === 'Ekran süresi sınırı').length, 2);
+esit('new limit notifies again', bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, 2);
 R.ekranSinirYaz('Microsoft Edge', 0);
 esit('limit removed', [R.A('ekranSinir'), satir()[0]], [{}, 'Microsoft Edge3 sa']);
 // 10 minutes before a limit: one early notification, not repeated
@@ -101,7 +101,7 @@ await R.ekran();
 await bek(50);
 esit(
   'early warning',
-  [bildirim.filter((b: any) => b.baslik === 'Ekran süresi sınırı').length, bildirim.at(-1).metin],
+  [bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, bildirim.at(-1).text],
   [3, 'Microsoft Edge: bugünkü sınırına 10 dk kaldı.'],
 );
 R.ekranSinirYaz('Microsoft Edge', 0);
@@ -125,13 +125,13 @@ esit('renamed row', satir()[2], 'Sohbet30 dk / 10 dk');
 esit('limit follows the new name', R.A('ekranSinir'), { Sohbet: 10 });
 await R.ekran();
 await bek(50);
-dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.metin.startsWith('Sohbet:')));
+dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.text.startsWith('Sohbet:')));
 R.ekranAdYaz('Visual Studio Code', 'Sohbet');
 esit('same name merges', satir()[1], 'Sohbet2 sa 40 dk / 10 dk');
 esit('total unchanged', q('#ekran .ekTop b').textContent, '5 sa 41 dk');
 R.ekranSinirYaz('Sohbet', 10);
 await bek(50); // setting the limit again allows a new warning, under the new name
-esit('notification uses the new name', bildirim.at(-1).metin.startsWith('Sohbet: bugünkü 10 dk'), true);
+esit('notification uses the new name', bildirim.at(-1).text.startsWith('Sohbet: bugünkü 10 dk'), true);
 R.ekranAdYaz('A', 'Gizli');
 esit('hidden follows the new name', R.A('ekranGizli'), ['Gizli']);
 // back to the own names: both rows return, each keeps the limit
@@ -170,7 +170,7 @@ esit(
 R.ekranToplamYaz(345);
 esit(
   '10 minutes before: one warning',
-  [bildirim.length - n0, bildirim.at(-1).metin],
+  [bildirim.length - n0, bildirim.at(-1).text],
   [1, 'Bugünkü toplam sınırına 10 dk kaldı.'],
 );
 R.ekranToplamYaz(300);
@@ -180,7 +180,7 @@ esit(
     sn().className,
     kart.classList.contains('ekAsti'),
     sn().textContent.endsWith('sınır doldu'),
-    bildirim.at(-1).metin.startsWith('Bugünkü toplam 5 sa sınırını geçtin'),
+    bildirim.at(-1).text.startsWith('Bugünkü toplam 5 sa sınırını geçtin'),
   ],
   ['ekSn asti', true, true, true],
 );

@@ -285,7 +285,7 @@ esit(
   R.S.ayar.ad ??= 'Deneme'; // not the first run
   (window as any).fetch = async (p: any, a: any) =>
     p === '/api/log'
-      ? (log.push(JSON.parse(a.body).mesaj), { json: async () => ({ status: 'ok' }) })
+      ? (log.push(JSON.parse(a.body).message), { json: async () => ({ status: 'ok' }) })
       : p === '/api/config' && !a?.method
         ? { json: async () => ({ status: 'ok', data: g }) }
         : f1(p, a);

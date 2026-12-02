@@ -29,12 +29,12 @@ const e20 = {
 R.set({ ileri: [e20] });
 R.S.ayar.etkDk = 10;
 R.hatirlat();
-esit('10 min: not yet', bild.filter((b: any) => b.baslik === 'Yaklaşan etkinlik').length, 0);
+esit('10 min: not yet', bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').length, 0);
 R.S.ayar.etkDk = 30;
 R.hatirlat();
 esit(
   '30 min: announced',
-  bild.filter((b: any) => b.baslik === 'Yaklaşan etkinlik').map((b: any) => b.metin.split(' · ')[0]),
+  bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').map((b: any) => b.text.split(' · ')[0]),
   ['Ders'],
 );
 R.S.ayar.etkDk = 99;

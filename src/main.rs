@@ -206,7 +206,7 @@ const DICT_TR: &str = include_str!("lang/tr.json");
 const DICT_PL: &str = include_str!("lang/pl.json");
 const DICT_ES: &str = include_str!("lang/es.json");
 static DICT: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(&dict_js()).unwrap_or_default());
-/// What the page gets for __SOZ__: all dictionaries, since the page picks its language itself (localStorage) before the data loads.
+/// What the page gets for __DICT__: all dictionaries, since the page picks its language itself (localStorage) before the data loads.
 fn dict_js() -> String {
     format!(r#"{{"tr":{},"pl":{},"es":{}}}"#, DICT_TR.trim(), DICT_PL.trim(), DICT_ES.trim()).replace("</", "<\\/")
 }
@@ -1693,7 +1693,7 @@ fn open_app(path: &str, admin: bool) -> Result<Value, String> {
 fn ps(script: &str, input: &str) -> Result<String, String> {
     let o = quiet("powershell")
         .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &format!("[Console]::OutputEncoding=[Text.Encoding]::UTF8;{script}")])
-        .env("RYOCS_GIRDI", input)
+        .env("RYOCS_INPUT", input)
         .output()
         .map_err(|e| e.to_string())?;
     Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
@@ -1704,7 +1704,7 @@ fn app_icons(b: &str) -> Result<Value, String> {
     let v: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
     let paths: Vec<&str> = v["paths"].as_array().into_iter().flatten().filter_map(|y| y.as_str())
         .filter(|y| !y.contains("://") && check_app(y).is_ok()).take(80).collect();
-    let output = ps(r#"Add-Type -AssemblyName System.Drawing;$o=@{};$k=New-Object -ComObject WScript.Shell;foreach($p in ($env:RYOCS_GIRDI|ConvertFrom-Json)){try{$h=$p;if($p -like '*.lnk'){$s=$k.CreateShortcut($p);$i=($s.IconLocation -split ',')[0];$h=@($i,$s.TargetPath,$p)|?{$_ -and (Test-Path -LiteralPath $_ -PathType Leaf)}|select -First 1}elseif($p -like '*.url'){$i=(Select-String -LiteralPath $p -Pattern '^IconFile=(.+)$'|select -First 1).Matches.Groups[1].Value;if($i -and (Test-Path -LiteralPath $i)){$h=$i}};$b=[System.Drawing.Icon]::ExtractAssociatedIcon($h).ToBitmap();$m=New-Object IO.MemoryStream;$b.Save($m,[System.Drawing.Imaging.ImageFormat]::Png);$o[[string]$p]='data:image/png;base64,'+[Convert]::ToBase64String($m.ToArray())}catch{}};$o|ConvertTo-Json -Compress"#, &serde_json::to_string(&paths).unwrap_or_default())?;
+    let output = ps(r#"Add-Type -AssemblyName System.Drawing;$o=@{};$k=New-Object -ComObject WScript.Shell;foreach($p in ($env:RYOCS_INPUT|ConvertFrom-Json)){try{$h=$p;if($p -like '*.lnk'){$s=$k.CreateShortcut($p);$i=($s.IconLocation -split ',')[0];$h=@($i,$s.TargetPath,$p)|?{$_ -and (Test-Path -LiteralPath $_ -PathType Leaf)}|select -First 1}elseif($p -like '*.url'){$i=(Select-String -LiteralPath $p -Pattern '^IconFile=(.+)$'|select -First 1).Matches.Groups[1].Value;if($i -and (Test-Path -LiteralPath $i)){$h=$i}};$b=[System.Drawing.Icon]::ExtractAssociatedIcon($h).ToBitmap();$m=New-Object IO.MemoryStream;$b.Save($m,[System.Drawing.Imaging.ImageFormat]::Png);$o[[string]$p]='data:image/png;base64,'+[Convert]::ToBase64String($m.ToArray())}catch{}};$o|ConvertTo-Json -Compress"#, &serde_json::to_string(&paths).unwrap_or_default())?;
     Ok(serde_json::from_str(&output).unwrap_or(json!({})))
 }
 
@@ -1785,9 +1785,9 @@ fn desktop_shortcuts() -> Result<Value, String> {
 
 /// Windows file picker (opens on top); empty if cancelled
 fn pick_file() -> Result<Value, String> {
-    // the texts go in through RYOCS_GIRDI (they come from the dictionary like any other text): the script itself has no language
+    // the texts go in through RYOCS_INPUT (they come from the dictionary like any other text): the script itself has no language
     let input = json!({ "t": l("Choose an app or game"), "f": l("Apps and shortcuts").replace('|', "") }); // a | would split the filter and the dialog would not open
-    let y = ps(r#"$g=$env:RYOCS_GIRDI|ConvertFrom-Json;Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};$d=New-Object System.Windows.Forms.OpenFileDialog;$d.Title=$g.t;$d.Filter=$g.f+'|*.exe;*.lnk;*.url;*.appref-ms';if($d.ShowDialog($f) -eq 'OK'){$d.FileName}"#, &input.to_string())?;
+    let y = ps(r#"$g=$env:RYOCS_INPUT|ConvertFrom-Json;Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};$d=New-Object System.Windows.Forms.OpenFileDialog;$d.Title=$g.t;$d.Filter=$g.f+'|*.exe;*.lnk;*.url;*.appref-ms';if($d.ShowDialog($f) -eq 'OK'){$d.FileName}"#, &input.to_string())?;
     Ok(json!(y))
 }
 
@@ -1830,8 +1830,8 @@ fn autostart(set: Option<bool>) -> Result<Value, String> {
 fn notify(b: &str) -> Result<Value, String> {
     use tauri_winrt_notification::Toast;
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
-    let mut t = Toast::new(AUMID).title(r["baslik"].as_str().unwrap_or("RYOCS")).text1(r["metin"].as_str().unwrap_or(""));
-    if let Some(m) = r["metin2"].as_str().filter(|m| !m.is_empty()) {
+    let mut t = Toast::new(AUMID).title(r["title"].as_str().unwrap_or("RYOCS")).text1(r["text"].as_str().unwrap_or(""));
+    if let Some(m) = r["text2"].as_str().filter(|m| !m.is_empty()) {
         t = t.text2(m); // an empty second line is not added
     }
     t.show().map_err(|e| e.to_string())?;
@@ -2302,7 +2302,7 @@ fn replace_data(v: Value) -> Result<Value, String> {
 
 fn restore_backup(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
-    let name = r["ad"].as_str().filter(|s| is_backup_name(s)).ok_or(l("Invalid backup name"))?;
+    let name = r["name"].as_str().filter(|s| is_backup_name(s)).ok_or(l("Invalid backup name"))?;
     // read first: replace_data overwrites the "undo" file
     let s = fs::read_to_string(dir().join(stored::file::BACKUPS).join(name)).map_err(|e| e.to_string())?;
     replace_data(serde_json::from_str(&dpapi_decrypt(&s)?).map_err(|e| e.to_string())?)
@@ -2471,9 +2471,9 @@ fn handle(mut req: Request) {
     const HTML: &str = "text/html; charset=utf-8";
 
     if !post && path == "/" {
-        return send(req, 200, HTML, include_str!("ui.gen.html").replace("__BOLGE__", &region()).replacen("__SOZ__", &dict_js(), 1));
+        return send(req, 200, HTML, include_str!("ui.gen.html").replace("__REGION__", &region()).replacen("__DICT__", &dict_js(), 1));
     }
-    if let (false, Some(name)) = (post, path.strip_prefix("/yazi/")) {
+    if let (false, Some(name)) = (post, path.strip_prefix("/fonts/")) {
         let Some((_, b)) = FONTS.iter().find(|y| y.0 == name) else { return send(req, 404, "text/plain", "yok".into()) };
         let h = |a: &str, d: &str| Header::from_bytes(a.as_bytes(), d.as_bytes()).unwrap();
         req.respond(Response::from_data(b.to_vec()).with_header(h("Content-Type", "font/woff2")).with_header(h("Cache-Control", "max-age=31536000"))).ok();
@@ -2516,7 +2516,7 @@ fn handle(mut req: Request) {
         quiet("explorer").arg(dir().join(stored::file::BACKUPS)).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if post && path == "/api/log" {
         let v: Value = serde_json::from_str(&b).unwrap_or_default();
-        log_error(&format!("ui: {}", v["mesaj"].as_str().unwrap_or("?").chars().take(2000).collect::<String>()));
+        log_error(&format!("ui: {}", v["message"].as_str().unwrap_or("?").chars().take(2000).collect::<String>()));
         Ok(Value::Null)
     } else if post && path == "/api/show" {
         post_event(AppEvent::Show(true)); // a second instance tried to start
@@ -2524,9 +2524,9 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/calendar/delete" {
         calendar_delete(&b)
     } else if !post && path == "/api/backups/list" {
-        // ?acilan=1 (recovery screen): only backups this Windows account can decrypt
+        // ?openable=1 (recovery screen): only backups this Windows account can decrypt
         let l = backup_list();
-        if !url.contains("acilan=1") { Ok(l) } else {
+        if !url.contains("openable=1") { Ok(l) } else {
             Ok(l.as_array().into_iter().flatten().filter(|a| a.as_str().is_some_and(|a| fs::read_to_string(dir().join(stored::file::BACKUPS).join(a)).ok().and_then(|s| dpapi_try_decrypt(&s)).is_some_and(|s| serde_json::from_str::<Value>(&s).is_ok()))).cloned().collect())
         }
     } else if post && path == "/api/backups/restore" {
@@ -2592,12 +2592,12 @@ fn handle(mut req: Request) {
         Ok(screen_time(&b))
     } else if post && path == "/api/sync" {
         sync_request(&b)
-    } else if !post && path == "/api/onbellek" {
+    } else if !post && path == "/api/cache" {
         Ok(read_json(stored::file::CACHE))
-    } else if post && path == "/api/onbellek" {
+    } else if post && path == "/api/cache" {
         // calendar and held-notification cache for a fast start (was localStorage, which is plain text on disk)
         serde_json::from_str::<Value>(&b).ok().filter(Value::is_object).ok_or("geçersiz".to_string()).and_then(|v| write_json(stored::file::CACHE, &v)).map(|_| Value::Null)
-    } else if post && path == "/api/klasor" {
+    } else if post && path == "/api/folder" {
         quiet("explorer").arg(dir()).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if post && path == "/api/news" {
         news(&b)
@@ -2744,7 +2744,7 @@ mod tray {
     pub fn start() {
         std::thread::spawn(|| unsafe {
             let inst = GetModuleHandleW(null());
-            let cls = w("RYOCS_tepsi");
+            let cls = w("RYOCS_tray");
             let mut wc: WNDCLASSW = std::mem::zeroed();
             wc.lpfnWndProc = Some(proc);
             wc.hInstance = inst;
@@ -2887,7 +2887,7 @@ fn main() {
         DwmSetWindowAttribute(window.hwnd() as _, DWMWA_WINDOW_CORNER_PREFERENCE as u32, &DWMWCP_ROUND as *const i32 as _, 4);
     }
     let webview = wry::WebViewBuilder::new()
-        .with_initialization_script(format!("window.RYOCS_ANAHTAR={};", json!(*API_KEY)))
+        .with_initialization_script(format!("window.RYOCS_KEY={};", json!(*API_KEY)))
         .with_url(ORIGIN)
         .with_navigation_handler(|u| {
             let ok = navigation_allowed(&u);
@@ -3030,9 +3030,9 @@ mod tests {
     fn fonts_are_embedded() {
         let ui = include_str!("ui.gen.html");
         for (name, b) in FONTS {
-            assert!(b.starts_with(b"wOF2") && ui.contains(&format!("/yazi/{name}")), "{name}");
+            assert!(b.starts_with(b"wOF2") && ui.contains(&format!("/fonts/{name}")), "{name}");
         }
-        assert_eq!(ui.matches("url(/yazi/").count(), FONTS.len());
+        assert_eq!(ui.matches("url(/fonts/").count(), FONTS.len());
     }
 
     #[test]
@@ -3078,8 +3078,8 @@ mod tests {
     fn region_is_a_country_code() {
         assert_eq!([region_code("TR"), region_code("001"), region_code("tr"), region_code("")], ["TR", "", "", ""]);
         assert!(region().is_empty() || region().len() == 2); // the real Windows setting
-        assert!(include_str!("ui.gen.html").matches("__BOLGE__").count() == 1); // exactly one placeholder is replaced
-        assert!(include_str!("ui.gen.html").matches("__SOZ__").count() == 1);
+        assert!(include_str!("ui.gen.html").matches("__REGION__").count() == 1); // exactly one placeholder is replaced
+        assert!(include_str!("ui.gen.html").matches("__DICT__").count() == 1);
         for d in ["tr", "pl", "es"] { assert!(DICT[d].is_object(), "src/lang/{d}.json is not a JSON object"); }
         assert!(!dict_js().contains("</"));
     }

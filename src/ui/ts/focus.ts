@@ -78,9 +78,9 @@ export function odakCiz() {
         taze = Date.now() - O.bitis < 6e4; // not fresh: ended while RYOCS was closed
       if (taze)
         api('/api/notify', {
-          baslik: L('Focus'),
-          metin: odakMetin(y.mod, y.uzun),
-          metin2: n ? `${L('During focus ')}${n}${Ln(' notifications: ', n, ' notification: ')}` + bekleyenYazi() : '',
+          title: L('Focus'),
+          text: odakMetin(y.mod, y.uzun),
+          text2: n ? `${L('During focus ')}${n}${Ln(' notifications: ', n, ' notification: ')}` + bekleyenYazi() : '',
         });
       O = { ...y, bitis: A('odakOto') && taze ? Date.now() + y.kalan * 1000 : 0 }; // card setting: the next round starts by itself (not after RYOCS was closed for a while)
     }
@@ -88,8 +88,8 @@ export function odakCiz() {
   if (bekleyen.length && !odakSessiz()) {
     const n = bekleyen.length;
     api('/api/notify', {
-      baslik: `${L('During focus ')}${n}${Ln(' notifications', n, ' notification')}`,
-      metin: bekleyenYazi(),
+      title: `${L('During focus ')}${n}${Ln(' notifications', n, ' notification')}`,
+      text: bekleyenYazi(),
     });
   } // paused/reset/setting turned off
   const oS = JSON.stringify(O);
@@ -189,7 +189,7 @@ export function syDuraklat() {
 export function serbestCiz() {
   if (SY && !(SY.dur! > 0) && SY.bitis <= Date.now()) {
     if (S) {
-      api('/api/notify', { baslik: L('Timer'), metin: SY.ad + L(' is up.') });
+      api('/api/notify', { title: L('Timer'), text: SY.ad + L(' is up.') });
       /* a timer the user set: comes through during do-not-disturb too */ tost(SY.ad + L(' is up'));
     } else return;
     SY = null;

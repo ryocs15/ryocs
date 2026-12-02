@@ -86,18 +86,18 @@ R.S.haftaOzet = 'eski';
 R.haftaBildir(pz);
 R.haftaBildir(pz);
 await bek(30);
-esit('once', bildirim.filter((b: any) => b.baslik === 'Haftalık özetin hazır').length, 1);
+esit('once', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
 const sali = new Date(pz);
 sali.setDate(sali.getDate() + 2);
 R.S.haftaOzet = 'eski';
 R.haftaBildir(sali);
 await bek(30);
-esit('too late: none', bildirim.filter((b: any) => b.baslik === 'Haftalık özetin hazır').length, 1);
+esit('too late: none', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
 R.S.haftaOzet = 'eski';
 R.S.ayar.haftaOzet = false;
 R.haftaBildir(pz);
 await bek(30);
-esit('turned off: none', bildirim.filter((b: any) => b.baslik === 'Haftalık özetin hazır').length, 1);
+esit('turned off: none', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
 delete R.S.ayar.haftaOzet;
 dogru(
   'in the command palette',

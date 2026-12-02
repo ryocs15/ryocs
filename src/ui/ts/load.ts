@@ -31,7 +31,7 @@ import { yerlesimUygula } from './layout';
 // data.json does not open (damaged, locked, or encrypted in another Windows account). Settings need the data, so the way out is offered here.
 export async function veriKurtar(m: string) {
   $('#todos').innerHTML = `<p class="m">${esc(m)}</p>`;
-  const y = await api('/api/backups/list?acilan=1'),
+  const y = await api('/api/backups/list?openable=1'),
     l = y.status === 'ok' ? y.data : []; // only backups that open here (after a Windows reinstall none do)
   const d = pencere(
     `<div class="ic" id="kurtar"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
@@ -44,9 +44,9 @@ export async function veriKurtar(m: string) {
   );
   d.onclick = (e) => {
     const k = (e.target as HTMLElement).dataset?.k;
-    if (k === 'klasor') api('/api/klasor', {});
+    if (k === 'klasor') api('/api/folder', {});
     else if (k === 'ice') $('#aDosya').click();
-    else if (k === 'yedek') veriDegistir('/api/backups/restore', { ad: $<HTMLSelectElement>('#kurtarSec')!.value });
+    else if (k === 'yedek') veriDegistir('/api/backups/restore', { name: $<HTMLSelectElement>('#kurtarSec')!.value });
   };
 }
 export async function yukle() {

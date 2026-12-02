@@ -319,7 +319,7 @@ export function initSetup() {
         true,
       )
     )
-      veriDegistir('/api/backups/restore', { ad });
+      veriDegistir('/api/backups/restore', { name: ad });
   };
   $('#aIc').onclick = () => $('#aDosya').click();
   $('#aDosya').onchange = async (e) => {

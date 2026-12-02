@@ -21,16 +21,21 @@ assert.deepStrictEqual(set([...handle.matchAll(/(?:Ok|Err)\([ve]\) => json!\(\{(
 const reply = pages['types.ts'].match(/export interface Reply \{([\s\S]*?)\n\}/)![1];
 for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').test(reply), 'types.ts Reply: ' + k);
 
+// the key of the window
+for (const k of ['X-Ryocs', 'RYOCS_KEY']) assert(rust.includes(k) && pages['core.ts'].includes(k), k);
+
 // the currency card's query
 for (const k of ['silver', 'world']) assert(handle.includes(`q("${k}")`) && new RegExp('[?&]' + k + '=').test(pages['currency.ts']), 'rates query: ' + k);
 
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['restore_backup', '', 'name', 'load.ts setup.ts'],
+  ['notify', '', 'title text text2', 'core.ts clock.ts focus.ts'],
   ['spotify_value', '', 'v ms on mode id uri', 'spotify.ts'],
   ['news_category', '', 'category', 'news.ts'],
   ['collect_rates', 'gold silver world', '', 'currency.ts'],
   ['check_update', 'version latest newer', '', 'update.ts'],
-  ['handle', 'status data ~path', 'path admin', 'apps.ts types.ts'],
+  ['handle', 'status data ~path', 'path admin url message on i openable', 'apps.ts types.ts core.ts setup.ts settings.ts links.ts load.ts'],
   ['app_icons', '', 'paths', 'apps.ts'],
   ['desktop_shortcuts', 'name path', '', 'apps.ts'],
   ['sync_request', 'status folder on password', 'keep startup', 'sync.ts load.ts'],
@@ -55,7 +60,7 @@ for (const [fns, writes, reads, files] of FIELDS) {
   const body = words(fns).map(fn).join('\n');
   const written = set([...body.matchAll(/"(\w+)": |\w\["(\w+)"\] = /g)].map((m:any) => m[1] ?? m[2]));
   assert.deepStrictEqual(written, set(words(writes).map((w) => w.replace('~', ''))), fns + ': JSON names written by main.rs');
-  for (const k of words(reads).map((w) => w.replace('~', ''))) assert(body.includes(`"${k}"`), `${fns}: main.rs does not read "${k}"`);
+  for (const k of words(reads).map((w) => w.replace('~', ''))) assert(body.includes(`"${k}"`) || body.includes(`"${k}=1"`), `${fns}: main.rs does not read "${k}"`);
   const text = words(files).map((f) => pages[f]).join('\n');
   for (const k of [...words(writes), ...words(reads)].filter((w) => !w.startsWith('~'))) assert(new RegExp(`[.?]${k}\\b|[{,]\\s*${k}\\s*[:,}]|^\\s*${k}\\??:|[?&]${k}=`, 'm').test(text), `${files}: the page does not use "${k}" of ${fns}`);
 }

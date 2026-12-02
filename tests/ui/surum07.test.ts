@@ -62,7 +62,7 @@ R.hatirlat();
 await bek(50);
 dogru(
   'reminder from the 6-month list',
-  bildirim.some((b: any) => b.baslik === 'Upcoming event' && b.metin.startsWith('Dentist')),
+  bildirim.some((b: any) => b.title === 'Upcoming event' && b.text.startsWith('Dentist')),
 );
 R.set({ ref: new Date() });
 R.ref.setHours(0, 0, 0, 0);

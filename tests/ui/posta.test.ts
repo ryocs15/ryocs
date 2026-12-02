@@ -99,7 +99,7 @@ esit('back to all', R.S.ayar.mailHesap, undefined);
 cevap.data.list = [m('e', 'is@gmail.com', 'Yeni teklif', 0, true), ...cevap.data.list];
 await R.mail(true);
 await bek(30);
-esit('notification says the account', bildirim.at(-1)?.baslik, 'Yeni mail · is@gmail.com');
+esit('notification says the account', bildirim.at(-1)?.title, 'Yeni mail · is@gmail.com');
 // a newly added account: its unread inbox is remembered, not announced
 const n0 = bildirim.length;
 cevap.data.list = [
