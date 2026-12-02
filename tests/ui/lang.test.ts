@@ -5,7 +5,7 @@ const want = (o: Record<string, unknown>) => o[DIL];
 esit(
   'one English text, two meanings',
   [L('Clear'), L('Clear@sky')],
-  want({ en: ['Clear', 'Clear'], tr: ['Temizle', 'Açık'], pl: ['Wyczyść', 'Wyczyść'], es: ['Borrar', 'Borrar'] }),
+  want({ en: ['Clear', 'Clear'], tr: ['Temizle', 'Açık'], pl: ['Wyczyść', 'Bezchmurnie'], es: ['Borrar', 'Despejado'] }),
 );
 esit(
   'the other contexts in Turkish',
