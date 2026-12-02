@@ -24,6 +24,7 @@ jobs:
           node-version: 26
 
       - name: UI source
+        shell: bash # stops at the first failing command; pwsh would only look at the last one
         run: |
           npm ci
           npm run check

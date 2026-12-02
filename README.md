@@ -183,7 +183,7 @@ npm run build
 
 `npm run check` checks the types, `npm run format` formats the source.
 
-Tests (they also run on every push):
+Tests (they also run on every push; run `npm ci` once first):
 
 ```bash
 cargo test --release
