@@ -2,7 +2,9 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
-## Unreleased
+## 1.2.5 (2026-12-02)
+
+Safer OneDrive sync, sign-ins and restores, a working "Close card" menu, and the UI source in TypeScript.
 
 **Fixes**
 - Right-click a card that has no size of its own and open Card: the submenu showed an empty button, and "Close card" did nothing.
