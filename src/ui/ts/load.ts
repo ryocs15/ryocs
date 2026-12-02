@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { acilisT } from './titlebar';
 import { $, K, adO, animMs, api, esc, onbSakla, onbYukle, setAdO } from './core';
 import { pencere, sor } from './dialog';
@@ -29,15 +28,15 @@ import { esitleBildir, setEsDurum } from './sync';
 import { yerlesimUygula } from './layout';
 
 // data.json does not open (damaged, locked, or encrypted in another Windows account). Settings need the data, so the way out is offered here.
-export async function veriKurtar(m){
+export async function veriKurtar(m: string){
   $('#todos').innerHTML=`<p class="m">${esc(m)}</p>`;
   const y=await api('/api/backups/list?acilan=1'),l=y.durum==='ok'?y.veri:[]; // only backups that open here (after a Windows reinstall none do)
   const d=pencere(`<div class="ic" id="kurtar"><h1>${L('Veriler açılamadı','Could not open the data')}</h1><p class="m">${esc(m)}</p>`
-    +(l.length?`<label>${L('Yedekten geri yükle','Restore from backup')}<select class="in" id="kurtarSec">${l.map(a=>`<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('')}</select></label>`
+    +(l.length?`<label>${L('Yedekten geri yükle','Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string)=>`<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('')}</select></label>`
       :`<p class="m">${L('Bu Windows hesabında açılabilen yedek yok. Dışa aktardığın bir dosya varsa içe aktar.','No backup opens in this Windows account. If you have an exported file, import it.')}</p>`)
     +`<div class="db"><button class="btn" data-k="klasor">${L('Klasörü aç','Open folder')}</button><button class="btn" data-k="ice">${L('Dosyadan içe aktar','Import a file')}</button>`
     +(l.length?`<button class="btn ana" data-k="yedek">${L('Geri yükle','Restore')}</button>`:'')+'</div></div>');
-  d.onclick=e=>{const k=e.target.dataset?.k;if(k==='klasor')api('/api/klasor',{});else if(k==='ice')$('#aDosya').click();else if(k==='yedek')veriDegistir('/api/backups/restore',{ad:$('#kurtarSec').value})};
+  d.onclick=e=>{const k=(e.target as HTMLElement).dataset?.k;if(k==='klasor')api('/api/klasor',{});else if(k==='ice')$('#aDosya').click();else if(k==='yedek')veriDegistir('/api/backups/restore',{ad:$<HTMLSelectElement>('#kurtarSec')!.value})};
 }
 export async function yukle(){
   const es=await api('/api/esitle',{baslangic:true});setEsDurum(es.veri?.durum||''); // if sync is off or fails, continue with the local data
@@ -53,7 +52,7 @@ export async function yukle(){
   // let the splash animation finish (at least ~1.7 s), then it fades while the panel entrance plays
   setTimeout(()=>{K.classList.add('hazir');$('#acilis').classList.add('bitti');setTimeout(()=>$('#acilis').remove(),600);if(S&&A('ad')===undefined&&!kilitli)adSor();else if(S&&!kilitli){esitleBildir();turGoster()}},Math.max(0,(K.dataset.anim==='off'?300:1700)-(performance.now()-acilisT)));
 }
-export function adKaydet(a){a=String(a||'').trim().slice(0,40);S.ayar.ad=a;setAdO(a);onbSakla();kaydet();tick();profilCiz()}
+export function adKaydet(a: string|null|undefined){a=String(a||'').trim().slice(0,40);S.ayar.ad=a;setAdO(a);onbSakla();kaydet();tick();profilCiz()}
 // A few tips, once (S.ayar.tur); people updating from an older version see them once too
 export function turGoster(){
   if(!S||A('tur')||kilitli||$('#sor').open)return;S.ayar.tur=1;kaydet();
@@ -62,7 +61,7 @@ export function turGoster(){
     L('Ctrl+F ile uygulamaları, görevleri, notları, etkinlikleri ve komutları ara.','Press Ctrl+F to search apps, tasks, notes, events and commands.'),
     L('Bir kartta boş bir yere sağ tıklayınca o kartın ayarları açılır.','Right-click an empty spot on a card to open its settings.'),
     L('Google Takvim, Gmail ve Spotify için Ayarlar → Hesaplar.','Connect Google Calendar, Gmail and Spotify in Settings → Accounts.')].map(t=>`<li>${t}</li>`).join('')}</ul><div class="db"><button class="btn ana" data-kapat>${L('Anladım','Got it')}</button></div></div>`);
-  $('#sor [data-kapat]').focus();
+  $('#sor [data-kapat]')!.focus();
 }
 export async function adSor(){const v=await sor(L('Hoş geldin','Welcome'),[{ad:L('Adın','Your name'),ipucu:L('Sana nasıl hitap edelim?','What should we call you?')}],L('Başla','Start'),L('RYOCS seni adınla selamlasın. Sonradan Ayarlar → Profil’den değiştirebilirsin.','RYOCS will greet you by name. You can change it later in Settings → Profile.'));adKaydet(v?.[0]);setTimeout(turGoster,animMs(200))}
 export async function hepsi(){

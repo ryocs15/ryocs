@@ -45,7 +45,7 @@ export interface Settings {
   kurAlarm?: Record<string, CurrencyAlarm>; kurCevir?: boolean; kurListe?: string; kurTaban?: string; kurTur?: string; kurDegisim?: boolean;
   altinBirim?: string; gumus?: boolean;
   haberGizli?: string[]; haberKat?: string; haberKelime?: string; bitenGizle?: boolean;
-  odakNe?: string; odakOto?: boolean; uzunMola?: boolean; uzunAralik?: number; hedef?: number;
+  odakNe?: string; calisma?: number; mola?: number; calismaAd?: string; molaAd?: string; odakOto?: boolean; uzunMola?: boolean; uzunAralik?: number; hedef?: number;
   notYazi?: string; gelistirici?: boolean; kisayol?: string; tepsiBilgi?: boolean;
 }
 

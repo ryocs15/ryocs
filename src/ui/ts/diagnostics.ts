@@ -17,7 +17,7 @@ export async function kareOlc(){
 // diagnosis for "cards overlap": each column's cards with their boxes and size rules, and which ones overlap
 export function yerOlc(){
   const sat=[],ust=[];
-  for(const [k,s] of Object.entries(KOLON)){const c=$(s)!,l=[...c.children].filter(kartAd);
+  for(const [k,s] of Object.entries(KOLON)){const c=$(s)!,l=([...c.children] as HTMLElement[]).filter(kartAd);
     sat.push(`${k} (${Math.round(c.clientHeight)}/${c.scrollHeight}${c.style.gridTemplateRows?' rows '+c.style.gridTemplateRows:''})`);
     for(const e of l){const r=e.getBoundingClientRect(),cs=getComputedStyle(e);sat.push(`  ${kartAd(e)} y${Math.round(r.top+c.scrollTop)} h${Math.round(r.height)} içerik${e.scrollHeight} min${cs.minHeight} max${cs.maxHeight} ${e.className} ${cs.transform!=='none'?cs.transform:''}`)}
     for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const r=l[i].getBoundingClientRect(),q=l[j].getBoundingClientRect(),y=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(y>1&&Math.min(r.right,q.right)-Math.max(r.left,q.left)>1)ust.push(`${kartAd(l[i])}/${kartAd(l[j])} ${Math.round(y)}px`)}}

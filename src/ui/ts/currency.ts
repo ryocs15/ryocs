@@ -29,7 +29,7 @@ export const ecbAyir=(xml,ons,ag,dunya)=>{const d=new DOMParser().parseFromStrin
 export const kurTR=()=>kurTaban()==='TRY',kurUygun=v=>!!v&&!v.ecb===kurTR(); // cached rates of the other source wait for a new fetch
 // codes typed in the card settings: three letters, no repeats, at most 10, not the home currency
 export const kurKodlar=()=>{const b=kurTaban(),l=[...new Set(String(A('kurListe')??'').toUpperCase().split(/[^A-Z]+/).filter(x=>x.length===3&&x!==b))].slice(0,10);return l.length?l:kurVarsListe(b)};
-export async function kur(zorla){
+export async function kur(zorla?: boolean){
   if(!S||!kartAcik('kur'))return;kurCiz();
   if(!zorla&&kurUygun(kurV)&&Date.now()-kurV.t<18e5)return; // 30 dk
   // world rates are needed if a code (or the home currency) was not in the bank's own feed last time, or nothing was fetched yet

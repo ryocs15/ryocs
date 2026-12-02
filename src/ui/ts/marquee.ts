@@ -4,7 +4,7 @@ import { K } from './core';
 // Marquee: text cut with "…" scrolls to show all of it on hover (or keyboard focus)
 export let kayYazi: {el: HTMLElement;kap: Element;a: Animation}|null=null;
 export const kisa=(x: HTMLElement)=>x.nodeType===1&&x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).textOverflow==='ellipsis';
-export function yaziKaydir(e: Event){
+export function yaziKaydir(e: Pick<Event,'target'>){
   const t=e.target as HTMLElement;if(t.nodeType!==1||kayYazi?.kap.contains(t))return;
   const sat=t.closest<HTMLElement>('button,[role=button],[role=option],.row,li,a,h2,label,.cip'),kap=sat||t;
   let el: HTMLElement|null|undefined=null;for(let x: HTMLElement|null=t;x&&x!==kap.parentElement;x=x.parentElement)if(kisa(x)){el=x;break}
