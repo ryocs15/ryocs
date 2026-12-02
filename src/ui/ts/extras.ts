@@ -137,7 +137,7 @@ export const yerBugun = (w: Weather) => yerSaat(w).slice(0, 10);
 // the city the weather card shows, with its name (the main city's too, so every city looks the same)
 export const ustYer = () => {
   const w = havaGoster();
-  return { w, ad: String(w?.sehir || '') };
+  return { w, ad: String(w?.city || '') };
 };
 export function saatEk() {
   const n = new Date() as DateN,

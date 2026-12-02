@@ -32,7 +32,7 @@ w.current.precipitation = 0;
 w.current.temperature_2m = 12;
 w.current.is_day = 0;
 w.current.weather_code = 0;
-w.dun = 16;
+w.yesterday = 16;
 w.hourly = { time: [], temperature_2m: [], precipitation_probability: [], weather_code: [], is_day: [] };
 const g0 = new Date();
 g0.setHours(0, 0, 0, 0);
@@ -45,7 +45,7 @@ for (let h = 0; h < 24 * 7; h++) {
   w.hourly.weather_code.push(ileri >= 2.5 && ileri < 6 ? 63 : 1);
   w.hourly.is_day.push(1);
 }
-w.kalite = { european_aqi: 35, pm2_5: 12.4, grass_pollen: 22, birch_pollen: 3 };
+w.air_quality = { european_aqi: 35, pm2_5: 12.4, grass_pollen: 22, birch_pollen: 3 };
 ciz(w);
 dogru('current icon: moon at night', !!q('#hava .now>svg.hi-ay'));
 const not = q('#hava .hvNot')?.textContent || '';
@@ -71,10 +71,10 @@ dogru('rain stops', /^Yağış \S+ civarı diniyor/.test(q('#hava .hvNot').textC
   w.hourly.weather_code = wc;
   w.current.precipitation = 1.2;
 }
-w.dun = 12;
+w.yesterday = 12;
 ciz(w);
 dogru('same as yesterday', q('#hava .hvNot').textContent.endsWith('Dünle aynı'));
-delete w.dun;
+delete w.yesterday;
 w.current.precipitation = 0;
 w.hourly.precipitation_probability = w.hourly.precipitation_probability.map(() => 0);
 ciz(w);
@@ -86,7 +86,7 @@ dogru(
   ek.includes('<small>Hava kalitesi</small><b>Makul</b>') && ek.includes('PM2.5 12 µg/m³ · polen: çimen (orta)'),
 );
 dogru('pollen shown when moderate', ek.includes('<small>Polen</small><b>orta</b>'));
-dogru('no data: no block', !R.havaEk({ ...w, kalite: null }).includes('Hava kalitesi'));
+dogru('no data: no block', !R.havaEk({ ...w, air_quality: null }).includes('Hava kalitesi'));
 esit('index names', [R.aqiAd(10), R.aqiAd(55), R.aqiAd(120)], ['İyi', 'Orta', 'Aşırı kötü']);
 // a day's hours: the 7-day row and the 3-day strip open it, the same day again closes it
 for (const x of document.querySelectorAll('dialog[open]')) x.close(); // the welcome dialog makes the page inert
@@ -152,8 +152,8 @@ u.daily.wind_gusts_10m_max = [72];
 u.daily.temperature_2m_max[0] = 36;
 u.daily.precipitation_probability_max[0] = 10;
 u.daily.temperature_2m_min[0] = 8;
-u.kalite = { european_aqi: 70 };
-u.birim = 'c';
+u.air_quality = { european_aqi: 70 };
+u.unit = 'c';
 R.set({ havaV: u });
 R.S.ayar.havaUyari = true;
 R.S.havaUyari = '';
@@ -182,7 +182,7 @@ R.havaAksam();
 esit(
   'evening note once',
   [notlar.length, notlar[1]?.baslik, notlar[1]?.metin],
-  [2, 'Yarın · ' + u.sehir, 'Hafif yağmur, 14° / 8°, yağış %70.'],
+  [2, 'Yarın · ' + u.city, 'Hafif yağmur, 14° / 8°, yağış %70.'],
 );
 R.S.havaAksam = '';
 R.S.ayar.havaAksam = false;

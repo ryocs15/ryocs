@@ -41,7 +41,7 @@ def demo():
     hv = {"current": {"time": n.strftime('%Y-%m-%dT%H:00'), "temperature_2m": 17.2, "apparent_temperature": 15, "weather_code": 2, "wind_speed_10m": 10, "wind_direction_10m": 220, "relative_humidity_2m": 71, "pressure_msl": 1014.6, "precipitation": 0.2},
           "hourly": {"time": [(n + dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:00') for h in range(30)], "temperature_2m": [18 - abs(h - 10) * .6 for h in range(30)], "precipitation_probability": [max(0, (h - 12) * 6) for h in range(30)], "weather_code": [2] * 30},
           "daily": {"time": [g(i) for i in range(7)], "weather_code": [2, 3, 61, 2, 0, 1, 80], "temperature_2m_max": [18, 18, 14, 15, 19, 20, 13], "temperature_2m_min": [9, 9, 11, 8, 7, 10, 6], "precipitation_probability_max": [10, 20, 60, 10, 0, 5, 70], "uv_index_max": [3.4, 2, 1, 4, 5, 5, 2],
-                    "sunrise": [g() + 'T06:58'] * 7, "sunset": [g() + 'T16:52'] * 7}, "sehir": "Köyceğiz", "bolge": "Muğla"}
+                    "sunrise": [g() + 'T06:58'] * 7, "sunset": [g() + 'T16:52'] * 7}, "city": "Köyceğiz", "region": "Muğla"}
     st = {"tema": "", "ayar": {"cam": True}, "odak": {g(): 3, g(-1): 5, g(-2): 2}, "biten": {g(): 1, g(-3): 4},
           "links": [{"a": "Posta", "u": "https://mail.google.com"}],
           "todos": [{"t": "Rapor", "due": g() + "T18:00"}, {"t": "Ödev", "due": g() + "T20:00"}],

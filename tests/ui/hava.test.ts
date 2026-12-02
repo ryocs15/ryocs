@@ -10,7 +10,7 @@ const Y = [
   { ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', ulke: 'Türkiye', lat: 38.2, lon: 36.2 },
 ];
 (window as any).fetch = async (p: any, a: any) => {
-  if (p.startsWith('/api/sehir_ara?q=')) {
+  if (p.startsWith('/api/places/search?q=')) {
     istek.push(p);
     const ad = decodeURIComponent(p.split('=')[1]);
     const k = ad.toLocaleLowerCase('tr');
@@ -28,14 +28,14 @@ const Y = [
       }),
     };
   }
-  if (p.startsWith('/api/weather?') && /[?&](lat|sehir)=/.test(p)) {
+  if (p.startsWith('/api/weather?') && /[?&](lat|city)=/.test(p)) {
     istek.push(p);
     await bek(120);
     const u = new URLSearchParams(p.split('?')[1]);
     const r = await (await f0('/api/weather')).json();
     r.data = JSON.parse(JSON.stringify(r.data));
-    r.data.sehir = u.get('ad') || u.get('sehir');
-    r.data.bolge = u.get('bolge') || '';
+    r.data.city = u.get('name') || u.get('city');
+    r.data.region = u.get('region') || '';
     r.data.current.temperature_2m = +(u.get('lat') as any) || 3;
     return { json: async () => r };
   }
@@ -52,11 +52,11 @@ await bek(300);
 const adY = () => [q('.hvAd').firstChild?.textContent, q('.hvAd small')?.textContent ?? null, q('.hvAd').title];
 esit('title: city and region', adY(), ['Köyceğiz', 'Muğla', 'Köyceğiz, Muğla']);
 {
-  const b0 = R.havaV.bolge;
-  R.havaV.bolge = '';
+  const b0 = R.havaV.region;
+  R.havaV.region = '';
   R.havaCiz();
   esit('title: no region', adY(), ['Köyceğiz', null, 'Köyceğiz']);
-  R.havaV.bolge = b0;
+  R.havaV.region = b0;
   R.havaCiz();
 }
 
@@ -242,7 +242,7 @@ esit(
     n = new Date(),
     saat = (x: any) => new Date(+n + x * 1e3).toISOString().slice(0, 13);
   w.utc_offset_seconds = -5 * 3600;
-  w.sehir = 'New York';
+  w.city = 'New York';
   w.current.time = saat(-5 * 3600 - 7200) + ':00';
   w.current.precipitation = 0;
   w.hourly = {
@@ -367,14 +367,14 @@ esit(
     await bek(i ? 50 : 400);
     const r = await (await f1('/api/weather')).json();
     r.data = JSON.parse(JSON.stringify(r.data));
-    r.data.sehir = i ? 'Yeni' : 'Eski';
+    r.data.city = i ? 'Yeni' : 'Eski';
     return { json: async () => r };
   };
   const a1 = R.hava(),
     a2 = R.hava();
   await a1;
   await a2;
-  esit('late old answer ignored', R.havaV.sehir, 'Yeni');
+  esit('late old answer ignored', R.havaV.city, 'Yeni');
   (window as any).fetch = f1;
   R.set({ havaV: v0 });
   R.havaCiz();

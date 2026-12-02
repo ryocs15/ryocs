@@ -67,9 +67,9 @@ export interface Place {
   lon?: number;
 }
 export interface GeoItem {
-  ad: string;
+  name: string;
   id?: string | number;
-  kod?: string;
+  code?: string;
   bolge?: string;
   ulke?: string;
 } // an entry of the country / province / district lists
@@ -196,13 +196,13 @@ export interface Reply {
   eski?: boolean; // a cached answer shown because the network failed
   data?: any; // why: the payload differs per endpoint (calendar, weather, mail, ...); typed at the use sites that matter
 }
-// Open-Meteo forecast as src/main.rs forwards it (+ sehir/bolge/birim). The hourly/daily/air series are read by index; their keys depend on the query.
+// Open-Meteo forecast as src/main.rs forwards it (+ city/region/unit). The hourly/daily/air series are read by index; their keys depend on the query.
 export interface Weather {
-  sehir: string;
-  bolge?: string;
-  birim?: string;
+  city: string;
+  region?: string;
+  unit?: string;
   utc_offset_seconds?: number;
-  dun?: number; // dun: yesterday's temperature at this hour
+  yesterday?: number; // yesterday's temperature at this hour
 
   current: {
     time: string;
@@ -231,7 +231,7 @@ export interface Weather {
     wind_gusts_10m_max?: number[];
     [k: string]: any[] | undefined;
   }; // why: as above
-  kalite?: { european_aqi?: number; [k: string]: any }; // why: air-quality values by key
+  air_quality?: { european_aqi?: number; [k: string]: any }; // why: air-quality values by key
 }
 export interface WeatherCache {
   t: number;

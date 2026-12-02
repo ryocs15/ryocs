@@ -52,7 +52,7 @@ const { esit, dogru } = RT;
         ],
       ],
       bekleyen: ['not'],
-      hava: null,
+      hava: { t: 1, v: { sehir: 'Muğla', bolge: 'Ege', birim: 'c', dun: 12, kalite: { european_aqi: 20 } } },
       sp: { durum: 'ok', veri: { item: { id: 't9', name: 'Şarkı', artists: [] }, is_playing: false } },
       ad: '',
     };
@@ -73,13 +73,21 @@ const { esit, dogru } = RT;
       R.tCache.get('d')?.r.status,
       R.spO?.data.item.id,
       R.bekleyen,
+      R.havaO?.v,
     ],
-    ['x', 'a', 'ok', 't9', ['not']],
+    [
+      'x',
+      'a',
+      'ok',
+      't9',
+      ['not'],
+      { city: 'Muğla', region: 'Ege', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 } },
+    ],
   );
   await RT.bek(700);
   (window as any).fetch = f;
   esit('and written with the same names', gonder, disk);
-  R.set({ bekleyen: [], spO: null });
+  R.set({ bekleyen: [], spO: null, havaO: null });
   R.tCache.clear();
 }
 // A moved event is reminded again before its new time
@@ -168,7 +176,7 @@ dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
   (window as any).fetch = f;
   esit(
     'moved and removed',
-    [R.havaO?.v?.sehir, R.spO?.data?.item?.id, R.adO, localStorage.hava, localStorage.ad, localStorage.sp],
+    [R.havaO?.v?.city, R.spO?.data?.item?.id, R.adO, localStorage.hava, localStorage.ad, localStorage.sp],
     ['Köyceğiz', 't1', 'Deneme', undefined, undefined, undefined],
   );
   esit(

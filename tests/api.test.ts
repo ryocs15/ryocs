@@ -23,6 +23,9 @@ for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').
 
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['place_list', 'code id name', '', 'places.ts types.ts'],
+  ['split_yesterday', 'yesterday', '', 'weather.ts types.ts'],
+  ['weather', 'air_quality unit city region lat lon', 'name', 'weather.ts places.ts reminders.ts types.ts'],
   ['config_set', '', 'place ~city', 'places.ts'],
   ['config_get', 'city located ~google_id ~spotify_id google_permission google ~spotify microsoft ~microsoft_id mail_accounts email type added status version shortcut shortcuts', '', 'settings.ts setup.ts places.ts visibility.ts'],
   ['mail_action', '~isRead ~destinationId ~removeLabelIds ~addLabelIds', 'action account id', 'mail.ts'],

@@ -597,7 +597,7 @@ fn place_list(country: &str, province: Option<&str>) -> Value {
     let mut l: Vec<_> = PLACES
         .iter()
         .filter(|y| y[0] == country && province.map_or(y[2].is_empty(), |i| y[1] == i && !y[2].is_empty()))
-        .map(|y| (fold_turkish(y[4]), json!({ "kod": if province.is_some() { y[2] } else { y[1] }, "id": y[3], "ad": y[4] })))
+        .map(|y| (fold_turkish(y[4]), json!({ "code": if province.is_some() { y[2] } else { y[1] }, "id": y[3], "name": y[4] })))
         .collect();
     l.sort_by(|a, b| a.0.cmp(&b.0));
     json!(l.into_iter().map(|x| x.1).collect::<Vec<_>>())
@@ -632,20 +632,20 @@ fn sort_places(r: &mut [Value], name: &str) {
     });
 }
 
-/// Weather of a place: ?lat=&lon=&ad=&bolge= (chosen in the picker), ?sehir= (a name, older saves), else the main city in config.json.
+/// Weather of a place: ?lat=&lon=&name=&region= (chosen in the picker), ?city= (a name, older saves), else the main city in config.json.
 fn weather(q: &HashMap<String, String>) -> Result<Value, String> {
     let cfg = read_json(stored::file::CONFIG);
     let s = |k: &str| q.get(k).cloned().unwrap_or_default();
     let loc = if q.contains_key("lat") {
-        check_place(&json!({ (stored::config::NAME): s("ad"), (stored::config::REGION): s("bolge"), "lat": s("lat").parse::<f64>().ok(), "lon": s("lon").parse::<f64>().ok() }))?
-    } else if let Some(c) = q.get("sehir") {
+        check_place(&json!({ (stored::config::NAME): s("name"), (stored::config::REGION): s("region"), "lat": s("lat").parse::<f64>().ok(), "lon": s("lon").parse::<f64>().ok() }))?
+    } else if let Some(c) = q.get("city") {
         locate(city_name(c)?)?
     } else if cfg[stored::config::PLACE].is_object() {
         check_place(&cfg[stored::config::PLACE])?
     } else {
         locate(city_name(cfg[stored::config::CITY].as_str().unwrap_or(default_city()))?)?
     };
-    let f = q.get("birim").is_some_and(|b| b == "f"); // °F, mph, inch; anything else is metric
+    let f = q.get("unit").is_some_and(|b| b == "f"); // °F, mph, inch; anything else is metric
     let (lat, lon) = (loc["lat"].to_string(), loc["lon"].to_string());
     // air quality (and pollen in Europe) comes from a second Open-Meteo API, in parallel; the card works without it
     let air = thread::spawn({ let (lat, lon) = (lat.clone(), lon.clone()); move || {
@@ -666,19 +666,19 @@ fn weather(q: &HashMap<String, String>) -> Result<Value, String> {
             .query("timezone", "auto").query("forecast_days", "7").query("past_days", "1").call(),
     )?;
     split_yesterday(&mut w);
-    w["kalite"] = air.join().unwrap_or(Value::Null);
-    w["birim"] = json!(if f { "f" } else { "c" });
-    w["sehir"] = loc[stored::config::NAME].clone();
-    w["bolge"] = loc[stored::config::REGION].clone();
+    w["air_quality"] = air.join().unwrap_or(Value::Null);
+    w["unit"] = json!(if f { "f" } else { "c" });
+    w["city"] = loc[stored::config::NAME].clone();
+    w["region"] = loc[stored::config::REGION].clone();
     Ok(w)
 }
 
-/// past_days=1 gives yesterday too: its temperature at this hour goes to "dun", then yesterday is cut off,
+/// past_days=1 gives yesterday too: its temperature at this hour goes to "yesterday", then yesterday is cut off,
 /// so for the UI index 0 is still today (daily) and the hourly list starts at today's midnight.
 fn split_yesterday(w: &mut Value) {
     let this_hour = w["current"]["time"].as_str().and_then(|t| t.get(..13)).map(String::from);
     let i = w["hourly"]["time"].as_array().and_then(|a| a.iter().position(|t| t.as_str().and_then(|t| t.get(..13)) == this_hour.as_deref()));
-    w["dun"] = i.filter(|i| *i >= 24).map(|i| w["hourly"]["temperature_2m"][i - 24].clone()).unwrap_or(Value::Null);
+    w["yesterday"] = i.filter(|i| *i >= 24).map(|i| w["hourly"]["temperature_2m"][i - 24].clone()).unwrap_or(Value::Null);
     for (k, n) in [("hourly", 24), ("daily", 1)] {
         for v in w[k].as_object_mut().into_iter().flat_map(|o| o.values_mut()) {
             if let Some(a) = v.as_array_mut() {
@@ -2558,17 +2558,17 @@ fn handle(mut req: Request) {
     } else if !post && path == "/api/weather" {
         url::Url::parse(&format!("{ORIGIN}{url}")).map_err(|e| e.to_string())
             .and_then(|u| weather(&u.query_pairs().into_owned().collect()))
-    } else if !post && path == "/api/yerler" {
-        // ?ulke=TR → provinces, &il=48 → districts, ?id=8631961 → the place with coordinates, nothing → countries
+    } else if !post && path == "/api/places" {
+        // ?country=TR → provinces, &province=48 → districts, ?id=8631961 → the place with coordinates, nothing → countries
         url::Url::parse(&format!("{ORIGIN}{url}")).map_err(|e| e.to_string()).and_then(|u| {
             let q = |k: &str| u.query_pairs().find(|(a, _)| a == k).map(|(_, v)| v.into_owned());
-            match (q("id"), q("ulke")) {
+            match (q("id"), q("country")) {
                 (Some(id), _) => fetch_place(&id),
-                (None, Some(country)) => Ok(place_list(&country, q("il").as_deref())),
+                (None, Some(country)) => Ok(place_list(&country, q("province").as_deref())),
                 _ => Ok(countries()),
             }
         })
-    } else if !post && path == "/api/sehir_ara" {
+    } else if !post && path == "/api/places/search" {
         url::Url::parse(&format!("{ORIGIN}{url}")).map_err(|e| e.to_string())
             .and_then(|u| search_city(&u.query_pairs().find(|(k, _)| k == "q").map(|(_, v)| v.into_owned()).unwrap_or_default()))
     } else if !post && path == "/api/guncelleme" {
@@ -3446,12 +3446,12 @@ mod tests {
             "hourly": {"time": hours, "temperature_2m": (0..48).collect::<Vec<_>>()},
             "daily": {"time": ["2026-11-20", "2026-11-21"], "temperature_2m_max": [9, 12]}, "daily_units": {"time": "iso8601"}});
         split_yesterday(&mut w);
-        assert_eq!(w["dun"], json!(14)); // yesterday 14:00
+        assert_eq!(w["yesterday"], json!(14)); // yesterday 14:00
         assert_eq!((w["hourly"]["time"][0].as_str(), w["hourly"]["temperature_2m"].as_array().map(|a| a.len())), (Some("2026-11-21T00:00"), Some(24)));
         assert_eq!(w["daily"], json!({"time": ["2026-11-21"], "temperature_2m_max": [12]}));
         let mut old = json!({"current": {"time": "2026-11-21T01:00"}, "hourly": {"time": ["2026-11-21T01:00"]}});
-        split_yesterday(&mut old); // no yesterday in the data: no "dun", nothing breaks
-        assert_eq!(old["dun"], Value::Null);
+        split_yesterday(&mut old); // no yesterday in the data: no "yesterday", nothing breaks
+        assert_eq!(old["yesterday"], Value::Null);
     }
 
     #[test]
@@ -3681,15 +3681,15 @@ mod tests {
     #[test]
     fn place_list_tr_mugla() {
         let provinces = place_list("TR", None);
-        assert!(provinces.as_array().unwrap().iter().any(|y| y["ad"] == "Muğla" && y["kod"] == "48"));
+        assert!(provinces.as_array().unwrap().iter().any(|y| y["name"] == "Muğla" && y["code"] == "48"));
         let districts = place_list("TR", Some("48"));
-        assert!(districts.as_array().unwrap().iter().any(|y| y["ad"] == "Köyceğiz" && y["id"] == "8631961"));
+        assert!(districts.as_array().unwrap().iter().any(|y| y["name"] == "Köyceğiz" && y["id"] == "8631961"));
         assert_eq!(place_list("XX", None), json!([]));
         assert!(countries().as_array().unwrap().iter().any(|u| u == "TR"));
         assert!(fetch_place("12a").is_err() && fetch_place("").is_err() && fetch_place("12345678901").is_err());
-        let a: Vec<&str> = districts.as_array().unwrap().iter().filter_map(|y| y["ad"].as_str()).collect();
+        let a: Vec<&str> = districts.as_array().unwrap().iter().filter_map(|y| y["name"].as_str()).collect();
         assert!(a.iter().position(|x| *x == "Bodrum") < a.iter().position(|x| *x == "Köyceğiz")); // sorted by name
-        assert!(provinces.as_array().unwrap().iter().all(|y| y["kod"] != "")); // provinces only
+        assert!(provinces.as_array().unwrap().iter().all(|y| y["code"] != "")); // provinces only
     }
 
     #[test]

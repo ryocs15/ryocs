@@ -6515,12 +6515,12 @@ const gunesO = () => {
     const b = A("birim");
     return b === "f" || !b && /-(US|LR|MM)$/i.test(LOC);
   };
-  var birimQ = (ilk) => FAH() ? (ilk ? "?" : "&") + "birim=f" : "";
-  var hizB = (w) => w.birim === "f" ? " mph" : L(" km/h");
-  var yagisB = (w) => w.birim === "f" ? " in" : " mm";
+  var birimQ = (ilk) => FAH() ? (ilk ? "?" : "&") + "unit=f" : "";
+  var hizB = (w) => w.unit === "f" ? " mph" : L(" km/h");
+  var yagisB = (w) => w.unit === "f" ? " in" : " mm";
   var sehirler = () => (Array.isArray(A("sehirler")) ? A("sehirler") : []).map((s) => typeof s === "string" ? { ad: s } : s).filter((y) => y && typeof y.ad === "string" && y.ad.trim()).slice(0, 4);
   var yerAnahtar = (y) => y.lat != null ? y.lat + "," + y.lon : y.ad;
-  var yerSorgu = (y) => y.lat != null ? `lat=${y.lat}&lon=${y.lon}&ad=${encodeURIComponent(y.ad)}&bolge=${encodeURIComponent(y.bolge || "")}` : "sehir=" + encodeURIComponent(y.ad);
+  var yerSorgu = (y) => y.lat != null ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.ad)}&region=${encodeURIComponent(y.bolge || "")}` : "city=" + encodeURIComponent(y.ad);
   var yerEtiket = (y) => y.ad + (y.bolge ? ` (${y.bolge.replaceAll(", ", " / ")})` : "");
   var havaGoster = () => havaSehir && havaC[havaSehir]?.v || havaV;
   async function havaDiger(zorla) {
@@ -6536,7 +6536,7 @@ const gunesO = () => {
   async function yerSec(metin) {
     const m = String(metin).trim().match(/^(.*?)\s*(?:\((.*)\))?$/), ad = m[1].trim(), ip = (m[2] || "").split("/").map((x) => katla(x.trim())).filter(Boolean);
     if (!ad) return null;
-    const r = await api("/api/sehir_ara?q=" + encodeURIComponent(ad));
+    const r = await api("/api/places/search?q=" + encodeURIComponent(ad));
     if (r.status !== "ok") return { hata: String(r.status) };
     let l = Array.isArray(r.data) ? r.data : [];
     if (!l.length) return { hata: L("Not found: ") + ad };
@@ -6563,7 +6563,7 @@ const gunesO = () => {
   }
   async function konumListe() {
     if ($("#sor2").open) return null;
-    const ul = await api("/api/yerler");
+    const ul = await api("/api/places");
     if (ul.status !== "ok") return { hata: String(ul.status) };
     const dn = (() => {
       try {
@@ -6578,7 +6578,7 @@ const gunesO = () => {
         return k;
       }
     };
-    const sira = (l) => l.sort((a, b) => a.ad.localeCompare(b.ad, LOC)), u0 = A("yerUlke") || "TR";
+    const sira = (l) => l.sort((a, b) => a.name.localeCompare(b.name, LOC)), u0 = A("yerUlke") || "TR";
     const d = pencere(
       `<form class="ic"><h1>${L("Pick from list")}</h1>` + [
         ["u", L("Country")],
@@ -6589,21 +6589,23 @@ const gunesO = () => {
       $("#sor2")
     );
     const [su, si, sc] = ["u", "i", "c"].map((n) => d.querySelector(`[name=${n}]`)), doldur = (s, l, bos) => {
-      s.innerHTML = (bos ? `<option value="">${bos}</option>` : "") + l.map((y) => `<option value="${esc(y.id ?? y.kod)}" data-kod="${esc(y.kod)}">${esc(y.ad)}</option>`).join("");
+      s.innerHTML = (bos ? `<option value="">${bos}</option>` : "") + l.map(
+        (y) => `<option value="${esc(y.id ?? y.code)}" data-kod="${esc(y.code)}">${esc(y.name)}</option>`
+      ).join("");
     };
-    doldur(su, sira(ul.data.map((k) => ({ kod: k, id: k, ad: uAd(k) }))));
+    doldur(su, sira(ul.data.map((k) => ({ code: k, id: k, name: uAd(k) }))));
     su.value = u0;
     if (!su.value) su.selectedIndex = 0;
     let ni = 0, nc = 0;
     const ilceler = async () => {
-      const k = ++nc, kod = si.selectedOptions[0]?.dataset.kod, r2 = kod ? await api(`/api/yerler?ulke=${encodeURIComponent(su.value)}&il=${encodeURIComponent(kod)}`) : { data: [] };
+      const k = ++nc, kod = si.selectedOptions[0]?.dataset.kod, r2 = kod ? await api(`/api/places?country=${encodeURIComponent(su.value)}&province=${encodeURIComponent(kod)}`) : { data: [] };
       if (k !== nc) return;
       const l = Array.isArray(r2.data) ? r2.data : [];
       doldur(sc, sira(l), "—");
       sc.closest("label").hidden = !l.length;
     };
     const iller = async () => {
-      const k = ++ni, r2 = await api("/api/yerler?ulke=" + encodeURIComponent(su.value));
+      const k = ++ni, r2 = await api("/api/places?country=" + encodeURIComponent(su.value));
       if (k !== ni) return;
       doldur(si, sira(Array.isArray(r2.data) ? r2.data : []));
       await ilceler();
@@ -6619,7 +6621,7 @@ const gunesO = () => {
     if (!id) return null;
     S.ayar.yerUlke = su.value;
     kaydet();
-    const r = await api("/api/yerler?id=" + encodeURIComponent(id));
+    const r = await api("/api/places?id=" + encodeURIComponent(id));
     return r.status === "ok" ? r.data : { hata: String(r.status) };
   }
   async function listedenSec(ek) {
@@ -6630,7 +6632,7 @@ const gunesO = () => {
   }
   async function ekSehirEkle(y) {
     const k = (x) => katla(x.ad + "|" + (x.bolge || "")), l = sehirler();
-    if (k(y) === k({ ad: havaV?.sehir || "", bolge: havaV?.bolge }) || l.some((x) => k(x) === k(y)))
+    if (k(y) === k({ ad: havaV?.city || "", bolge: havaV?.region }) || l.some((x) => k(x) === k(y)))
       return tost(L("Already in the list: ") + yerEtiket(y));
     if (l.length >= 4) return tost(L("Up to 4 cities can be added"));
     S.ayar.sehirler = [
@@ -6657,7 +6659,7 @@ const gunesO = () => {
     if (r.status === "ok") await hava();
   }
   async function sehirlerKaydet(v) {
-    const eski = sehirler(), ok = [], yok = [], g = /* @__PURE__ */ new Set([katla(havaV?.sehir + "|" + (havaV?.bolge || ""))]);
+    const eski = sehirler(), ok = [], yok = [], g = /* @__PURE__ */ new Set([katla(havaV?.city + "|" + (havaV?.region || ""))]);
     for (const t of String(v).split(",").map((x) => x.trim().slice(0, 120)).filter(Boolean)) {
       if (ok.length >= 4) break;
       const y = eski.find((y2) => katla(yerEtiket(y2)) === katla(t)) || await yerSec(t);
@@ -7311,7 +7313,7 @@ const gunesO = () => {
     const n = /* @__PURE__ */ new Date(), g = gunStr(n), d = havaV?.daily;
     if (!S || A("havaUyari") === false || S.havaUyari === g || n.getHours() < 5 || n.getHours() >= 12 || d?.time?.[0] !== g)
       return;
-    const f = havaV.birim === "f", y = d.precipitation_probability_max?.[0], mn = d.temperature_2m_min?.[0], mx = d.temperature_2m_max?.[0], rz = d.wind_gusts_10m_max?.[0], tr = havaTur(d.weather_code?.[0]), aq = havaV.kalite?.european_aqi, u = [];
+    const f = havaV.unit === "f", y = d.precipitation_probability_max?.[0], mn = d.temperature_2m_min?.[0], mx = d.temperature_2m_max?.[0], rz = d.wind_gusts_10m_max?.[0], tr = havaTur(d.weather_code?.[0]), aq = havaV.air_quality?.european_aqi, u = [];
     if (tr === "firtina") u.push(L("thunderstorms"));
     else if (tr === "kar") u.push(L("snow"));
     if (y >= 60) u.push(L("rain chance ") + yz(y));
@@ -7331,7 +7333,7 @@ const gunesO = () => {
     S.havaAksam = g;
     kaydet();
     bildir(
-      L("Tomorrow · ") + havaV.sehir,
+      L("Tomorrow · ") + havaV.city,
       `${WMO[d.weather_code[1]] || ""}, ${Math.round(d.temperature_2m_max[1])}° / ${Math.round(d.temperature_2m_min[1])}°` + (y >= 30 ? L(", rain ") + yz(y) : "") + "."
     );
   }
@@ -8399,7 +8401,18 @@ const gunesO = () => {
   var fromStored = (v) => translate(SHAPE, v);
   var toStored = (v) => translate(SHAPE, v, true);
   var REPLY = objectOf({ durum: ["status"], veri: ["data"] });
-  var CACHE = objectOf({ tCache: ["tCache", listOf(listOf(REPLY))], sp: ["sp", REPLY] });
+  var WEATHER = objectOf({
+    sehir: ["city"],
+    bolge: ["region"],
+    birim: ["unit"],
+    dun: ["yesterday"],
+    kalite: ["air_quality"]
+  });
+  var CACHE = objectOf({
+    tCache: ["tCache", listOf(listOf(REPLY))],
+    sp: ["sp", REPLY],
+    hava: ["hava", objectOf({ v: ["v", WEATHER] })]
+  });
   var cacheFromStored = (v) => translate(CACHE, v);
   var cacheToStored = (v) => translate(CACHE, v, true);
   var looksLikeSave = (v) => (
@@ -10807,7 +10820,7 @@ const gunesO = () => {
     }
   };
   function kartAyar(k) {
-    const a = KART_AYAR[k], gz = A("kartGizle")?.[k] || [], deger = (key, vars) => key === "sehir" ? havaV ? yerEtiket({ ad: havaV.sehir, bolge: havaV.bolge }) : "" : key === "sehirler" ? sehirler().map(yerEtiket).join(", ") : A(key) ?? vars;
+    const a = KART_AYAR[k], gz = A("kartGizle")?.[k] || [], deger = (key, vars) => key === "sehir" ? havaV ? yerEtiket({ ad: havaV.city, bolge: havaV.region }) : "" : key === "sehirler" ? sehirler().map(yerEtiket).join(", ") : A(key) ?? vars;
     const sat = ([key, ad, tur2, sec, vars]) => {
       const v = deger(key, vars), s = v === true ? "gun" : v === false ? "" : String(v);
       return `<div class="ar"><span>${ad}</span>` + (tur2 === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${ad}"></button>` : tur2 === "sec" ? `<select class="in" data-a="${key}" aria-label="${ad}">${Object.entries(sec).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : tur2 === "seg" ? `<div class="seg" role="group" aria-label="${ad}">${Object.entries(sec).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : tur2 === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${sec[0]}" max="${sec[1]}" value="${v}" aria-label="${ad}">` : key === "sehir" || key === "sehirler" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}">`) + "</div>";
@@ -12224,7 +12237,7 @@ const gunesO = () => {
   var yerBugun = (w) => yerSaat(w).slice(0, 10);
   var ustYer = () => {
     const w = havaGoster();
-    return { w, ad: String(w?.sehir || "") };
+    return { w, ad: String(w?.city || "") };
   };
   function saatEk() {
     const n = /* @__PURE__ */ new Date(), { w, ad } = ustYer(), d = w?.daily;
@@ -12332,9 +12345,9 @@ const gunesO = () => {
       if (i >= 0)
         serit = '<div class="saatlik">' + [0, 2, 4, 6, 8, 10].filter((k) => s.time[i + k]).map((k) => hucre(i + k, k ? saatEt(i + k) : L("Now"))).join("") + "</div>";
     }
-    const sl = sehirler(), anaY = { ad: havaV.sehir, bolge: havaV.bolge }, cip = sl.length ? `<div class="hvSehir" role="group" aria-label="${L("City")}">${[null, ...sl].map((y) => {
+    const sl = sehirler(), anaY = { ad: havaV.city, bolge: havaV.region }, cip = sl.length ? `<div class="hvSehir" role="group" aria-label="${L("City")}">${[null, ...sl].map((y) => {
       const k = y ? yerAnahtar(y) : "";
-      return `<button data-hs="${esc(k)}" title="${esc(yerEtiket(y || anaY))}">${esc(y ? havaC[k]?.v?.sehir || y.ad : havaV.sehir)}</button>`;
+      return `<button data-hs="${esc(k)}" title="${esc(yerEtiket(y || anaY))}">${esc(y ? havaC[k]?.v?.city || y.ad : havaV.city)}</button>`;
     }).join("")}</div>` : "";
     const bas = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${cip}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
     const not = havaNot(w);
@@ -12350,7 +12363,7 @@ const gunesO = () => {
       b.setAttribute("aria-pressed", b.dataset.hs === havaSehir);
     const sira = ["", ...sl.map(yerAnahtar)], gecis = havaCiz.k !== void 0 && havaCiz.k !== havaSehir, yon = Math.sign(sira.indexOf(havaSehir) - sira.indexOf(havaCiz.k)) || 1;
     havaCiz.k = havaSehir;
-    const ad = el.querySelector(".hvAd"), adY = String(w.sehir || ""), bY = String(w.bolge || ""), adT = [adY, bY].filter(Boolean).join(", ");
+    const ad = el.querySelector(".hvAd"), adY = String(w.city || ""), bY = String(w.region || ""), adT = [adY, bY].filter(Boolean).join(", ");
     if (ad.title !== adT || ad.textContent !== adY + bY) {
       ad.title = adT;
       ad.innerHTML = esc(adY) + (bY ? `<small>${esc(bY)}</small>` : "");
@@ -12408,8 +12421,8 @@ const gunesO = () => {
         }
       }
     }
-    if (typeof w.dun === "number") {
-      const f = Math.round(c.temperature_2m - w.dun), a = Math.abs(f);
+    if (typeof w.yesterday === "number") {
+      const f = Math.round(c.temperature_2m - w.yesterday), a = Math.abs(f);
       p.push(
         !f ? L("Same as yesterday") : f > 0 ? Lf("{0}° warmer than yesterday", a) : Lf("{0}° colder than yesterday", a)
       );
@@ -12444,7 +12457,7 @@ const gunesO = () => {
         pl: ["Pn", "PnW", "W", "PdW", "Pd", "PdZ", "Z", "PnZ"],
         es: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"]
       }[DIL] || ["N", "NE", "E", "SE", "S", "SW", "W", "NW"])[Math.round(c.wind_direction_10m / 45) % 8], uv = d.uv_index_max?.[0];
-      h += `<div class="hvDet"><span><small>${L("Humidity")}</small><b>${yz(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ""}` + (uv != null ? `${L(`<span title="Today's maximum UV: `)}${uv < 3 ? L("low") : uv < 6 ? L("moderate") : uv < 8 ? L("high") : L("very high")}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>` : "") + `${L('<span title="Wind from the ')}${yon}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L("</b></span><span><small>Rain</small><b>")}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.kalite)}</div>`;
+      h += `<div class="hvDet"><span><small>${L("Humidity")}</small><b>${yz(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ""}` + (uv != null ? `${L(`<span title="Today's maximum UV: `)}${uv < 3 ? L("low") : uv < 6 ? L("moderate") : uv < 8 ? L("high") : L("very high")}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>` : "") + `${L('<span title="Wind from the ')}${yon}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L("</b></span><span><small>Rain</small><b>")}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.air_quality)}</div>`;
     }
     const su = yerSaat(w), i = s ? s.time.findIndex((t) => t.slice(0, 13) >= su) : -1;
     if (i >= 0 && s.time.length >= i + 24) {
@@ -12464,7 +12477,7 @@ const gunesO = () => {
     const l = ["", ...sehirler().map(yerAnahtar)].map((s2) => [s2, s2 ? havaC[s2]?.v : havaV]).filter(([, v]) => v && v !== w);
     if (l.length > 0 && sehirler().length)
       h += L('<div class="hvDiger"><h3>Other cities</h3>') + l.map(
-        ([s2, v]) => `<button data-hs="${esc(s2)}">${havaIkon(v.current.weather_code, v.current.is_day === 0)}<span>${esc(v.sehir)}</span><small>${esc(WMO[v.current.weather_code] || "")}</small><b>${T(v.current.temperature_2m)}</b></button>`
+        ([s2, v]) => `<button data-hs="${esc(s2)}">${havaIkon(v.current.weather_code, v.current.is_day === 0)}<span>${esc(v.city)}</span><small>${esc(WMO[v.current.weather_code] || "")}</small><b>${T(v.current.temperature_2m)}</b></button>`
       ).join("") + "</div>";
     return h;
   }
@@ -12477,7 +12490,7 @@ const gunesO = () => {
   async function hava() {
     if (!havaV) {
       const o = havaO;
-      if (o && Date.now() - o.t < 432e5 && o.v?.birim === "f" === FAH()) {
+      if (o && Date.now() - o.t < 432e5 && o.v?.unit === "f" === FAH()) {
         havaV = o.v;
         havaCiz();
       }

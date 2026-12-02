@@ -138,7 +138,7 @@ export function kartAyar(k: string) {
     deger = (key: string, vars: unknown): unknown =>
       key === 'sehir'
         ? havaV
-          ? yerEtiket({ ad: havaV.sehir, bolge: havaV.bolge })
+          ? yerEtiket({ ad: havaV.city, bolge: havaV.region })
           : ''
         : key === 'sehirler'
           ? sehirler().map(yerEtiket).join(', ')

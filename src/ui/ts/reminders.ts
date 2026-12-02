@@ -60,13 +60,13 @@ export function havaUyar() {
     d?.time?.[0] !== g
   )
     return; // wait if the data is not for today (old cache)
-  const f = havaV!.birim === 'f',
+  const f = havaV!.unit === 'f',
     y = d.precipitation_probability_max?.[0] as number,
     mn = d.temperature_2m_min?.[0],
     mx = d.temperature_2m_max?.[0],
     rz = d.wind_gusts_10m_max?.[0] as number,
     tr = havaTur(d.weather_code?.[0]),
-    aq = havaV!.kalite?.european_aqi as number,
+    aq = havaV!.air_quality?.european_aqi as number,
     u: string[] = [];
   if (tr === 'firtina') u.push(L('thunderstorms'));
   else if (tr === 'kar') u.push(L('snow'));
@@ -90,7 +90,7 @@ export function havaAksam() {
   S.havaAksam = g;
   kaydet();
   bildir(
-    L('Tomorrow · ') + havaV!.sehir,
+    L('Tomorrow · ') + havaV!.city,
     `${WMO[d.weather_code[1]] || ''}, ${Math.round(d.temperature_2m_max[1])}° / ${Math.round(d.temperature_2m_min[1])}°` +
       (y >= 30 ? L(', rain ') + yz(y) : '') +
       '.',

@@ -20,14 +20,14 @@ export const setHavaSehir = (v: string) => {
   setHavaYuk = (v: boolean) => {
     havaYuk = v;
   }; // other modules assign through these (an imported binding is read-only)
-// Units: S.ayar.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.birim from the server).
+// Units: S.ayar.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.unit from the server).
 export const FAH = () => {
   const b = A('birim');
   return b === 'f' || (!b && /-(US|LR|MM)$/i.test(LOC));
 };
-export const birimQ = (ilk?: boolean | number) => (FAH() ? (ilk ? '?' : '&') + 'birim=f' : '');
-export const hizB = (w: { birim?: string }) => (w.birim === 'f' ? ' mph' : L(' km/h')),
-  yagisB = (w: { birim?: string }) => (w.birim === 'f' ? ' in' : ' mm');
+export const birimQ = (ilk?: boolean | number) => (FAH() ? (ilk ? '?' : '&') + 'unit=f' : '');
+export const hizB = (w: { unit?: string }) => (w.unit === 'f' ? ' mph' : L(' km/h')),
+  yagisB = (w: { unit?: string }) => (w.unit === 'f' ? ' in' : ' mm');
 export const sehirler = () =>
   (Array.isArray(A('sehirler')) ? (A('sehirler') as (Place | string)[]) : [])
     .map((s) => (typeof s === 'string' ? { ad: s } : s))
@@ -36,8 +36,8 @@ export const sehirler = () =>
 export const yerAnahtar = (y: Place) => (y.lat != null ? y.lat + ',' + y.lon : y.ad);
 export const yerSorgu = (y: Place) =>
   y.lat != null
-    ? `lat=${y.lat}&lon=${y.lon}&ad=${encodeURIComponent(y.ad)}&bolge=${encodeURIComponent(y.bolge || '')}`
-    : 'sehir=' + encodeURIComponent(y.ad);
+    ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.ad)}&region=${encodeURIComponent(y.bolge || '')}`
+    : 'city=' + encodeURIComponent(y.ad);
 export const yerEtiket = (y: Place) => y.ad + (y.bolge ? ` (${y.bolge.replaceAll(', ', ' / ')})` : ''); // "Yeşilova (Tufanbeyli / Adana)": no comma, the city list is comma separated
 export const havaGoster = () => (havaSehir && havaC[havaSehir]?.v) || havaV!;
 export async function havaDiger(zorla?: boolean) {
@@ -62,7 +62,7 @@ export async function yerSec(metin: string) {
       .map((x) => katla(x.trim()))
       .filter(Boolean);
   if (!ad) return null;
-  const r = await api('/api/sehir_ara?q=' + encodeURIComponent(ad));
+  const r = await api('/api/places/search?q=' + encodeURIComponent(ad));
   if (r.status !== 'ok') return { hata: String(r.status) };
   let l = Array.isArray(r.data) ? r.data : [];
   if (!l.length) return { hata: L('Not found: ') + ad };
@@ -91,7 +91,7 @@ export async function yerSec(metin: string) {
 // weather service by its public id. Returns {ad,bolge,lat,lon} | {hata} | null (cancelled).
 export async function konumListe() {
   if ($('#sor2').open) return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
-  const ul = await api('/api/yerler');
+  const ul = await api('/api/places');
   if (ul.status !== 'ok') return { hata: String(ul.status) };
   const dn = (() => {
       try {
@@ -107,7 +107,7 @@ export async function konumListe() {
         return k;
       }
     };
-  const sira = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.ad.localeCompare(b.ad, LOC)),
+  const sira = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.name.localeCompare(b.name, LOC)),
     u0 = A('yerUlke') || 'TR';
   const d: DialogEl = pencere(
     `<form class="ic"><h1>${L('Pick from list')}</h1>` +
@@ -127,10 +127,12 @@ export async function konumListe() {
       s.innerHTML =
         (bos ? `<option value="">${bos}</option>` : '') +
         l
-          .map((y: GeoItem) => `<option value="${esc(y.id ?? y.kod)}" data-kod="${esc(y.kod)}">${esc(y.ad)}</option>`)
+          .map(
+            (y: GeoItem) => `<option value="${esc(y.id ?? y.code)}" data-kod="${esc(y.code)}">${esc(y.name)}</option>`,
+          )
           .join('');
     };
-  doldur(su, sira(ul.data.map((k: string) => ({ kod: k, id: k, ad: uAd(k) }))));
+  doldur(su, sira(ul.data.map((k: string) => ({ code: k, id: k, name: uAd(k) }))));
   su.value = u0;
   if (!su.value) su.selectedIndex = 0;
   let ni = 0,
@@ -139,7 +141,7 @@ export async function konumListe() {
     const k = ++nc,
       kod = si.selectedOptions[0]?.dataset.kod,
       r = kod
-        ? await api(`/api/yerler?ulke=${encodeURIComponent(su.value)}&il=${encodeURIComponent(kod)}`)
+        ? await api(`/api/places?country=${encodeURIComponent(su.value)}&province=${encodeURIComponent(kod)}`)
         : { data: [] };
     if (k !== nc) return;
     const l = Array.isArray(r.data) ? r.data : [];
@@ -148,7 +150,7 @@ export async function konumListe() {
   };
   const iller = async () => {
     const k = ++ni,
-      r = await api('/api/yerler?ulke=' + encodeURIComponent(su.value));
+      r = await api('/api/places?country=' + encodeURIComponent(su.value));
     if (k !== ni) return;
     doldur(si, sira(Array.isArray(r.data) ? r.data : []));
     await ilceler();
@@ -164,7 +166,7 @@ export async function konumListe() {
   if (!id) return null;
   S.ayar.yerUlke = su.value;
   kaydet();
-  const r = await api('/api/yerler?id=' + encodeURIComponent(id));
+  const r = await api('/api/places?id=' + encodeURIComponent(id));
   return r.status === 'ok' ? r.data : { hata: String(r.status) };
 }
 // "Pick from list" for the main city (ek: false) or an extra city
@@ -177,7 +179,7 @@ export async function listedenSec(ek?: boolean) {
 export async function ekSehirEkle(y: Place) {
   const k = (x: Place) => katla(x.ad + '|' + (x.bolge || '')),
     l = sehirler();
-  if (k(y) === k({ ad: havaV?.sehir || '', bolge: havaV?.bolge }) || l.some((x) => k(x) === k(y)))
+  if (k(y) === k({ ad: havaV?.city || '', bolge: havaV?.region }) || l.some((x) => k(x) === k(y)))
     return tost(L('Already in the list: ') + yerEtiket(y));
   if (l.length >= 4) return tost(L('Up to 4 cities can be added'));
   S.ayar.sehirler = [
@@ -211,7 +213,7 @@ export async function sehirlerKaydet(v: any) {
   const eski = sehirler(),
     ok = [],
     yok = [],
-    g = new Set([katla(havaV?.sehir + '|' + (havaV?.bolge || ''))]); // the main city and duplicates are skipped
+    g = new Set([katla(havaV?.city + '|' + (havaV?.region || ''))]); // the main city and duplicates are skipped
   for (const t of String(v)
     .split(',')
     .map((x) => x.trim().slice(0, 120))

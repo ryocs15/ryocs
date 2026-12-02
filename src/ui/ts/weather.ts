@@ -154,12 +154,12 @@ export function havaCiz() {
   }
   // the title and the Hourly/3 days buttons stay in place (the sliding indicator flickered when redrawn); only the body changes
   const sl = sehirler(),
-    anaY = { ad: havaV.sehir, bolge: havaV.bolge },
+    anaY = { ad: havaV.city, bolge: havaV.region },
     cip = sl.length
       ? `<div class="hvSehir" role="group" aria-label="${L('City')}">${[null, ...sl]
           .map((y) => {
             const k = y ? yerAnahtar(y) : '';
-            return `<button data-hs="${esc(k)}" title="${esc(yerEtiket(y || anaY))}">${esc(y ? havaC[k]?.v?.sehir || y.ad : havaV!.sehir)}</button>`;
+            return `<button data-hs="${esc(k)}" title="${esc(yerEtiket(y || anaY))}">${esc(y ? havaC[k]?.v?.city || y.ad : havaV!.city)}</button>`;
           })
           .join('')}</div>`
       : '';
@@ -182,8 +182,8 @@ export function havaCiz() {
   (havaCiz as HavaCizEx).k = havaSehir;
   // the region next to the name: a wrong town with the same name shows at a glance (Köyceğiz · Muğla, not Şırnak)
   const ad = el.querySelector<HTMLElement>('.hvAd')!,
-    adY = String(w.sehir || ''),
-    bY = String(w.bolge || ''),
+    adY = String(w.city || ''),
+    bY = String(w.region || ''),
     adT = [adY, bY].filter(Boolean).join(', ');
   if (ad.title !== adT || ad.textContent !== adY + bY) {
     ad.title = adT;
@@ -263,8 +263,8 @@ export function havaNot(w: Weather) {
       }
     }
   }
-  if (typeof w.dun === 'number') {
-    const f = Math.round(c.temperature_2m - w.dun),
+  if (typeof w.yesterday === 'number') {
+    const f = Math.round(c.temperature_2m - w.yesterday),
       a = Math.abs(f);
     p.push(
       !f ? L('Same as yesterday') : f > 0 ? Lf('{0}° warmer than yesterday', a) : Lf('{0}° colder than yesterday', a),
@@ -302,7 +302,7 @@ export function polen(k: Record<string, number> | null | undefined) {
     .sort((x, y) => y[1] - x[1])[0] || []) as [string, number];
   return a ? { ad: POLEN[a], sev: v < 10 ? L('low') : v < 50 ? L('moderate') : L('high'), v } : null;
 }
-export function havaKalite(k: Weather['kalite']) {
+export function havaKalite(k: Weather['air_quality']) {
   if (k?.european_aqi == null) return '';
   const p = polen(k),
     t = `PM2.5 ${Math.round(k.pm2_5 ?? 0)} µg/m³` + (p ? L(' · pollen: ') + p.ad + ` (${p.sev})` : '');
@@ -333,7 +333,7 @@ export function havaEk(w: Weather) {
       (uv != null
         ? `${L('<span title="Today\'s maximum UV: ')}${uv < 3 ? L('low') : uv < 6 ? L('moderate') : uv < 8 ? L('high') : L('very high')}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>`
         : '') +
-      `${L('<span title="Wind from the ')}${yon}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L('</b></span><span><small>Rain</small><b>')}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.kalite)}</div>`;
+      `${L('<span title="Wind from the ')}${yon}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L('</b></span><span><small>Rain</small><b>')}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.air_quality)}</div>`;
   }
   const su = yerSaat(w),
     i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= su) : -1;
@@ -382,7 +382,7 @@ export function havaEk(w: Weather) {
       l
         .map(
           ([s, v]) =>
-            `<button data-hs="${esc(s)}">${havaIkon(v.current.weather_code, v.current.is_day === 0)}<span>${esc(v.sehir)}</span><small>${esc(WMO[v.current.weather_code] || '')}</small><b>${T(v.current.temperature_2m)}</b></button>`,
+            `<button data-hs="${esc(s)}">${havaIkon(v.current.weather_code, v.current.is_day === 0)}<span>${esc(v.city)}</span><small>${esc(WMO[v.current.weather_code] || '')}</small><b>${T(v.current.temperature_2m)}</b></button>`,
         )
         .join('') +
       '</div>';
@@ -398,7 +398,7 @@ export async function hava() {
   // at startup the last forecast (if newer than 12 h) is drawn without waiting and updated when the network answers
   if (!havaV) {
     const o = havaO;
-    if (o && Date.now() - o.t < 432e5 && (o.v?.birim === 'f') === FAH()) {
+    if (o && Date.now() - o.t < 432e5 && (o.v?.unit === 'f') === FAH()) {
       havaV = o.v;
       havaCiz();
     }

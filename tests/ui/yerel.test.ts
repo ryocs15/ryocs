@@ -6,10 +6,10 @@ const f0 = window.fetch,
 (window as any).fetch = async (p: any, a: any) => {
   if (typeof p === 'string' && (p.startsWith('/api/weather') || p.startsWith('/api/calendar')))
     istek.push(p + ' ' + (a?.body || ''));
-  if (p === '/api/weather?birim=f') {
+  if (p === '/api/weather?unit=f') {
     const r = await (await f0('/api/weather')).json();
     r.data = JSON.parse(JSON.stringify(r.data));
-    r.data.birim = 'f';
+    r.data.unit = 'f';
     r.data.current.temperature_2m = 63;
     r.data.current.wind_speed_10m = 6;
     r.data.current.precipitation = 0.01;
@@ -69,7 +69,7 @@ istek.length = 0;
 await R.hava();
 dogru(
   'weather asked in °F',
-  istek.some((x: any) => x.startsWith('/api/weather?birim=f ')),
+  istek.some((x: any) => x.startsWith('/api/weather?unit=f ')),
 );
 dogru('mph shown', q('#hava .now').textContent.includes('6 mph'));
 dogru('inch shown', q('#havaEk')?.textContent.includes('0.01 in') ?? true);

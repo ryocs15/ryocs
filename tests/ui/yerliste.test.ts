@@ -1,31 +1,31 @@
 // dil: en
 // sure: 20000
-// Country → province → district picker: lists from /api/yerler, the coordinates by the place id, saved like a searched place
+// Country → province → district picker: lists from /api/places, the coordinates by the place id, saved like a searched place
 const { esit, dogru, q, bek } = RT;
 const f0 = window.fetch;
 let cfg: any = null,
   idHata = false;
 const IL = [
-    { kod: '48', id: '304183', ad: 'Muğla' },
-    { kod: '07', id: '323776', ad: 'Antalya' },
+    { code: '48', id: '304183', name: 'Muğla' },
+    { code: '07', id: '323776', name: 'Antalya' },
   ],
   ILCE = [
-    { kod: '8631961', id: '8631961', ad: 'Köyceğiz' },
-    { kod: '7733242', id: '7733242', ad: 'Bodrum' },
+    { code: '8631961', id: '8631961', name: 'Köyceğiz' },
+    { code: '7733242', id: '7733242', name: 'Bodrum' },
   ];
 const KY = { ad: 'Köyceğiz', bolge: 'Muğla', ulke: 'Türkiye', lat: 36.978, lon: 28.724 },
   BD = { ad: 'Bodrum', bolge: 'Muğla', ulke: 'Türkiye', lat: 37.04, lon: 27.43 };
 (window as any).fetch = async (p: any, a: any) => {
   const ok = (v: any) => ({ json: async () => ({ status: 'ok', data: v }) });
-  if (p === '/api/yerler') return ok(['DE', 'TR']);
-  if (p === '/api/yerler?ulke=TR') return ok(IL);
-  if (p === '/api/yerler?ulke=DE') return ok([{ kod: '02', id: '2951839', ad: 'Bayern' }]);
-  if (p === '/api/yerler?ulke=TR&il=48') return ok(ILCE);
-  if (p.startsWith('/api/yerler?ulke=')) return ok([]);
-  if (p === '/api/yerler?id=8631961')
+  if (p === '/api/places') return ok(['DE', 'TR']);
+  if (p === '/api/places?country=TR') return ok(IL);
+  if (p === '/api/places?country=DE') return ok([{ code: '02', id: '2951839', name: 'Bayern' }]);
+  if (p === '/api/places?country=TR&province=48') return ok(ILCE);
+  if (p.startsWith('/api/places?country=')) return ok([]);
+  if (p === '/api/places?id=8631961')
     return idHata ? { json: async () => ({ status: 'Could not reach the server' }) } : ok(KY);
-  if (p === '/api/yerler?id=7733242') return ok(BD);
-  if (p === '/api/yerler?id=323776') return ok({ ad: 'Antalya', bolge: '', ulke: 'Türkiye', lat: 36.9, lon: 30.7 });
+  if (p === '/api/places?id=7733242') return ok(BD);
+  if (p === '/api/places?id=323776') return ok({ ad: 'Antalya', bolge: '', ulke: 'Türkiye', lat: 36.9, lon: 30.7 });
   if (p === '/api/config' && a?.method === 'POST') {
     cfg = JSON.parse(a.body);
     return ok(null);
@@ -141,7 +141,7 @@ esit(
 {
   const f1 = window.fetch;
   (window as any).fetch = async (p: any, a: any) => {
-    if (p === '/api/yerler?ulke=DE') await bek(300);
+    if (p === '/api/places?country=DE') await bek(300);
     return f1(p, a);
   };
   const p = R.listedenSec(false);

@@ -98,6 +98,7 @@ const cache125 = {
 const cachePage = cacheFromStored(copy(cache125));
 same(cacheToStored(cachePage), cache125, 'onbellek.json: load then save');
 assert.deepStrictEqual([cachePage.tCache[0][1].status, cachePage.tCache[0][1].data.items[0].id, cachePage.sp.status, cachePage.sp.data.item.name, cachePage.bekleyen[0]], ['ok', 'e', 'ok', 'durum', 'durum: veri']);
+same(cachePage.hava.v, { city: 'Muğla', region: '', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 }, current: { time: 't', temperature_2m: 1 } }, 'cached weather');
 for (const v of [null, {}, { sp: null, tCache: null, hava: 3 }, { tCache: [null, ['k'], 5, ['k', null]] }]) same(cacheToStored(cacheFromStored(v)), v, 'onbellek.json: odd content');
 
 // the page loads and saves only through the translation
