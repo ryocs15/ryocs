@@ -2,6 +2,14 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
+## Unreleased
+
+**Fixes**
+- Weather in Polish and Spanish: a clear sky says "Bezchmurnie" and "Despejado" (it said the word for "delete").
+
+**Developer**
+- Turkish UI texts moved from the code to `src/lang/tr.json`. Nothing changes on screen.
+
 ## 1.2.5 (2026-12-02)
 
 Safer OneDrive sync, sign-ins and restores, a working "Close card" menu, and the UI source in TypeScript.
