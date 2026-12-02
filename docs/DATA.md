@@ -27,7 +27,7 @@ Files are written to a temporary file, flushed to disk and then renamed, so neit
 
 ## data.json
 
-Format version: `surum` (currently **1**). A save without `surum` is format 0 (versions up to 0.4). The app upgrades older saves when it opens them (`normal()` in `src/ui.html`) and never removes fields it does not know, so a save from a newer version is not damaged by an older one.
+Format version: `surum` (currently **1**). A save without `surum` is format 0 (versions up to 0.4). The app upgrades older saves when it opens them (`normal()` in `src/ui/ts/state.ts`) and never removes fields it does not know, so a save from a newer version is not damaged by an older one.
 
 | Field | Type | Meaning |
 |---|---|---|

@@ -2,6 +2,14 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
+## Unreleased
+
+**Fixes**
+- Right-click a card that has no size of its own and open Card: the submenu showed an empty button, and "Close card" did nothing.
+
+**Developer**
+- The UI source moved from one HTML file to TypeScript modules in `src/ui/`. Nothing changes on screen.
+
 ## 1.2.1 (2026-11-30)
 
 Seven Win7-style clock dials, right-click menus grouped into sections, a like button on the Spotify card, Polish and Spanish texts that fit, and Gmail that loads all emails at once with 50 per account.

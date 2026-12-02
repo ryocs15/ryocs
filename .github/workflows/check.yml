@@ -27,6 +27,7 @@ jobs:
         run: |
           npm ci
           npm run check
+          npm run format:check
           npm run build
           git diff --exit-code src/ui.gen.html
 

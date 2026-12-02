@@ -162,7 +162,7 @@ Weather, news and currency rates need no account.
 
 ## Build from source
 
-Requirements: Windows, [Rust](https://rustup.rs) (stable, MSVC toolchain) and, for the installer, [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+Requirements: Windows, [Rust](https://rustup.rs) (stable, MSVC toolchain), [Node.js](https://nodejs.org) 26 to change or test the UI and, for the installer, [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```bash
 cargo test --release
@@ -170,17 +170,29 @@ cargo build --release
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" kurulum\ryocs.iss
 ```
 
-The app is `target\release\ryocs.exe`; the installer is written to `target\kurulum\`. The whole UI is a single file, `src/ui.html`, served by the app on `127.0.0.1:8765`.
+The app is `target\release\ryocs.exe`; the installer is written to `target\kurulum\`. The app serves its UI on `127.0.0.1:8765` from one file, `src/ui.gen.html`. That file is generated and committed, so the app builds without Node.js.
+
+The UI source is in `src/ui/` (`index.html`, `styles/*.css` and TypeScript in `ts/`). After changing it, rebuild and commit `src/ui.gen.html` too; a push whose generated file does not match the source fails the checks:
+
+```bash
+npm ci
+npm run check
+npm run format
+npm run build
+```
+
+`npm run check` checks the types, `npm run format` formats the source.
 
 Tests (they also run on every push):
 
 ```bash
 cargo test --release
-node tests/sonraki.test.js
+npm run format:check
+node tests/sonraki.test.ts
 python tests/ui/calis.py
 ```
 
-`tests/ui/calis.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.js` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).
+`tests/ui/calis.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).
 
 Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attaches it to a release.
 
