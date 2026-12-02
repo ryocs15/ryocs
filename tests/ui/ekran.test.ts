@@ -19,11 +19,11 @@ let gunler = {
   [dun]: { 'Microsoft Edge': 3600 },
 };
 (window as any).fetch = async (p: any, a: any) => {
-  if (p === '/api/ekran') {
+  if (p === '/api/screentime') {
     const b = JSON.parse(a.body);
     giden.push(b);
-    if (b.sil) gunler = {};
-    return { json: async () => ({ status: 'ok', data: { acik: true, bugun, gunler } }) };
+    if (b.delete) gunler = {};
+    return { json: async () => ({ status: 'ok', data: { on: true, today: bugun, days: gunler } }) };
   }
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
@@ -40,7 +40,7 @@ delete R.S.ayar.ekranToplam;
 dogru('closed by default for an older save', !R.kartAcik('ekran'));
 R.kartAc('ekran', true);
 await bek(200);
-esit('opening the card starts measuring', giden.at(-1), { acik: true });
+esit('opening the card starts measuring', giden.at(-1), { on: true });
 const satir = () => [...q('#ekran').querySelectorAll('[data-e] .sisS')].map((s) => s.textContent);
 esit('total today', q('#ekran .ekTop b').textContent, '5 sa 41 dk');
 esit('top six, longest first, name escaped', satir(), [
@@ -225,10 +225,10 @@ await R.ekranAyar(true);
 esit(
   'delete sent and card empty',
   [giden.at(-1), q('#ekran .ekTop b').textContent, !!q('#ekran p.m')],
-  [{ acik: true, sil: true }, '0 dk', true],
+  [{ on: true, delete: true }, '0 dk', true],
 );
 
 // closing the card stops measuring
 R.kartAc('ekran', false);
 await bek(200);
-esit('closing stops', giden.at(-1), { acik: false });
+esit('closing stops', giden.at(-1), { on: false });

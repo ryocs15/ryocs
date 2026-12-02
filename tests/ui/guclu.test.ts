@@ -67,7 +67,7 @@ dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b')
 await R.kurAlarm('XYZ');
 dogru('unknown rate: no alert dialog', !q('#sor').textContent.includes('XYZ'));
 // clipboard row → task / note
-R.panoCiz({ status: 'ok', data: { liste: ['Faturayı öde\nikinci satır', 'x'] } });
+R.panoCiz({ status: 'ok', data: { list: ['Faturayı öde\nikinci satır', 'x'] } });
 const n0 = R.S.todos.length,
   b = q('#pano [data-p="0"]');
 b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));

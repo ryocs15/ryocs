@@ -10,7 +10,7 @@ export let cpuGecmis: number[] = [],
   cpuSonT = 0;
 export async function sistem() {
   if (!S || !kartAcik('sistem') || gizliMi()) return;
-  const r = await api('/api/sistem'),
+  const r = await api('/api/system'),
     v = r.status === 'ok' && r.data;
   if (!v) return ekYaz('#sistem', L('<p class="m">Could not read system info.</p>'));
   if (Date.now() - cpuSonT > 1e4) cpuGecmis = [];
@@ -24,32 +24,32 @@ export async function sistem() {
     cpuGecmis.length > 1
       ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuGecmis.map((c, i) => `${(i + 20 - cpuGecmis.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(' ')}"/></svg>`
       : '';
-  const pil = v.pil,
-    kalan = pil?.kalan > 0 ? ' · ' + sureYaz(pil.kalan * 1e3) + L(' left') : '';
+  const pil = v.battery,
+    kalan = pil?.remaining > 0 ? ' · ' + sureYaz(pil.remaining * 1e3) + L(' left') : '';
   ekYaz(
     '#sistem',
     (typeof v.cpu === 'number'
       ? cubuk(L('CPU'), v.cpu, yz(Math.round(v.cpu)), egri)
       : cubuk(L('CPU'), 0, L('measuring…'))) +
-      (v.bellek
+      (v.memory
         ? cubuk(
             L('Memory'),
-            100 * (1 - v.bellek.bos / v.bellek.toplam),
-            `${gb(v.bellek.toplam - v.bellek.bos)} / ${gb(v.bellek.toplam)} GB`,
+            100 * (1 - v.memory.free / v.memory.total),
+            `${gb(v.memory.total - v.memory.free)} / ${gb(v.memory.total)} GB`,
           )
         : '') +
-      (Array.isArray(v.diskler) ? v.diskler : v.disk ? [{ ad: '', ...v.disk }] : [])
-        .map((d: { ad?: string; bos: number; toplam: number }) =>
+      (Array.isArray(v.disks) ? v.disks : v.disk ? [{ name: '', ...v.disk }] : [])
+        .map((d: { name?: string; free: number; total: number }) =>
           cubuk(
-            'Disk' + (d.ad ? ' ' + esc(d.ad) : ''),
-            100 * (1 - d.bos / d.toplam),
-            `${gb(d.bos)}${L(' GB free / ')}${gb(d.toplam)} GB`,
+            'Disk' + (d.name ? ' ' + esc(d.name) : ''),
+            100 * (1 - d.free / d.total),
+            `${gb(d.free)}${L(' GB free / ')}${gb(d.total)} GB`,
           ),
         )
         .join('') +
-      (pil ? cubuk(L('Battery'), pil.yuzde, yz(pil.yuzde) + (pil.sarj ? L(' · charging') : kalan)) : '') +
-      (v.acik > 0
-        ? `<small class="sisAcik">${L('Up for ')}${v.acik < 864e2 ? sureYaz(v.acik * 1e3) : Math.floor(v.acik / 864e2) + L(' d ') + Math.floor((v.acik % 864e2) / 3600) + L(' h')}</small>`
+      (pil ? cubuk(L('Battery'), pil.percent, yz(pil.percent) + (pil.charging ? L(' · charging') : kalan)) : '') +
+      (v.uptime > 0
+        ? `<small class="sisAcik">${L('Up for ')}${v.uptime < 864e2 ? sureYaz(v.uptime * 1e3) : Math.floor(v.uptime / 864e2) + L(' d ') + Math.floor((v.uptime % 864e2) / 3600) + L(' h')}</small>`
         : ''),
   );
 }

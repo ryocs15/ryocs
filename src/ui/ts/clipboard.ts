@@ -24,23 +24,23 @@ export async function panoAyar(temizle?: boolean) {
   const acik = !!S && kartAcik('pano');
   // closing the card and "Clear" both drop the unpinned copies; pinned ones stay until you unpin or delete them (an undone close
   // must not lose them, nor a start whose data could not load)
-  const r = await api('/api/pano', { acik: acik && !panoDurdu, ...(!acik || temizle ? { temizle: true } : {}) });
+  const r = await api('/api/clipboard', { on: acik && !panoDurdu, ...(!acik || temizle ? { clear: true } : {}) });
   $('#panoDur').textContent = panoDurdu ? L('Resume') : L('Pause');
   $('#panoDur').title = panoDurdu ? L('Collect copied text again') : L('Stop collecting copied text');
   panoCiz(r);
 }
 // every 2 s: only the version is exchanged until something changes; the "… ago" times are redrawn once a minute
 export async function pano() {
-  if (S && kartAcik('pano') && !gizliMi()) panoCiz(await api('/api/pano', { surum: panoSurum }));
+  if (S && kartAcik('pano') && !gizliMi()) panoCiz(await api('/api/clipboard', { version: panoSurum }));
 }
 export function panoCiz(r: Reply) {
-  if (r.status !== 'ok' || (!Array.isArray(r.data?.liste) && r.data?.surum !== panoSurum))
+  if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== panoSurum))
     return ekYaz('#pano', L('<p class="m">Could not read the clipboard.</p>'));
-  if (Array.isArray(r.data.liste)) {
-    panoL = r.data.liste
+  if (Array.isArray(r.data.list)) {
+    panoL = r.data.list
       .map((x: string | { m: string }) => (typeof x === 'string' ? { m: x } : x))
       .filter((x: { m: string }) => typeof x?.m === 'string');
-    panoSurum = r.data.surum || 0;
+    panoSurum = r.data.version || 0;
   } else if (Date.now() - panoCizT < 6e4) return;
   panoCizT = Date.now();
   ekYaz(
@@ -63,13 +63,15 @@ export function panoCiz(r: Reply) {
 }
 // server change from the menu: the answer carries the new list
 export const panoIs = async (b: unknown) => {
-  panoCiz(await api('/api/pano', b));
+  panoCiz(await api('/api/clipboard', b));
 };
 export function panoMenu(x: number, y: number, m: string) {
   const o = panoL.find((x) => x.m === m);
   menu(x, y, [
-    o ? [o.s ? L('Unpin') : L('Pin'), () => panoIs({ sabitle: { m, on: !o.s } })] : 0,
-    o ? [L('Delete'), () => satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ sil: m })), 'teh'] : 0,
+    o ? [o.s ? L('Unpin') : L('Pin'), () => panoIs({ pin: { m, on: !o.s } })] : 0,
+    o
+      ? [L('Delete'), () => satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ delete: m })), 'teh']
+      : 0,
     null,
     L('Send to'),
     [

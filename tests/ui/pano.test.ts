@@ -6,23 +6,26 @@ let liste: any = [],
   surum = 5;
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
-  if (p !== '/api/pano') return f0(p, a);
+  if (p !== '/api/clipboard') return f0(p, a);
   const b = JSON.parse(a.body);
   istek.push(b);
-  if (b.sil) {
-    liste = liste.filter((x: any) => x.m !== b.sil);
+  if (b.delete) {
+    liste = liste.filter((x: any) => x.m !== b.delete);
     surum++;
   }
-  if (b.sabitle) {
-    const o = liste.find((x: any) => x.m === b.sabitle.m);
-    o.s = b.sabitle.on;
+  if (b.pin) {
+    const o = liste.find((x: any) => x.m === b.pin.m);
+    o.s = b.pin.on;
     liste = [...liste.filter((x: any) => x.s), ...liste.filter((x: any) => !x.s)];
     surum++;
   }
   return {
     json: async () => ({
       status: 'ok',
-      data: b.surum === surum ? { acik: true, surum } : { acik: true, surum, liste: liste.map((x: any) => ({ ...x })) },
+      data:
+        b.version === surum
+          ? { on: true, version: surum }
+          : { on: true, version: surum, list: liste.map((x: any) => ({ ...x })) },
     }),
   };
 };
@@ -44,7 +47,7 @@ esit(
 istek.length = 0;
 const once = q('#pano').innerHTML;
 await R.pano();
-esit('same version: no list', [istek[0], q('#pano').innerHTML === once], [{ surum: 6 }, true]);
+esit('same version: no list', [istek[0], q('#pano').innerHTML === once], [{ version: 6 }, true]);
 // pin from the menu: moves to the top with a pin
 const ac = (i: any) =>
   q(`#pano [data-p="${i}"]`).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
@@ -81,10 +84,10 @@ esit(
 // "Clear" and closing the card keep the pinned ones (an undone close must not lose them)
 istek.length = 0;
 await R.panoAyar(true);
-esit('clear: unpinned only', istek[0].temizle, true);
+esit('clear: unpinned only', istek[0].clear, true);
 istek.length = 0;
 R.kartAc('pano', false);
 await bek(100);
-esit('card closed: unpinned only', [istek.at(-1)?.temizle, istek.at(-1)?.acik], [true, false]);
+esit('card closed: unpinned only', [istek.at(-1)?.clear, istek.at(-1)?.on], [true, false]);
 R.kartAc('pano', true);
 await bek(100);

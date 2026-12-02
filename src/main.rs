@@ -875,7 +875,7 @@ fn system_info() -> Value {
         });
     let mut m: MEMORYSTATUSEX = unsafe { std::mem::zeroed() };
     m.dwLength = std::mem::size_of::<MEMORYSTATUSEX>() as u32;
-    let memory = (unsafe { GlobalMemoryStatusEx(&mut m) } != 0).then(|| json!({ "toplam": m.ullTotalPhys, "bos": m.ullAvailPhys }));
+    let memory = (unsafe { GlobalMemoryStatusEx(&mut m) } != 0).then(|| json!({ "total": m.ullTotalPhys, "free": m.ullAvailPhys }));
     // every fixed drive (A–Z bits of GetLogicalDrives; type 3 = DRIVE_FIXED), the system drive first; at most 4.
     // Read once a minute: many USB disks count as fixed, and asking every 3 s would keep a sleeping one spinning.
     static DISKS: Mutex<Option<(std::time::Instant, Value)>> = Mutex::new(None);
@@ -888,9 +888,9 @@ fn system_info() -> Value {
         let root: Vec<u16> = format!("{name}\\").encode_utf16().chain([0]).collect();
         let (mut db, mut dt) = (0u64, 0u64);
         (unsafe { GetDriveTypeW(root.as_ptr()) } == 3 && unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut db, &mut dt, std::ptr::null_mut()) } != 0 && dt > 0)
-            .then(|| json!({ "ad": name, "toplam": dt, "bos": db }))
+            .then(|| json!({ "name": name, "total": dt, "free": db }))
     }).collect();
-    disks.sort_by_key(|d| d["ad"].as_str() != Some(system_drive.as_str()));
+    disks.sort_by_key(|d| d["name"].as_str() != Some(system_drive.as_str()));
     disks.truncate(4);
     let v = json!(disks);
     *lock(&DISKS) = Some((std::time::Instant::now(), v.clone()));
@@ -899,9 +899,9 @@ fn system_info() -> Value {
     let mut g: SYSTEM_POWER_STATUS = unsafe { std::mem::zeroed() };
     // BatteryFlag 128: no battery (desktop); percent 255: unknown
     let battery = (unsafe { GetSystemPowerStatus(&mut g) } != 0 && g.BatteryFlag & 128 == 0 && g.BatteryLifePercent <= 100)
-        .then(|| json!({ "yuzde": g.BatteryLifePercent, "sarj": g.ACLineStatus == 1,
-            "kalan": (g.BatteryLifeTime != u32::MAX && g.ACLineStatus != 1).then_some(g.BatteryLifeTime) })); // seconds; unknown while charging
-    json!({ "cpu": cpu, "bellek": memory, "diskler": disks, "pil": battery, "acik": unsafe { GetTickCount64() } / 1000 })
+        .then(|| json!({ "percent": g.BatteryLifePercent, "charging": g.ACLineStatus == 1,
+            "remaining": (g.BatteryLifeTime != u32::MAX && g.ACLineStatus != 1).then_some(g.BatteryLifeTime) })); // seconds; unknown while charging
+    json!({ "cpu": cpu, "memory": memory, "disks": disks, "battery": battery, "uptime": unsafe { GetTickCount64() } / 1000 })
 }
 
 /// Clipboard history: kept in memory only, only while the card is open (CLIPBOARD_ON); never written to disk.
@@ -996,20 +996,20 @@ fn load_pins() -> Vec<ClipItem> {
         .filter_map(|x| Some(ClipItem { m: x[stored::pins::TEXT].as_str().filter(|m| !m.trim().is_empty())?.to_string(), t: x[stored::pins::TIME].as_u64().unwrap_or(0), pinned: true }))
         .take(200).collect()
 }
-/// {acik, temizle: true (the unpinned ones; also when the card closes), sil: text, sabitle: {m, on}, surum}
+/// {on, clear: true (the unpinned ones; also when the card closes), delete: text, pin: {m, on}, version}
 fn clipboard(b: &str) -> Value {
     use std::sync::atomic::Ordering::Relaxed;
     let r: Value = serde_json::from_str(b).unwrap_or_default();
-    if let Some(a) = r["acik"].as_bool() { CLIPBOARD_ON.store(a, Relaxed); }
+    if let Some(a) = r["on"].as_bool() { CLIPBOARD_ON.store(a, Relaxed); }
     let mut l = lock(&CLIPBOARD);
     let n = l.len();
     let count_pinned = |l: &Vec<ClipItem>| l.iter().filter(|x| x.pinned).count();
     let s0 = count_pinned(&l);
-    if r["temizle"] == true { l.retain(|x| x.pinned); }
-    if let Some(m) = r["sil"].as_str() { l.retain(|x| x.m != m); }
+    if r["clear"] == true { l.retain(|x| x.pinned); }
+    if let Some(m) = r["delete"].as_str() { l.retain(|x| x.m != m); }
     let mut changed = l.len() != n;
     let mut pins_changed = count_pinned(&l) != s0;
-    if let (Some(m), Some(on)) = (r["sabitle"]["m"].as_str(), r["sabitle"]["on"].as_bool()) {
+    if let (Some(m), Some(on)) = (r["pin"]["m"].as_str(), r["pin"]["on"].as_bool()) {
         if let Some(i) = l.iter().position(|x| x.m == m && x.pinned != on) {
             let mut o = l.remove(i);
             o.pinned = on;
@@ -1022,9 +1022,9 @@ fn clipboard(b: &str) -> Value {
     if pins_changed { save_pins(&l); }
     if changed { CLIPBOARD_VERSION.fetch_add(1, Relaxed); }
     let version = CLIPBOARD_VERSION.load(Relaxed);
-    let mut v = json!({ "acik": CLIPBOARD_ON.load(Relaxed), "surum": version });
-    if r["surum"].as_u64() != Some(version) {
-        v["liste"] = l.iter().map(|x| json!({ "m": x.m, "t": x.t, "s": x.pinned })).collect();
+    let mut v = json!({ "on": CLIPBOARD_ON.load(Relaxed), "version": version });
+    if r["version"].as_u64() != Some(version) {
+        v["list"] = l.iter().map(|x| json!({ "m": x.m, "t": x.t, "s": x.pinned })).collect();
     }
     v
 }
@@ -1186,14 +1186,14 @@ fn watch_screen() {
         }
     }
 }
-/// {acik, sil: true} → {acik, bugun, gunler: {day: {program: seconds}}} (the 14 newest days)
+/// {on, delete: true} → {on, today, days: {day: {program: seconds}}} (the 14 newest days)
 fn screen_time(b: &str) -> Value {
     use std::sync::atomic::Ordering::Relaxed;
     let r: Value = serde_json::from_str(b).unwrap_or_default();
-    if let Some(a) = r["acik"].as_bool() { SCREEN_ON.store(a, Relaxed); }
+    if let Some(a) = r["on"].as_bool() { SCREEN_ON.store(a, Relaxed); }
     let mut e = screen_data();
     let v = e.get_or_insert_with(|| json!({}));
-    if r["sil"] == true {
+    if r["delete"] == true {
         *v = json!({});
         SCREEN_DIRTY.store(true, Relaxed);
     }
@@ -1204,8 +1204,8 @@ fn screen_time(b: &str) -> Value {
         for d in k.into_iter().rev().take(14) { days.insert(d.clone(), g[d].clone()); } // 14: the weekly summary compares with the week before
     }
     drop(e);
-    if r["sil"] == true { save_screen(); } // deleted data leaves the disk now, not a minute later
-    json!({ "acik": SCREEN_ON.load(Relaxed), "bugun": today(), "gunler": days })
+    if r["delete"] == true { save_screen(); } // deleted data leaves the disk now, not a minute later
+    json!({ "on": SCREEN_ON.load(Relaxed), "today": today(), "days": days })
 }
 
 /// OneDrive sync: data.json is paired with <OneDrive>\RYOCS\data.json. esitle.json: {acik, klasor, oz}.
@@ -2584,11 +2584,11 @@ fn handle(mut req: Request) {
     } else if let (false, "/api/kur" | "/api/kur_ecb") = (post, path) {
         let q = |k: &str| url.split_once('?').is_some_and(|(_, s)| url::form_urlencoded::parse(s.as_bytes()).any(|(a, b)| a == k && b == "1"));
         if path == "/api/kur" { rates(q("ag"), q("dunya")) } else { rates_ecb(q("ag"), q("dunya")) }
-    } else if !post && path == "/api/sistem" {
+    } else if !post && path == "/api/system" {
         Ok(system_info())
-    } else if post && path == "/api/pano" {
+    } else if post && path == "/api/clipboard" {
         Ok(clipboard(&b))
-    } else if post && path == "/api/ekran" {
+    } else if post && path == "/api/screentime" {
         Ok(screen_time(&b))
     } else if post && path == "/api/esitle" {
         sync_request(&b)
@@ -3100,11 +3100,11 @@ mod tests {
     #[test]
     fn system_info_real_values() {
         let v = system_info();
-        assert!(v["bellek"]["toplam"].as_u64().unwrap() > v["bellek"]["bos"].as_u64().unwrap());
-        let d = &v["diskler"][0];
-        assert!(d["toplam"].as_u64().unwrap() >= d["bos"].as_u64().unwrap());
-        assert_eq!(d["ad"].as_str().map(String::from), std::env::var("SystemDrive").ok().map(|d| d.to_ascii_uppercase())); // system drive first
-        assert!(v["diskler"].as_array().is_some_and(|d| d.len() <= 4) && v["acik"].as_u64().is_some_and(|s| s > 0));
+        assert!(v["memory"]["total"].as_u64().unwrap() > v["memory"]["free"].as_u64().unwrap());
+        let d = &v["disks"][0];
+        assert!(d["total"].as_u64().unwrap() >= d["free"].as_u64().unwrap());
+        assert_eq!(d["name"].as_str().map(String::from), std::env::var("SystemDrive").ok().map(|d| d.to_ascii_uppercase())); // system drive first
+        assert!(v["disks"].as_array().is_some_and(|d| d.len() <= 4) && v["uptime"].as_u64().is_some_and(|s| s > 0));
         thread::sleep(Duration::from_millis(120));
         let c = system_info()["cpu"].as_f64().unwrap(); // second reading: a percent comes
         assert!((0.0..=100.0).contains(&c));

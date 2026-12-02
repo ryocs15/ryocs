@@ -56,13 +56,13 @@ export async function haftaVeri(bas: Date | number | string, n: number) {
     if (S.aliskanlik.length) r.alis = S.aliskanlik.map((h) => ({ ad: h.ad, n: bu.filter((g) => h.g?.[g]).length }));
   }
   if (kartAcik('ekran')) {
-    const v = await api('/api/ekran', {}),
+    const v = await api('/api/screentime', {}),
       gz = A('ekranGizli') || [];
-    if (v.status === 'ok' && v.data?.gunler) {
+    if (v.status === 'ok' && v.data?.days) {
       const topla = (g: string[]) => {
         const p: Record<string, number> = {};
         for (const d of g)
-          for (const [k, s] of Object.entries((v.data.gunler[d] || {}) as Record<string, number>)) {
+          for (const [k, s] of Object.entries((v.data.days[d] || {}) as Record<string, number>)) {
             const a = ekranAdi(k);
             if (!gz.includes(a)) p[a] = (p[a] || 0) + s;
           }

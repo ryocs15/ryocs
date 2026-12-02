@@ -14,14 +14,14 @@ const once = R.gunListe(ob, 7);
     bildirim.push(JSON.parse(a.body));
     return { json: async () => ({ status: 'ok' }) };
   }
-  if (p === '/api/ekran')
+  if (p === '/api/screentime')
     return {
       json: async () => ({
         status: 'ok',
         data: {
-          acik: true,
-          bugun: R.gunStr(new Date()),
-          gunler: {
+          on: true,
+          today: R.gunStr(new Date()),
+          days: {
             [bu[0]]: { Code: 7200, Steam: 3600, Gizli: 900 },
             [bu[1]]: { Code: 3600, msedge: 1800 },
             [once[0]]: { Code: 18000 },

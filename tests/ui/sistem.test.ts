@@ -4,19 +4,19 @@ const { esit, dogru, q, bek } = RT;
 let cevap: any = null;
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) =>
-  p === '/api/sistem' ? { json: async () => ({ status: 'ok', data: cevap }) } : f0(p, a);
+  p === '/api/system' ? { json: async () => ({ status: 'ok', data: cevap }) } : f0(p, a);
 R.kartAc('sistem', true);
 await bek(100);
 const G = 2 ** 30;
 cevap = {
   cpu: 12,
-  bellek: { toplam: 16 * G, bos: 6 * G },
-  diskler: [
-    { ad: 'C:', toplam: 500 * G, bos: 20 * G },
-    { ad: 'D:', toplam: 1000 * G, bos: 600 * G },
+  memory: { total: 16 * G, free: 6 * G },
+  disks: [
+    { name: 'C:', total: 500 * G, free: 20 * G },
+    { name: 'D:', total: 1000 * G, free: 600 * G },
   ],
-  pil: { yuzde: 64, sarj: false, kalan: 8100 },
-  acik: 3 * 86400 + 5 * 3600,
+  battery: { percent: 64, charging: false, remaining: 8100 },
+  uptime: 3 * 86400 + 5 * 3600,
 };
 R.set({ cpuGecmis: [] });
 R.set({ cpuSonT: 0 });
@@ -51,9 +51,9 @@ dogru('after a pause: the line starts again', !q('#sistem .sisEgri'));
 // charging: no time left; an older answer with one disk still works
 cevap = {
   cpu: null,
-  bellek: null,
-  disk: { toplam: 100 * G, bos: 50 * G },
-  pil: { yuzde: 80, sarj: true, kalan: null },
+  memory: null,
+  disk: { total: 100 * G, free: 50 * G },
+  battery: { percent: 80, charging: true, remaining: null },
 };
 await R.sistem();
 esit('older answer, charging', satir(), ['İşlemciölçülüyor…', 'Disk50 GB boş / 100 GB', 'Pil%80 · şarjda']);

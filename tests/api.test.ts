@@ -23,6 +23,9 @@ for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').
 
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['screen_time', 'on today days', 'delete', 'screentime.ts summary.ts'],
+  ['clipboard', 'on version list m t s', 'clear delete pin', 'clipboard.ts'],
+  ['system_info', 'cpu memory total free disks name battery percent charging remaining uptime', '', 'system.ts'],
   ['calendar_delete', '', 'id calendar', 'eventdialog.ts'],
   ['calendar_edit', 'summary start end', 'id calendar', 'eventdialog.ts'],
   ['calendar_add', 'summary start end ~recurrence ~transparency extendedProperties private', 'calendar yearly kind year', 'eventdialog.ts eventstyles.ts types.ts'],

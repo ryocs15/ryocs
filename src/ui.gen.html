@@ -8244,7 +8244,7 @@ const gunesO = () => {
   var cpuSonT = 0;
   async function sistem() {
     if (!S || !kartAcik("sistem") || gizliMi()) return;
-    const r = await api("/api/sistem"), v = r.status === "ok" && r.data;
+    const r = await api("/api/system"), v = r.status === "ok" && r.data;
     if (!v) return ekYaz("#sistem", L('<p class="m">Could not read system info.</p>'));
     if (Date.now() - cpuSonT > 1e4) cpuGecmis = [];
     cpuSonT = Date.now();
@@ -8252,20 +8252,20 @@ const gunesO = () => {
     const gb = (b) => (b / 2 ** 30).toLocaleString(LOC, { maximumFractionDigits: b < 1e10 ? 1 : 0 });
     const cubuk = (ad, yz2, yazi, ek = "") => `<div class="sisS"><span>${ad}${ek}</span><small>${yazi}</small></div><div class="cizgi${yz2 >= 90 ? " dolu" : ""}"><i style="width:${Math.min(100, Math.max(0, yz2))}%"></i></div>`;
     const egri = cpuGecmis.length > 1 ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuGecmis.map((c, i) => `${(i + 20 - cpuGecmis.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(" ")}"/></svg>` : "";
-    const pil = v.pil, kalan = pil?.kalan > 0 ? " · " + sureYaz(pil.kalan * 1e3) + L(" left") : "";
+    const pil = v.battery, kalan = pil?.remaining > 0 ? " · " + sureYaz(pil.remaining * 1e3) + L(" left") : "";
     ekYaz(
       "#sistem",
-      (typeof v.cpu === "number" ? cubuk(L("CPU"), v.cpu, yz(Math.round(v.cpu)), egri) : cubuk(L("CPU"), 0, L("measuring…"))) + (v.bellek ? cubuk(
+      (typeof v.cpu === "number" ? cubuk(L("CPU"), v.cpu, yz(Math.round(v.cpu)), egri) : cubuk(L("CPU"), 0, L("measuring…"))) + (v.memory ? cubuk(
         L("Memory"),
-        100 * (1 - v.bellek.bos / v.bellek.toplam),
-        `${gb(v.bellek.toplam - v.bellek.bos)} / ${gb(v.bellek.toplam)} GB`
-      ) : "") + (Array.isArray(v.diskler) ? v.diskler : v.disk ? [{ ad: "", ...v.disk }] : []).map(
+        100 * (1 - v.memory.free / v.memory.total),
+        `${gb(v.memory.total - v.memory.free)} / ${gb(v.memory.total)} GB`
+      ) : "") + (Array.isArray(v.disks) ? v.disks : v.disk ? [{ name: "", ...v.disk }] : []).map(
         (d) => cubuk(
-          "Disk" + (d.ad ? " " + esc(d.ad) : ""),
-          100 * (1 - d.bos / d.toplam),
-          `${gb(d.bos)}${L(" GB free / ")}${gb(d.toplam)} GB`
+          "Disk" + (d.name ? " " + esc(d.name) : ""),
+          100 * (1 - d.free / d.total),
+          `${gb(d.free)}${L(" GB free / ")}${gb(d.total)} GB`
         )
-      ).join("") + (pil ? cubuk(L("Battery"), pil.yuzde, yz(pil.yuzde) + (pil.sarj ? L(" · charging") : kalan)) : "") + (v.acik > 0 ? `<small class="sisAcik">${L("Up for ")}${v.acik < 86400 ? sureYaz(v.acik * 1e3) : Math.floor(v.acik / 86400) + L(" d ") + Math.floor(v.acik % 86400 / 3600) + L(" h")}</small>` : "")
+      ).join("") + (pil ? cubuk(L("Battery"), pil.percent, yz(pil.percent) + (pil.charging ? L(" · charging") : kalan)) : "") + (v.uptime > 0 ? `<small class="sisAcik">${L("Up for ")}${v.uptime < 86400 ? sureYaz(v.uptime * 1e3) : Math.floor(v.uptime / 86400) + L(" d ") + Math.floor(v.uptime % 86400 / 3600) + L(" h")}</small>` : "")
     );
   }
 
@@ -8280,20 +8280,20 @@ const gunesO = () => {
   }
   async function panoAyar(temizle) {
     const acik = !!S && kartAcik("pano");
-    const r = await api("/api/pano", { acik: acik && !panoDurdu, ...!acik || temizle ? { temizle: true } : {} });
+    const r = await api("/api/clipboard", { on: acik && !panoDurdu, ...!acik || temizle ? { clear: true } : {} });
     $("#panoDur").textContent = panoDurdu ? L("Resume") : L("Pause");
     $("#panoDur").title = panoDurdu ? L("Collect copied text again") : L("Stop collecting copied text");
     panoCiz(r);
   }
   async function pano() {
-    if (S && kartAcik("pano") && !gizliMi()) panoCiz(await api("/api/pano", { surum: panoSurum }));
+    if (S && kartAcik("pano") && !gizliMi()) panoCiz(await api("/api/clipboard", { version: panoSurum }));
   }
   function panoCiz(r) {
-    if (r.status !== "ok" || !Array.isArray(r.data?.liste) && r.data?.surum !== panoSurum)
+    if (r.status !== "ok" || !Array.isArray(r.data?.list) && r.data?.version !== panoSurum)
       return ekYaz("#pano", L('<p class="m">Could not read the clipboard.</p>'));
-    if (Array.isArray(r.data.liste)) {
-      panoL = r.data.liste.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
-      panoSurum = r.data.surum || 0;
+    if (Array.isArray(r.data.list)) {
+      panoL = r.data.list.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
+      panoSurum = r.data.version || 0;
     } else if (Date.now() - panoCizT < 6e4) return;
     panoCizT = Date.now();
     ekYaz(
@@ -8311,13 +8311,13 @@ const gunesO = () => {
     );
   }
   var panoIs = async (b) => {
-    panoCiz(await api("/api/pano", b));
+    panoCiz(await api("/api/clipboard", b));
   };
   function panoMenu(x, y, m) {
     const o = panoL.find((x2) => x2.m === m);
     menu(x, y, [
-      o ? [o.s ? L("Unpin") : L("Pin"), () => panoIs({ sabitle: { m, on: !o.s } })] : 0,
-      o ? [L("Delete"), () => satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ sil: m })), "teh"] : 0,
+      o ? [o.s ? L("Unpin") : L("Pin"), () => panoIs({ pin: { m, on: !o.s } })] : 0,
+      o ? [L("Delete"), () => satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ delete: m })), "teh"] : 0,
       null,
       L("Send to"),
       [
@@ -9119,14 +9119,14 @@ const gunesO = () => {
   var ekranAdi = (p) => A("ekranAd")?.[p] || p;
   function ekranTopla(g) {
     const o = {};
-    for (const [p, s] of Object.entries(ekranV.gunler[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
+    for (const [p, s] of Object.entries(ekranV.days[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
     return o;
   }
   function ekranAdYaz(p, yeni) {
     yeni = String(yeni || "").trim().slice(0, 60);
     const ad = { ...A("ekranAd") }, asil = [
       ...new Set(
-        Object.values(ekranV?.gunler || {}).flatMap(Object.keys).concat(p)
+        Object.values(ekranV?.days || {}).flatMap(Object.keys).concat(p)
       )
     ].filter((k) => ekranAdi(k) === p);
     for (const k of asil)
@@ -9152,15 +9152,15 @@ const gunesO = () => {
     ekranCiz();
   }
   async function ekranAyar(sil2) {
-    ekranCiz(await api("/api/ekran", { acik: !!S && kartAcik("ekran"), ...sil2 ? { sil: true } : {} }));
+    ekranCiz(await api("/api/screentime", { on: !!S && kartAcik("ekran"), ...sil2 ? { delete: true } : {} }));
   }
   async function ekran() {
     if (S && kartAcik("ekran") && (!gizliMi() || +A("ekranToplam") > 0 || Object.keys(A("ekranSinir") || {}).length))
-      ekranCiz(await api("/api/ekran", {}));
+      ekranCiz(await api("/api/screentime", {}));
   }
   function ekranCiz(r) {
     if (r) {
-      if (r.status !== "ok" || !r.data?.gunler) return ekYaz("#ekran", L('<p class="m">Could not read screen time.</p>'));
+      if (r.status !== "ok" || !r.data?.days) return ekYaz("#ekran", L('<p class="m">Could not read screen time.</p>'));
       ekranV = r.data;
     }
     if (!ekranV) return;
@@ -9168,7 +9168,7 @@ const gunesO = () => {
     const gun = [...Array(7)].map((_, i) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + i);
-      const g = i === 6 ? ekranV.bugun : gunStr(d);
+      const g = i === 6 ? ekranV.today : gunStr(d);
       return {
         g,
         ad: d.toLocaleDateString(LOC, { weekday: "short" }),
@@ -9177,7 +9177,7 @@ const gunesO = () => {
       };
     }), enG = Math.max(...gun.map((g) => g.t), 1);
     const ts = +A("ekranToplam") > 0 ? +A("ekranToplam") * 60 : 0, bt = gun[6].t, durum = !ts ? "" : bt >= ts * 0.9 ? "asti" : bt >= ts * 0.75 ? "yakin" : "", doldu = ts && bt >= ts;
-    ekranUyar(ekranTopla(ekranV.bugun), sinir, ts && bt);
+    ekranUyar(ekranTopla(ekranV.today), sinir, ts && bt);
     $("[data-kart=ekran]").classList.toggle("ekAsti", !!doldu);
     const sec = gun.find((x) => x.g === ekranGun) || gun[6];
     if (sec === gun[6]) ekranGun = null;
@@ -9193,7 +9193,7 @@ const gunesO = () => {
     $("#ekran .ekHafta").onclick = (e) => {
       const b = e.target.closest("[data-g]");
       if (b) {
-        ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV.bugun ? null : b.dataset.g;
+        ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV.today ? null : b.dataset.g;
         ekranCiz();
         gecisOynat("#ekran :is(.ekTop,[data-e],p.m)");
       }
@@ -9205,8 +9205,8 @@ const gunesO = () => {
         ekranU = JSON.parse(localStorage.ekranUyar || "null");
       } catch {
       }
-    if (ekranU?.g !== ekranV.bugun || !Array.isArray(ekranU.p))
-      ekranU = { g: ekranV.bugun, p: [] };
+    if (ekranU?.g !== ekranV.today || !Array.isArray(ekranU.p))
+      ekranU = { g: ekranV.today, p: [] };
     if (!Array.isArray(ekranU.o)) ekranU.o = [];
     let yeni = false;
     for (const [p, dk3] of Object.entries(sinir)) {
@@ -10942,12 +10942,12 @@ const gunesO = () => {
       if (S.aliskanlik.length) r.alis = S.aliskanlik.map((h) => ({ ad: h.ad, n: bu.filter((g) => h.g?.[g]).length }));
     }
     if (kartAcik("ekran")) {
-      const v = await api("/api/ekran", {}), gz = A("ekranGizli") || [];
-      if (v.status === "ok" && v.data?.gunler) {
+      const v = await api("/api/screentime", {}), gz = A("ekranGizli") || [];
+      if (v.status === "ok" && v.data?.days) {
         const topla = (g) => {
           const p2 = {};
           for (const d of g)
-            for (const [k, s] of Object.entries(v.data.gunler[d] || {})) {
+            for (const [k, s] of Object.entries(v.data.days[d] || {})) {
               const a = ekranAdi(k);
               if (!gz.includes(a)) p2[a] = (p2[a] || 0) + s;
             }

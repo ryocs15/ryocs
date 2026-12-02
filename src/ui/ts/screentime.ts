@@ -10,7 +10,7 @@ import { gecisOynat } from './tasks';
 import { kartAcik } from './cards';
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
 // in the tray too while a daily limit is set. S.ayar.ekranGizli: programs left out; S.ayar.ekranSinir: {program: daily minutes}
-export let ekranV: { gunler: Record<string, Record<string, number>>; bugun: string } | null = null,
+export let ekranV: { days: Record<string, Record<string, number>>; today: string } | null = null,
   ekranU: { g: string; p: string[]; o: string[]; tp?: boolean; to?: boolean } | null = null,
   ekranGun: string | null | undefined = null;
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
@@ -19,7 +19,7 @@ export const ekranSure = (s: number) => (s > 0 && s < 60 ? '<' + sureYaz(6e4) : 
 export const ekranAdi = (p: string) => A('ekranAd')?.[p] || p;
 export function ekranTopla(g: string) {
   const o: Record<string, number> = {};
-  for (const [p, s] of Object.entries(ekranV!.gunler[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
+  for (const [p, s] of Object.entries(ekranV!.days[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
   return o;
 }
 // rename the row shown as p (every measured name behind it); an empty name, or the measured one, goes back to the measured names
@@ -30,7 +30,7 @@ export function ekranAdYaz(p: string, yeni: string) {
   const ad = { ...A('ekranAd') },
     asil = [
       ...new Set(
-        Object.values(ekranV?.gunler || {})
+        Object.values(ekranV?.days || {})
           .flatMap(Object.keys as (o: Record<string, number>) => string[])
           .concat(p),
       ),
@@ -61,15 +61,15 @@ export function ekranAdYaz(p: string, yeni: string) {
   ekranCiz();
 }
 export async function ekranAyar(sil?: boolean) {
-  ekranCiz(await api('/api/ekran', { acik: !!S && kartAcik('ekran'), ...(sil ? { sil: true } : {}) }));
+  ekranCiz(await api('/api/screentime', { on: !!S && kartAcik('ekran'), ...(sil ? { delete: true } : {}) }));
 }
 export async function ekran() {
   if (S && kartAcik('ekran') && (!gizliMi() || +A('ekranToplam')! > 0 || Object.keys(A('ekranSinir') || {}).length))
-    ekranCiz(await api('/api/ekran', {}));
+    ekranCiz(await api('/api/screentime', {}));
 }
 export function ekranCiz(r?: Reply) {
   if (r) {
-    if (r.status !== 'ok' || !r.data?.gunler) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
+    if (r.status !== 'ok' || !r.data?.days) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
     ekranV = r.data;
   }
   if (!ekranV) return;
@@ -79,7 +79,7 @@ export function ekranCiz(r?: Reply) {
   const gun = [...Array(7)].map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + i);
-      const g = i === 6 ? ekranV!.bugun : gunStr(d);
+      const g = i === 6 ? ekranV!.today : gunStr(d);
       return {
         g,
         ad: d.toLocaleDateString(LOC, { weekday: 'short' }),
@@ -93,7 +93,7 @@ export function ekranCiz(r?: Reply) {
     bt = gun[6].t,
     durum = !ts ? '' : bt >= ts * 0.9 ? 'asti' : bt >= ts * 0.75 ? 'yakin' : '',
     doldu = ts && bt >= ts;
-  ekranUyar(ekranTopla(ekranV!.bugun), sinir, ts && bt);
+  ekranUyar(ekranTopla(ekranV!.today), sinir, ts && bt);
   $('[data-kart=ekran]')!.classList.toggle('ekAsti', !!doldu);
   // a clicked bar shows that day; today when nothing is picked or the picked day left the last 7
   const sec = gun.find((x) => x.g === ekranGun) || gun[6];
@@ -131,7 +131,7 @@ export function ekranCiz(r?: Reply) {
   $('#ekran .ekHafta')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-g]');
     if (b) {
-      ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV!.bugun ? null : b.dataset.g;
+      ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV!.today ? null : b.dataset.g;
       ekranCiz();
       gecisOynat('#ekran :is(.ekTop,[data-e],p.m)');
     }
@@ -144,8 +144,8 @@ export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, n
     try {
       ekranU = JSON.parse(localStorage.ekranUyar || 'null');
     } catch {}
-  if (ekranU?.g !== ekranV!.bugun || !Array.isArray(ekranU!.p))
-    ekranU = { g: ekranV!.bugun, p: [] } as unknown as NonNullable<typeof ekranU>;
+  if (ekranU?.g !== ekranV!.today || !Array.isArray(ekranU!.p))
+    ekranU = { g: ekranV!.today, p: [] } as unknown as NonNullable<typeof ekranU>;
   if (!Array.isArray(ekranU!.o)) ekranU!.o = [];
   let yeni = false;
   for (const [p, dk] of Object.entries(sinir)) {
