@@ -33,8 +33,8 @@ addEventListener('contextmenu',e=>{
   const mh=(e.target as Element).closest<HTMLElement>('#mail [data-mh]');if(mh?.dataset.mh){const r=mh.getBoundingClientRect();return mailHesapMenu(e.clientX||r.left+12,e.clientY||r.bottom,mh.dataset.mh)}
   const mb=(e.target as Element).closest<HTMLElement>('#mail [data-m]'),mm=mb&&mailV?.liste[+mb.dataset.m!];if(mm){const r=mb.getBoundingClientRect();return mailMenu(e.clientX||r.left+12,e.clientY||r.bottom,mm)}
   const ao=(e.target as Element).closest<HTMLElement>('#todos [data-ao]');if(ao){const r=ao.getBoundingClientRect(),[i,j]=ao.dataset.ao!.split(':');return altMenu(e.clientX||r.left+12,e.clientY||r.bottom,+i,+j)}
-  const eb=(e.target as Element).closest<HTMLElement>('#ekran [data-e]');if(eb){const r=eb.getBoundingClientRect();return ekranMenu(e.clientX||r.left+12,e.clientY||r.bottom,eb.dataset.e)}
-  const kr=(e.target as Element).closest<HTMLElement>('#kur [data-c]');if(kr){const r=kr.getBoundingClientRect();return kurAlarmMenu(e.clientX||r.left+12,e.clientY||r.bottom,kr.dataset.c)}
+  const eb=(e.target as Element).closest<HTMLElement>('#ekran [data-e]');if(eb){const r=eb.getBoundingClientRect();return ekranMenu(e.clientX||r.left+12,e.clientY||r.bottom,eb.dataset.e!)}
+  const kr=(e.target as Element).closest<HTMLElement>('#kur [data-c]');if(kr){const r=kr.getBoundingClientRect();return kurAlarmMenu(e.clientX||r.left+12,e.clientY||r.bottom,kr.dataset.c!)}
   const el=(e.target as Element).closest<HTMLElement>('[data-r],.row[data-h],[data-l],[data-n],[data-u]');
   if(!el){const kk=(e.target as Element).closest<HTMLElement>('main [data-kart]');if(kk){const r=kk.getBoundingClientRect(),k=kk.dataset.kart!;menu(e.clientX||r.left+12,e.clientY||r.top+12,[L('Kart','Card'),...kartMenuOgeleri(k),
     ...(k==='haber'?[L('Haberler','News'),A('haberGizli')?.length?[L('Gizlenen kaynakları göster (','Show hidden sources (')+A('haberGizli')!.length+')',()=>{delete S.ayar.haberGizli;kaydet();haberCiz()}]:0,

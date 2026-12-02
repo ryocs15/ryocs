@@ -9,7 +9,7 @@ export const SAAT2: Record<string,string>={'':L('Kapalı','Off'),'America/Los_An
 // Those without a selector (note list, large cover) are turned off by ekSig not adding the class.
 export const KART_AD: Record<string,string>={saat:L('Saat','Clock'),takvim:L('Takvim','Calendar'),uygulamalar:L('Uygulamalar','Apps'),gorevler:L('Görevler','Tasks'),notlar:L('Notlar','Notes'),haber:L('Haberler','News'),hava:L('Hava durumu','Weather'),spotify:'Spotify',odak:L('Odak','Focus'),kur:L('Döviz ve altın','Currency and gold'),sistem:L('Sistem','System'),ekran:L('Ekran süresi','Screen time'),pano:L('Pano geçmişi','Clipboard history'),mail:'Mail'};
 export const BOYUT={kucuk:L('Küçük','Small'),'':L('Orta','Medium'),buyuk:L('Büyük','Large')};
-export const HKAT=DIL==='tr'?{sondakika:'Son dakika',gundem:'Gündem',bilim:'Bilim',finans:'Finans',spor:'Spor',yasam:'Yaşam'}
+export const HKAT: Record<string,string>=DIL==='tr'?{sondakika:'Son dakika',gundem:'Gündem',bilim:'Bilim',finans:'Finans',spor:'Spor',yasam:'Yaşam'}
   :DIL==='es'?{es_top:'Portada',es_world:'Internacional',es_business:'Economía',es_tech:'Tecnología',es_science:'Ciencia',es_sport:'Deportes'} // El País RSS
   :DIL==='pl'?{pl_top:'Najnowsze',pl_world:'Świat',pl_business:'Biznes',pl_tech:'Technologie',pl_science:'Nauka',pl_sport:'Sport'} // Polsat News RSS
   :{en_top:'Top stories',en_world:'World',en_business:'Business',en_tech:'Technology',en_science:'Science',en_sport:'Sport'}; // English: BBC News RSS // sondakika: TRT Haber RSS, the others Bundle (same as the Rust allow list)

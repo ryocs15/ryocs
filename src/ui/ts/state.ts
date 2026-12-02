@@ -5,7 +5,7 @@ import type { Settings, State } from './types';
 
 // Persistent state (data.json)
 export let S: State=null!,kt: ReturnType<typeof setTimeout>|undefined; // S is null until yukle() has loaded data.json; code that can run earlier checks `if(!S)`
-export const setS=(v: State)=>{S=v}; // other modules assign through these (an imported binding is read-only)
+export const setS=(v: State|null)=>{S=v as State}; // other modules assign through these (an imported binding is read-only)
 export let kayitSira: Promise<unknown>=Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
 export const kaydetSimdi=()=>{clearTimeout(kt);if(!S)return Promise.resolve();
   const p=kayitSira.then(()=>api('/api/state',S)).then(r=>{if(r.durum!=='ok')tost(L('Kaydedilemedi: ','Could not save: ')+String(r.durum).slice(0,120));return r});

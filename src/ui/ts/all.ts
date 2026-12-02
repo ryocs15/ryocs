@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Every module's exports in one namespace: the test build's window.R (main.ts). The bundler fails on a name exported twice.
 export * from './titlebar';
 export * from './core';

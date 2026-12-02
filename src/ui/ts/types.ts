@@ -21,7 +21,7 @@ export interface Habit { ad: string; g?: Record<string, number> }
 export interface Alarm { s: string; ad: string; tekrar?: boolean; acik?: boolean }
 export interface Countdown { ad: string; t: string }
 export interface FocusLog { g: string; dk: number; ne?: string }
-export interface SavedNews { l: string; b: string; [k: string]: unknown }
+export interface SavedNews { l: string; b: string; k?: string; t?: number }
 
 export interface Place { ad: string; bolge?: string; lat?: number; lon?: number }
 export interface GeoItem { ad: string; id?: string | number; kod?: string; bolge?: string; ulke?: string } // an entry of the country / province / district lists
@@ -32,7 +32,7 @@ export interface CurrencyAlarm { y: '>' | '<'; v: number; b: string; u?: string 
 export interface Settings {
   ad?: string; foto?: string; pin?: { tuz: string; oz: string }; dil?: string; tur?: number;
   saatBicim?: 'h24' | 'h12'; saat2?: string; saatModel?: string; saniye?: boolean;
-  temaGunduz?: string; temaGece?: string; vurgu?: string; arka?: string; cam?: boolean; anim?: string; gorunum?: string;
+  temaGunduz?: string; temaGece?: string; vurgu?: string; arka?: string; cam?: boolean; anim?: boolean; gorunum?: string;
   kartKapali?: string[]; kartBilinen?: string[]; kartGizle?: Record<string, string[]>; kartYuk?: string;
   kartBoy?: Record<string, number>; kartMin?: Record<string, number>;
   sutunEn?: { sol?: number; sag?: number }; yanOran?: Record<string, number>;
@@ -90,6 +90,13 @@ export interface CalEvent {
   extendedProperties?: { private?: Record<string, string> };
 }
 export interface CalInfo { id: string; summary?: string; ad?: string; [k: string]: unknown }
+
+// Mail list from the server: every item has an id; the other keys depend on the provider (Gmail / Outlook)
+export interface MailItem { id: string; hesap?: string; yeni?: boolean; link?: string; zincir?: string; [k: string]: any } // why: provider-specific keys
+export interface MailAccount { eposta: string; okunmamis: number; [k: string]: any } // why: as above
+export interface MailData { liste: MailItem[]; okunmamis: number; hesaplar?: MailAccount[]; [k: string]: any } // why: as above
+
+export interface Theme { ad: string; k?: number; r: string[]; cz?: string; ek?: string } // a TEMALAR entry (boot.ts has the same shape for the inline script)
 
 // Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
 export type MenuItem = [string, (() => unknown) | MenuEntry[], string?]; // [name, function | submenu items, class]

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { publish } from './publish';
 import T from './texts.json';
 import { baslikRengi, initTitlebar, pencereDurum } from './titlebar';
@@ -45,14 +44,13 @@ import { gunDenetle, initUpdate } from './update';
 import { setters } from './test';
 import * as all from './all';
 // set by the inline scripts that run first (boot.ts in <head>, splash.ts at the top of <body>)
-declare const DIL, BOLGE, SOZ, PLR, L, Ln, Lf, yz, LOC, TEMALAR, selamAd, selamYazi, gunesO: any;
 // Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published first, so a failing
 // startup step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
 publish({ gizlendi, kapandi, pencereDurum, bagla, hepsi, kurulum, kaydetSimdi: () => kaydetSimdi() });
 // Static HTML text is written in Turkish; in English it is replaced once at startup (exact text and title/aria-label/placeholder/alt). Dynamic text uses L().
-if(DIL!=='tr'){const c=v=>{const t=v.trim();return T[t]?v.replace(t,SOZ[T[t]]??T[t]):v};
-  for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),_=0;w.nextNode();)if(w.currentNode.nodeValue.trim())w.currentNode.nodeValue=c(w.currentNode.nodeValue);
-  for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const k of ['title','aria-label','placeholder','alt'])if(e.hasAttribute(k))e.setAttribute(k,c(e.getAttribute(k)));}
+if(DIL!=='tr'){const c=(v: string)=>{const t=v.trim();return (T as Record<string,string>)[t]?v.replace(t,SOZ[(T as Record<string,string>)[t]]??(T as Record<string,string>)[t]):v};
+  for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),_=0;w.nextNode();)if(w.currentNode.nodeValue!.trim())w.currentNode.nodeValue=c(w.currentNode.nodeValue!);
+  for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const k of ['title','aria-label','placeholder','alt'])if(e.hasAttribute(k))e.setAttribute(k,c(e.getAttribute(k)!));}
 // the window is shown at once (on hidden start Rust does not show it): the user sees the splash screen in the first frame
 baslikRengi();window.ipc?.postMessage('hazir');
 initTitlebar();
@@ -99,7 +97,7 @@ setInterval(hava,9e5);setInterval(()=>gizliMi()||haber(),18e4);setInterval(()=>{
 // Test build only (the shipped build drops this label): R reads every module live, R.set rebinds what tests replace, R.lastMenu is the menu last shown.
 TEST: {
   window.R = Object.assign(Object.create(all), {
-    set(o) {
+    set(o: Record<string,unknown>) {
       for (const k in o) {
         if (!setters[k]) throw new Error('R.set: ' + k);
         setters[k](o[k]);
