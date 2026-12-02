@@ -41,7 +41,7 @@ const Y = [
   }
   if (p === '/api/config' && a?.method === 'POST') {
     cfg = JSON.parse(a.body);
-    return { json: async () => ({ status: 'ok', data: cfg.konum?.ad }) };
+    return { json: async () => ({ status: 'ok', data: cfg.place?.ad }) };
   }
   if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
@@ -122,7 +122,7 @@ await bek(400);
 q('#sor2 select').value = '0';
 q('#sor2 form').requestSubmit();
 await m;
-esit('main city saved with its place', cfg, { konum: Y[0] });
+esit('main city saved with its place', cfg, { place: Y[0] });
 
 // switching cities: the card is not rebuilt, one slide-in, no number pop
 R.S.ayar.anim = true;
@@ -279,7 +279,7 @@ esit(
 // 1.1.14: a city saved by name only (Köyceğiz: Şırnak's came first) is asked once; a saved place is not
 {
   const f1 = window.fetch;
-  let g = { sehir: 'Yeşilova', konum: false };
+  let g = { city: 'Yeşilova', located: false };
   cfg = null;
   const log: any = [];
   R.S.ayar.ad ??= 'Deneme'; // not the first run
@@ -295,7 +295,7 @@ esit(
   q('#sor2 select').value = '0';
   q('#sor2 form').requestSubmit();
   await k;
-  esit('name-only city: saved with coordinates', cfg?.konum, {
+  esit('name-only city: saved with coordinates', cfg?.place, {
     ad: 'Yeşilova',
     bolge: 'Burdur',
     ulke: 'Türkiye',
@@ -307,7 +307,7 @@ esit(
     'konum: seçildi Yeşilova, Burdur',
     'konum: kaydedildi ok',
   ]);
-  g = { sehir: 'Yeşilova', konum: true };
+  g = { city: 'Yeşilova', located: true };
   cfg = null;
   log.length = 0;
   await R.konumDenetle();

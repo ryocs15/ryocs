@@ -196,13 +196,13 @@ export async function konumDenetle() {
   if (S && A('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c = await api('/api/config');
   if (c.status !== 'ok') return konumLog('config hata: ' + c.status);
-  if (c.data.konum !== false) return;
+  if (c.data.located !== false) return;
   konumLog('yalnız ad kayıtlı');
-  const y = await yerSec(c.data.sehir);
+  const y = await yerSec(c.data.city);
   if (!y) return konumLog('iptal (pencere kapandı)');
   if (y.hata) return konumLog('hata: ' + y.hata);
   konumLog('seçildi ' + [y.ad, y.bolge].filter(Boolean).join(', '));
-  const r = await api('/api/config', { konum: y });
+  const r = await api('/api/config', { place: y });
   konumLog('kaydedildi ' + r.status);
   if (r.status === 'ok') await hava();
 }
@@ -247,7 +247,7 @@ export async function sehirKaydet(sehir: string) {
   return konumKaydet(y);
 }
 export async function konumKaydet(y: Place) {
-  const r = await api('/api/config', { konum: y });
+  const r = await api('/api/config', { place: y });
   tost(r.status === 'ok' ? L('Weather city: ') + yerEtiket(y) : String(r.status).slice(0, 120));
   if (r.status === 'ok') await hava();
 }

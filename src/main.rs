@@ -1461,12 +1461,12 @@ fn config_get() -> Value {
         if creds(p).is_err() { "no_credentials" } else if t[p]["refresh_token"].is_string() { "ok" } else { "not_connected" }
     };
     json!({
-        "sehir": c[stored::config::CITY].as_str().unwrap_or(default_city()),
-        "konum": c[stored::config::PLACE].is_object() || !c[stored::config::CITY].is_string(), // false: a city saved by name only, which can mean several towns
+        "city": c[stored::config::CITY].as_str().unwrap_or(default_city()),
+        "located": c[stored::config::PLACE].is_object() || !c[stored::config::CITY].is_string(), // false: a city saved by name only, which can mean several towns
         // only the client ID to fill the setup dialog (never the secret)
         "google_id": c["google"]["client_id"].as_str().unwrap_or(""),
         "spotify_id": c["spotify"]["client_id"].as_str().unwrap_or(""),
-        "google_izin": google_full_permission(), // whether the calendar list permission was granted too
+        "google_permission": google_full_permission(), // whether the calendar list permission was granted too
         "google": account_state("google"), "spotify": account_state("spotify"),
         // Outlook: only whether the app registration is there (the accounts are in "mail_accounts")
         "microsoft": if creds("microsoft").is_ok() { "ok" } else { "no_credentials" },
@@ -1475,9 +1475,9 @@ fn config_get() -> Value {
         "mail_accounts": t[stored::tokens::MAIL].as_object().into_iter().flatten()
             .map(|(e, v)| json!({ "email": e, "type": mail_kind(v), "added": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
                 "status": if v["refresh_token"].is_string() { "ok" } else { "not_connected" } })).collect::<Vec<_>>(),
-        "surum": env!("CARGO_PKG_VERSION"),
-        "kisayol": tray::shortcut(),
-        "kisayollar": tray::names(),
+        "version": env!("CARGO_PKG_VERSION"),
+        "shortcut": tray::shortcut(),
+        "shortcuts": tray::names(),
     })
 }
 
@@ -1485,7 +1485,7 @@ fn config_get() -> Value {
 fn config_set(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
     // a place chosen in the picker is saved with its coordinates: the name alone can mean several towns
-    let y = if r["konum"].is_object() { check_place(&r["konum"])? } else { locate(city_name(r["sehir"].as_str().unwrap_or(""))?)? };
+    let y = if r["place"].is_object() { check_place(&r["place"])? } else { locate(city_name(r["city"].as_str().unwrap_or(""))?)? };
     let mut c = read_config()?;
     c[stored::config::CITY] = y[stored::config::NAME].clone();
     c[stored::config::PLACE] = y.clone();
@@ -2543,7 +2543,7 @@ fn handle(mut req: Request) {
         let p = dir().join(stored::file::LOG);
         fs::OpenOptions::new().create(true).append(true).open(&p).ok(); // Notepad would ask to create a missing file
         quiet("notepad").arg(p).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
-    } else if post && path == "/api/kisayol" {
+    } else if post && path == "/api/shortcut" {
         // index into the shortcut list, or null: none
         let i = serde_json::from_str::<Value>(&b).ok().and_then(|v| v["i"].as_u64()).map_or(usize::MAX, |i| i as usize);
         if tray::set_shortcut(i) { Ok(json!(tray::shortcut())) } else { Err(l("Another app already uses this shortcut").into()) }
@@ -3166,7 +3166,7 @@ mod tests {
         put("config.json", r#"{"sehir":"Eski","konum":{"ad":"Eski","bolge":"B","lat":1.0,"lon":2.0},"google":{"client_id":"x.apps.googleusercontent.com","client_secret":"s"},"future":1}"#);
         assert_eq!(check_place(&read_json("config.json")["konum"]).unwrap(), json!({ "ad": "Eski", "bolge": "B", "lat": 1.0, "lon": 2.0 }));
         assert_eq!(creds("google").unwrap().1, "s");
-        config_set(r#"{"konum":{"ad":"Yeni","bolge":"C","lat":3.0,"lon":4.0}}"#).unwrap();
+        config_set(r#"{"place":{"ad":"Yeni","bolge":"C","lat":3.0,"lon":4.0}}"#).unwrap();
         assert_eq!(on_disk("config.json"), json!({ "sehir": "Yeni", "konum": { "ad": "Yeni", "bolge": "C", "lat": 3.0, "lon": 4.0 }, "google": { "client_id": "x.apps.googleusercontent.com", "client_secret": "s" }, "future": 1 }));
         // tokens.json: a renewed token keeps the account's address, kind and date
         put("tokens.json", r#"{"google":{"access_token":"a","refresh_token":"r","eposta":"ben@gmail.com","scope":"s","expires_at":1},"posta":{"is@outlook.com":{"refresh_token":"m","tur":"microsoft","eklendi":100}},"future":1}"#);
@@ -3598,7 +3598,7 @@ mod tests {
     #[test]
     fn empty_city_is_refused() {
         // validation happens before touching the file and the network
-        assert!(config_set(r#"{"sehir":"  "}"#).is_err());
+        assert!(config_set(r#"{"city":"  "}"#).is_err());
         assert!(config_set("{}").is_err());
     }
 

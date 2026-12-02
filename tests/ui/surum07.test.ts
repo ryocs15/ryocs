@@ -15,7 +15,7 @@ const f0 = window.fetch,
     duzenle.push(JSON.parse(a.body));
     return { json: async () => ({ status: 'ok' }) };
   }
-  if (p === '/api/kisayol') {
+  if (p === '/api/shortcut') {
     const b = JSON.parse(a.body);
     kisayol.push(b);
     return {
@@ -30,12 +30,12 @@ const f0 = window.fetch,
       json: async () => ({
         status: 'ok',
         data: {
-          sehir: 'Köyceğiz',
-          kisayol: 'Win+Alt+Y',
-          kisayollar: ['Win+Ctrl+R', 'Win+Alt+Y', 'Ctrl+Alt+Shift+R', 'Ctrl+Alt+Space'],
+          city: 'Köyceğiz',
+          shortcut: 'Win+Alt+Y',
+          shortcuts: ['Win+Ctrl+R', 'Win+Alt+Y', 'Ctrl+Alt+Shift+R', 'Ctrl+Alt+Space'],
           google: 'no_credentials',
           spotify: 'no_credentials',
-          surum: '0.7.0',
+          version: '0.7.0',
         },
       }),
     };

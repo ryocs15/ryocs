@@ -57,7 +57,7 @@ esit('picker: districts of the province', secenek('c'), ['—', 'Bodrum', 'Köyc
 sec('c', '8631961');
 q('#sor2 form').requestSubmit();
 await p;
-esit('picker: main city saved', cfg?.konum, KY);
+esit('picker: main city saved', cfg?.place, KY);
 
 // the province alone is enough (no district chosen)
 cfg = null;
@@ -67,7 +67,7 @@ sec('i', '323776');
 await bek(200);
 q('#sor2 form').requestSubmit();
 await p;
-esit('picker: province alone', cfg?.konum?.ad, 'Antalya');
+esit('picker: province alone', cfg?.place?.ad, 'Antalya');
 
 // a country without districts: the district row hides
 p = R.listedenSec(false);
@@ -81,7 +81,7 @@ esit(
 );
 q('#sor2 [data-kapat]').click();
 await p;
-esit('picker: cancel saves nothing, country remembered', [cfg?.konum?.ad, R.A('yerUlke')], ['Antalya', 'TR']);
+esit('picker: cancel saves nothing, country remembered', [cfg?.place?.ad, R.A('yerUlke')], ['Antalya', 'TR']);
 
 // no network for the coordinates: nothing saved, a message
 cfg = null;

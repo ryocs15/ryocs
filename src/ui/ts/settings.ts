@@ -77,18 +77,18 @@ export async function ayarCiz() {
     $('#aGeri').disabled = !y.data.length;
   }
   if (c.status !== 'ok') return;
-  if (document.activeElement !== $('#aSehir')) $('#aSehir').value = c.data.sehir;
-  const ks = c.data.kisayollar || [];
+  if (document.activeElement !== $('#aSehir')) $('#aSehir').value = c.data.city;
+  const ks = c.data.shortcuts || [];
   $('#aKbd').innerHTML =
     ks.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
     `<option value="yok">${L('Off')}</option>`;
-  $('#aKbd').value = c.data.kisayol ? String(ks.indexOf(c.data.kisayol)) : 'yok';
-  $('#aKisa').textContent = c.data.kisayol
+  $('#aKbd').value = c.data.shortcut ? String(ks.indexOf(c.data.shortcut)) : 'yok';
+  $('#aKisa').textContent = c.data.shortcut
     ? L('anywhere')
     : A('kisayol') === 'yok'
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
-  $('#surum').textContent = 'RYOCS ' + c.data.surum;
+  $('#surum').textContent = 'RYOCS ' + c.data.version;
   gunYaz();
   const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
   $('#aPosta').innerHTML = pl

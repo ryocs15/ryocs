@@ -236,7 +236,7 @@ export function bekle(p: string) {
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + p, {});
   d.yokla = setInterval(async () => {
     const c = await api('/api/config');
-    if (!d.open || c.data?.[p] !== 'ok' || (p === 'google' && !c.data.google_izin)) return;
+    if (!d.open || c.data?.[p] !== 'ok' || (p === 'google' && !c.data.google_permission)) return;
     clearInterval(d.yokla);
     d.querySelector<HTMLElement>('.durum')!.innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(' connected.</p>')}`;
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
@@ -288,7 +288,7 @@ export function initSetup() {
   };
   $('#aKbd').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value,
-      r = await api('/api/kisayol', { i: v === 'yok' ? null : +v });
+      r = await api('/api/shortcut', { i: v === 'yok' ? null : +v });
     if (r.status === 'ok') {
       S.ayar.kisayol = v === 'yok' ? 'yok' : (+v as unknown as string);
       kaydet();

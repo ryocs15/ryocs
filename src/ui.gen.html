@@ -6646,13 +6646,13 @@ const gunesO = () => {
     if (S && A("ad") === void 0) return;
     const c = await api("/api/config");
     if (c.status !== "ok") return konumLog("config hata: " + c.status);
-    if (c.data.konum !== false) return;
+    if (c.data.located !== false) return;
     konumLog("yalnız ad kayıtlı");
-    const y = await yerSec(c.data.sehir);
+    const y = await yerSec(c.data.city);
     if (!y) return konumLog("iptal (pencere kapandı)");
     if (y.hata) return konumLog("hata: " + y.hata);
     konumLog("seçildi " + [y.ad, y.bolge].filter(Boolean).join(", "));
-    const r = await api("/api/config", { konum: y });
+    const r = await api("/api/config", { place: y });
     konumLog("kaydedildi " + r.status);
     if (r.status === "ok") await hava();
   }
@@ -6690,7 +6690,7 @@ const gunesO = () => {
     return konumKaydet(y);
   }
   async function konumKaydet(y) {
-    const r = await api("/api/config", { konum: y });
+    const r = await api("/api/config", { place: y });
     tost(r.status === "ok" ? L("Weather city: ") + yerEtiket(y) : String(r.status).slice(0, 120));
     if (r.status === "ok") await hava();
   }
@@ -8605,7 +8605,7 @@ const gunesO = () => {
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + p, {});
     d.yokla = setInterval(async () => {
       const c = await api("/api/config");
-      if (!d.open || c.data?.[p] !== "ok" || p === "google" && !c.data.google_izin) return;
+      if (!d.open || c.data?.[p] !== "ok" || p === "google" && !c.data.google_permission) return;
       clearInterval(d.yokla);
       d.querySelector(".durum").innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(" connected.</p>")}`;
       d.querySelector("#kTekrar").remove();
@@ -8652,7 +8652,7 @@ const gunesO = () => {
       mail(true);
     };
     $("#aKbd").onchange = async (e) => {
-      const v = e.target.value, r = await api("/api/kisayol", { i: v === "yok" ? null : +v });
+      const v = e.target.value, r = await api("/api/shortcut", { i: v === "yok" ? null : +v });
       if (r.status === "ok") {
         S.ayar.kisayol = v === "yok" ? "yok" : +v;
         kaydet();
@@ -9533,12 +9533,12 @@ const gunesO = () => {
       $("#aGeri").disabled = !y.data.length;
     }
     if (c.status !== "ok") return;
-    if (document.activeElement !== $("#aSehir")) $("#aSehir").value = c.data.sehir;
-    const ks = c.data.kisayollar || [];
+    if (document.activeElement !== $("#aSehir")) $("#aSehir").value = c.data.city;
+    const ks = c.data.shortcuts || [];
     $("#aKbd").innerHTML = ks.map((k, i) => `<option value="${i}">${k}</option>`).join("") + `<option value="yok">${L("Off")}</option>`;
-    $("#aKbd").value = c.data.kisayol ? String(ks.indexOf(c.data.kisayol)) : "yok";
-    $("#aKisa").textContent = c.data.kisayol ? L("anywhere") : A("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
-    $("#surum").textContent = "RYOCS " + c.data.surum;
+    $("#aKbd").value = c.data.shortcut ? String(ks.indexOf(c.data.shortcut)) : "yok";
+    $("#aKisa").textContent = c.data.shortcut ? L("anywhere") : A("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
+    $("#surum").textContent = "RYOCS " + c.data.version;
     gunYaz();
     const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
     $("#aPosta").innerHTML = pl.map((h) => {
@@ -10118,7 +10118,7 @@ const gunesO = () => {
       api("/api/config").then(
         (c) => bildir(
           L("RYOCS is running in the background"),
-          `${L("To open it use ")}${c.data?.kisayol ? c.data.kisayol + L(" or ") : ""}${L("the tray icon. To quit completely, right-click the icon and choose Exit.")}`
+          `${L("To open it use ")}${c.data?.shortcut ? c.data.shortcut + L(" or ") : ""}${L("the tray icon. To quit completely, right-click the icon and choose Exit.")}`
         )
       );
     }

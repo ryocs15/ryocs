@@ -72,7 +72,7 @@ export function kapandi() {
     api('/api/config').then((c) =>
       bildir(
         L('RYOCS is running in the background'),
-        `${L('To open it use ')}${c.data?.kisayol ? c.data.kisayol + L(' or ') : ''}${L('the tray icon. To quit completely, right-click the icon and choose Exit.')}`,
+        `${L('To open it use ')}${c.data?.shortcut ? c.data.shortcut + L(' or ') : ''}${L('the tray icon. To quit completely, right-click the icon and choose Exit.')}`,
       ),
     );
   }

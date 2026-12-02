@@ -43,9 +43,9 @@ let ayar: any = {
       { email: 'is@gmail.com', status: 'ok' },
       { email: 'eski@gmail.com', status: 'not_connected' },
     ],
-    kisayollar: [],
-    surum: 'x',
-    sehir: 'A',
+    shortcuts: [],
+    version: 'x',
+    city: 'A',
   },
 };
 (window as any).fetch = async (p: any, a: any) => {
