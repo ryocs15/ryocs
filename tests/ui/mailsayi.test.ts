@@ -6,7 +6,7 @@ const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (String(p).startsWith('/api/mail?')) {
     istek.push(p);
-    return { json: async () => ({ status: 'ok', data: { okunmamis: 0, liste: [], hesaplar: [] } }) };
+    return { json: async () => ({ status: 'ok', data: { unread: 0, list: [], accounts: [] } }) };
   }
   return f0(p, a);
 };

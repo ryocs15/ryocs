@@ -8,7 +8,7 @@ let islemCevap = { status: 'ok' },
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p.startsWith('/api/mail?')) return { json: async () => cevap };
-  if (p === '/api/mail_islem') {
+  if (p === '/api/mail/action') {
     istek.push(JSON.parse(a.body));
     return { json: async () => islemCevap };
   }
@@ -23,52 +23,59 @@ R.S.ayar.rahatsiz = false;
 R.kartAc('mail', true);
 await bek(100);
 const liste = () => [
-  { id: 'a', konu: 'Fatura', kimden: '"Banka" <b@x>', zincir: 'a', yeni: true, ozet: 'Don&#39;t forget &amp; pay' },
-  { id: 'b', konu: 'Eski', kimden: 'c@x', zincir: 'b', yeni: false },
+  {
+    id: 'a',
+    subject: 'Fatura',
+    from: '"Banka" <b@x>',
+    thread: 'a',
+    unread: true,
+    preview: 'Don&#39;t forget &amp; pay',
+  },
+  { id: 'b', subject: 'Eski', from: 'c@x', thread: 'b', unread: false },
 ];
-cevap = { status: 'ok', data: { okunmamis: 1, liste: liste() } };
+cevap = { status: 'ok', data: { unread: 1, list: liste() } };
 R.set({ mailGorulen: null });
 await R.mail(true);
 esit('first fetch: no notification', bild.length, 0);
 dogru('preview decoded in the tooltip', q('#mail [data-m="0"]').title.endsWith("Don't forget & pay"));
 // archive: gone at once; unread count drops
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
-R.mailMenu(10, 10, R.mailV.liste[0]);
+R.mailMenu(10, 10, R.mailV.list[0]);
 sec('Arşivle').click();
 await bek(30);
 esit(
   'archived',
-  [istek.at(-1), R.mailV.liste.map((m: any) => m.id), q('#mailSay').textContent],
-  [{ id: 'a', islem: 'arsiv', hesap: '' }, ['b'], ''],
+  [istek.at(-1), R.mailV.list.map((m: any) => m.id), q('#mailSay').textContent],
+  [{ id: 'a', action: 'archive', account: '' }, ['b'], ''],
 );
 // a refresh that started before the archive still has it: it stays out, the count does not come back
-cevap = { status: 'ok', data: { okunmamis: 1, liste: liste() } };
+cevap = { status: 'ok', data: { unread: 1, list: liste() } };
 await R.mail(true);
 esit(
   'late refresh: archived mail stays out',
-  [R.mailV.liste.map((m: any) => m.id), q('#mailSay').textContent],
+  [R.mailV.list.map((m: any) => m.id), q('#mailSay').textContent],
   [['b'], ''],
 );
-cevap = { status: 'ok', data: { okunmamis: 0, liste: [liste()[1]] } };
+cevap = { status: 'ok', data: { unread: 0, list: [liste()[1]] } };
 await R.mail(true);
 esit('forgotten once gone', R.mailArsiv.size, 0);
 // mark as unread
-R.mailMenu(10, 10, R.mailV.liste[0]);
+R.mailMenu(10, 10, R.mailV.list[0]);
 sec('Okunmadı olarak işaretle').click();
 await bek(30);
 esit(
   'unread',
-  [istek.at(-1), R.mailV.liste[0].yeni, q('#mailSay').textContent],
-  [{ id: 'b', islem: 'okunmadi', hesap: '' }, true, '1'],
+  [istek.at(-1), R.mailV.list[0].unread, q('#mailSay').textContent],
+  [{ id: 'b', action: 'unread', account: '' }, true, '1'],
 );
 // a refused archive puts the mail back in its place
 islemCevap = { status: '403: x' };
-R.mailMenu(10, 10, R.mailV.liste[0]);
+R.mailMenu(10, 10, R.mailV.list[0]);
 sec('Arşivle').click();
 await bek(50);
 esit(
   'refused archive: back',
-  [R.mailV.liste.map((m: any) => m.id), q('#mailSay').textContent, q('#tost').textContent.startsWith('Yapılamadı')],
+  [R.mailV.list.map((m: any) => m.id), q('#mailSay').textContent, q('#tost').textContent.startsWith('Yapılamadı')],
   [['b'], '1', true],
 );
 islemCevap = { status: 'ok' };
@@ -76,8 +83,8 @@ islemCevap = { status: 'ok' };
 cevap = {
   status: 'ok',
   data: {
-    okunmamis: 2,
-    liste: [{ id: 'n', konu: 'Toplantı', kimden: '"Ayşe" <a@x>', zincir: 'n', yeni: true }, ...liste()],
+    unread: 2,
+    list: [{ id: 'n', subject: 'Toplantı', from: '"Ayşe" <a@x>', thread: 'n', unread: true }, ...liste()],
   },
 };
 await R.mail(true);
@@ -87,7 +94,7 @@ esit('the same mail again: no second notification', bild.length, 1);
 R.S.ayar.mailBildir = false;
 cevap = {
   status: 'ok',
-  data: { okunmamis: 3, liste: [{ id: 'z', konu: 'X', kimden: 'x@y', zincir: 'z', yeni: true }, ...cevap.data.liste] },
+  data: { unread: 3, list: [{ id: 'z', subject: 'X', from: 'x@y', thread: 'z', unread: true }, ...cevap.data.list] },
 };
 await R.mail(true);
 esit('notifications off', bild.length, 1);

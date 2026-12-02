@@ -8580,12 +8580,12 @@ const gunesO = () => {
     );
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + tur2, {});
     d.yokla = setInterval(async () => {
-      const c = await api("/api/config"), y = (c.data?.posta || []).find(
-        (h) => h.status === "ok" && (h.tur || "gmail") === tur2 && (+h.eklendi || 0) >= bas
+      const c = await api("/api/config"), y = (c.data?.mail_accounts || []).find(
+        (h) => h.status === "ok" && (h.type || "gmail") === tur2 && (+h.added || 0) >= bas
       );
       if (!d.open || !y) return;
       clearInterval(d.yokla);
-      d.querySelector(".durum").innerHTML = `<span class="tamam">✓</span><p>${esc(y.eposta)}${L(" added.")}</p>`;
+      d.querySelector(".durum").innerHTML = `<span class="tamam">✓</span><p>${esc(y.email)}${L(" added.")}</p>`;
       d.querySelector("#kTekrar").remove();
       mail(true);
       if ($("#ayarlar").open) ayarCiz();
@@ -8646,7 +8646,7 @@ const gunesO = () => {
         true
       ))
         return;
-      await api("/api/posta_sil", { eposta: s });
+      await api("/api/mail/remove", { email: s });
       if (A("mailHesap") === s) delete S.ayar.mailHesap;
       ayarCiz();
       mail(true);
@@ -9540,10 +9540,10 @@ const gunesO = () => {
     $("#aKisa").textContent = c.data.kisayol ? L("anywhere") : A("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
     $("#surum").textContent = "RYOCS " + c.data.surum;
     gunYaz();
-    const pl = Array.isArray(c.data.posta) ? c.data.posta : [];
+    const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
     $("#aPosta").innerHTML = pl.map((h) => {
-      const tur2 = h.tur === "microsoft" ? "microsoft" : "gmail";
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L("Colour: ")}${esc(h.eposta)}" title="${L("Change its colour")}"></button>${esc(h.eposta)}<small>${tur2 === "microsoft" ? "Outlook" : "Gmail"} · ${h.status === "ok" ? L("connected") : L("disconnected: connect again")}</small></span><div class="grp">${h.status === "ok" ? "" : `<button class="btn" data-pb="${tur2}">${L("Connect again")}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L("Remove")}</button></div></div>`;
+      const tur2 = h.type === "microsoft" ? "microsoft" : "gmail";
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailRenk(h.email)}" aria-label="${L("Colour: ")}${esc(h.email)}" title="${L("Change its colour")}"></button>${esc(h.email)}<small>${tur2 === "microsoft" ? "Outlook" : "Gmail"} · ${h.status === "ok" ? L("connected") : L("disconnected: connect again")}</small></span><div class="grp">${h.status === "ok" ? "" : `<button class="btn" data-pb="${tur2}">${L("Connect again")}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L("Remove")}</button></div></div>`;
     }).join("");
     $("#k_microsoft").hidden = $("#b_outlook").hidden = c.data.microsoft !== "ok";
     for (const p of ["google", "spotify"]) {
@@ -9876,17 +9876,17 @@ const gunesO = () => {
     if (!zorla && mailV && Date.now() - mailT < 3e5) return mailCiz();
     const r = await api("/api/mail?n=" + (A("mailSayi") || 15));
     mailT = Date.now();
-    if (r.status === "ok" && Array.isArray(r.data?.liste)) {
+    if (r.status === "ok" && Array.isArray(r.data?.list)) {
       mailV = r.data;
       mailHata = "";
-      for (const id of mailArsiv) if (!mailV.liste.some((m) => m.id === id)) mailArsiv.delete(id);
-      mailV.liste = mailV.liste.filter((m) => !mailArsiv.has(m.id) || (m.yeni && mailSay(-1, m.hesap), false));
-      mailYeniBildir(mailV.liste);
-      for (const m of mailV.liste) if (mailOkunan.has(m.id) && !m.yeni) mailOkunan.delete(m.id);
-      for (const m of mailV.liste)
-        if (mailOkunan.has(m.id) && m.yeni) {
-          m.yeni = false;
-          mailSay(-1, m.hesap);
+      for (const id of mailArsiv) if (!mailV.list.some((m) => m.id === id)) mailArsiv.delete(id);
+      mailV.list = mailV.list.filter((m) => !mailArsiv.has(m.id) || (m.unread && mailSay(-1, m.account), false));
+      mailYeniBildir(mailV.list);
+      for (const m of mailV.list) if (mailOkunan.has(m.id) && !m.unread) mailOkunan.delete(m.id);
+      for (const m of mailV.list)
+        if (mailOkunan.has(m.id) && m.unread) {
+          m.unread = false;
+          mailSay(-1, m.account);
         }
     } else mailHata = String(r.status);
     mailCiz();
@@ -9894,28 +9894,28 @@ const gunesO = () => {
   var mailGorulen = null;
   var mailHesapGor = /* @__PURE__ */ new Set();
   function mailYeniBildir(l) {
-    const y = mailGorulen ? l.filter((m) => m.yeni && !mailGorulen.has(m.id) && mailHesapGor.has(m.hesap || "")) : [];
-    for (const m of l) mailHesapGor.add(m.hesap || "");
+    const y = mailGorulen ? l.filter((m) => m.unread && !mailGorulen.has(m.id) && mailHesapGor.has(m.account || "")) : [];
+    for (const m of l) mailHesapGor.add(m.account || "");
     mailGorulen = new Set([...l.map((m) => m.id), ...mailGorulen || []].slice(0, 300));
     if (!y.length || A("mailBildir") === false) return;
-    const cok = (mailV?.hesaplar?.length || 0) > 1, hs = [...new Set(y.map((m) => m.hesap))], tek = cok && hs.length === 1 ? " · " + hs[0] : "";
+    const cok = (mailV?.accounts?.length || 0) > 1, hs = [...new Set(y.map((m) => m.account))], tek = cok && hs.length === 1 ? " · " + hs[0] : "";
     bildir(
       (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + tek,
       y.slice(0, 3).map(
-        (m) => (cok && !tek && m.hesap ? m.hesap.split("@")[0] + " · " : "") + mailAd(m.kimden) + ": " + (m.konu || L("(no subject)"))
+        (m) => (cok && !tek && m.account ? m.account.split("@")[0] + " · " : "") + mailAd(m.from) + ": " + (m.subject || L("(no subject)"))
       ).join("\n")
     );
   }
-  var mailHesaplar = () => mailV?.hesaplar || [];
+  var mailHesaplar = () => mailV?.accounts || [];
   var mailSecili = () => {
     const h = A("mailHesap") || "";
-    return mailHesaplar().some((x) => x.eposta === h) ? h : "";
+    return mailHesaplar().some((x) => x.email === h) ? h : "";
   };
   var mailRenk = (e) => {
     const r = A("mailRenk")?.[e];
     return /^#[0-9a-f]{6}$/i.test(r || "") ? r : C[Math.max(
       0,
-      mailHesaplar().findIndex((x) => x.eposta === e)
+      mailHesaplar().findIndex((x) => x.email === e)
     ) % 4];
   };
   async function mailRenkSec(e) {
@@ -9947,7 +9947,7 @@ const gunesO = () => {
     return m ? m[1].trim() || m[2] : String(f);
   };
   function mailCiz() {
-    const el = $("#mail"), sec = mailSecili(), hl = mailHesaplar(), hs = hl.find((x) => x.eposta === sec), say = sec ? +hs?.okunmamis || 0 : +mailV?.okunmamis || 0;
+    const el = $("#mail"), sec = mailSecili(), hl = mailHesaplar(), hs = hl.find((x) => x.email === sec), say = sec ? +hs?.unread || 0 : +mailV?.unread || 0;
     $("#mailSay").textContent = !mailHata && say > 0 ? say : "";
     if (mailHata === "no_permission")
       return el.innerHTML = `${L(`<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla('google')">Update permission</button></div>`)}`;
@@ -9957,70 +9957,70 @@ const gunesO = () => {
       );
     if (mailHata && !mailV) return baglan(el, { status: mailHata }, "Google", "google");
     if (!mailV) return ekYaz("#mail", L('<p class="m yuk">Loading mail…</p>'));
-    const cip = hl.length > 1 ? `<div class="hvSehir mailHs" role="group" aria-label="${L("Account")}">${[{ eposta: "" }, ...hl].map((h) => {
-      const n = h.eposta ? +h.okunmamis || 0 : +mailV.okunmamis || 0;
-      return `<button data-mh="${esc(h.eposta)}" aria-pressed="${h.eposta === sec}" title="${esc(h.eposta || L("All accounts"))}">${h.eposta ? `<i class="mhN" style="--c:${mailRenk(h.eposta)}"></i>${esc(h.eposta.split("@")[0])}` : L("All")}${h.hata ? " !" : n ? " · " + n : ""}</button>`;
+    const cip = hl.length > 1 ? `<div class="hvSehir mailHs" role="group" aria-label="${L("Account")}">${[{ email: "" }, ...hl].map((h) => {
+      const n = h.email ? +h.unread || 0 : +mailV.unread || 0;
+      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === sec}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mhN" style="--c:${mailRenk(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
     }).join("")}</div>` : "";
-    const hata = hs?.hata ? `<div><p class="m">${esc(sec)}${hs.hata === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L("Connect again")}</button></div>` : "";
-    const l = mailV.liste.map((m, i) => [m, i]).filter(([m]) => !sec || m.hesap === sec);
+    const hata = hs?.error ? `<div><p class="m">${esc(sec)}${hs.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(hs.error).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L("Connect again")}</button></div>` : "";
+    const l = mailV.list.map((m, i) => [m, i]).filter(([m]) => !sec || m.account === sec);
     ekYaz(
       "#mail",
       cip + (hata || l.map(
-        ([m, i]) => `<button class="hb${m.yeni ? " yeni" : ""}" data-m="${i}" title="${esc(m.konu || L("(no subject)"))} — ${esc(m.kimden)}${hl.length > 1 && m.hesap ? " → " + esc(m.hesap) : ""}${m.ozet ? "\n\n" + esc(mailOzet(m.ozet)) : ""}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.hesap)}" aria-hidden="true"></i>` : ""}${esc(m.konu || L("(no subject)"))}</b><small>${esc(mailAd(m.kimden))}${m.t ? " · " + oncesi(m.t) : ""}</small></span></button>`
+        ([m, i]) => `<button class="hb${m.unread ? " yeni" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${hl.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailOzet(m.preview)) : ""}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(mailAd(m.from))}${m.t ? " · " + oncesi(m.t) : ""}</small></span></button>`
       ).join("") || L('<p class="m">The inbox is empty.</p>'))
     );
     yeniSatirlar(
       "mail",
       [...el.querySelectorAll("[data-m]")].map((b) => [
         b,
-        mailV.liste[+b.dataset.m]?.id ?? b.title
+        mailV.list[+b.dataset.m]?.id ?? b.title
       ])
     );
     $("#mailAlt").textContent = "Mail · " + Lf("updated {0}", oncesi(mailT)) + (mailHata ? L(" · could not refresh") : "");
   }
   var mailSay = (d, e) => {
-    mailV.okunmamis = Math.max(0, (+mailV.okunmamis || 0) + d);
-    const h = mailHesaplar().find((x) => x.eposta === e);
-    if (h) h.okunmamis = Math.max(0, (+h.okunmamis || 0) + d);
+    mailV.unread = Math.max(0, (+mailV.unread || 0) + d);
+    const h = mailHesaplar().find((x) => x.email === e);
+    if (h) h.unread = Math.max(0, (+h.unread || 0) + d);
   };
-  async function mailIslem(m, islem, sessiz) {
-    if (!m || !mailV || islem === "okundu" && !m.yeni || islem === "okunmadi" && m.yeni) return;
-    const i = mailV.liste.indexOf(m), yeni = m.yeni;
-    if (islem === "okundu") {
-      m.yeni = false;
+  async function mailIslem(m, action, sessiz) {
+    if (!m || !mailV || action === "read" && !m.unread || action === "unread" && m.unread) return;
+    const i = mailV.list.indexOf(m), yeni = m.unread;
+    if (action === "read") {
+      m.unread = false;
       mailOkunan.add(m.id);
-      mailSay(-1, m.hesap);
-    } else if (islem === "okunmadi") {
-      m.yeni = true;
+      mailSay(-1, m.account);
+    } else if (action === "unread") {
+      m.unread = true;
       mailOkunan.delete(m.id);
-      mailSay(1, m.hesap);
+      mailSay(1, m.account);
     } else {
-      mailV.liste.splice(i, 1);
+      mailV.list.splice(i, 1);
       mailArsiv.add(m.id);
-      if (yeni) mailSay(-1, m.hesap);
+      if (yeni) mailSay(-1, m.account);
     }
     mailCiz();
-    const r = await api("/api/mail_islem", { id: m.id, islem, hesap: m.hesap || "" });
+    const r = await api("/api/mail/action", { id: m.id, action, account: m.account || "" });
     if (r.status === "ok" || sessiz) return;
-    if (islem === "okundu") mailOkunan.delete(m.id);
-    const g = mailV?.liste.find((x) => x.id === m.id);
-    if (islem === "arsiv") {
+    if (action === "read") mailOkunan.delete(m.id);
+    const g = mailV?.list.find((x) => x.id === m.id);
+    if (action === "archive") {
       mailArsiv.delete(m.id);
       if (!g && i >= 0) {
-        mailV.liste.splice(Math.min(i, mailV.liste.length), 0, m);
-        if (yeni) mailSay(1, m.hesap);
+        mailV.list.splice(Math.min(i, mailV.list.length), 0, m);
+        if (yeni) mailSay(1, m.account);
       }
-    } else if (g && g.yeni !== yeni) {
-      g.yeni = yeni;
-      mailSay(yeni ? 1 : -1, m.hesap);
+    } else if (g && g.unread !== yeni) {
+      g.unread = yeni;
+      mailSay(yeni ? 1 : -1, m.account);
     }
     mailCiz();
     if (r.status === "no_permission")
       tost(L("Update the Google permission for this"), L("Update permission"), () => bagla("google"));
     else tost(L("Could not do it: ") + r.status);
   }
-  var mailOkundu = (m, sessiz) => mailIslem(m, "okundu", sessiz);
-  var mailOutlook = (m) => !!m && !m.zincir && "link" in m;
+  var mailOkundu = (m, sessiz) => mailIslem(m, "read", sessiz);
+  var mailOutlook = (m) => !!m && !m.thread && "link" in m;
   var mailAc = (m) => {
     if (!m) return;
     if (mailOutlook(m)) {
@@ -10029,9 +10029,9 @@ const gunesO = () => {
       });
       return mailOkundu(m, true);
     }
-    if (/^[0-9a-z]+$/i.test(m.zincir)) {
+    if (/^[0-9a-z]+$/i.test(m.thread)) {
       api("/api/open", {
-        url: "https://mail.google.com/mail/u/" + (m.hesap ? encodeURIComponent(m.hesap) : "0") + "/#inbox/" + m.zincir
+        url: "https://mail.google.com/mail/u/" + (m.account ? encodeURIComponent(m.account) : "0") + "/#inbox/" + m.thread
       });
       mailOkundu(m, true);
     }
@@ -10040,8 +10040,8 @@ const gunesO = () => {
     menu(x, y, [
       [mailOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => mailAc(m)],
       null,
-      m.yeni ? [L("Mark as read"), () => mailIslem(m, "okundu")] : [L("Mark as unread"), () => mailIslem(m, "okunmadi")],
-      [L("Archive"), () => mailIslem(m, "arsiv")],
+      m.unread ? [L("Mark as read"), () => mailIslem(m, "read")] : [L("Mark as unread"), () => mailIslem(m, "unread")],
+      [L("Archive"), () => mailIslem(m, "archive")],
       null,
       kartAltMenu("mail")
     ]);
@@ -10058,7 +10058,7 @@ const gunesO = () => {
       }
       if (e.target.closest("[data-mbagla]")) return postaEkle();
       const b = e.target.closest("[data-m]");
-      mailAc(b && mailV?.liste[+b.dataset.m]);
+      mailAc(b && mailV?.list[+b.dataset.m]);
     };
     $("#mailYenile").onclick = () => mail(true);
   }

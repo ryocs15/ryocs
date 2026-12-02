@@ -207,14 +207,14 @@ export function postaBekle(tur: string, bas: number) {
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + tur, {});
   d.yokla = setInterval(async () => {
     const c = await api('/api/config'),
-      y = (c.data?.posta || []).find(
-        (h: { status: string; tur?: string; eklendi?: number }) =>
-          h.status === 'ok' && (h.tur || 'gmail') === tur && (+h.eklendi! || 0) >= bas,
+      y = (c.data?.mail_accounts || []).find(
+        (h: { status: string; type?: string; added?: number }) =>
+          h.status === 'ok' && (h.type || 'gmail') === tur && (+h.added! || 0) >= bas,
       );
     if (!d.open || !y) return;
     clearInterval(d.yokla);
     d.querySelector<HTMLElement>('.durum')!.innerHTML =
-      `<span class="tamam">✓</span><p>${esc(y.eposta)}${L(' added.')}</p>`;
+      `<span class="tamam">✓</span><p>${esc(y.email)}${L(' added.')}</p>`;
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
     mail(true);
     if ($('#ayarlar').open) ayarCiz();
@@ -281,7 +281,7 @@ export function initSetup() {
       ))
     )
       return;
-    await api('/api/posta_sil', { eposta: s });
+    await api('/api/mail/remove', { email: s });
     if (A('mailHesap') === s) delete S.ayar.mailHesap;
     ayarCiz();
     mail(true);

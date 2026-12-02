@@ -9,7 +9,7 @@ let cevap: any = { status: 'no_permission' },
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p.startsWith('/api/mail?')) return { json: async () => cevap };
-  if (p === '/api/mail_islem') {
+  if (p === '/api/mail/action') {
     okundu.push(JSON.parse(a.body).id);
     return { json: async () => okCevap };
   }
@@ -41,18 +41,18 @@ dogru('not connected', q('#mail').textContent.startsWith('Google connection is m
 cevap = {
   status: 'ok',
   data: {
-    okunmamis: 42,
-    liste: [
+    unread: 42,
+    list: [
       {
         id: 'a1',
-        konu: 'Toplantı <b>notu</b>',
-        kimden: '"Ali Veli" <ali@ornek.com>',
-        zincir: '18c2ab',
+        subject: 'Toplantı <b>notu</b>',
+        from: '"Ali Veli" <ali@ornek.com>',
+        thread: '18c2ab',
         t: Date.now() - 36e5,
-        yeni: true,
+        unread: true,
       },
-      { id: 'b2', konu: '', kimden: 'yalniz@ornek.com', zincir: 'kot/../x', t: null, yeni: true },
-      { id: 'c3', konu: 'Eski', kimden: 'x@y', zincir: 'c3', t: null, yeni: false },
+      { id: 'b2', subject: '', from: 'yalniz@ornek.com', thread: 'kot/../x', t: null, unread: true },
+      { id: 'c3', subject: 'Eski', from: 'x@y', thread: 'c3', t: null, unread: false },
     ],
   },
 };
@@ -81,58 +81,58 @@ acilan = null;
 q('#mail .hb:nth-child(2)').click();
 esit('bad thread id is not opened', [acilan, okundu.length], [null, 1]);
 okCevap = { status: 'no_permission' };
-R.mailMenu(10, 10, R.mailV.liste[1]);
+R.mailMenu(10, 10, R.mailV.list[1]);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Mark as read').click();
 await bek(50);
 esit(
   'menu: no permission puts it back',
   [
     okundu.at(-1),
-    R.mailV.liste[1].yeni,
+    R.mailV.list[1].unread,
     q('#mailSay').textContent,
     q('#tost').textContent.startsWith('Update the Google permission'),
   ],
   ['b2', true, '41', true],
 );
 okCevap = { status: 'ok' };
-R.mailMenu(10, 10, R.mailV.liste[1]);
+R.mailMenu(10, 10, R.mailV.list[1]);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Mark as read').click();
 await bek(50);
-esit('menu: marked read', [R.mailV.liste[1].yeni, q('#mailSay').textContent], [false, '40']);
+esit('menu: marked read', [R.mailV.list[1].unread, q('#mailSay').textContent], [false, '40']);
 cevap = {
   status: 'ok',
   data: {
-    okunmamis: 42,
-    liste: [
-      { id: 'a1', konu: 'x', kimden: 'a@b', zincir: '18c2ab', t: null, yeni: true },
-      { id: 'b2', konu: 'y', kimden: 'a@b', zincir: 'b2', t: null, yeni: true },
-      { id: 'c3', konu: 'Eski', kimden: 'x@y', zincir: 'c3', t: null, yeni: false },
+    unread: 42,
+    list: [
+      { id: 'a1', subject: 'x', from: 'a@b', thread: '18c2ab', t: null, unread: true },
+      { id: 'b2', subject: 'y', from: 'a@b', thread: 'b2', t: null, unread: true },
+      { id: 'c3', subject: 'Eski', from: 'x@y', thread: 'c3', t: null, unread: false },
     ],
   },
 };
 await R.mail(true);
 esit(
   'older refresh: marked mails stay read',
-  [R.mailV.liste.map((m: any) => m.yeni), q('#mailSay').textContent],
+  [R.mailV.list.map((m: any) => m.unread), q('#mailSay').textContent],
   [[false, false, false], '40'],
 );
 cevap = {
   status: 'ok',
   data: {
-    okunmamis: 40,
-    liste: [
-      { id: 'a1', konu: 'x', kimden: 'a@b', zincir: '18c2ab', t: null, yeni: false },
-      { id: 'b2', konu: 'y', kimden: 'a@b', zincir: 'b2', t: null, yeni: false },
-      { id: 'c3', konu: 'Eski', kimden: 'x@y', zincir: 'c3', t: null, yeni: false },
+    unread: 40,
+    list: [
+      { id: 'a1', subject: 'x', from: 'a@b', thread: '18c2ab', t: null, unread: false },
+      { id: 'b2', subject: 'y', from: 'a@b', thread: 'b2', t: null, unread: false },
+      { id: 'c3', subject: 'Eski', from: 'x@y', thread: 'c3', t: null, unread: false },
     ],
   },
 };
 await R.mail(true);
-cevap.data.okunmamis = 41;
-cevap.data.liste[0].yeni = true;
+cevap.data.unread = 41;
+cevap.data.list[0].unread = true;
 await R.mail(true);
-esit('made unread again in Gmail: bold again', [R.mailV.liste[0].yeni, q('#mailSay').textContent], [true, '41']);
-R.mailMenu(10, 10, R.mailV.liste[2]);
+esit('made unread again in Gmail: bold again', [R.mailV.list[0].unread, q('#mailSay').textContent], [true, '41']);
+R.mailMenu(10, 10, R.mailV.list[2]);
 esit(
   'read mail: unread and archive offered',
   [...q('#menu').querySelectorAll('button')].map((b) => b.textContent),
@@ -146,7 +146,7 @@ esit(
   [q('#mail').querySelectorAll('.hb').length, q('#mailAlt').textContent.endsWith(' · could not refresh')],
   [3, true],
 );
-cevap = { status: 'ok', data: { okunmamis: 0, liste: [] } };
+cevap = { status: 'ok', data: { unread: 0, list: [] } };
 await R.mail(true);
 esit('empty inbox', [q('#mail').textContent, q('#mailSay').textContent], ['The inbox is empty.', '']);
 

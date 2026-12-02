@@ -90,11 +90,11 @@ export async function ayarCiz() {
       : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.data.surum;
   gunYaz();
-  const pl = Array.isArray(c.data.posta) ? c.data.posta : [];
+  const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
   $('#aPosta').innerHTML = pl
-    .map((h: { tur?: string; eposta: string; status: string }) => {
-      const tur = h.tur === 'microsoft' ? 'microsoft' : 'gmail';
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L('Colour: ')}${esc(h.eposta)}" title="${L('Change its colour')}"></button>${esc(h.eposta)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L('Remove')}</button></div></div>`;
+    .map((h: { type?: string; email: string; status: string }) => {
+      const tur = h.type === 'microsoft' ? 'microsoft' : 'gmail';
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailRenk(h.email)}" aria-label="${L('Colour: ')}${esc(h.email)}" title="${L('Change its colour')}"></button>${esc(h.email)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L('Remove')}</button></div></div>`;
     })
     .join('');
   // Outlook is hidden until set up: Microsoft no longer lets a personal account register an app without an Azure directory

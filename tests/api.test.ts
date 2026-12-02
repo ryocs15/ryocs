@@ -21,21 +21,25 @@ assert.deepStrictEqual(set([...handle.matchAll(/(?:Ok|Err)\([ve]\) => json!\(\{(
 const reply = pages['types.ts'].match(/export interface Reply \{([\s\S]*?)\n\}/)![1];
 for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').test(reply), 'types.ts Reply: ' + k);
 
-// [functions of main.rs, every JSON name they write, names they read, page files, where those names must appear (not only as part of a longer one)]
+// [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['mail_action', '~isRead ~destinationId ~removeLabelIds ~addLabelIds', 'action account id', 'mail.ts'],
+  ['gmail_inbox', 'unread list id account subject from thread t preview', '', 'mail.ts types.ts'],
+  ['mail outlook_inbox', 'email ~main unread error list accounts id account subject from t preview link', '', 'mail.ts types.ts'],
 ];
 for (const [fns, writes, reads, files] of FIELDS) {
   const words = (s:string) => s.split(/\s+/).filter(Boolean);
   const body = words(fns).map(fn).join('\n');
   const written = set([...body.matchAll(/"(\w+)": |\w\["(\w+)"\] = /g)].map((m:any) => m[1] ?? m[2]));
-  assert.deepStrictEqual(written, set(words(writes)), fns + ': JSON names written by main.rs');
+  assert.deepStrictEqual(written, set(words(writes).map((w) => w.replace('~', ''))), fns + ': JSON names written by main.rs');
   for (const k of words(reads)) assert(body.includes(`"${k}"`), `${fns}: main.rs does not read "${k}"`);
   const text = words(files).map((f) => pages[f]).join('\n');
-  for (const k of [...words(writes), ...words(reads)]) assert(new RegExp(`[.?]${k}\\b|[{,]\\s*${k}\\s*[:,}]|^\\s*${k}\\??:|[?&]${k}=`, 'm').test(text), `${files}: the page does not use "${k}" of ${fns}`);
+  for (const k of [...words(writes), ...words(reads)].filter((w) => !w.startsWith('~'))) assert(new RegExp(`[.?]${k}\\b|[{,]\\s*${k}\\s*[:,}]|^\\s*${k}\\??:|[?&]${k}=`, 'm').test(text), `${files}: the page does not use "${k}" of ${fns}`);
 }
 
 // words the server answers that the page acts on
 const VALUES: [string, string][] = [
+  ['read unread archive', 'mail.ts'],
   ['no_credentials not_connected no_permission', 'core.ts setup.ts settings.ts mail.ts'],
 ];
 for (const [values, files] of VALUES) for (const v of values.split(' ')) {

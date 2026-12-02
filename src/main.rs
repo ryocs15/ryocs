@@ -1468,12 +1468,12 @@ fn config_get() -> Value {
         "spotify_id": c["spotify"]["client_id"].as_str().unwrap_or(""),
         "google_izin": google_full_permission(), // whether the calendar list permission was granted too
         "google": account_state("google"), "spotify": account_state("spotify"),
-        // Outlook: only whether the app registration is there (the accounts are in "posta")
+        // Outlook: only whether the app registration is there (the accounts are in "mail_accounts")
         "microsoft": if creds("microsoft").is_ok() { "ok" } else { "no_credentials" },
         "microsoft_id": c["microsoft"]["client_id"].as_str().unwrap_or(""),
         // extra mail accounts: address, Gmail or Outlook, and whether they still work
-        "posta": t[stored::tokens::MAIL].as_object().into_iter().flatten()
-            .map(|(e, v)| json!({ "eposta": e, "tur": mail_kind(v), "eklendi": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
+        "mail_accounts": t[stored::tokens::MAIL].as_object().into_iter().flatten()
+            .map(|(e, v)| json!({ "email": e, "type": mail_kind(v), "added": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
                 "status": if v["refresh_token"].is_string() { "ok" } else { "not_connected" } })).collect::<Vec<_>>(),
         "surum": env!("CARGO_PKG_VERSION"),
         "kisayol": tray::shortcut(),
@@ -1623,7 +1623,7 @@ fn add_mail_account(kind: &str, mut t: Value) -> Result<(), String> {
     Ok(())
 }
 fn remove_mail_account(b: &str) -> Result<Value, String> {
-    let e = serde_json::from_str::<Value>(b).ok().and_then(|v| v["eposta"].as_str().map(String::from)).ok_or("eposta yok")?;
+    let e = serde_json::from_str::<Value>(b).ok().and_then(|v| v["email"].as_str().map(String::from)).ok_or("eposta yok")?;
     update_tokens(|all| { all[stored::tokens::MAIL].as_object_mut().map(|o| o.remove(&e)); })?;
     Ok(Value::Null)
 }
@@ -1953,7 +1953,7 @@ fn is_mail_id(i: &str) -> bool {
 /// Gmail: unread count in the inbox and the headers of the last `n` inbox messages (card setting, 15 by default), each with its unread state.
 /// Reading works with the old gmail.readonly permission too; marking as read needs gmail.modify ("no_permission" otherwise).
 /// All accounts: the main Google one (its failure is the card's error, as before) and the extra Gmail accounts (each fetched at
-/// the same time; a failing one is reported in "hesaplar" and the others still come). Mail of all accounts, newest first.
+/// the same time; a failing one is reported in "accounts" and the others still come). Mail of all accounts, newest first.
 fn mail(n: usize) -> Result<Value, String> {
     let n = &n.clamp(5, 50).to_string();
     // without a main Google account the extra accounts (e.g. Outlook only) still show
@@ -1979,22 +1979,22 @@ fn mail(n: usize) -> Result<Value, String> {
     });
     let (mut accounts, mut list, mut total) = (vec![], vec![], 0);
     if let Some(a) = a.transpose()? {
-        accounts.push(json!({ "eposta": main_address, "ana": true, "okunmamis": a["okunmamis"] }));
-        list = a["liste"].as_array().cloned().unwrap_or_default();
-        total = a["okunmamis"].as_u64().unwrap_or(0);
+        accounts.push(json!({ "email": main_address, "main": true, "unread": a["unread"] }));
+        list = a["list"].as_array().cloned().unwrap_or_default();
+        total = a["unread"].as_u64().unwrap_or(0);
     }
     for (e, r) in extra {
         match r {
             Ok(v) => {
-                total += v["okunmamis"].as_u64().unwrap_or(0);
-                accounts.push(json!({ "eposta": e, "okunmamis": v["okunmamis"] }));
-                list.extend(v["liste"].as_array().cloned().unwrap_or_default());
+                total += v["unread"].as_u64().unwrap_or(0);
+                accounts.push(json!({ "email": e, "unread": v["unread"] }));
+                list.extend(v["list"].as_array().cloned().unwrap_or_default());
             }
-            Err(h) => accounts.push(json!({ "eposta": e, "hata": h })),
+            Err(h) => accounts.push(json!({ "email": e, "error": h })),
         }
     }
     list.sort_by_key(|m| std::cmp::Reverse(m["t"].as_i64().unwrap_or(0)));
-    Ok(json!({ "okunmamis": total, "liste": list, "hesaplar": accounts }))
+    Ok(json!({ "unread": total, "list": list, "accounts": accounts }))
 }
 /// An Outlook message id as Graph gives it (base64-like); anything else never reaches a URL.
 fn is_outlook_id(i: &str) -> bool {
@@ -2020,16 +2020,16 @@ fn outlook_inbox(account: &str, auth: &str, n: &str) -> Result<Value, String> {
     let list: Vec<Value> = l["value"].as_array().into_iter().flatten().filter(|m| m["id"].as_str().is_some_and(is_outlook_id)).map(|m| {
         let (name, address) = (m["from"]["emailAddress"]["name"].as_str().unwrap_or(""), m["from"]["emailAddress"]["address"].as_str().unwrap_or(""));
         json!({
-            "id": m["id"], "hesap": account, "konu": m["subject"].as_str().unwrap_or(""),
-            "kimden": if name.is_empty() { address.to_string() } else { format!("\"{name}\" <{address}>") },
-            "t": m["receivedDateTime"].as_str().and_then(iso_ms), "yeni": m["isRead"] == false,
-            "ozet": m["bodyPreview"].as_str().map(|t| t.chars().take(200).collect::<String>()),
+            "id": m["id"], "account": account, "subject": m["subject"].as_str().unwrap_or(""),
+            "from": if name.is_empty() { address.to_string() } else { format!("\"{name}\" <{address}>") },
+            "t": m["receivedDateTime"].as_str().and_then(iso_ms), "unread": m["isRead"] == false,
+            "preview": m["bodyPreview"].as_str().map(|t| t.chars().take(200).collect::<String>()),
             "link": m["webLink"].as_str().filter(|u| u.starts_with("https://outlook.")),
         })
     }).collect();
-    Ok(json!({ "okunmamis": inbox["unreadItemCount"], "liste": list }))
+    Ok(json!({ "unread": inbox["unreadItemCount"], "list": list }))
 }
-/// One mailbox: unread count in the inbox and the last `n` inbox messages; each message carries its account ("hesap").
+/// One mailbox: unread count in the inbox and the last `n` inbox messages; each message carries its account.
 fn gmail_inbox(account: &str, auth: &str, n: &str) -> Result<Value, String> {
     let g = "https://gmail.googleapis.com/gmail/v1/users/me";
     let inbox = body(AGENT.get(&format!("{g}/labels/INBOX")).query("fields", "messagesUnread").set("Authorization", auth).call())?;
@@ -2057,36 +2057,36 @@ fn gmail_inbox(account: &str, auth: &str, n: &str) -> Result<Value, String> {
     let header = |m: &Value, name: &str| m["payload"]["headers"].as_array().into_iter().flatten()
         .find(|h| h["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(name))).and_then(|h| h["value"].as_str()).unwrap_or("").to_string();
     let list: Vec<Value> = messages.iter().map(|m| json!({
-        "id": m["id"], "hesap": account, "konu": header(m, "Subject"), "kimden": header(m, "From"),         "zincir": m["threadId"], "t": m["internalDate"].as_str().and_then(|t| t.parse::<i64>().ok()),
-        "yeni": m["id"].as_str().is_some_and(|i| unread.iter().any(|o| o == i)),
-        "ozet": m["snippet"].as_str().map(|t| t.chars().take(200).collect::<String>()),
+        "id": m["id"], "account": account, "subject": header(m, "Subject"), "from": header(m, "From"), "thread": m["threadId"], "t": m["internalDate"].as_str().and_then(|t| t.parse::<i64>().ok()),
+        "unread": m["id"].as_str().is_some_and(|i| unread.iter().any(|o| o == i)),
+        "preview": m["snippet"].as_str().map(|t| t.chars().take(200).collect::<String>()),
     })).collect();
-    Ok(json!({ "okunmamis": inbox["messagesUnread"], "liste": list }))
+    Ok(json!({ "unread": inbox["messagesUnread"], "list": list }))
 }
 
 /// Changes one message's labels: read (UNREAD off), unread (UNREAD on) or archive (INBOX off, it stays in All Mail).
 /// These are the only changes RYOCS makes in the mailbox: nothing is deleted or sent.
 fn mail_action(req_body: &str) -> Result<Value, String> {
     let v: Value = serde_json::from_str(req_body).map_err(|e| e.to_string())?;
-    let action = v["islem"].as_str().unwrap_or("okundu");
-    let account = v["hesap"].as_str().unwrap_or("");
+    let action = v["action"].as_str().unwrap_or("read");
+    let account = v["account"].as_str().unwrap_or("");
     // Outlook: Graph marks with isRead and archives by moving to the Archive folder
     if mail_kind(&read_tokens()[stored::tokens::MAIL][account]) == "microsoft" {
         let id = v["id"].as_str().filter(|i| is_outlook_id(i)).ok_or("geçersiz id")?;
         let u = format!("https://graph.microsoft.com/v1.0/me/messages/{}", url::form_urlencoded::byte_serialize(id.as_bytes()).collect::<String>());
         let auth = format!("Bearer {}", mail_token(account)?);
         match action {
-            "okundu" | "okunmadi" => body(AGENT.request("PATCH", &u).set("Authorization", &auth).send_json(json!({ "isRead": action == "okundu" })))?,
-            "arsiv" => body(AGENT.post(&format!("{u}/move")).set("Authorization", &auth).send_json(json!({ "destinationId": "archive" })))?,
+            "read" | "unread" => body(AGENT.request("PATCH", &u).set("Authorization", &auth).send_json(json!({ "isRead": action == "read" })))?,
+            "archive" => body(AGENT.post(&format!("{u}/move")).set("Authorization", &auth).send_json(json!({ "destinationId": "archive" })))?,
             _ => return Err("geçersiz işlem".into()),
         };
         return Ok(json!(true));
     }
     let id = v["id"].as_str().filter(|i| is_mail_id(i)).ok_or("geçersiz id")?;
     let change = match action {
-        "okundu" => json!({ "removeLabelIds": ["UNREAD"] }),
-        "okunmadi" => json!({ "addLabelIds": ["UNREAD"] }),
-        "arsiv" => json!({ "removeLabelIds": ["INBOX"] }),
+        "read" => json!({ "removeLabelIds": ["UNREAD"] }),
+        "unread" => json!({ "addLabelIds": ["UNREAD"] }),
+        "archive" => json!({ "removeLabelIds": ["INBOX"] }),
         _ => return Err("geçersiz işlem".into()),
     };
     // an extra account by its address; the main one when none is given or it is the main address
@@ -2577,9 +2577,9 @@ fn handle(mut req: Request) {
         install_update()
     } else if !post && path == "/api/mail" {
         mail(url::Url::parse(&format!("{ORIGIN}{url}")).ok().and_then(|u| u.query_pairs().find(|(k, _)| k == "n").and_then(|(_, v)| v.parse().ok())).unwrap_or(15))
-    } else if post && path == "/api/mail_islem" {
+    } else if post && path == "/api/mail/action" {
         mail_action(&b)
-    } else if post && path == "/api/posta_sil" {
+    } else if post && path == "/api/mail/remove" {
         remove_mail_account(&b)
     } else if let (false, "/api/kur" | "/api/kur_ecb") = (post, path) {
         let q = |k: &str| url.split_once('?').is_some_and(|(_, s)| url::form_urlencoded::parse(s.as_bytes()).any(|(a, b)| a == k && b == "1"));
@@ -3217,7 +3217,7 @@ mod tests {
         save_mail_account("is@gmail.com", Some(json!({ "access_token": "b", "expires_in": 3600 })), None);
         assert_eq!(read_tokens()["posta"]["is@gmail.com"]["refresh_token"], "r"); // a refresh without a new refresh token keeps the old one
         save_mail_account("is@gmail.com", None, None); // revoked: listed, to reconnect
-        assert_eq!(config_get()["posta"], json!([{ "eposta": "is@gmail.com", "tur": "gmail", "eklendi": 0, "status": "not_connected" }]));
+        assert_eq!(config_get()["mail_accounts"], json!([{ "email": "is@gmail.com", "type": "gmail", "added": 0, "status": "not_connected" }]));
         assert_eq!(mail_token("is@gmail.com"), Err("not_connected".into()));
         // the main account's address survives a token refresh, a new sign-in drops it
         save_token("google", json!({ "access_token": "x", "refresh_token": "r", "expires_in": 3600 }), None);
@@ -3226,11 +3226,11 @@ mod tests {
         assert_eq!(read_tokens()["google"]["eposta"], "ben@gmail.com");
         save_token("google", json!({ "access_token": "z", "refresh_token": "r2", "expires_in": 3600 }), None);
         assert!(read_tokens()["google"]["eposta"].is_null());
-        remove_mail_account(r#"{"eposta":"is@gmail.com"}"#).unwrap();
-        assert_eq!(config_get()["posta"], json!([]));
+        remove_mail_account(r#"{"email":"is@gmail.com"}"#).unwrap();
+        assert_eq!(config_get()["mail_accounts"], json!([]));
         // a renewal that was running while the account was removed or disconnected does not bring it back
         save_mail_account("is@gmail.com", Some(json!({ "access_token": "c" })), Some("r"));
-        assert_eq!(config_get()["posta"], json!([]));
+        assert_eq!(config_get()["mail_accounts"], json!([]));
         disconnect(&provider("google").unwrap()).unwrap();
         save_token("google", json!({ "access_token": "w" }), Some("r2"));
         assert!(read_tokens()["google"].is_null());
@@ -3464,7 +3464,7 @@ mod tests {
         assert_eq!(r, vec![json!({"id": "c"}), json!({"id": "a"})]);
         assert!(is_mail_id("18c2ab9F") && !is_mail_id("") && !is_mail_id("a/../b") && !is_mail_id(&"a".repeat(65)));
         assert!(mail_action(r#"{"id":"../labels"}"#).is_err_and(|e| e == "geçersiz id")); // refused before any request
-        assert!(mail_action(r#"{"id":"abc","islem":"sil"}"#).is_err_and(|e| e == "geçersiz işlem")); // nothing else, deleting least of all
+        assert!(mail_action(r#"{"id":"abc","action":"delete"}"#).is_err_and(|e| e == "geçersiz işlem")); // nothing else, deleting least of all
         assert_eq!(o.len(), 2);
     }
 

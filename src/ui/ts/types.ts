@@ -280,21 +280,21 @@ export interface CalInfo {
 // Mail list from the server: every item has an id; the other keys depend on the provider (Gmail / Outlook)
 export interface MailItem {
   id: string;
-  hesap?: string;
-  yeni?: boolean;
+  account?: string;
+  unread?: boolean;
   link?: string;
-  zincir?: string;
+  thread?: string;
   [k: string]: any;
 } // why: provider-specific keys
 export interface MailAccount {
-  eposta: string;
-  okunmamis: number;
+  email: string;
+  unread: number;
   [k: string]: any;
 } // why: as above
 export interface MailData {
-  liste: MailItem[];
-  okunmamis: number;
-  hesaplar?: MailAccount[];
+  list: MailItem[];
+  unread: number;
+  accounts?: MailAccount[];
   [k: string]: any;
 } // why: as above
 

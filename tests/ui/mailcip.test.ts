@@ -3,11 +3,11 @@
 const { dogru, bek } = RT;
 const f0 = window.fetch;
 const v = {
-  okunmamis: 3,
-  liste: [{ id: 'a', hesap: 'a@x.com', konu: 'Merhaba', kimden: 'x@y', t: Date.now(), yeni: true }],
-  hesaplar: [
-    { eposta: 'a@x.com', ana: true, okunmamis: 2 },
-    { eposta: 'b@x.com', okunmamis: 1 },
+  unread: 3,
+  list: [{ id: 'a', account: 'a@x.com', subject: 'Merhaba', from: 'x@y', t: Date.now(), unread: true }],
+  accounts: [
+    { email: 'a@x.com', main: true, unread: 2 },
+    { email: 'b@x.com', unread: 1 },
   ],
 };
 (window as any).fetch = async (p: any, a: any) =>
