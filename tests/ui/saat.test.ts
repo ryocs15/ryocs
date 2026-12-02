@@ -1,6 +1,6 @@
 // dil: tr
 // Clock card: alarms (once / every day, not at start, through do-not-disturb), next alarm line, text written only on change
-const { esit, dogru, q, bek } = RT;
+const { esit, q, bek } = RT;
 const bild: any = [];
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
@@ -81,7 +81,6 @@ await bek(50);
 esit('switch turns it off', R.S.alarmlar[0].acik, false);
 esit('switch named by its alarm', q('#sor [data-aa="0"]').getAttribute('aria-label'), '06:45 Koşu');
 // the clock texts are not rewritten when unchanged
-const ob = new MutationObserver(() => {});
 let n = 0;
 const ob2 = new MutationObserver((l) => (n += l.length));
 R.tick();

@@ -1,6 +1,6 @@
 // dil: en
 // Deleting a note keeps the open one open (B stays open when A on its left is deleted); the clock card's date line reads in order
-const { esit, q, bek } = RT;
+const { esit, bek } = RT;
 R.S.notlar = [
   { ad: 'A', metin: 'a' },
   { ad: 'B', metin: 'b' },

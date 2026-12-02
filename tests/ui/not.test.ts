@@ -31,7 +31,6 @@ esit(
   [['A', 'C', 'B'], 'A'],
 );
 // typing: the list is redrawn only when the first line changes
-const ilk = q('#nliste').innerHTML;
 let n = 0;
 const ob = new MutationObserver(() => n++);
 ob.observe(q('#nliste'), { childList: true, subtree: true });

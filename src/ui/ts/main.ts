@@ -43,9 +43,8 @@ import { hepsi, initLoad, yukle } from './load';
 import { gunDenetle, initUpdate } from './update';
 import { setters } from './test';
 import * as all from './all';
-// set by the inline scripts that run first (boot.ts in <head>, splash.ts at the top of <body>)
-// Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published first, so a failing
-// startup step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
+// Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published before the init
+// steps (the imported modules have already run), so a failing step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
 publish({ gizlendi, kapandi, pencereDurum, bagla, hepsi, kurulum, kaydetSimdi: () => kaydetSimdi() });
 // Static HTML text is written in Turkish; in English it is replaced once at startup (exact text and title/aria-label/placeholder/alt). Dynamic text uses L().
 if (DIL !== 'tr') {

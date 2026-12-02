@@ -102,7 +102,7 @@ def sayfa(test, dil):
 
 def strip_types(kaynak):
     """TypeScript -> JavaScript with esbuild (types are checked separately by tsc -p tsconfig.test.json)."""
-    r = subprocess.run('npx --no-install esbuild --loader=ts --target=esnext', shell=True, cwd=KOK, input=kaynak, capture_output=True, text=True, encoding='utf-8')
+    r = subprocess.run([os.path.join(KOK, 'node_modules', '.bin', 'esbuild.cmd'), '--loader=ts', '--target=esnext'], input=kaynak, capture_output=True, text=True, encoding='utf-8')
     assert r.returncode == 0, r.stderr
     return r.stdout
 
@@ -140,6 +140,8 @@ def sozdizimi():
     r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
     os.remove(f.name)
     # a line comment that ran into the next statement silently disables it (the hourly update check and the weather refresh were lost this way)
+    # read from the sources: the bundler drops comments
+    s = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
     yutulan = [m.group(0)[:120] for m in re.finditer(r'(?<![:"\'\\])//[^\n]*?(?:setInterval|setTimeout|addEventListener)\(', s)]
     for y in yutulan:
         print('FAIL code inside a // comment: ' + y)

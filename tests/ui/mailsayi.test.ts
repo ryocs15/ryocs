@@ -1,6 +1,6 @@
 // dil: tr
 // Gmail card setting: how many emails per account are fetched (5–50, 15 by default); a change refetches with the new count
-const { esit, dogru, q, bek } = RT;
+const { esit, dogru, bek } = RT;
 const istek: any = [];
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {

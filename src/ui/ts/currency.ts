@@ -7,7 +7,6 @@ import { A, S, kaydet } from './state';
 import { oncesi } from './apps';
 import { kartAcik } from './cards';
 import { setters } from './test';
-import type { MenuItem } from './types';
 // Currency and gold: USD/EUR from the TCMB daily rate (renewed at 15:30 on working days; on weekends the last working day),
 // gram gold is computed from the gold-api.com ounce price (ounce × dollar ÷ 31.1035). The last successful data is in localStorage.
 // Rates: TCMB gives {s,a,e} objects per currency, ECB plain numbers (see kurAyir / ecbAyir)

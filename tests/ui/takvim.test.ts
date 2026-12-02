@@ -1,6 +1,6 @@
 // dil: tr
 // Calendar: reminder lead time, join meeting / open in Maps in the details, arrow keys in the month grid
-const { esit, dogru, q, bek } = RT;
+const { esit, q, bek } = RT;
 const acilan: any = [],
   bild: any = [];
 const f0 = window.fetch;

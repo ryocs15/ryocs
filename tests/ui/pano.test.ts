@@ -1,6 +1,6 @@
 // dil: tr
 // Clipboard card: only the version is polled, pin and delete from the menu, the time of each copy
-const { esit, dogru, q, bek } = RT;
+const { esit, q, bek } = RT;
 const istek: any = [];
 let liste: any = [],
   surum = 5;
