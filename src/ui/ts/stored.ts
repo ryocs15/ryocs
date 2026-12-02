@@ -13,6 +13,8 @@ const names = (pairs: [string, string][]): Names => {
   const load = new Map(pairs),
     save = new Map(pairs.map(([s, en]) => [en, s]));
   if (save.size !== load.size) throw new Error('two stored names share one English name');
+  // "~" marks unknown words, and JavaScript moves number-like keys to the front of an object
+  if ([...save.keys()].some((en) => /^(~|\d+$)/.test(en))) throw new Error('not usable as an English name');
   return { load, save };
 };
 // { stored name: [English name, shape of its value] }
@@ -44,11 +46,14 @@ export function translate(shape: Shape, v: unknown, save = false): unknown {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
   // Object.fromEntries defines the keys, so a saved "__proto__" stays plain data
   return Object.fromEntries(
-    Object.entries(v).map(([k, x]) => {
-      if (shape.kind === 'record') return [k, translate(shape.of, x, save)];
+    Object.entries(v).flatMap(([k, x]) => {
+      if (shape.kind === 'record') return [[k, translate(shape.of, x, save)]];
+      // a stored name the page still holds next to its English one: the English one is saved
+      const en = save && !shape.save.has(k) && shape.load.get(k);
+      if (en && Object.hasOwn(v, en)) return [];
       const to = word(shape, k, save),
         of = shape.of.get(save ? to : k);
-      return [to, of ? translate(of, x, save) : x];
+      return [[to, of ? translate(of, x, save) : x]];
     }),
   );
 }

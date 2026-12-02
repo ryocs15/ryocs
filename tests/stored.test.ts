@@ -36,6 +36,12 @@ same(save(load(odd)), odd, '__proto__ and constructor');
 assert.strictEqual(load(odd).surum, undefined); assert.strictEqual(Object.getPrototypeOf(load(odd)), Object.prototype);
 // two stored names must not share one English name
 assert.throws(() => objectOf({ a: ['x'], b: ['x'] })); assert.throws(() => valuesOf({ a: 'x', b: 'x' }));
+// "~" marks unknown words and JavaScript moves number-like keys to the front: neither may start an English name
+for (const en of ['~b', '7']) { assert.throws(() => objectOf({ a: [en] })); assert.throws(() => valuesOf({ a: en })); }
+// the page still writing a stored name that has an English one: the English one is saved, whatever the order
+for (const o of [{ language: 'tr', dil: 'en' }, { dil: 'en', language: 'tr' }]) same(save({ settings: o }), { ayar: { dil: 'tr' } }, 'leftover stored name');
+same(save({ tasks: [{ text: 'a', t: 'new', x: 3 }] }), { gorevler: [{ t: 'a', x: 'new' }] }, 'leftover stored name, swapped names');
+same(save({ settings: { dil: 'en' } }), { ayar: { dil: 'en' } }, 'leftover stored name alone');
 // saving must not change the page's own state
 const page = load({ surum: 1, gorevler: [{ tek: 'gun' }], ayar: { kart: { a: { boy: 1 } } } }), before = copy(page);
 const out = save(page); out.surum = 9; out.gorevler[0].tek = 'ay'; out.ayar.kart.a.boy = 9;
@@ -59,6 +65,27 @@ for (const f of fs.readdirSync(dir).filter((f:any) => f.endsWith('.json'))) {
   same(n, kept, f + ': save changed the state');
 }
 
+// after loading, the full example has exactly the fields of types.ts, at every level: a name changed in only one of SHAPE and types.ts shows here
+const types = fs.readFileSync(src + 'types.ts', 'utf8').replace(/\r\n/g, '\n');
+const fieldsOf = (body:any) => [...body.matchAll(/(\w+)\??: ((?:\{[^}]*\}|[^;{])+);?/g)].map((m:any) => [m[1], m[2].trim()]);
+const ifaces = Object.fromEntries([...types.matchAll(/export interface (\w+) \{\n([\s\S]*?)\n\}/g)].map((m:any) => [m[1], fieldsOf(m[2].replace(/\/\/.*/g, ''))]));
+const wanted:any = {}, seen:any = {};
+const walk = (type:any, v:any, at:any):void => {
+  let m;
+  if ((m = type.match(/^\(?(.+?)\)?\[\]$/))) { if (Array.isArray(v)) for (const x of v) walk(m[1], x, at + '[]'); return; }
+  if ((m = type.match(/^Record<string, (.+)>$/))) { for (const x of Object.values(v ?? {})) walk(m[1], x, at + '{}'); return; }
+  if (type.includes(' | ') && !type.startsWith('{')) { for (const x of type.split(' | ')) if (ifaces[x] && v && typeof v === 'object') walk(x, v, at); return; }
+  const fields = type.startsWith('{') ? fieldsOf(type.slice(1, -1)) : ifaces[type];
+  if (!fields || !v || typeof v !== 'object') return;
+  if (ifaces[type]) at = type; // one type may be used in several places
+  wanted[at] = fields.map((f:any) => f[0]); (seen[at] ??= new Set());
+  for (const k of Object.keys(v)) seen[at].add(k);
+  for (const [k, t] of fields) walk(t, v[k], at + '.' + k);
+};
+walk('State', fromStored(read('data-1.2.json')), 'State');
+assert(Object.keys(wanted).length > 15, 'types.ts was not read');
+for (const at in wanted) assert.deepStrictEqual([...seen[at]].filter((k:any) => !k.startsWith('future')).sort(), wanted[at].sort(), at + ': fields of types.ts and of the loaded example');
+
 // the page loads and saves only through the translation
 const calls = Object.entries(code).flatMap(([f, c]:any) => c.split('\n').filter((l:any) => l.includes('/api/state')).map((l:any) => f + ' ' + l.trim()));
 assert.deepStrictEqual(calls.map((c:any) => c.replace(/.*?(\w+\.ts).*?(api\("\/api\/state"(?:, toStored\(S\))?\)).*/, '$1 $2')), ['load.ts api("/api/state")', 'state.ts api("/api/state", toStored(S))']);
@@ -66,7 +93,7 @@ assert(code['load.ts'].includes('setS(normal(fromStored(r.veri)))'), 'load.ts: f
 
 // the import check looks at the saved format
 for (const v of [{ todos: [] }, { notlar: [] }, { notes: 'old' }]) assert(looksLikeSave(v));
-for (const v of [null, 5, 'x', [], {}, { todos: 1 }, { notlar: {} }, { notes: 1 }]) assert(!looksLikeSave(v));
+for (const v of [null, 5, 'x', [], Object.assign([], { todos: [] }), {}, { todos: 1 }, { notlar: {} }, { notes: 1 }]) assert(!looksLikeSave(v));
 
 // the browser storage keys are on users' computers: a renamed one silently loses a setting. * is a changing part.
 const keys = new Set<string>();
