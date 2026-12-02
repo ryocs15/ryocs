@@ -45,7 +45,7 @@ durum = {
           : p === '/api/spotify/queue'
             ? { queue: [] }
             : null;
-    return { json: async () => ({ durum: 'ok', veri: v }) };
+    return { json: async () => ({ status: 'ok', data: v }) };
   }
   return f0(p, a);
 };
@@ -127,7 +127,7 @@ q('#menu').hidePopover();
 {
   const f1 = window.fetch;
   (window as any).fetch = async (p: any, a: any) =>
-    p === '/api/spotify/seek' ? { json: async () => ({ durum: '403: premium' }) } : f1(p, a);
+    p === '/api/spotify/seek' ? { json: async () => ({ status: '403: premium' }) } : f1(p, a);
   durum = { ...durum, is_playing: false, progress_ms: 20000 };
   R.set({ spSon: '' });
   await R.spotify('');

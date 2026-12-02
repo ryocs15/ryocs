@@ -18,8 +18,8 @@ const m = (id: any, h: any, konu: any, dk: any, yeni: any) => ({
   yeni,
 });
 let cevap: any = {
-  durum: 'ok',
-  veri: {
+  status: 'ok',
+  data: {
     okunmamis: 3,
     liste: [
       m('b', 'is@gmail.com', 'İş 1', 3, true),
@@ -35,13 +35,13 @@ let cevap: any = {
   },
 };
 let ayar: any = {
-  durum: 'ok',
-  veri: {
+  status: 'ok',
+  data: {
     google: 'ok',
     spotify: 'kimlik_yok',
     posta: [
-      { eposta: 'is@gmail.com', durum: 'ok' },
-      { eposta: 'eski@gmail.com', durum: 'bagli_degil' },
+      { eposta: 'is@gmail.com', status: 'ok' },
+      { eposta: 'eski@gmail.com', status: 'bagli_degil' },
     ],
     kisayollar: [],
     surum: 'x',
@@ -53,20 +53,20 @@ let ayar: any = {
   if (p.startsWith('/api/mail?')) return j(cevap);
   if (p === '/api/mail_islem') {
     islem.push(JSON.parse(a.body));
-    return j({ durum: 'ok' });
+    return j({ status: 'ok' });
   }
   if (p === '/api/open') {
     acilan = JSON.parse(a.body).url;
-    return j({ durum: 'ok' });
+    return j({ status: 'ok' });
   }
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
-    return j({ durum: 'ok' });
+    return j({ status: 'ok' });
   }
   if (p === '/api/config') return j(ayar);
   if (p === '/api/posta_sil') {
     silinen.push(JSON.parse(a.body).eposta);
-    return j({ durum: 'ok' });
+    return j({ status: 'ok' });
   }
   return f0(p, a);
 };
@@ -96,18 +96,18 @@ dogru('reconnect offered', q('#mail').textContent.includes('bağlantısı koptu'
 q('#mail [data-mh=""]').click();
 esit('back to all', R.S.ayar.mailHesap, undefined);
 // new mail notification names the account
-cevap.veri.liste = [m('e', 'is@gmail.com', 'Yeni teklif', 0, true), ...cevap.veri.liste];
+cevap.data.liste = [m('e', 'is@gmail.com', 'Yeni teklif', 0, true), ...cevap.data.liste];
 await R.mail(true);
 await bek(30);
 esit('notification says the account', bildirim.at(-1)?.baslik, 'Yeni mail · is@gmail.com');
 // a newly added account: its unread inbox is remembered, not announced
 const n0 = bildirim.length;
-cevap.veri.liste = [
-  ...cevap.veri.liste,
+cevap.data.liste = [
+  ...cevap.data.liste,
   m('y1', 'yeni@gmail.com', 'Eski okunmamış', 200, true),
   m('y2', 'yeni@gmail.com', 'Bir tane daha', 300, true),
 ];
-cevap.veri.hesaplar = [...cevap.veri.hesaplar, { eposta: 'yeni@gmail.com', okunmamis: 2 }];
+cevap.data.hesaplar = [...cevap.data.hesaplar, { eposta: 'yeni@gmail.com', okunmamis: 2 }];
 await R.mail(true);
 await bek(30);
 esit('added account: no burst of notifications', bildirim.length, n0);
@@ -128,8 +128,8 @@ esit('removed', silinen, ['is@gmail.com']);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // Outlook: opens its own web link, the menu says Outlook, the action carries the account
 cevap = {
-  durum: 'ok',
-  veri: {
+  status: 'ok',
+  data: {
     okunmamis: 1,
     liste: [
       {
@@ -197,7 +197,7 @@ R.mailRenkSifirla('ben@outlook.com');
 esit('default again', R.S.ayar.mailRenk, undefined);
 delete R.S.ayar.mailHesap;
 // Outlook setup: the guide opens with the redirect address to copy, a wrong ID is refused
-ayar.veri.microsoft = 'kimlik_yok';
+ayar.data.microsoft = 'kimlik_yok';
 await R.postaEkle('microsoft');
 await bek(80);
 dogru('guide with the redirect address', q('#sor').textContent.includes('http://localhost:8765/callback/microsoft'));
@@ -208,19 +208,19 @@ dogru('wrong ID refused', q('#sor .hata').textContent.startsWith('Uygulama (iste
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // waiting for a sign-in: an account that was already connected does not count, one added after the dialog opened does
 const bas = Math.floor(Date.now() / 1000);
-ayar.veri.posta = [{ eposta: 'eski@outlook.com', tur: 'microsoft', durum: 'ok', eklendi: bas - 500 }];
+ayar.data.posta = [{ eposta: 'eski@outlook.com', tur: 'microsoft', status: 'ok', eklendi: bas - 500 }];
 R.postaBekle('microsoft', bas);
 await bek(1700);
 dogru('an old account is not taken as the new one', !q('#sor').textContent.includes('eklendi'));
-ayar.veri.posta.push({ eposta: 'yeni@outlook.com', tur: 'microsoft', durum: 'ok', eklendi: bas + 1 });
+ayar.data.posta.push({ eposta: 'yeni@outlook.com', tur: 'microsoft', status: 'ok', eklendi: bas + 1 });
 await bek(1700);
 dogru('the new one is', q('#sor').textContent.includes('yeni@outlook.com eklendi'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 dogru('card is called Mail', q('[data-kart=mail] h2').textContent.startsWith('Mail'));
 // one account only (older answer without "hesaplar"): no chips, as before
 cevap = {
-  durum: 'ok',
-  veri: { okunmamis: 1, liste: [{ id: 'z', konu: 'Tek', kimden: 'a@b', zincir: 'zz', t: null, yeni: true }] },
+  status: 'ok',
+  data: { okunmamis: 1, liste: [{ id: 'z', konu: 'Tek', kimden: 'a@b', zincir: 'zz', t: null, yeni: true }] },
 };
 await R.mail(true);
 esit('single account: no chips', [cipler(), satir()], [[], ['Tek']]);

@@ -68,39 +68,39 @@ export async function ayarCiz() {
   $('#aMola').value = dk('mola') as unknown as string;
   $('#aHedef').value = (A('hedef') || 4) as unknown as string;
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
-  if (b.durum === 'ok') $('#aBaslat').setAttribute('aria-checked', b.veri);
-  if (y.durum === 'ok') {
+  if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
+  if (y.status === 'ok') {
     api('/api/esitle', {}).then(esitleYaz);
     $('#aYedekSec').innerHTML =
-      y.veri.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('') ||
+      y.data.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('') ||
       L('<option value="">No backups yet</option>');
-    $('#aGeri').disabled = !y.veri.length;
+    $('#aGeri').disabled = !y.data.length;
   }
-  if (c.durum !== 'ok') return;
-  if (document.activeElement !== $('#aSehir')) $('#aSehir').value = c.veri.sehir;
-  const ks = c.veri.kisayollar || [];
+  if (c.status !== 'ok') return;
+  if (document.activeElement !== $('#aSehir')) $('#aSehir').value = c.data.sehir;
+  const ks = c.data.kisayollar || [];
   $('#aKbd').innerHTML =
     ks.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
     `<option value="yok">${L('Off')}</option>`;
-  $('#aKbd').value = c.veri.kisayol ? String(ks.indexOf(c.veri.kisayol)) : 'yok';
-  $('#aKisa').textContent = c.veri.kisayol
+  $('#aKbd').value = c.data.kisayol ? String(ks.indexOf(c.data.kisayol)) : 'yok';
+  $('#aKisa').textContent = c.data.kisayol
     ? L('anywhere')
     : A('kisayol') === 'yok'
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
-  $('#surum').textContent = 'RYOCS ' + c.veri.surum;
+  $('#surum').textContent = 'RYOCS ' + c.data.surum;
   gunYaz();
-  const pl = Array.isArray(c.veri.posta) ? c.veri.posta : [];
+  const pl = Array.isArray(c.data.posta) ? c.data.posta : [];
   $('#aPosta').innerHTML = pl
-    .map((h: { tur?: string; eposta: string; durum: string }) => {
+    .map((h: { tur?: string; eposta: string; status: string }) => {
       const tur = h.tur === 'microsoft' ? 'microsoft' : 'gmail';
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L('Colour: ')}${esc(h.eposta)}" title="${L('Change its colour')}"></button>${esc(h.eposta)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.durum === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.durum === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L('Remove')}</button></div></div>`;
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L('Colour: ')}${esc(h.eposta)}" title="${L('Change its colour')}"></button>${esc(h.eposta)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L('Remove')}</button></div></div>`;
     })
     .join('');
   // Outlook is hidden until set up: Microsoft no longer lets a personal account register an app without an Azure directory
-  $('#k_microsoft').hidden = $('#b_outlook').hidden = c.veri.microsoft !== 'ok';
+  $('#k_microsoft').hidden = $('#b_outlook').hidden = c.data.microsoft !== 'ok';
   for (const p of ['google', 'spotify']) {
-    const d = c.veri[p],
+    const d = c.data[p],
       btn = $('#b_' + p)!;
     $('#h_' + p)!.textContent = HESAP[d];
     btn.textContent = d === 'ok' ? L('Disconnect') : d === 'kimlik_yok' ? L('Set up and connect') : L('Connect');
@@ -393,8 +393,8 @@ export function initSettings() {
   };
   dugmeSw('#aBaslat', async (on) => {
     const r = await api('/api/autostart', { on });
-    $('#aBaslat').setAttribute('aria-checked', r.durum === 'ok' && r.veri === true);
-    if (r.durum !== 'ok' || r.veri !== on) tost(L('Could not change the setting'));
+    $('#aBaslat').setAttribute('aria-checked', r.status === 'ok' && r.data === true);
+    if (r.status !== 'ok' || r.data !== on) tost(L('Could not change the setting'));
   });
   $('#aAd').onchange = (e) => adKaydet((e.target as HTMLInputElement).value);
   $('#aSehirL').onclick = () => listedenSec(false).then(ayarCiz);
@@ -434,7 +434,7 @@ export function initSettings() {
       )
         return;
       const r = await api('/api/disconnect/' + p, {});
-      tost(r.durum === 'ok' ? L('Disconnected') : String(r.durum).slice(0, 120));
+      tost(r.status === 'ok' ? L('Disconnected') : String(r.status).slice(0, 120));
       ayarCiz();
       takvimYenile();
       spotify();

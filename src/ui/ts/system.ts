@@ -11,7 +11,7 @@ export let cpuGecmis: number[] = [],
 export async function sistem() {
   if (!S || !kartAcik('sistem') || gizliMi()) return;
   const r = await api('/api/sistem'),
-    v = r.durum === 'ok' && r.veri;
+    v = r.status === 'ok' && r.data;
   if (!v) return ekYaz('#sistem', L('<p class="m">Could not read system info.</p>'));
   if (Date.now() - cpuSonT > 1e4) cpuGecmis = [];
   cpuSonT = Date.now();

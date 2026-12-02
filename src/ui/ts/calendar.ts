@@ -247,11 +247,11 @@ export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
     c = tCache.get(k);
   if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
   const r = await api('/api/calendar', { min: bas.toISOString(), max: son.toISOString(), tatil: tatilId() });
-  if (r.durum === 'ok') {
+  if (r.status === 'ok') {
     tCache.delete(k);
     tCache.set(k, { t: Date.now(), r });
     tSakla();
-  } else if (r.durum === 'kimlik_yok' || r.durum === 'bagli_degil') {
+  } else if (r.status === 'kimlik_yok' || r.status === 'bagli_degil') {
     tCache.clear();
     tSakla();
   } else if (c) return { ...c.r, eski: true }; // network error: keep showing the last known data
@@ -301,15 +301,15 @@ export function takvimCiz(r: Reply, bas: Date, son: Date) {
   if (icinde) takvimDenendi = true;
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')
     return; // refresh while the form is being typed
-  gBagli = r.durum === 'ok';
+  gBagli = r.status === 'ok';
   if (baglan(el, r, L('Google Calendar'), 'google')) {
     el.insertAdjacentHTML('afterbegin', L('<h2>Events</h2>'));
     return;
   }
-  takvimler = r.veri.takvimler || [];
-  eksikIzin = !!r.veri.eksik_izin;
+  takvimler = r.data.takvimler || [];
+  eksikIzin = !!r.data.eksik_izin;
   const gizli = gizliT();
-  evler = (r.veri.items || [])
+  evler = (r.data.items || [])
     .filter((e: CalEvent) => e.start && !gizli.includes(e._t))
     .sort((a: CalEvent, b: CalEvent) => (zaman(a) as unknown as number) - (zaman(b) as unknown as number));
   izgara();

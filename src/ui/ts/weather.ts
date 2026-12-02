@@ -407,11 +407,11 @@ export async function hava() {
     r = await api('/api/weather' + birimQ(1));
   havaDenendi = true;
   if (n !== havaNo) return; // a newer request was sent meanwhile (the city was just chosen): this answer may be for the old place
-  if (r.durum === 'ok') {
-    havaV = r.veri;
-    setHavaO({ t: Date.now(), v: r.veri });
+  if (r.status === 'ok') {
+    havaV = r.data;
+    setHavaO({ t: Date.now(), v: r.data });
     onbSakla();
-    const d = r.veri.daily;
+    const d = r.data.daily;
     try {
       localStorage.gunes = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
     } catch {}
@@ -419,7 +419,7 @@ export async function hava() {
     return havaDiger();
   }
   if (havaV) return; // network error: keep the last known forecast
-  const h = `${L('<h2>Weather</h2>')}${r.durum === AG_YOK ? agYok() : `<p class="m">${esc(String(r.durum).slice(0, 200))}</p>`}`;
+  const h = `${L('<h2>Weather</h2>')}${r.status === AG_YOK ? agYok() : `<p class="m">${esc(String(r.status).slice(0, 200))}</p>`}`;
   havaSerit = '';
   if (h !== havaSon) $('#hava').innerHTML = havaSon = h;
 }
@@ -451,8 +451,8 @@ export function initWeather() {
         const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
         setHavaYuk(false);
         hs.classList.remove('yuk');
-        if (r.durum !== 'ok') return tost(L('Could not load the weather: ') + y.ad);
-        havaC[s] = { t: Date.now(), v: r.veri };
+        if (r.status !== 'ok') return tost(L('Could not load the weather: ') + y.ad);
+        havaC[s] = { t: Date.now(), v: r.data };
       }
       setHavaSehir(s as string);
       return havaCiz();

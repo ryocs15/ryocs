@@ -21,8 +21,8 @@ const f0 = window.fetch;
   }
   return {
     json: async () => ({
-      durum: 'ok',
-      veri: b.surum === surum ? { acik: true, surum } : { acik: true, surum, liste: liste.map((x: any) => ({ ...x })) },
+      status: 'ok',
+      data: b.surum === surum ? { acik: true, surum } : { acik: true, surum, liste: liste.map((x: any) => ({ ...x })) },
     }),
   };
 };

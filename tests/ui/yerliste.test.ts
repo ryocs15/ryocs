@@ -16,14 +16,14 @@ const IL = [
 const KY = { ad: 'Köyceğiz', bolge: 'Muğla', ulke: 'Türkiye', lat: 36.978, lon: 28.724 },
   BD = { ad: 'Bodrum', bolge: 'Muğla', ulke: 'Türkiye', lat: 37.04, lon: 27.43 };
 (window as any).fetch = async (p: any, a: any) => {
-  const ok = (v: any) => ({ json: async () => ({ durum: 'ok', veri: v }) });
+  const ok = (v: any) => ({ json: async () => ({ status: 'ok', data: v }) });
   if (p === '/api/yerler') return ok(['DE', 'TR']);
   if (p === '/api/yerler?ulke=TR') return ok(IL);
   if (p === '/api/yerler?ulke=DE') return ok([{ kod: '02', id: '2951839', ad: 'Bayern' }]);
   if (p === '/api/yerler?ulke=TR&il=48') return ok(ILCE);
   if (p.startsWith('/api/yerler?ulke=')) return ok([]);
   if (p === '/api/yerler?id=8631961')
-    return idHata ? { json: async () => ({ durum: 'Could not reach the server' }) } : ok(KY);
+    return idHata ? { json: async () => ({ status: 'Could not reach the server' }) } : ok(KY);
   if (p === '/api/yerler?id=7733242') return ok(BD);
   if (p === '/api/yerler?id=323776') return ok({ ad: 'Antalya', bolge: '', ulke: 'Türkiye', lat: 36.9, lon: 30.7 });
   if (p === '/api/config' && a?.method === 'POST') {

@@ -81,9 +81,9 @@ export function detay(i: number) {
       takvim: e._t,
       id: b.dataset.sil === 'seri' ? e.recurringEventId : e.id,
     });
-    if (r.durum !== 'ok') {
+    if (r.status !== 'ok') {
       b.disabled = false;
-      return tost(L('Could not delete: ') + String(r.durum).slice(0, 120));
+      return tost(L('Could not delete: ') + String(r.status).slice(0, 120));
     }
     kapat(d);
     tost(b.dataset.sil === 'seri' ? L('All repeats deleted') : L('Event deleted'));
@@ -141,7 +141,7 @@ export async function etkDuzenle(e: CalEvent) {
     }
   }
   const r = await api('/api/calendar/edit', g);
-  if (r.durum !== 'ok') return tost(L('Could not save: ') + String(r.durum).slice(0, 120));
+  if (r.status !== 'ok') return tost(L('Could not save: ') + String(r.status).slice(0, 120));
   tost(L('Event updated'));
   takvimYenile();
 }
@@ -189,7 +189,7 @@ export async function onemliEkle(gun?: string | null) {
     tur: t,
     yil: d.getFullYear(),
   });
-  if (r.durum !== 'ok') return tost(L('Could not add: ') + String(r.durum).slice(0, 120));
+  if (r.status !== 'ok') return tost(L('Could not add: ') + String(r.status).slice(0, 120));
   tost(TUR[t] + ' ' + ad + L(' added') + (tek === 'yil' ? L(' (every year)') : ''));
   takvimYenile();
 }
@@ -219,9 +219,9 @@ export function initEventdialog() {
     }
     (e.target as HTMLButtonElement).disabled = true;
     const r = await api('/api/calendar/add', { summary: ad, start, end });
-    if (r.durum !== 'ok') {
+    if (r.status !== 'ok') {
       (e.target as HTMLButtonElement).disabled = false;
-      return tost(L('Could not add: ') + String(r.durum).slice(0, 120));
+      return tost(L('Could not add: ') + String(r.status).slice(0, 120));
     }
     tost(L('Event added'));
     setSecili(null);

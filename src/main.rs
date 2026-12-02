@@ -1353,7 +1353,7 @@ fn sync_request(b: &str) -> Result<Value, String> {
         if let Some(k) = k.as_ref() { sync_pull(k)?; d = "guncellendi"; }
     }
     if d == "ok" { sync_push(); }
-    Ok(json!({ "durum": d, "klasor": k, "acik": read_json(stored::file::SYNC)[stored::sync::ON] == true, "parola": onedrive_password().is_some() }))
+    Ok(json!({ "status": d, "klasor": k, "acik": read_json(stored::file::SYNC)[stored::sync::ON] == true, "parola": onedrive_password().is_some() }))
 }
 
 fn b64(b: &[u8]) -> String {
@@ -1474,7 +1474,7 @@ fn config_get() -> Value {
         // extra mail accounts: address, Gmail or Outlook, and whether they still work
         "posta": t[stored::tokens::MAIL].as_object().into_iter().flatten()
             .map(|(e, v)| json!({ "eposta": e, "tur": mail_kind(v), "eklendi": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
-                "durum": if v["refresh_token"].is_string() { "ok" } else { "bagli_degil" } })).collect::<Vec<_>>(),
+                "status": if v["refresh_token"].is_string() { "ok" } else { "bagli_degil" } })).collect::<Vec<_>>(),
         "surum": env!("CARGO_PKG_VERSION"),
         "kisayol": tray::shortcut(),
         "kisayollar": tray::names(),
@@ -2532,7 +2532,7 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/backups/restore" {
         restore_backup(&b)
     } else if post && path == "/api/import" {
-        serde_json::from_str::<Value>(&b).map_err(|e| e.to_string()).and_then(|v| replace_data(v["veri"].clone()))
+        serde_json::from_str::<Value>(&b).map_err(|e| e.to_string()).and_then(|v| replace_data(v["data"].clone()))
     } else if post && path == "/api/export" {
         export_data()
     } else if !post && path == "/api/config" {
@@ -2613,8 +2613,8 @@ fn handle(mut req: Request) {
         return send(req, 404, "text/plain", "yok".into());
     };
     let j = match out {
-        Ok(v) => json!({ "durum": "ok", "veri": v }),
-        Err(e) => json!({ "durum": e, "yol": dir().join(stored::file::CONFIG) }),
+        Ok(v) => json!({ "status": "ok", "data": v }),
+        Err(e) => json!({ "status": e, "path": dir().join(stored::file::CONFIG) }),
     };
     send(req, 200, "application/json; charset=utf-8", j.to_string());
 }
@@ -3217,7 +3217,7 @@ mod tests {
         save_mail_account("is@gmail.com", Some(json!({ "access_token": "b", "expires_in": 3600 })), None);
         assert_eq!(read_tokens()["posta"]["is@gmail.com"]["refresh_token"], "r"); // a refresh without a new refresh token keeps the old one
         save_mail_account("is@gmail.com", None, None); // revoked: listed, to reconnect
-        assert_eq!(config_get()["posta"], json!([{ "eposta": "is@gmail.com", "tur": "gmail", "eklendi": 0, "durum": "bagli_degil" }]));
+        assert_eq!(config_get()["posta"], json!([{ "eposta": "is@gmail.com", "tur": "gmail", "eklendi": 0, "status": "bagli_degil" }]));
         assert_eq!(mail_token("is@gmail.com"), Err("bagli_degil".into()));
         // the main account's address survives a token refresh, a new sign-in drops it
         save_token("google", json!({ "access_token": "x", "refresh_token": "r", "expires_in": 3600 }), None);
@@ -3354,7 +3354,7 @@ mod tests {
         let (od, local) = (root.join("od"), root.join("RYOCS").join("data.json"));
         fs::create_dir_all(&od).unwrap();
         let remote = od.join("RYOCS").join("data.json");
-        let d = |b: &str| sync_request(b).unwrap()["durum"].as_str().unwrap().to_string();
+        let d = |b: &str| sync_request(b).unwrap()["status"].as_str().unwrap().to_string();
         let plain = || dpapi_decrypt(&fs::read_to_string(&local).unwrap()).unwrap();
         write_json("data.json", &json!({"a": 1})).unwrap();
         assert!(fs::read_to_string(&local).unwrap().starts_with(DPAPI_PREFIX)); // encrypted on disk
@@ -3393,7 +3393,7 @@ mod tests {
         assert!(sync_request(r#"{"parola":"yanlis-parola"}"#).is_err()); // does not open the copy: refused
         assert_eq!(d(r#"{"parola":"yeni-parola-22"}"#), "ok");
         let v = sync_request(r#"{"parola":""}"#).unwrap(); // removed: the copy is plain again and sync goes on
-        assert_eq!((v["durum"].as_str(), v["parola"].as_bool()), (Some("ok"), Some(false)));
+        assert_eq!((v["status"].as_str(), v["parola"].as_bool()), (Some("ok"), Some(false)));
         assert_eq!(fs::read_to_string(&remote).unwrap(), plain());
         assert_eq!(d(r#"{"parola":"uzun-parola-1"}"#), "ok");
         fs::write(&remote, "bozuk").unwrap(); // remote file corrupt: local is kept, an error returns

@@ -98,16 +98,16 @@ export async function kur(zorla?: boolean) {
     son = kurUygun(kurV) ? kurV : null,
     capr = !son || [...kurKodlar(), ...(kurTR() ? [] : [b])].some((c) => !son.k[c] || son.w?.includes(c));
   const r = await api((kurTR() ? '/api/kur' : '/api/kur_ecb') + `?ag=${A('gumus') ? 1 : 0}&dunya=${capr ? 1 : 0}`),
-    x = r.veri || {},
+    x = r.data || {},
     v =
-      r.durum !== 'ok'
+      r.status !== 'ok'
         ? null
         : typeof x.tcmb === 'string'
           ? kurAyir(x.tcmb, x.ons, x.ag, x.dunya)
           : typeof x.ecb === 'string'
             ? ecbAyir(x.ecb, x.ons, x.ag, x.dunya)
             : null;
-  kurHata = !v && (r.durum === AG_YOK ? 'ag' : true);
+  kurHata = !v && (r.status === AG_YOK ? 'ag' : true);
   if (v) {
     if (!!v.ecb !== !!kurV?.ecb) kurV = null;
     v.ons ||= kurV?.ons || null;

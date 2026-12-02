@@ -6,7 +6,7 @@ const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/open') {
     acilan.push(JSON.parse(a.body).url);
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   return f0(p, a);
 };

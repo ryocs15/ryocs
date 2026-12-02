@@ -12,13 +12,13 @@ const once = R.gunListe(ob, 7);
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   if (p === '/api/ekran')
     return {
       json: async () => ({
-        durum: 'ok',
-        veri: {
+        status: 'ok',
+        data: {
           acik: true,
           bugun: R.gunStr(new Date()),
           gunler: {

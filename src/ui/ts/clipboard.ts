@@ -34,13 +34,13 @@ export async function pano() {
   if (S && kartAcik('pano') && !gizliMi()) panoCiz(await api('/api/pano', { surum: panoSurum }));
 }
 export function panoCiz(r: Reply) {
-  if (r.durum !== 'ok' || (!Array.isArray(r.veri?.liste) && r.veri?.surum !== panoSurum))
+  if (r.status !== 'ok' || (!Array.isArray(r.data?.liste) && r.data?.surum !== panoSurum))
     return ekYaz('#pano', L('<p class="m">Could not read the clipboard.</p>'));
-  if (Array.isArray(r.veri.liste)) {
-    panoL = r.veri.liste
+  if (Array.isArray(r.data.liste)) {
+    panoL = r.data.liste
       .map((x: string | { m: string }) => (typeof x === 'string' ? { m: x } : x))
       .filter((x: { m: string }) => typeof x?.m === 'string');
-    panoSurum = r.veri.surum || 0;
+    panoSurum = r.data.surum || 0;
   } else if (Date.now() - panoCizT < 6e4) return;
   panoCizT = Date.now();
   ekYaz(

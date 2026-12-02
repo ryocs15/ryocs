@@ -45,7 +45,7 @@ export async function havaDiger(zorla?: boolean) {
     const k = yerAnahtar(y);
     if (!zorla && havaC[k] && Date.now() - havaC[k].t < 9e5) continue;
     const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
-    if (r.durum === 'ok') havaC[k] = { t: Date.now(), v: r.veri };
+    if (r.status === 'ok') havaC[k] = { t: Date.now(), v: r.data };
   }
   if (!sehirler().some((y) => yerAnahtar(y) === havaSehir)) havaSehir = '';
   havaCiz();
@@ -63,8 +63,8 @@ export async function yerSec(metin: string) {
       .filter(Boolean);
   if (!ad) return null;
   const r = await api('/api/sehir_ara?q=' + encodeURIComponent(ad));
-  if (r.durum !== 'ok') return { hata: String(r.durum) };
-  let l = Array.isArray(r.veri) ? r.veri : [];
+  if (r.status !== 'ok') return { hata: String(r.status) };
+  let l = Array.isArray(r.data) ? r.data : [];
   if (!l.length) return { hata: L('Not found: ') + ad };
   if (ip.length) {
     const f = l.filter((y) => ip.every((i) => katla(y.bolge + ', ' + y.ulke).includes(i)));
@@ -92,7 +92,7 @@ export async function yerSec(metin: string) {
 export async function konumListe() {
   if ($('#sor2').open) return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
   const ul = await api('/api/yerler');
-  if (ul.durum !== 'ok') return { hata: String(ul.durum) };
+  if (ul.status !== 'ok') return { hata: String(ul.status) };
   const dn = (() => {
       try {
         return new Intl.DisplayNames([LOC], { type: 'region' });
@@ -130,7 +130,7 @@ export async function konumListe() {
           .map((y: GeoItem) => `<option value="${esc(y.id ?? y.kod)}" data-kod="${esc(y.kod)}">${esc(y.ad)}</option>`)
           .join('');
     };
-  doldur(su, sira(ul.veri.map((k: string) => ({ kod: k, id: k, ad: uAd(k) }))));
+  doldur(su, sira(ul.data.map((k: string) => ({ kod: k, id: k, ad: uAd(k) }))));
   su.value = u0;
   if (!su.value) su.selectedIndex = 0;
   let ni = 0,
@@ -140,9 +140,9 @@ export async function konumListe() {
       kod = si.selectedOptions[0]?.dataset.kod,
       r = kod
         ? await api(`/api/yerler?ulke=${encodeURIComponent(su.value)}&il=${encodeURIComponent(kod)}`)
-        : { veri: [] };
+        : { data: [] };
     if (k !== nc) return;
-    const l = Array.isArray(r.veri) ? r.veri : [];
+    const l = Array.isArray(r.data) ? r.data : [];
     doldur(sc, sira(l), '—');
     sc.closest('label')!.hidden = !l.length;
   };
@@ -150,7 +150,7 @@ export async function konumListe() {
     const k = ++ni,
       r = await api('/api/yerler?ulke=' + encodeURIComponent(su.value));
     if (k !== ni) return;
-    doldur(si, sira(Array.isArray(r.veri) ? r.veri : []));
+    doldur(si, sira(Array.isArray(r.data) ? r.data : []));
     await ilceler();
   };
   su.onchange = iller;
@@ -165,7 +165,7 @@ export async function konumListe() {
   S.ayar.yerUlke = su.value;
   kaydet();
   const r = await api('/api/yerler?id=' + encodeURIComponent(id));
-  return r.durum === 'ok' ? r.veri : { hata: String(r.durum) };
+  return r.status === 'ok' ? r.data : { hata: String(r.status) };
 }
 // "Pick from list" for the main city (ek: false) or an extra city
 export async function listedenSec(ek?: boolean) {
@@ -195,16 +195,16 @@ export async function konumDenetle() {
   if (kilitli) return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
   if (S && A('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c = await api('/api/config');
-  if (c.durum !== 'ok') return konumLog('config hata: ' + c.durum);
-  if (c.veri.konum !== false) return;
+  if (c.status !== 'ok') return konumLog('config hata: ' + c.status);
+  if (c.data.konum !== false) return;
   konumLog('yalnız ad kayıtlı');
-  const y = await yerSec(c.veri.sehir);
+  const y = await yerSec(c.data.sehir);
   if (!y) return konumLog('iptal (pencere kapandı)');
   if (y.hata) return konumLog('hata: ' + y.hata);
   konumLog('seçildi ' + [y.ad, y.bolge].filter(Boolean).join(', '));
   const r = await api('/api/config', { konum: y });
-  konumLog('kaydedildi ' + r.durum);
-  if (r.durum === 'ok') await hava();
+  konumLog('kaydedildi ' + r.status);
+  if (r.status === 'ok') await hava();
 }
 // why any: the text from the settings field, or an array of names/places
 export async function sehirlerKaydet(v: any) {
@@ -227,10 +227,10 @@ export async function sehirlerKaydet(v: any) {
     if (g.has(k)) continue;
     g.add(k);
     const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
-    if (r.durum === 'ok') {
+    if (r.status === 'ok') {
       const s = y.lat != null ? { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon } : y.ad;
       ok.push(s);
-      havaC[yerAnahtar(y)] = { t: Date.now(), v: r.veri };
+      havaC[yerAnahtar(y)] = { t: Date.now(), v: r.data };
     } else yok.push(t);
   }
   if (ok.length) S.ayar.sehirler = ok;
@@ -248,8 +248,8 @@ export async function sehirKaydet(sehir: string) {
 }
 export async function konumKaydet(y: Place) {
   const r = await api('/api/config', { konum: y });
-  tost(r.durum === 'ok' ? L('Weather city: ') + yerEtiket(y) : String(r.durum).slice(0, 120));
-  if (r.durum === 'ok') await hava();
+  tost(r.status === 'ok' ? L('Weather city: ') + yerEtiket(y) : String(r.status).slice(0, 120));
+  if (r.status === 'ok') await hava();
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

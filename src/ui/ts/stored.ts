@@ -63,6 +63,12 @@ const SHAPE: Shape = objectOf({});
 export const fromStored = (v: unknown): unknown => translate(SHAPE, v);
 export const toStored = (v: unknown): unknown => translate(SHAPE, v, true);
 
+// onbellek.json (fast start) holds answers of the server as 1.2.5 and older name their fields; those versions may read it again.
+const REPLY: Shape = objectOf({ durum: ['status'], veri: ['data'] });
+const CACHE: Shape = objectOf({ tCache: ['tCache', listOf(listOf(REPLY))], sp: ['sp', REPLY] });
+export const cacheFromStored = (v: unknown): any => translate(CACHE, v); // why any: each entry is checked by its reader
+export const cacheToStored = (v: unknown): unknown => translate(CACHE, v, true);
+
 // An imported file is in the saved format and goes to the server as it is.
 export const looksLikeSave = (v: any): boolean =>
   // why: any file the user picks

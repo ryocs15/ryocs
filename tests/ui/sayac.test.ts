@@ -7,7 +7,7 @@ const bildirim: any = [],
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   return f0(p, a);
 };

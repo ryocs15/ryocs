@@ -43,15 +43,15 @@ export async function ileriAl(zorla?: boolean) {
   s.setDate(s.getDate() + 183);
   const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), tatil: tatilId() });
   setTakvimDenendi(true);
-  if (r.durum !== 'ok') {
-    if (r.durum === 'kimlik_yok' || r.durum === 'bagli_degil') {
+  if (r.status !== 'ok') {
+    if (r.status === 'kimlik_yok' || r.status === 'bagli_degil') {
       ileri = [];
       ileriT = 0;
     }
     return;
   }
   ileriT = Date.now();
-  ileri = r.veri.items || [];
+  ileri = r.data.items || [];
   onbSakla();
   takvimEk();
 }

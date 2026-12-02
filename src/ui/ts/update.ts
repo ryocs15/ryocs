@@ -17,19 +17,19 @@ export async function gunKur() {
   gunYaz(L('downloading and checking…'));
   tost(L('Downloading the update…'));
   const k = (await kaydetSimdi()) as Reply | undefined; // the installer closes RYOCS: nothing may be left unsaved
-  const r = k?.durum === 'ok' ? await api('/api/guncelle', {}) : { durum: L('the data could not be saved') };
-  if (r.durum === 'ok') return tost(L('RYOCS is updating and will open again shortly'));
+  const r = k?.status === 'ok' ? await api('/api/guncelle', {}) : { status: L('the data could not be saved') };
+  if (r.status === 'ok') return tost(L('RYOCS is updating and will open again shortly'));
   gunKuruyor = false;
-  gunYaz(L('could not update: ') + String(r.durum).slice(0, 100));
-  tost(L('Could not update: ') + String(r.durum).slice(0, 100));
+  gunYaz(L('could not update: ') + String(r.status).slice(0, 100));
+  tost(L('Could not update: ') + String(r.status).slice(0, 100));
 }
 export async function guncelle(elle?: boolean) {
   const r = await api('/api/guncelleme');
-  if (r.durum !== 'ok') {
-    if (elle) gunYaz(L('could not check: ') + String(r.durum).slice(0, 80));
+  if (r.status !== 'ok') {
+    if (elle) gunYaz(L('could not check: ') + String(r.status).slice(0, 80));
     return;
   }
-  gunV = r.veri as NonNullable<typeof gunV>;
+  gunV = r.data as NonNullable<typeof gunV>;
   let once = '';
   try {
     localStorage.gunT = Date.now();

@@ -23,11 +23,11 @@ let gunler = {
     const b = JSON.parse(a.body);
     giden.push(b);
     if (b.sil) gunler = {};
-    return { json: async () => ({ durum: 'ok', veri: { acik: true, bugun, gunler } }) };
+    return { json: async () => ({ status: 'ok', data: { acik: true, bugun, gunler } }) };
   }
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   return f0(p, a);
 };
@@ -217,7 +217,7 @@ await bek(30);
 dogru('removed', R.A('ekranToplam') === undefined && !sn());
 
 // a broken answer does not break the card
-R.ekranCiz({ durum: 'hata' });
+R.ekranCiz({ status: 'hata' });
 esit('error text', q('#ekran').textContent, 'Ekran süresi okunamadı.');
 
 // delete measured data

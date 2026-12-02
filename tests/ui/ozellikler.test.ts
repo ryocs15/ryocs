@@ -5,12 +5,12 @@ const f0 = window.fetch;
 let acilan = null;
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/guncelleme')
-    return { json: async () => ({ durum: 'ok', veri: { surum: '0.4.2', son: '0.5.0', yeni: true } }) };
+    return { json: async () => ({ status: 'ok', data: { surum: '0.4.2', son: '0.5.0', yeni: true } }) };
   if (p === '/api/open') {
     acilan = JSON.parse(a.body).url;
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
-  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ durum: 'ok' }) };
+  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
 };
 

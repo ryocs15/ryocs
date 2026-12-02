@@ -34,12 +34,12 @@ export async function spotify(hata?: boolean | string) {
   spIstekT = Date.now();
   const r = await api('/api/spotify');
   if (spMesgul && hata === undefined) return; // a slow response must not undo the optimistic view of a command given meanwhile
-  if (r.durum === AG_YOK && spPos && hata === undefined) {
+  if (r.status === AG_YOK && spPos && hata === undefined) {
     spPos.on = false;
     return;
   } // offline: keep the last track in its paused state
   spCiz(r, hata);
-  if (r.durum === 'ok' && r.veri?.item?.id !== spO?.veri?.item?.id) {
+  if (r.status === 'ok' && r.data?.item?.id !== spO?.data?.item?.id) {
     setSpO(r);
     onbSakla();
   } // written when the track changes, not every 5 s
@@ -55,7 +55,7 @@ export function spCiz(r: Reply, hata?: boolean | string) {
     return;
   }
   // a podcast episode has the show instead of an album and artists
-  const v = r.veri,
+  const v = r.data,
     it = v && v.item,
     img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]),
     alt = it ? (it.artists || []).map((a: { name: string }) => a.name).join(', ') || it.show?.name || '' : '';
@@ -96,8 +96,8 @@ export async function spSira() {
   if (spSiraId) {
     // why any (queue items, devices): Spotify's own payload, only a few fields are read
     const r = await api('/api/spotify/queue', {});
-    if (r.durum === 'ok') {
-      const l = (r.veri?.queue || []).slice(0, 5);
+    if (r.status === 'ok') {
+      const l = (r.data?.queue || []).slice(0, 5);
       if (l.length)
         h =
           L('<div class="spSira"><h3>Up next</h3>') +
@@ -108,7 +108,7 @@ export async function spSira() {
             })
             .join('') +
           '</div>';
-    } else if (/^40[13]/.test(r.durum))
+    } else if (/^40[13]/.test(r.status))
       h = L(
         '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="bagla(\'spotify\')">Reconnect</button></p>',
       );
@@ -149,9 +149,9 @@ export const spCihazYazi = () =>
     : '';
 export async function spKomut(c: string, b: unknown, tamam?: string) {
   const r = await api('/api/spotify/' + c, b || {});
-  if (r.durum !== 'ok') tost(L('Command refused (needs Premium and an active device)'));
+  if (r.status !== 'ok') tost(L('Command refused (needs Premium and an active device)'));
   else if (tamam) tost(tamam);
-  if (r.durum === 'ok') await new Promise((t) => setTimeout(t, 500)); // Spotify reports the new state a little later
+  if (r.status === 'ok') await new Promise((t) => setTimeout(t, 500)); // Spotify reports the new state a little later
   spSon = '';
   spotify(''); // refused too: the bar or the menu state shown in advance goes back to the real one
 }
@@ -163,7 +163,7 @@ export async function spMenu(x: number, y: number) {
       new Promise<Reply>((t) => setTimeout(() => t({} as Reply), 1500)),
     ]),
     cihazlar =
-      r.durum === 'ok' ? (r.veri?.devices || []).filter((d: any) => d.id && !d.is_active && !d.is_restricted) : [];
+      r.status === 'ok' ? (r.data?.devices || []).filter((d: any) => d.id && !d.is_active && !d.is_restricted) : [];
   const sonraki = {
     off: ['context', L('Repeat the list')],
     context: ['track', L('Repeat this track')],
@@ -211,8 +211,8 @@ export async function spBegenOku(uri: string) {
   begenCiz();
   if (!uri) return;
   const r = await api('/api/spotify/begen_mi', { uri });
-  if (spBegen.uri === uri && r.durum === 'ok' && Array.isArray(r.veri)) {
-    spBegen.on = !!r.veri[0];
+  if (spBegen.uri === uri && r.status === 'ok' && Array.isArray(r.data)) {
+    spBegen.on = !!r.data[0];
     begenCiz();
   }
 }
@@ -223,7 +223,7 @@ export async function spBegenDegistir() {
   spBegen.on = on;
   begenCiz(); // shown at once; put back if Spotify refuses
   const r = await api('/api/spotify/' + (on ? 'begen' : 'begenme'), { uri });
-  if (r.durum === 'ok') {
+  if (r.status === 'ok') {
     if (spBegen.uri === uri) tost(on ? L('Added to Liked Songs') : L('Removed from Liked Songs'));
     return;
   }
@@ -232,7 +232,7 @@ export async function spBegenDegistir() {
     begenCiz();
   }
   tost(
-    r.durum === 'izin_yok'
+    r.status === 'izin_yok'
       ? L('To like songs, connect Spotify again once (Settings → Accounts)')
       : L('Spotify could not save the like'),
   );
@@ -270,7 +270,7 @@ export function initSpotify() {
       const r = await api('/api/spotify/' + c, {});
       await new Promise((t) => setTimeout(t, 500)); // Spotify yeni durumu hemen bildirmez
       spSon = '';
-      await spotify(r.durum === 'ok' ? '' : L('Command refused (needs Premium and an active device)'));
+      await spotify(r.status === 'ok' ? '' : L('Command refused (needs Premium and an active device)'));
     } finally {
       spMesgul = false;
       for (const x of $('#sp').querySelectorAll<HTMLButtonElement>('[data-c]')) x.disabled = false;
@@ -292,7 +292,7 @@ export function initSpotify() {
   $('#ses').onchange = async (e) => {
     sesBekle = Date.now() + 3000; // Spotify can take a few seconds to report the new value: the slider must not jump back
     const r = await api('/api/spotify/volume', { v: +(e.target as HTMLInputElement).value });
-    if (r.durum !== 'ok') tost(L('Could not change the volume (needs Premium and a device that supports it)'));
+    if (r.status !== 'ok') tost(L('Could not change the volume (needs Premium and a device that supports it)'));
   };
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

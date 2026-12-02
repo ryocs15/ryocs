@@ -10,10 +10,10 @@ export const setEsDurum = (v: string) => {
   esDurum = v;
 }; // other modules assign through these (an imported binding is read-only)
 export function esitleYaz(r: Reply) {
-  const v = r.durum === 'ok' && r.veri ? r.veri : { durum: 'hata' };
-  esDurum = v.durum;
+  const v = r.status === 'ok' && r.data ? r.data : { status: 'hata' };
+  esDurum = v.status;
   $('#aEs').setAttribute('aria-checked', !!v.acik);
-  $('#aEsCoz').hidden = v.durum !== 'catisma';
+  $('#aEsCoz').hidden = v.status !== 'catisma';
   $('#aEsPar').hidden = !v.acik;
   const sif = v.parola ? L(' · password-encrypted') : L(' · copy not encrypted (Password…)');
   $('#aEsD').textContent =
@@ -28,7 +28,7 @@ export function esitleYaz(r: Reply) {
         klasor_yok: L('OneDrive folder not found'),
         catisma: L('different changes on two computers: sync is waiting'),
       } as Record<string, string>
-    )[v.durum] || L('could not read status: ') + String(r.durum).slice(0, 80);
+    )[v.status] || L('could not read status: ') + String(r.status).slice(0, 80);
   return v;
 }
 export function esitleBildir() {
@@ -51,7 +51,7 @@ export async function esitleSor() {
     if (s === 'uzak') return veriDegistir('/api/esitle', { sec: 'uzak' });
     await kaydetSimdi();
     const v = esitleYaz(await api('/api/esitle', { sec: 'yerel' }));
-    tost(v.durum === 'ok' ? L("Wrote this computer's data to OneDrive") : L('Could not sync'));
+    tost(v.status === 'ok' ? L("Wrote this computer's data to OneDrive") : L('Could not sync'));
   };
 }
 // wiring, run once by main.ts at startup
@@ -75,14 +75,14 @@ export function initSync() {
     if (!k) return;
     await kaydetSimdi();
     const r = await api('/api/esitle', { parola: k[0] });
-    if (r.durum !== 'ok') return tost(String(r.durum).slice(0, 120));
+    if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
     const v = esitleYaz(r);
     tost(k[0] ? L('OneDrive password saved') : L('The OneDrive copy is no longer encrypted'));
-    if (v.durum === 'uzak_yeni' || v.durum === 'catisma') esitleSor();
+    if (v.status === 'uzak_yeni' || v.status === 'catisma') esitleSor();
   };
   dugmeSw('#aEs', async (on: boolean) => {
     let v = esitleYaz(await api('/api/esitle', { acik: on }));
-    if (on && v.durum === 'klasor_yok') {
+    if (on && v.status === 'klasor_yok') {
       const k = await sor(
         L('OneDrive folder'),
         [{ ad: L('Folder path'), ipucu: L('e.g. D:\\OneDrive'), zorunlu: 1 }],
@@ -90,8 +90,8 @@ export function initSync() {
         L('The OneDrive folder was not found automatically. Type its full path.'),
       );
       v = esitleYaz(await api('/api/esitle', k ? { acik: true, klasor: k[0] } : { acik: false }));
-      if (k && v.durum === 'hata') tost(L('Folder not found'));
+      if (k && v.status === 'hata') tost(L('Folder not found'));
     }
-    if (v.durum === 'catisma') esitleSor();
+    if (v.status === 'catisma') esitleSor();
   });
 }

@@ -1,0 +1,37 @@
+// Self-check that the server (src/main.rs) and the page (src/ui/ts) use the same API routes and the same JSON names. Run: node tests/api.test.ts
+// The compiler cannot see across the two, and a name changed on one side only makes a card silently show nothing.
+const fs = require('fs'), assert = require('assert');
+const root = __dirname + '/../src/', dir = root + 'ui/ts/';
+const rust = fs.readFileSync(root + 'main.rs', 'utf8').replace(/\r\n/g, '\n').split('#[cfg(test)]\nmod tests')[0].replace(/^ *\/\/.*$/gm, '');
+const pages = Object.fromEntries(fs.readdirSync(dir).filter((f:any) => f.endsWith('.ts')).map((f:any) => [f, fs.readFileSync(dir + f, 'utf8').replace(/^ *\/\/.*$/gm, '')]));
+const page = Object.values(pages).join('\n');
+const set = (l:Iterable<string>) => [...new Set(l)].sort();
+const fn = (name:string):string => { const i = rust.search(new RegExp('^(?:pub )?fn ' + name + '\\b', 'm')); assert(i >= 0, 'main.rs has no fn ' + name); return rust.slice(i, rust.indexOf('\n}\n', i)); };
+
+// routes: "/api/creds/google" is "/api/creds/*" (the name after it is added in the code); a query string is not part of the route
+const handle = fn('handle');
+const served = set([...handle.matchAll(/"(\/api\/[^"?]*)"/g)].map((m:any) => m[1].replace(/\/$/, '/*')));
+const asked = set([...page.matchAll(/['"`](\/api\/[^'"`?]*)/g)].map((m:any) => m[1].replace(/\/$/, '/*').replace(/^\/api\/spotify\/\w+$/, '/api/spotify/*')));
+// only a second RYOCS asks for /api/show
+assert.deepStrictEqual(served.filter((r) => r !== '/api/show'), asked, 'routes of the server and of the page');
+assert(served.length > 30, 'routes were not read');
+
+// the envelope of every answer
+assert.deepStrictEqual(set([...handle.matchAll(/(?:Ok|Err)\([ve]\) => json!\(\{([^}]*)\}/g)].flatMap((m:any) => [...m[1].matchAll(/"(\w+)":/g)].map((k:any) => k[1]))), ['data', 'path', 'status']);
+const reply = pages['types.ts'].match(/export interface Reply \{([\s\S]*?)\n\}/)![1];
+for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').test(reply), 'types.ts Reply: ' + k);
+
+// [functions of main.rs, every JSON name they write, names they read, page files, where those names must appear (not only as part of a longer one)]
+const FIELDS: [string, string, string, string][] = [
+];
+for (const [fns, writes, reads, files] of FIELDS) {
+  const words = (s:string) => s.split(/\s+/).filter(Boolean);
+  const body = words(fns).map(fn).join('\n');
+  const written = set([...body.matchAll(/"(\w+)": |\w\["(\w+)"\] = /g)].map((m:any) => m[1] ?? m[2]));
+  assert.deepStrictEqual(written, set(words(writes)), fns + ': JSON names written by main.rs');
+  for (const k of words(reads)) assert(body.includes(`"${k}"`), `${fns}: main.rs does not read "${k}"`);
+  const text = words(files).map((f) => pages[f]).join('\n');
+  for (const k of [...words(writes), ...words(reads)]) assert(new RegExp(`[.?]${k}\\b|[{,]\\s*${k}\\s*[:,}]|^\\s*${k}\\??:|[?&]${k}=`, 'm').test(text), `${files}: the page does not use "${k}" of ${fns}`);
+}
+
+console.log('api: all checks passed');

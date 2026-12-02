@@ -58,11 +58,11 @@ export async function haftaVeri(bas: Date | number | string, n: number) {
   if (kartAcik('ekran')) {
     const v = await api('/api/ekran', {}),
       gz = A('ekranGizli') || [];
-    if (v.durum === 'ok' && v.veri?.gunler) {
+    if (v.status === 'ok' && v.data?.gunler) {
       const topla = (g: string[]) => {
         const p: Record<string, number> = {};
         for (const d of g)
-          for (const [k, s] of Object.entries((v.veri.gunler[d] || {}) as Record<string, number>)) {
+          for (const [k, s] of Object.entries((v.data.gunler[d] || {}) as Record<string, number>)) {
             const a = ekranAdi(k);
             if (!gz.includes(a)) p[a] = (p[a] || 0) + s;
           }

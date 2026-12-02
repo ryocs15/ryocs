@@ -7,7 +7,7 @@ const f0 = window.fetch,
 (window as any).fetch = async (p: any, a: any) => {
   istek.push(p);
   if (p === '/api/notify' || (p === '/api/state' && a?.method === 'POST'))
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
 };
 R.kapandi();

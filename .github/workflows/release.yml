@@ -43,6 +43,9 @@ jobs:
       - name: Saved data format
         run: node tests/stored.test.ts
 
+      - name: API names of the server and the page
+        run: node tests/api.test.ts
+
       - name: UI tests (headless Edge)
         run: python tests/ui/calis.py
 

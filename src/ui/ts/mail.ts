@@ -23,8 +23,8 @@ export async function mail(zorla?: boolean) {
   if (!zorla && mailV && Date.now() - mailT < 3e5) return mailCiz();
   const r = await api('/api/mail?n=' + (A('mailSayi') || 15));
   mailT = Date.now();
-  if (r.durum === 'ok' && Array.isArray(r.veri?.liste)) {
-    mailV = r.veri;
+  if (r.status === 'ok' && Array.isArray(r.data?.liste)) {
+    mailV = r.data;
     mailHata = '';
     // archived here: dropped from a refresh that started earlier, forgotten once a refresh no longer has them
     for (const id of mailArsiv) if (!mailV!.liste.some((m) => m.id === id)) mailArsiv.delete(id);
@@ -36,7 +36,7 @@ export async function mail(zorla?: boolean) {
         m.yeni = false;
         mailSay(-1, m.hesap);
       }
-  } else mailHata = String(r.durum);
+  } else mailHata = String(r.status);
   mailCiz();
 }
 // New mail: a notification for unread mail not seen before (card setting). The first fetch only remembers what is there.
@@ -127,7 +127,7 @@ export function mailCiz() {
     return (el.innerHTML = L(
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',
     ));
-  if (mailHata && !mailV) return baglan(el, { durum: mailHata }, 'Google', 'google');
+  if (mailHata && !mailV) return baglan(el, { status: mailHata }, 'Google', 'google');
   if (!mailV) return ekYaz('#mail', L('<p class="m yuk">Loading mail…</p>'));
   // account chips (only with more than one account): unread count each, "!" for one that needs reconnecting
   const cip =
@@ -190,7 +190,7 @@ export async function mailIslem(m: MailItem, islem: string, sessiz?: boolean) {
   } // archive: out of the inbox (it stays in All Mail)
   mailCiz();
   const r = await api('/api/mail_islem', { id: m.id, islem, hesap: m.hesap || '' });
-  if (r.durum === 'ok' || sessiz) return;
+  if (r.status === 'ok' || sessiz) return;
   // back as it was, if the list was not refreshed meanwhile
   if (islem === 'okundu') mailOkunan.delete(m.id);
   const g = mailV?.liste.find((x) => x.id === m.id);
@@ -205,9 +205,9 @@ export async function mailIslem(m: MailItem, islem: string, sessiz?: boolean) {
     mailSay(yeni ? 1 : -1, m.hesap);
   }
   mailCiz();
-  if (r.durum === 'izin_yok')
+  if (r.status === 'izin_yok')
     tost(L('Update the Google permission for this'), L('Update permission'), () => bagla('google'));
-  else tost(L('Could not do it: ') + r.durum);
+  else tost(L('Could not do it: ') + r.status);
 }
 export const mailOkundu = (m: MailItem, sessiz?: boolean) => mailIslem(m, 'okundu', sessiz);
 // Gmail: /u/<address> opens the right account when several are signed in. Outlook: the message's own web link from Graph.

@@ -11,7 +11,7 @@ const v = {
   ],
 };
 (window as any).fetch = async (p: any, a: any) =>
-  p.startsWith('/api/mail?') ? { json: async () => ({ durum: 'ok', veri: v }) } : f0(p, a);
+  p.startsWith('/api/mail?') ? { json: async () => ({ status: 'ok', data: v }) } : f0(p, a);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.kartAc('mail', true);
 await bek(100);

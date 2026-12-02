@@ -4,7 +4,7 @@ const { esit, dogru, q, bek } = RT;
 let cevap: any = null;
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) =>
-  p === '/api/sistem' ? { json: async () => ({ durum: 'ok', veri: cevap }) } : f0(p, a);
+  p === '/api/sistem' ? { json: async () => ({ status: 'ok', data: cevap }) } : f0(p, a);
 R.kartAc('sistem', true);
 await bek(100);
 const G = 2 ** 30;

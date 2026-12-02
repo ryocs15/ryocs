@@ -190,11 +190,11 @@ export interface State {
   havaAksam?: string;
 }
 
-// Answer of the local server (src/main.rs): durum is 'ok' or an error text; veri is the payload and differs per endpoint, so each caller narrows it.
+// Answer of the local server (src/main.rs): status is 'ok' or an error text; data is the payload and differs per endpoint, so each caller narrows it.
 export interface Reply {
-  durum: string;
+  status: string;
   eski?: boolean; // a cached answer shown because the network failed
-  veri?: any; // why: the payload differs per endpoint (calendar, weather, mail, ...); typed at the use sites that matter
+  data?: any; // why: the payload differs per endpoint (calendar, weather, mail, ...); typed at the use sites that matter
 }
 // Open-Meteo forecast as src/main.rs forwards it (+ sehir/bolge/birim). The hourly/daily/air series are read by index; their keys depend on the query.
 export interface Weather {

@@ -5696,9 +5696,9 @@ const gunesO = () => {
     void document.body.offsetWidth;
     $(`#uyglar [data-u="${i}"]`)?.classList.add("acil");
     const r = await api("/api/uygulama", { yol: u.yol, yonetici: !!yonetici });
-    if (r.durum === "ok") tost(u.ad + L(" opening…"));
+    if (r.status === "ok") tost(u.ad + L(" opening…"));
     else
-      tost(u.ad + L(" could not be opened: ") + String(r.durum).slice(0, 120), L("Remove"), () => {
+      tost(u.ad + L(" could not be opened: ") + String(r.status).slice(0, 120), L("Remove"), () => {
         const k = S.uygulamalar.indexOf(u);
         if (k >= 0) {
           S.uygulamalar.splice(k, 1);
@@ -5706,7 +5706,7 @@ const gunesO = () => {
           kaydet();
         }
       });
-    if (r.durum === "ok") {
+    if (r.status === "ok") {
       u.n = (u.n || 0) + 1;
       u.son = Date.now();
       uygCiz();
@@ -5781,7 +5781,7 @@ const gunesO = () => {
       b.textContent = secili2.size > 1 ? secili2.size + Ln(" apps to add", secili2.size, " app to add") : L("Add");
     };
     const ekle = async (l2) => {
-      const r2 = await api("/api/simgeler", { yollar: l2.map((u) => u.yol) }), sm2 = r2.durum === "ok" ? r2.veri : {};
+      const r2 = await api("/api/simgeler", { yollar: l2.map((u) => u.yol) }), sm2 = r2.status === "ok" ? r2.data : {};
       for (const u of l2) S.uygulamalar.push({ ad: u.ad.slice(0, 60), yol: u.yol, simge: sm2[u.yol] || "" });
       uygCiz();
       kaydet();
@@ -5789,8 +5789,8 @@ const gunesO = () => {
     };
     d.querySelector("#uygGozat").onclick = async () => {
       const r2 = await api("/api/dosya-sec", {});
-      if (r2.durum !== "ok" || !r2.veri) return;
-      const yol = r2.veri, ad = yol.split("\\").pop().replace(/\.(exe|lnk|url|appref-ms)$/i, "");
+      if (r2.status !== "ok" || !r2.data) return;
+      const yol = r2.data, ad = yol.split("\\").pop().replace(/\.(exe|lnk|url|appref-ms)$/i, "");
       if (var_.has(yol.toLocaleLowerCase(LOC))) return tost(ad + L(" is already added"));
       kapat(d);
       ekle([{ ad, yol }]);
@@ -5802,7 +5802,7 @@ const gunesO = () => {
     };
     const r = await api("/api/kisayollar");
     if (!d.open) return;
-    const l = r.durum === "ok" ? r.veri : [], kut = d.querySelector("#uygSec");
+    const l = r.status === "ok" ? r.data : [], kut = d.querySelector("#uygSec");
     if (!l.length) {
       kut.innerHTML = L('<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>');
       return;
@@ -5820,9 +5820,9 @@ const gunesO = () => {
       tamam();
     };
     const sm = await api("/api/simgeler", { yollar: l.map((u) => u.yol) });
-    if (sm.durum === "ok" && d.open)
+    if (sm.status === "ok" && d.open)
       for (const b of kut.querySelectorAll("[data-k]")) {
-        const s = sm.veri[l[+b.dataset.k].yol];
+        const s = sm.data[l[+b.dataset.k].yol];
         if (s) b.querySelector("i").outerHTML = `<img src="${esc(s)}" alt="">`;
       }
   }
@@ -6528,7 +6528,7 @@ const gunesO = () => {
       const k = yerAnahtar(y);
       if (!zorla && havaC[k] && Date.now() - havaC[k].t < 9e5) continue;
       const r = await api("/api/weather?" + yerSorgu(y) + birimQ());
-      if (r.durum === "ok") havaC[k] = { t: Date.now(), v: r.veri };
+      if (r.status === "ok") havaC[k] = { t: Date.now(), v: r.data };
     }
     if (!sehirler().some((y) => yerAnahtar(y) === havaSehir)) havaSehir = "";
     havaCiz();
@@ -6537,8 +6537,8 @@ const gunesO = () => {
     const m = String(metin).trim().match(/^(.*?)\s*(?:\((.*)\))?$/), ad = m[1].trim(), ip = (m[2] || "").split("/").map((x) => katla(x.trim())).filter(Boolean);
     if (!ad) return null;
     const r = await api("/api/sehir_ara?q=" + encodeURIComponent(ad));
-    if (r.durum !== "ok") return { hata: String(r.durum) };
-    let l = Array.isArray(r.veri) ? r.veri : [];
+    if (r.status !== "ok") return { hata: String(r.status) };
+    let l = Array.isArray(r.data) ? r.data : [];
     if (!l.length) return { hata: L("Not found: ") + ad };
     if (ip.length) {
       const f = l.filter((y) => ip.every((i) => katla(y.bolge + ", " + y.ulke).includes(i)));
@@ -6564,7 +6564,7 @@ const gunesO = () => {
   async function konumListe() {
     if ($("#sor2").open) return null;
     const ul = await api("/api/yerler");
-    if (ul.durum !== "ok") return { hata: String(ul.durum) };
+    if (ul.status !== "ok") return { hata: String(ul.status) };
     const dn = (() => {
       try {
         return new Intl.DisplayNames([LOC], { type: "region" });
@@ -6591,21 +6591,21 @@ const gunesO = () => {
     const [su, si, sc] = ["u", "i", "c"].map((n) => d.querySelector(`[name=${n}]`)), doldur = (s, l, bos) => {
       s.innerHTML = (bos ? `<option value="">${bos}</option>` : "") + l.map((y) => `<option value="${esc(y.id ?? y.kod)}" data-kod="${esc(y.kod)}">${esc(y.ad)}</option>`).join("");
     };
-    doldur(su, sira(ul.veri.map((k) => ({ kod: k, id: k, ad: uAd(k) }))));
+    doldur(su, sira(ul.data.map((k) => ({ kod: k, id: k, ad: uAd(k) }))));
     su.value = u0;
     if (!su.value) su.selectedIndex = 0;
     let ni = 0, nc = 0;
     const ilceler = async () => {
-      const k = ++nc, kod = si.selectedOptions[0]?.dataset.kod, r2 = kod ? await api(`/api/yerler?ulke=${encodeURIComponent(su.value)}&il=${encodeURIComponent(kod)}`) : { veri: [] };
+      const k = ++nc, kod = si.selectedOptions[0]?.dataset.kod, r2 = kod ? await api(`/api/yerler?ulke=${encodeURIComponent(su.value)}&il=${encodeURIComponent(kod)}`) : { data: [] };
       if (k !== nc) return;
-      const l = Array.isArray(r2.veri) ? r2.veri : [];
+      const l = Array.isArray(r2.data) ? r2.data : [];
       doldur(sc, sira(l), "—");
       sc.closest("label").hidden = !l.length;
     };
     const iller = async () => {
       const k = ++ni, r2 = await api("/api/yerler?ulke=" + encodeURIComponent(su.value));
       if (k !== ni) return;
-      doldur(si, sira(Array.isArray(r2.veri) ? r2.veri : []));
+      doldur(si, sira(Array.isArray(r2.data) ? r2.data : []));
       await ilceler();
     };
     su.onchange = iller;
@@ -6620,7 +6620,7 @@ const gunesO = () => {
     S.ayar.yerUlke = su.value;
     kaydet();
     const r = await api("/api/yerler?id=" + encodeURIComponent(id));
-    return r.durum === "ok" ? r.veri : { hata: String(r.durum) };
+    return r.status === "ok" ? r.data : { hata: String(r.status) };
   }
   async function listedenSec(ek) {
     const y = await konumListe();
@@ -6645,16 +6645,16 @@ const gunesO = () => {
     if (kilitli) return;
     if (S && A("ad") === void 0) return;
     const c = await api("/api/config");
-    if (c.durum !== "ok") return konumLog("config hata: " + c.durum);
-    if (c.veri.konum !== false) return;
+    if (c.status !== "ok") return konumLog("config hata: " + c.status);
+    if (c.data.konum !== false) return;
     konumLog("yalnız ad kayıtlı");
-    const y = await yerSec(c.veri.sehir);
+    const y = await yerSec(c.data.sehir);
     if (!y) return konumLog("iptal (pencere kapandı)");
     if (y.hata) return konumLog("hata: " + y.hata);
     konumLog("seçildi " + [y.ad, y.bolge].filter(Boolean).join(", "));
     const r = await api("/api/config", { konum: y });
-    konumLog("kaydedildi " + r.durum);
-    if (r.durum === "ok") await hava();
+    konumLog("kaydedildi " + r.status);
+    if (r.status === "ok") await hava();
   }
   async function sehirlerKaydet(v) {
     const eski = sehirler(), ok = [], yok = [], g = /* @__PURE__ */ new Set([katla(havaV?.sehir + "|" + (havaV?.bolge || ""))]);
@@ -6670,10 +6670,10 @@ const gunesO = () => {
       if (g.has(k)) continue;
       g.add(k);
       const r = await api("/api/weather?" + yerSorgu(y) + birimQ());
-      if (r.durum === "ok") {
+      if (r.status === "ok") {
         const s = y.lat != null ? { ad: y.ad, bolge: y.bolge || "", lat: y.lat, lon: y.lon } : y.ad;
         ok.push(s);
-        havaC[yerAnahtar(y)] = { t: Date.now(), v: r.veri };
+        havaC[yerAnahtar(y)] = { t: Date.now(), v: r.data };
       } else yok.push(t);
     }
     if (ok.length) S.ayar.sehirler = ok;
@@ -6691,8 +6691,8 @@ const gunesO = () => {
   }
   async function konumKaydet(y) {
     const r = await api("/api/config", { konum: y });
-    tost(r.durum === "ok" ? L("Weather city: ") + yerEtiket(y) : String(r.durum).slice(0, 120));
-    if (r.durum === "ok") await hava();
+    tost(r.status === "ok" ? L("Weather city: ") + yerEtiket(y) : String(r.status).slice(0, 120));
+    if (r.status === "ok") await hava();
   }
 
   // src/ui/ts/slider.ts
@@ -7622,9 +7622,9 @@ const gunesO = () => {
         takvim: e._t,
         id: b.dataset.sil === "seri" ? e.recurringEventId : e.id
       });
-      if (r.durum !== "ok") {
+      if (r.status !== "ok") {
         b.disabled = false;
-        return tost(L("Could not delete: ") + String(r.durum).slice(0, 120));
+        return tost(L("Could not delete: ") + String(r.status).slice(0, 120));
       }
       kapat(d);
       tost(b.dataset.sil === "seri" ? L("All repeats deleted") : L("Event deleted"));
@@ -7673,7 +7673,7 @@ const gunesO = () => {
       }
     }
     const r = await api("/api/calendar/edit", g);
-    if (r.durum !== "ok") return tost(L("Could not save: ") + String(r.durum).slice(0, 120));
+    if (r.status !== "ok") return tost(L("Could not save: ") + String(r.status).slice(0, 120));
     tost(L("Event updated"));
     takvimYenile();
   }
@@ -7719,7 +7719,7 @@ const gunesO = () => {
       tur: t,
       yil: d.getFullYear()
     });
-    if (r.durum !== "ok") return tost(L("Could not add: ") + String(r.durum).slice(0, 120));
+    if (r.status !== "ok") return tost(L("Could not add: ") + String(r.status).slice(0, 120));
     tost(TUR[t] + " " + ad + L(" added") + (tek === "yil" ? L(" (every year)") : ""));
     takvimYenile();
   }
@@ -7746,9 +7746,9 @@ const gunesO = () => {
       }
       e.target.disabled = true;
       const r = await api("/api/calendar/add", { summary: ad, start, end });
-      if (r.durum !== "ok") {
+      if (r.status !== "ok") {
         e.target.disabled = false;
-        return tost(L("Could not add: ") + String(r.durum).slice(0, 120));
+        return tost(L("Could not add: ") + String(r.status).slice(0, 120));
       }
       tost(L("Event added"));
       setSecili(null);
@@ -7793,8 +7793,8 @@ const gunesO = () => {
       if (!h || favSor.has(h) || o && (o.v || Date.now() - o.t < 864e5)) continue;
       favSor.add(h);
       api("/api/favicon?u=" + encodeURIComponent(l.u)).then((r) => {
-        const v = r.durum === "ok" && typeof r.veri === "string" && r.veri.startsWith("data:image/") && r.veri.length < 2e5 ? r.veri : "";
-        if (r.durum === AG_YOK) return favSor.delete(h);
+        const v = r.status === "ok" && typeof r.data === "string" && r.data.startsWith("data:image/") && r.data.length < 2e5 ? r.data : "";
+        if (r.status === AG_YOK) return favSor.delete(h);
         FAV[h] = { v, t: Date.now() };
         try {
           localStorage.fav = JSON.stringify(FAV);
@@ -7823,7 +7823,7 @@ const gunesO = () => {
     kaydet();
   }
   var linkAc = (i) => api("/api/open", { url: S.links[i].u }).then((r) => {
-    if (r.durum !== "ok") tost(String(r.durum).slice(0, 120));
+    if (r.status !== "ok") tost(String(r.status).slice(0, 120));
   });
   var linkMenu = (x, y, i) => menu(x, y, [
     [L("Open"), () => linkAc(i)],
@@ -8052,9 +8052,9 @@ const gunesO = () => {
     const r = await api("/api/haber", { kat: k });
     $("#hYenile").classList.remove("don");
     if (k !== haberK()) return;
-    const l = r.durum !== "ok" ? null : k === "sondakika" ? Array.isArray(r.veri) && (hbKaynakSay = r.veri.length, hbBirlestir(r.veri.flatMap((f) => typeof f?.x === "string" ? trtAyir(f.x, String(f.k || "")) : []))) : rssMi(k) ? typeof r.veri === "string" && trtAyir(r.veri, hKaynak(k)) : (
+    const l = r.status !== "ok" ? null : k === "sondakika" ? Array.isArray(r.data) && (hbKaynakSay = r.data.length, hbBirlestir(r.data.flatMap((f) => typeof f?.x === "string" ? trtAyir(f.x, String(f.k || "")) : []))) : rssMi(k) ? typeof r.data === "string" && trtAyir(r.data, hKaynak(k)) : (
       // why any: raw feed entries from the server (title, link, channelName, ... vary by source)
-      Array.isArray(r.veri) && r.veri.map((x) => ({
+      Array.isArray(r.data) && r.data.map((x) => ({
         b: String(x.title || ""),
         l: String(x.link || ""),
         k: String(x.channelName || x.channel_name || ""),
@@ -8078,7 +8078,7 @@ const gunesO = () => {
     } else if (!haberV[k])
       return ekYaz(
         "#haberler",
-        r.durum === AG_YOK ? agYok() : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(" feed may have changed.</p>")}${tekrarB()}`
+        r.status === AG_YOK ? agYok() : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(" feed may have changed.</p>")}${tekrarB()}`
       );
     haberCiz();
   }
@@ -8242,7 +8242,7 @@ const gunesO = () => {
   var cpuSonT = 0;
   async function sistem() {
     if (!S || !kartAcik("sistem") || gizliMi()) return;
-    const r = await api("/api/sistem"), v = r.durum === "ok" && r.veri;
+    const r = await api("/api/sistem"), v = r.status === "ok" && r.data;
     if (!v) return ekYaz("#sistem", L('<p class="m">Could not read system info.</p>'));
     if (Date.now() - cpuSonT > 1e4) cpuGecmis = [];
     cpuSonT = Date.now();
@@ -8287,11 +8287,11 @@ const gunesO = () => {
     if (S && kartAcik("pano") && !gizliMi()) panoCiz(await api("/api/pano", { surum: panoSurum }));
   }
   function panoCiz(r) {
-    if (r.durum !== "ok" || !Array.isArray(r.veri?.liste) && r.veri?.surum !== panoSurum)
+    if (r.status !== "ok" || !Array.isArray(r.data?.liste) && r.data?.surum !== panoSurum)
       return ekYaz("#pano", L('<p class="m">Could not read the clipboard.</p>'));
-    if (Array.isArray(r.veri.liste)) {
-      panoL = r.veri.liste.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
-      panoSurum = r.veri.surum || 0;
+    if (Array.isArray(r.data.liste)) {
+      panoL = r.data.liste.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
+      panoSurum = r.data.surum || 0;
     } else if (Date.now() - panoCizT < 6e4) return;
     panoCizT = Date.now();
     ekYaz(
@@ -8374,6 +8374,7 @@ const gunesO = () => {
     ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
     of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
   });
+  var listOf = (of) => ({ kind: "list", of });
   function word(n, w, save) {
     const known = (save ? n.save : n.load).get(w);
     if (known !== void 0) return known;
@@ -8397,6 +8398,10 @@ const gunesO = () => {
   var SHAPE = objectOf({});
   var fromStored = (v) => translate(SHAPE, v);
   var toStored = (v) => translate(SHAPE, v, true);
+  var REPLY = objectOf({ durum: ["status"], veri: ["data"] });
+  var CACHE = objectOf({ tCache: ["tCache", listOf(listOf(REPLY))], sp: ["sp", REPLY] });
+  var cacheFromStored = (v) => translate(CACHE, v);
+  var cacheToStored = (v) => translate(CACHE, v, true);
   var looksLikeSave = (v) => (
     // why: any file the user picks
     !!v && typeof v === "object" && !Array.isArray(v) && (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string")
@@ -8487,7 +8492,7 @@ const gunesO = () => {
   var idGecerli = (p, v) => p === "google" ? /^[\x21-\x7e]{1,200}\.apps\.googleusercontent\.com$/.test(v) : p === "microsoft" ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) : /^[0-9a-f]{32}$/i.test(v);
   var idHata = (p) => p === "google" ? L("A Google client ID ends with “.apps.googleusercontent.com”.") : p === "microsoft" ? L("An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….") : L("A Spotify Client ID is a 32-character code (0-9, a-f).");
   async function kurulum(p) {
-    const k = KUR[p], c = await api("/api/config"), id = c.veri?.[p + "_id"] || "", kurulu = !!id;
+    const k = KUR[p], c = await api("/api/config"), id = c.data?.[p + "_id"] || "", kurulu = !!id;
     const d = pencere(
       `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ""}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ""}</li>`).join("")}</ol>
     ${k.gizli ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ""}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
@@ -8548,10 +8553,10 @@ const gunesO = () => {
       b.textContent = L("Saving…");
       const bas = Math.floor(Date.now() / 1e3) - 2;
       const r = await api("/api/creds/" + p, { client_id: id2, client_secret: alan("sec")?.value.trim() || "" });
-      if (r.durum !== "ok") {
+      if (r.status !== "ok") {
         b.disabled = false;
         b.textContent = L("Save and connect");
-        return hata(String(r.durum).slice(0, 200));
+        return hata(String(r.status).slice(0, 200));
       }
       if (p === "microsoft") return postaBekle("microsoft", bas);
       bekle(p);
@@ -8560,12 +8565,12 @@ const gunesO = () => {
   async function postaEkle(tur2 = "gmail") {
     const c0 = await api("/api/config");
     if (tur2 === "gmail") {
-      if (c0.veri?.google === "kimlik_yok") return kurulum("google");
-      if (c0.veri?.google !== "ok") return tost(L("Connect your main Google account first"));
-    } else if (c0.veri?.microsoft !== "ok") return kurulum("microsoft");
+      if (c0.data?.google === "kimlik_yok") return kurulum("google");
+      if (c0.data?.google !== "ok") return tost(L("Connect your main Google account first"));
+    } else if (c0.data?.microsoft !== "ok") return kurulum("microsoft");
     const bas = Math.floor(Date.now() / 1e3) - 2;
     const r = await api("/api/connect/" + tur2, {});
-    if (r.durum !== "ok") return tost(String(r.durum).slice(0, 120));
+    if (r.status !== "ok") return tost(String(r.status).slice(0, 120));
     postaBekle(tur2, bas);
   }
   function postaBekle(tur2, bas) {
@@ -8575,8 +8580,8 @@ const gunesO = () => {
     );
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + tur2, {});
     d.yokla = setInterval(async () => {
-      const c = await api("/api/config"), y = (c.veri?.posta || []).find(
-        (h) => h.durum === "ok" && (h.tur || "gmail") === tur2 && (+h.eklendi || 0) >= bas
+      const c = await api("/api/config"), y = (c.data?.posta || []).find(
+        (h) => h.status === "ok" && (h.tur || "gmail") === tur2 && (+h.eklendi || 0) >= bas
       );
       if (!d.open || !y) return;
       clearInterval(d.yokla);
@@ -8589,8 +8594,8 @@ const gunesO = () => {
   }
   async function bagla(p) {
     const r = await api("/api/connect/" + p, {});
-    if (r.durum === "kimlik_yok") return kurulum(p);
-    if (r.durum !== "ok") return tost(String(r.durum).slice(0, 120));
+    if (r.status === "kimlik_yok") return kurulum(p);
+    if (r.status !== "ok") return tost(String(r.status).slice(0, 120));
     bekle(p);
   }
   function bekle(p) {
@@ -8600,7 +8605,7 @@ const gunesO = () => {
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + p, {});
     d.yokla = setInterval(async () => {
       const c = await api("/api/config");
-      if (!d.open || c.veri?.[p] !== "ok" || p === "google" && !c.veri.google_izin) return;
+      if (!d.open || c.data?.[p] !== "ok" || p === "google" && !c.data.google_izin) return;
       clearInterval(d.yokla);
       d.querySelector(".durum").innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(" connected.</p>")}`;
       d.querySelector("#kTekrar").remove();
@@ -8616,9 +8621,9 @@ const gunesO = () => {
     const eski = S;
     setS(null);
     const r = await api(yol, govde);
-    if (r.durum !== "ok") {
+    if (r.status !== "ok") {
       setS(eski);
-      return tost(String(r.durum).slice(0, 120));
+      return tost(String(r.status).slice(0, 120));
     }
     location.reload();
   }
@@ -8648,11 +8653,11 @@ const gunesO = () => {
     };
     $("#aKbd").onchange = async (e) => {
       const v = e.target.value, r = await api("/api/kisayol", { i: v === "yok" ? null : +v });
-      if (r.durum === "ok") {
+      if (r.status === "ok") {
         S.ayar.kisayol = v === "yok" ? "yok" : +v;
         kaydet();
-        tost(v === "yok" ? L("Shortcut turned off") : L("Shortcut: ") + r.veri);
-      } else tost(String(r.durum).slice(0, 120));
+        tost(v === "yok" ? L("Shortcut turned off") : L("Shortcut: ") + r.data);
+      } else tost(String(r.status).slice(0, 120));
       ayarCiz();
     };
     $("#aCfg").onclick = () => api("/api/config/open", {});
@@ -8664,7 +8669,7 @@ const gunesO = () => {
     $("#aDis").onclick = async () => {
       await kaydetSimdi();
       const r = await api("/api/export", {});
-      tost(r.durum === "ok" ? L("Saved to the Downloads folder (not encrypted)") : String(r.durum).slice(0, 120));
+      tost(r.status === "ok" ? L("Saved to the Downloads folder (not encrypted)") : String(r.status).slice(0, 120));
     };
     $("#aGeri").onclick = async () => {
       const ad = $("#aYedekSec").value;
@@ -8697,7 +8702,7 @@ const gunesO = () => {
         `"${f.name}${L('" will replace the current data. The current data is kept as "State before restore".')}`,
         true
       ))
-        veriDegistir("/api/import", { veri: v });
+        veriDegistir("/api/import", { data: v });
     };
   }
 
@@ -8763,10 +8768,10 @@ const gunesO = () => {
     esDurum = v;
   };
   function esitleYaz(r) {
-    const v = r.durum === "ok" && r.veri ? r.veri : { durum: "hata" };
-    esDurum = v.durum;
+    const v = r.status === "ok" && r.data ? r.data : { status: "hata" };
+    esDurum = v.status;
     $("#aEs").setAttribute("aria-checked", !!v.acik);
-    $("#aEsCoz").hidden = v.durum !== "catisma";
+    $("#aEsCoz").hidden = v.status !== "catisma";
     $("#aEsPar").hidden = !v.acik;
     const sif = v.parola ? L(" · password-encrypted") : L(" · copy not encrypted (Password…)");
     $("#aEsD").textContent = {
@@ -8778,7 +8783,7 @@ const gunesO = () => {
       okunamadi: L("The OneDrive copy cannot be read right now: sync is waiting"),
       klasor_yok: L("OneDrive folder not found"),
       catisma: L("different changes on two computers: sync is waiting")
-    }[v.durum] || L("could not read status: ") + String(r.durum).slice(0, 80);
+    }[v.status] || L("could not read status: ") + String(r.status).slice(0, 80);
     return v;
   }
   function esitleBildir() {
@@ -8800,7 +8805,7 @@ const gunesO = () => {
       if (s === "uzak") return veriDegistir("/api/esitle", { sec: "uzak" });
       await kaydetSimdi();
       const v = esitleYaz(await api("/api/esitle", { sec: "yerel" }));
-      tost(v.durum === "ok" ? L("Wrote this computer's data to OneDrive") : L("Could not sync"));
+      tost(v.status === "ok" ? L("Wrote this computer's data to OneDrive") : L("Could not sync"));
     };
   }
   function initSync() {
@@ -8822,14 +8827,14 @@ const gunesO = () => {
       if (!k) return;
       await kaydetSimdi();
       const r = await api("/api/esitle", { parola: k[0] });
-      if (r.durum !== "ok") return tost(String(r.durum).slice(0, 120));
+      if (r.status !== "ok") return tost(String(r.status).slice(0, 120));
       const v = esitleYaz(r);
       tost(k[0] ? L("OneDrive password saved") : L("The OneDrive copy is no longer encrypted"));
-      if (v.durum === "uzak_yeni" || v.durum === "catisma") esitleSor();
+      if (v.status === "uzak_yeni" || v.status === "catisma") esitleSor();
     };
     dugmeSw("#aEs", async (on) => {
       let v = esitleYaz(await api("/api/esitle", { acik: on }));
-      if (on && v.durum === "klasor_yok") {
+      if (on && v.status === "klasor_yok") {
         const k = await sor(
           L("OneDrive folder"),
           [{ ad: L("Folder path"), ipucu: L("e.g. D:\\OneDrive"), zorunlu: 1 }],
@@ -8837,9 +8842,9 @@ const gunesO = () => {
           L("The OneDrive folder was not found automatically. Type its full path.")
         );
         v = esitleYaz(await api("/api/esitle", k ? { acik: true, klasor: k[0] } : { acik: false }));
-        if (k && v.durum === "hata") tost(L("Folder not found"));
+        if (k && v.status === "hata") tost(L("Folder not found"));
       }
-      if (v.durum === "catisma") esitleSor();
+      if (v.status === "catisma") esitleSor();
     });
   }
 
@@ -8897,8 +8902,8 @@ const gunesO = () => {
     kurCiz();
     if (!zorla && kurUygun(kurV) && Date.now() - kurV.t < 18e5) return;
     const b = kurTaban(), son = kurUygun(kurV) ? kurV : null, capr = !son || [...kurKodlar(), ...kurTR() ? [] : [b]].some((c) => !son.k[c] || son.w?.includes(c));
-    const r = await api((kurTR() ? "/api/kur" : "/api/kur_ecb") + `?ag=${A("gumus") ? 1 : 0}&dunya=${capr ? 1 : 0}`), x = r.veri || {}, v = r.durum !== "ok" ? null : typeof x.tcmb === "string" ? kurAyir(x.tcmb, x.ons, x.ag, x.dunya) : typeof x.ecb === "string" ? ecbAyir(x.ecb, x.ons, x.ag, x.dunya) : null;
-    kurHata = !v && (r.durum === AG_YOK ? "ag" : true);
+    const r = await api((kurTR() ? "/api/kur" : "/api/kur_ecb") + `?ag=${A("gumus") ? 1 : 0}&dunya=${capr ? 1 : 0}`), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? kurAyir(x.tcmb, x.ons, x.ag, x.dunya) : typeof x.ecb === "string" ? ecbAyir(x.ecb, x.ons, x.ag, x.dunya) : null;
+    kurHata = !v && (r.status === AG_YOK ? "ag" : true);
     if (v) {
       if (!!v.ecb !== !!kurV?.ecb) kurV = null;
       v.ons ||= kurV?.ons || null;
@@ -9137,8 +9142,8 @@ const gunesO = () => {
   }
   function ekranCiz(r) {
     if (r) {
-      if (r.durum !== "ok" || !r.veri?.gunler) return ekYaz("#ekran", L('<p class="m">Could not read screen time.</p>'));
-      ekranV = r.veri;
+      if (r.status !== "ok" || !r.data?.gunler) return ekYaz("#ekran", L('<p class="m">Could not read screen time.</p>'));
+      ekranV = r.data;
     }
     if (!ekranV) return;
     const gz = Array.isArray(A("ekranGizli")) ? A("ekranGizli") : [], sinir = A("ekranSinir") || {}, say = (g) => Object.entries(ekranTopla(g)).filter(([p, s]) => !gz.includes(p) && s > 0);
@@ -9300,7 +9305,7 @@ const gunesO = () => {
   // src/ui/ts/load.ts
   async function veriKurtar(m) {
     $("#todos").innerHTML = `<p class="m">${esc(m)}</p>`;
-    const y = await api("/api/backups/list?acilan=1"), l = y.durum === "ok" ? y.veri : [];
+    const y = await api("/api/backups/list?acilan=1"), l = y.status === "ok" ? y.data : [];
     const d = pencere(
       `<div class="ic" id="kurtar"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="kurtarSec">${l.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="klasor">${L("Open folder")}</button><button class="btn" data-k="ice">${L("Import a file")}</button>` + (l.length ? `<button class="btn ana" data-k="yedek">${L("Restore")}</button>` : "") + "</div></div>"
     );
@@ -9313,12 +9318,12 @@ const gunesO = () => {
   }
   async function yukle() {
     const es = await api("/api/esitle", { baslangic: true });
-    setEsDurum(es.veri?.durum || "");
+    setEsDurum(es.data?.status || "");
     const [r] = await Promise.all([api("/api/state"), onbYukle()]);
-    if (r.durum !== "ok")
-      veriKurtar(r.durum);
+    if (r.status !== "ok")
+      veriKurtar(r.status);
     else {
-      setS(normal(fromStored(r.veri)));
+      setS(normal(fromStored(r.data)));
       if (adO !== (A("ad") || "")) {
         setAdO(A("ad") || "");
         onbSakla();
@@ -9441,19 +9446,19 @@ const gunesO = () => {
     gunYaz(L("downloading and checking…"));
     tost(L("Downloading the update…"));
     const k = await kaydetSimdi();
-    const r = k?.durum === "ok" ? await api("/api/guncelle", {}) : { durum: L("the data could not be saved") };
-    if (r.durum === "ok") return tost(L("RYOCS is updating and will open again shortly"));
+    const r = k?.status === "ok" ? await api("/api/guncelle", {}) : { status: L("the data could not be saved") };
+    if (r.status === "ok") return tost(L("RYOCS is updating and will open again shortly"));
     gunKuruyor = false;
-    gunYaz(L("could not update: ") + String(r.durum).slice(0, 100));
-    tost(L("Could not update: ") + String(r.durum).slice(0, 100));
+    gunYaz(L("could not update: ") + String(r.status).slice(0, 100));
+    tost(L("Could not update: ") + String(r.status).slice(0, 100));
   }
   async function guncelle(elle) {
     const r = await api("/api/guncelleme");
-    if (r.durum !== "ok") {
-      if (elle) gunYaz(L("could not check: ") + String(r.durum).slice(0, 80));
+    if (r.status !== "ok") {
+      if (elle) gunYaz(L("could not check: ") + String(r.status).slice(0, 80));
       return;
     }
-    gunV = r.veri;
+    gunV = r.data;
     let once = "";
     try {
       localStorage.gunT = Date.now();
@@ -9521,28 +9526,28 @@ const gunesO = () => {
     $("#aMola").value = dk("mola");
     $("#aHedef").value = A("hedef") || 4;
     const [c, b, y] = await Promise.all([api("/api/config"), api("/api/autostart"), api("/api/backups/list")]);
-    if (b.durum === "ok") $("#aBaslat").setAttribute("aria-checked", b.veri);
-    if (y.durum === "ok") {
+    if (b.status === "ok") $("#aBaslat").setAttribute("aria-checked", b.data);
+    if (y.status === "ok") {
       api("/api/esitle", {}).then(esitleYaz);
-      $("#aYedekSec").innerHTML = y.veri.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("") || L('<option value="">No backups yet</option>');
-      $("#aGeri").disabled = !y.veri.length;
+      $("#aYedekSec").innerHTML = y.data.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("") || L('<option value="">No backups yet</option>');
+      $("#aGeri").disabled = !y.data.length;
     }
-    if (c.durum !== "ok") return;
-    if (document.activeElement !== $("#aSehir")) $("#aSehir").value = c.veri.sehir;
-    const ks = c.veri.kisayollar || [];
+    if (c.status !== "ok") return;
+    if (document.activeElement !== $("#aSehir")) $("#aSehir").value = c.data.sehir;
+    const ks = c.data.kisayollar || [];
     $("#aKbd").innerHTML = ks.map((k, i) => `<option value="${i}">${k}</option>`).join("") + `<option value="yok">${L("Off")}</option>`;
-    $("#aKbd").value = c.veri.kisayol ? String(ks.indexOf(c.veri.kisayol)) : "yok";
-    $("#aKisa").textContent = c.veri.kisayol ? L("anywhere") : A("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
-    $("#surum").textContent = "RYOCS " + c.veri.surum;
+    $("#aKbd").value = c.data.kisayol ? String(ks.indexOf(c.data.kisayol)) : "yok";
+    $("#aKisa").textContent = c.data.kisayol ? L("anywhere") : A("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
+    $("#surum").textContent = "RYOCS " + c.data.surum;
     gunYaz();
-    const pl = Array.isArray(c.veri.posta) ? c.veri.posta : [];
+    const pl = Array.isArray(c.data.posta) ? c.data.posta : [];
     $("#aPosta").innerHTML = pl.map((h) => {
       const tur2 = h.tur === "microsoft" ? "microsoft" : "gmail";
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L("Colour: ")}${esc(h.eposta)}" title="${L("Change its colour")}"></button>${esc(h.eposta)}<small>${tur2 === "microsoft" ? "Outlook" : "Gmail"} · ${h.durum === "ok" ? L("connected") : L("disconnected: connect again")}</small></span><div class="grp">${h.durum === "ok" ? "" : `<button class="btn" data-pb="${tur2}">${L("Connect again")}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L("Remove")}</button></div></div>`;
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L("Colour: ")}${esc(h.eposta)}" title="${L("Change its colour")}"></button>${esc(h.eposta)}<small>${tur2 === "microsoft" ? "Outlook" : "Gmail"} · ${h.status === "ok" ? L("connected") : L("disconnected: connect again")}</small></span><div class="grp">${h.status === "ok" ? "" : `<button class="btn" data-pb="${tur2}">${L("Connect again")}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L("Remove")}</button></div></div>`;
     }).join("");
-    $("#k_microsoft").hidden = $("#b_outlook").hidden = c.veri.microsoft !== "ok";
+    $("#k_microsoft").hidden = $("#b_outlook").hidden = c.data.microsoft !== "ok";
     for (const p of ["google", "spotify"]) {
-      const d = c.veri[p], btn = $("#b_" + p);
+      const d = c.data[p], btn = $("#b_" + p);
       $("#h_" + p).textContent = HESAP[d];
       btn.textContent = d === "ok" ? L("Disconnect") : d === "kimlik_yok" ? L("Set up and connect") : L("Connect");
       btn.dataset.d = d;
@@ -9803,8 +9808,8 @@ const gunesO = () => {
     };
     dugmeSw("#aBaslat", async (on) => {
       const r = await api("/api/autostart", { on });
-      $("#aBaslat").setAttribute("aria-checked", r.durum === "ok" && r.veri === true);
-      if (r.durum !== "ok" || r.veri !== on) tost(L("Could not change the setting"));
+      $("#aBaslat").setAttribute("aria-checked", r.status === "ok" && r.data === true);
+      if (r.status !== "ok" || r.data !== on) tost(L("Could not change the setting"));
     });
     $("#aAd").onchange = (e) => adKaydet(e.target.value);
     $("#aSehirL").onclick = () => listedenSec(false).then(ayarCiz);
@@ -9842,7 +9847,7 @@ const gunesO = () => {
         ))
           return;
         const r = await api("/api/disconnect/" + p, {});
-        tost(r.durum === "ok" ? L("Disconnected") : String(r.durum).slice(0, 120));
+        tost(r.status === "ok" ? L("Disconnected") : String(r.status).slice(0, 120));
         ayarCiz();
         takvimYenile();
         spotify();
@@ -9871,8 +9876,8 @@ const gunesO = () => {
     if (!zorla && mailV && Date.now() - mailT < 3e5) return mailCiz();
     const r = await api("/api/mail?n=" + (A("mailSayi") || 15));
     mailT = Date.now();
-    if (r.durum === "ok" && Array.isArray(r.veri?.liste)) {
-      mailV = r.veri;
+    if (r.status === "ok" && Array.isArray(r.data?.liste)) {
+      mailV = r.data;
       mailHata = "";
       for (const id of mailArsiv) if (!mailV.liste.some((m) => m.id === id)) mailArsiv.delete(id);
       mailV.liste = mailV.liste.filter((m) => !mailArsiv.has(m.id) || (m.yeni && mailSay(-1, m.hesap), false));
@@ -9883,7 +9888,7 @@ const gunesO = () => {
           m.yeni = false;
           mailSay(-1, m.hesap);
         }
-    } else mailHata = String(r.durum);
+    } else mailHata = String(r.status);
     mailCiz();
   }
   var mailGorulen = null;
@@ -9950,7 +9955,7 @@ const gunesO = () => {
       return el.innerHTML = L(
         '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
       );
-    if (mailHata && !mailV) return baglan(el, { durum: mailHata }, "Google", "google");
+    if (mailHata && !mailV) return baglan(el, { status: mailHata }, "Google", "google");
     if (!mailV) return ekYaz("#mail", L('<p class="m yuk">Loading mail…</p>'));
     const cip = hl.length > 1 ? `<div class="hvSehir mailHs" role="group" aria-label="${L("Account")}">${[{ eposta: "" }, ...hl].map((h) => {
       const n = h.eposta ? +h.okunmamis || 0 : +mailV.okunmamis || 0;
@@ -9996,7 +10001,7 @@ const gunesO = () => {
     }
     mailCiz();
     const r = await api("/api/mail_islem", { id: m.id, islem, hesap: m.hesap || "" });
-    if (r.durum === "ok" || sessiz) return;
+    if (r.status === "ok" || sessiz) return;
     if (islem === "okundu") mailOkunan.delete(m.id);
     const g = mailV?.liste.find((x) => x.id === m.id);
     if (islem === "arsiv") {
@@ -10010,9 +10015,9 @@ const gunesO = () => {
       mailSay(yeni ? 1 : -1, m.hesap);
     }
     mailCiz();
-    if (r.durum === "izin_yok")
+    if (r.status === "izin_yok")
       tost(L("Update the Google permission for this"), L("Update permission"), () => bagla("google"));
-    else tost(L("Could not do it: ") + r.durum);
+    else tost(L("Could not do it: ") + r.status);
   }
   var mailOkundu = (m, sessiz) => mailIslem(m, "okundu", sessiz);
   var mailOutlook = (m) => !!m && !m.zincir && "link" in m;
@@ -10113,7 +10118,7 @@ const gunesO = () => {
       api("/api/config").then(
         (c) => bildir(
           L("RYOCS is running in the background"),
-          `${L("To open it use ")}${c.veri?.kisayol ? c.veri.kisayol + L(" or ") : ""}${L("the tray icon. To quit completely, right-click the icon and choose Exit.")}`
+          `${L("To open it use ")}${c.data?.kisayol ? c.data.kisayol + L(" or ") : ""}${L("the tray icon. To quit completely, right-click the icon and choose Exit.")}`
         )
       );
     }
@@ -10154,12 +10159,12 @@ const gunesO = () => {
     spIstekT = Date.now();
     const r = await api("/api/spotify");
     if (spMesgul && hata === void 0) return;
-    if (r.durum === AG_YOK && spPos && hata === void 0) {
+    if (r.status === AG_YOK && spPos && hata === void 0) {
       spPos.on = false;
       return;
     }
     spCiz(r, hata);
-    if (r.durum === "ok" && r.veri?.item?.id !== spO?.veri?.item?.id) {
+    if (r.status === "ok" && r.data?.item?.id !== spO?.data?.item?.id) {
       setSpO(r);
       onbSakla();
     }
@@ -10174,7 +10179,7 @@ const gunesO = () => {
       ekYaz("#spEk", "");
       return;
     }
-    const v = r.veri, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), alt = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
+    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), alt = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
     const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
     spDurum = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", cihaz: v.device?.name || "", url } : null;
     spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
@@ -10200,14 +10205,14 @@ const gunesO = () => {
     let h = "";
     if (spSiraId) {
       const r = await api("/api/spotify/queue", {});
-      if (r.durum === "ok") {
-        const l = (r.veri?.queue || []).slice(0, 5);
+      if (r.status === "ok") {
+        const l = (r.data?.queue || []).slice(0, 5);
         if (l.length)
           h = L('<div class="spSira"><h3>Up next</h3>') + l.map((t) => {
             const im = (t.album || t.show)?.images?.at(-1);
             return `<div class="row">${im ? `<img src="${esc(im.url)}" alt="">` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span><small>${esc((t.artists || []).map((a) => a.name).join(", "))}</small></div>`;
           }).join("") + "</div>";
-      } else if (/^40[13]/.test(r.durum))
+      } else if (/^40[13]/.test(r.status))
         h = L(
           `<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="bagla('spotify')">Reconnect</button></p>`
         );
@@ -10241,9 +10246,9 @@ const gunesO = () => {
   ].filter(Boolean).join(" · ") : "";
   async function spKomut(c, b, tamam) {
     const r = await api("/api/spotify/" + c, b || {});
-    if (r.durum !== "ok") tost(L("Command refused (needs Premium and an active device)"));
+    if (r.status !== "ok") tost(L("Command refused (needs Premium and an active device)"));
     else if (tamam) tost(tamam);
-    if (r.durum === "ok") await new Promise((t) => setTimeout(t, 500));
+    if (r.status === "ok") await new Promise((t) => setTimeout(t, 500));
     spSon = "";
     spotify("");
   }
@@ -10252,7 +10257,7 @@ const gunesO = () => {
     const r = await Promise.race([
       api("/api/spotify/devices"),
       new Promise((t) => setTimeout(() => t({}), 1500))
-    ]), cihazlar = r.durum === "ok" ? (r.veri?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
+    ]), cihazlar = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
     const sonraki2 = {
       off: ["context", L("Repeat the list")],
       context: ["track", L("Repeat this track")],
@@ -10297,8 +10302,8 @@ const gunesO = () => {
     begenCiz();
     if (!uri) return;
     const r = await api("/api/spotify/begen_mi", { uri });
-    if (spBegen.uri === uri && r.durum === "ok" && Array.isArray(r.veri)) {
-      spBegen.on = !!r.veri[0];
+    if (spBegen.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
+      spBegen.on = !!r.data[0];
       begenCiz();
     }
   }
@@ -10308,7 +10313,7 @@ const gunesO = () => {
     spBegen.on = on;
     begenCiz();
     const r = await api("/api/spotify/" + (on ? "begen" : "begenme"), { uri });
-    if (r.durum === "ok") {
+    if (r.status === "ok") {
       if (spBegen.uri === uri) tost(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
       return;
     }
@@ -10317,7 +10322,7 @@ const gunesO = () => {
       begenCiz();
     }
     tost(
-      r.durum === "izin_yok" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
+      r.status === "izin_yok" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
     );
   }
   function initSpotify() {
@@ -10351,7 +10356,7 @@ const gunesO = () => {
         const r = await api("/api/spotify/" + c, {});
         await new Promise((t) => setTimeout(t, 500));
         spSon = "";
-        await spotify(r.durum === "ok" ? "" : L("Command refused (needs Premium and an active device)"));
+        await spotify(r.status === "ok" ? "" : L("Command refused (needs Premium and an active device)"));
       } finally {
         spMesgul = false;
         for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = false;
@@ -10372,7 +10377,7 @@ const gunesO = () => {
     $("#ses").onchange = async (e) => {
       sesBekle = Date.now() + 3e3;
       const r = await api("/api/spotify/volume", { v: +e.target.value });
-      if (r.durum !== "ok") tost(L("Could not change the volume (needs Premium and a device that supports it)"));
+      if (r.status !== "ok") tost(L("Could not change the volume (needs Premium and a device that supports it)"));
     };
   }
 
@@ -10920,11 +10925,11 @@ const gunesO = () => {
     }
     if (kartAcik("ekran")) {
       const v = await api("/api/ekran", {}), gz = A("ekranGizli") || [];
-      if (v.durum === "ok" && v.veri?.gunler) {
+      if (v.status === "ok" && v.data?.gunler) {
         const topla = (g) => {
           const p2 = {};
           for (const d of g)
-            for (const [k, s] of Object.entries(v.veri.gunler[d] || {})) {
+            for (const [k, s] of Object.entries(v.data.gunler[d] || {})) {
               const a = ekranAdi(k);
               if (!gz.includes(a)) p2[a] = (p2[a] || 0) + s;
             }
@@ -11413,7 +11418,7 @@ const gunesO = () => {
     clearTimeout(kt);
     if (!S) return Promise.resolve();
     const p = kayitSira.then(() => api("/api/state", toStored(S))).then((r) => {
-      if (r.durum !== "ok") tost(L("Could not save: ") + String(r.durum).slice(0, 120));
+      if (r.status !== "ok") tost(L("Could not save: ") + String(r.status).slice(0, 120));
       return r;
     });
     kayitSira = p.catch(() => {
@@ -11974,11 +11979,11 @@ const gunesO = () => {
     const k = tAnahtar(bas, son), c = tCache.get(k);
     if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
     const r = await api("/api/calendar", { min: bas.toISOString(), max: son.toISOString(), tatil: tatilId() });
-    if (r.durum === "ok") {
+    if (r.status === "ok") {
       tCache.delete(k);
       tCache.set(k, { t: Date.now(), r });
       tSakla();
-    } else if (r.durum === "kimlik_yok" || r.durum === "bagli_degil") {
+    } else if (r.status === "kimlik_yok" || r.status === "bagli_degil") {
       tCache.clear();
       tSakla();
     } else if (c) return { ...c.r, eski: true };
@@ -12023,15 +12028,15 @@ const gunesO = () => {
     if (icinde2) takvimDenendi = true;
     if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT")
       return;
-    gBagli = r.durum === "ok";
+    gBagli = r.status === "ok";
     if (baglan(el, r, L("Google Calendar"), "google")) {
       el.insertAdjacentHTML("afterbegin", L("<h2>Events</h2>"));
       return;
     }
-    takvimler = r.veri.takvimler || [];
-    eksikIzin = !!r.veri.eksik_izin;
+    takvimler = r.data.takvimler || [];
+    eksikIzin = !!r.data.eksik_izin;
     const gizli = gizliT();
-    evler = (r.veri.items || []).filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
+    evler = (r.data.items || []).filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
     izgara();
     const g0 = /* @__PURE__ */ new Date();
     g0.setHours(0, 0, 0, 0);
@@ -12480,11 +12485,11 @@ const gunesO = () => {
     const n = ++havaNo, r = await api("/api/weather" + birimQ(1));
     havaDenendi = true;
     if (n !== havaNo) return;
-    if (r.durum === "ok") {
-      havaV = r.veri;
-      setHavaO({ t: Date.now(), v: r.veri });
+    if (r.status === "ok") {
+      havaV = r.data;
+      setHavaO({ t: Date.now(), v: r.data });
       onbSakla();
-      const d = r.veri.daily;
+      const d = r.data.daily;
       try {
         localStorage.gunes = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
       } catch {
@@ -12493,7 +12498,7 @@ const gunesO = () => {
       return havaDiger();
     }
     if (havaV) return;
-    const h = `${L("<h2>Weather</h2>")}${r.durum === AG_YOK ? agYok() : `<p class="m">${esc(String(r.durum).slice(0, 200))}</p>`}`;
+    const h = `${L("<h2>Weather</h2>")}${r.status === AG_YOK ? agYok() : `<p class="m">${esc(String(r.status).slice(0, 200))}</p>`}`;
     havaSerit = "";
     if (h !== havaSon) $("#hava").innerHTML = havaSon = h;
   }
@@ -12518,8 +12523,8 @@ const gunesO = () => {
           const r = await api("/api/weather?" + yerSorgu(y) + birimQ());
           setHavaYuk(false);
           hs.classList.remove("yuk");
-          if (r.durum !== "ok") return tost(L("Could not load the weather: ") + y.ad);
-          havaC[s] = { t: Date.now(), v: r.veri };
+          if (r.status !== "ok") return tost(L("Could not load the weather: ") + y.ad);
+          havaC[s] = { t: Date.now(), v: r.data };
         }
         setHavaSehir(s);
         return havaCiz();
@@ -13069,15 +13074,15 @@ const gunesO = () => {
     s.setDate(s.getDate() + 183);
     const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), tatil: tatilId() });
     setTakvimDenendi(true);
-    if (r.durum !== "ok") {
-      if (r.durum === "kimlik_yok" || r.durum === "bagli_degil") {
+    if (r.status !== "ok") {
+      if (r.status === "kimlik_yok" || r.status === "bagli_degil") {
         ileri = [];
         ileriT = 0;
       }
       return;
     }
     ileriT = Date.now();
-    ileri = r.veri.items || [];
+    ileri = r.data.items || [];
     onbSakla();
     takvimEk();
   }
@@ -13163,7 +13168,7 @@ const gunesO = () => {
       const s = b === void 0 ? null : JSON.stringify(b);
       return await (await fetch(p, s === null ? { headers } : { method: "POST", headers, body: s, keepalive: s.length < 3e4 })).json();
     } catch (e) {
-      return { durum: L("Could not reach the server") };
+      return { status: L("Could not reach the server") };
     }
   }
   var bekleyen = [];
@@ -13184,19 +13189,22 @@ const gunesO = () => {
   var onbSakla = () => {
     onbT ||= setTimeout(() => {
       onbT = 0;
-      api("/api/onbellek", {
-        ileri,
-        tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
-        bekleyen: bekleyen.slice(-50),
-        hava: havaO,
-        sp: spO,
-        ad: adO
-      });
+      api(
+        "/api/onbellek",
+        cacheToStored({
+          ileri,
+          tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
+          bekleyen: bekleyen.slice(-50),
+          hava: havaO,
+          sp: spO,
+          ad: adO
+        })
+      );
     }, 500);
   };
   async function onbYukle() {
     const r = await api("/api/onbellek");
-    const o = r.durum === "ok" && r.veri || {};
+    let o = r.status === "ok" && r.data || {};
     try {
       for (const k of ["ileri", "tCache", "bekleyen", "hava", "sp", "ad"])
         if (localStorage[k] !== void 0) {
@@ -13205,12 +13213,13 @@ const gunesO = () => {
         }
     } catch {
     }
+    o = cacheFromStored(o);
     if (o.hava?.v) havaO = o.hava;
-    if (o.sp?.veri) {
+    if (o.sp?.data) {
       spO = o.sp;
       if (!spSon) {
         const s = structuredClone(o.sp);
-        s.veri.is_playing = false;
+        s.data.is_playing = false;
         spCiz(s);
       }
     }
@@ -13224,9 +13233,9 @@ const gunesO = () => {
       for (const [k, v] of o.tCache) if (!tCache.has(k)) tCache.set(k, { t: 0, r: v });
     }
     if (Array.isArray(o.bekleyen)) bekleyen = [...o.bekleyen.filter((x) => typeof x === "string"), ...bekleyen];
-    if (r.durum === "ok") onbSakla();
+    if (r.status === "ok") onbSakla();
   }
-  var bildir = (baslik, metin, metin2) => odakSessiz() ? (bekleyen.push(baslik + ": " + metin), bekSakla(), Promise.resolve({ durum: "ok" })) : api("/api/notify", { baslik, metin, metin2 });
+  var bildir = (baslik, metin, metin2) => odakSessiz() ? (bekleyen.push(baslik + ": " + metin), bekSakla(), Promise.resolve({ status: "ok" })) : api("/api/notify", { baslik, metin, metin2 });
   var bekleyenYazi = () => {
     const b = bekleyen;
     bekleyen = [];
@@ -13299,8 +13308,8 @@ const gunesO = () => {
   var tekrarB = () => L('<button class="btn k" onclick="hepsi()">Try again</button>');
   var agYok = () => L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
   function baglan(el, r, ad, p) {
-    if (r.durum === "ok") return false;
-    el.innerHTML = r.durum === "kimlik_yok" ? `<div><p class="m">${ad}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum('`)}${p}${L(`')">Connect</button></div>`)}` : r.durum === "bagli_degil" ? `<div><p class="m">${ad}${L(` connection is missing or has expired.</p><button class="btn ana" onclick="bagla('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.durum === AG_YOK ? agYok() : `<div><p class="m">${esc(String(r.durum).slice(0, 300))}</p>${tekrarB()}</div>`;
+    if (r.status === "ok") return false;
+    el.innerHTML = r.status === "kimlik_yok" ? `<div><p class="m">${ad}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum('`)}${p}${L(`')">Connect</button></div>`)}` : r.status === "bagli_degil" ? `<div><p class="m">${ad}${L(` connection is missing or has expired.</p><button class="btn ana" onclick="bagla('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.status === AG_YOK ? agYok() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${tekrarB()}</div>`;
     return true;
   }
   var tostT;

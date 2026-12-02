@@ -69,8 +69,8 @@ export async function ekran() {
 }
 export function ekranCiz(r?: Reply) {
   if (r) {
-    if (r.durum !== 'ok' || !r.veri?.gunler) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
-    ekranV = r.veri;
+    if (r.status !== 'ok' || !r.data?.gunler) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
+    ekranV = r.data;
   }
   if (!ekranV) return;
   const gz = Array.isArray(A('ekranGizli')) ? A('ekranGizli') : [],

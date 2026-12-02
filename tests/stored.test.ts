@@ -1,6 +1,6 @@
 // Self-check for the translation between the saved format and the names the page uses. Run: node tests/stored.test.ts
 const fs = require('fs'), assert = require('assert'), esbuild = require('esbuild');
-const { translate, objectOf, listOf, recordOf, valuesOf, fromStored, toStored, looksLikeSave } = require('../src/ui/ts/stored.ts');
+const { translate, objectOf, listOf, recordOf, valuesOf, fromStored, toStored, cacheFromStored, cacheToStored, looksLikeSave } = require('../src/ui/ts/stored.ts');
 const same = (got:any, want:any, name:string) => assert.strictEqual(JSON.stringify(got, null, 1), JSON.stringify(want, null, 1), name); // also compares the key order
 const copy = (x:any) => JSON.parse(JSON.stringify(x));
 
@@ -86,10 +86,25 @@ walk('State', fromStored(read('data-1.2.json')), 'State');
 assert(Object.keys(wanted).length > 15, 'types.ts was not read');
 for (const at in wanted) assert.deepStrictEqual([...seen[at]].filter((k:any) => !k.startsWith('future')).sort(), wanted[at].sort(), at + ': fields of types.ts and of the loaded example');
 
+// onbellek.json as 1.2.5 writes it (the answers in it keep their old names on disk) is understood and written back unchanged
+const cache125 = {
+  ileri: [{ id: 'e', _t: 'primary', summary: 'durum' }],
+  tCache: [['1|2', { durum: 'ok', veri: { items: [{ id: 'e', _t: 'primary' }], takvimler: [{ id: 'primary', ad: 'Ana', renk: '#8fb996', yaz: true }], eksik_izin: false, hatalar: [{ ad: 'X', hata: '403' }] } }]],
+  bekleyen: ['durum: veri'],
+  hava: { t: 1, v: { sehir: 'Muğla', bolge: '', birim: 'c', dun: 12, kalite: { european_aqi: 20 }, current: { time: 't', temperature_2m: 1 } } },
+  sp: { durum: 'ok', veri: { item: { id: 't', name: 'durum' }, is_playing: true } },
+  ad: 'Ali',
+};
+const cachePage = cacheFromStored(copy(cache125));
+same(cacheToStored(cachePage), cache125, 'onbellek.json: load then save');
+assert.deepStrictEqual([cachePage.tCache[0][1].status, cachePage.tCache[0][1].data.items[0].id, cachePage.sp.status, cachePage.sp.data.item.name, cachePage.bekleyen[0]], ['ok', 'e', 'ok', 'durum', 'durum: veri']);
+for (const v of [null, {}, { sp: null, tCache: null, hava: 3 }, { tCache: [null, ['k'], 5, ['k', null]] }]) same(cacheToStored(cacheFromStored(v)), v, 'onbellek.json: odd content');
+
 // the page loads and saves only through the translation
 const calls = Object.entries(code).flatMap(([f, c]:any) => c.split('\n').filter((l:any) => l.includes('/api/state')).map((l:any) => f + ' ' + l.trim()));
+assert(/api\(\s*"\/api\/onbellek",\s*cacheToStored\(/.test(code['core.ts']) && code['core.ts'].includes('o = cacheFromStored(o)'), 'core.ts: the cache');
 assert.deepStrictEqual(calls.map((c:any) => c.replace(/.*?(\w+\.ts).*?(api\("\/api\/state"(?:, toStored\(S\))?\)).*/, '$1 $2')), ['load.ts api("/api/state")', 'state.ts api("/api/state", toStored(S))']);
-assert(code['load.ts'].includes('setS(normal(fromStored(r.veri)))'), 'load.ts: fromStored');
+assert(code['load.ts'].includes('setS(normal(fromStored(r.data)))'), 'load.ts: fromStored');
 
 // the import check looks at the saved format
 for (const v of [{ todos: [] }, { notlar: [] }, { notes: 'old' }]) assert(looksLikeSave(v));

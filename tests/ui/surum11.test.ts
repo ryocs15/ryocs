@@ -8,7 +8,7 @@ const { esit, dogru } = RT;
   (window as any).fetch = (p: any, o: any) => {
     if (p === '/api/onbellek' && o?.body) gonder.push(JSON.parse(o.body));
     return p === '/api/onbellek' && !o?.body
-      ? Promise.resolve({ json: async () => ({ durum: 'ok', veri: {} }) })
+      ? Promise.resolve({ json: async () => ({ status: 'ok', data: {} }) })
       : f(p, o);
   };
   localStorage.ileri = JSON.stringify([{ id: 'x', summary: 'Eski önbellek', start: { date: '2030-01-01' } }]);
@@ -39,6 +39,48 @@ const { esit, dogru } = RT;
     ],
     ['Eski önbellek', true, true],
   );
+}
+// onbellek.json as 1.2.5 writes it: read at the start, and written back with the same names (1.2.5 may read it again)
+{
+  const f = window.fetch,
+    disk = {
+      ileri: [{ id: 'x', summary: 'Etkinlik', start: { date: '2030-01-01' } }],
+      tCache: [
+        [
+          'd',
+          { durum: 'ok', veri: { items: [{ id: 'a', _t: 'primary' }], takvimler: [], eksik_izin: false, hatalar: [] } },
+        ],
+      ],
+      bekleyen: ['not'],
+      hava: null,
+      sp: { durum: 'ok', veri: { item: { id: 't9', name: 'Şarkı', artists: [] }, is_playing: false } },
+      ad: '',
+    };
+  let gonder: any = null;
+  (window as any).fetch = (p: any, o: any) => {
+    if (p !== '/api/onbellek') return f(p, o);
+    if (o?.body) gonder = JSON.parse(o.body);
+    return Promise.resolve({ json: async () => ({ status: 'ok', data: o?.body ? null : disk }) });
+  };
+  R.set({ bekleyen: [], havaO: null, spO: null, adO: '', spSon: '' });
+  R.tCache.clear();
+  await R.onbYukle();
+  esit(
+    'the cache of 1.2.5 is read',
+    [
+      R.ileri[0]?.id,
+      R.tCache.get('d')?.r.data.items[0].id,
+      R.tCache.get('d')?.r.status,
+      R.spO?.data.item.id,
+      R.bekleyen,
+    ],
+    ['x', 'a', 'ok', 't9', ['not']],
+  );
+  await RT.bek(700);
+  (window as any).fetch = f;
+  esit('and written with the same names', gonder, disk);
+  R.set({ bekleyen: [], spO: null });
+  R.tCache.clear();
 }
 // A moved event is reminded again before its new time
 {
@@ -91,13 +133,13 @@ dogru('retry on rates error', R.$('#kur button[onclick="hepsi()"]'));
   esit('keyboard resize', +(R.kb(k) - once).toFixed(2), 0.25);
 }
 // OneDrive: the password button only with sync on; the state text says whether the copy is encrypted
-R.esitleYaz({ durum: 'ok', veri: { durum: 'ok', acik: true, klasor: 'D:\\OD', parola: false } });
+R.esitleYaz({ status: 'ok', data: { status: 'ok', acik: true, klasor: 'D:\\OD', parola: false } });
 esit(
   'unencrypted copy is mentioned',
   [R.$('#aEsPar').hidden, /şifresiz/.test(R.$('#aEsD').textContent)],
   [false, true],
 );
-R.esitleYaz({ durum: 'ok', veri: { durum: 'parola', acik: true, klasor: 'D:\\OD', parola: false } });
+R.esitleYaz({ status: 'ok', data: { status: 'parola', acik: true, klasor: 'D:\\OD', parola: false } });
 dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
 // Weather, the last track and the name leave plain localStorage; only sunrise/sunset stays there for the splash screen
 {
@@ -106,7 +148,7 @@ dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
   (window as any).fetch = (p: any, o: any) => {
     if (p === '/api/onbellek' && o?.body) gonder = JSON.parse(o.body);
     return p === '/api/onbellek' && !o?.body
-      ? Promise.resolve({ json: async () => ({ durum: 'ok', veri: {} }) })
+      ? Promise.resolve({ json: async () => ({ status: 'ok', data: {} }) })
       : f(p, o);
   };
   localStorage.hava = JSON.stringify({
@@ -126,7 +168,7 @@ dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
   (window as any).fetch = f;
   esit(
     'moved and removed',
-    [R.havaO?.v?.sehir, R.spO?.veri?.item?.id, R.adO, localStorage.hava, localStorage.ad, localStorage.sp],
+    [R.havaO?.v?.sehir, R.spO?.data?.item?.id, R.adO, localStorage.hava, localStorage.ad, localStorage.sp],
     ['Köyceğiz', 't1', 'Deneme', undefined, undefined, undefined],
   );
   esit(

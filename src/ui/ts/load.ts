@@ -32,7 +32,7 @@ import { yerlesimUygula } from './layout';
 export async function veriKurtar(m: string) {
   $('#todos').innerHTML = `<p class="m">${esc(m)}</p>`;
   const y = await api('/api/backups/list?acilan=1'),
-    l = y.durum === 'ok' ? y.veri : []; // only backups that open here (after a Windows reinstall none do)
+    l = y.status === 'ok' ? y.data : []; // only backups that open here (after a Windows reinstall none do)
   const d = pencere(
     `<div class="ic" id="kurtar"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
       (l.length
@@ -51,12 +51,12 @@ export async function veriKurtar(m: string) {
 }
 export async function yukle() {
   const es = await api('/api/esitle', { baslangic: true });
-  setEsDurum(es.veri?.durum || ''); // if sync is off or fails, continue with the local data
+  setEsDurum(es.data?.status || ''); // if sync is off or fails, continue with the local data
   const [r] = await Promise.all([api('/api/state'), onbYukle()]);
-  if (r.durum !== 'ok')
-    veriKurtar(r.durum); // S stays null: do not overwrite data that failed to load
+  if (r.status !== 'ok')
+    veriKurtar(r.status); // S stays null: do not overwrite data that failed to load
   else {
-    setS(normal(fromStored(r.veri)));
+    setS(normal(fromStored(r.data)));
     if (adO !== (A('ad') || '')) {
       setAdO(A('ad') || '');
       onbSakla();

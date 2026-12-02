@@ -166,17 +166,17 @@ export async function haber(zorla?: boolean) {
   $('#hYenile').classList.remove('don');
   if (k !== haberK()) return; // the category changed in the meantime
   const l = (
-    r.durum !== 'ok'
+    r.status !== 'ok'
       ? null
       : k === 'sondakika'
-        ? Array.isArray(r.veri) &&
-          ((hbKaynakSay = r.veri.length),
-          hbBirlestir(r.veri.flatMap((f) => (typeof f?.x === 'string' ? trtAyir(f.x, String(f.k || '')) : []))))
+        ? Array.isArray(r.data) &&
+          ((hbKaynakSay = r.data.length),
+          hbBirlestir(r.data.flatMap((f) => (typeof f?.x === 'string' ? trtAyir(f.x, String(f.k || '')) : []))))
         : rssMi(k)
-          ? typeof r.veri === 'string' && trtAyir(r.veri, hKaynak(k))
+          ? typeof r.data === 'string' && trtAyir(r.data, hKaynak(k))
           : // why any: raw feed entries from the server (title, link, channelName, ... vary by source)
-            Array.isArray(r.veri) &&
-            r.veri.map((x: any) => ({
+            Array.isArray(r.data) &&
+            r.data.map((x: any) => ({
               b: String(x.title || ''),
               l: String(x.link || ''),
               k: String(x.channelName || x.channel_name || ''),
@@ -199,7 +199,7 @@ export async function haber(zorla?: boolean) {
   } else if (!haberV[k])
     return ekYaz(
       '#haberler',
-      r.durum === AG_YOK
+      r.status === AG_YOK
         ? agYok()
         : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(' feed may have changed.</p>')}${tekrarB()}`,
     );

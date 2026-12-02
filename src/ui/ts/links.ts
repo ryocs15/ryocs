@@ -41,10 +41,10 @@ export function linkCiz() {
     favSor.add(h);
     api('/api/favicon?u=' + encodeURIComponent(l.u)).then((r) => {
       const v =
-        r.durum === 'ok' && typeof r.veri === 'string' && r.veri.startsWith('data:image/') && r.veri.length < 2e5
-          ? r.veri
+        r.status === 'ok' && typeof r.data === 'string' && r.data.startsWith('data:image/') && r.data.length < 2e5
+          ? r.data
           : '';
-      if (r.durum === AG_YOK) return favSor.delete(h); // offline: try again next time
+      if (r.status === AG_YOK) return favSor.delete(h); // offline: try again next time
       FAV[h] = { v, t: Date.now() };
       try {
         localStorage.fav = JSON.stringify(FAV);
@@ -76,7 +76,7 @@ export async function linkDuzenle(i: number) {
 }
 export const linkAc = (i: number) =>
   api('/api/open', { url: S.links[i].u }).then((r) => {
-    if (r.durum !== 'ok') tost(String(r.durum).slice(0, 120));
+    if (r.status !== 'ok') tost(String(r.status).slice(0, 120));
   });
 export const linkMenu = (x: number, y: number, i: number) =>
   menu(x, y, [

@@ -82,9 +82,9 @@ export async function uygAc(i: number, yonetici?: boolean) {
   $(`#uyglar [data-u="${i}"]`)?.classList.add('acil');
   const r = await api('/api/uygulama', { yol: u.yol, yonetici: !!yonetici });
   // a moved or uninstalled app: removing it is offered right in the message
-  if (r.durum === 'ok') tost(u.ad + L(' opening…'));
+  if (r.status === 'ok') tost(u.ad + L(' opening…'));
   else
-    tost(u.ad + L(' could not be opened: ') + String(r.durum).slice(0, 120), L('Remove'), () => {
+    tost(u.ad + L(' could not be opened: ') + String(r.status).slice(0, 120), L('Remove'), () => {
       const k = S.uygulamalar.indexOf(u);
       if (k >= 0) {
         S.uygulamalar.splice(k, 1);
@@ -92,7 +92,7 @@ export async function uygAc(i: number, yonetici?: boolean) {
         kaydet();
       }
     });
-  if (r.durum === 'ok') {
+  if (r.status === 'ok') {
     u.n = (u.n || 0) + 1;
     u.son = Date.now();
     uygCiz();
@@ -172,7 +172,7 @@ export async function uygEkle() {
   };
   const ekle = async (l: { ad: string; yol: string }[]) => {
     const r = await api('/api/simgeler', { yollar: l.map((u) => u.yol) }),
-      sm = r.durum === 'ok' ? r.veri : {};
+      sm = r.status === 'ok' ? r.data : {};
     for (const u of l) S.uygulamalar.push({ ad: u.ad.slice(0, 60), yol: u.yol, simge: sm[u.yol] || '' });
     uygCiz();
     kaydet();
@@ -180,8 +180,8 @@ export async function uygEkle() {
   };
   d.querySelector<HTMLElement>('#uygGozat')!.onclick = async () => {
     const r = await api('/api/dosya-sec', {});
-    if (r.durum !== 'ok' || !r.veri) return;
-    const yol = r.veri,
+    if (r.status !== 'ok' || !r.data) return;
+    const yol = r.data,
       ad = yol
         .split('\\')
         .pop()
@@ -197,7 +197,7 @@ export async function uygEkle() {
   };
   const r = await api('/api/kisayollar');
   if (!d.open) return;
-  const l: { ad: string; yol: string }[] = r.durum === 'ok' ? r.veri : [],
+  const l: { ad: string; yol: string }[] = r.status === 'ok' ? r.data : [],
     kut = d.querySelector<HTMLElement>('#uygSec')!;
   if (!l.length) {
     kut.innerHTML = L('<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>');
@@ -219,9 +219,9 @@ export async function uygEkle() {
     tamam();
   };
   const sm = await api('/api/simgeler', { yollar: l.map((u) => u.yol) });
-  if (sm.durum === 'ok' && d.open)
+  if (sm.status === 'ok' && d.open)
     for (const b of kut.querySelectorAll<HTMLElement>('[data-k]')) {
-      const s = sm.veri[l[+b.dataset.k!].yol];
+      const s = sm.data[l[+b.dataset.k!].yol];
       if (s) b.querySelector('i')!.outerHTML = `<img src="${esc(s)}" alt="">`;
     }
 }

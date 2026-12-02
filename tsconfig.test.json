@@ -3,5 +3,5 @@
   "compilerOptions": {
     "moduleDetection": "force"
   },
-  "include": ["tests/ui/*.ts", "tests/sonraki.test.ts", "tests/stored.test.ts"]
+  "include": ["tests/ui/*.ts", "tests/sonraki.test.ts", "tests/stored.test.ts", "tests/api.test.ts"]
 }

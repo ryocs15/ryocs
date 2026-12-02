@@ -16,8 +16,8 @@ const Y = [
     const k = ad.toLocaleLowerCase('tr');
     return {
       json: async () => ({
-        durum: 'ok',
-        veri:
+        status: 'ok',
+        data:
           k === 'yeşilova'
             ? Y
             : k === 'ankara'
@@ -33,17 +33,17 @@ const Y = [
     await bek(120);
     const u = new URLSearchParams(p.split('?')[1]);
     const r = await (await f0('/api/weather')).json();
-    r.veri = JSON.parse(JSON.stringify(r.veri));
-    r.veri.sehir = u.get('ad') || u.get('sehir');
-    r.veri.bolge = u.get('bolge') || '';
-    r.veri.current.temperature_2m = +(u.get('lat') as any) || 3;
+    r.data = JSON.parse(JSON.stringify(r.data));
+    r.data.sehir = u.get('ad') || u.get('sehir');
+    r.data.bolge = u.get('bolge') || '';
+    r.data.current.temperature_2m = +(u.get('lat') as any) || 3;
     return { json: async () => r };
   }
   if (p === '/api/config' && a?.method === 'POST') {
     cfg = JSON.parse(a.body);
-    return { json: async () => ({ durum: 'ok', veri: cfg.konum?.ad }) };
+    return { json: async () => ({ status: 'ok', data: cfg.konum?.ad }) };
   }
-  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ durum: 'ok' }) };
+  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
 };
 await bek(300);
@@ -285,9 +285,9 @@ esit(
   R.S.ayar.ad ??= 'Deneme'; // not the first run
   (window as any).fetch = async (p: any, a: any) =>
     p === '/api/log'
-      ? (log.push(JSON.parse(a.body).mesaj), { json: async () => ({ durum: 'ok' }) })
+      ? (log.push(JSON.parse(a.body).mesaj), { json: async () => ({ status: 'ok' }) })
       : p === '/api/config' && !a?.method
-        ? { json: async () => ({ durum: 'ok', veri: g }) }
+        ? { json: async () => ({ status: 'ok', data: g }) }
         : f1(p, a);
   const k = R.konumDenetle();
   await bek(400);
@@ -366,8 +366,8 @@ esit(
     const i = n++;
     await bek(i ? 50 : 400);
     const r = await (await f1('/api/weather')).json();
-    r.veri = JSON.parse(JSON.stringify(r.veri));
-    r.veri.sehir = i ? 'Yeni' : 'Eski';
+    r.data = JSON.parse(JSON.stringify(r.data));
+    r.data.sehir = i ? 'Yeni' : 'Eski';
     return { json: async () => r };
   };
   const a1 = R.hava(),

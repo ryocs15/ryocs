@@ -3,6 +3,7 @@ import { tCache } from './calendar';
 import { A } from './state';
 import { odakSessiz } from './focus';
 import { spCiz, spSon } from './spotify';
+import { cacheFromStored, cacheToStored } from './stored';
 import { setters } from './test';
 import type { Ids, Reply, WeatherCache } from './types';
 // `$('#id')` of an element in index.html is never null; any other selector may find nothing
@@ -22,7 +23,7 @@ export async function api(p: string, b?: unknown): Promise<Reply> {
       await fetch(p, s === null ? { headers } : { method: 'POST', headers, body: s, keepalive: s.length < 30000 })
     ).json();
   } catch (e) {
-    return { durum: L('Could not reach the server') };
+    return { status: L('Could not reach the server') };
   }
 }
 // Do not disturb: while a focus work round runs, notifications are held and arrive as one notification when the round ends or stops (kept in the cache: if the app closes, they arrive at the next start)
@@ -46,19 +47,22 @@ export const setHavaO = (v: WeatherCache | null) => {
 export const onbSakla = () => {
   onbT ||= setTimeout(() => {
     onbT = 0;
-    api('/api/onbellek', {
-      ileri,
-      tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
-      bekleyen: bekleyen.slice(-50),
-      hava: havaO,
-      sp: spO,
-      ad: adO,
-    });
+    api(
+      '/api/onbellek',
+      cacheToStored({
+        ileri,
+        tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
+        bekleyen: bekleyen.slice(-50),
+        hava: havaO,
+        sp: spO,
+        ad: adO,
+      }),
+    );
   }, 500);
 }; // at most one write per 0.5 s, with the state at that moment
 export async function onbYukle() {
   const r = await api('/api/onbellek');
-  const o = (r.durum === 'ok' && r.veri) || {};
+  let o = (r.status === 'ok' && r.data) || {};
   try {
     // older versions kept these in localStorage (plain text on disk): moved once, then removed from there
     for (const k of ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'])
@@ -67,12 +71,13 @@ export async function onbYukle() {
         localStorage.removeItem(k);
       }
   } catch {}
+  o = cacheFromStored(o);
   if (o.hava?.v) havaO = o.hava;
-  if (o.sp?.veri) {
+  if (o.sp?.data) {
     spO = o.sp;
     if (!spSon) {
       const s = structuredClone(o.sp);
-      s.veri.is_playing = false;
+      s.data.is_playing = false;
       spCiz(s);
     }
   } // the last track shows without waiting
@@ -84,11 +89,11 @@ export async function onbYukle() {
   if (Array.isArray(o.ileri)) setIleri(o.ileri);
   if (Array.isArray(o.tCache)) for (const [k, v] of o.tCache) if (!tCache.has(k)) tCache.set(k, { t: 0, r: v });
   if (Array.isArray(o.bekleyen)) bekleyen = [...o.bekleyen.filter((x: unknown) => typeof x === 'string'), ...bekleyen];
-  if (r.durum === 'ok') onbSakla();
+  if (r.status === 'ok') onbSakla();
 }
 export const bildir = (baslik: string, metin: string, metin2?: string) =>
   odakSessiz()
-    ? (bekleyen.push(baslik + ': ' + metin), bekSakla(), Promise.resolve({ durum: 'ok' }))
+    ? (bekleyen.push(baslik + ': ' + metin), bekSakla(), Promise.resolve({ status: 'ok' }))
     : api('/api/notify', { baslik, metin, metin2 });
 export const bekleyenYazi = () => {
   const b = bekleyen;
@@ -190,15 +195,15 @@ export const tekrarB = () => L('<button class="btn k" onclick="hepsi()">Try agai
 export const agYok = () =>
   L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
 export function baglan(el: HTMLElement, r: Reply, ad: string, p: string) {
-  if (r.durum === 'ok') return false;
+  if (r.status === 'ok') return false;
   el.innerHTML =
-    r.durum === 'kimlik_yok'
+    r.status === 'kimlik_yok'
       ? `<div><p class="m">${ad}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum(\'')}${p}${L('\')">Connect</button></div>')}`
-      : r.durum === 'bagli_degil'
+      : r.status === 'bagli_degil'
         ? `<div><p class="m">${ad}${L(' connection is missing or has expired.</p><button class="btn ana" onclick="bagla(\'')}${p}${L('\')">Reconnect</button></div>')}`
-        : r.durum === AG_YOK
+        : r.status === AG_YOK
           ? agYok()
-          : `<div><p class="m">${esc(String(r.durum).slice(0, 300))}</p>${tekrarB()}</div>`;
+          : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${tekrarB()}</div>`;
   return true;
 }
 

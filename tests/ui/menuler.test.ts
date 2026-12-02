@@ -229,7 +229,7 @@ esit('plus menu: Add header', bas(o), [L('Add')]);
 const f0 = window.fetch;
 let cihaz: any = [];
 (window as any).fetch = async (p: any, a: any) =>
-  p === '/api/spotify/devices' ? { json: async () => ({ durum: 'ok', veri: { devices: cihaz } }) } : f0(p, a);
+  p === '/api/spotify/devices' ? { json: async () => ({ status: 'ok', data: { devices: cihaz } }) } : f0(p, a);
 const sp0 = R.spDurum;
 R.set({ spDurum: { shuffle: false, repeat: 'off', url: 'https://open.spotify.com/x' } });
 await R.spMenu(1, 1);

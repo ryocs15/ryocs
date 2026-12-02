@@ -9,27 +9,27 @@ const f0 = window.fetch,
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   if (p === '/api/calendar/edit') {
     duzenle.push(JSON.parse(a.body));
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   if (p === '/api/kisayol') {
     const b = JSON.parse(a.body);
     kisayol.push(b);
     return {
       json: async () => ({
-        durum: 'ok',
-        veri: b.i == null ? null : ['Win+Ctrl+R', 'Win+Alt+Y', 'Ctrl+Alt+Shift+R', 'Ctrl+Alt+Space'][b.i],
+        status: 'ok',
+        data: b.i == null ? null : ['Win+Ctrl+R', 'Win+Alt+Y', 'Ctrl+Alt+Shift+R', 'Ctrl+Alt+Space'][b.i],
       }),
     };
   }
   if (p === '/api/config' && !a?.method)
     return {
       json: async () => ({
-        durum: 'ok',
-        veri: {
+        status: 'ok',
+        data: {
           sehir: 'Köyceğiz',
           kisayol: 'Win+Alt+Y',
           kisayollar: ['Win+Ctrl+R', 'Win+Alt+Y', 'Ctrl+Alt+Shift+R', 'Ctrl+Alt+Space'],
@@ -39,7 +39,7 @@ const f0 = window.fetch,
         },
       }),
     };
-  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ durum: 'ok' }) };
+  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
 };
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());

@@ -9,7 +9,7 @@ const giden = [],
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/notify') {
     giden.push(a.body);
-    return { json: async () => ({ durum: 'ok' }) };
+    return { json: async () => ({ status: 'ok' }) };
   }
   return f0(p, a);
 };
@@ -54,7 +54,7 @@ dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b')
   (window as any).fetch = async (p: any, a: any) => {
     if (p === '/api/backups/restore') {
       sirada = R.S;
-      return { json: async () => ({ durum: 'hata' }) };
+      return { json: async () => ({ status: 'hata' }) };
     }
     return f1(p, a);
   };
@@ -67,7 +67,7 @@ dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b')
 await R.kurAlarm('XYZ');
 dogru('unknown rate: no alert dialog', !q('#sor').textContent.includes('XYZ'));
 // clipboard row → task / note
-R.panoCiz({ durum: 'ok', veri: { liste: ['Faturayı öde\nikinci satır', 'x'] } });
+R.panoCiz({ status: 'ok', data: { liste: ['Faturayı öde\nikinci satır', 'x'] } });
 const n0 = R.S.todos.length,
   b = q('#pano [data-p="0"]');
 b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
@@ -132,17 +132,17 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
 {
   const f1 = window.fetch,
     yol: any = [];
-  let cevap = { durum: 'ok', veri: '9.9.9' };
+  let cevap = { status: 'ok', data: '9.9.9' };
   (window as any).fetch = async (p: any, a: any) => {
     yol.push(p);
     if (p === '/api/guncelle' || (p === '/api/state' && a?.method === 'POST'))
-      return { json: async () => (p === '/api/guncelle' ? cevap : { durum: 'ok' }) };
+      return { json: async () => (p === '/api/guncelle' ? cevap : { status: 'ok' }) };
     return f1(p, a);
   };
-  cevap = { durum: 'HTTP 404' } as any;
+  cevap = { status: 'HTTP 404' } as any;
   await R.gunKur();
   dogru('failure shown', q('#aGunD').textContent.includes('HTTP 404'));
-  cevap = { durum: 'ok', veri: '9.9.9' };
+  cevap = { status: 'ok', data: '9.9.9' };
   await R.gunKur();
   (window as any).fetch = f1;
   const i = yol.lastIndexOf('/api/guncelle');
@@ -184,8 +184,8 @@ R.gizlendi(false);
   R.set({ gunKuruyor: false });
   (window as any).fetch = async (p: any, a: any) => {
     yol.push(p);
-    if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ durum: 'disk dolu' }) };
-    if (p === '/api/guncelle') return { json: async () => ({ durum: 'ok' }) };
+    if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'disk dolu' }) };
+    if (p === '/api/guncelle') return { json: async () => ({ status: 'ok' }) };
     return f1(p, a);
   };
   await R.gunKur();

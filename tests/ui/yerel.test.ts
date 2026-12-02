@@ -8,14 +8,14 @@ const f0 = window.fetch,
     istek.push(p + ' ' + (a?.body || ''));
   if (p === '/api/weather?birim=f') {
     const r = await (await f0('/api/weather')).json();
-    r.veri = JSON.parse(JSON.stringify(r.veri));
-    r.veri.birim = 'f';
-    r.veri.current.temperature_2m = 63;
-    r.veri.current.wind_speed_10m = 6;
-    r.veri.current.precipitation = 0.01;
+    r.data = JSON.parse(JSON.stringify(r.data));
+    r.data.birim = 'f';
+    r.data.current.temperature_2m = 63;
+    r.data.current.wind_speed_10m = 6;
+    r.data.current.precipitation = 0.01;
     return { json: async () => r };
   }
-  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ durum: 'ok' }) };
+  if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
 };
 const d = new Date(2026, 10, 4, 18, 5);

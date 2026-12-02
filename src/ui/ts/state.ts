@@ -17,7 +17,7 @@ export const kaydetSimdi = () => {
   const p = kayitSira
     .then(() => api('/api/state', toStored(S)))
     .then((r) => {
-      if (r.durum !== 'ok') tost(L('Could not save: ') + String(r.durum).slice(0, 120));
+      if (r.status !== 'ok') tost(L('Could not save: ') + String(r.status).slice(0, 120));
       return r;
     });
   kayitSira = p.catch(() => {});

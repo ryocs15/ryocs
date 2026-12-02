@@ -22,7 +22,7 @@ let akis = [
     ]),
   },
 ];
-let cevap = () => ({ durum: 'ok', veri: akis });
+let cevap = () => ({ status: 'ok', data: akis });
 (window as any).fetch = async (p: any, a: any) =>
   p === '/api/haber' && JSON.parse(a.body).kat === 'sondakika' ? { json: async () => cevap() } : f0(p, a);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
@@ -113,7 +113,7 @@ esit(
   ]).length,
   2,
 );
-cevap = (() => ({ durum: 'No internet connection' })) as any;
+cevap = (() => ({ status: 'No internet connection' })) as any;
 await R.haber(true);
 await bek(30);
 dogru(

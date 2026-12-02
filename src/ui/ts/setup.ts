@@ -107,7 +107,7 @@ export const idHata = (p: string) =>
 export async function kurulum(p: string) {
   const k = KUR[p],
     c = await api('/api/config'),
-    id = c.veri?.[p + '_id'] || '',
+    id = c.data?.[p + '_id'] || '',
     kurulu = !!id;
   const d = pencere(
     `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
@@ -174,10 +174,10 @@ export async function kurulum(p: string) {
     b.textContent = L('Saving…');
     const bas = Math.floor(Date.now() / 1000) - 2;
     const r = await api('/api/creds/' + p, { client_id: id, client_secret: alan('sec')?.value.trim() || '' });
-    if (r.durum !== 'ok') {
+    if (r.status !== 'ok') {
       b.disabled = false;
       b.textContent = L('Save and connect');
-      return hata(String(r.durum).slice(0, 200));
+      return hata(String(r.status).slice(0, 200));
     }
     if (p === 'microsoft') return postaBekle('microsoft', bas); // saving opened the sign-in already
     bekle(p);
@@ -188,12 +188,12 @@ export async function kurulum(p: string) {
 export async function postaEkle(tur = 'gmail') {
   const c0 = await api('/api/config');
   if (tur === 'gmail') {
-    if (c0.veri?.google === 'kimlik_yok') return kurulum('google');
-    if (c0.veri?.google !== 'ok') return tost(L('Connect your main Google account first'));
-  } else if (c0.veri?.microsoft !== 'ok') return kurulum('microsoft');
+    if (c0.data?.google === 'kimlik_yok') return kurulum('google');
+    if (c0.data?.google !== 'ok') return tost(L('Connect your main Google account first'));
+  } else if (c0.data?.microsoft !== 'ok') return kurulum('microsoft');
   const bas = Math.floor(Date.now() / 1000) - 2;
   const r = await api('/api/connect/' + tur, {});
-  if (r.durum !== 'ok') return tost(String(r.durum).slice(0, 120));
+  if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
   postaBekle(tur, bas);
 }
 // waits for an account of this type signed in after bas (seconds): an account already there, or re-added, is told apart by that
@@ -207,9 +207,9 @@ export function postaBekle(tur: string, bas: number) {
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + tur, {});
   d.yokla = setInterval(async () => {
     const c = await api('/api/config'),
-      y = (c.veri?.posta || []).find(
-        (h: { durum: string; tur?: string; eklendi?: number }) =>
-          h.durum === 'ok' && (h.tur || 'gmail') === tur && (+h.eklendi! || 0) >= bas,
+      y = (c.data?.posta || []).find(
+        (h: { status: string; tur?: string; eklendi?: number }) =>
+          h.status === 'ok' && (h.tur || 'gmail') === tur && (+h.eklendi! || 0) >= bas,
       );
     if (!d.open || !y) return;
     clearInterval(d.yokla);
@@ -223,8 +223,8 @@ export function postaBekle(tur: string, bas: number) {
 }
 export async function bagla(p: string) {
   const r = await api('/api/connect/' + p, {});
-  if (r.durum === 'kimlik_yok') return kurulum(p);
-  if (r.durum !== 'ok') return tost(String(r.durum).slice(0, 120));
+  if (r.status === 'kimlik_yok') return kurulum(p);
+  if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
   bekle(p);
 }
 // Waits for permission in the browser; the dialog updates itself once connected
@@ -236,7 +236,7 @@ export function bekle(p: string) {
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + p, {});
   d.yokla = setInterval(async () => {
     const c = await api('/api/config');
-    if (!d.open || c.veri?.[p] !== 'ok' || (p === 'google' && !c.veri.google_izin)) return;
+    if (!d.open || c.data?.[p] !== 'ok' || (p === 'google' && !c.data.google_izin)) return;
     clearInterval(d.yokla);
     d.querySelector<HTMLElement>('.durum')!.innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(' connected.</p>')}`;
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
@@ -253,9 +253,9 @@ export async function veriDegistir(yol: string, govde: unknown) {
   const eski = S;
   setS(null); // S empty: no autosave during the request or on close writes the old data over the new
   const r = await api(yol, govde);
-  if (r.durum !== 'ok') {
+  if (r.status !== 'ok') {
     setS(eski);
-    return tost(String(r.durum).slice(0, 120));
+    return tost(String(r.status).slice(0, 120));
   }
   location.reload();
 }
@@ -289,11 +289,11 @@ export function initSetup() {
   $('#aKbd').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value,
       r = await api('/api/kisayol', { i: v === 'yok' ? null : +v });
-    if (r.durum === 'ok') {
+    if (r.status === 'ok') {
       S.ayar.kisayol = v === 'yok' ? 'yok' : (+v as unknown as string);
       kaydet();
-      tost(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.veri);
-    } else tost(String(r.durum).slice(0, 120));
+      tost(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
+    } else tost(String(r.status).slice(0, 120));
     ayarCiz();
   };
   $('#aCfg').onclick = () => api('/api/config/open', {});
@@ -305,7 +305,7 @@ export function initSetup() {
   $('#aDis').onclick = async () => {
     await kaydetSimdi();
     const r = await api('/api/export', {});
-    tost(r.durum === 'ok' ? L('Saved to the Downloads folder (not encrypted)') : String(r.durum).slice(0, 120));
+    tost(r.status === 'ok' ? L('Saved to the Downloads folder (not encrypted)') : String(r.status).slice(0, 120));
   };
   $('#aGeri').onclick = async () => {
     const ad = $('#aYedekSec').value;
@@ -342,6 +342,6 @@ export function initSetup() {
         true,
       )
     )
-      veriDegistir('/api/import', { veri: v });
+      veriDegistir('/api/import', { data: v });
   };
 }

@@ -2,7 +2,7 @@
 // Apps card: drag to reorder, Alt+1…9, open as administrator, remove offered when an app cannot be opened
 const { esit, dogru, q, bek } = RT;
 const istek: any = [];
-let cevap = { durum: 'ok' };
+let cevap = { status: 'ok' };
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/uygulama') {
@@ -50,7 +50,7 @@ await bek(20);
 dogru('shortcut: not offered', !ogeler().includes('Yönetici olarak aç'));
 q('#menu').hidePopover();
 // cannot be opened: the message offers to remove it
-cevap = { durum: 'Dosya bulunamadı' };
+cevap = { status: 'Dosya bulunamadı' };
 await R.uygAc(1);
 dogru(
   'message with remove',
