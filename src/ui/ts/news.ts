@@ -22,8 +22,8 @@ export const rssMi = (k: string) => k === 'sondakika' || /^(en|es|pl)_/.test(k),
   hKaynak = (k: string) =>
     k === 'sondakika'
       ? hbKaynakSay
-        ? hbKaynakSay + Ln(' kaynak', ' sources', hbKaynakSay, ' source')
-        : L('Son dakika kaynakları', 'Breaking news sources')
+        ? hbKaynakSay + Ln(' sources', hbKaynakSay, ' source')
+        : L('Breaking news sources')
       : k.startsWith('en_')
         ? 'BBC News'
         : k.startsWith('es_')
@@ -159,7 +159,7 @@ export async function haber(zorla?: boolean) {
       if (o) haberV[k] = o;
     } catch {}
   if (haberV[k]) haberCiz();
-  else ekYaz('#haberler', L('<p class="m yuk">Haberler yükleniyor…</p>', '<p class="m yuk">Loading news…</p>'));
+  else ekYaz('#haberler', L('<p class="m yuk">Loading news…</p>'));
   if (!zorla && Date.now() - (haberT[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
   $('#hYenile').classList.add('don');
   const r = await api('/api/haber', { kat: k });
@@ -201,7 +201,7 @@ export async function haber(zorla?: boolean) {
       '#haberler',
       r.durum === AG_YOK
         ? agYok()
-        : `${L('<p class="m">Haberler alınamadı. ', '<p class="m">Could not load the news. ')}${hKaynak(k)}${L(' akışı değişmiş olabilir.</p>', ' feed may have changed.</p>')}${tekrarB()}`,
+        : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(' feed may have changed.</p>')}${tekrarB()}`,
     );
   haberCiz();
 }
@@ -219,8 +219,8 @@ export function haberCiz() {
     kl = hbKelime();
   $('#hbAlt').textContent =
     hKaynak(k) +
-    (haberT[k] ? ' · ' + Lf('{0} güncellendi', 'updated {0}', oncesi(haberT[k])) : '') +
-    (haberHata[k] && haberV[k] ? L(' · yenilenemedi', ' · could not refresh') : '');
+    (haberT[k] ? ' · ' + Lf('updated {0}', oncesi(haberT[k])) : '') +
+    (haberHata[k] && haberV[k] ? L(' · could not refresh') : '');
   if (!l) return;
   if (!hbGor[k]) {
     hbGor[k] = l.map((x) => x.l).slice(0, 500);
@@ -242,15 +242,15 @@ export function haberCiz() {
         return (
           `<button class="hb${hbOkundu.includes(x.l) ? ' okundu' : ''}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(', '))}">` +
           (x.lg ? `<img class="hbLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : '') +
-          `<span><b>${gor.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('yeni', 'new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' kaynak', ' sources', x.d.length, ' source') : L(' kaynak', ' source')) : ''}${t ? ' · ' + oncesi(t) : ''}</small></span>` +
+          `<span><b>${gor.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + oncesi(t) : ''}</small></span>` +
           (x.g ? `<img class="hbGorsel" src="${esc(x.g)}" alt="" loading="lazy">` : '') +
           '</button>'
         );
       })
       .join('') ||
       (l.length
-        ? `<p class="m">${l.length}${L(' haberin hepsi gizlenen kaynaklara ya da kelimelere takıldı.', ' stories are all hidden by your sources or words.')}</p>`
-        : L('<p class="m">Bu kategoride haber yok.</p>', '<p class="m">No news in this category.</p>')),
+        ? `<p class="m">${l.length}${L(' stories are all hidden by your sources or words.')}</p>`
+        : L('<p class="m">No news in this category.</p>')),
   );
   yeniSatirlar(
     'haber:' + k,
@@ -272,37 +272,31 @@ export function haberMenu(x: number, y: number, h: News) {
       [
         ok
           ? [
-              hbKayitli(h) ? L('Kaydedilenlerden çıkar', 'Remove from saved') : L('Sonra oku', 'Save for later'),
+              hbKayitli(h) ? L('Remove from saved') : L('Save for later'),
               () => {
                 S.haberKayit = hbKayitli(h)
                   ? S.haberKayit.filter((y) => y.l !== h.l)
                   : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...(S.haberKayit || [])].slice(0, 50);
                 kaydet();
-                tost(
-                  hbKayitli(h)
-                    ? L('Sonra okumak için kaydedildi', 'Saved for later')
-                    : L('Kaydedilenlerden çıkarıldı', 'Removed from saved'),
-                );
+                tost(hbKayitli(h) ? L('Saved for later@done') : L('Removed from saved'));
               },
             ]
           : 0,
         ok
           ? [
-              L('Bağlantıyı kopyala', 'Copy link'),
+              L('Copy link'),
               () =>
                 navigator.clipboard.writeText(h.l).then(
-                  () => tost(L('Bağlantı kopyalandı', 'Link copied')),
-                  () => tost(L('Kopyalanamadı', 'Could not copy')),
+                  () => tost(L('Link copied')),
+                  () => tost(L('Could not copy')),
                 ),
             ]
           : 0,
         ...kaynakOgeleri(h),
         h.k ? null : 0,
-        h.k ? [h.k + L(' haberlerini gizle', ' – hide its news'), () => hbKaynakGizle(h.k)] : 0,
+        h.k ? [h.k + L(' – hide its news'), () => hbKaynakGizle(h.k)] : 0,
         S.haberKayit?.length ? null : 0,
-        S.haberKayit?.length
-          ? [L('Sonra okunacaklar', 'Saved for later') + ` (${S.haberKayit.length})…`, hbKayitPencere]
-          : 0,
+        S.haberKayit?.length ? [L('Saved for later') + ` (${S.haberKayit.length})…`, hbKayitPencere] : 0,
         null,
         kartAltMenu('haber'),
       ] as MenuEntry[]
@@ -314,23 +308,19 @@ export function kaynakOgeleri(h: News): MenuEntry[] {
   const k = (h.d || []).filter((d) => /^https?:\/\//i.test(d.l)),
     ack = (d: { l: string }) => () => api('/api/open', { url: d.l });
   return k.length > 2
-    ? [null, [L('Kaynakta aç', 'Open at source'), k.map((d): MenuItem => [d.k, ack(d)])]]
-    : grup(
-        L('Kaynakta aç', 'Open at source'),
-        ...k.map((d): MenuItem => [L('Kaynakta aç: ', 'Open at ') + d.k, ack(d)]),
-      );
+    ? [null, [L('Open at source'), k.map((d): MenuItem => [d.k, ack(d)])]]
+    : grup(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
 }
 export function hbKayitPencere() {
   const l = S.haberKayit || [];
   const d = pencere(
-    `<div class="ic"><div class="dh"><h1>${L('Sonra okunacaklar', 'Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Kapat', 'Close')}" title="${L('Kapat (Esc)', 'Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
       (l
         .map(
           (x, i) =>
-            `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? ' · ' : ''}${L('kaydedildi ', 'saved ')}${oncesi(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Aç', 'Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Kaldır', 'Remove')}</button></div></div>`,
+            `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? ' · ' : ''}${L('saved ')}${oncesi(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Remove')}</button></div></div>`,
         )
-        .join('') ||
-        `<p class="m">${L('Kaydedilen haber yok. Bir habere sağ tıkla → Sonra oku.', 'Nothing saved. Right-click a story → Save for later.')}</p>`) +
+        .join('') || `<p class="m">${L('Nothing saved. Right-click a story → Save for later.')}</p>`) +
       '</div>',
   );
   d.onclick = (e) => {
@@ -372,7 +362,7 @@ export function hbKaynakGizle2(k: string) {
   S.ayar.haberGizli = [...new Set([...(A('haberGizli') || []), k])];
   kaydet();
   haberCiz();
-  tost(k + L(' haberleri gizlendi', ' news hidden'), L('Geri al', 'Undo'), () => {
+  tost(k + L(' news hidden'), L('Undo'), () => {
     S.ayar.haberGizli = (A('haberGizli') || []).filter((x) => x !== k);
     kaydet();
     haberCiz();

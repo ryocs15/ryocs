@@ -22,7 +22,7 @@ export async function api(p: string, b?: unknown): Promise<Reply> {
       await fetch(p, s === null ? { headers } : { method: 'POST', headers, body: s, keepalive: s.length < 30000 })
     ).json();
   } catch (e) {
-    return { durum: L('Sunucuya ulaşılamadı', 'Could not reach the server') };
+    return { durum: L('Could not reach the server') };
   }
 }
 // Do not disturb: while a focus work round runs, notifications are held and arrive as one notification when the round ends or stops (kept in the cache: if the app closes, they arrive at the next start)
@@ -96,7 +96,7 @@ export const bekleyenYazi = () => {
   bekSakla();
   return b.length > 2
     ? b.slice(0, 2).join(' · ') +
-        `${L(' ve ', ' and ')}${b.length - 2}${Ln(' bildirim daha', ' more notifications', b.length - 2, ' more notification')}`
+        `${L(' and ')}${b.length - 2}${Ln(' more notifications', b.length - 2, ' more notification')}`
     : b.join(' · ');
 };
 // UI errors are written to %APPDATA%\RYOCS\hata.log (at most 20 per session)
@@ -125,7 +125,7 @@ export const SAAT12 = () => {
   const b = A('saatBicim');
   return b === 'h12' || (!b && OTO12);
 };
-export const ampm = (h: number) => (h < 12 ? L('ÖÖ', 'AM') : L('ÖS', 'PM'));
+export const ampm = (h: number) => (h < 12 ? L('AM') : L('PM'));
 export const saatHM = (h: number, m: number) =>
   SAAT12() ? `${h % 12 || 12}:${iki(m)} ${ampm(h)}` : iki(h) + ':' + iki(m);
 export const saat = (d: Date) => saatHM(d.getHours(), d.getMinutes());
@@ -141,31 +141,23 @@ export const IKON = {
 };
 export const P = [
   { ad: 'Normal', c: '#8fb996' },
-  { ad: L('Önemli', 'Important'), c: '#e6c35c' },
-  { ad: L('Acil', 'Urgent'), c: '#e9a25b' },
+  { ad: L('Important'), c: '#e6c35c' },
+  { ad: L('Urgent'), c: '#e9a25b' },
 ];
 export const TEK: Record<string, string> = {
-  '': L('Tekrar yok', 'No repeat'),
-  gun: L('Her gün', 'Every day'),
-  isgunu: L('Hafta içi her gün', 'Every weekday'),
-  hafta: L('Her hafta', 'Every week'),
-  ay: L('Her ay', 'Every month'),
+  '': L('No repeat'),
+  gun: L('Every day'),
+  isgunu: L('Every weekday'),
+  hafta: L('Every week'),
+  ay: L('Every month'),
 };
-export const GUNK = [
-  L('Paz', 'Sun'),
-  L('Pzt', 'Mon'),
-  L('Sal', 'Tue'),
-  L('Çar', 'Wed'),
-  L('Per', 'Thu'),
-  L('Cum', 'Fri'),
-  L('Cmt', 'Sat'),
-]; // getDay order
+export const GUNK = [L('Sun'), L('Mon'), L('Tue'), L('Wed'), L('Thu'), L('Fri'), L('Sat')]; // getDay order
 export const tekGun = (tek: string | undefined) =>
   /^g:[0-6](,[0-6])*$/.test(tek || '') ? tek!.slice(2).split(',').map(Number) : null;
 export const tekAd = (tek: string | undefined) => {
   const g = tekGun(tek);
   return g
-    ? L('Her ', 'Every ') +
+    ? L('Every ') +
         [1, 2, 3, 4, 5, 6, 0]
           .filter((x) => g.includes(x))
           .map((x) => GUNK[x])
@@ -194,23 +186,16 @@ export const tekCoz = (m: unknown) => {
 // Shared "connect" state of service cards; if the status is not ok, fills the card and returns true.
 // Offline: a plain message; cards marked .ag refresh by themselves when the connection is back (polling below)
 export const AG_YOK = 'No internet connection';
-export const tekrarB = () =>
-  L(
-    '<button class="btn k" onclick="hepsi()">Tekrar dene</button>',
-    '<button class="btn k" onclick="hepsi()">Try again</button>',
-  );
+export const tekrarB = () => L('<button class="btn k" onclick="hepsi()">Try again</button>');
 export const agYok = () =>
-  L(
-    '<p class="m ag">İnternet bağlantısı yok. Bağlantı gelince kendiliğinden yenilenecek.</p>',
-    '<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>',
-  );
+  L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
 export function baglan(el: HTMLElement, r: Reply, ad: string, p: string) {
   if (r.durum === 'ok') return false;
   el.innerHTML =
     r.durum === 'kimlik_yok'
-      ? `<div><p class="m">${ad}${L(' henüz bağlanmadı. Bir kerelik kurulum birkaç dakika sürer.</p><button class="btn ana" onclick="kurulum(\'', ' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum(\'')}${p}${L('\')">Bağla</button></div>', '\')">Connect</button></div>')}`
+      ? `<div><p class="m">${ad}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum(\'')}${p}${L('\')">Connect</button></div>')}`
       : r.durum === 'bagli_degil'
-        ? `<div><p class="m">${ad}${L(' bağlantısı yok ya da süresi doldu.</p><button class="btn ana" onclick="bagla(\'', ' connection is missing or has expired.</p><button class="btn ana" onclick="bagla(\'')}${p}${L('\')">Yeniden bağla</button></div>', '\')">Reconnect</button></div>')}`
+        ? `<div><p class="m">${ad}${L(' connection is missing or has expired.</p><button class="btn ana" onclick="bagla(\'')}${p}${L('\')">Reconnect</button></div>')}`
         : r.durum === AG_YOK
           ? agYok()
           : `<div><p class="m">${esc(String(r.durum).slice(0, 300))}</p>${tekrarB()}</div>`;

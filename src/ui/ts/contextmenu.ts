@@ -85,14 +85,14 @@ export function initContextmenu() {
         const r = kk.getBoundingClientRect(),
           k = kk.dataset.kart!;
         menu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
-          L('Kart', 'Card'),
+          L('Card'),
           ...kartMenuOgeleri(k),
           ...((k === 'haber'
             ? [
-                L('Haberler', 'News'),
+                L('News'),
                 A('haberGizli')?.length
                   ? [
-                      L('Gizlenen kaynakları göster (', 'Show hidden sources (') + A('haberGizli')!.length + ')',
+                      L('Show hidden sources (') + A('haberGizli')!.length + ')',
                       () => {
                         delete S.ayar.haberGizli;
                         kaydet();
@@ -100,42 +100,27 @@ export function initContextmenu() {
                       },
                     ]
                   : 0,
-                [
-                  L('Sonra okunacaklar', 'Saved for later') +
-                    (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : '…'),
-                  hbKayitPencere,
-                ],
-                [L('Tümünü okundu say', 'Mark all as read'), hbTumOkundu],
+                [L('Saved for later') + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : '…'), hbKayitPencere],
+                [L('Mark all as read'), hbTumOkundu],
               ]
             : []) as MenuEntry[]),
           ...((k === 'ekran'
             ? [
-                L('Ekran süresi', 'Screen time'),
-                [
-                  +A('ekranToplam')! > 0
-                    ? L('Günlük toplam sınırı değiştir…', 'Change daily total limit…')
-                    : L('Günlük toplam sınır…', 'Daily total limit…'),
-                  ekranToplamSor,
-                ],
-                +A('ekranToplam')! > 0 ? [L('Toplam sınırı kaldır', 'Remove total limit'), () => ekranToplamYaz(0)] : 0,
+                L('Screen time'),
+                [+A('ekranToplam')! > 0 ? L('Change daily total limit…') : L('Daily total limit…'), ekranToplamSor],
+                +A('ekranToplam')! > 0 ? [L('Remove total limit'), () => ekranToplamYaz(0)] : 0,
                 A('ekranGizli')?.length
-                  ? [
-                      L('Gizlenen programlar (', 'Hidden programs (') + A('ekranGizli')!.length + ')',
-                      ekranGizliOgeler(),
-                    ]
+                  ? [L('Hidden programs (') + A('ekranGizli')!.length + ')', ekranGizliOgeler()]
                   : 0,
                 [
-                  L('Ölçülen verileri sil…', 'Delete measured data…'),
+                  L('Delete measured data…'),
                   async () => {
                     if (
                       await sor(
-                        L('Ekran süresi verileri silinsin mi?', 'Delete screen time data?'),
+                        L('Delete screen time data?'),
                         [],
-                        L('Sil', 'Delete'),
-                        L(
-                          'Son 30 günün bütün ölçümleri silinir. Geri alınamaz.',
-                          'Every measurement of the last 30 days is deleted. This cannot be undone.',
-                        ),
+                        L('Delete'),
+                        L('Every measurement of the last 30 days is deleted. This cannot be undone.'),
                         true,
                       )
                     )

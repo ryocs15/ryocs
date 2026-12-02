@@ -53,8 +53,7 @@ export function mailYeniBildir(l: MailItem[]) {
     hs = [...new Set(y.map((m) => m.hesap))],
     tek = cok && hs.length === 1 ? ' · ' + hs[0] : '';
   bildir(
-    (y.length > 1 ? y.length + Ln(' yeni mail', ' new emails', y.length, ' new email') : L('Yeni mail', 'New email')) +
-      tek,
+    (y.length > 1 ? y.length + Ln(' new emails', y.length, ' new email') : L('New email')) + tek,
     y
       .slice(0, 3)
       .map(
@@ -62,7 +61,7 @@ export function mailYeniBildir(l: MailItem[]) {
           (cok && !tek && m.hesap ? m.hesap.split('@')[0] + ' · ' : '') +
           mailAd(m.kimden) +
           ': ' +
-          (m.konu || L('(konusuz)', '(no subject)')),
+          (m.konu || L('(no subject)')),
       )
       .join('\n'),
   );
@@ -86,11 +85,7 @@ export const mailRenk = (e: string) => {
       ];
 };
 export async function mailRenkSec(e: string) {
-  const v = await sor(
-    L('Hesap rengi', 'Account colour'),
-    [{ ad: e, tip: 'color', v: mailRenk(e) }],
-    L('Kaydet', 'Save'),
-  );
+  const v = await sor(L('Account colour'), [{ ad: e, tip: 'color', v: mailRenk(e) }], L('Save'));
   if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
   S.ayar.mailRenk = { ...A('mailRenk'), [e]: v[0].toLowerCase() };
   kaydet();
@@ -108,8 +103,8 @@ export function mailRenkSifirla(e: string) {
 }
 export function mailHesapMenu(x: number, y: number, e: string) {
   menu(x, y, [
-    [L('Rengini değiştir…', 'Change its colour…'), () => mailRenkSec(e)],
-    A('mailRenk')?.[e] ? [L('Varsayılan renk', 'Default colour'), () => mailRenkSifirla(e)] : 0,
+    [L('Change its colour…'), () => mailRenkSec(e)],
+    A('mailRenk')?.[e] ? [L('Default colour'), () => mailRenkSifirla(e)] : 0,
   ]);
 }
 // Gmail's preview text comes HTML-escaped (&#39; …): turned into plain text (DOMParser runs no scripts)
@@ -127,30 +122,25 @@ export function mailCiz() {
     say = sec ? +hs?.okunmamis! || 0 : +mailV?.okunmamis! || 0;
   $('#mailSay').textContent = (!mailHata && say > 0 ? say : '') as string;
   if (mailHata === 'izin_yok')
-    return (el.innerHTML = `${L('<div><p class="m">Gmail için Google iznini güncellemen gerekiyor. RYOCS maillerini okur; okundu ya da okunmadı işaretleyebilir ve arşivleyebilir; silemez, gönderemez.</p><button class="btn ana" onclick="bagla(\'google\')">İzni güncelle</button></div>', '<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla(\'google\')">Update permission</button></div>')}`);
+    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla(\'google\')">Update permission</button></div>')}`);
   if (mailHata && /^403/.test(mailHata) && /Gmail API|accessNotConfigured|has not been used/i.test(mailHata))
     return (el.innerHTML = L(
-      '<p class="m">Gmail API, Google Cloud projende kapalı. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, sonra yenile.</p>',
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',
     ));
   if (mailHata && !mailV) return baglan(el, { durum: mailHata }, 'Google', 'google');
-  if (!mailV)
-    return ekYaz('#mail', L('<p class="m yuk">Mailler yükleniyor…</p>', '<p class="m yuk">Loading mail…</p>'));
+  if (!mailV) return ekYaz('#mail', L('<p class="m yuk">Loading mail…</p>'));
   // account chips (only with more than one account): unread count each, "!" for one that needs reconnecting
   const cip =
     hl.length > 1
-      ? `<div class="hvSehir mailHs" role="group" aria-label="${L('Hesap', 'Account')}">${[
-          { eposta: '' } as MailAccount,
-          ...hl,
-        ]
+      ? `<div class="hvSehir mailHs" role="group" aria-label="${L('Account')}">${[{ eposta: '' } as MailAccount, ...hl]
           .map((h) => {
             const n = h.eposta ? +h.okunmamis || 0 : +mailV!.okunmamis || 0;
-            return `<button data-mh="${esc(h.eposta)}" aria-pressed="${h.eposta === sec}" title="${esc(h.eposta || L('Bütün hesaplar', 'All accounts'))}">${h.eposta ? `<i class="mhN" style="--c:${mailRenk(h.eposta)}"></i>${esc(h.eposta.split('@')[0])}` : L('Tümü', 'All')}${h.hata ? ' !' : n ? ' · ' + n : ''}</button>`;
+            return `<button data-mh="${esc(h.eposta)}" aria-pressed="${h.eposta === sec}" title="${esc(h.eposta || L('All accounts'))}">${h.eposta ? `<i class="mhN" style="--c:${mailRenk(h.eposta)}"></i>${esc(h.eposta.split('@')[0])}` : L('All')}${h.hata ? ' !' : n ? ' · ' + n : ''}</button>`;
           })
           .join('')}</div>`
       : '';
   const hata = hs?.hata
-    ? `<div><p class="m">${esc(sec)}${hs.hata === 'bagli_degil' ? L(' hesabının bağlantısı koptu. Yeniden bağla.', ' was disconnected. Connect it again.') : L(' okunamadı: ', ' could not be read: ') + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L('Yeniden bağla', 'Connect again')}</button></div>`
+    ? `<div><p class="m">${esc(sec)}${hs.hata === 'bagli_degil' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(hs.hata).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L('Connect again')}</button></div>`
     : '';
   const l = mailV!.liste.map((m, i): [MailItem, number] => [m, i]).filter(([m]) => !sec || m.hesap === sec);
   ekYaz(
@@ -160,10 +150,10 @@ export function mailCiz() {
         l
           .map(
             ([m, i]) =>
-              `<button class="hb${m.yeni ? ' yeni' : ''}" data-m="${i}" title="${esc(m.konu || L('(konusuz)', '(no subject)'))} — ${esc(m.kimden)}${hl.length > 1 && m.hesap ? ' → ' + esc(m.hesap) : ''}${m.ozet ? '\n\n' + esc(mailOzet(m.ozet)) : ''}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.hesap as string)}" aria-hidden="true"></i>` : ''}${esc(m.konu || L('(konusuz)', '(no subject)'))}</b><small>${esc(mailAd(m.kimden))}${m.t ? ' · ' + oncesi(m.t) : ''}</small></span></button>`,
+              `<button class="hb${m.yeni ? ' yeni' : ''}" data-m="${i}" title="${esc(m.konu || L('(no subject)'))} — ${esc(m.kimden)}${hl.length > 1 && m.hesap ? ' → ' + esc(m.hesap) : ''}${m.ozet ? '\n\n' + esc(mailOzet(m.ozet)) : ''}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.hesap as string)}" aria-hidden="true"></i>` : ''}${esc(m.konu || L('(no subject)'))}</b><small>${esc(mailAd(m.kimden))}${m.t ? ' · ' + oncesi(m.t) : ''}</small></span></button>`,
           )
           .join('') ||
-        L('<p class="m">Gelen kutusu boş.</p>', '<p class="m">The inbox is empty.</p>')),
+        L('<p class="m">The inbox is empty.</p>')),
   );
   yeniSatirlar(
     'mail',
@@ -173,9 +163,7 @@ export function mailCiz() {
     ]),
   );
   $('#mailAlt').textContent =
-    'Mail · ' +
-    Lf('{0} güncellendi', 'updated {0}', oncesi(mailT)) +
-    (mailHata ? L(' · yenilenemedi', ' · could not refresh') : '');
+    'Mail · ' + Lf('updated {0}', oncesi(mailT)) + (mailHata ? L(' · could not refresh') : '');
 }
 // The card changes at once; a failed request puts it back (opening the mail in Gmail marks it read anyway, so a click stays quiet)
 export const mailSay = (d: number, e?: string) => {
@@ -218,12 +206,8 @@ export async function mailIslem(m: MailItem, islem: string, sessiz?: boolean) {
   }
   mailCiz();
   if (r.durum === 'izin_yok')
-    tost(
-      L('Bunun için Google iznini güncelle', 'Update the Google permission for this'),
-      L('İzni güncelle', 'Update permission'),
-      () => bagla('google'),
-    );
-  else tost(L('Yapılamadı: ', 'Could not do it: ') + r.durum);
+    tost(L('Update the Google permission for this'), L('Update permission'), () => bagla('google'));
+  else tost(L('Could not do it: ') + r.durum);
 }
 export const mailOkundu = (m: MailItem, sessiz?: boolean) => mailIslem(m, 'okundu', sessiz);
 // Gmail: /u/<address> opens the right account when several are signed in. Outlook: the message's own web link from Graph.
@@ -247,12 +231,10 @@ export const mailAc = (m?: MailItem | null) => {
 };
 export function mailMenu(x: number, y: number, m: MailItem) {
   menu(x, y, [
-    [mailOutlook(m) ? L('Outlook’ta aç', 'Open in Outlook') : L('Gmail’de aç', 'Open in Gmail'), () => mailAc(m)],
+    [mailOutlook(m) ? L('Open in Outlook') : L('Open in Gmail'), () => mailAc(m)],
     null,
-    m.yeni
-      ? [L('Okundu olarak işaretle', 'Mark as read'), () => mailIslem(m, 'okundu')]
-      : [L('Okunmadı olarak işaretle', 'Mark as unread'), () => mailIslem(m, 'okunmadi')],
-    [L('Arşivle', 'Archive'), () => mailIslem(m, 'arsiv')],
+    m.yeni ? [L('Mark as read'), () => mailIslem(m, 'okundu')] : [L('Mark as unread'), () => mailIslem(m, 'okunmadi')],
+    [L('Archive'), () => mailIslem(m, 'arsiv')],
     null,
     kartAltMenu('mail'),
   ]);

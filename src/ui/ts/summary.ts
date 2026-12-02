@@ -100,39 +100,37 @@ export async function haftaOzet(bas?: Date, tam = false) {
   const son = new Date(bas!);
   son.setDate(son.getDate() + 6);
   const fark = (a: number, b: number, f: (x: number) => string | number = (x: number) => x) =>
-    a === b ? L('geçen haftayla aynı', 'same as last week') : (a > b ? '↑ ' : '↓ ') + f(Math.abs(a - b));
+    a === b ? L('same as last week') : (a > b ? '↑ ' : '↓ ') + f(Math.abs(a - b));
   const sat = (ad: string, ana: string | number, alt: string | undefined, f: string) =>
     `<div class="ar haftaS"><span><b>${ad}</b> ${ana}${alt ? `<small>${alt}</small>` : ''}</span><small class="hfFark">${f}</small></div>`;
   let h = '';
   if (r.odak)
     h += sat(
-      L('Odak', 'Focus'),
-      `${r.odak.n}${Ln(' tur', ' rounds', r.odak.n, ' round')}${r.odak.dk ? ' · ' + sureYaz(r.odak.dk * 6e4) : ''}`,
-      r.odak.en ? L('En çok: ', 'Most: ') + esc(r.odak.en[0]) + ' (' + sureYaz(r.odak.en[1] * 6e4) + ')' : '',
-      fark(r.odak.n, r.odak.n0, (x) => x + Ln(' tur', ' rounds', x, ' round')),
+      L('Focus'),
+      `${r.odak.n}${Ln(' rounds', r.odak.n, ' round')}${r.odak.dk ? ' · ' + sureYaz(r.odak.dk * 6e4) : ''}`,
+      r.odak.en ? L('Most: ') + esc(r.odak.en[0]) + ' (' + sureYaz(r.odak.en[1] * 6e4) + ')' : '',
+      fark(r.odak.n, r.odak.n0, (x) => x + Ln(' rounds', x, ' round')),
     );
-  if (r.gorev)
-    h += sat(L('Görevler', 'Tasks'), `${r.gorev.n}${L(' tamamlandı', ' completed')}`, '', fark(r.gorev.n, r.gorev.n0));
+  if (r.gorev) h += sat(L('Tasks'), `${r.gorev.n}${L(' completed')}`, '', fark(r.gorev.n, r.gorev.n0));
   if (r.alis)
     h += sat(
-      L('Alışkanlıklar', 'Habits'),
+      L('Habits'),
       '',
       r.alis.map((a) => esc(a.ad) + ' ' + a.n + '/' + n + (a.n === n ? ' 🔥' : '')).join(' · '),
       '',
     );
   if (r.ekran)
     h += sat(
-      L('Ekran süresi', 'Screen time'),
-      `${ekranSure(r.ekran.t)} · ${L('günde ort. ', 'daily avg. ')}${ekranSure(r.ekran.ort)}`,
+      L('Screen time'),
+      `${ekranSure(r.ekran.t)} · ${L('daily avg. ')}${ekranSure(r.ekran.ort)}`,
       r.ekran.ilk.map(esc).join(' · '),
       fark(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => sureYaz(x * 6e4)),
     );
   const tarih = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   pencere(
-    `<div class="ic"><div class="dh"><h1>${L('Haftalık özet', 'Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Kapat', 'Close')}" title="${L('Kapat (Esc)', 'Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
-      `<p class="m">${tarih(bas)} – ${tarih(son)}${n < 7 ? L(' · şimdiye kadar, geçen haftanın aynı günleriyle', ' · so far, against the same days of last week') : ''}</p>` +
-      (h ||
-        `<p class="m">${L('Bu hafta için gösterilecek bir şey yok: odak, görevler ya da ekran süresi kartı açık değil.', 'Nothing to show: the focus, tasks or screen time card is not open.')}</p>`) +
+    `<div class="ic"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
+      `<p class="m">${tarih(bas)} – ${tarih(son)}${n < 7 ? L(' · so far, against the same days of last week') : ''}</p>` +
+      (h || `<p class="m">${L('Nothing to show: the focus, tasks or screen time card is not open.')}</p>`) +
       '</div>',
   );
 }
@@ -147,8 +145,8 @@ export function ozet() {
     c: string[] = [];
   p.push(
     gb.length
-      ? `${gb.length}${Ln(' görev', ' tasks', gb.length, ' task')}${gec ? ` (${gec}${Ln(' gecikmiş)', ' overdue)', gec)}` : ''}`
-      : L('Bugün için görev yok', 'No tasks for today'),
+      ? `${gb.length}${Ln(' tasks', gb.length, ' task')}${gec ? ` (${gec}${Ln(' overdue)', gec)}` : ''}`
+      : L('No tasks for today'),
   );
   if (ileriT) {
     // the calendar answered in this session
@@ -162,35 +160,35 @@ export function ozet() {
     const ilk = olagan
       .filter((e) => e.start.dateTime && new Date(e.start.dateTime) > n)
       .sort((a, b) => (new Date(a.start.dateTime!) as DateN) - (new Date(b.start.dateTime!) as DateN))[0];
-    if (ilk) c.push(`${L('ilk etkinlik', 'first event')} ${saat(new Date(ilk.start.dateTime!))} ${etkAd(ilk)}`);
-    if (ozel.length) p.unshift(L('Bugün: ', 'Today: ') + ozel.map(etkAd).join(', '));
+    if (ilk) c.push(`${L('first event')} ${saat(new Date(ilk.start.dateTime!))} ${etkAd(ilk)}`);
+    if (ozel.length) p.unshift(L('Today: ') + ozel.map(etkAd).join(', '));
     p.push(
       olagan.length
-        ? `${olagan.length}${Ln(' etkinlik', ' events', olagan.length, ' event')}${ilk ? L(', sıradaki ', ', next ') + saat(new Date(ilk.start.dateTime!)) : ''}`
-        : L('etkinlik yok', 'no events'),
+        ? `${olagan.length}${Ln(' events', olagan.length, ' event')}${ilk ? L(', next ') + saat(new Date(ilk.start.dateTime!)) : ''}`
+        : L('no events'),
     );
-    if (yarinEv.length) p.push(L('Yarın: ', 'Tomorrow: ') + yarinEv.map(etkAd).join(', '));
+    if (yarinEv.length) p.push(L('Tomorrow: ') + yarinEv.map(etkAd).join(', '));
   }
   if (havaV) {
     const d = havaV.daily,
       y = d.precipitation_probability_max?.[0] ?? 0;
     p.push(
-      `${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°${y >= 40 ? L(', yağış ', ', rain ') + yz(y) : ''}`,
+      `${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°${y >= 40 ? L(', rain ') + yz(y) : ''}`,
     );
   }
   // one sentence: first event, weather, waiting tasks; missing parts are skipped
   if (havaV?.current)
     c.push(
-      `${L('hava', 'weather')} ${trK(WMO[havaV.current.weather_code] || '')} ${Math.round(havaV.current.temperature_2m)}°`.replace(
+      `${L('weather')} ${trK(WMO[havaV.current.weather_code] || '')} ${Math.round(havaV.current.temperature_2m)}°`.replace(
         '  ',
         ' ',
       ),
     );
   const acik = S.todos.filter((t) => !t.d).length;
-  if (acik) c.push(acik + Ln(' görev bekliyor', ' tasks waiting', acik, ' task waiting'));
+  if (acik) c.push(acik + Ln(' tasks waiting', acik, ' task waiting'));
   const cumle = c.join(', ');
   bildir(
-    n.getHours() < 12 ? selamAd(L('Günaydın', 'Good morning'), A('ad')) : L('Günün özeti', "Today's summary"),
+    n.getHours() < 12 ? selamAd(L('Good morning'), A('ad')) : L("Today's summary"),
     p.join(' · '),
     cumle && cumle[0].toLocaleUpperCase(LOC) + cumle.slice(1) + '.',
   );

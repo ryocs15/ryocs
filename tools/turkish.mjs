@@ -7,7 +7,7 @@ import path from 'node:path';
 const root = path.join(import.meta.dirname, '..');
 // Turkish on purpose (docs: dictionaries, place and news outlet names, the stored names, old changelog entries quoting the app) or not written by us
 const ALLOWED = [
-  /^src\/(dil|lang)\//, /^data\//, /^CHANGELOG\.md$/, /^docs\/DATA\.md$/, /^src\/ui\/ts\/stored\.ts$/, /^tests\/fixtures\//,
+  /^src\/lang\//, /^data\//, /^CHANGELOG\.md$/, /^docs\/DATA\.md$/, /^src\/ui\/ts\/stored\.ts$/, /^tests\/fixtures\//,
   /^src\/ui\.gen\.html$/, /^(package-lock\.json|Cargo\.lock)$/, /^tools\/turkish\.mjs$/,
 ];
 // parts of a line that are Turkish on purpose: the installer's Turkish messages; texts in tests (test data and expected Turkish texts)

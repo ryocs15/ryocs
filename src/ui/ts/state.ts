@@ -17,7 +17,7 @@ export const kaydetSimdi = () => {
   const p = kayitSira
     .then(() => api('/api/state', toStored(S)))
     .then((r) => {
-      if (r.durum !== 'ok') tost(L('Kaydedilemedi: ', 'Could not save: ') + String(r.durum).slice(0, 120));
+      if (r.durum !== 'ok') tost(L('Could not save: ') + String(r.durum).slice(0, 120));
       return r;
     });
   kayitSira = p.catch(() => {});
@@ -45,7 +45,7 @@ export function normal(v: any): State {
     .filter((x) => x && typeof x === 'object')
     .map((x) => ({
       ...x,
-      ad: typeof x.ad === 'string' && x.ad ? x.ad : L('Not', 'Note'),
+      ad: typeof x.ad === 'string' && x.ad ? x.ad : L('Note'),
       metin: typeof x.metin === 'string' ? x.metin : '',
     }));
   const n = {
@@ -67,7 +67,7 @@ export function normal(v: any): State {
     ayar: nesne(o.ayar),
     odak: nesne(o.odak),
     biten: nesne(o.biten),
-    notlar: notlar.length ? notlar : [{ ad: L('Not', 'Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
+    notlar: notlar.length ? notlar : [{ ad: L('Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
   }; // the old single-note format is migrated
   delete n.notes;
   // Format steps, oldest first; each runs once for saves older than its number (a save without "surum" is format 0)

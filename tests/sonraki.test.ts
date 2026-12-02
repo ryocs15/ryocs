@@ -5,7 +5,8 @@ const d = __dirname + '/../src/ui/ts/';
 const s = fs.readdirSync(d).filter((f:any) => f.endsWith('.ts')).map((f:any) => esbuild.transformSync(fs.readFileSync(d + f, 'utf8'), { loader: 'ts' }).code).join('\n').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
 // from `bas` up to the next top-level statement (the code is esbuild-formatted: a statement may span several lines)
 const al = (bas:any) => { const i = s.indexOf(bas); assert(i >= 0, bas); return s.slice(i, i + s.slice(i).search(/\n(?=[^\s}\])])/)); };
-const kur = (dil:any) => new Function(`const DIL='${dil}',L=(tr,en)=>DIL==='tr'?tr:en,LOC=DIL==='tr'?'tr-TR':'en-US',iki=n=>String(n).padStart(2,'0');` + al('const gunStr =') + al('const saat24 =') + al('const yerel =')
+const TR = JSON.parse(fs.readFileSync(__dirname + '/../src/lang/tr.json', 'utf8'));
+const kur = (dil:any) => new Function(`const DIL='${dil}',TR=${dil === 'tr' ? JSON.stringify(TR) : '{}'},L=en=>TR[en]??en,LOC=DIL==='tr'?'tr-TR':'en-US',iki=n=>String(n).padStart(2,'0');` + al('const gunStr =') + al('const saat24 =') + al('const yerel =')
   + al("const GUNK =") + al('const tekGun =') + al('const tekAd =') + al('const tekCoz =') + al('function sonraki(')
   + ';return {sonraki,tekCoz,tekAd,tekGun}')();
 const { sonraki, tekCoz, tekAd, tekGun } = kur('tr'), N = (t:any) => new Date(t);

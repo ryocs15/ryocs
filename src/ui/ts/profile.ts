@@ -22,15 +22,10 @@ export function avatarHtml() {
 export function profilCiz() {
   const h = avatarHtml();
   $('#avatar').innerHTML = $('#aAvatar').innerHTML = $('#kilit .avatar')!.innerHTML = h;
-  $('#avatar').title = A('ad') || L('Profil', 'Profile');
+  $('#avatar').title = A('ad') || L('Profile');
   const p = !!A('pin');
-  $('#aPinD').textContent = p
-    ? L(
-        'açık: açılışta ve tepsiden dönüşte PIN sorulur',
-        'on: the PIN is asked at startup and when restoring from the tray',
-      )
-    : L('kapalı', 'off');
-  $('#aPin').textContent = p ? L('Değiştir', 'Change') : L('PIN belirle', 'Set PIN');
+  $('#aPinD').textContent = p ? L('on: the PIN is asked at startup and when restoring from the tray') : L('off');
+  $('#aPin').textContent = p ? L('Change') : L('Set PIN');
   $('#aPinSil').hidden = !p;
   $('#aFotoSil').hidden = !A('foto');
 }
@@ -40,14 +35,10 @@ export async function pinOz(pin: string, tuz: string) {
 }
 export const pinDogru = async (pin: string) => !!A('pin') && (await pinOz(pin, A('pin')!.tuz)) === A('pin')!.oz;
 export async function pinSor(baslik: string) {
-  const v = await sor(
-    baslik,
-    [{ ad: L('Mevcut PIN', 'Current PIN'), tip: 'pin', zorunlu: true }],
-    L('Devam', 'Continue'),
-  );
+  const v = await sor(baslik, [{ ad: L('Current PIN'), tip: 'pin', zorunlu: true }], L('Continue'));
   if (!v) return false;
   if (await pinDogru(v[0])) return true;
-  tost(L('PIN yanlış', 'Wrong PIN'));
+  tost(L('Wrong PIN'));
   return false;
 }
 export let kilitli = false; // the PIN lock screen is showing
@@ -90,7 +81,7 @@ export function initProfile() {
       kaydet();
       profilCiz();
     } catch {
-      tost(L('Bu resim açılamadı', 'Could not open this image'));
+      tost(L('Could not open this image'));
     }
   };
   $('#aFotoSil').onclick = () => {
@@ -99,34 +90,31 @@ export function initProfile() {
     profilCiz();
   };
   $('#aPin').onclick = async () => {
-    if (A('pin') && !(await pinSor(L('PIN’i değiştir', 'Change PIN')))) return;
+    if (A('pin') && !(await pinSor(L('Change PIN')))) return;
     const v = await sor(
-      L('PIN belirle', 'Set PIN'),
+      L('Set PIN'),
       [
-        { ad: L('Yeni PIN (4–8 rakam)', 'New PIN (4–8 digits)'), tip: 'pin', zorunlu: true },
-        { ad: L('Yeni PIN tekrar', 'Repeat new PIN'), tip: 'pin', zorunlu: true },
+        { ad: L('New PIN (4–8 digits)'), tip: 'pin', zorunlu: true },
+        { ad: L('Repeat new PIN'), tip: 'pin', zorunlu: true },
       ],
-      L('Kaydet', 'Save'),
-      L(
-        'Unutursan: %APPDATA%\\RYOCS\\data.json içindeki "pin" alanını silerek kaldırabilirsin.',
-        'If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.',
-      ),
+      L('Save'),
+      L('If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.'),
     );
     if (!v) return;
-    if (!/^\d{4,8}$/.test(v[0])) return tost(L('PIN 4–8 rakam olmalı', 'The PIN must be 4–8 digits'));
-    if (v[0] !== v[1]) return tost(L('PIN’ler eşleşmedi', 'The PINs do not match'));
+    if (!/^\d{4,8}$/.test(v[0])) return tost(L('The PIN must be 4–8 digits'));
+    if (v[0] !== v[1]) return tost(L('The PINs do not match'));
     const tuz = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
     S.ayar.pin = { tuz, oz: await pinOz(v[0], tuz) };
     kaydet();
     profilCiz();
-    tost(L('PIN kilidi açık', 'PIN lock is on'));
+    tost(L('PIN lock is on'));
   };
   $('#aPinSil').onclick = async () => {
-    if (!(await pinSor(L('PIN kilidini kaldır', 'Remove PIN lock')))) return;
+    if (!(await pinSor(L('Remove PIN lock')))) return;
     delete S.ayar.pin;
     kaydet();
     profilCiz();
-    tost(L('PIN kilidi kaldırıldı', 'PIN lock removed'));
+    tost(L('PIN lock removed'));
   };
   addEventListener('input', (e) => {
     const i = e.target as HTMLInputElement;
@@ -151,10 +139,10 @@ export function initProfile() {
     }
     kilitYanlis++;
     i.value = '';
-    $('#kilitHata').textContent = L('PIN yanlış', 'Wrong PIN');
+    $('#kilitHata').textContent = L('Wrong PIN');
     if (kilitYanlis >= 5) {
       i.disabled = true;
-      $('#kilitHata').textContent = L('Çok fazla deneme, 30 sn bekle', 'Too many attempts, wait 30 s');
+      $('#kilitHata').textContent = L('Too many attempts, wait 30 s');
       setTimeout(() => {
         i.disabled = false;
         i.focus();

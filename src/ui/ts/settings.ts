@@ -23,15 +23,15 @@ import { kaydirarak } from './drag';
 import { adKaydet } from './load';
 import { gunYaz } from './update';
 export const HESAP: Record<string, string> = {
-  ok: L('Bağlı', 'Connected'),
-  bagli_degil: L('Bağlı değil', 'Not connected'),
-  kimlik_yok: L('Kurulmadı', 'Not set up'),
+  ok: L('Connected'),
+  bagli_degil: L('Not connected'),
+  kimlik_yok: L('Not set up'),
 };
 export const yedekAd = (a: string) =>
   a === 'data-geri-alma.json'
-    ? L('Geri yüklemeden önceki hâl', 'State before restore')
+    ? L('State before restore')
     : a === 'data-onedrive.json'
-      ? L("Çakışmada OneDrive'daki hâl", 'OneDrive version at conflict')
+      ? L('OneDrive version at conflict')
       : new Date(a.slice(5, 15) + 'T00:00').toLocaleDateString(LOC, {
           day: 'numeric',
           month: 'long',
@@ -73,7 +73,7 @@ export async function ayarCiz() {
     api('/api/esitle', {}).then(esitleYaz);
     $('#aYedekSec').innerHTML =
       y.veri.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('') ||
-      L('<option value="">Henüz yedek yok</option>', '<option value="">No backups yet</option>');
+      L('<option value="">No backups yet</option>');
     $('#aGeri').disabled = !y.veri.length;
   }
   if (c.durum !== 'ok') return;
@@ -81,23 +81,20 @@ export async function ayarCiz() {
   const ks = c.veri.kisayollar || [];
   $('#aKbd').innerHTML =
     ks.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
-    `<option value="yok">${L('Kapalı', 'Off')}</option>`;
+    `<option value="yok">${L('Off')}</option>`;
   $('#aKbd').value = c.veri.kisayol ? String(ks.indexOf(c.veri.kisayol)) : 'yok';
   $('#aKisa').textContent = c.veri.kisayol
-    ? L('her yerden', 'anywhere')
+    ? L('anywhere')
     : A('kisayol') === 'yok'
-      ? L('kapalı', 'off')
-      : L(
-          'kullanılamıyor: denenen kısayolların hepsi başka uygulamalarda',
-          'unavailable: every shortcut tried is used by other apps',
-        );
+      ? L('off')
+      : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.veri.surum;
   gunYaz();
   const pl = Array.isArray(c.veri.posta) ? c.veri.posta : [];
   $('#aPosta').innerHTML = pl
     .map((h: { tur?: string; eposta: string; durum: string }) => {
       const tur = h.tur === 'microsoft' ? 'microsoft' : 'gmail';
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L('Renk: ', 'Colour: ')}${esc(h.eposta)}" title="${L('Rengini değiştir', 'Change its colour')}"></button>${esc(h.eposta)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.durum === 'ok' ? L('bağlı', 'connected') : L('bağlantı koptu: yeniden bağla', 'disconnected: connect again')}</small></span><div class="grp">${h.durum === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Yeniden bağla', 'Connect again')}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L('Kaldır', 'Remove')}</button></div></div>`;
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.eposta)}" style="--c:${mailRenk(h.eposta)}" aria-label="${L('Colour: ')}${esc(h.eposta)}" title="${L('Change its colour')}"></button>${esc(h.eposta)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.durum === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.durum === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.eposta)}">${L('Remove')}</button></div></div>`;
     })
     .join('');
   // Outlook is hidden until set up: Microsoft no longer lets a personal account register an app without an Azure directory
@@ -106,12 +103,7 @@ export async function ayarCiz() {
     const d = c.veri[p],
       btn = $('#b_' + p)!;
     $('#h_' + p)!.textContent = HESAP[d];
-    btn.textContent =
-      d === 'ok'
-        ? L('Bağlantıyı kes', 'Disconnect')
-        : d === 'kimlik_yok'
-          ? L('Kur ve bağla', 'Set up and connect')
-          : L('Bağla', 'Connect');
+    btn.textContent = d === 'ok' ? L('Disconnect') : d === 'kimlik_yok' ? L('Set up and connect') : L('Connect');
     btn.dataset.d = d;
     $('#k_' + p)!.hidden = d === 'kimlik_yok';
   }
@@ -121,7 +113,7 @@ export function takvimAyarCiz() {
   $('#aTk').innerHTML = takvimler
     .map(
       (t) =>
-        `<div class="ar"><span><span class="dot" style="--c:${esc(t.renk)}"></span>${esc(t.ad)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.ad)}${L(' göster"></button></div>', ' show"></button></div>')}`,
+        `<div class="ar"><span><span class="dot" style="--c:${esc(t.renk)}"></span>${esc(t.ad)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.ad)}${L(' show"></button></div>')}`,
     )
     .join('');
 }
@@ -144,7 +136,7 @@ export function ayKat(b: string) {
   } catch {}
 }
 export const ayarAc = () => {
-  if (!S) return tost(L('Veriler yüklenemedi', 'Could not load data'));
+  if (!S) return tost(L('Could not load data'));
   let k;
   try {
     k = localStorage.ayKat;
@@ -162,16 +154,16 @@ export function temaCiz() {
   const oto = ['auto', 'gunes'].includes(S.tema!),
     simdi = temaHedef();
   const k = ([v, t]: [string, Theme]) =>
-    `<button class="temaK" data-t="${v}" aria-pressed="${!oto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${oto && simdi === v ? L('<small> · şu an</small>', '<small> · now</small>') : ''}</span></button>`;
+    `<button class="temaK" data-t="${v}" aria-pressed="${!oto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${oto && simdi === v ? L('<small> · now</small>') : ''}</span></button>`;
   $('#aTemaTemel').innerHTML = temaL((v) => TEMEL.includes(v))
     .map(k)
     .join('');
   $('#aTemaDiger').innerHTML =
-    L('<small>Açık</small>', '<small>Light</small>') +
+    L('<small>Light</small>') +
     temaL((v, t) => !TEMEL.includes(v) && !t.k)
       .map(k)
       .join('') +
-    L('<small>Koyu</small>', '<small>Dark</small>') +
+    L('<small>Dark</small>') +
     temaL((v, t) => !TEMEL.includes(v) && t.k)
       .map(k)
       .join('');
@@ -200,12 +192,12 @@ export function vurguCiz() {
   const v = A('vurgu') || '',
     ozel = !!v && !PALET.includes(v);
   $('#aVurgu').innerHTML =
-    `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Temanın rengi" title="Temanın rengi (tema değişince uyar)"></button>', '" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
+    `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
     PALET.map(
       (c) =>
-        `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Vurgu rengi ', '" aria-label="Accent color ')}${c}" title="${c}"></button>`,
+        `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,
     ).join('') +
-    `<label class="renkB ozel" style="--c:${ozel ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="İstediğin renk" aria-pressed="', '" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel ? v : PALET[0]}${L('" aria-label="İstediğin vurgu rengi"></label>', '" aria-label="Custom accent color"></label>')}`;
+    `<label class="renkB ozel" style="--c:${ozel ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel ? v : PALET[0]}${L('" aria-label="Custom accent color"></label>')}`;
 }
 export const vurguSec = (c: string) => {
   S.ayar.vurgu = c;
@@ -265,7 +257,7 @@ export function initSettings() {
       s.dataset.ad = $(`.ayNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || '';
     } // headings and help texts give way to the category name
     for (const t of document.querySelectorAll('.ayNav [data-b]')) t.setAttribute('aria-selected', 'false');
-    $('#ayBas').textContent = n ? L('Arama sonuçları', 'Search results') : L('Sonuç yok', 'No results');
+    $('#ayBas').textContent = n ? L('Search results') : L('No results');
     $('.ayIc')!.scrollTop = 0;
   };
   $('#ayar').onclick = ayarAc;
@@ -275,7 +267,7 @@ export function initSettings() {
         .map(([v, t]) => `<option value="${v}">${t.ad}</option>`)
         .join('');
     $('#aGunduz').innerHTML = $('#aGece').innerHTML =
-      `<optgroup label="${L('Temel', 'Basic')}">${sec((v) => TEMEL.includes(v))}</optgroup><optgroup label="${L('Açık', 'Light')}">${sec((v, t) => !TEMEL.includes(v) && !t.k)}</optgroup><optgroup label="${L('Koyu', 'Dark')}">${sec((v, t) => !TEMEL.includes(v) && t.k)}</optgroup>`;
+      `<optgroup label="${L('Basic')}">${sec((v) => TEMEL.includes(v))}</optgroup><optgroup label="${L('Light@theme')}">${sec((v, t) => !TEMEL.includes(v) && !t.k)}</optgroup><optgroup label="${L('Dark')}">${sec((v, t) => !TEMEL.includes(v) && t.k)}</optgroup>`;
   }
   $('#aTemaAlan').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
@@ -343,7 +335,7 @@ export function initSettings() {
     delete S.ayar.kartMin;
     kaydirarak(yerlesimUygula);
     kaydet();
-    tost(L('Kartlar varsayılan yerlerine ve boyutlarına döndü', 'Cards are back in their default places and sizes'));
+    tost(L('Cards are back in their default places and sizes'));
   };
   dugmeSw('#aAnim', (on) => {
     S.ayar.anim = on;
@@ -355,8 +347,7 @@ export function initSettings() {
     const k = $('#aCam').getBoundingClientRect();
     temaGecis(k.left + k.width / 2, k.top + k.height / 2);
     kaydet();
-    if (on && K.dataset.theme === 'dark')
-      tost(L('Cam görünüm açık temada görünür', 'The glass look shows in light themes'));
+    if (on && K.dataset.theme === 'dark') tost(L('The glass look shows in light themes'));
   });
   dugmeSw('#aEtk', (on) => {
     S.ayar.etk = on;
@@ -403,7 +394,7 @@ export function initSettings() {
   dugmeSw('#aBaslat', async (on) => {
     const r = await api('/api/autostart', { on });
     $('#aBaslat').setAttribute('aria-checked', r.durum === 'ok' && r.veri === true);
-    if (r.durum !== 'ok' || r.veri !== on) tost(L('Ayar değiştirilemedi', 'Could not change the setting'));
+    if (r.durum !== 'ok' || r.veri !== on) tost(L('Could not change the setting'));
   });
   $('#aAd').onchange = (e) => adKaydet((e.target as HTMLInputElement).value);
   $('#aSehirL').onclick = () => listedenSec(false).then(ayarCiz);
@@ -434,19 +425,16 @@ export function initSettings() {
       if (d !== 'ok') return bagla(p);
       if (
         !(await sor(
-          KUR[p].ad + L(' bağlantısı kesilsin mi?', ' – disconnect?'),
+          KUR[p].ad + L(' – disconnect?'),
           [],
-          L('Bağlantıyı kes', 'Disconnect'),
-          L(
-            'Yeniden bağlanmak için tarayıcıda tekrar izin vermen gerekir.',
-            'To reconnect you will need to grant permission again in the browser.',
-          ),
+          L('Disconnect'),
+          L('To reconnect you will need to grant permission again in the browser.'),
           true,
         ))
       )
         return;
       const r = await api('/api/disconnect/' + p, {});
-      tost(r.durum === 'ok' ? L('Bağlantı kesildi', 'Disconnected') : String(r.durum).slice(0, 120));
+      tost(r.durum === 'ok' ? L('Disconnected') : String(r.durum).slice(0, 120));
       ayarCiz();
       takvimYenile();
       spotify();

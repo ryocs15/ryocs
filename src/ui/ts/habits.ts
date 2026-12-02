@@ -34,21 +34,21 @@ export function aliskanlikCiz() {
             })
             .join(
               '',
-            )}</span><small title="${L('Üst üste gün', 'Days in a row')}">${seri(h)}${Ln(' gün</small></div>', ' days</small></div>', seri(h), ' day</small></div>')}`,
+            )}</span><small title="${L('Days in a row')}">${seri(h)}${Ln(' days</small></div>', seri(h), ' day</small></div>')}`,
     )
     .join('');
   $('#todos').innerHTML =
     html ||
-    `<p class="m">${ara() ? L('Eşleşen alışkanlık yok.', 'No matching habits.') : L('Su içmek, yürüyüş, kitap… Her gün işaretlemek istediğin şeyleri aşağıdan ekle.', 'Drinking water, a walk, reading… Add the things you want to tick off every day below.')}</p>`;
+    `<p class="m">${ara() ? L('No matching habits.') : L('Drinking water, a walk, reading… Add the things you want to tick off every day below.')}</p>`;
   sayac();
 }
 export const aliskanlikMenu = (x: number, y: number, i: number) => {
   const h = S.aliskanlik[i];
   menu(x, y, [
     [
-      L('Yeniden adlandır…', 'Rename…'),
+      L('Rename…'),
       async () => {
-        const v = await sor(L('Alışkanlık', 'Habit'), [{ ad: L('Ad', 'Name'), v: h.ad, zorunlu: 1 }]);
+        const v = await sor(L('Habit'), [{ ad: L('Name'), v: h.ad, zorunlu: 1 }]);
         if (v?.[0]) {
           h.ad = v[0].slice(0, 100);
           ciz();
@@ -58,12 +58,12 @@ export const aliskanlikMenu = (x: number, y: number, i: number) => {
     ],
     null,
     [
-      L('Sil', 'Delete'),
+      L('Delete'),
       () => {
         S.aliskanlik.splice(i, 1);
         ciz();
         kaydet();
-        tost(`"${h.ad}" ${L('silindi', 'deleted')}`, L('Geri al', 'Undo'), () => {
+        tost(`"${h.ad}" ${L('deleted')}`, L('Undo'), () => {
           S.aliskanlik.splice(i, 0, h);
           ciz();
           kaydet();

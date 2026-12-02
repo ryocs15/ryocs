@@ -507,6 +507,6 @@ declare global {
   interface Element {
     setAttribute(qualifiedName: string, value: boolean | number): void; // the DOM turns it into text
   }
-  // placeholder the server fills in (src/dil/*.json by language)
+  // placeholder the server fills in (src/lang/*.json by language)
   const __SOZ__: Record<string, Record<string, string>>;
 }

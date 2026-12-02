@@ -25,34 +25,34 @@ import type { Weather } from './types';
 
 // Weather (Open-Meteo WMO codes)
 export const WMO: Record<number, string> = {
-  0: L('Açık', 'Clear'),
-  1: L('Az bulutlu', 'Mostly clear'),
-  2: L('Parçalı bulutlu', 'Partly cloudy'),
-  3: L('Kapalı', 'Overcast'),
-  45: L('Sisli', 'Fog'),
-  48: L('Kırağılı sis', 'Rime fog'),
-  51: L('Hafif çisenti', 'Light drizzle'),
-  53: L('Çisenti', 'Drizzle'),
-  55: L('Yoğun çisenti', 'Dense drizzle'),
-  56: L('Dondurucu çisenti', 'Freezing drizzle'),
-  57: L('Dondurucu çisenti', 'Freezing drizzle'),
-  61: L('Hafif yağmur', 'Light rain'),
-  63: L('Yağmurlu', 'Rain'),
-  65: L('Kuvvetli yağmur', 'Heavy rain'),
-  66: L('Dondurucu yağmur', 'Freezing rain'),
-  67: L('Dondurucu yağmur', 'Freezing rain'),
-  71: L('Hafif kar', 'Light snow'),
-  73: L('Karlı', 'Snow'),
-  75: L('Yoğun kar', 'Heavy snow'),
-  77: L('Kar taneleri', 'Snow grains'),
-  80: L('Sağanak', 'Showers'),
-  81: L('Sağanak', 'Showers'),
-  82: L('Kuvvetli sağanak', 'Heavy showers'),
-  85: L('Kar sağanağı', 'Snow showers'),
-  86: L('Kar sağanağı', 'Snow showers'),
-  95: L('Gök gürültülü fırtına', 'Thunderstorm'),
-  96: L('Dolu', 'Hail'),
-  99: L('Dolu', 'Hail'),
+  0: L('Clear@sky'),
+  1: L('Mostly clear'),
+  2: L('Partly cloudy'),
+  3: L('Overcast'),
+  45: L('Fog'),
+  48: L('Rime fog'),
+  51: L('Light drizzle'),
+  53: L('Drizzle'),
+  55: L('Dense drizzle'),
+  56: L('Freezing drizzle'),
+  57: L('Freezing drizzle'),
+  61: L('Light rain'),
+  63: L('Rain'),
+  65: L('Heavy rain'),
+  66: L('Freezing rain'),
+  67: L('Freezing rain'),
+  71: L('Light snow'),
+  73: L('Snow@weather'),
+  75: L('Heavy snow'),
+  77: L('Snow grains'),
+  80: L('Showers'),
+  81: L('Showers'),
+  82: L('Heavy showers'),
+  85: L('Snow showers'),
+  86: L('Snow showers'),
+  95: L('Thunderstorm'),
+  96: L('Hail'),
+  99: L('Hail'),
 };
 // Weather icons (line): WMO code → kind
 export const HS = {
@@ -110,7 +110,7 @@ export function havaCiz() {
   const sec = havaSec?.k === havaSehir ? d.time.indexOf(havaSec.g) : -1;
   const hucre = (k: number, et: string) => {
     const y = s.precipitation_probability[k] ?? 0;
-    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · yağış ', ' · rain ') + yz(y) : ''}"><small>${et}</small>${havaIkon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? yz(y) : ' '}</small></div>`;
+    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + yz(y) : ''}"><small>${et}</small>${havaIkon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? yz(y) : ' '}</small></div>`;
   };
   const saatEt = (k: number) =>
     SAAT12() ? (+s.time[k].slice(11, 13) % 12 || 12) + ampm(+s.time[k].slice(11, 13)) : s.time[k].slice(11, 13);
@@ -135,7 +135,7 @@ export function havaCiz() {
       [1, 2, 3]
         .map(
           (i) =>
-            `<div data-g7="${i}" role="button" tabindex="0" aria-pressed="false" title="${esc(WMO[d.weather_code[i]] || '')}${L(' · saatlik için tıkla', ' · click for hours')}"><small>${new Date(d.time[i] + 'T00:00').toLocaleDateString(LOC, { weekday: 'short' })}</small>${havaIkon(d.weather_code[i])}<b>${T(d.temperature_2m_max[i])}</b> <small style="display:inline">${T(d.temperature_2m_min[i])}</small></div>`,
+            `<div data-g7="${i}" role="button" tabindex="0" aria-pressed="false" title="${esc(WMO[d.weather_code[i]] || '')}${L(' · click for hours')}"><small>${new Date(d.time[i] + 'T00:00').toLocaleDateString(LOC, { weekday: 'short' })}</small>${havaIkon(d.weather_code[i])}<b>${T(d.temperature_2m_max[i])}</b> <small style="display:inline">${T(d.temperature_2m_min[i])}</small></div>`,
         )
         .join('') +
       '</div>';
@@ -148,7 +148,7 @@ export function havaCiz() {
         '<div class="saatlik">' +
         [0, 2, 4, 6, 8, 10]
           .filter((k) => s.time[i + k])
-          .map((k) => hucre(i + k, k ? saatEt(i + k) : L('Şimdi', 'Now')))
+          .map((k) => hucre(i + k, k ? saatEt(i + k) : L('Now')))
           .join('') +
         '</div>';
   }
@@ -156,16 +156,16 @@ export function havaCiz() {
   const sl = sehirler(),
     anaY = { ad: havaV.sehir, bolge: havaV.bolge },
     cip = sl.length
-      ? `<div class="hvSehir" role="group" aria-label="${L('Şehir', 'City')}">${[null, ...sl]
+      ? `<div class="hvSehir" role="group" aria-label="${L('City')}">${[null, ...sl]
           .map((y) => {
             const k = y ? yerAnahtar(y) : '';
             return `<button data-hs="${esc(k)}" title="${esc(yerEtiket(y || anaY))}">${esc(y ? havaC[k]?.v?.sehir || y.ad : havaV!.sehir)}</button>`;
           })
           .join('')}</div>`
       : '';
-  const bas = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Tahmin"><button data-hg="">Saatlik</button><button data-hg="1">3 gün</button></div></h2>', '<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${cip}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
+  const bas = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${cip}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
   const not = havaNot(w);
-  const govde = `<div class="now">${havaIkon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · hissedilen ', ' · feels like ')}${T(c.apparent_temperature)}${L('<br>rüzgâr ', '<br>wind ')}${Math.round(c.wind_speed_10m)}${hizB(w)}${yagis >= 30 ? L(' · bugün yağış ', ' · rain today ') + yz(yagis) : ''}${not ? `<br><span class="hvNot">${esc(not)}</span>` : ''}</span></div>`;
+  const govde = `<div class="now">${havaIkon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${hizB(w)}${yagis >= 30 ? L(' · rain today ') + yz(yagis) : ''}${not ? `<br><span class="hvNot">${esc(not)}</span>` : ''}</span></div>`;
   const el = $('#hava');
   if (havaSon !== bas || !el.querySelector('.havaGovde')) {
     el.innerHTML = havaSon = bas;
@@ -250,14 +250,14 @@ export function havaNot(w: Weather) {
           kar = havaTur(s.weather_code[k]) === 'kar';
         p.push(
           simdi
-            ? Lf('Yağış {0} civarı diniyor', 'Rain stops around {0}', sa)
+            ? Lf('Rain stops around {0}', sa)
             : !sa
               ? kar
-                ? L('Kar yakında başlıyor', 'Snow starting soon')
-                : L('Yağmur yakında başlıyor', 'Rain starting soon')
+                ? L('Snow starting soon')
+                : L('Rain starting soon')
               : kar
-                ? Lf('Kar {0} civarı başlıyor', 'Snow starts around {0}', sa)
-                : Lf('Yağmur {0} civarı başlıyor', 'Rain starts around {0}', sa),
+                ? Lf('Snow starts around {0}', sa)
+                : Lf('Rain starts around {0}', sa),
         );
         break;
       }
@@ -267,11 +267,7 @@ export function havaNot(w: Weather) {
     const f = Math.round(c.temperature_2m - w.dun),
       a = Math.abs(f);
     p.push(
-      !f
-        ? L('Dünle aynı', 'Same as yesterday')
-        : f > 0
-          ? Lf('Dünden {0}° daha sıcak', '{0}° warmer than yesterday', a)
-          : Lf('Dünden {0}° daha soğuk', '{0}° colder than yesterday', a),
+      !f ? L('Same as yesterday') : f > 0 ? Lf('{0}° warmer than yesterday', a) : Lf('{0}° colder than yesterday', a),
     );
   }
   return p.join(' · ');
@@ -279,23 +275,23 @@ export function havaNot(w: Weather) {
 // European air quality index: 0–20 good … over 100 extremely poor
 export const aqiAd = (v: number) =>
   v <= 20
-    ? L('İyi', 'Good')
+    ? L('Good')
     : v <= 40
-      ? L('Makul', 'Fair')
+      ? L('Fair')
       : v <= 60
-        ? L('Orta', 'Moderate')
+        ? L('Moderate')
         : v <= 80
-          ? L('Kötü', 'Poor')
+          ? L('Poor')
           : v <= 100
-            ? L('Çok kötü', 'Very poor')
-            : L('Aşırı kötü', 'Extremely poor');
+            ? L('Very poor')
+            : L('Extremely poor');
 export const POLEN: Record<string, string> = {
-  alder_pollen: L('kızılağaç', 'alder'),
-  birch_pollen: L('huş', 'birch'),
-  grass_pollen: L('çimen', 'grass'),
-  mugwort_pollen: L('pelin', 'mugwort'),
-  olive_pollen: L('zeytin', 'olive'),
-  ragweed_pollen: L('ambrozya', 'ragweed'),
+  alder_pollen: L('alder'),
+  birch_pollen: L('birch'),
+  grass_pollen: L('grass'),
+  mugwort_pollen: L('mugwort'),
+  olive_pollen: L('olive'),
+  ragweed_pollen: L('ragweed'),
 };
 // the strongest pollen (grains/m³); null outside Europe or the season
 // shortcut: one rough scale for every plant (<10 low, <50 moderate, high); per-plant limits if users ask for more precision
@@ -304,20 +300,16 @@ export function polen(k: Record<string, number> | null | undefined) {
     .map((x): [string, number] => [x, k?.[x] as number])
     .filter(([, v]) => v >= 1)
     .sort((x, y) => y[1] - x[1])[0] || []) as [string, number];
-  return a
-    ? { ad: POLEN[a], sev: v < 10 ? L('düşük', 'low') : v < 50 ? L('orta', 'moderate') : L('yüksek', 'high'), v }
-    : null;
+  return a ? { ad: POLEN[a], sev: v < 10 ? L('low') : v < 50 ? L('moderate') : L('high'), v } : null;
 }
 export function havaKalite(k: Weather['kalite']) {
   if (k?.european_aqi == null) return '';
   const p = polen(k),
-    t = `PM2.5 ${Math.round(k.pm2_5 ?? 0)} µg/m³` + (p ? L(' · polen: ', ' · pollen: ') + p.ad + ` (${p.sev})` : '');
+    t = `PM2.5 ${Math.round(k.pm2_5 ?? 0)} µg/m³` + (p ? L(' · pollen: ') + p.ad + ` (${p.sev})` : '');
   const ad = aqiAd(k.european_aqi); // a long word (Polish "Umiarkowana") does not fit a 78 px tile: that tile takes two columns
   return (
-    `<span title="${esc(t)}"${ad.length > 9 ? ' style="grid-column:span 2"' : ''}><small>${L('Hava kalitesi', 'Air quality')}</small><b>${ad}</b></span>` +
-    (p && p.v >= 10
-      ? `<span title="${esc(p.ad)}"><small>${L('Polen', 'Pollen')}</small><b>${esc(p.sev)}</b></span>`
-      : '')
+    `<span title="${esc(t)}"${ad.length > 9 ? ' style="grid-column:span 2"' : ''}><small>${L('Air quality')}</small><b>${ad}</b></span>` +
+    (p && p.v >= 10 ? `<span title="${esc(p.ad)}"><small>${L('Pollen')}</small><b>${esc(p.sev)}</b></span>` : '')
   );
 }
 // Weather extra (when the card is large): details, 24-hour curve, 7-day forecast. A block is skipped if an old cache lacks its fields.
@@ -337,11 +329,11 @@ export function havaEk(w: Weather) {
       )[DIL] || ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])[Math.round(c.wind_direction_10m / 45) % 8],
       uv = d.uv_index_max?.[0];
     h +=
-      `<div class="hvDet"><span><small>${L('Nem', 'Humidity')}</small><b>${yz(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Deniz seviyesine göre"><small>Basınç</small><b>', '<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ''}` +
+      `<div class="hvDet"><span><small>${L('Humidity')}</small><b>${yz(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ''}` +
       (uv != null
-        ? `${L('<span title="Bugünkü en yüksek UV: ', '<span title="Today\'s maximum UV: ')}${uv < 3 ? L('düşük', 'low') : uv < 6 ? L('orta', 'moderate') : uv < 8 ? L('yüksek', 'high') : L('çok yüksek', 'very high')}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>`
+        ? `${L('<span title="Today\'s maximum UV: ')}${uv < 3 ? L('low') : uv < 6 ? L('moderate') : uv < 8 ? L('high') : L('very high')}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>`
         : '') +
-      `${L('<span title="Rüzgâr ', '<span title="Wind from the ')}${yon}${L(' yönünden esiyor"><small>Rüzgâr</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(', '"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L('</b></span><span><small>Yağış</small><b>', '</b></span><span><small>Rain</small><b>')}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.kalite)}</div>`;
+      `${L('<span title="Wind from the ')}${yon}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L('</b></span><span><small>Rain</small><b>')}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.kalite)}</div>`;
   }
   const su = yerSaat(w),
     i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= su) : -1;
@@ -353,7 +345,7 @@ export function havaEk(w: Weather) {
       x = (k: number) => (k * 240) / 23,
       y = (v: number) => 6 + ((mx - v) / (mx - mn || 1)) * 36;
     h +=
-      `<div class="hvEgri"><h3>${L('24 saat', '24 hours')} · ${T(mn)} – ${T(mx)}</h3><svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">` +
+      `<div class="hvEgri"><h3>${L('24 hours')} · ${T(mn)} – ${T(mx)}</h3><svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">` +
       p
         .map((v: number, k: number) =>
           v
@@ -362,7 +354,7 @@ export function havaEk(w: Weather) {
         )
         .join('') +
       `<polyline points="${t.map((v: number, k: number) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--tu)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>` +
-      `${L('<div class="ekSat"><span>şimdi</span><span>+6 sa</span><span>+12 sa</span><span>+18 sa</span><span>+24 sa</span></div></div>', '<div class="ekSat"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>')}`;
+      `${L('<div class="ekSat"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>')}`;
   }
   if (d.time.length >= 7) {
     const mn = Math.min(...d.temperature_2m_min.slice(0, 7)),
@@ -370,12 +362,12 @@ export function havaEk(w: Weather) {
       r = mx - mn || 1;
     const hRenk = (f: number) => `color-mix(in oklab,var(--tu) ${Math.round(f * 100)}%,var(--ma))`; // colour from the week's coldest (blue) to its warmest (orange)
     h +=
-      L('<div class="hv7 kirp"><h3>7 gün</h3>', '<div class="hv7 kirp"><h3>7 days</h3>') +
+      L('<div class="hv7 kirp"><h3>7 days</h3>') +
       d.time
         .slice(0, 7)
         .map((g: string, k: number) => {
           const ac = havaSec?.k === havaSehir && havaSec.g === g && k > 0;
-          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${ac}"${ac ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · yağış ', ' · rain ') + yz(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Bugün', 'Today')}</span>${havaIkon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${hRenk((d.temperature_2m_min[k] - mn) / r)},${hRenk((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
+          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${ac}"${ac ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + yz(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${havaIkon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${hRenk((d.temperature_2m_min[k] - mn) / r)},${hRenk((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
         })
         .join('') +
       '</div>';
@@ -386,7 +378,7 @@ export function havaEk(w: Weather) {
     .filter(([, v]) => v && v !== w) as [string, Weather][];
   if (l.length > 0 && sehirler().length)
     h +=
-      L('<div class="hvDiger"><h3>Diğer şehirler</h3>', '<div class="hvDiger"><h3>Other cities</h3>') +
+      L('<div class="hvDiger"><h3>Other cities</h3>') +
       l
         .map(
           ([s, v]) =>
@@ -427,7 +419,7 @@ export async function hava() {
     return havaDiger();
   }
   if (havaV) return; // network error: keep the last known forecast
-  const h = `${L('<h2>Hava durumu</h2>', '<h2>Weather</h2>')}${r.durum === AG_YOK ? agYok() : `<p class="m">${esc(String(r.durum).slice(0, 200))}</p>`}`;
+  const h = `${L('<h2>Weather</h2>')}${r.durum === AG_YOK ? agYok() : `<p class="m">${esc(String(r.durum).slice(0, 200))}</p>`}`;
   havaSerit = '';
   if (h !== havaSon) $('#hava').innerHTML = havaSon = h;
 }
@@ -459,7 +451,7 @@ export function initWeather() {
         const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
         setHavaYuk(false);
         hs.classList.remove('yuk');
-        if (r.durum !== 'ok') return tost(L('Hava durumu alınamadı: ', 'Could not load the weather: ') + y.ad);
+        if (r.durum !== 'ok') return tost(L('Could not load the weather: ') + y.ad);
         havaC[s] = { t: Date.now(), v: r.veri };
       }
       setHavaSehir(s as string);

@@ -45,16 +45,16 @@ export function odakSessiz() {
 // mode names: the user's own (card settings) or Work / Break
 export const modAd = (m: string, uzun?: boolean | number) =>
   uzun
-    ? L('Uzun mola', 'Long break')
+    ? L('Long break')
     : String(A(m === 'calisma' ? 'calismaAd' : 'molaAd') || '')
         .trim()
-        .slice(0, 20) || (m === 'calisma' ? L('Çalışma', 'Work') : L('Mola', 'Break'));
+        .slice(0, 20) || (m === 'calisma' ? L('Work') : L('Break'));
 // notification when a round ends, with the "what I'm working on" text
 export const odakMetin = (yeni: string, uzun?: boolean | number) => {
   const ne = A('odakNe') ? ` (${A('odakNe')})` : '';
   return yeni === 'mola'
-    ? `${modAd('calisma')}${L(' bitti', ' done')}${ne}. ${modAd('mola', uzun)}: ${uzun ? uzunDk() : dk('mola')}${L(' dakika.', ' min.')}`
-    : `${modAd('mola')}${L(' bitti. Sıradaki: ', ' over. Next: ')}${modAd('calisma')}${ne}.`;
+    ? `${modAd('calisma')}${L(' done')}${ne}. ${modAd('mola', uzun)}: ${uzun ? uzunDk() : dk('mola')}${L(' min.')}`
+    : `${modAd('mola')}${L(' over. Next: ')}${modAd('calisma')}${ne}.`;
 };
 type OdakCizEx = typeof odakCiz & { son?: string };
 type OdakIstatEx = typeof odakIstat & { son?: number };
@@ -78,12 +78,9 @@ export function odakCiz() {
         taze = Date.now() - O.bitis < 6e4; // not fresh: ended while RYOCS was closed
       if (taze)
         api('/api/notify', {
-          baslik: L('Odak', 'Focus'),
+          baslik: L('Focus'),
           metin: odakMetin(y.mod, y.uzun),
-          metin2: n
-            ? `${L('Odak sırasında ', 'During focus ')}${n}${Ln(' bildirim: ', ' notifications: ', n, ' notification: ')}` +
-              bekleyenYazi()
-            : '',
+          metin2: n ? `${L('During focus ')}${n}${Ln(' notifications: ', n, ' notification: ')}` + bekleyenYazi() : '',
         });
       O = { ...y, bitis: A('odakOto') && taze ? Date.now() + y.kalan * 1000 : 0 }; // card setting: the next round starts by itself (not after RYOCS was closed for a while)
     }
@@ -91,7 +88,7 @@ export function odakCiz() {
   if (bekleyen.length && !odakSessiz()) {
     const n = bekleyen.length;
     api('/api/notify', {
-      baslik: `${L('Odak sırasında ', 'During focus ')}${n}${Ln(' bildirim', ' notifications', n, ' notification')}`,
+      baslik: `${L('During focus ')}${n}${Ln(' notifications', n, ' notification')}`,
       metin: bekleyenYazi(),
     });
   } // paused/reset/setting turned off
@@ -106,13 +103,9 @@ export function odakCiz() {
   $('#ilerleme').style.strokeDashoffset = (289 * (1 - Math.min(1, O.kalan / sureO()))) as unknown as string;
   $('#ilerleme').style.stroke = O.mod === 'calisma' ? 'var(--ye)' : '#e9a25b';
   $('#mod').textContent = modAd(O.mod, O.uzun);
-  $('.halka')!.title =
-    modAd(O.mod, O.uzun) +
-    ' · ' +
-    sureO() / 60 +
-    L(' dakika · sağ tıkla: atla, +5 dk', ' min · right-click: skip, +5 min');
+  $('.halka')!.title = modAd(O.mod, O.uzun) + ' · ' + sureO() / 60 + L(' min · right-click: skip, +5 min');
   odakNeCiz();
-  const et = O.bitis ? L('Duraklat', 'Pause') : O.kalan < sureO() ? L('Devam et', 'Resume') : L('Başlat', 'Start'),
+  const et = O.bitis ? L('Pause') : O.kalan < sureO() ? L('Resume') : L('Start'),
     ob = $('#obas');
   if (ob.title !== et) {
     ob.title = et;
@@ -129,9 +122,8 @@ export function odakIstat() {
     }),
     en = Math.max(4, ...g.map((x) => x[1]));
   $('#odakIst').innerHTML =
-    `${L('<span class="spark" role="img" aria-label="Son 7 gün: ', '<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')}">${g.map(([d, n]) => `<i style="height:${Math.max(2, (n / en) * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: 'long' })}: ${n}${Ln(' tur', ' rounds', n, ' round')}"></i>`).join('')}</span>${g[6][1]}${Ln(' tur', ' rounds', g[6][1], ' round')}`;
-  $('#odakIst').title =
-    `${L('Bugün ', 'Today ')}${g[6][1]}${Ln(' odak turu', ' focus rounds', g[6][1], ' focus round')}`;
+    `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')}">${g.map(([d, n]) => `<i style="height:${Math.max(2, (n / en) * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: 'long' })}: ${n}${Ln(' rounds', n, ' round')}"></i>`).join('')}</span>${g[6][1]}${Ln(' rounds', g[6][1], ' round')}`;
+  $('#odakIst').title = `${L('Today ')}${g[6][1]}${Ln(' focus rounds', g[6][1], ' focus round')}`;
   if ((odakIstat as OdakIstatEx).son !== undefined && (odakIstat as OdakIstatEx).son! < g[6][1]) sayiPop($('#odakIst'));
   (odakIstat as OdakIstatEx).son = g[6][1];
   // ek (kart büyükken): bugün, seri, günlük hedef, büyük 7 gün grafiği
@@ -144,9 +136,9 @@ export function odakIstat() {
   }
   ekYaz(
     '#odakEk',
-    `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Bugün <b>', '<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${bug}${Ln(' tur · ', ' rounds · ', bug, ' round · ')}${bug * dk('calisma')}${L(' dk</b></span><span>', ' min</b></span><span>')}${seri ? seri + Ln(' günlük seri', '-day streak', seri) : L('Seri yok', 'No streak')}</span></div>` +
-      `<div class="cizgi"><i style="width:${Math.min(100, (bug / hd) * 100)}${L('%"></i></div><div class="ekSat"><span>Günlük hedef</span><span>', '%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${bug}/${hd}${bug >= hd ? ' ✓' : ''}</span></div></div>` +
-      `${L('<div><h3>Son 7 gün</h3>', '<div><h3>Last 7 days</h3>')}${bar7(S.odak, L('tur', 'rounds'))}</div>` +
+    `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${bug}${Ln(' rounds · ', bug, ' round · ')}${bug * dk('calisma')}${L(' min</b></span><span>')}${seri ? seri + Ln('-day streak', seri) : L('No streak')}</span></div>` +
+      `<div class="cizgi"><i style="width:${Math.min(100, (bug / hd) * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${bug}/${hd}${bug >= hd ? ' ✓' : ''}</span></div></div>` +
+      `${L('<div><h3>Last 7 days</h3>')}${bar7(S.odak, L('rounds'))}</div>` +
       odakNeEk(),
   );
 }
@@ -156,7 +148,7 @@ export function odakNeEk() {
     t: Record<string, number> = {};
   for (const x of S.odakLog || [])
     if (x.g >= bas) {
-      const k = x.ne || L('Not yok', 'No note');
+      const k = x.ne || L('No note');
       t[k] = (t[k] || 0) + x.dk;
     }
   const l = Object.entries(t)
@@ -164,7 +156,7 @@ export function odakNeEk() {
       .slice(0, 4),
     en = l[0]?.[1] || 1;
   return l.length
-    ? `<div class="odNe"><h3>${L('Bu hafta neye çalıştın', 'This week by task')}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${sureYaz(v * 6e4)}</small><i style="width:${(v / en) * 100}%"></i></div>`).join('')}</div>`
+    ? `<div class="odNe"><h3>${L('This week by task')}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${sureYaz(v * 6e4)}</small><i style="width:${(v / en) * 100}%"></i></div>`).join('')}</div>`
     : '';
 }
 // Free timer ("10 min tea"): a single timer independent of focus. The end time is in localStorage: it continues after a restart.
@@ -197,31 +189,31 @@ export function syDuraklat() {
 export function serbestCiz() {
   if (SY && !(SY.dur! > 0) && SY.bitis <= Date.now()) {
     if (S) {
-      api('/api/notify', { baslik: L('Sayaç', 'Timer'), metin: SY.ad + L(' süresi doldu.', ' is up.') });
-      /* a timer the user set: comes through during do-not-disturb too */ tost(SY.ad + L(' süresi doldu', ' is up'));
+      api('/api/notify', { baslik: L('Timer'), metin: SY.ad + L(' is up.') });
+      /* a timer the user set: comes through during do-not-disturb too */ tost(SY.ad + L(' is up'));
     } else return;
     SY = null;
     sySakla();
   } // do not notify before the data loads (lock/startup)
   const dur = SY?.dur! > 0,
-    ip = L('Sayacı iptal et', 'Cancel timer'),
-    da = dur ? L('Sürdür', 'Resume') : L('Duraklat', 'Pause');
+    ip = L('Cancel timer'),
+    da = dur ? L('Resume@timer') : L('Pause');
   ekYaz(
     '#serbest',
     SY
       ? `<span>${esc(SY.ad)} · <b class="${dur ? 'durdu' : ''}" data-sy="d" role="button" tabindex="0" title="${da}" aria-label="${da}: ${sySure(syKalan())}">${sySure(syKalan())}</b></span><button class="mb" data-sy="x" aria-label="${ip}" title="${ip}">${SVG(IKON.kapat)}</button>`
-      : `<button class="btn k" data-sy="yeni" title="${L('Serbest sayaç başlat (ör. 10 dk çay)', 'Start a free timer (e.g. 10 min tea)')}">${SVG(IKON.arti)}${L('Sayaç</button>', 'Timer</button>')}`,
+      : `<button class="btn k" data-sy="yeni" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(IKON.arti)}${L('Timer</button>')}`,
   );
   saatSayCiz();
 }
 export async function sayacBaslat() {
   const v = await sor(
-    L('Sayaç başlat', 'Start timer'),
+    L('Start timer'),
     [
-      { ad: L('Ad', 'Name'), v: localStorage.sayacAd || L('Çay', 'Tea'), zorunlu: 1 },
-      { ad: L('Süre (dakika)', 'Duration (minutes)'), tip: 'number', v: localStorage.sayacDk || 10, zorunlu: 1 },
+      { ad: L('Name'), v: localStorage.sayacAd || L('Tea'), zorunlu: 1 },
+      { ad: L('Duration (minutes)'), tip: 'number', v: localStorage.sayacDk || 10, zorunlu: 1 },
     ],
-    L('Başlat', 'Start'),
+    L('Start'),
   );
   if (!v) return;
   const dk = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
@@ -268,9 +260,9 @@ export function krDurdur() {
 // the clock card's line for the running timer and stopwatch: click pauses / resumes, × stops
 export function saatSayCiz() {
   const kr = KR ? Math.floor(krMs() / 1000) : 0,
-    ip = L('Durdur', 'Stop');
+    ip = L('Stop');
   const p = (ad: string, cls: string, sure: string, durdu: boolean, veri: string) =>
-    `<span class="ssOge ${cls}"><b class="${durdu ? 'durdu' : ''}" data-ss="${veri}" role="button" tabindex="0" title="${durdu ? L('Sürdür', 'Resume') : L('Duraklat', 'Pause')}">${ad}${sure}</b><button class="mb" data-ss="${veri}x" aria-label="${ip}" title="${ip}">${SVG(IKON.kapat)}</button></span>`;
+    `<span class="ssOge ${cls}"><b class="${durdu ? 'durdu' : ''}" data-ss="${veri}" role="button" tabindex="0" title="${durdu ? L('Resume@timer') : L('Pause')}">${ad}${sure}</b><button class="mb" data-ss="${veri}x" aria-label="${ip}" title="${ip}">${SVG(IKON.kapat)}</button></span>`;
   ekYaz(
     '#saatSay',
     (SY ? p('⏳ ' + esc(SY.ad) + ' · ', 'sy', sySure(syKalan()), SY.dur! > 0, 'sy') : '') +
@@ -282,7 +274,7 @@ export function odakMenu(x: number, y: number) {
   const y2 = sonrakiTur(false);
   menu(x, y, [
     [
-      L('Turu atla → ', 'Skip round → ') + modAd(y2.mod, y2.uzun),
+      L('Skip round → ') + modAd(y2.mod, y2.uzun),
       () => {
         const calis = !!O.bitis;
         O = { ...y2, bitis: calis ? Date.now() + y2.kalan * 1000 : 0 };
@@ -290,25 +282,25 @@ export function odakMenu(x: number, y: number) {
       },
     ],
     [
-      L('+5 dakika', '+5 minutes'),
+      L('+5 minutes'),
       () => {
         if (O.bitis) O.bitis += 3e5;
         else O.kalan += 300;
         odakCiz();
       },
     ],
-    O.bitis || O.kalan !== sureO() || O.mod !== 'calisma' ? [L('Sıfırla', 'Reset'), () => $('#osif').click()] : 0,
+    O.bitis || O.kalan !== sureO() || O.mod !== 'calisma' ? [L('Reset'), () => $('#osif').click()] : 0,
   ]);
 }
 // "What are you working on?": stays until changed (several rounds on the same thing are common)
 export function odakNeCiz() {
   const b = $('#odakNe'),
     t = A('odakNe') || '',
-    y = t || L('+ Ne üzerinde çalışıyorsun?', '+ What are you working on?');
+    y = t || L('+ What are you working on?');
   if (b.textContent !== y) {
     b.textContent = y;
     b.classList.toggle('bos', !t);
-    b.title = t ? L('Değiştirmek için tıkla', 'Click to change') : '';
+    b.title = t ? L('Click to change') : '';
   }
 }
 // wiring, run once by main.ts at startup
@@ -369,19 +361,16 @@ export function initFocus() {
   $('#odakNe').onclick = async () => {
     if (!S) return;
     const v = await sor(
-      L('Üzerinde çalıştığın iş', 'What you are working on'),
+      L('What you are working on@prompt'),
       [
         {
-          ad: L('Ne üzerinde çalışıyorsun?', 'What are you working on?'),
+          ad: L('What are you working on?'),
           v: A('odakNe') || '',
-          ipucu: L('ör. Matematik ödevi', 'e.g. Math homework'),
+          ipucu: L('e.g. Math homework'),
         },
       ],
-      L('Kaydet', 'Save'),
-      L(
-        'Kartta ve tur bitince gelen bildirimde görünür. Boş bırakırsan kaldırılır.',
-        'Shows on the card and in the notification when a round ends. Leave it empty to remove it.',
-      ),
+      L('Save'),
+      L('Shows on the card and in the notification when a round ends. Leave it empty to remove it.'),
     );
     if (!v) return;
     if (v[0]) S.ayar.odakNe = v[0].slice(0, 60);

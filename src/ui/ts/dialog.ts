@@ -33,7 +33,7 @@ export function pencere(html: string, genis?: boolean, d: DialogEl = $('#sor')) 
 export function sor(
   baslik: string,
   alanlar: Field[],
-  tamam = L('Kaydet', 'Save'),
+  tamam = L('Save'),
   metin = '',
   tehlike = false,
   dlg?: DialogEl,
@@ -55,7 +55,7 @@ export function sor(
             }</label>`,
         )
         .join('') +
-      `${L('<div class="db"><button class="btn" type="button" data-kapat>Vazgeç</button><button class="btn ', '<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${tehlike ? 'tehb' : 'ana'}">${tamam}</button></div></form>`,
+      `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${tehlike ? 'tehb' : 'ana'}">${tamam}</button></div></form>`,
     false,
     dlg,
   );

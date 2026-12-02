@@ -18,11 +18,11 @@ export function uygCiz() {
     ? l
         .map(
           (u, i) =>
-            `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.ad)}${i < 9 ? ` (Alt+${i + 1})` : ''}${L(' — aç (sağ tık: düzenle, sürükle: sırala)">', ' — open (right-click: edit, drag: reorder)">')}${uygSimge(u)}<span>${esc(u.ad)}</span></button>`,
+            `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.ad)}${i < 9 ? ` (Alt+${i + 1})` : ''}${L(' — open (right-click: edit, drag: reorder)">')}${uygSimge(u)}<span>${esc(u.ad)}</span></button>`,
         )
         .join('') +
-      `${L('<button class="uygB yeni" data-u="+" title="Uygulama ya da oyun ekle"><i>+</i><span>Ekle</span></button>', '<button class="uygB yeni" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}`
-    : `${L('<div class="uygBos"><p class="m">En çok kullandığın uygulamaları ve oyunları buraya ekle; tek tıkla açılsınlar.</p><button class="btn ana" data-u="+">Uygulama ekle</button></div>', '<div class="uygBos"><p class="m">Add the apps and games you use most; open them with one click.</p><button class="btn ana" data-u="+">Add app</button></div>')}`;
+      `${L('<button class="uygB yeni" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}`
+    : `${L('<div class="uygBos"><p class="m">Add the apps and games you use most; open them with one click.</p><button class="btn ana" data-u="+">Add app</button></div>')}`;
   // Recently opened: only visible while the card fills empty space (CSS)
   const son = l
     .map((u, i): [AppEntry, number] => [u, i])
@@ -36,24 +36,24 @@ export function uygCiz() {
       .slice(0, 6),
     en = cok[0]?.[0].n || 1;
   $('#uygSon').innerHTML = l.length
-    ? L('<div class="uygBol"><div><h3>Son açılanlar</h3>', '<div class="uygBol"><div><h3>Recently opened</h3>') +
+    ? L('<div class="uygBol"><div><h3>Recently opened</h3>') +
       (son.length
         ? son
             .map(
               ([u, i]) =>
-                `<button data-u="${i}" title="${esc(u.ad)}${L(' — aç">', ' — open">')}${uygSimge(u)}<span>${esc(u.ad)}</span><small>${u.n}${Ln(' kez · ', ' times · ', u.n!, ' time · ')}${oncesi(u.son!)}</small></button>`,
+                `<button data-u="${i}" title="${esc(u.ad)}${L(' — open">')}${uygSimge(u)}<span>${esc(u.ad)}</span><small>${u.n}${Ln(' times · ', u.n!, ' time · ')}${oncesi(u.son!)}</small></button>`,
             )
             .join('')
-        : L('<p class="m">Açtığın uygulamalar burada görünür.</p>', '<p class="m">Apps you open appear here.</p>')) +
-      L('</div><div><h3>En çok açılanlar</h3>', '</div><div><h3>Most opened</h3>') +
+        : L('<p class="m">Apps you open appear here.</p>')) +
+      L('</div><div><h3>Most opened</h3>') +
       (cok.length
         ? cok
             .map(
               ([u, i]) =>
-                `<button data-u="${i}" title="${esc(u.ad)} — ${u.n}${Ln(' kez açıldı" style="background:linear-gradient(90deg,var(--ln) ', ' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.n!, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${(u.n! / en) * 100}%,transparent 0)">${uygSimge(u)}<span>${esc(u.ad)}</span><small>${u.n}</small></button>`,
+                `<button data-u="${i}" title="${esc(u.ad)} — ${u.n}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.n!, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${(u.n! / en) * 100}%,transparent 0)">${uygSimge(u)}<span>${esc(u.ad)}</span><small>${u.n}</small></button>`,
             )
             .join('')
-        : L('<p class="m">Henüz yok.</p>', '<p class="m">Nothing yet.</p>')) +
+        : L('<p class="m">Nothing yet.</p>')) +
       '</div></div>'
     : '';
   uygSuz();
@@ -67,11 +67,11 @@ export function uygSuz() {
 export const oncesi = (t: number) => {
   const dk = Math.floor((Date.now() - t) / 6e4);
   return dk < 1
-    ? L('az önce', 'just now')
+    ? L('just now')
     : dk < 60
-      ? Lf('{0} dk önce', '{0} min ago', dk)
+      ? Lf('{0} min ago', dk)
       : dk < 1440
-        ? Lf('{0} sa önce', '{0} h ago', Math.floor(dk / 60))
+        ? Lf('{0} h ago', Math.floor(dk / 60))
         : new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
 };
 export async function uygAc(i: number, yonetici?: boolean) {
@@ -82,20 +82,16 @@ export async function uygAc(i: number, yonetici?: boolean) {
   $(`#uyglar [data-u="${i}"]`)?.classList.add('acil');
   const r = await api('/api/uygulama', { yol: u.yol, yonetici: !!yonetici });
   // a moved or uninstalled app: removing it is offered right in the message
-  if (r.durum === 'ok') tost(u.ad + L(' açılıyor…', ' opening…'));
+  if (r.durum === 'ok') tost(u.ad + L(' opening…'));
   else
-    tost(
-      u.ad + L(' açılamadı: ', ' could not be opened: ') + String(r.durum).slice(0, 120),
-      L('Kaldır', 'Remove'),
-      () => {
-        const k = S.uygulamalar.indexOf(u);
-        if (k >= 0) {
-          S.uygulamalar.splice(k, 1);
-          uygCiz();
-          kaydet();
-        }
-      },
-    );
+    tost(u.ad + L(' could not be opened: ') + String(r.durum).slice(0, 120), L('Remove'), () => {
+      const k = S.uygulamalar.indexOf(u);
+      if (k >= 0) {
+        S.uygulamalar.splice(k, 1);
+        uygCiz();
+        kaydet();
+      }
+    });
   if (r.durum === 'ok') {
     u.n = (u.n || 0) + 1;
     u.son = Date.now();
@@ -109,13 +105,13 @@ export const uygMenu = (x: number, y: number, i: number) => {
   const l = S.uygulamalar,
     u = l[i];
   menu(x, y, [
-    [L('Aç', 'Open'), () => uygAc(i)],
-    /\.exe$/i.test(u.yol) ? [L('Yönetici olarak aç', 'Open as administrator'), () => uygAc(i, true)] : 0,
+    [L('Open'), () => uygAc(i)],
+    /\.exe$/i.test(u.yol) ? [L('Open as administrator'), () => uygAc(i, true)] : 0,
     null,
     [
-      L('Yeniden adlandır…', 'Rename…'),
+      L('Rename…'),
       async () => {
-        const v = await sor(L('Yeniden adlandır', 'Rename'), [{ ad: L('Ad', 'Name'), v: u.ad, zorunlu: 1 }]);
+        const v = await sor(L('Rename'), [{ ad: L('Name'), v: u.ad, zorunlu: 1 }]);
         if (v?.[0]) {
           u.ad = v[0].slice(0, 60);
           uygCiz();
@@ -124,9 +120,9 @@ export const uygMenu = (x: number, y: number, i: number) => {
       },
     ],
     ...grup(
-      L('Sıra', 'Order'),
+      L('Order'),
       i > 0 && [
-        L('Sola taşı', 'Move left'),
+        L('Move left'),
         () => {
           l.splice(i - 1, 0, l.splice(i, 1)[0]);
           uygCiz();
@@ -134,7 +130,7 @@ export const uygMenu = (x: number, y: number, i: number) => {
         },
       ],
       i < l.length - 1 && [
-        L('Sağa taşı', 'Move right'),
+        L('Move right'),
         () => {
           l.splice(i + 1, 0, l.splice(i, 1)[0]);
           uygCiz();
@@ -144,12 +140,12 @@ export const uygMenu = (x: number, y: number, i: number) => {
     ),
     null,
     [
-      L('Kaldır', 'Remove'),
+      L('Remove'),
       () => {
         l.splice(i, 1);
         uygCiz();
         kaydet();
-        tost(`"${u.ad}${L('" kaldırıldı', '" removed')}`, L('Geri al', 'Undo'), () => {
+        tost(`"${u.ad}${L('" removed')}`, L('Undo'), () => {
           l.splice(i, 0, u);
           uygCiz();
           kaydet();
@@ -164,7 +160,7 @@ export const uygMenu = (x: number, y: number, i: number) => {
 // Add dialog: pick a desktop shortcut or find a file with Browse
 export async function uygEkle() {
   const d = pencere(
-    `${L('<div class="ic"><div class="dh"><h1>Uygulama ya da oyun ekle</h1><button class="rb" data-kapat aria-label="Kapat" title="Kapat (Esc)">', '<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">Masaüstündeki kısayollardan seç ya da bilgisayarında bir uygulama bul (.exe, .lnk, Steam kısayolu).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Masaüstü kısayolları okunuyor…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Gözat…</button><button class="btn" data-kapat>Vazgeç</button><button class="btn ana" id="uygTamam" disabled>Ekle</button></div></div>', '</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
+    `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
     true,
   );
   const var_ = new Set(S.uygulamalar.map((u) => u.yol.toLocaleLowerCase(LOC))),
@@ -172,10 +168,7 @@ export async function uygEkle() {
   const tamam = () => {
     const b = d.querySelector<HTMLButtonElement>('#uygTamam')!;
     b.disabled = !secili.size;
-    b.textContent =
-      secili.size > 1
-        ? secili.size + Ln(' uygulama ekle', ' apps to add', secili.size, ' app to add')
-        : L('Ekle', 'Add');
+    b.textContent = secili.size > 1 ? secili.size + Ln(' apps to add', secili.size, ' app to add') : L('Add');
   };
   const ekle = async (l: { ad: string; yol: string }[]) => {
     const r = await api('/api/simgeler', { yollar: l.map((u) => u.yol) }),
@@ -183,11 +176,7 @@ export async function uygEkle() {
     for (const u of l) S.uygulamalar.push({ ad: u.ad.slice(0, 60), yol: u.yol, simge: sm[u.yol] || '' });
     uygCiz();
     kaydet();
-    tost(
-      l.length > 1
-        ? l.length + Ln(' uygulama eklendi', ' apps added', l.length, ' app added')
-        : l[0].ad + L(' eklendi', ' added'),
-    );
+    tost(l.length > 1 ? l.length + Ln(' apps added', l.length, ' app added') : l[0].ad + L(' added'));
   };
   d.querySelector<HTMLElement>('#uygGozat')!.onclick = async () => {
     const r = await api('/api/dosya-sec', {});
@@ -197,7 +186,7 @@ export async function uygEkle() {
         .split('\\')
         .pop()
         .replace(/\.(exe|lnk|url|appref-ms)$/i, '');
-    if (var_.has(yol.toLocaleLowerCase(LOC))) return tost(ad + L(' zaten ekli', ' is already added'));
+    if (var_.has(yol.toLocaleLowerCase(LOC))) return tost(ad + L(' is already added'));
     kapat(d);
     ekle([{ ad, yol }]);
   };
@@ -211,16 +200,13 @@ export async function uygEkle() {
   const l: { ad: string; yol: string }[] = r.durum === 'ok' ? r.veri : [],
     kut = d.querySelector<HTMLElement>('#uygSec')!;
   if (!l.length) {
-    kut.innerHTML = L(
-      '<p class="m">Masaüstünde kısayol bulunamadı. Gözat ile ekleyebilirsin.</p>',
-      '<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>',
-    );
+    kut.innerHTML = L('<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>');
     return;
   }
   kut.innerHTML = l
     .map((u, i) => {
       const ekli = var_.has(u.yol.toLocaleLowerCase(LOC));
-      return `<button data-k="${i}" aria-pressed="false"${ekli ? L(' disabled title="Zaten ekli"', ' disabled title="Already added"') : ''}><i></i><span>${esc(u.ad)}</span></button>`;
+      return `<button data-k="${i}" aria-pressed="false"${ekli ? L(' disabled title="Already added"') : ''}><i></i><span>${esc(u.ad)}</span></button>`;
     })
     .join('');
   kut.onclick = (e) => {

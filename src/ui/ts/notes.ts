@@ -14,10 +14,10 @@ export function notCiz() {
     S.notlar
       .map(
         (n, i) =>
-          `<button class="sek" data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}${L(' (çift tık: yeniden adlandır)">', ' (double-click: rename)">')}${esc(n.ad)}</button>`,
+          `<button class="sek" data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`,
       )
       .join('') +
-    `<button class="sek" data-n="+" aria-label="${L('Yeni not', 'New note')}" title="${L('Yeni not', 'New note')}">${SVG(IKON.arti)}</button>`;
+    `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(IKON.arti)}</button>`;
   $('#not').value = S.notlar[S.aktifNot].metin;
   notSay();
   notListe();
@@ -30,10 +30,9 @@ export const notListe: (() => string) & { ilk?: string } = () => (
     S.notlar
       .map(
         (n, i) =>
-          `<button data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0, 80)) || L('Boş not', 'Empty note')}</small></button>`,
+          `<button data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0, 80)) || L('Empty note')}</small></button>`,
       )
-      .join('') +
-    `${L('<button data-n="+" title="Yeni not"><b>+ Yeni not</b></button>', '<button data-n="+" title="New note"><b>+ New note</b></button>')}`)
+      .join('') + `${L('<button data-n="+" title="New note"><b>+ New note</b></button>')}`)
 );
 // Notes extra: words, characters, last edit
 export function notBilgi() {
@@ -42,7 +41,7 @@ export function notBilgi() {
   ekYaz(
     '#notEk',
     m
-      ? `<p>${m.split(/\s+/).length}${Ln(' kelime · ', ' words · ', m.split(/\s+/).length, ' word · ')}${n.metin.length}${Ln(' karakter', ' characters', n.metin.length, ' character')}${n.t ? ' · ' + oncesi(n.t) + L(' düzenlendi', ' edited') : ''}</p>`
+      ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.metin.length}${Ln(' characters', n.metin.length, ' character')}${n.t ? ' · ' + oncesi(n.t) + L(' edited') : ''}</p>`
       : '',
   );
 }
@@ -52,7 +51,7 @@ export function notSay() {
   let t = '';
   if (q) {
     const n = S.notlar.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
-    t = n + Ln(' eşleşme', ' matches', n, ' match') + (n ? L(' · Enter ile git', ' · Enter to go') : '');
+    t = n + Ln(' matches', n, ' match') + (n ? L(' · Enter to go') : '');
   } else {
     const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
     if (k) t = (m.match(/^\s*- \[[xX]\]/gm) || []).length + '/' + k + ' ✓';
@@ -70,7 +69,7 @@ export const notSec = (i: number) => {
 };
 export async function notAdi(i: number) {
   const n = S.notlar[i],
-    v = await sor(L('Notun adı', 'Note name'), [{ ad: L('Ad', 'Name'), v: n.ad, zorunlu: 1 }]);
+    v = await sor(L('Note name'), [{ ad: L('Name'), v: n.ad, zorunlu: 1 }]);
   if (v?.[0]) {
     n.ad = v[0].slice(0, 40);
     notCiz();
@@ -106,25 +105,25 @@ export const notMenu = (x: number, y: number, i: number) => {
   const n = S.notlar[i],
     isaretli = /^\s*- \[[xX]\]/m.test(n.metin);
   menu(x, y, [
-    [L('Yeniden adlandır…', 'Rename…'), () => notAdi(i)],
+    [L('Rename…'), () => notAdi(i)],
     [
-      L('Panoya kopyala', 'Copy to clipboard'),
+      L('Copy to clipboard'),
       () =>
         navigator.clipboard.writeText(n.metin).then(
-          () => tost(L('Not kopyalandı', 'Note copied')),
-          () => tost(L('Kopyalanamadı', 'Could not copy')),
+          () => tost(L('Note copied')),
+          () => tost(L('Could not copy')),
         ),
     ],
     isaretli
       ? [
-          L('İşaretlenenleri temizle', 'Clear checked items'),
+          L('Clear checked items'),
           () => {
             const eski = n.metin;
             n.metin = isaretliSil(eski);
             n.t = Date.now();
             notCiz();
             kaydet();
-            tost(L('İşaretlenenler temizlendi', 'Checked items cleared'), L('Geri al', 'Undo'), () => {
+            tost(L('Checked items cleared'), L('Undo'), () => {
               n.metin = eski;
               notCiz();
               kaydet();
@@ -133,20 +132,20 @@ export const notMenu = (x: number, y: number, i: number) => {
         ]
       : 0,
     ...grup(
-      L('Sıra', 'Order'),
-      i > 0 && [L('Sola taşı', 'Move left'), () => notTasi(i, i - 1)],
-      i < S.notlar.length - 1 && [L('Sağa taşı', 'Move right'), () => notTasi(i, i + 1)],
+      L('Order'),
+      i > 0 && [L('Move left'), () => notTasi(i, i - 1)],
+      i < S.notlar.length - 1 && [L('Move right'), () => notTasi(i, i + 1)],
     ),
     S.notlar.length > 1 ? null : 0,
     S.notlar.length > 1
       ? [
-          L('Sil', 'Delete'),
+          L('Delete'),
           () => {
             const n = S.notlar.splice(i, 1)[0];
             S.aktifNot = i < S.aktifNot ? S.aktifNot - 1 : Math.min(S.aktifNot, S.notlar.length - 1);
             notCiz();
             kaydet(); // a note on the left gone: the open one moves one place left
-            tost(`"${n.ad}" ${L('silindi', 'deleted')}`, L('Geri al', 'Undo'), () => {
+            tost(`"${n.ad}" ${L('deleted')}`, L('Undo'), () => {
               S.notlar.splice(i, 0, n);
               S.aktifNot = i;
               notCiz();
@@ -166,7 +165,7 @@ export function initNotes() {
     const n = (e.target as HTMLElement).dataset.n;
     if (n === undefined || !S) return;
     if (n !== '+') return notSec(+n);
-    S.notlar.push({ ad: L('Not ', 'Note ') + (S.notlar.length + 1), metin: '' });
+    S.notlar.push({ ad: L('Note ') + (S.notlar.length + 1), metin: '' });
     notSec(S.notlar.length - 1);
     $('#not').focus();
   };

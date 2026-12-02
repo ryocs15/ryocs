@@ -54,7 +54,7 @@ const code = Object.fromEntries(fs.readdirSync(src).filter((f:any) => f.endsWith
 const all = Object.values(code).join('\n');
 const cut = (start:any) => { const i = all.indexOf(start); assert(i >= 0, start); return all.slice(i, i + all.slice(i).search(/\n(?=[^\s}\])])/)); };
 class FixedDate extends Date { static now() { return new Date(2026, 11, 2, 12).getTime(); } }
-const normal = new Function('Date', "const L=(tr,en)=>en,iki=n=>String(n).padStart(2,'0');" + cut('const gunStr =') + cut('const VERI_SURUM =') + cut('function normal(') + ';return normal')(FixedDate);
+const normal = new Function('Date', "const L=en=>en,iki=n=>String(n).padStart(2,'0');" + cut('const gunStr =') + cut('const VERI_SURUM =') + cut('function normal(') + ';return normal')(FixedDate);
 const dir = __dirname + '/fixtures/', read = (f:any) => JSON.parse(fs.readFileSync(dir + f, 'utf8'));
 const keyCount = (v:any):number => v && typeof v === 'object' ? Object.entries(v).reduce((n, [, x]) => n + 1 + keyCount(x), 0) : 0;
 for (const f of fs.readdirSync(dir).filter((f:any) => f.endsWith('.json'))) {

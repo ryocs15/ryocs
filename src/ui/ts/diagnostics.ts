@@ -19,9 +19,7 @@ export const kareSay = (ms: number) =>
     requestAnimationFrame(f);
   });
 export async function kareOlc() {
-  tost(
-    L('Kare hızı ölçülüyor (6 sn), pencereyi önde tutun…', 'Measuring the frame rate (6 s), keep the window in front…'),
-  );
+  tost(L('Measuring the frame rate (6 s), keep the window in front…'));
   const a = await kareSay(3000),
     ar = $('#arka');
   ar.style.display = 'none';
@@ -31,20 +29,19 @@ export async function kareOlc() {
   try {
     const g = document.createElement('canvas').getContext('webgl'),
       e = g?.getExtension('WEBGL_debug_renderer_info');
-    gpu = g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'webgl') : L('WebGL yok', 'no WebGL');
+    gpu = g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'webgl') : L('no WebGL');
   } catch {}
   let pil = '';
   try {
     const p = await (
       navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean }> }
     ).getBattery?.();
-    if (p)
-      pil = ` · ${L('pil', 'battery')} ${Math.round(p.level * 100)}%${p.charging ? L(' (şarjda)', ' (charging)') : ''}`;
+    if (p) pil = ` · ${L('battery')} ${Math.round(p.level * 100)}%${p.charging ? L(' (charging)') : ''}`;
   } catch {}
-  const m = `${a.fps} fps (${L('en uzun kare', 'longest frame')} ${a.uz} ms) · ${L('arka plan gizli', 'background hidden')}: ${b.fps} fps (${b.uz} ms) · ${L('cam', 'glass')}: ${A('cam') ? L('açık', 'on') : L('kapalı', 'off')} · ${L('arka plan', 'background')}: ${K.dataset.arka || '-'} · ${L('animasyon', 'animation')}: ${K.dataset.anim || L('açık', 'on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${pil} · GPU: ${gpu}`;
+  const m = `${a.fps} fps (${L('longest frame')} ${a.uz} ms) · ${L('background hidden')}: ${b.fps} fps (${b.uz} ms) · ${L('glass')}: ${A('cam') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.arka || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${pil} · GPU: ${gpu}`;
   api('/api/log', { mesaj: 'kare: ' + m });
   pencere(
-    `<div class="ic"><div class="dh"><h1>${L('Kare hızı', 'Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Kapat', 'Close')}" title="${L('Kapat (Esc)', 'Close (Esc)')}">${SVG(IKON.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,
+    `<div class="ic"><div class="dh"><h1>${L('Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,
   );
 }
 // diagnosis for "cards overlap": each column's cards with their boxes and size rules, and which ones overlap
@@ -73,12 +70,10 @@ export function yerOlc() {
           ust.push(`${kartAd(l[i])}/${kartAd(l[j])} ${Math.round(y)}px`);
       }
   }
-  const m =
-    `${L('çakışan', 'overlapping')}: ${ust.join(', ') || L('yok', 'none')} · ${innerWidth}×${innerHeight}\n` +
-    sat.join('\n');
+  const m = `${L('overlapping')}: ${ust.join(', ') || L('none')} · ${innerWidth}×${innerHeight}\n` + sat.join('\n');
   api('/api/log', { mesaj: 'yer: ' + m.replace(/\n/g, ' | ') });
   pencere(
-    `<div class="ic"><div class="dh"><h1>${L('Yerleşim', 'Layout')}</h1><button class="rb" data-kapat aria-label="${L('Kapat', 'Close')}" title="${L('Kapat (Esc)', 'Close (Esc)')}">${SVG(IKON.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
+    `<div class="ic"><div class="dh"><h1>${L('Layout')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
     true,
   );
 }
@@ -95,9 +90,6 @@ export function haftaBildir(n = new Date()) {
   kaydet();
   if (ilk || (n as unknown as number) - (son as unknown as number) > 28 * 36e5) return; // first run of this version, or too late: no notification about an old week
   const bas = pztGun(son);
-  bildir(
-    L('Haftalık özetin hazır', 'Your weekly summary is ready'),
-    L('Ctrl+F → "özet" ile de açabilirsin.', 'You can also open it with Ctrl+F → "summary".'),
-  );
-  tost(L('Haftalık özetin hazır', 'Your weekly summary is ready'), L('Aç', 'Open'), () => haftaOzet(bas, true));
+  bildir(L('Your weekly summary is ready'), L('You can also open it with Ctrl+F → "summary".'));
+  tost(L('Your weekly summary is ready'), L('Open'), () => haftaOzet(bas, true));
 }

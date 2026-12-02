@@ -127,7 +127,7 @@ export async function kur(zorla?: boolean) {
 // Rate alert: S.ayar.kurAlarm = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
 export let kurDeg: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
-export const MADEN: Record<string, string> = { XAU: L('Altın', 'Gold'), XAG: L('Gümüş', 'Silver') },
+export const MADEN: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
   kurBirim = () => ((A('altinBirim') || ONS0) === 'gram' ? 'gram' : 'ons');
 export const kurAlarmlar = () =>
   Object.fromEntries(
@@ -152,48 +152,42 @@ export const kurAlarmSil = (c: string) => {
 export async function kurAlarm(c: string) {
   const al = kurAlarmlar(),
     su = kurDeg(c);
-  if (!su)
-    return tost(
-      L('Bu kur şu an alınamıyor, alarm kurulamaz', 'This rate is not available right now, so no alert can be set'),
-    );
+  if (!su) return tost(L('This rate is not available right now, so no alert can be set'));
   const v = await sor(
-    `${MADEN[c] ? MADEN[c] + (kurBirim() === 'gram' ? L(' (gram)', ' (gram)') : L(' (ons)', ' (ounce)')) : c} ${L('alarmı', 'alert')}`,
+    `${MADEN[c] ? MADEN[c] + (kurBirim() === 'gram' ? L(' (gram)') : L(' (ounce)')) : c} ${L('alert')}`,
     [
       {
-        ad: (MADEN[c] ? L('Hedef fiyat', 'Target price') : L('Hedef kur', 'Target rate')) + ` (${kurTaban()})`,
+        ad: (MADEN[c] ? L('Target price') : L('Target rate')) + ` (${kurTaban()})`,
         v: al[c]?.v ?? '',
         zorunlu: 1,
       },
     ],
-    L('Kur', 'Set'),
+    L('Set'),
     su
-      ? L('Şu an: ', 'Now: ') +
+      ? L('Now: ') +
           su.toLocaleString(LOC) +
-          L(
-            '. Kur bu değere ulaşınca bildirim gelir (kart açıkken, 30 dakikada bir kontrol edilir).',
-            '. You get a notification when the rate reaches it (checked every 30 minutes while the card is open).',
-          )
+          L('. You get a notification when the rate reaches it (checked every 30 minutes while the card is open).')
       : '',
   );
   if (!v) return;
   const h = +v[0].replace(/\s/g, '').replace(',', '.');
-  if (!(h > 0)) return tost(L('Geçerli bir sayı gir', 'Enter a valid number'));
-  if (h === su) return tost(L('Hedef şu anki kurdan farklı olmalı', 'The target must differ from the current rate'));
+  if (!(h > 0)) return tost(L('Enter a valid number'));
+  if (h === su) return tost(L('The target must differ from the current rate'));
   S.ayar.kurAlarm = {
     ...A('kurAlarm'),
     [c]: { y: h >= su ? '>' : '<', v: h, b: kurTaban(), ...(MADEN[c] ? { u: kurBirim() } : {}) },
   };
   kaydet();
   kurCiz();
-  tost(L('Alarm kuruldu', 'Alert set'));
+  tost(L('Alert set'));
 }
 export function kurAlarmMenu(x: number, y: number, c: string) {
   const al = kurAlarmlar();
   menu(x, y, [
-    [al[c] ? L('Alarmı değiştir…', 'Change alert…') : L('Alarm kur…', 'Set alert…'), () => kurAlarm(c)],
+    [al[c] ? L('Change alert…') : L('Set alert…'), () => kurAlarm(c)],
     al[c]
       ? [
-          L('Alarmı kaldır', 'Remove alert'),
+          L('Remove alert'),
           () => {
             kurAlarmSil(c);
             kurCiz();
@@ -212,17 +206,14 @@ export function kurCiz() {
       kurHata === 'ag'
         ? agYok()
         : kurHata
-          ? L(
-              '<p class="m">Kurlar alınamadı. Kaynak geçici olarak kapalı ya da değişmiş olabilir.</p>',
-              '<p class="m">Could not load the rates. The source may be down or may have changed.</p>',
-            ) + tekrarB()
-          : L('<p class="m yuk">Kurlar yükleniyor…</p>', '<p class="m yuk">Loading rates…</p>'),
+          ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + tekrarB()
+          : L('<p class="m yuk">Loading rates…</p>'),
     );
   const tr = !V.ecb,
     k = V.k;
   if (!tr && !(k[B] > 0)) {
     $('#kurAlt').textContent = '';
-    return ekYaz('#kur', `<p class="m">${L('Ana para birimi bulunamadı: ', 'Home currency not found: ')}${esc(B)}</p>`);
+    return ekYaz('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
   }
   const tur = tr ? A('kurTur') || '' : '',
     gram = (A('altinBirim') || ONS0) === 'gram',
@@ -244,11 +235,11 @@ export function kurCiz() {
     const o = deg(V.dun, c);
     if (A('kurDegisim') === false || !o || !v) return '';
     const p = ((v - o) / o) * 100;
-    return ` <small class="kurD" title="${L('önceki güne göre', 'since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
+    return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
   const al = kurAlarmlar();
   const sat = (ad: string, alt: string, v: unknown, f = '', s = '', c = '') =>
-    `<div class="kurS${s}"${c && (v !== '—' || al[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(ad)}: ${L('alarm kur', 'set an alert')}"` : ''}><span>${ad} <small>${alt}</small></span><b>${c && al[c] ? `<span class="kurA" title="${esc(L('Alarm: ', 'Alert: ') + al[c].y + ' ' + para(al[c].v))}">🔔</span> ` : ''}${v}${f}</b></div>`;
+    `<div class="kurS${s}"${c && (v !== '—' || al[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(ad)}: ${L('set an alert')}"` : ''}><span>${ad} <small>${alt}</small></span><b>${c && al[c] ? `<span class="kurA" title="${esc(L('Alert: ') + al[c].y + ' ' + para(al[c].v))}">🔔</span> ` : ''}${v}${f}</b></div>`;
   let h = '',
     capr = 0;
   for (const c of kurKodlar()) {
@@ -259,14 +250,7 @@ export function kurCiz() {
     }
     const cp = V.w?.includes(c);
     if (cp) capr = 1;
-    h += sat(
-      esc(ad.of(c)),
-      c + ' → ' + B + (cp ? L(' · çapraz', ' · cross') : ''),
-      v ? para(v) : '—',
-      fark(c, v),
-      '',
-      c,
-    );
+    h += sat(esc(ad.of(c)), c + ' → ' + B + (cp ? L(' · cross') : ''), v ? para(v) : '—', fark(c, v), '', c);
   }
   const usd = kurUsd(V),
     metal = (o: number | null | undefined, u = usd) => (o! > 0 && u > 0 ? (o! * u) / (gram ? 31.1035 : 1) : 0); // usd: home currency per dollar
@@ -276,17 +260,10 @@ export function kurCiz() {
       e = V.mDun?.b === B ? metal(od, V.mDun.usd) : 0; // another home currency since then: no comparison
     if (A('kurDegisim') === false || !v || !e) return '';
     const p = ((v - e) / e) * 100;
-    return ` <small class="kurD" title="${L('önceki güne göre', 'since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
+    return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
   const maden = (o: number | null, od: number | null | undefined, a: string, c: string) =>
-    sat(
-      a,
-      gram ? L('gram · hesaplanan', 'gram · calculated') : L('ons', 'ounce'),
-      metal(o) ? para(metal(o)) : '—',
-      farkM(o, od),
-      ' kurAltin',
-      c,
-    );
+    sat(a, gram ? L('gram · calculated') : L('ounce'), metal(o) ? para(metal(o)) : '—', farkM(o, od), ' kurAltin', c);
   h += maden(V.ons, V.mDun?.ons, MADEN.XAU, 'XAU');
   if (A('gumus')) h += maden(V.ag, V.mDun?.ag, MADEN.XAG, 'XAG');
   kurDeg = (c: string) => (c === 'XAU' ? metal(V.ons) : c === 'XAG' ? metal(V.ag) : deg(k, c));
@@ -298,7 +275,7 @@ export function kurCiz() {
       const v = kurDeg(c);
       if (v && (a.y === '>' ? v >= a.v : v <= a.v)) {
         bildir(
-          MADEN[c] ? L('Fiyat alarmı', 'Price alert') : L('Kur alarmı', 'Rate alert'),
+          MADEN[c] ? L('Price alert') : L('Rate alert'),
           `${MADEN[c] || c} → ${B}: ${para(v)} (${a.y} ${para(a.v)})`,
         );
         kurAlarmSil(c);
@@ -306,19 +283,13 @@ export function kurCiz() {
       }
     }
   const eksik =
-      (capr ? L(' · çapraz kurlar: ExchangeRate-API', ' · cross rates by ExchangeRate-API') : '') +
-      (yok.length ? L(' · bulunamadı: ', ' · not found: ') + yok.join(', ') : ''),
-    yenilenmedi = kurHata ? L(' · yenilenemedi', ' · could not refresh') : '';
+      (capr ? L(' · cross rates by ExchangeRate-API') : '') + (yok.length ? L(' · not found: ') + yok.join(', ') : ''),
+    yenilenmedi = kurHata ? L(' · could not refresh') : '';
   $('#kurAlt').textContent =
     (tr
       ? `TCMB ${V.tarih} ` +
-        (tur === 'al'
-          ? L('alış kuru', 'buying rate')
-          : tur === 'ef'
-            ? L('efektif satış kuru', 'banknote selling rate')
-            : L('satış kuru', 'selling rate'))
-      : `ECB ${V.tarih} ` + L('referans kuru', 'reference rate')) +
-    ` · ${Lf('{0} güncellendi', 'updated {0}', oncesi(V.t))}${eksik}${yenilenmedi}`;
+        (tur === 'al' ? L('buying rate') : tur === 'ef' ? L('banknote selling rate') : L('selling rate'))
+      : `ECB ${V.tarih} ` + L('reference rate')) + ` · ${Lf('updated {0}', oncesi(V.t))}${eksik}${yenilenmedi}`;
 }
 // Converter (opened with ⇄ in the title, remembered): an amount in one of the shown currencies ⇄ the home currency (the card's rates)
 export let kurCevYon = 0; // 0: currency → home, 1: home → currency
@@ -329,7 +300,7 @@ export function kurCevCiz() {
   const ac = A('kurCevir') === true,
     b = $('#kurCevB');
   b.setAttribute('aria-pressed', ac);
-  b.title = b.ariaLabel = ac ? L('Çeviriciyi kapat', 'Close the converter') : L('Çevirici', 'Converter');
+  b.title = b.ariaLabel = ac ? L('Close the converter') : L('Converter');
   el.hidden = !ac || !kod.length;
   if (el.hidden) return;
   const imza = B + kod.join() + kurCevYon;
@@ -339,9 +310,9 @@ export function kurCevCiz() {
       sec = el.querySelector('select')?.value,
       odak = document.activeElement?.closest?.('#kurCev [data-yon]');
     el.dataset.i = imza;
-    const s = `<select class="in" aria-label="${L('Döviz', 'Currency')}">${kod.map((c) => `<option${c === sec ? ' selected' : ''}>${c}</option>`).join('')}</select>`,
+    const s = `<select class="in" aria-label="${L('Currency')}">${kod.map((c) => `<option${c === sec ? ' selected' : ''}>${c}</option>`).join('')}</select>`,
       b = `<span>${B}</span>`;
-    el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n)}" aria-label="${L('Tutar', 'Amount')}">${kurCevYon ? b : s}<button class="mb" data-yon title="${L('Yönü çevir', 'Swap direction')}" aria-label="${L('Yönü çevir', 'Swap direction')}">⇄</button><b></b>${kurCevYon ? s : b}`;
+    el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n)}" aria-label="${L('Amount')}">${kurCevYon ? b : s}<button class="mb" data-yon title="${L('Swap direction')}" aria-label="${L('Swap direction')}">⇄</button><b></b>${kurCevYon ? s : b}`;
     if (odak) el.querySelector<HTMLElement>('[data-yon]')!.focus();
   }
   const c = el.querySelector('select')!.value,

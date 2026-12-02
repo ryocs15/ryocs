@@ -22,7 +22,7 @@ export function yerListe() {
   );
   $('#aYerSec').innerHTML =
     l.map((y, i) => `<option value="${i}">${esc(y.ad)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join('') ||
-    L('<option value="">Kayıtlı yedek yok</option>', '<option value="">No saved layouts</option>');
+    L('<option value="">No saved layouts</option>');
   $('#aYerYukle').disabled = $('#aYerSilB').disabled = !l.length;
   return l;
 }
@@ -30,26 +30,23 @@ export function yerListe() {
 export function initPresets() {
   $('#aYerKaydet').onclick = async () => {
     const a = await sor(
-      L('Yerleşimi kaydet', 'Save layout'),
-      [{ ad: L('Ad', 'Name'), ipucu: L('ör. Çalışma düzeni', 'e.g. Work layout'), zorunlu: 1 }],
-      L('Kaydet', 'Save'),
-      L(
-        'Kartların yeri, boyutu ve hangilerinin açık olduğu saklanır. Aynı adlı yedeğin yerine geçer.',
-        'Card places, sizes and which cards are open are saved. Replaces a layout with the same name.',
-      ),
+      L('Save layout'),
+      [{ ad: L('Name'), ipucu: L('e.g. Work layout'), zorunlu: 1 }],
+      L('Save'),
+      L('Card places, sizes and which cards are open are saved. Replaces a layout with the same name.'),
     );
     const ad = a?.[0]?.trim().slice(0, 40);
     if (!ad) return;
     S.ayar.yerYedek = [{ ad, t: Date.now(), v: yerAl() }, ...yerListe().filter((y) => y.ad !== ad)].slice(0, 10);
     kaydet();
     yerListe();
-    tost(L('Yerleşim kaydedildi: ', 'Layout saved: ') + ad);
+    tost(L('Layout saved: ') + ad);
   };
   $('#aYerYukle').onclick = async () => {
     const l = yerListe(),
       y = l[+$('#aYerSec').value];
     if (!y) return;
-    const once = { ad: L('Önceki yerleşim (otomatik)', 'Previous layout (automatic)'), t: Date.now(), v: yerAl() };
+    const once = { ad: L('Previous layout (automatic)'), t: Date.now(), v: yerAl() };
     for (const k of YER_ANAH)
       y.v[k] === undefined ? delete S.ayar[k] : (S.ayar[k] = JSON.parse(JSON.stringify(y.v[k])));
     S.ayar.yerYedek = [once, ...l.filter((x) => x.ad !== once.ad)].slice(0, 10);
@@ -63,6 +60,6 @@ export function initPresets() {
     S.ayar.yerYedek = l.filter((_, j) => j !== i);
     kaydet();
     yerListe();
-    tost(L('Yedek silindi', 'Backup deleted'));
+    tost(L('Backup deleted'));
   };
 }

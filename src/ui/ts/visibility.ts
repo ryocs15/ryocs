@@ -71,8 +71,8 @@ export function kapandi() {
     S.ayar.tepsiBilgi = true;
     api('/api/config').then((c) =>
       bildir(
-        L('RYOCS arka planda çalışıyor', 'RYOCS is running in the background'),
-        `${L('Açmak için ', 'To open it use ')}${c.veri?.kisayol ? c.veri.kisayol + L(' ya da ', ' or ') : ''}${L('tepsideki simge. Tamamen kapatmak için simgeye sağ tıklayıp Çıkış’ı seçin.', 'the tray icon. To quit completely, right-click the icon and choose Exit.')}`,
+        L('RYOCS is running in the background'),
+        `${L('To open it use ')}${c.veri?.kisayol ? c.veri.kisayol + L(' or ') : ''}${L('the tray icon. To quit completely, right-click the icon and choose Exit.')}`,
       ),
     );
   }

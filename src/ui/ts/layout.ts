@@ -71,22 +71,13 @@ export function kartBoyDeg(k: string, carpan: number) {
     if (!Object.keys(km).length) delete S.ayar.kartMin;
   });
   kaydet();
-  tost(
-    KART_AD[k] +
-      (carpan
-        ? carpan > 1
-          ? L(' büyütüldü', ' enlarged')
-          : L(' küçültüldü', ' shrunk')
-        : L(' varsayılan boyutta', ' at default size')),
-    L('Geri al', 'Undo'),
-    () => {
-      const [b, m] = eski;
-      b === null ? delete S.ayar.kartBoy?.[k] : ((S.ayar.kartBoy ??= {})[k] = b);
-      m === null ? delete S.ayar.kartMin?.[k] : ((S.ayar.kartMin ??= {})[k] = m);
-      kaydirarak(boyutla);
-      kaydet();
-    },
-  );
+  tost(KART_AD[k] + (carpan ? (carpan > 1 ? L(' enlarged') : L(' shrunk')) : L(' at default size')), L('Undo'), () => {
+    const [b, m] = eski;
+    b === null ? delete S.ayar.kartBoy?.[k] : ((S.ayar.kartBoy ??= {})[k] = b);
+    m === null ? delete S.ayar.kartMin?.[k] : ((S.ayar.kartMin ??= {})[k] = m);
+    kaydirarak(boyutla);
+    kaydet();
+  });
 }
 // Two cards side by side in the middle column: S.ayar.yanOran["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
 export const ciftAd = (s: HTMLElement[]) => s.map(kartAd).join('|');
@@ -204,7 +195,7 @@ export function boyBitir(iptal?: boolean) {
   )
     return;
   kaydet();
-  tost(L('Boyut değişti', 'Size changed'), L('Geri al', 'Undo'), geri);
+  tost(L('Size changed'), L('Undo'), geri);
 }
 type BoyutlaEx = typeof boyutla & { cift?: HTMLElement[][]; dar?: boolean }; // boyutla remembers the side-by-side pairs and the narrow state on itself
 export function boyutla() {

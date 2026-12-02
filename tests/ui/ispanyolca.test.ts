@@ -1,14 +1,10 @@
 // dil: es
-// Spanish: texts from src/dil/es.json, news from El País
+// Spanish: texts from src/lang/es.json, news from El País
 const { esit, dogru, q } = RT;
 esit('language', [DIL, document.documentElement.lang], ['es', 'es']);
 esit('static text from the table', q('#ayB').textContent, 'Ajustes');
-esit('L()', [R.KART_AD.hava, R.KART_AD.gorevler, L('Kaydet', 'Save')], ['Tiempo', 'Tareas', 'Guardar']);
-esit(
-  'Lf() fills the placeholder',
-  Lf('Dünden {0}° daha sıcak', '{0}° warmer than yesterday', 3),
-  '3° más cálido que ayer',
-);
+esit('L()', [R.KART_AD.hava, R.KART_AD.gorevler, L('Save')], ['Tiempo', 'Tareas', 'Guardar']);
+esit('Lf() fills the placeholder', Lf('{0}° warmer than yesterday', 3), '3° más cálido que ayer');
 esit('news tabs', Object.keys(R.HKAT)[0] + ' ' + R.hKaynak('es_top'), 'es_top El País');
 dogru(
   'language picker has Polish and Spanish',
@@ -22,7 +18,7 @@ dogru(
 );
 esit(
   'Spanish one form',
-  [1, 5].map((n) => n + Ln(' görev', ' tasks', n, ' task')),
+  [1, 5].map((n) => n + Ln(' tasks', n, ' task')),
   ['1 tarea', '5 tareas'],
 );
 esit(

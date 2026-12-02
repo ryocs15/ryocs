@@ -20,7 +20,7 @@ export let pencereBuyuk = true;
 export function pencereDurum(b: boolean) {
   pencereBuyuk = b;
   const d = document.getElementById('pBuyut')!,
-    t = b ? L('Önceki boyutuna getir', 'Restore down') : L('Ekranı kapla', 'Maximize');
+    t = b ? L('Restore down') : L('Maximize');
   d.title = d.ariaLabel = t;
   d.querySelector('path')!.setAttribute('d', b ? 'M3.5 4.5h5v5h-5zM5 3h4.5v4.5' : 'M3 3h6v6H3z');
 }

@@ -101,9 +101,7 @@ export const haftaNo = (d: Date) => {
 };
 export const sureYaz = (ms: number) => {
   const m = Math.round(ms / 6e4);
-  return m < 60
-    ? m + L(' dk', ' min')
-    : Math.floor(m / 60) + L(' sa', ' h') + (m % 60 ? ' ' + (m % 60) + L(' dk', ' min') : '');
+  return m < 60 ? m + L(' min') : Math.floor(m / 60) + L(' h') + (m % 60 ? ' ' + (m % 60) + L(' min') : '');
 };
 // Bar chart of the last 7 days; o: {day: count}
 export function bar7(o: Record<string, number>, ad: string) {
@@ -114,7 +112,7 @@ export function bar7(o: Record<string, number>, ad: string) {
     }),
     en = Math.max(1, ...g.map((x) => x[1]));
   return (
-    `${L('<div class="bar7" role="img" aria-label="Son 7 gün: ', '<div class="bar7" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')} ${ad}">` +
+    `${L('<div class="bar7" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')} ${ad}">` +
     g
       .map(
         ([d, n]) =>
@@ -153,19 +151,19 @@ export function saatEk() {
       ys = (d.sunrise![1] && yerAn(w, d.sunrise![1])) as DateN;
     const yazi =
       n < gd
-        ? L('Gün doğumuna ', 'Sunrise in ') + sureYaz(gd - n)
+        ? L('Sunrise in ') + sureYaz(gd - n)
         : n < gb
-          ? L('Gün batımına ', 'Sunset in ') + sureYaz(gb - n)
+          ? L('Sunset in ') + sureYaz(gb - n)
           : ys > n
-            ? L('Gün doğumuna ', 'Sunrise in ') + sureYaz(ys - n)
-            : L('Gün battı', 'The sun has set');
-    h += `${L('<div class="gIsik"><h3>Gün ışığı · ', '<div class="gIsik"><h3>Daylight · ')}${ad ? esc(ad) + ' · ' : ''}${sureYaz(gb - gd)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${saatS(d.sunrise![0].slice(11, 16))}</span><span>${yazi}</span><span>${saatS(d.sunset![0].slice(11, 16))}</span></div></div>`;
+            ? L('Sunrise in ') + sureYaz(ys - n)
+            : L('The sun has set');
+    h += `${L('<div class="gIsik"><h3>Daylight · ')}${ad ? esc(ad) + ' · ' : ''}${sureYaz(gb - gd)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${saatS(d.sunrise![0].slice(11, 16))}</span><span>${yazi}</span><span>${saatS(d.sunset![0].slice(11, 16))}</span></div></div>`;
   }
   const y0 = new Date(n.getFullYear(), 0, 1) as DateN,
     yg = Math.round(((new Date(n.getFullYear(), n.getMonth(), n.getDate()) as DateN) - y0) / 864e5) + 1,
     yt = Math.round(((new Date(n.getFullYear() + 1, 0, 1) as DateN) - y0) / 864e5),
     yp = Math.floor(((n - y0) / (yt * 864e5)) * 100);
-  h += `<div class="gTarih"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('{0}. hafta · yılın {1}. günü · ', 'Week {0} · day {1} of the year · ', haftaNo(n), yg)}${yt - yg}${Ln(' gün kaldı</small><div class="cizgi"><i style="width:', ' days left</small><div class="cizgi"><i style="width:', yt - yg, ' day left</small><div class="cizgi"><i style="width:')}${yp}${L('%"></i></div><div class="ekSat"><span>Yıl</span><span>%', '%"></i></div><div class="ekSat"><span>Year</span><span>')}${yp}${L(' tamamlandı</span></div></div>', '% complete</span></div></div>')}`;
+  h += `<div class="gTarih"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('Week {0} · day {1} of the year · ', haftaNo(n), yg)}${yt - yg}${Ln(' days left</small><div class="cizgi"><i style="width:', yt - yg, ' day left</small><div class="cizgi"><i style="width:')}${yp}${L('%"></i></div><div class="ekSat"><span>Year</span><span>')}${yp}${L('% complete</span></div></div>')}`;
   ekYaz('#saatEk', h);
 }
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
@@ -185,12 +183,11 @@ export function takvimEk() {
             .sort((x, y) => zaman(x) - zaman(y));
         const y = ev.map((e) => (e.start.dateTime ? saat(zaman(e)) + ' ' : '') + etkAd(e)).join(' · ');
         return ev.length
-          ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Bugün', 'Today')}</b><span title="${esc(y)}">${esc(y)}</span></div>`
+          ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</b><span title="${esc(y)}">${esc(y)}</span></div>`
           : '';
       })
       .join(''); // empty days are left out: a column of dashes takes space and says nothing
-    if (g)
-      h = L('<div class="yedi"><h3>Önümüzdeki 7 gün</h3>', '<div class="yedi"><h3>Next 7 days</h3>') + g + '</div>';
+    if (g) h = L('<div class="yedi"><h3>Next 7 days</h3>') + g + '</div>';
   }
   ekYaz('#takvimEk', h);
 }

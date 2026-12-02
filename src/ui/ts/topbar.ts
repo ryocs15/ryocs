@@ -64,12 +64,9 @@ export const dilimSaat = (tz: string, d: Date, mak?: boolean | number) =>
   }); // mak: 24 h for comparing
 export const kalanYazi = (dk: number) =>
   dk < 60
-    ? dk + L(' dk sonra', ' min from now')
+    ? dk + L(' min from now')
     : dk < 180
-      ? Math.floor(dk / 60) +
-        L(' sa ', ' h ') +
-        (dk % 60 ? (dk % 60) + L(' dk ', ' min ') : '') +
-        L('sonra', 'from now')
+      ? Math.floor(dk / 60) + L(' h ') + (dk % 60 ? (dk % 60) + L(' min ') : '') + L('from now')
       : null;
 export function ustCiz() {
   const n = new Date() as DateN,
@@ -83,15 +80,12 @@ export function ustCiz() {
     cipE = null;
   if (s) {
     const dk = Math.ceil((zaman(s) - n) / 6e4);
-    cip =
-      etkAd(s) +
-      ' · ' +
-      (kalanYazi(dk) || (evGun(s) === bugun ? saat(zaman(s)) : L('yarın ', 'tomorrow ') + saat(zaman(s))));
+    cip = etkAd(s) + ' · ' + (kalanYazi(dk) || (evGun(s) === bugun ? saat(zaman(s)) : L('tomorrow ') + saat(zaman(s))));
     cipE = s;
   } else {
     const y = ev.find((e) => tur(e) && evGun(e) === yarin);
     if (y) {
-      cip = L('Yarın: ', 'Tomorrow: ') + etkAd(y);
+      cip = L('Tomorrow: ') + etkAd(y);
       cipE = y;
     }
   }
@@ -100,11 +94,8 @@ export function ustCiz() {
     bugunE = ev.filter((e) => evGunde(e, bugun) && (e.start.dateTime || tur(e))),
     gb = S ? S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= bugun).length : 0;
   const oz = [
-    bugunE.length
-      ? bugunE.length +
-        (bugunE.length > 1 ? Ln(' etkinlik', ' events', bugunE.length, ' event') : L(' etkinlik', ' event'))
-      : '',
-    gb ? gb + (gb > 1 ? Ln(' görev', ' tasks', gb, ' task') : L(' görev', ' task')) : '',
+    bugunE.length ? bugunE.length + (bugunE.length > 1 ? Ln(' events', bugunE.length, ' event') : L(' event')) : '',
+    gb ? gb + (gb > 1 ? Ln(' tasks', gb, ' task') : L(' task')) : '',
     hy.w
       ? (hy.ad && hy.ad + ' ') +
         Math.round(hy.w.current.temperature_2m) +
@@ -130,11 +121,11 @@ export function ustCiz() {
     gs =
       (i >= 0
         ? gl.length > 1
-          ? `<b>${i + 1}${L('. gün / ', ' · day ')}${gl.length}</b>`
-          : L('<b>Bugün</b>', '<b>Today</b>')
+          ? `<b>${i + 1}${L(' · day ')}${gl.length}</b>`
+          : L('<b>Today</b>')
         : fark === 1
-          ? L('<b>Yarın</b>', '<b>Tomorrow</b>')
-          : `<b>${fark}${Ln(' gün</b>', ' days</b>', fark, ' day</b>')}`) +
+          ? L('<b>Tomorrow</b>')
+          : `<b>${fark}${Ln(' days</b>', fark, ' day</b>')}`) +
       ' · ' +
       esc(etkAd(g));
   }
@@ -152,21 +143,21 @@ export function ustCiz() {
     ad = SAAT2[tz];
   if (tz && dilimSaat(tz, n, 1) === saat24(n)) {
     tz = DIL === 'tr' && tz !== 'Europe/Istanbul' ? 'Europe/Istanbul' : '';
-    ad = L('Türkiye', 'Turkey');
+    ad = L('Turkey');
   }
   const d = hy.w?.daily,
     yt = hy.ad ? ' · ' + esc(hy.ad) : '',
     gunes = d?.sunrise?.[0]
-      ? `<span title="${L('Gün doğumu', 'Sunrise')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${saatS(d.sunrise[0].slice(11, 16))}</span><span title="${L('Gün batımı', 'Sunset')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${saatS(d.sunset![0].slice(11, 16))}</span>`
+      ? `<span title="${L('Sunrise')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${saatS(d.sunrise[0].slice(11, 16))}</span><span title="${L('Sunset')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${saatS(d.sunset![0].slice(11, 16))}</span>`
       : '';
   const cevrim = !navigator.onLine || takvimUyarildi || !!document.querySelector('#hava .ag,#olay .ag');
   if (sonGuncel) {
     const dk = Math.floor((Date.now() - sonGuncel) / 6e4);
     $('#yenile').title =
-      (cevrim ? L('Çevrimdışı: son bilinen veriler gösteriliyor. ', 'Offline: showing the last known data. ') : '') +
-      L('Son güncelleme: ', 'Last updated: ') +
-      (dk < 1 ? L('az önce', 'just now') : Lf('{0} dk önce', '{0} min ago', dk)) +
-      L(' · Yenile (F5)', ' · Refresh (F5)');
+      (cevrim ? L('Offline: showing the last known data. ') : '') +
+      L('Last updated: ') +
+      (dk < 1 ? L('just now') : Lf('{0} min ago', dk)) +
+      L(' · Refresh (F5)');
   }
   const yeni = JSON.stringify([cip, oz, gs, tz && ad + ' ' + dilimSaat(tz, n), gunes, cevrim]);
   if (yeni === ustSon) return;
@@ -174,12 +165,12 @@ export function ustCiz() {
   const c = $('#siradaki');
   c.hidden = !cip;
   c.textContent = cip || '';
-  c.title = cip ? cip + L(' · ayrıntılar için tıkla', ' · click for details') : '';
+  c.title = cip ? cip + L(' · click for details') : '';
   c.onclick = () => cipE && etkinlikAc(cipE);
   $('#gunOzet').textContent = oz;
   $('#geriSay').innerHTML = gs;
   $('#geriSay').tabIndex = gs ? 0 : -1;
-  $('#geriSay').title = gsB && gsB + L(' · tüm geri sayımlar için tıkla', ' · click for all countdowns');
+  $('#geriSay').title = gsB && gsB + L(' · click for all countdowns');
   $('#saat2').hidden = !tz;
   $('#saat2').textContent = tz ? ad + ' ' + dilimSaat(tz, n) : '';
   $('#gunes').innerHTML = gunes;

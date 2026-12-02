@@ -48,14 +48,14 @@ export function kartAc(k: string, on: boolean) {
   if (k === 'pano') panoAyar();
   if (k === 'ekran') ekranAyar();
   if ($('#ayarlar').open) kartListeCiz();
-  if (!on) tost(KART_AD[k] + L(' kartı kapatıldı', ' card closed'), L('Geri al', 'Undo'), () => kartAc(k, true));
+  if (!on) tost(KART_AD[k] + L(' card closed'), L('Undo'), () => kartAc(k, true));
 }
 // Settings → Cards: an on/off switch and own settings for each card
 export function kartListeCiz() {
   $('#aKartlar').innerHTML = Object.entries(KART_AD)
     .map(
       ([k, ad]) =>
-        `<div class="ar"><span>${ad}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Ayarlar</button><button class="sw" role="switch" data-kg="', '">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${ad}${L(' kartını göster"></button></div></div>', ' card"></button></div></div>')}`,
+        `<div class="ar"><span>${ad}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${ad}${L(' card"></button></div></div>')}`,
     )
     .join('');
 }
@@ -161,26 +161,23 @@ export function kartAyar(k: string) {
             : tur === 'sayi'
               ? `<input class="in" type="number" data-a="${key}" min="${sec[0]}" max="${sec[1]}" value="${v}" aria-label="${ad}">`
               : key === 'sehir' || key === 'sehirler'
-                ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}"><button class="btn" type="button" data-liste="${key}">${L('Listeden seç', 'Pick from list')}</button></div>`
+                ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}"><button class="btn" type="button" data-liste="${key}">${L('Pick from list')}</button></div>`
                 : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}">`) +
       '</div>'
     );
   };
   const d = pencere(
-    `<div class="ic"><div class="dh"><h1>${KART_AD[k]}${L(' ayarları</h1><button class="rb" data-kapat aria-label="Kapat" title="Kapat (Esc)">', ' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}</button></div>` +
-      `${L('<div class="ar"><span>Kartı göster<small>kapatılan kart Ayarlar → Kartlar ve yerleşim\'den yeniden açılır</small></span><button class="sw" role="switch" data-kg="', '<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${KART_AD[k]}${L(' kartını göster"></button></div>', ' card"></button></div>')}` +
+    `<div class="ic"><div class="dh"><h1>${KART_AD[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}</button></div>` +
+      `${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${KART_AD[k]}${L(' card"></button></div>')}` +
       a.ayar.map(sat).join('') +
-      (a.gizle.length ? L('<h3>Kartta göster</h3>', '<h3>Show on card</h3>') : '') +
+      (a.gizle.length ? L('<h3>Show on card</h3>') : '') +
       a.gizle
         .map(
           ([id, ad]) =>
             `<div class="ar"><span>${ad}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!gz.includes(id)}" aria-label="${ad}"></button></div>`,
         )
         .join('') +
-      L(
-        '<p class="m kaIpucu">Bu pencereyi kartta boş bir yere sağ tıklayarak da açabilirsin.</p></div>',
-        '<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>',
-      ),
+      L('<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>'),
   );
   const kart = $(`main [data-kart="${k}"]`),
     yaz = (key: string, v: unknown) => {

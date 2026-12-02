@@ -88,8 +88,8 @@ export const surecYazi = (e: CalEvent) => {
   return b < 0
     ? aralikYazi(e)
     : b === g.length - 1
-      ? L('son gün', 'last day')
-      : L('bitişe ', 'to the end ') + (g.length - 1 - b) + Ln(' gün', ' days', g.length - 1 - b, ' day');
+      ? L('last day')
+      : L('to the end ') + (g.length - 1 - b) + Ln(' days', g.length - 1 - b, ' day');
 };
 export let takvimler: CalInfo[] = [],
   eksikIzin = false;
@@ -113,13 +113,13 @@ export function etkAd(e: CalEvent) {
     y = +(e.extendedProperties?.private?.yil as string),
     yil = zaman(e).getFullYear();
   const sm = simge(e);
-  let s = (sm ? sm + ' ' : '') + (e.summary || L('(başlıksız)', '(untitled)'));
+  let s = (sm ? sm + ' ' : '') + (e.summary || L('(untitled)'));
   if (y && y < yil)
     s +=
       t === 'dogum'
-        ? ` · ${yil - y}${Ln(' yaşında', ' years old', yil - y, ' year old')}`
+        ? ` · ${yil - y}${Ln(' years old', yil - y, ' year old')}`
         : t === 'yildonumu'
-          ? ` · ${yil - y}${L('. yıl', '. year')}`
+          ? ` · ${yil - y}${L('. year')}`
           : '';
   return s;
 }
@@ -221,9 +221,7 @@ export function izgara() {
       stil = ` style="--bc:${renk(bant)}"`;
       if (!tekler.length && (bb || bs) && g.length > 1) {
         sinif += ' et';
-        etiket = bb
-          ? L('<b data-k="baş">başlar</b>', '<b data-k="start">starts</b>')
-          : L('<b data-k="son">biter</b>', '<b data-k="end">ends</b>');
+        etiket = bb ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
       } // ends of the period
     }
     // on a wide card: week number at the start of a row, the first event's name in the cell (shown via CSS)
@@ -235,7 +233,7 @@ export function izgara() {
         tekler[0] && !etiket
           ? `<em>${esc(etkAd(tekler[0][0]))}${tekler.length > 1 ? ' +' + (tekler.length - 1) : ''}</em>`
           : '';
-    h += `<button data-t="${t}"${hf} class="${sinif.trim()}"${stil}${ev.length ? ` title="${esc(ev.map(([e]) => etkAd(e) + (gunleri(e).length > 1 ? ' (' + aralikYazi(e) + ')' : '')).join('\n'))}"` : ''} aria-label="${k} ${$('#ayad').textContent}${ev.length ? ', ' + ev.length + Ln(' etkinlik', ' events', ev.length, ' event') : ''}">${k}${ad}${nk}${etiket}</button>`;
+    h += `<button data-t="${t}"${hf} class="${sinif.trim()}"${stil}${ev.length ? ` title="${esc(ev.map(([e]) => etkAd(e) + (gunleri(e).length > 1 ? ' (' + aralikYazi(e) + ')' : '')).join('\n'))}"` : ''} aria-label="${k} ${$('#ayad').textContent}${ev.length ? ', ' + ev.length + Ln(' events', ev.length, ' event') : ''}">${k}${ad}${nk}${etiket}</button>`;
   }
   g.innerHTML = h;
 }
@@ -284,13 +282,7 @@ export async function takvim(zorla?: boolean) {
   if (gorunum + aralik().bas.getTime() !== istek) return; // the view changed in the meantime
   $('#olay').classList.remove('yukleniyor');
   if (r.eski) {
-    if (!takvimUyarildi)
-      tost(
-        L(
-          'İnternet yavaş ya da yok: takvimin son bilinen hâli gösteriliyor',
-          'Internet is slow or offline: showing the last known calendar',
-        ),
-      );
+    if (!takvimUyarildi) tost(L('Internet is slow or offline: showing the last known calendar'));
     takvimUyarildi = true;
     return;
   }
@@ -310,8 +302,8 @@ export function takvimCiz(r: Reply, bas: Date, son: Date) {
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')
     return; // refresh while the form is being typed
   gBagli = r.durum === 'ok';
-  if (baglan(el, r, L('Google Takvim', 'Google Calendar'), 'google')) {
-    el.insertAdjacentHTML('afterbegin', L('<h2>Etkinlikler</h2>', '<h2>Events</h2>'));
+  if (baglan(el, r, L('Google Calendar'), 'google')) {
+    el.insertAdjacentHTML('afterbegin', L('<h2>Events</h2>'));
     return;
   }
   takvimler = r.veri.takvimler || [];
@@ -327,15 +319,11 @@ export function takvimCiz(r: Reply, bas: Date, son: Date) {
     .map((e, i): [CalEvent, number] => [e, i])
     .filter(([e]) => new Date(gunleri(e).at(-1) + 'T00:00') >= g0 || bas > g0 || son <= g0); // periods that started but have not ended too
   el.innerHTML =
-    L(
-      '<h2>Etkinlikler <button class="btn k" id="onemliEkle" title="Doğum günü, yıldönümü ya da önemli bir gün ekle">',
-      '<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">',
-    ) +
+    L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') +
     SVG(IKON.arti) +
-    L('Önemli tarih</button></h2>', 'Important date</button></h2>') +
+    L('Important date</button></h2>') +
     (eksikIzin
       ? L(
-          '<div class="bilgi"><span>Doğum günlerini, tatilleri ve diğer takvimlerini görmek için Google iznini güncelle.</span><button class="btn k" onclick="bagla(\'google\')">Güncelle</button></div>',
           '<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="bagla(\'google\')">Update</button></div>',
         )
       : '') +
@@ -343,13 +331,11 @@ export function takvimCiz(r: Reply, bas: Date, son: Date) {
     (liste
       .map(
         ([e, i]) =>
-          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' ayrıntıları"><span class="dot" style="--c:', ' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).ad ? ' · ' + esc(tBilgi(e).ad) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + saat(zaman(e)) : '')}</small></div>`,
+          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).ad ? ' · ' + esc(tBilgi(e).ad) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + saat(zaman(e)) : '')}</small></div>`,
       )
       .join('') ||
       '<p class="m">' +
-        (gorunum === 'ay'
-          ? L('Bu ay için yaklaşan etkinlik yok.', 'No upcoming events this month.')
-          : L('Bu hafta için yaklaşan etkinlik yok.', 'No upcoming events this week.')) +
+        (gorunum === 'ay' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
         '</p>');
   formCiz();
   $('#etk')!.insertAdjacentHTML('afterend', '<div id="takvimEk"></div>');
@@ -396,10 +382,7 @@ export function initCalendar() {
     const b = (e.target as Element).closest<HTMLElement>('[data-t],[data-e]');
     if (!b) return;
     if (b.dataset.e !== undefined) return detay(+b.dataset.e);
-    if (!gBagli)
-      return tost(
-        L('Etkinlik eklemek için önce Google Takvim’i bağlayın', 'Connect Google Calendar first to add events'),
-      );
+    if (!gBagli) return tost(L('Connect Google Calendar first to add events'));
     secili = new Date(b.dataset.t + 'T00:00');
     izgara();
     formCiz();

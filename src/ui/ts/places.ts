@@ -26,7 +26,7 @@ export const FAH = () => {
   return b === 'f' || (!b && /-(US|LR|MM)$/i.test(LOC));
 };
 export const birimQ = (ilk?: boolean | number) => (FAH() ? (ilk ? '?' : '&') + 'birim=f' : '');
-export const hizB = (w: { birim?: string }) => (w.birim === 'f' ? ' mph' : L(' km/sa', ' km/h')),
+export const hizB = (w: { birim?: string }) => (w.birim === 'f' ? ' mph' : L(' km/h')),
   yagisB = (w: { birim?: string }) => (w.birim === 'f' ? ' in' : ' mm');
 export const sehirler = () =>
   (Array.isArray(A('sehirler')) ? (A('sehirler') as (Place | string)[]) : [])
@@ -65,26 +65,23 @@ export async function yerSec(metin: string) {
   const r = await api('/api/sehir_ara?q=' + encodeURIComponent(ad));
   if (r.durum !== 'ok') return { hata: String(r.durum) };
   let l = Array.isArray(r.veri) ? r.veri : [];
-  if (!l.length) return { hata: L('Bulunamadı: ', 'Not found: ') + ad };
+  if (!l.length) return { hata: L('Not found: ') + ad };
   if (ip.length) {
     const f = l.filter((y) => ip.every((i) => katla(y.bolge + ', ' + y.ulke).includes(i)));
     if (f.length) l = f;
   }
   if (l.length === 1) return l[0];
   const v = await sor(
-    `${esc(ad)}${L(': hangisi?', ': which one?')}`,
+    `${esc(ad)}${L(': which one?')}`,
     [
       {
-        ad: L('Yer', 'Place'),
+        ad: L('Place'),
         secenek: Object.fromEntries(l.map((y, i) => [i, [y.ad, y.bolge, y.ulke].filter(Boolean).join(', ')])),
         v: '0',
       },
     ],
-    L('Seç', 'Choose'),
-    L(
-      'Bu adla birden fazla yer var. Doğru olanı seç.',
-      'There is more than one place with this name. Choose the right one.',
-    ),
+    L('Choose'),
+    L('There is more than one place with this name. Choose the right one.'),
     false,
     $('#sor2'),
   );
@@ -113,15 +110,15 @@ export async function konumListe() {
   const sira = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.ad.localeCompare(b.ad, LOC)),
     u0 = A('yerUlke') || 'TR';
   const d: DialogEl = pencere(
-    `<form class="ic"><h1>${L('Listeden seç', 'Pick from list')}</h1>` +
+    `<form class="ic"><h1>${L('Pick from list')}</h1>` +
       [
-        ['u', L('Ülke', 'Country')],
-        ['i', L('İl', 'Province')],
-        ['c', L('İlçe', 'District')],
+        ['u', L('Country')],
+        ['i', L('Province')],
+        ['c', L('District')],
       ]
         .map(([n, ad]) => `<label>${ad}<select class="in" name="${n}"></select></label>`)
         .join('') +
-      `<div class="db"><button class="btn" type="button" data-kapat>${L('Vazgeç', 'Cancel')}</button><button class="btn ana">${L('Seç', 'Choose')}</button></div></form>`,
+      `<div class="db"><button class="btn" type="button" data-kapat>${L('Cancel')}</button><button class="btn ana">${L('Choose')}</button></div></form>`,
     false,
     $('#sor2'),
   );
@@ -181,8 +178,8 @@ export async function ekSehirEkle(y: Place) {
   const k = (x: Place) => katla(x.ad + '|' + (x.bolge || '')),
     l = sehirler();
   if (k(y) === k({ ad: havaV?.sehir || '', bolge: havaV?.bolge }) || l.some((x) => k(x) === k(y)))
-    return tost(L('Zaten listede: ', 'Already in the list: ') + yerEtiket(y));
-  if (l.length >= 4) return tost(L('En fazla 4 şehir eklenebilir', 'Up to 4 cities can be added'));
+    return tost(L('Already in the list: ') + yerEtiket(y));
+  if (l.length >= 4) return tost(L('Up to 4 cities can be added'));
   S.ayar.sehirler = [
     ...(Array.isArray(A('sehirler')) ? (A('sehirler') as (Place | string)[]) : []),
     { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon },
@@ -240,7 +237,7 @@ export async function sehirlerKaydet(v: any) {
   else delete S.ayar.sehirler;
   kaydet();
   havaDiger();
-  if (yok.length) tost(L('Eklenemedi: ', 'Could not add: ') + yok.join(', '));
+  if (yok.length) tost(L('Could not add: ') + yok.join(', '));
 }
 export async function sehirKaydet(sehir: string) {
   if (!sehir) return;
@@ -251,7 +248,7 @@ export async function sehirKaydet(sehir: string) {
 }
 export async function konumKaydet(y: Place) {
   const r = await api('/api/config', { konum: y });
-  tost(r.durum === 'ok' ? L('Hava durumu şehri: ', 'Weather city: ') + yerEtiket(y) : String(r.durum).slice(0, 120));
+  tost(r.durum === 'ok' ? L('Weather city: ') + yerEtiket(y) : String(r.durum).slice(0, 120));
   if (r.durum === 'ok') await hava();
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

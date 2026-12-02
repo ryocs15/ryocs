@@ -1,0 +1,75 @@
+// dil: en,tr,pl,es
+// L, Lf and Ln: the English text is the key, a trailing @context separates English texts with two translations and is never shown
+const { esit, dogru, q } = RT;
+const want = (o: Record<string, unknown>) => o[DIL];
+esit(
+  'one English text, two meanings',
+  [L('Clear'), L('Clear@sky')],
+  want({ en: ['Clear', 'Clear'], tr: ['Temizle', 'Açık'], pl: ['Wyczyść', 'Wyczyść'], es: ['Borrar', 'Borrar'] }),
+);
+esit(
+  'the other contexts in Turkish',
+  DIL === 'tr' && [
+    L('Light@theme'),
+    L('Off@holidays'),
+    L('What you are working on@prompt'),
+    L('Resume@timer'),
+    L('Saved for later@done'),
+    L('Start@welcome'),
+    L('connected@done'),
+    L('Snow@weather'),
+  ],
+  DIL === 'tr' && [
+    'Açık',
+    'Gösterme',
+    'Üzerinde çalıştığın iş',
+    'Sürdür',
+    'Sonra okumak için kaydedildi',
+    'Başla',
+    'bağlandı',
+    'Karlı',
+  ],
+);
+esit(
+  'Lf fills the placeholder',
+  Lf('{0}° warmer than yesterday', 3),
+  want({
+    en: '3° warmer than yesterday',
+    tr: 'Dünden 3° daha sıcak',
+    pl: 'o 3° cieplej niż wczoraj',
+    es: '3° más cálido que ayer',
+  }),
+);
+esit(
+  'Ln: singular and plural, one form in Turkish',
+  [1, 2, 5].map((n) => n + Ln(' tasks', n, ' task')),
+  want({
+    en: ['1 task', '2 tasks', '5 tasks'],
+    tr: ['1 görev', '2 görev', '5 görev'],
+    pl: ['1 zadanie', '2 zadania', '5 zadań'],
+    es: ['1 tarea', '2 tareas', '5 tareas'],
+  }),
+);
+// a text that is in no dictionary shows in English, without its context
+esit('missing text', [L('No such text'), L('No such text@sky')], ['No such text', 'No such text']);
+esit('missing Lf', Lf('{0} of {1}@sky', 1, 2), '1 of 2');
+esit('missing Ln', [Ln(' none such@sky', 1), Ln(' none suchs', 1, ' none such')], [' none such', ' none such']);
+// only @ and lower-case letters at the end are a context: an e-mail address or a lone @ in a text stays
+esit(
+  'other @ stay',
+  ['name@example.com', 'a @ b', 'x@', 'x@Y', '50@2x'].map((x) => L(x)),
+  ['name@example.com', 'a @ b', 'x@', 'x@Y', '50@2x'],
+);
+// the page's own text
+esit(
+  'static text and attributes',
+  [q('#ayB').textContent, q('#baslik [data-p=kucult]').title, q('#aArka option[value=""]').textContent],
+  want({
+    en: ['Settings', 'Minimize', 'Light'],
+    tr: ['Ayarlar', 'Simge durumuna küçült', 'Işık'],
+    pl: ['Ustawienia', SOZ['Minimize'], SOZ['Light']],
+    es: ['Ajustes', SOZ['Minimize'], SOZ['Light']],
+  }),
+);
+esit('proper names in the page stay', q('#aDil').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
+dogru('the theme list has the other Light', TEMALAR[''].ad === L('Light@theme'));

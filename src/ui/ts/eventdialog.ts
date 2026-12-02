@@ -11,18 +11,15 @@ export function formCiz() {
   const sg = secili && gunStr(secili),
     gunun = secili ? evler.map((e, i): [CalEvent, number] => [e, i]).filter(([e]) => evGunde(e, sg!)) : [];
   f.innerHTML = secili
-    ? `<p class="m">${secili.toLocaleDateString(LOC, { day: 'numeric', month: 'long', weekday: 'long' })}${gunun.length ? '' : L(' · etkinlik yok', ' · no events')}</p>` +
+    ? `<p class="m">${secili.toLocaleDateString(LOC, { day: 'numeric', month: 'long', weekday: 'long' })}${gunun.length ? '' : L(' · no events')}</p>` +
       gunun
         .map(
           ([e, i]) =>
-            `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' ayrıntıları"><span class="dot" style="--c:', ' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}">${esc(etkAd(e))}</span><small>${e.start.dateTime ? saat(zaman(e)) : gunleri(e).length > 1 ? surecYazi(e) : L('tüm gün', 'all day')}</small></div>`,
+            `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}">${esc(etkAd(e))}</span><small>${e.start.dateTime ? saat(zaman(e)) : gunleri(e).length > 1 ? surecYazi(e) : L('all day')}</small></div>`,
         )
         .join('') +
-      `${L('<p class="m">Yeni etkinlik</p>\n      <input class="in" id="etkAd" placeholder="Başlık" aria-label="Etkinlik başlığı" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Saat (boşsa tüm gün)" title="Saat (boşsa tüm gün)">\n      <button class="btn" id="etkEkle">Ekle</button>', '<p class="m">New event</p>\n      <input class="in" id="etkAd" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="etkEkle">Add</button>')}`
-    : L(
-        '<p class="m">Etkinlikler için takvimde bir güne tıklayın.</p>',
-        '<p class="m">Click a day in the calendar to see its events.</p>',
-      );
+      `${L('<p class="m">New event</p>\n      <input class="in" id="etkAd" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="etkEkle">Add</button>')}`
+    : L('<p class="m">Click a day in the calendar to see its events.</p>');
   ekTazele('#olay'); // when the form opens, the extra below makes room
 }
 export function detay(i: number) {
@@ -37,11 +34,11 @@ export function detay(i: number) {
       new Date(d + 'T00:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
   const ne =
     (gs.length > 1 && !e.start.dateTime
-      ? `${uz(gs[0])} – ${uz(gs.at(-1)!)} · ${gs.length}${Ln(' gün', ' days', gs.length, ' day')}`
+      ? `${uz(gs[0])} – ${uz(gs.at(-1)!)} · ${gs.length}${Ln(' days', gs.length, ' day')}`
       : e.start.dateTime
         ? `${gun}, ${saat(z)}${bit ? ' – ' + saat(bit) : ''}`
-        : `${gun}${L(' · tüm gün', ' · all day')}`) +
-    (e.recurringEventId ? L(' · tekrarlanan', ' · repeating') : '') +
+        : `${gun}${L(' · all day')}`) +
+    (e.recurringEventId ? L(' · repeating') : '') +
     (tb.ad ? ' · ' + tb.ad : '');
   // video meeting (Google Meet or another conference link) and the place on a map: only https links are offered
   const meet = [
@@ -58,17 +55,13 @@ export function detay(i: number) {
       ? ''
       : e.recurringEventId
         ? L(
-            '<button class="btn tehb" data-sil="tek">Yalnızca bunu sil</button><button class="btn tehb" data-sil="seri">Tüm tekrarları sil</button>',
             '<button class="btn tehb" data-sil="tek">Delete only this</button><button class="btn tehb" data-sil="seri">Delete all repeats</button>',
           )
-        : L(
-            '<button class="btn tehb" data-sil="tek">Sil</button>',
-            '<button class="btn tehb" data-sil="tek">Delete</button>',
-          );
+        : L('<button class="btn tehb" data-sil="tek">Delete</button>');
   const d =
-    pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L('Kapat', 'Close')}" title="${L('Kapat (Esc)', 'Close (Esc)')}">${SVG(IKON.kapat)}</button></div>
-    <p class="m">${esc(ne)}</p>${e.location ? `<p class="m">${L('Yer', 'Place')}: ${esc(e.location)}</p>` : ''}${acik.trim() ? `<div class="aciklama">${esc(acik.trim())}</div>` : ''}
-    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Toplantıya katıl', 'Join the meeting')}</button>` : ''}${harita ? `<button class="btn" id="eHarita">${L('Haritada aç', 'Open in Maps')}</button>` : ''}${tb.yaz === false ? '' : L('<button class="btn" id="eDuz">Düzenle</button>', '<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Renk ve simge</button>', '"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Google Takvim’de aç</button>', '<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${sil}</div></div>`);
+    pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>
+    <p class="m">${esc(ne)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${acik.trim() ? `<div class="aciklama">${esc(acik.trim())}</div>` : ''}
+    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${harita ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${tb.yaz === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${sil}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
   d.querySelector<HTMLElement>('#eStil')!.onclick = () => evStil(e);
   d.querySelector('#eDuz')?.addEventListener('click', () => etkDuzenle(e));
@@ -80,7 +73,7 @@ export function detay(i: number) {
     if (!b) return;
     if (!b.dataset.onay) {
       b.dataset.onay = 1 as unknown as string;
-      b.textContent = L('Kalıcı olarak silinsin mi? Tekrar tıkla', 'Delete permanently? Click again');
+      b.textContent = L('Delete permanently? Click again');
       return;
     } // Google has no undo
     b.disabled = true;
@@ -90,14 +83,10 @@ export function detay(i: number) {
     });
     if (r.durum !== 'ok') {
       b.disabled = false;
-      return tost(L('Silinemedi: ', 'Could not delete: ') + String(r.durum).slice(0, 120));
+      return tost(L('Could not delete: ') + String(r.durum).slice(0, 120));
     }
     kapat(d);
-    tost(
-      b.dataset.sil === 'seri'
-        ? L('Tüm tekrarlar silindi', 'All repeats deleted')
-        : L('Etkinlik silindi', 'Event deleted'),
-    );
+    tost(b.dataset.sil === 'seri' ? L('All repeats deleted') : L('Event deleted'));
     takvimYenile();
   });
 }
@@ -116,20 +105,20 @@ export async function etkDuzenle(e: CalEvent) {
           ),
         );
   const alan: Field[] = [
-    { ad: L('Başlık', 'Title'), v: e.summary || '', zorunlu: 1 },
-    { ad: L('Tarih', 'Date'), tip: 'date', v: gunStr(z), zorunlu: 1 },
-    { ad: L('Saat (boşsa tüm gün)', 'Time (empty for all day)'), tip: 'time', v: tum ? '' : saat24(z) },
+    { ad: L('Title'), v: e.summary || '', zorunlu: 1 },
+    { ad: L('Date'), tip: 'date', v: gunStr(z), zorunlu: 1 },
+    { ad: L('Time (empty for all day)'), tip: 'time', v: tum ? '' : saat24(z) },
   ];
   if (e.recurringEventId)
     alan.push({
-      ad: L('Değişiklik', 'Apply to'),
+      ad: L('Apply to'),
       secenek: {
-        tek: L('Yalnızca bu', 'Only this one'),
-        seri: L('Tüm tekrarlar (yalnız başlık)', 'All repeats (title only)'),
+        tek: L('Only this one'),
+        seri: L('All repeats (title only)'),
       },
       v: 'tek',
     });
-  const v = await sor(L('Etkinliği düzenle', 'Edit event'), alan, L('Kaydet', 'Save'));
+  const v = await sor(L('Edit event'), alan, L('Save'));
   if (!v || !v[0]) return;
   const [ad, tarih, st, kapsam] = v,
     g: Record<string, unknown> = {
@@ -152,54 +141,46 @@ export async function etkDuzenle(e: CalEvent) {
     }
   }
   const r = await api('/api/calendar/edit', g);
-  if (r.durum !== 'ok') return tost(L('Kaydedilemedi: ', 'Could not save: ') + String(r.durum).slice(0, 120));
-  tost(L('Etkinlik güncellendi', 'Event updated'));
+  if (r.durum !== 'ok') return tost(L('Could not save: ') + String(r.durum).slice(0, 120));
+  tost(L('Event updated'));
   takvimYenile();
 }
 // Birthday, anniversary or important day: added to Google as an all-day event that repeats every year
 export async function onemliEkle(gun?: string | null) {
   const v = await sor(
-    L('Önemli tarih ekle', 'Add important date'),
+    L('Add important date'),
     [
       {
-        ad: L('Tür', 'Type'),
+        ad: L('Type'),
         secenek: {
-          dogum: L('🎂 Doğum günü', '🎂 Birthday'),
-          yildonumu: L('💐 Yıldönümü', '💐 Anniversary'),
-          onemli: L('⭐ Önemli gün', '⭐ Important day'),
+          dogum: L('🎂 Birthday'),
+          yildonumu: L('💐 Anniversary'),
+          onemli: L('⭐ Important day'),
         },
         v: 'dogum',
       },
-      { ad: L('Kim / ne', 'Who / what'), zorunlu: 1, ipucu: L('ör. Ayşe', 'e.g. Alex') },
+      { ad: L('Who / what'), zorunlu: 1, ipucu: L('e.g. Alex') },
       {
-        ad: L(
-          'Tarih (doğum ya da başlangıç yılını biliyorsan onu seç; yaş otomatik hesaplanır)',
-          'Date (if you know the birth or start year, pick it; the age is calculated automatically)',
-        ),
+        ad: L('Date (if you know the birth or start year, pick it; the age is calculated automatically)'),
         tip: 'date',
         v: gun || gunStr(new Date()),
         zorunlu: 1,
       },
       {
-        ad: L('Tekrar', 'Repeat'),
-        secenek: { yil: L('Her yıl', 'Every year'), bir: L('Yalnızca bir kez', 'Only once') },
+        ad: L('Repeat'),
+        secenek: { yil: L('Every year'), bir: L('Only once') },
         v: 'yil',
       },
     ],
-    L('Ekle', 'Add'),
+    L('Add'),
   );
   if (!v) return;
   const [t, ad, tarih, tek] = v;
-  if (!ad || !/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return tost(L('Ad ve tarih gerekli', 'Name and date are required'));
+  if (!ad || !/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return tost(L('Name and date are required'));
   const d = new Date(tarih + 'T00:00'),
     s = new Date(d);
   s.setDate(s.getDate() + 1);
-  const baslik =
-    t === 'dogum'
-      ? L('Doğum günü: ', 'Birthday: ') + ad
-      : t === 'yildonumu'
-        ? L('Yıldönümü: ', 'Anniversary: ') + ad
-        : ad;
+  const baslik = t === 'dogum' ? L('Birthday: ') + ad : t === 'yildonumu' ? L('Anniversary: ') + ad : ad;
   const r = await api('/api/calendar/add', {
     summary: baslik.slice(0, 200),
     start: { date: tarih },
@@ -208,8 +189,8 @@ export async function onemliEkle(gun?: string | null) {
     tur: t,
     yil: d.getFullYear(),
   });
-  if (r.durum !== 'ok') return tost(L('Eklenemedi: ', 'Could not add: ') + String(r.durum).slice(0, 120));
-  tost(TUR[t] + ' ' + ad + L(' eklendi', ' added') + (tek === 'yil' ? L(' (her yıl)', ' (every year)') : ''));
+  if (r.durum !== 'ok') return tost(L('Could not add: ') + String(r.durum).slice(0, 120));
+  tost(TUR[t] + ' ' + ad + L(' added') + (tek === 'yil' ? L(' (every year)') : ''));
   takvimYenile();
 }
 // wiring, run once by main.ts at startup
@@ -240,9 +221,9 @@ export function initEventdialog() {
     const r = await api('/api/calendar/add', { summary: ad, start, end });
     if (r.durum !== 'ok') {
       (e.target as HTMLButtonElement).disabled = false;
-      return tost(L('Eklenemedi: ', 'Could not add: ') + String(r.durum).slice(0, 120));
+      return tost(L('Could not add: ') + String(r.durum).slice(0, 120));
     }
-    tost(L('Etkinlik eklendi', 'Event added'));
+    tost(L('Event added'));
     setSecili(null);
     (document.activeElement as HTMLElement).blur();
     takvimYenile();

@@ -17,8 +17,13 @@ dogru(
 );
 // Rust calls kapandi()/kaydetSimdi() on close: they must reach window even if a startup step throws (the first one is the static text translation)
 const pub = main.k.indexOf('publish({'),
-  start = main.k.search(/\n {2}if \(DIL !== "tr"\)/);
+  start = main.k.search(/\n {2}if \(DIL !== "en"\)/);
 dogru('publish runs before the first startup statement', pub > 0 && start > 0 && pub < start);
+dogru(
+  'title bar translated before the frame exists',
+  opening.k.includes('translateStatic(document.getElementById("baslik"))') &&
+    opening.i < s.indexOf('<div class="frame">'),
+);
 esit('__BOLGE__ once', s.split('__BOLGE__').length - 1, 1);
 esit('__SOZ__ once', s.split('__SOZ__').length - 1, 1);
 dogru('no test hook in the shipped page', !/window\.R\b|\blastMenu\b|\bsetters\b/.test(s));

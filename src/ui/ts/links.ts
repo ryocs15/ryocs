@@ -29,10 +29,10 @@ export function linkCiz() {
     S.links
       .map((l, i) => {
         const f = FAV[favHost(l.u)]?.v;
-        return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' aç">', ' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.a[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
+        return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.a[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
       })
       .join('') +
-    `<button class="rb" data-l="+" title="${L('Hızlı ekle', 'Quick add')}" aria-label="${L('Hızlı ekle', 'Quick add')}" aria-haspopup="menu">${SVG(IKON.arti)}</button>`;
+    `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(IKON.arti)}</button>`;
   tasma($('#linkler'));
   for (const l of S.links) {
     const h = favHost(l.u),
@@ -60,12 +60,12 @@ export const tasmaRO = new ResizeObserver((l) => l.forEach((e) => tasma(e.target
 export async function linkDuzenle(i: number) {
   const l: Partial<Link> = S.links[i] || {},
     v = await sor(
-      l.a ? L('Bağlantıyı düzenle', 'Edit link') : L('Bağlantı ekle', 'Add link'),
+      l.a ? L('Edit link') : L('Add link'),
       [
-        { ad: L('Ad', 'Name'), v: l.a, zorunlu: 1, ipucu: L('Posta', 'Mail') },
-        { ad: L('Adres', 'Address'), v: l.u, zorunlu: 1, ipucu: 'mail.google.com' },
+        { ad: L('Name'), v: l.a, zorunlu: 1, ipucu: L('Mail@hint') },
+        { ad: L('Address'), v: l.u, zorunlu: 1, ipucu: 'mail.google.com' },
       ],
-      l.a ? L('Kaydet', 'Save') : L('Ekle', 'Add'),
+      l.a ? L('Save') : L('Add'),
     );
   if (!v || !v[0] || !v[1]) return;
   const yeni = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : 'https://' + v[1] };
@@ -80,16 +80,16 @@ export const linkAc = (i: number) =>
   });
 export const linkMenu = (x: number, y: number, i: number) =>
   menu(x, y, [
-    [L('Aç', 'Open'), () => linkAc(i)],
-    [L('Düzenle…', 'Edit…'), () => linkDuzenle(i)],
+    [L('Open'), () => linkAc(i)],
+    [L('Edit…'), () => linkDuzenle(i)],
     null,
     [
-      L('Sil', 'Delete'),
+      L('Delete'),
       () => {
         const l = S.links.splice(i, 1)[0];
         linkCiz();
         kaydet();
-        tost(`"${l.a}" ${L('silindi', 'deleted')}`, L('Geri al', 'Undo'), () => {
+        tost(`"${l.a}" ${L('deleted')}`, L('Undo'), () => {
           S.links.splice(i, 0, l);
           linkCiz();
           kaydet();
@@ -174,21 +174,18 @@ export function initLinks() {
     if (l !== '+') return linkAc(+l);
     const k = (e.target as Element).closest<HTMLElement>('button')!.getBoundingClientRect();
     menu(k.left, k.bottom + 6, [
-      L('Ekle', 'Add'),
+      L('Add'),
       [
-        L('Görev ekle', 'Add task'),
+        L('Add task'),
         () => {
           if (sekme !== 'gorev') $('#sekme [data-v=gorev]')!.click();
           $('#yeni').focus();
         },
       ],
       [
-        L('Etkinlik ekle', 'Add event'),
+        L('Add event'),
         async () => {
-          if (!gBagli)
-            return tost(
-              L('Etkinlik eklemek için önce Google Takvim’i bağlayın', 'Connect Google Calendar first to add events'),
-            );
+          if (!gBagli) return tost(L('Connect Google Calendar first to add events'));
           await ayGit(0);
           setSecili(new Date());
           secili!.setHours(0, 0, 0, 0);
@@ -197,13 +194,10 @@ export function initLinks() {
           $('#etkAd')?.focus();
         },
       ],
-      [
-        L('Önemli tarih ekle', 'Add important date'),
-        () => (gBagli ? onemliEkle() : tost(L('Önce Google Takvim’i bağlayın', 'Connect Google Calendar first'))),
-      ],
-      [L('Yeni not', 'New note'), () => $('#nsek [data-n="+"]')!.click()],
+      [L('Add important date'), () => (gBagli ? onemliEkle() : tost(L('Connect Google Calendar first')))],
+      [L('New note'), () => $('#nsek [data-n="+"]')!.click()],
       null,
-      [L('Hızlı bağlantı ekle…', 'Add quick link…'), () => linkDuzenle(-1)],
+      [L('Add quick link…'), () => linkDuzenle(-1)],
     ]);
   };
 }

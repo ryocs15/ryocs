@@ -127,13 +127,14 @@ fn dil() -> &'static str {
     DIL.store(i as u8 + 1, Relaxed);
     DILLER[i]
 }
-/// Polish and Spanish texts, keyed by the English one (the same files the UI uses).
-const SOZ_PL: &str = include_str!("dil/pl.json");
-const SOZ_ES: &str = include_str!("dil/es.json");
-static SOZ: LazyLock<Value> = LazyLock::new(|| json!({ "pl": serde_json::from_str::<Value>(SOZ_PL).unwrap_or_default(), "es": serde_json::from_str::<Value>(SOZ_ES).unwrap_or_default() }));
-/// What the page gets for __SOZ__: both dictionaries, since the page picks its language itself (localStorage) before the data loads.
+/// Turkish, Polish and Spanish texts, keyed by the English one (the same files the UI uses).
+const SOZ_TR: &str = include_str!("lang/tr.json");
+const SOZ_PL: &str = include_str!("lang/pl.json");
+const SOZ_ES: &str = include_str!("lang/es.json");
+static SOZ: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(&soz_js()).unwrap_or_default());
+/// What the page gets for __SOZ__: all dictionaries, since the page picks its language itself (localStorage) before the data loads.
 fn soz_js() -> String {
-    format!(r#"{{"pl":{},"es":{}}}"#, SOZ_PL.trim(), SOZ_ES.trim()).replace("</", "<\\/")
+    format!(r#"{{"tr":{},"pl":{},"es":{}}}"#, SOZ_TR.trim(), SOZ_PL.trim(), SOZ_ES.trim()).replace("</", "<\\/")
 }
 
 /// Windows "Country or region" as two letters (e.g. "DE"); empty if it is not a country code (e.g. "001" world).
@@ -164,9 +165,12 @@ fn bolge_kodu(s: &str) -> String {
     if s.len() == 2 && s.bytes().all(|c| c.is_ascii_uppercase()) { s.into() } else { String::new() }
 }
 
-/// Picks the Turkish or English text.
-fn l(tr: &'static str, en: &'static str) -> &'static str {
-    match dil() { "tr" => tr, "en" => en, d => SOZ[d][en].as_str().unwrap_or(en) }
+/// The text in the UI language; a missing one shows in English.
+fn l(en: &'static str) -> &'static str { translate(dil(), en) }
+/// The key may end in a context, "connected@done" (two translations of one English text): never shown. Same rule as L() in boot.ts.
+fn translate(d: &str, en: &'static str) -> &'static str {
+    let plain = en.rsplit_once('@').filter(|(_, c)| !c.is_empty() && c.bytes().all(|b| b.is_ascii_lowercase())).map_or(en, |(x, _)| x);
+    SOZ[d][en].as_str().unwrap_or(plain)
 }
 
 fn read_json(name: &str) -> Value {
@@ -209,9 +213,9 @@ fn veri_oku() -> Result<Value, String> {
 fn veri_coz(r: std::io::Result<String>) -> Result<Value, String> {
     match r {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(json!({})),
-        Err(e) => Err(format!("{} ({e})", l("Veri dosyası (data.json) okunamadı. RYOCS'u yeniden başlatın.", "Could not read the data file (data.json). Restart RYOCS."))),
+        Err(e) => Err(format!("{} ({e})", l("Could not read the data file (data.json). Restart RYOCS."))),
         Ok(s) => serde_json::from_str::<Value>(&dpapi_coz(&s)?).ok().filter(Value::is_object)
-            .ok_or(l("Veri dosyası (data.json) bozuk. Bir yedeği geri yükleyin.", "The data file (data.json) is corrupt. Restore a backup.").into()),
+            .ok_or(l("The data file (data.json) is corrupt. Restore a backup.").into()),
     }
 }
 
@@ -279,8 +283,7 @@ fn dpapi_sar(s: &str) -> Result<String, String> {
 /// Plain text of a stored file or value: DPAPI-encrypted (prefix), or plain as an older version or the user wrote it.
 /// An encrypted file that does not open here is an error, never "empty": it belongs to another Windows account or PC.
 fn dpapi_coz(s: &str) -> Result<String, String> {
-    dpapi_ac(s).ok_or_else(|| l("Veri dosyası bu Windows hesabında açılamıyor (başka bir hesapta ya da bilgisayarda şifrelenmiş). Dışa aktarılmış bir yedek yükleyin.",
-                 "The data file cannot be opened in this Windows account (it was encrypted in another account or on another PC). Load an exported backup.").into())
+    dpapi_ac(s).ok_or_else(|| l("The data file cannot be opened in this Windows account (it was encrypted in another account or on another PC). Load an exported backup.").into())
 }
 /// Same without a message: read_json uses it, and l() itself reads data.json through read_json (a message there would recurse).
 fn dpapi_ac(s: &str) -> Option<String> {
@@ -452,7 +455,7 @@ fn konum(city: &str) -> Result<Value, String> {
     let g = body(AGENT.get(GEO).query("name", city).query("count", "8").query("language", dil).call())?;
     let mut r = g["results"].as_array().cloned().unwrap_or_default();
     sirala(&mut r, city);
-    let v = r.first().map(yer).ok_or(format!("{} {city}", l("Şehir bulunamadı:", "City not found:")))?;
+    let v = r.first().map(yer).ok_or(format!("{} {city}", l("City not found:")))?;
     kilit(&KONUM).insert(anahtar, v.clone());
     Ok(v)
 }
@@ -477,12 +480,12 @@ fn yer_dogrula(v: &Value) -> Result<Value, String> {
     let ad = k("ad", 80);
     match (v["lat"].as_f64().filter(|x| x.abs() <= 90.0), v["lon"].as_f64().filter(|x| x.abs() <= 180.0)) {
         (Some(lat), Some(lon)) if !ad.is_empty() => Ok(json!({ "ad": ad, "bolge": k("bolge", 120), "lat": lat, "lon": lon })),
-        _ => Err(l("Geçersiz konum", "Invalid location").into()),
+        _ => Err(l("Invalid location").into()),
     }
 }
 
 fn sehir_adi(s: &str) -> Result<&str, String> {
-    Some(s.trim()).filter(|s| !s.is_empty() && s.chars().count() <= 80).ok_or(l("Şehir adı gerekli", "City name is required").into())
+    Some(s.trim()).filter(|s| !s.is_empty() && s.chars().count() <= 80).ok_or(l("City name is required").into())
 }
 
 /// City search for the picker: several towns share a name (Köyceğiz, Yeşilova…), so up to 8 places with their region.
@@ -526,11 +529,11 @@ fn yer_listesi(ulke: &str, il: Option<&str>) -> Value {
 /// A picked province or district with its coordinates. Only the public GeoNames id is sent (the weather sends the place anyway).
 fn yer_getir(id: &str) -> Result<Value, String> {
     if id.is_empty() || id.len() > 10 || !id.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(l("Geçersiz yer", "Invalid place").into());
+        return Err(l("Invalid place").into());
     }
     let mut g = body(AGENT.get(&GEO.replace("/search", "/get")).query("id", id).query("language", dil()).call())?;
     if !g["latitude"].is_number() {
-        return Err(l("Yer bulunamadı", "Place not found").into());
+        return Err(l("Place not found").into());
     }
     let ad = g["name"].as_str().unwrap_or("").trim_end_matches(" İlçesi").trim_end_matches(" District").to_string();
     g["name"] = json!(ad); // "Köyceğiz İlçesi" -> "Köyceğiz", so the region is "Muğla"
@@ -685,7 +688,7 @@ fn surum_sayi(s: &str) -> Option<(u32, u32, u32)> {
 /// Update check: the latest GitHub release against this version. The link is built here, not taken from the response.
 fn guncelleme() -> Result<Value, String> {
     let r = body(AGENT.get("https://api.github.com/repos/ryocs15/ryocs/releases/latest").set("Accept", "application/vnd.github+json").call())?;
-    let son = r["tag_name"].as_str().and_then(surum_sayi).ok_or(l("Sürüm bilgisi okunamadı", "Could not read the version info"))?;
+    let son = r["tag_name"].as_str().and_then(surum_sayi).ok_or(l("Could not read the version info"))?;
     let s = format!("{}.{}.{}", son.0, son.1, son.2);
     Ok(json!({
         "surum": env!("CARGO_PKG_VERSION"), "son": s,
@@ -709,9 +712,9 @@ fn hex(b: &[u8]) -> String {
 fn guncelle_kur() -> Result<Value, String> {
     use std::io::Read;
     let r = body(AGENT.get("https://api.github.com/repos/ryocs15/ryocs/releases/latest").set("Accept", "application/vnd.github+json").call())?;
-    let son = r["tag_name"].as_str().and_then(surum_sayi).ok_or(l("Sürüm bilgisi okunamadı", "Could not read the version info"))?;
+    let son = r["tag_name"].as_str().and_then(surum_sayi).ok_or(l("Could not read the version info"))?;
     if Some(son) <= surum_sayi(env!("CARGO_PKG_VERSION")) {
-        return Err(l("RYOCS zaten güncel", "RYOCS is already up to date").into());
+        return Err(l("RYOCS is already up to date").into());
     }
     let s = format!("{}.{}.{}", son.0, son.1, son.2);
     let (ad, taban) = (format!("RYOCS-Setup-{s}.exe"), format!("https://github.com/ryocs15/ryocs/releases/download/v{s}"));
@@ -721,15 +724,15 @@ fn guncelle_kur() -> Result<Value, String> {
         .timeout_connect(Duration::from_secs(15)).timeout_read(Duration::from_secs(60)).build();
     let ag = |e: ureq::Error| match e { ureq::Error::Status(c, _) => format!("HTTP {c}"), _ => AG_YOK.to_string() };
     let toplam = indir.get(&format!("{taban}/SHA256SUMS")).call().map_err(|e| match e {
-        ureq::Error::Status(404, _) => l("Bu sürüm tek tıkla kurulamıyor (doğrulama dosyası yok)", "This version cannot be installed in one click (no checksum file)").to_string(),
+        ureq::Error::Status(404, _) => l("This version cannot be installed in one click (no checksum file)").to_string(),
         e => ag(e),
     })?.into_string().map_err(|e| e.to_string())?;
-    let beklenen = sha_satiri(&toplam, &ad).ok_or(l("Doğrulama dosyasında kurulum bulunamadı", "The installer is missing from the checksum file"))?;
+    let beklenen = sha_satiri(&toplam, &ad).ok_or(l("The installer is missing from the checksum file"))?;
     let mut b = Vec::new();
     indir.get(&format!("{taban}/{ad}")).call().map_err(ag)?.into_reader().take(300 << 20).read_to_end(&mut b).map_err(|_| AG_YOK.to_string())?;
     use sha2::{Digest, Sha256};
     if hex(&Sha256::digest(&b)) != beklenen {
-        return Err(l("İndirilen dosya doğrulanamadı; kurulmadı", "The downloaded file did not pass the check; nothing was installed").into());
+        return Err(l("The downloaded file did not pass the check; nothing was installed").into());
     }
     let yol = std::env::temp_dir().join(&ad);
     dayanikli_yaz(&yol, &b)?;
@@ -1207,11 +1210,11 @@ fn esitle_gonder() {
 }
 /// Replaces local with the remote data; local stays as the "State before restore" backup.
 fn esitle_cek(k: &std::path::Path) -> Result<(), String> {
-    let bozuk = || l("OneDrive'daki veri dosyası bozuk", "The data file on OneDrive is corrupt").to_string();
+    let bozuk = || l("The data file on OneDrive is corrupt").to_string();
     let s = uzak_metin(k).ok_or_else(bozuk)?.map_err(|d| if d == "parola" {
-        l("OneDrive kopyasının parolası gerekli", "The OneDrive copy needs its password")
+        l("The OneDrive copy needs its password")
     } else {
-        l("OneDrive kopyası okunamadı", "Could not read the OneDrive copy")
+        l("Could not read the OneDrive copy")
     }.to_string())?;
     if !serde_json::from_str::<Value>(&s).is_ok_and(|v| v.is_object()) { return Err(bozuk()); }
     geri_alma_kopyasi()?;
@@ -1226,19 +1229,19 @@ fn esitle(b: &str) -> Result<Value, String> {
         let mut e = oku_degistir("esitle.json")?;
         if let Some(a) = r["acik"].as_bool() { e["acik"] = json!(a); }
         if let Some(p) = r["parola"].as_str() {
-            if !p.is_empty() && p.chars().count() < 8 { return Err(l("Parola en az 8 karakter olmalı", "The password needs at least 8 characters").into()); }
+            if !p.is_empty() && p.chars().count() < 8 { return Err(l("The password needs at least 8 characters").into()); }
             // A copy already password-encrypted on OneDrive is opened with the password this PC has (or the one typed: the first time
             // on a second PC) and written again under the new setting. Otherwise removing or changing the password would leave a copy
             // that this PC can no longer open, and sync would stop. A password that opens nothing is refused (a typo would split the PCs).
             if let Some(k) = onedrive() {
                 let yol = k.join("RYOCS").join("data.json");
-                let uzak = uzak_oku(&k).transpose().map_err(|_| l("OneDrive kopyası okunamadı", "Could not read the OneDrive copy"))?.unwrap_or_default();
+                let uzak = uzak_oku(&k).transpose().map_err(|_| l("Could not read the OneDrive copy"))?.unwrap_or_default();
                 let uzak = String::from_utf8_lossy(&uzak);
                 if uzak.trim_start().starts_with(PAROLA_ONEK) {
                     let duz = onedrive_parola().and_then(|o| parola_coz(&o, &uzak)).or_else(|| parola_coz(p, &uzak)).ok_or(if p.is_empty() {
-                        l("OneDrive kopyası bu bilgisayarın bilmediği bir parolayla şifreli; önce o parolayı gir", "The OneDrive copy uses a password this computer does not know; enter that password first")
+                        l("The OneDrive copy uses a password this computer does not know; enter that password first")
                     } else {
-                        l("Bu parola OneDrive'daki kopyayı açmıyor", "This password does not open the copy on OneDrive")
+                        l("This password does not open the copy on OneDrive")
                     })?;
                     let yeni = if p.is_empty() { Some(duz) } else { parola_sifrele(p, &duz) }.ok_or("AES-GCM")?;
                     dayanikli_yaz(&yol, yeni.as_bytes())?; // same plain text: the sync fingerprints do not change
@@ -1251,7 +1254,7 @@ fn esitle(b: &str) -> Result<Value, String> {
             }
         }
         if let Some(k) = r["klasor"].as_str() {
-            if !k.is_empty() && !PathBuf::from(k).is_dir() { return Err(l("Klasör bulunamadı", "Folder not found").into()); }
+            if !k.is_empty() && !PathBuf::from(k).is_dir() { return Err(l("Folder not found").into()); }
             e["klasor"] = json!(k);
         }
         write_json("esitle.json", &e)?;
@@ -1263,7 +1266,7 @@ fn esitle(b: &str) -> Result<Value, String> {
                 esitle_cek(k)?;
             } else if sec == "yerel" {
                 // the losing side is backed up, then overwritten
-                let uzak = uzak_metin(k).and_then(Result::ok).ok_or(l("OneDrive kopyası okunamadı", "Could not read the OneDrive copy"))?;
+                let uzak = uzak_metin(k).and_then(Result::ok).ok_or(l("Could not read the OneDrive copy"))?;
                 fs::create_dir_all(dir().join("yedekler")).ok();
                 write_text("yedekler/data-onedrive.json", &uzak)?;
                 esitle_oz_yaz(&oz(uzak.as_bytes()));
@@ -1308,12 +1311,12 @@ fn kimlik_gecerli(p: &str, id: &str, gizli: &str) -> Result<(), String> {
     let duz = |s: &str| s.len() <= 200 && s.bytes().all(|c| c.is_ascii_graphic());
     match p {
         "google" if !(id.ends_with(".apps.googleusercontent.com") && duz(id)) =>
-            Err(l("Google istemci kimliği \".apps.googleusercontent.com\" ile biter", "A Google client ID ends with \".apps.googleusercontent.com\"").into()),
+            Err(l("A Google client ID ends with \".apps.googleusercontent.com\"").into()),
         "microsoft" if !(id.len() == 36 && id.bytes().enumerate().all(|(i, c)| if [8, 13, 18, 23].contains(&i) { c == b'-' } else { c.is_ascii_hexdigit() })) =>
-            Err(l("Uygulama (istemci) kimliği 8-4-4-4-12 biçiminde bir koddur", "An Application (client) ID looks like 8-4-4-4-12 hex characters").into()),
+            Err(l("An Application (client) ID looks like 8-4-4-4-12 hex characters").into()),
         "spotify" if !(id.len() == 32 && id.bytes().all(|c| c.is_ascii_hexdigit())) =>
-            Err(l("Spotify Client ID 32 karakterlik bir koddur (0-9, a-f)", "A Spotify Client ID is a 32-character code (0-9, a-f)").into()),
-        _ if !duz(gizli) => Err(l("Gizli anahtar boşluk ya da özel karakter içeremez", "The client secret cannot contain spaces or special characters").into()),
+            Err(l("A Spotify Client ID is a 32-character code (0-9, a-f)").into()),
+        _ if !duz(gizli) => Err(l("The client secret cannot contain spaces or special characters").into()),
         _ => Ok(()),
     }
 }
@@ -1323,7 +1326,7 @@ fn config_oku() -> Result<Value, String> {
     fs::read_to_string(dir().join("config.json")).ok()
         .and_then(|s| serde_json::from_str(s.trim_start_matches('\u{feff}')).ok())
         .filter(Value::is_object)
-        .ok_or(l("config.json okunamadı; önce dosyayı düzeltin", "Could not read config.json; fix the file first").into())
+        .ok_or(l("Could not read config.json; fix the file first").into())
 }
 
 fn config_yaz(c: &Value) -> Result<(), String> {
@@ -1351,7 +1354,7 @@ fn creds_set(p: &Provider, b: &str) -> Result<Value, String> {
         c[p.name]["client_secret"] = json!(dpapi_sar(yeni_gizli)?); // if left empty the old one is kept
     }
     if p.name == "google" && c["google"]["client_secret"].as_str().unwrap_or("").is_empty() {
-        return Err(l("Google için gizli anahtar (client secret) da gerekli", "Google also needs the client secret").into());
+        return Err(l("Google also needs the client secret").into());
     }
     config_yaz(&c)?;
     if !ayni {
@@ -1536,7 +1539,7 @@ fn posta_ekle(tur: &str, mut t: Value) -> Result<(), String> {
     let e = if tur == "microsoft" { outlook_adresi(&auth)? } else { gmail_adresi(&auth)? };
     let ana = token(&provider("google")?).ok().and_then(|x| ana_eposta(&format!("Bearer {x}")));
     if ana.as_deref() == Some(e.as_str()) {
-        return Err(l("Bu hesap zaten ana Google hesabın; başka bir hesap seç.", "This is already your main Google account; choose another one.").into());
+        return Err(l("This is already your main Google account; choose another one.").into());
     }
     t["tur"] = json!(tur);
     t["eklendi"] = json!(now()); // the settings dialog waits for an account added after it opened
@@ -1575,16 +1578,16 @@ fn uygulama_gecerli(yol: &str) -> Result<(), String> {
     if let Some((sema, _)) = yol.split_once("://") {
         return match sema {
             "steam" | "com.epicgames.launcher" => Ok(()),
-            _ => Err(l("Yalnızca steam:// ve Epic bağlantıları açılabilir", "Only steam:// and Epic links can be opened").into()),
+            _ => Err(l("Only steam:// and Epic links can be opened").into()),
         };
     }
     let p = std::path::Path::new(yol);
     let uzanti = p.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
     if !matches!(uzanti.as_str(), "exe" | "lnk" | "url" | "appref-ms") {
-        return Err(l("Yalnızca .exe, .lnk ve .url dosyaları eklenebilir", "Only .exe, .lnk and .url files can be added").into());
+        return Err(l("Only .exe, .lnk and .url files can be added").into());
     }
     if !p.is_absolute() || !p.is_file() {
-        return Err(l("Dosya bulunamadı (taşınmış ya da silinmiş olabilir)", "File not found (it may have been moved or deleted)").into());
+        return Err(l("File not found (it may have been moved or deleted)").into());
     }
     Ok(())
 }
@@ -1598,7 +1601,7 @@ fn uygulama_ac(yol: &str, yonetici: bool) -> Result<Value, String> {
         let g = |s: &std::ffi::OsStr| -> Vec<u16> { use std::os::windows::ffi::OsStrExt; s.encode_wide().chain([0]).collect() };
         let (fiil, dosya, klasor) = (g("runas".as_ref()), g(p.as_os_str()), g(p.parent().unwrap_or(p).as_os_str()));
         let r = unsafe { ShellExecuteW(std::ptr::null_mut(), fiil.as_ptr(), dosya.as_ptr(), std::ptr::null(), klasor.as_ptr(), 1) } as isize;
-        return if r > 32 { Ok(Value::Null) } else { Err(l("Yönetici olarak açılamadı (izin verilmedi ya da dosya yok)", "Could not open as administrator (not allowed or the file is missing)").into()) };
+        return if r > 32 { Ok(Value::Null) } else { Err(l("Could not open as administrator (not allowed or the file is missing)").into()) };
     }
     // .exe runs in its own folder (games look for their files there); if it needs admin rights the shell handles it
     if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"))
@@ -1707,16 +1710,16 @@ fn kisayollar() -> Result<Value, String> {
 /// Windows file picker (opens on top); empty if cancelled
 fn dosya_sec() -> Result<Value, String> {
     // the texts go in through RYOCS_GIRDI (they come from the dictionary like any other text): the script itself has no language
-    let girdi = json!({ "t": l("Uygulama ya da oyun seç", "Choose an app or game"), "f": l("Uygulamalar ve kısayollar", "Apps and shortcuts").replace('|', "") }); // a | would split the filter and the dialog would not open
+    let girdi = json!({ "t": l("Choose an app or game"), "f": l("Apps and shortcuts").replace('|', "") }); // a | would split the filter and the dialog would not open
     let y = ps(r#"$g=$env:RYOCS_GIRDI|ConvertFrom-Json;Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};$d=New-Object System.Windows.Forms.OpenFileDialog;$d.Title=$g.t;$d.Filter=$g.f+'|*.exe;*.lnk;*.url;*.appref-ms';if($d.ShowDialog($f) -eq 'OK'){$d.FileName}"#, &girdi.to_string())?;
     Ok(json!(y))
 }
 
 /// Opens in the default browser; http(s) only (blocks running files/programs).
 fn open_url(u: &str) -> Result<Value, String> {
-    let url = url::Url::parse(u).map_err(|_| l("Geçersiz adres", "Invalid address").to_string())?;
+    let url = url::Url::parse(u).map_err(|_| l("Invalid address").to_string())?;
     if !matches!(url.scheme(), "http" | "https") {
-        return Err(l("Yalnızca http/https adresleri açılabilir", "Only http/https addresses can be opened").into());
+        return Err(l("Only http/https addresses can be opened").into());
     }
     // no shell: & signs in the URL cause no trouble
     quiet("rundll32").args(["url.dll,FileProtocolHandler", url.as_str()]).spawn().map_err(|e| e.to_string())?;
@@ -1807,16 +1810,16 @@ fn backup() {
 /// Connection result page shown in the browser; says what to do for common errors.
 fn sonuc_sayfasi(servis: &str, sonuc: Result<(), String>) -> String {
     let (ok, baslik, metin) = match sonuc {
-        Ok(()) => (true, format!("{servis} {}", l("bağlandı", "connected")), l("Bu sekmeyi kapatıp RYOCS'a dönebilirsiniz.", "You can close this tab and return to RYOCS.").to_string()),
+        Ok(()) => (true, format!("{servis} {}", l("connected@done")), l("You can close this tab and return to RYOCS.").to_string()),
         Err(e) => {
             let ipucu = if e.contains("access_denied") {
-                l("İzin verilmedi. Google'da \"erişim engellendi\" gördüyseniz Google hesabınızı izin ekranındaki test kullanıcılarına ekleyin.", "Permission was not granted. If Google said \"access blocked\", add your Google account to the test users on the consent screen.").to_string()
+                l("Permission was not granted. If Google said \"access blocked\", add your Google account to the test users on the consent screen.").to_string()
             } else if e.contains("invalid_client") || e.contains("unauthorized_client") {
-                l("İstemci kimliği ya da gizli anahtar hatalı. RYOCS'ta Ayarlar → Hesaplar'dan düzeltin.", "The client ID or secret is wrong. Fix it in RYOCS under Settings → Accounts.").to_string()
+                l("The client ID or secret is wrong. Fix it in RYOCS under Settings → Accounts.").to_string()
             } else {
                 e.replace('&', "&amp;").replace('<', "&lt;")
             };
-            (false, format!("{servis} {}", l("bağlanamadı", "could not connect")), ipucu)
+            (false, format!("{servis} {}", l("could not connect")), ipucu)
         }
     };
     const SAYFA: &str = r#"<!doctype html><meta charset=utf-8><title>RYOCS</title><style>
@@ -1838,9 +1841,9 @@ fn callback(p: &Provider, path_and_query: &str) -> Result<(), String> {
         if s.get(p.name).is_some_and(|(st, _)| q.get("state") == Some(st)) { s.remove(p.name).unwrap_or_default() } else { Default::default() }
     };
     if st.is_empty() {
-        return Err(l("Geçersiz istek (state uyuşmuyor). Uygulamadan yeniden bağlanın.", "Invalid request (state mismatch). Connect again from the app.").into());
+        return Err(l("Invalid request (state mismatch). Connect again from the app.").into());
     }
-    let code = q.get("code").ok_or_else(|| format!("{} {}", l("İzin verilmedi:", "Permission denied:"), q.get("error").map_or("", |s| s)))?;
+    let code = q.get("code").ok_or_else(|| format!("{} {}", l("Permission denied:"), q.get("error").map_or("", |s| s)))?;
     let (id, secret) = creds(p.name)?;
     let red = redirect(p.name);
     let t = body(AGENT.post(p.token).send_form(&gizli_ekle(vec![
@@ -2059,8 +2062,8 @@ fn calendar(req_body: &str) -> Result<Value, String> {
                 "id": c["id"],
                 // the primary calendar's name is the e-mail address; show the user "Main calendar"
                 "ad": c["summaryOverride"].as_str()
-                    .or(if c["primary"].as_bool() == Some(true) { Some(crate::l("Ana takvim", "Main calendar")) } else { c["summary"].as_str() })
-                    .unwrap_or(crate::l("Takvim", "Calendar")),
+                    .or(if c["primary"].as_bool() == Some(true) { Some(crate::l("Main calendar")) } else { c["summary"].as_str() })
+                    .unwrap_or(crate::l("Calendar")),
                 "renk": c["backgroundColor"].as_str().unwrap_or("#8fb996"),
                 "yaz": matches!(c["accessRole"].as_str(), Some("owner" | "writer")),
             }))
@@ -2069,12 +2072,12 @@ fn calendar(req_body: &str) -> Result<Value, String> {
         Err(e) => return Err(e),
     };
     if takvimler.is_empty() {
-        takvimler.push(json!({ "id": "primary", "ad": l("Takvim", "Calendar"), "renk": "#8fb996", "yaz": true }));
+        takvimler.push(json!({ "id": "primary", "ad": l("Calendar"), "renk": "#8fb996", "yaz": true }));
     }
     // "yok": the user turned public holidays off
     let tatil = r["tatil"].as_str().filter(|t| takvim_id(t) && t.ends_with("#holiday@group.v.calendar.google.com")).unwrap_or(TR_TATIL);
     if r["tatil"] != "yok" && !takvimler.iter().any(|c| c["id"] == tatil) {
-        let ad = if tatil == TR_TATIL { l("Türkiye'deki tatiller", "Holidays in Turkey") } else { l("Tatiller", "Holidays") };
+        let ad = if tatil == TR_TATIL { l("Holidays in Turkey") } else { l("Holidays") };
         takvimler.push(json!({ "id": tatil, "ad": ad, "renk": "#e9a25b", "yaz": false }));
     }
     let sonuc: Vec<Result<Value, String>> = thread::scope(|k| {
@@ -2115,7 +2118,7 @@ fn calendar(req_body: &str) -> Result<Value, String> {
         }
     }
     if items.is_empty() && hatalar.len() == takvimler.len() {
-        return Err(hatalar[0]["hata"].as_str().unwrap_or(l("Takvim alınamadı", "Could not load the calendar")).into()); // none could be fetched: a connection problem
+        return Err(hatalar[0]["hata"].as_str().unwrap_or(l("Could not load the calendar")).into()); // none could be fetched: a connection problem
     }
     Ok(json!({ "items": items, "takvimler": takvimler, "eksik_izin": eksik_izin, "hatalar": hatalar }))
 }
@@ -2124,11 +2127,11 @@ fn calendar(req_body: &str) -> Result<Value, String> {
 fn calendar_add(req_body: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(req_body).map_err(|e| e.to_string())?;
     if r["summary"].as_str().is_none_or(|s| s.trim().is_empty()) || !r["start"].is_object() || !r["end"].is_object() {
-        return Err(l("Başlık ve tarih gerekli", "Title and date are required").into());
+        return Err(l("Title and date are required").into());
     }
     let takvim = r["takvim"].as_str().unwrap_or("primary");
     if !takvim_id(takvim) {
-        return Err(l("Geçersiz takvim", "Invalid calendar").into());
+        return Err(l("Invalid calendar").into());
     }
     let mut ev = json!({ "summary": r["summary"], "start": r["start"], "end": r["end"] });
     if r["yillik"].as_bool() == Some(true) {
@@ -2148,16 +2151,16 @@ fn calendar_add(req_body: &str) -> Result<Value, String> {
 /// Edits an event: title and/or start + end (PATCH: only the fields sent change). Checked like adding, before any network call.
 fn calendar_edit(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
-    let id = r["id"].as_str().filter(|s| etkinlik_id(s)).ok_or(l("Geçersiz etkinlik", "Invalid event"))?;
+    let id = r["id"].as_str().filter(|s| etkinlik_id(s)).ok_or(l("Invalid event"))?;
     let takvim = r["takvim"].as_str().unwrap_or("primary");
     if !takvim_id(takvim) {
-        return Err(l("Geçersiz takvim", "Invalid calendar").into());
+        return Err(l("Invalid calendar").into());
     }
     let mut ev = json!({});
     if let Some(s) = r["summary"].as_str() {
         let s = s.trim();
         if s.is_empty() || s.chars().count() > 300 {
-            return Err(l("Başlık gerekli", "A title is required").into());
+            return Err(l("A title is required").into());
         }
         ev["summary"] = json!(s);
     }
@@ -2167,7 +2170,7 @@ fn calendar_edit(b: &str) -> Result<Value, String> {
         ev["end"] = r["end"].clone();
     }
     if ev.as_object().is_some_and(|o| o.is_empty()) {
-        return Err(l("Değişiklik yok", "Nothing to change").into());
+        return Err(l("Nothing to change").into());
     }
     let t = token(&provider("google")?)?;
     body(AGENT.request_url("PATCH", &takvim_url(takvim, &["events", id])?).set("Authorization", &format!("Bearer {t}")).send_json(ev))
@@ -2180,10 +2183,10 @@ fn etkinlik_id(s: &str) -> bool {
 
 fn calendar_delete(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
-    let id = r["id"].as_str().filter(|s| etkinlik_id(s)).ok_or(l("Geçersiz etkinlik", "Invalid event"))?;
+    let id = r["id"].as_str().filter(|s| etkinlik_id(s)).ok_or(l("Invalid event"))?;
     let takvim = r["takvim"].as_str().unwrap_or("primary");
     if !takvim_id(takvim) {
-        return Err(l("Geçersiz takvim", "Invalid calendar").into());
+        return Err(l("Invalid calendar").into());
     }
     let t = token(&provider("google")?)?;
     body(AGENT.request_url("DELETE", &takvim_url(takvim, &["events", id])?).set("Authorization", &format!("Bearer {t}")).call())
@@ -2209,12 +2212,12 @@ fn geri_alma_kopyasi() -> Result<(), String> {
     let (d, b) = (dir().join("data.json"), dir().join("yedekler"));
     if !d.exists() { return Ok(()); }
     fs::create_dir_all(&b).and_then(|_| fs::copy(d, b.join("data-geri-alma.json"))).map(|_| ())
-        .map_err(|e| format!("{} ({e})", l("Güvenlik kopyası alınamadı; hiçbir şey değişmedi", "Could not make the safety copy; nothing was changed")))
+        .map_err(|e| format!("{} ({e})", l("Could not make the safety copy; nothing was changed")))
 }
 /// Replaces the data with new data; keeps the current state as the "undo" backup.
 fn geri_yukle(v: Value) -> Result<Value, String> {
     if !v.is_object() {
-        return Err(l("Geçersiz yedek dosyası", "Invalid backup file").into());
+        return Err(l("Invalid backup file").into());
     }
     geri_alma_kopyasi()?;
     write_json("data.json", &v)?;
@@ -2223,7 +2226,7 @@ fn geri_yukle(v: Value) -> Result<Value, String> {
 
 fn yedekten(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
-    let ad = r["ad"].as_str().filter(|s| yedek_adi(s)).ok_or(l("Geçersiz yedek adı", "Invalid backup name"))?;
+    let ad = r["ad"].as_str().filter(|s| yedek_adi(s)).ok_or(l("Invalid backup name"))?;
     // read first: geri_yukle overwrites the "undo" file
     let s = fs::read_to_string(dir().join("yedekler").join(ad)).map_err(|e| e.to_string())?;
     geri_yukle(serde_json::from_str(&dpapi_coz(&s)?).map_err(|e| e.to_string())?)
@@ -2258,9 +2261,9 @@ fn disa_aktar() -> Result<Value, String> {
 /// A Spotify player command's query value, checked before any request (the UI is the only caller, but the values reach the URL).
 fn spotify_deger(cmd: &str, b: &str) -> Result<String, String> {
     let v: Value = serde_json::from_str(b).unwrap_or_default();
-    let hata = || l("Geçersiz değer", "Invalid value").to_string();
+    let hata = || l("Invalid value").to_string();
     match cmd {
-        "volume" => v["v"].as_u64().filter(|v| *v <= 100).map(|v| v.to_string()).ok_or(l("Geçersiz ses düzeyi", "Invalid volume").into()),
+        "volume" => v["v"].as_u64().filter(|v| *v <= 100).map(|v| v.to_string()).ok_or(l("Invalid volume").into()),
         "seek" => v["ms"].as_u64().filter(|v| *v <= 24 * 3_600_000).map(|v| v.to_string()).ok_or_else(hata),
         "shuffle" => v["on"].as_bool().map(|v| v.to_string()).ok_or_else(hata),
         "repeat" => v["mod"].as_str().filter(|m| ["off", "context", "track"].contains(m)).map(String::from).ok_or_else(hata),
@@ -2405,7 +2408,7 @@ fn handle(mut req: Request) {
         if sonuc.is_ok() {
             olay(Olay::Goster(true)); // the user should return from the browser to the app
         }
-        let servis = match name { "google" => l("Google Takvim", "Google Calendar"), "gmail" => "Gmail", "microsoft" => "Outlook", _ => "Spotify" };
+        let servis = match name { "google" => l("Google Calendar"), "gmail" => "Gmail", "microsoft" => "Outlook", _ => "Spotify" };
         return send(req, 200, HTML, sonuc_sayfasi(servis, sonuc));
     }
     let out: Result<Value, String> = if !post && path == "/api/state" {
@@ -2467,7 +2470,7 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/kisayol" {
         // index into the shortcut list, or null: none
         let i = serde_json::from_str::<Value>(&b).ok().and_then(|v| v["i"].as_u64()).map_or(usize::MAX, |i| i as usize);
-        if tepsi::degistir(i) { Ok(json!(tepsi::kisayol())) } else { Err(l("Bu kısayolu başka bir uygulama kullanıyor", "Another app already uses this shortcut").into()) }
+        if tepsi::degistir(i) { Ok(json!(tepsi::kisayol())) } else { Err(l("Another app already uses this shortcut").into()) }
     } else if post && path == "/api/config/open" {
         quiet("notepad").arg(dir().join("config.json")).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if let (true, Some(n)) = (post, path.strip_prefix("/api/creds/")) {
@@ -2640,9 +2643,9 @@ mod tepsi {
                 WM_LBUTTONUP => olay(Olay::Goster(true)),
                 WM_RBUTTONUP => {
                     let menu = CreatePopupMenu();
-                    AppendMenuW(menu, MF_STRING, AC as usize, w(crate::l("RYOCS'u aç", "Open RYOCS")).as_ptr());
+                    AppendMenuW(menu, MF_STRING, AC as usize, w(crate::l("Open RYOCS")).as_ptr());
                     AppendMenuW(menu, MF_SEPARATOR, 0, null());
-                    AppendMenuW(menu, MF_STRING, CIK as usize, w(crate::l("Çıkış", "Exit")).as_ptr());
+                    AppendMenuW(menu, MF_STRING, CIK as usize, w(crate::l("Exit")).as_ptr());
                     let mut p = POINT { x: 0, y: 0 };
                     GetCursorPos(&mut p);
                     SetForegroundWindow(h); // otherwise it does not close on a click outside the menu
@@ -2737,7 +2740,7 @@ fn main() {
         Err(e) => {
             // another program holds the port: say so instead of an empty window (the port is fixed: OAuth redirect addresses use it)
             hata_kaydet(&format!("port {ADDR} busy: {e}"));
-            let m = tepsi::w(&format!("{}\n\n{ADDR}", l("RYOCS açılamadı: gereken ağ bağlantı noktasını başka bir program kullanıyor. O programı kapatıp RYOCS'u yeniden açın.", "RYOCS could not start: another program is using the network port it needs. Close that program and start RYOCS again.")));
+            let m = tepsi::w(&format!("{}\n\n{ADDR}", l("RYOCS could not start: another program is using the network port it needs. Close that program and start RYOCS again.")));
             unsafe {
                 use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
                 MessageBoxW(std::ptr::null_mut(), m.as_ptr(), tepsi::w("RYOCS").as_ptr(), MB_ICONERROR);
@@ -2832,8 +2835,7 @@ fn main() {
         Err(e) => {
             // usually the WebView2 Runtime is missing (some Windows 10 LTSC / N installs): say so instead of closing silently
             hata_kaydet(&format!("WebView2: {e}"));
-            let m = tepsi::w(l("RYOCS açılamadı: Microsoft Edge WebView2 Runtime gerekli.\n\nTamam'a basınca indirme sayfası açılır; kurduktan sonra RYOCS'u yeniden açın.",
-                               "RYOCS could not start: Microsoft Edge WebView2 Runtime is required.\n\nPress OK to open the download page; start RYOCS again after installing it."));
+            let m = tepsi::w(l("RYOCS could not start: Microsoft Edge WebView2 Runtime is required.\n\nPress OK to open the download page; start RYOCS again after installing it."));
             unsafe {
                 use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
                 MessageBoxW(std::ptr::null_mut(), m.as_ptr(), tepsi::w("RYOCS").as_ptr(), MB_ICONERROR);
@@ -3000,8 +3002,21 @@ mod tests {
         assert!(bolge().is_empty() || bolge().len() == 2); // the real Windows setting
         assert!(include_str!("ui.gen.html").matches("__BOLGE__").count() == 1); // exactly one placeholder is replaced
         assert!(include_str!("ui.gen.html").matches("__SOZ__").count() == 1);
-        for d in ["pl", "es"] { assert!(SOZ[d].is_object(), "src/dil/{d}.json is not a JSON object"); }
+        for d in ["tr", "pl", "es"] { assert!(SOZ[d].is_object(), "src/lang/{d}.json is not a JSON object"); }
         assert!(!soz_js().contains("</"));
+    }
+
+    #[test]
+    fn texts_by_language_and_context() {
+        let t = |en| ["en", "tr", "pl", "es"].map(|d| translate(d, en));
+        assert_eq!(t("Place not found"), ["Place not found", "Yer bulunamadı", SOZ["pl"]["Place not found"].as_str().unwrap(), SOZ["es"]["Place not found"].as_str().unwrap()]);
+        assert_eq!(t("connected")[..2], ["connected", "bağlı"]);
+        assert_eq!(t("connected@done")[..2], ["connected", "bağlandı"]);
+        assert_eq!(t("connected@done")[2..], t("connected")[2..]);
+        assert_eq!(t("No such text@sky"), ["No such text"; 4]); // missing: English, without the context
+        for x in ["name@example.com", "a @ b", "x@", "x@Y"] { assert_eq!(t(x), [x; 4]); } // not a context
+        // a text with line breaks finds its key
+        assert!(translate("tr", "RYOCS could not start: Microsoft Edge WebView2 Runtime is required.\n\nPress OK to open the download page; start RYOCS again after installing it.").contains("gerekli"));
     }
 
     #[test]

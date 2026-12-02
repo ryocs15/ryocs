@@ -1,20 +1,23 @@
-"""Polish and Spanish texts: src/dil/pl.json and es.json map each English text of the app to its translation.
+"""Turkish, Polish and Spanish texts: src/lang/tr.json, pl.json and es.json map each English text of the app to its translation.
 
-The English texts are collected from src/ui/ (index.html and ts/*.ts: the second argument of L, Lf and Ln; ts/texts.json: the static HTML texts)
-and src/main.rs (the second argument of l("tr", "en")).
+The English texts are collected from src/ui/ (ts/*.ts: the first argument of L, Lf and Ln; index.html: its static texts)
+and src/main.rs (the argument of l("en")). A text with two translations gets a context: L('Clear') and L('Clear@sky').
 
   python tools/ceviri.py            report missing and unused keys per language (exit 1 if any is missing)
   python tools/ceviri.py eksik pl   print the missing keys of pl as a JSON object with empty values, to translate
-  python tools/ceviri.py temizle    drop unused keys from both files
+  python tools/ceviri.py temizle    drop unused keys from all files
 """
 import json
 import glob
 import os
 import re
 import sys
+from html.parser import HTMLParser
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DILLER = ('pl', 'es')
+DILLER = ('tr', 'pl', 'es')
+# static texts of index.html that are the same in every language
+SABIT = {'25:00', 'Aurora', 'Bokeh', 'Bundle', 'Dil / Language', 'English', 'Español', 'PIN', 'Polski', 'RYOCS', 'Spotify', 'Türkçe', 'Windows', 'uygulama yeniden yüklenir / the app reloads'}
 JS = "'((?:[^'\\\\]|\\\\.)*)'"
 RS = '"((?:[^"\\\\]|\\\\.)*)"'
 
@@ -29,24 +32,46 @@ def coz(s):
     return re.sub(r'\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|.)', kac, s)
 
 
+class Statik(HTMLParser):
+    """What translateStatic (boot.ts) looks up: whole text nodes and these attributes."""
+    def __init__(self):
+        super().__init__()
+        self.k, self.kod = set(), False
+
+    def handle_starttag(self, ad, oz):
+        self.kod = ad in ('script', 'style')
+        self.k |= {v.strip() for a, v in oz if v and a in ('title', 'aria-label', 'placeholder', 'alt')}
+
+    def handle_endtag(self, ad):
+        self.kod = False
+
+    def handle_data(self, v):
+        if not self.kod:
+            self.k.add(v.strip())
+
+
 def tara():
     """(texts, texts after a number, calls the dictionary cannot match)."""
-    ui = ''.join(open(f, encoding='utf-8').read() for f in [os.path.join(KOK, 'src', 'ui', 'index.html')] + sorted(glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True)))
+    ui = ''.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True)))
+    html = Statik()
+    html.feed(open(os.path.join(KOK, 'src', 'ui', 'index.html'), encoding='utf-8').read())
     rs = open(os.path.join(KOK, 'src', 'main.rs'), encoding='utf-8').read()
-    # L('tr','en'), Lf('tr','en',...) (fills {0}, {1}…) and Ln('tr','en',n) (text after the number n); either text in '' or ""
+    # L('en'), Lf('en',...) (fills {0}, {1}…) and Ln('en',n) (text after the number n), in '' or ""
     q = '(?:' + JS + '|' + RS + ')'
-    ui_k = re.compile(r'\bL([fn]?)\(\s*' + q + r'\s*,\s*' + q + r'\s*[,)]')
-    rs_k = re.compile(r'\bl\(\s*' + RS + r',\s*' + RS + r'\s*\)')
+    ui_k = re.compile(r'\bL([fn]?)\(\s*' + q + r'\s*[,)]')
+    rs_k = re.compile(r'\bl\(\s*' + RS + r'\s*\)')
     bul = list(ui_k.finditer(ui))
-    k = {coz(m[4] or m[5]) for m in bul}
-    sayili = {coz(m[4] or m[5]) for m in bul if m[1] == 'n'}
-    k |= set(json.load(open(os.path.join(KOK, 'src', 'ui', 'ts', 'texts.json'), encoding='utf-8')).values())
-    k |= {coz(m[2]) for m in rs_k.finditer(rs)}
-    # a call whose text is not one plain literal (a template, a joined string, a raw string) never finds its translation
+    k = {coz(m[2] or m[3]) for m in bul}
+    sayili = {coz(m[2] or m[3]) for m in bul if m[1] == 'n'}
+    k |= html.k - SABIT
+    k |= {coz(m[1]) for m in rs_k.finditer(rs)}
+    # a call whose text is not one plain literal (a variable, a template, a joined string, a raw string) never finds its translation
     def kacan(metin, desen, cagri):
         tamam = {m.start() for m in desen.finditer(metin)}
         return [metin[m.start():m.start() + 70] for m in re.finditer(cagri, metin) if m.start() not in tamam]
-    kacak = kacan(ui, ui_k, r'\bL[fn]?\(\s*[\'"`]') + kacan(rs, rs_k, r'\bl\(\s*(?:"|r#)')
+    kacak = kacan(ui, ui_k, r'\bL[fn]?\((?!\))') + kacan(rs, rs_k, r'(?<!fn )\bl\((?!\))')
+    # @ and lower-case letters at the end are dropped on screen: only next to the plain text, so no text loses its end by accident
+    kacak += sorted(x for x in k if re.search('@[a-z]+$', x) and re.sub('@[a-z]+$', '', x) not in k)
     return {x for x in k if x.strip() and re.search('[A-Za-z]', x)}, sayili, kacak
 
 
@@ -58,11 +83,11 @@ PLURAL = {'pl': ('one', 'few', 'many'), 'es': ('one',)}  # Ln texts: the forms I
 
 
 def oku(d):
-    return json.load(open(os.path.join(KOK, 'src', 'dil', d + '.json'), encoding='utf-8'))
+    return json.load(open(os.path.join(KOK, 'src', 'lang', d + '.json'), encoding='utf-8'))
 
 
 def yaz(d, v):
-    with open(os.path.join(KOK, 'src', 'dil', d + '.json'), 'w', encoding='utf-8', newline='\n') as f:
+    with open(os.path.join(KOK, 'src', 'lang', d + '.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(dict(sorted(v.items(), key=lambda x: x[0].lower())), f, ensure_ascii=False, indent=0)
         f.write('\n')
 

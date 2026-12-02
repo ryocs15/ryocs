@@ -31,11 +31,11 @@ export const simge = (e: CalEvent) => {
   return s.i !== undefined ? s.i : TUR[tur(e)] || '';
 };
 export const TUR_AD: Record<string, string> = {
-  dogum: L('Doğum günleri', 'Birthdays'),
-  yildonumu: L('Yıldönümleri', 'Anniversaries'),
-  onemli: L('Önemli tarihler', 'Important dates'),
-  tatil: L('Tatiller', 'Holidays'),
-  diger: L('Diğer etkinlikler', 'Other events'),
+  dogum: L('Birthdays'),
+  yildonumu: L('Anniversaries'),
+  onemli: L('Important dates'),
+  tatil: L('Holidays'),
+  diger: L('Other events'),
 };
 export const PALET = [
   '#8fb996',
@@ -84,7 +84,7 @@ export function stilSec(
   let c = s.c,
     i = s.i;
   const d: DialogEl = pencere(
-    `<div class="ic"><div class="dh"><h1>${esc(baslik)}</h1><button class="rb" data-kapat aria-label="${L('Kapat', 'Close')}" title="${L('Kapat (Esc)', 'Close (Esc)')}">${SVG(IKON.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Renk</h3><div class="palet">', '</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALET.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Renk', 'Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Simge</h3><div class="simgeler">', '</div>\n    <h3>Icon</h3><div class="simgeler">')}${SIMGE.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Simge ', 'Icon ') + x : L('Simge yok', 'No icon')}"${x ? '' : L(' title="Simge yok"', ' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Varsayılana dön</button><button class="btn ana" data-tamam>Kaydet</button></div></div>', '</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
+    `<div class="ic"><div class="dh"><h1>${esc(baslik)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALET.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${SIMGE.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
   );
   const ciz = () => {
     const r = c || ornek.c,
@@ -131,10 +131,10 @@ export function stilYaz(alan: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') 
 }
 export async function evStil(e: CalEvent) {
   const ts = A('stil')?.tur?.[tur(e) || 'diger'] || {};
-  const v = await stilSec(L('Renk ve simge', 'Color and icon'), A('stil')?.ev?.[evAnahtar(e)] || {}, {
+  const v = await stilSec(L('Color and icon'), A('stil')?.ev?.[evAnahtar(e)] || {}, {
     c: ts.c || RENK[tur(e)] || RENK[''],
     i: ts.i ?? TUR[tur(e)] ?? '',
-    ad: e.summary || L('(başlıksız)', '(untitled)'),
+    ad: e.summary || L('(untitled)'),
   });
   if (v) stilYaz('ev', evAnahtar(e), v);
   const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);

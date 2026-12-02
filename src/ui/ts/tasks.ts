@@ -31,10 +31,8 @@ export function ciz() {
   $('#suzEt').innerHTML = SUZ[suz] + SVG(IKON.kapat);
   $('#sonBtn').hidden = !g;
   if (!g) sonAc(false);
-  $('#yeni').placeholder = g
-    ? L('Yeni görev (Ctrl+N)', 'New task (Ctrl+N)')
-    : L('Yeni alışkanlık (Ctrl+N)', 'New habit (Ctrl+N)');
-  $('#yeni').setAttribute('aria-label', g ? L('Yeni görev', 'New task') : L('Yeni alışkanlık', 'New habit'));
+  $('#yeni').placeholder = g ? L('New task (Ctrl+N)') : L('New habit (Ctrl+N)');
+  $('#yeni').setAttribute('aria-label', g ? L('New task') : L('New habit'));
   if (g) gorevCiz();
   else aliskanlikCiz();
   notSay();
@@ -51,8 +49,8 @@ export function gorevEk() {
     const gec = S.todos.filter((t) => !t.d && t.due && new Date(t.due) < new Date()).length;
     h =
       `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(tam / l.length) * 100} 100"/></svg>` +
-      `<div><b>${tam}/${l.length}</b><small>${bt.length ? L('bugünkü görev tamamlandı', "of today's tasks done") : L('görev tamamlandı', 'tasks done')}</small>${gec && suz !== 'geciken' ? `<button class="cip" data-gec>${gec}${Ln(' gecikmiş görevi göster</button>', ' overdue tasks</button>', gec, ' overdue task</button>')}` : ''}</div></div>` +
-      `${L('<div><h3>Son 7 günde tamamlanan</h3>', '<div><h3>Completed in the last 7 days</h3>')}${bar7(S.biten, L('görev', 'tasks'))}</div>`;
+      `<div><b>${tam}/${l.length}</b><small>${bt.length ? L("of today's tasks done") : L('tasks done')}</small>${gec && suz !== 'geciken' ? `<button class="cip" data-gec>${gec}${Ln(' overdue tasks</button>', gec, ' overdue task</button>')}` : ''}</div></div>` +
+      `${L('<div><h3>Completed in the last 7 days</h3>')}${bar7(S.biten, L('tasks'))}</div>`;
   }
   ekYaz('#gorevEk', h);
 }
@@ -68,7 +66,7 @@ export function gorevCiz() {
     const al = t.alt || [],
       ab = al.filter((a) => a.d).length;
     return (
-      `<div class="row${t.d ? ' done' : ''}${t === yeniGorev ? ' yeni' : ''}" data-r="${i}" draggable="${tasinir}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Geri al', 'Undo') : L('Tamamla', 'Complete')}: ${esc(t.t)} (${p.ad})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${al.length ? `<small class="altSay${ab === al.length ? ' tam' : ''}">${ab}/${al.length}</small>` : ''}${zs}<button class="x" data-x="${i}${L('" aria-label="Sil: ', '" aria-label="Delete: ')}${esc(t.t)}${L('" title="Sil">', '" title="Delete">')}${SVG(IKON.kapat)}</button></div>` +
+      `<div class="row${t.d ? ' done' : ''}${t === yeniGorev ? ' yeni' : ''}" data-r="${i}" draggable="${tasinir}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Undo') : L('Complete')}: ${esc(t.t)} (${p.ad})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${al.length ? `<small class="altSay${ab === al.length ? ' tam' : ''}">${ab}/${al.length}</small>` : ''}${zs}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(IKON.kapat)}</button></div>` +
       (al.length
         ? `<div class="alt${t.d ? ' done' : ''}" data-ar="${i}">${al.map((a, j) => `<div class="altO${a.d ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.d}" aria-label="${esc(a.t)}"></button><span>${esc(a.t)}</span></div>`).join('')}</div>`
         : '')
@@ -77,7 +75,7 @@ export function gorevCiz() {
   const html = S.todos.map((t, i) => (gorunur(t) ? satir(t, i) : '')).join('');
   $('#todos').innerHTML =
     html ||
-    `<p class="m">${ara() || suz !== 'tumu' ? L('Eşleşen görev yok.', 'No matching tasks.') : L('Liste boş. Aşağıdan ekleyin.', 'The list is empty. Add one below.')}</p>`;
+    `<p class="m">${ara() || suz !== 'tumu' ? L('No matching tasks.') : L('The list is empty. Add one below.')}</p>`;
   if (yeniGorev) {
     $('#todos .yeni')?.scrollIntoView({ block: 'nearest' });
     yeniGorev = null;
@@ -124,10 +122,7 @@ export function sayac() {
           ? S.todos.filter((t) => t.d).length + '/' + S.todos.length
           : ''
         : S.aliskanlik.length
-          ? L('bugün ', 'today ') +
-            S.aliskanlik.filter((h) => h.g?.[gunStr(new Date())]).length +
-            '/' +
-            S.aliskanlik.length
+          ? L('today ') + S.aliskanlik.filter((h) => h.g?.[gunStr(new Date())]).length + '/' + S.aliskanlik.length
           : '';
   if (e.textContent === y) return;
   const once = e.textContent;
@@ -151,7 +146,7 @@ export function isaretle(i: number) {
     if (t.alt) for (const a of t.alt) a.d = false; // the next time starts with its subtasks open
     ciz();
     kaydet();
-    return tost(L('Sonraki: ', 'Next: ') + kisaTarih(new Date(t.due)), L('Geri al', 'Undo'), () => {
+    return tost(L('Next: ') + kisaTarih(new Date(t.due)), L('Undo'), () => {
       t.due = eski.due;
       if (eski.n) t.n = eski.n;
       if (eski.alt) t.alt = eski.alt;
@@ -170,10 +165,7 @@ export function isaretle(i: number) {
       void r.offsetWidth;
       r.classList.add('bitti');
     } // ✓ and dot bounce
-    (r.firstChild as HTMLElement).setAttribute(
-      'aria-label',
-      (t.d ? L('Geri al', 'Undo') : L('Tamamla', 'Complete')) + ': ' + t.t,
-    );
+    (r.firstChild as HTMLElement).setAttribute('aria-label', (t.d ? L('Undo') : L('Complete')) + ': ' + t.t);
     r.querySelector('small')?.classList.toggle('gec', !t.d && new Date(t.due!) < new Date());
   }
   if (suz !== 'tumu') setTimeout(ciz, animMs(400));
@@ -189,7 +181,7 @@ export function sil(i: number) {
     S.todos.splice(k, 1);
     ciz();
     kaydet();
-    tost(L('Görev silindi', 'Task deleted'), L('Geri al', 'Undo'), () => {
+    tost(L('Task deleted'), L('Undo'), () => {
       S.todos.splice(Math.min(k, S.todos.length), 0, t);
       yeniGorev = t;
       ciz();
@@ -207,15 +199,15 @@ export function tasi(a: number, b: number) {
 }
 export async function duzenle(i: number) {
   const t = S.todos[i],
-    v = await sor(L('Görevi düzenle', 'Edit task'), [
-      { ad: L('Görev', 'Task'), v: t.t, zorunlu: 1 },
-      { ad: L('Hatırlatma zamanı (isteğe bağlı)', 'Reminder time (optional)'), tip: 'datetime-local', v: t.due },
-      { ad: L('Öncelik', 'Priority'), secenek: Object.fromEntries(P.map((p, k) => [k, p.ad])), v: t.p || 0 },
-      { ad: L('Tekrar', 'Repeat'), secenek: TEK, v: tekGun(t.tek) ? '' : t.tek || '' },
+    v = await sor(L('Edit task'), [
+      { ad: L('Task'), v: t.t, zorunlu: 1 },
+      { ad: L('Reminder time (optional)'), tip: 'datetime-local', v: t.due },
+      { ad: L('Priority'), secenek: Object.fromEntries(P.map((p, k) => [k, p.ad])), v: t.p || 0 },
+      { ad: L('Repeat'), secenek: TEK, v: tekGun(t.tek) ? '' : t.tek || '' },
       {
-        ad: L('Ya da belirli günler', 'Or specific days'),
+        ad: L('Or specific days'),
         v: tekGun(t.tek) ? tekAd(t.tek).slice(4) : '',
-        ipucu: L('ör. Pzt, Çar, Cum', 'e.g. Mon, Wed, Fri'),
+        ipucu: L('e.g. Mon, Wed, Fri'),
       },
     ]);
   if (!v || !v[0]) return;
@@ -251,24 +243,17 @@ export const gorevMenu = (x: number, y: number, i: number) => {
       kaydet();
     };
   menu(x, y, [
-    [
-      t.d
-        ? L('Geri al', 'Undo')
-        : t.tek
-          ? L('Tamamla (sonrakine geç)', 'Complete (move to next)')
-          : L('Tamamla', 'Complete'),
-      () => isaretle(i),
-    ],
-    [L('Düzenle…', 'Edit…'), () => duzenle(i)],
-    [L('Alt görev ekle…', 'Add subtask…'), () => altEkle(i)],
+    [t.d ? L('Undo') : t.tek ? L('Complete (move to next)') : L('Complete'), () => isaretle(i)],
+    [L('Edit…'), () => duzenle(i)],
+    [L('Add subtask…'), () => altEkle(i)],
     null,
-    [L('Öncelik', 'Priority'), P.map((p, k) => [p.ad, oncelik(k), (t.p || 0) === k ? 'sec' : ''])],
+    [L('Priority'), P.map((p, k) => [p.ad, oncelik(k), (t.p || 0) === k ? 'sec' : ''])],
     ...grup(
-      L('Hatırlatıcı', 'Reminder'),
-      t.due && !t.d && [L('1 saat ertele', 'Snooze 1 hour'), () => ertele(t, 'saat')],
-      t.due && !t.d && [L('Yarına ertele', 'Snooze until tomorrow'), () => ertele(t, 'yarin')],
+      L('Reminder'),
+      t.due && !t.d && [L('Snooze 1 hour'), () => ertele(t, 'saat')],
+      t.due && !t.d && [L('Snooze until tomorrow'), () => ertele(t, 'yarin')],
       t.due && [
-        L('Hatırlatıcıyı kaldır', 'Remove reminder'),
+        L('Remove reminder'),
         () => {
           delete t.due;
           delete t.n;
@@ -279,12 +264,12 @@ export const gorevMenu = (x: number, y: number, i: number) => {
       ],
     ),
     ...grup(
-      L('Sıra', 'Order'),
-      i > 0 && [L('Yukarı taşı', 'Move up'), () => tasi(i, i - 1)],
-      i < S.todos.length - 1 && [L('Aşağı taşı', 'Move down'), () => tasi(i, i + 1)],
+      L('Order'),
+      i > 0 && [L('Move up'), () => tasi(i, i - 1)],
+      i < S.todos.length - 1 && [L('Move down'), () => tasi(i, i + 1)],
     ),
     null,
-    [L('Sil', 'Delete'), () => sil(i), 'teh'],
+    [L('Delete'), () => sil(i), 'teh'],
     null,
     kartAltMenu('gorevler'),
   ]);
@@ -305,16 +290,16 @@ export function ertele(t: Todo, ne: string) {
   delete t.n;
   ciz();
   kaydet();
-  tost(L('Ertelendi: ', 'Snoozed: ') + kisaTarih(d));
+  tost(L('Snoozed: ') + kisaTarih(d));
 }
 // the row under the pointer; a task's subtask list counts as the task
 export const hedefSatir = (e: Event) =>
   (e.target as Element).closest<HTMLElement>('[data-r]') ||
   $(`#todos [data-r="${(e.target as Element).closest<HTMLElement>('[data-ar]')?.dataset.ar}"]`);
 export const SUZ: Record<string, string> = {
-  tumu: L('Tümü', 'All'),
-  bugun: L('Bugün', 'Today'),
-  geciken: L('Geciken', 'Overdue'),
+  tumu: L('All'),
+  bugun: L('Today'),
+  geciken: L('Overdue'),
 };
 export function sonAc(ac: boolean) {
   $('#son').hidden = !ac;
@@ -416,13 +401,12 @@ export function initTasks() {
   $('#tmenu').onclick = (e) => {
     if (!S) return;
     const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (sekme !== 'gorev')
-      return menu(b.right - 190, b.bottom + 6, [[L('Yeni alışkanlık', 'New habit'), () => $('#yeni').focus()]]);
+    if (sekme !== 'gorev') return menu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#yeni').focus()]]);
     const eski = S.todos,
       biten = eski.filter((t) => t.d).length;
     menu(b.right - 190, b.bottom + 6, [
       ...Object.keys(SUZ).map((v): MenuItem => [
-        L('Göster: ', 'Show: ') + SUZ[v],
+        L('Show: ') + SUZ[v],
         () => {
           suz = v;
           ciz();
@@ -431,7 +415,7 @@ export function initTasks() {
       ]),
       null,
       [
-        L('Tümünü tamamla', 'Complete all'),
+        L('Complete all'),
         () => {
           let n = 0;
           for (const t of S.todos)
@@ -445,13 +429,13 @@ export function initTasks() {
         },
       ], // counted for the 7-day chart like single ones
       [
-        L('Önceliğe göre sırala', 'Sort by priority'),
+        L('Sort by priority'),
         () => {
           const o = S.todos.slice();
           S.todos.sort((a, b) => (b.p || 0) - (a.p || 0) || (a.d as unknown as number) - (b.d as unknown as number));
           ciz();
           kaydet();
-          tost(L('Sıralandı', 'Sorted'), L('Geri al', 'Undo'), () => {
+          tost(L('Sorted'), L('Undo'), () => {
             S.todos = o;
             ciz();
             kaydet();
@@ -460,13 +444,13 @@ export function initTasks() {
       ],
       null,
       [
-        `${L('Tamamlananları temizle (', 'Clear completed (')}${biten})`,
+        `${L('Clear completed (')}${biten})`,
         () => {
-          if (!biten) return tost(L('Tamamlanmış görev yok', 'No completed tasks'));
+          if (!biten) return tost(L('No completed tasks'));
           S.todos = eski.filter((t) => !t.d);
           ciz();
           kaydet();
-          tost(biten + Ln(' görev silindi', ' tasks deleted', biten, ' task deleted'), L('Geri al', 'Undo'), () => {
+          tost(biten + Ln(' tasks deleted', biten, ' task deleted'), L('Undo'), () => {
             S.todos = eski;
             ciz();
             kaydet();
@@ -497,7 +481,7 @@ export function initTasks() {
     if (suz !== 'tumu') suz = 'tumu'; // yeni görev süzgeçte gizli kalmasın
     const c = due ? { t } : gorevCoz(t); // a date typed in the text, unless one was picked
     S.todos.push((yeniGorev = due ? { t, d: false, due } : c.due ? { t: c.t, d: false, due: c.due } : { t, d: false }));
-    if (c.due) tost(L('Hatırlatma: ', 'Reminder: ') + kisaTarih(new Date(c.due)));
+    if (c.due) tost(L('Reminder: ') + kisaTarih(new Date(c.due)));
     $('#yeni').value = '';
     sonAc(false);
     ciz();

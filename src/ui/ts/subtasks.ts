@@ -14,15 +14,15 @@ export function altIsaretle(i: number, j: number) {
 export async function altEkle(i: number) {
   const t = S.todos[i],
     v = await sor(
-      L('Alt görev ekle', 'Add subtask'),
+      L('Add subtask'),
       [
         {
-          ad: L('Alt görev', 'Subtask'),
+          ad: L('Subtask'),
           zorunlu: 1,
-          ipucu: L('Birden çok için virgülle ayır', 'Separate several with commas'),
+          ipucu: L('Separate several with commas'),
         },
       ],
-      L('Ekle', 'Add'),
+      L('Add'),
     );
   const l = (v?.[0] || '')
     .split(',')
@@ -38,13 +38,11 @@ export function altMenu(x: number, y: number, i: number, j: number) {
     a = t?.alt?.[j];
   if (!a) return;
   menu(x, y, [
-    [a.d ? L('Geri al', 'Undo') : L('Tamamla', 'Complete'), () => altIsaretle(i, j)],
+    [a.d ? L('Undo') : L('Complete'), () => altIsaretle(i, j)],
     [
-      L('Düzenle…', 'Edit…'),
+      L('Edit…'),
       async () => {
-        const v = await sor(L('Alt görevi düzenle', 'Edit subtask'), [
-          { ad: L('Alt görev', 'Subtask'), v: a.t, zorunlu: 1 },
-        ]);
+        const v = await sor(L('Edit subtask'), [{ ad: L('Subtask'), v: a.t, zorunlu: 1 }]);
         if (v?.[0]) {
           a.t = v[0].slice(0, 200);
           ciz();
@@ -54,7 +52,7 @@ export function altMenu(x: number, y: number, i: number, j: number) {
     ],
     null,
     [
-      L('Sil', 'Delete'),
+      L('Delete'),
       () => {
         const el = $(`#todos [data-ao="${i}:${j}"]`);
         const bitir = () => {

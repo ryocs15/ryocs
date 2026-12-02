@@ -102,17 +102,17 @@ export function komutlar(): [string, string, () => unknown][] {
   const koyu = K.dataset.theme === 'dark';
   return [
     [
-      L('Yeni görev', 'New task'),
-      L('görev ekle yapılacak', 'add task todo'),
+      L('New task'),
+      L('add task todo'),
       () => {
         if (sekme !== 'gorev') $('#sekme [data-v=gorev]')!.click();
         $('#yeni').focus();
       },
     ],
-    [L('Yeni not', 'New note'), L('not ekle', 'add note'), () => $('#nsek [data-n="+"]')!.click()],
+    [L('New note'), L('add note'), () => $('#nsek [data-n="+"]')!.click()],
     [
-      L('Etkinlik ekle', 'Add event'),
-      L('takvim etkinlik', 'calendar event'),
+      L('Add event'),
+      L('calendar event'),
       () =>
         gBagli
           ? ayGit(0).then(() => {
@@ -122,18 +122,18 @@ export function komutlar(): [string, string, () => unknown][] {
               formCiz();
               $('#etkAd')?.focus();
             })
-          : tost(L('Önce Google Takvim’i bağlayın', 'Connect Google Calendar first')),
+          : tost(L('Connect Google Calendar first')),
     ],
     [
-      L('Önemli tarih ekle', 'Add important date'),
-      L('doğum günü yıldönümü', 'birthday anniversary'),
-      () => (gBagli ? onemliEkle() : tost(L('Önce Google Takvim’i bağlayın', 'Connect Google Calendar first'))),
+      L('Add important date'),
+      L('birthday anniversary'),
+      () => (gBagli ? onemliEkle() : tost(L('Connect Google Calendar first'))),
     ],
-    [L('Uygulama ekle', 'Add app'), L('oyun kısayol', 'game shortcut'), () => uygEkle()],
-    [L('Bugüne git', 'Go to today'), L('takvim bugün', 'calendar today'), () => ayGit(0)],
+    [L('Add app'), L('game shortcut'), () => uygEkle()],
+    [L('Go to today'), L('calendar today'), () => ayGit(0)],
     [
-      koyu ? L('Açık temaya geç', 'Switch to light theme') : L('Koyu temaya geç', 'Switch to dark theme'),
-      L('tema gece gündüz', 'theme night day'),
+      koyu ? L('Switch to light theme') : L('Switch to dark theme'),
+      L('theme night day'),
       () => {
         S.tema = koyu ? '' : 'dark';
         const k = $('#ara').getBoundingClientRect();
@@ -142,40 +142,24 @@ export function komutlar(): [string, string, () => unknown][] {
       },
     ],
     [
-      A('cam') ? L('Cam görünümü kapat', 'Turn off glass look') : L('Cam görünümü aç', 'Turn on glass look'),
-      L('cam tema skin', 'glass theme skin'),
+      A('cam') ? L('Turn off glass look') : L('Turn on glass look'),
+      L('glass theme skin'),
       () => {
         S.ayar.cam = !A('cam');
         temaGecis();
         kaydet();
       },
     ],
-    [
-      O.bitis ? L('Odağı duraklat', 'Pause focus') : L('Odak başlat', 'Start focus'),
-      L('pomodoro odak zamanlayıcı', 'pomodoro focus timer'),
-      () => $('#obas').click(),
-    ],
-    [
-      L('Haftalık özet', 'Weekly summary'),
-      L('özet hafta rapor istatistik', 'summary week report stats'),
-      () => haftaOzet(),
-    ],
+    [O.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#obas').click()],
+    [L('Weekly summary'), L('summary week report stats'), () => haftaOzet()],
     ...((A('gelistirici')
       ? [
-          [
-            L('Kare hızını ölç', 'Measure the frame rate'),
-            L('fps animasyon takılma geliştirici', 'fps animation stutter developer'),
-            () => kareOlc(),
-          ],
-          [
-            L('Yerleşimi denetle', 'Check the layout'),
-            L('kart çakışma üst üste geliştirici', 'card overlap developer'),
-            () => yerOlc(),
-          ],
+          [L('Measure the frame rate'), L('fps animation stutter developer'), () => kareOlc()],
+          [L('Check the layout'), L('card overlap developer'), () => yerOlc()],
         ]
       : []) as [string, string, () => unknown][]),
-    [L('Ayarlar', 'Settings'), L('ayar seçenek', 'settings options'), () => ayarAc()],
-    [L('Yenile', 'Refresh'), L('güncelle', 'update reload'), () => hepsi()],
+    [L('Settings'), L('settings options'), () => ayarAc()],
+    [L('Refresh'), L('update reload'), () => hepsi()],
   ];
 }
 export interface AraHit {
@@ -202,19 +186,19 @@ export function araHesapla(qHam: string) {
     if (l.length) gruplar.push([ad, l]);
   };
   grup(
-    L('Uygulamalar', 'Apps'),
+    L('Apps'),
     S.uygulamalar.map((u, i) => ({
       p: puan(u.ad),
       si: u.simge
         ? `<img class="si" src="${esc(u.simge)}" alt="">`
         : `<i class="si" style="background:${harfRenk(u.ad)};color:#fff">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`,
       ad: eslesmeIsaretle(u.ad, q),
-      alt: L('Aç', 'Open'),
+      alt: L('Open'),
       fn: () => uygAc(i),
     })),
   );
   grup(
-    L('Komutlar', 'Commands'),
+    L('Commands'),
     komutlar().map(([ad, ek, fn]) => ({
       p: Math.max(puan(ad), puan(ek) - 1),
       si: simgeSvg('komut'),
@@ -225,7 +209,7 @@ export function araHesapla(qHam: string) {
     4,
   );
   grup(
-    L('Görevler', 'Tasks'),
+    L('Tasks'),
     S.todos.map((t, i) => {
       const a = puan(t.t) < 0 && t.alt?.find((a) => katla(a.t).includes(q)); // found by a subtask: shown under the task
       return {
@@ -234,7 +218,7 @@ export function araHesapla(qHam: string) {
         ad: a ? esc(t.t) : eslesmeIsaretle(t.t, q),
         alt: a
           ? eslesmeIsaretle(a.t, q)
-          : (t.d ? L('Tamamlandı', 'Completed') : '') +
+          : (t.d ? L('Completed') : '') +
             (t.due
               ? (t.d ? ' · ' : '') + new Date(t.due).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })
               : ''),
@@ -243,7 +227,7 @@ export function araHesapla(qHam: string) {
     }),
   );
   grup(
-    L('Alışkanlıklar', 'Habits'),
+    L('Habits'),
     S.aliskanlik.map((h, i) => ({
       p: puan(h.ad),
       si: simgeSvg('aliskanlik'),
@@ -254,7 +238,7 @@ export function araHesapla(qHam: string) {
     3,
   );
   grup(
-    L('Notlar', 'Notes'),
+    L('Notes'),
     S.notlar.map((n, k) => {
       const pa = puan(n.ad),
         pm = katla(n.metin).includes(q) ? 1 : -1;
@@ -270,7 +254,7 @@ export function araHesapla(qHam: string) {
   const gor = new Set(),
     ev = [...ileri, ...evler].filter((e) => e.start && !gor.has(e.id + e._t) && gor.add(e.id + e._t));
   grup(
-    L('Etkinlikler', 'Events'),
+    L('Events'),
     ev.map((e) => ({
       p: Math.max(puan(e.summary), e.location && puan(e.location) >= 0 ? 0.5 : -1),
       si: simgeSvg('etkinlik'),
@@ -287,7 +271,7 @@ export function araHesapla(qHam: string) {
     })),
   );
   grup(
-    L('Bağlantılar', 'Links'),
+    L('Links'),
     S.links.map((l, i) => ({
       p: Math.max(puan(l.a), puan(l.u) - 1),
       si: simgeSvg('baglanti'),
@@ -328,9 +312,8 @@ export function araCiz() {
                 .join(''),
           )
           .join('')
-      : `<p class="m" style="padding:6px 10px">${L('“', 'No results for “')}${esc(q)}${L('” için sonuç yok.</p>', '”.</p>')}`) +
+      : `<p class="m" style="padding:6px 10px">${L('No results for “')}${esc(q)}${L('”.</p>')}`) +
     L(
-      '<div class="ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></div>',
       '<div class="ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>',
     );
   const r = $('#ara').getBoundingClientRect();

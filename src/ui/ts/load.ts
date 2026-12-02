@@ -34,12 +34,12 @@ export async function veriKurtar(m: string) {
   const y = await api('/api/backups/list?acilan=1'),
     l = y.durum === 'ok' ? y.veri : []; // only backups that open here (after a Windows reinstall none do)
   const d = pencere(
-    `<div class="ic" id="kurtar"><h1>${L('Veriler açılamadı', 'Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
+    `<div class="ic" id="kurtar"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
       (l.length
-        ? `<label>${L('Yedekten geri yükle', 'Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('')}</select></label>`
-        : `<p class="m">${L('Bu Windows hesabında açılabilen yedek yok. Dışa aktardığın bir dosya varsa içe aktar.', 'No backup opens in this Windows account. If you have an exported file, import it.')}</p>`) +
-      `<div class="db"><button class="btn" data-k="klasor">${L('Klasörü aç', 'Open folder')}</button><button class="btn" data-k="ice">${L('Dosyadan içe aktar', 'Import a file')}</button>` +
-      (l.length ? `<button class="btn ana" data-k="yedek">${L('Geri yükle', 'Restore')}</button>` : '') +
+        ? `<label>${L('Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('')}</select></label>`
+        : `<p class="m">${L('No backup opens in this Windows account. If you have an exported file, import it.')}</p>`) +
+      `<div class="db"><button class="btn" data-k="klasor">${L('Open folder')}</button><button class="btn" data-k="ice">${L('Import a file')}</button>` +
+      (l.length ? `<button class="btn ana" data-k="yedek">${L('Restore')}</button>` : '') +
       '</div></div>',
   );
   d.onclick = (e) => {
@@ -110,38 +110,23 @@ export function turGoster() {
   S.ayar.tur = 1;
   kaydet();
   pencere(
-    `<div class="ic"><h1>${L('Birkaç ipucu', 'A few tips')}</h1><ul class="tur">${[
-      L(
-        'Kartları başlıklarından sürükleyip taşı; aralarındaki boşluğu sürükleyerek boyutlarını değiştir.',
-        'Drag a card by its title to move it; drag the gap between cards to resize them.',
-      ),
-      L(
-        'Ctrl+F ile uygulamaları, görevleri, notları, etkinlikleri ve komutları ara.',
-        'Press Ctrl+F to search apps, tasks, notes, events and commands.',
-      ),
-      L(
-        'Bir kartta boş bir yere sağ tıklayınca o kartın ayarları açılır.',
-        'Right-click an empty spot on a card to open its settings.',
-      ),
-      L(
-        'Google Takvim, Gmail ve Spotify için Ayarlar → Hesaplar.',
-        'Connect Google Calendar, Gmail and Spotify in Settings → Accounts.',
-      ),
+    `<div class="ic"><h1>${L('A few tips')}</h1><ul class="tur">${[
+      L('Drag a card by its title to move it; drag the gap between cards to resize them.'),
+      L('Press Ctrl+F to search apps, tasks, notes, events and commands.'),
+      L('Right-click an empty spot on a card to open its settings.'),
+      L('Connect Google Calendar, Gmail and Spotify in Settings → Accounts.'),
     ]
       .map((t) => `<li>${t}</li>`)
-      .join('')}</ul><div class="db"><button class="btn ana" data-kapat>${L('Anladım', 'Got it')}</button></div></div>`,
+      .join('')}</ul><div class="db"><button class="btn ana" data-kapat>${L('Got it')}</button></div></div>`,
   );
   $('#sor [data-kapat]')!.focus();
 }
 export async function adSor() {
   const v = await sor(
-    L('Hoş geldin', 'Welcome'),
-    [{ ad: L('Adın', 'Your name'), ipucu: L('Sana nasıl hitap edelim?', 'What should we call you?') }],
-    L('Başla', 'Start'),
-    L(
-      'RYOCS seni adınla selamlasın. Sonradan Ayarlar → Profil’den değiştirebilirsin.',
-      'RYOCS will greet you by name. You can change it later in Settings → Profile.',
-    ),
+    L('Welcome'),
+    [{ ad: L('Your name'), ipucu: L('What should we call you?') }],
+    L('Start@welcome'),
+    L('RYOCS will greet you by name. You can change it later in Settings → Profile.'),
   );
   adKaydet(v?.[0]);
   setTimeout(turGoster, animMs(200));

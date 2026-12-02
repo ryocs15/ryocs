@@ -23,7 +23,7 @@ export function hatirlat() {
   let degisti = false;
   for (const t of S.todos)
     if (t.due && !t.d && !t.n && new Date(t.due) <= simdi) {
-      bildir(t.tek ? L('Hatırlatıcı · ', 'Reminder · ') + tekAd(t.tek) : L('Hatırlatıcı', 'Reminder'), t.t);
+      bildir(t.tek ? L('Reminder · ') + tekAd(t.tek) : L('Reminder'), t.t);
       t.n = true;
       degisti = true;
     }
@@ -37,7 +37,7 @@ export function hatirlat() {
         k = b - (simdi as DateN);
       if (k > 0 && k <= etkDk() * 6e4 && !bildirilen.has(e.id + e.start.dateTime)) {
         bildirilen.add(e.id + e.start.dateTime);
-        bildir(L('Yaklaşan etkinlik', 'Upcoming event'), `${e.summary || L('(başlıksız)', '(untitled)')} · ${saat(b)}`);
+        bildir(L('Upcoming event'), `${e.summary || L('(untitled)')} · ${saat(b)}`);
       }
     }
   ozet();
@@ -68,17 +68,16 @@ export function havaUyar() {
     tr = havaTur(d.weather_code?.[0]),
     aq = havaV!.kalite?.european_aqi as number,
     u: string[] = [];
-  if (tr === 'firtina') u.push(L('gök gürültülü fırtına', 'thunderstorms'));
-  else if (tr === 'kar') u.push(L('kar', 'snow'));
-  if (y >= 60) u.push(L('yağış olasılığı ', 'rain chance ') + yz(y));
-  if (typeof mn === 'number' && mn <= (f ? 32 : 0))
-    u.push(`${L('don bekleniyor (en düşük ', 'frost expected (low ')}${Math.round(mn)}°)`);
-  if (rz >= (f ? 37 : 60)) u.push(L('kuvvetli rüzgâr (', 'strong gusts (') + Math.round(rz) + hizB(havaV!) + ')');
-  if (mx >= (f ? 95 : 35)) u.push(`${L('aşırı sıcak (en yüksek ', 'extreme heat (high ')}${Math.round(mx)}°)`);
-  if (aq > 60) u.push(L('hava kalitesi ', 'air quality ') + aqiAd(aq).toLocaleLowerCase(LOC));
+  if (tr === 'firtina') u.push(L('thunderstorms'));
+  else if (tr === 'kar') u.push(L('snow'));
+  if (y >= 60) u.push(L('rain chance ') + yz(y));
+  if (typeof mn === 'number' && mn <= (f ? 32 : 0)) u.push(`${L('frost expected (low ')}${Math.round(mn)}°)`);
+  if (rz >= (f ? 37 : 60)) u.push(L('strong gusts (') + Math.round(rz) + hizB(havaV!) + ')');
+  if (mx >= (f ? 95 : 35)) u.push(`${L('extreme heat (high ')}${Math.round(mx)}°)`);
+  if (aq > 60) u.push(L('air quality ') + aqiAd(aq).toLocaleLowerCase(LOC));
   S.havaUyari = g;
   kaydet();
-  if (u.length) bildir(L('Hava uyarısı', 'Weather alert'), L('Bugün ', 'Today ') + u.join(', ') + '.');
+  if (u.length) bildir(L('Weather alert'), L('Today ') + u.join(', ') + '.');
 }
 // Evening note: once a day after 18:00, tomorrow's weather in the main city
 export function havaAksam() {
@@ -91,9 +90,9 @@ export function havaAksam() {
   S.havaAksam = g;
   kaydet();
   bildir(
-    L('Yarın · ', 'Tomorrow · ') + havaV!.sehir,
+    L('Tomorrow · ') + havaV!.sehir,
     `${WMO[d.weather_code[1]] || ''}, ${Math.round(d.temperature_2m_max[1])}° / ${Math.round(d.temperature_2m_min[1])}°` +
-      (y >= 30 ? L(', yağış ', ', rain ') + yz(y) : '') +
+      (y >= 30 ? L(', rain ') + yz(y) : '') +
       '.',
   );
 }

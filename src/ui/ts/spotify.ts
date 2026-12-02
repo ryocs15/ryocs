@@ -16,10 +16,10 @@ export const IK: Record<string, string> = {
   pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
 };
 export const AD: Record<string, string> = {
-  previous: L('Önceki parça', 'Previous track'),
-  next: L('Sonraki parça', 'Next track'),
-  play: L('Oynat', 'Play'),
-  pause: L('Duraklat', 'Pause'),
+  previous: L('Previous track'),
+  next: L('Next track'),
+  play: L('Play'),
+  pause: L('Pause'),
 };
 export const dugme = (c: string) =>
   `<button class="rb" data-c="${c}" aria-label="${AD[c]}" title="${AD[c]}"><svg viewBox="0 0 24 24"><path d="${IK[c]}"/></svg></button>`;
@@ -67,10 +67,10 @@ export function spCiz(r: Reply, hata?: boolean | string) {
   $('[data-kart=spotify]')!.classList.toggle('calar', !!spPos?.on); // sound wave in the title
   const h =
     (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') +
-    `<div class="tr"><b${url ? ` data-u title="${L('Spotify’da aç', 'Open in Spotify')}"` : ''}>${esc(it ? it.name : L('Şu an çalan bir şey yok', 'Nothing is playing right now'))}</b><span>${esc(hata || (it ? alt : L("Spotify'ı bir cihazda açın", 'Open Spotify on a device')))}</span>` +
+    `<div class="tr"><b${url ? ` data-u title="${L('Open in Spotify')}"` : ''}>${esc(it ? it.name : L('Nothing is playing right now'))}</b><span>${esc(hata || (it ? alt : L('Open Spotify on a device')))}</span>` +
     (it
-      ? `<div class="ilerle" id="spIlerle" role="slider" tabindex="0" aria-label="${L('Şarkıda konum', 'Position in the track')}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div>` +
-        `<div class="spAlt"><small id="spZaman"></small><button class="spCihaz" title="${L('Cihaz, karışık çalma ve tekrar', 'Device, shuffle and repeat')}">${esc(spCihazYazi())}</button></div>`
+      ? `<div class="ilerle" id="spIlerle" role="slider" tabindex="0" aria-label="${L('Position in the track')}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div>` +
+        `<div class="spAlt"><small id="spZaman"></small><button class="spCihaz" title="${L('Device, shuffle and repeat')}">${esc(spCihazYazi())}</button></div>`
       : '') +
     `<div class="ctl">${dugme('previous')}${dugme(v && v.is_playing ? 'pause' : 'play')}${dugme('next')}${it?.uri ? `<button class="rb spBegen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ''}</div></div>`;
   if (h !== spSon) el.innerHTML = spSon = h; // do not touch if unchanged: the cover must not flicker
@@ -85,7 +85,7 @@ export function spCiz(r: Reply, hata?: boolean | string) {
   s.hidden = ses == null;
   if (ses != null && document.activeElement !== s && Date.now() > sesBekle) {
     s.value = ses;
-    s.title = L('Ses düzeyi: ', 'Volume: ') + yz(ses);
+    s.title = L('Volume: ') + yz(ses);
   }
   spIlerle();
 }
@@ -100,7 +100,7 @@ export async function spSira() {
       const l = (r.veri?.queue || []).slice(0, 5);
       if (l.length)
         h =
-          L('<div class="spSira"><h3>Sıradaki</h3>', '<div class="spSira"><h3>Up next</h3>') +
+          L('<div class="spSira"><h3>Up next</h3>') +
           l
             .map((t: any) => {
               const im = (t.album || t.show)?.images?.at(-1);
@@ -110,7 +110,6 @@ export async function spSira() {
           '</div>';
     } else if (/^40[13]/.test(r.durum))
       h = L(
-        '<p class="m">Sıradaki şarkıları görmek için Spotify’ı yeniden bağla. <button class="btn k" onclick="bagla(\'spotify\')">Yeniden bağla</button></p>',
         '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="bagla(\'spotify\')">Reconnect</button></p>',
       );
   }
@@ -142,20 +141,15 @@ export const spCihazYazi = () =>
   spDurum
     ? [
         spDurum.cihaz,
-        spDurum.shuffle && L('karışık', 'shuffle'),
-        spDurum.repeat === 'track'
-          ? L('tekrar: şarkı', 'repeat: track')
-          : spDurum.repeat === 'context' && L('tekrar', 'repeat'),
+        spDurum.shuffle && L('shuffle'),
+        spDurum.repeat === 'track' ? L('repeat: track') : spDurum.repeat === 'context' && L('repeat'),
       ]
         .filter(Boolean)
         .join(' · ')
     : '';
 export async function spKomut(c: string, b: unknown, tamam?: string) {
   const r = await api('/api/spotify/' + c, b || {});
-  if (r.durum !== 'ok')
-    tost(
-      L('Komut reddedildi (Premium ve açık bir cihaz gerekir)', 'Command refused (needs Premium and an active device)'),
-    );
+  if (r.durum !== 'ok') tost(L('Command refused (needs Premium and an active device)'));
   else if (tamam) tost(tamam);
   if (r.durum === 'ok') await new Promise((t) => setTimeout(t, 500)); // Spotify reports the new state a little later
   spSon = '';
@@ -171,26 +165,23 @@ export async function spMenu(x: number, y: number) {
     cihazlar =
       r.durum === 'ok' ? (r.veri?.devices || []).filter((d: any) => d.id && !d.is_active && !d.is_restricted) : [];
   const sonraki = {
-    off: ['context', L('Listeyi tekrarla', 'Repeat the list')],
-    context: ['track', L('Bu şarkıyı tekrarla', 'Repeat this track')],
-    track: ['off', L('Tekrarı kapat', 'Turn repeat off')],
-  }[spDurum.repeat] || ['off', L('Tekrarı kapat', 'Turn repeat off')];
+    off: ['context', L('Repeat the list')],
+    context: ['track', L('Repeat this track')],
+    track: ['off', L('Turn repeat off')],
+  }[spDurum.repeat] || ['off', L('Turn repeat off')];
   menu(x, y, [
-    L('Çalma', 'Playback'),
-    [
-      spDurum!.shuffle ? L('Karışık çalmayı kapat', 'Turn shuffle off') : L('Karışık çal', 'Shuffle'),
-      () => spKomut('shuffle', { on: !spDurum!.shuffle }),
-    ],
+    L('Playback'),
+    [spDurum!.shuffle ? L('Turn shuffle off') : L('Shuffle'), () => spKomut('shuffle', { on: !spDurum!.shuffle })],
     [sonraki[1], () => spKomut('repeat', { mod: sonraki[0] })],
     ...grup(
-      L('Cihaz', 'Device'),
+      L('Device'),
       ...cihazlar.map((d: any): MenuItem => [
-        L('Şurada çal: ', 'Play on ') + d.name,
-        () => spKomut('transfer', { id: d.id }, L('Çalma aktarıldı: ', 'Playback moved to ') + d.name),
+        L('Play on ') + d.name,
+        () => spKomut('transfer', { id: d.id }, L('Playback moved to ') + d.name),
       ]),
     ),
     spDurum.url ? null : 0,
-    spDurum.url ? [L('Spotify’da aç', 'Open in Spotify'), () => api('/api/open', { url: spDurum!.url })] : 0,
+    spDurum.url ? [L('Open in Spotify'), () => api('/api/open', { url: spDurum!.url })] : 0,
     null,
     kartAltMenu('spotify'),
   ]);
@@ -213,9 +204,7 @@ export function begenCiz() {
   if (!b) return;
   const on = !!spBegen.on;
   b.setAttribute('aria-pressed', on);
-  b.title = b.ariaLabel = on
-    ? L('Beğenilenlerden çıkar', 'Remove from Liked Songs')
-    : L('Beğenilenlere ekle', 'Add to Liked Songs');
+  b.title = b.ariaLabel = on ? L('Remove from Liked Songs') : L('Add to Liked Songs');
 }
 export async function spBegenOku(uri: string) {
   spBegen = { uri, on: null };
@@ -235,12 +224,7 @@ export async function spBegenDegistir() {
   begenCiz(); // shown at once; put back if Spotify refuses
   const r = await api('/api/spotify/' + (on ? 'begen' : 'begenme'), { uri });
   if (r.durum === 'ok') {
-    if (spBegen.uri === uri)
-      tost(
-        on
-          ? L('Beğenilen Şarkılar’a eklendi', 'Added to Liked Songs')
-          : L('Beğenilen Şarkılar’dan çıkarıldı', 'Removed from Liked Songs'),
-      );
+    if (spBegen.uri === uri) tost(on ? L('Added to Liked Songs') : L('Removed from Liked Songs'));
     return;
   }
   if (spBegen.uri === uri) {
@@ -249,11 +233,8 @@ export async function spBegenDegistir() {
   }
   tost(
     r.durum === 'izin_yok'
-      ? L(
-          'Beğenmek için Spotify’ı bir kez yeniden bağlayın (Ayarlar → Hesaplar)',
-          'To like songs, connect Spotify again once (Settings → Accounts)',
-        )
-      : L('Spotify beğeniyi kaydedemedi', 'Spotify could not save the like'),
+      ? L('To like songs, connect Spotify again once (Settings → Accounts)')
+      : L('Spotify could not save the like'),
   );
 }
 // wiring, run once by main.ts at startup
@@ -289,14 +270,7 @@ export function initSpotify() {
       const r = await api('/api/spotify/' + c, {});
       await new Promise((t) => setTimeout(t, 500)); // Spotify yeni durumu hemen bildirmez
       spSon = '';
-      await spotify(
-        r.durum === 'ok'
-          ? ''
-          : L(
-              'Komut reddedildi (Premium ve açık bir cihaz gerekir)',
-              'Command refused (needs Premium and an active device)',
-            ),
-      );
+      await spotify(r.durum === 'ok' ? '' : L('Command refused (needs Premium and an active device)'));
     } finally {
       spMesgul = false;
       for (const x of $('#sp').querySelectorAll<HTMLButtonElement>('[data-c]')) x.disabled = false;
@@ -314,17 +288,11 @@ export function initSpotify() {
     }
   });
   $('#ses').oninput = (e) =>
-    ((e.target as HTMLInputElement).title = L('Ses düzeyi: ', 'Volume: ') + yz((e.target as HTMLInputElement).value));
+    ((e.target as HTMLInputElement).title = L('Volume: ') + yz((e.target as HTMLInputElement).value));
   $('#ses').onchange = async (e) => {
     sesBekle = Date.now() + 3000; // Spotify can take a few seconds to report the new value: the slider must not jump back
     const r = await api('/api/spotify/volume', { v: +(e.target as HTMLInputElement).value });
-    if (r.durum !== 'ok')
-      tost(
-        L(
-          'Ses değiştirilemedi (Premium ve sesi destekleyen bir cihaz gerekir)',
-          'Could not change the volume (needs Premium and a device that supports it)',
-        ),
-      );
+    if (r.durum !== 'ok') tost(L('Could not change the volume (needs Premium and a device that supports it)'));
   };
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

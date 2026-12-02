@@ -69,11 +69,7 @@ export async function ekran() {
 }
 export function ekranCiz(r?: Reply) {
   if (r) {
-    if (r.durum !== 'ok' || !r.veri?.gunler)
-      return ekYaz(
-        '#ekran',
-        L('<p class="m">Ekran süresi okunamadı.</p>', '<p class="m">Could not read screen time.</p>'),
-      );
+    if (r.durum !== 'ok' || !r.veri?.gunler) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
     ekranV = r.veri;
   }
   if (!ekranV) return;
@@ -111,9 +107,9 @@ export function ekranCiz(r?: Reply) {
     fark = top - ort;
   ekYaz(
     '#ekran',
-    `<div class="ekTop${doldu && !ekranGun ? ' asti' : ''}"><b>${ekranSure(top)}</b><small>${ekranGun ? esc(sec.uzun) : L('bugün', 'today')}</small></div>` +
+    `<div class="ekTop${doldu && !ekranGun ? ' asti' : ''}"><b>${ekranSure(top)}</b><small>${ekranGun ? esc(sec.uzun) : L('today')}</small></div>` +
       (ts && !ekranGun
-        ? `<div class="ekSn ${durum}" title="${L('Günlük toplam sınır', 'Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * bt) / ts)}%"></i></div><small>${ekranSure(bt)} / ${sureYaz(ts * 1e3)}${doldu ? L(' · sınır doldu', ' · limit reached') : ''}</small></div>`
+        ? `<div class="ekSn ${durum}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * bt) / ts)}%"></i></div><small>${ekranSure(bt)} / ${sureYaz(ts * 1e3)}${doldu ? L(' · limit reached') : ''}</small></div>`
         : '') +
       (l.length
         ? l
@@ -124,14 +120,11 @@ export function ekranCiz(r?: Reply) {
             })
             .join('')
         : ekranGun
-          ? L('<p class="m">Bu gün ölçüm yok.</p>', '<p class="m">Nothing measured that day.</p>')
-          : L(
-              '<p class="m">Henüz ölçüm yok. Bu kart açıkken programlarda geçirdiğin süre burada birikir.</p>',
-              '<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>',
-            )) +
-      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Son 7 gün', 'Last 7 days')}">${gun.map((g) => `<button type="button" data-g="${g.g}" class="${g === sec ? 'bu' : ''}" aria-pressed="${g === sec}" style="height:${Math.max(6, (100 * g.t) / enG)}%" title="${g.ad}: ${sureYaz(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${sureYaz(g.t * 1e3)}"></button>`).join('')}</div>` +
+          ? L('<p class="m">Nothing measured that day.</p>')
+          : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) +
+      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${gun.map((g) => `<button type="button" data-g="${g.g}" class="${g === sec ? 'bu' : ''}" aria-pressed="${g === sec}" style="height:${Math.max(6, (100 * g.t) / enG)}%" title="${g.ad}: ${sureYaz(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${sureYaz(g.t * 1e3)}"></button>`).join('')}</div>` +
       (ort
-        ? `<small class="ekOrt">${L('Günlük ort. ', 'Daily avg. ') + ekranSure(ort)}${top && Math.abs(fark) >= 60 ? ' · ' + (fark > 0 ? Lf('ortalamadan {0} fazla', '{0} above average', ekranSure(fark)) : Lf('ortalamadan {0} az', '{0} below average', ekranSure(-fark))) : ''}</small>`
+        ? `<small class="ekOrt">${L('Daily avg. ') + ekranSure(ort)}${top && Math.abs(fark) >= 60 ? ' · ' + (fark > 0 ? Lf('{0} above average', ekranSure(fark)) : Lf('{0} below average', ekranSure(-fark))) : ''}</small>`
         : '') +
       '</div>',
   );
@@ -161,37 +154,21 @@ export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, n
     if (s >= dk * 60 && !ekranU!.p.includes(p)) {
       ekranU!.p.push(p);
       yeni = true;
-      bildir(
-        L('Ekran süresi sınırı', 'Screen time limit'),
-        p + L(': bugünkü ', ": today's ") + sureYaz(dk * 6e4) + L(' sınırını geçtin.', ' limit is reached.'),
-      );
+      bildir(L('Screen time limit'), p + L(": today's ") + sureYaz(dk * 6e4) + L(' limit is reached.'));
     } else if (dk > 10 && s < dk * 60 && s >= (dk - 10) * 60 && !ekranU!.o.includes(p)) {
       ekranU!.o.push(p);
       yeni = true;
-      bildir(
-        L('Ekran süresi sınırı', 'Screen time limit'),
-        p + L(': bugünkü sınırına 10 dk kaldı.', ": 10 min left of today's limit."),
-      );
+      bildir(L('Screen time limit'), p + L(": 10 min left of today's limit."));
     }
   }
   const dk = +A('ekranToplam')!;
   if (top && dk > 0) {
     if (top >= dk * 60 && !ekranU!.tp) {
       ekranU!.tp = yeni = true;
-      bildir(
-        L('Ekran süresi sınırı', 'Screen time limit'),
-        Lf(
-          'Bugünkü toplam {0} sınırını geçtin. Biraz mola?',
-          "Today's total {0} limit is reached. Time for a break?",
-          sureYaz(dk * 6e4),
-        ),
-      );
+      bildir(L('Screen time limit'), Lf("Today's total {0} limit is reached. Time for a break?", sureYaz(dk * 6e4)));
     } else if (dk > 10 && top < dk * 60 && top >= (dk - 10) * 60 && !ekranU!.to) {
       ekranU!.to = yeni = true;
-      bildir(
-        L('Ekran süresi sınırı', 'Screen time limit'),
-        L('Bugünkü toplam sınırına 10 dk kaldı.', "10 min left of today's total limit."),
-      );
+      bildir(L('Screen time limit'), L("10 min left of today's total limit."));
     }
   }
   if (yeni)
@@ -210,9 +187,9 @@ export function ekranToplamYaz(dk: number) {
 }
 export async function ekranToplamSor() {
   const dk = +A('ekranToplam')! || 360,
-    v = await sor(L('Günlük toplam ekran süresi sınırı', 'Daily total screen time limit'), [
-      { ad: L('Saat', 'Hours'), tip: 'number', v: Math.floor(dk / 60) },
-      { ad: L('Dakika', 'Minutes'), tip: 'number', v: dk % 60 },
+    v = await sor(L('Daily total screen time limit'), [
+      { ad: L('Hours'), tip: 'number', v: Math.floor(dk / 60) },
+      { ad: L('Minutes'), tip: 'number', v: dk % 60 },
     ]);
   if (!v) return;
   const m = Math.round(Math.max(0, +v[0] || 0) * 60 + Math.max(0, +v[1] || 0));
@@ -240,43 +217,40 @@ export function ekranGizliOgeler() {
       ekranCiz();
     };
   return [
-    ...gz.map((p) => [L('Göster: ', 'Show: ') + p, () => yaz(gz.filter((z) => z !== p))]),
+    ...gz.map((p) => [L('Show: ') + p, () => yaz(gz.filter((z) => z !== p))]),
     null,
-    [L('Hepsini göster', 'Show all'), () => yaz([])],
+    [L('Show all'), () => yaz([])],
   ];
 }
 export function ekranMenu(x: number, y: number, p: string) {
   const s = A('ekranSinir') || {};
   menu(x, y, [
     ...grup(
-      L('Sınır', 'Limit'),
+      L('Limit'),
       [
-        s[p] ? L('Günlük sınırı değiştir…', 'Change daily limit…') : L('Günlük sınır koy…', 'Set a daily limit…'),
+        s[p] ? L('Change daily limit…') : L('Set a daily limit…'),
         async () => {
-          const v = await sor(esc(p) + L(': günlük sınır', ': daily limit'), [
-              { ad: L('Dakika', 'Minutes'), tip: 'number', v: s[p] || 60, zorunlu: true },
+          const v = await sor(esc(p) + L(': daily limit'), [
+              { ad: L('Minutes'), tip: 'number', v: s[p] || 60, zorunlu: true },
             ]),
             dk = Math.round(+v?.[0]!);
           if (v && dk > 0) ekranSinirYaz(p, Math.min(1440, dk));
         },
       ],
-      s[p] && [L('Sınırı kaldır', 'Remove limit'), () => ekranSinirYaz(p, 0)],
+      s[p] && [L('Remove limit'), () => ekranSinirYaz(p, 0)],
     ),
     ...grup(
-      L('Liste', 'List'),
+      L('List'),
       [
-        L('Yeniden adlandır…', 'Rename…'),
+        L('Rename…'),
         async () => {
-          const v = await sor(L('Programın adı', 'Program name'), [{ ad: L('Ad', 'Name'), v: p }]);
+          const v = await sor(L('Program name'), [{ ad: L('Name'), v: p }]);
           if (v) ekranAdYaz(p, v[0]);
         },
       ],
-      Object.values(A('ekranAd') || {}).includes(p) && [
-        L('Özgün adına dön', 'Back to its own name'),
-        () => ekranAdYaz(p, ''),
-      ],
+      Object.values(A('ekranAd') || {}).includes(p) && [L('Back to its own name'), () => ekranAdYaz(p, '')],
       [
-        L('Listeden gizle', 'Hide from the list'),
+        L('Hide from the list'),
         () => {
           S.ayar.ekranGizli = [...(A('ekranGizli') || []), p];
           kaydet();

@@ -1,5 +1,4 @@
 import { publish } from './publish';
-import T from './texts.json';
 import { baslikRengi, initTitlebar, pencereDurum } from './titlebar';
 import { $, initCore } from './core';
 import { initMenu } from './menu';
@@ -46,20 +45,9 @@ import * as all from './all';
 // Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published before the init
 // steps (the imported modules have already run), so a failing step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
 publish({ gizlendi, kapandi, pencereDurum, bagla, hepsi, kurulum, kaydetSimdi: () => kaydetSimdi() });
-// Static HTML text is written in Turkish; in English it is replaced once at startup (exact text and title/aria-label/placeholder/alt). Dynamic text uses L().
-if (DIL !== 'tr') {
-  const c = (v: string) => {
-    const t = v.trim();
-    return (T as Record<string, string>)[t]
-      ? v.replace(t, SOZ[(T as Record<string, string>)[t]] ?? (T as Record<string, string>)[t])
-      : v;
-  };
-  for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), _ = 0; w.nextNode();)
-    if (w.currentNode.nodeValue!.trim()) w.currentNode.nodeValue = c(w.currentNode.nodeValue!);
-  for (const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))
-    for (const k of ['title', 'aria-label', 'placeholder', 'alt'])
-      if (e.hasAttribute(k)) e.setAttribute(k, c(e.getAttribute(k)!));
-}
+// Translate the page's static text once; the title bar was done before it was painted (splash.ts). Dynamic text uses L().
+if (DIL !== 'en')
+  for (const e of document.body.children) if (!e.matches('#baslik, #acilis, script')) translateStatic(e);
 // the window is shown at once (on hidden start Rust does not show it): the user sees the splash screen in the first frame
 baslikRengi();
 window.ipc?.postMessage('hazir');
