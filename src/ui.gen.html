@@ -13390,7 +13390,7 @@ const gunesO = () => {
         const r = mh.getBoundingClientRect();
         return mailHesapMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
       }
-      const mb = e.target.closest("#mail [data-m]"), mm = mb && mailV?.liste[+mb.dataset.m];
+      const mb = e.target.closest("#mail [data-m]"), mm = mb && mailV?.list[+mb.dataset.m];
       if (mm) {
         const r = mb.getBoundingClientRect();
         return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mm);

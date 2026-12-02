@@ -274,29 +274,32 @@ export interface CalInfo {
   id: string;
   summary?: string;
   name?: string;
-  [k: string]: unknown;
+  color?: string;
+  writable?: boolean;
 }
 
-// Mail list from the server: every item has an id; the other keys depend on the provider (Gmail / Outlook)
+// Mail list from the server: thread only from Gmail, link only from Outlook. No catch-all key here: the compiler must see a field name that does not exist
 export interface MailItem {
   id: string;
   account?: string;
   unread?: boolean;
   link?: string;
   thread?: string;
-  [k: string]: any;
-} // why: provider-specific keys
+  subject?: string;
+  from?: string;
+  preview?: string;
+  t?: number | null;
+}
 export interface MailAccount {
   email: string;
   unread: number;
-  [k: string]: any;
-} // why: as above
+  error?: string;
+}
 export interface MailData {
   list: MailItem[];
   unread: number;
   accounts?: MailAccount[];
-  [k: string]: any;
-} // why: as above
+}
 
 export interface Theme {
   ad: string;

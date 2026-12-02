@@ -57,7 +57,7 @@ export function initContextmenu() {
       return mailHesapMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
     }
     const mb = (e.target as Element).closest<HTMLElement>('#mail [data-m]'),
-      mm = mb && mailV?.liste[+mb.dataset.m!];
+      mm = mb && mailV?.list[+mb.dataset.m!];
     if (mm) {
       const r = mb.getBoundingClientRect();
       return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mm);

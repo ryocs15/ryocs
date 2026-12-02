@@ -38,6 +38,12 @@ R.set({ mailGorulen: null });
 await R.mail(true);
 esit('first fetch: no notification', bild.length, 0);
 dogru('preview decoded in the tooltip', q('#mail [data-m="0"]').title.endsWith("Don't forget & pay"));
+// right-click on a row opens the mail menu
+q('#mail [data-m="1"]').dispatchEvent(
+  new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }),
+);
+dogru('right-click: mail menu', q('#menu').textContent.includes('Arşivle'));
+q('#menu').hidePopover();
 // archive: gone at once; unread count drops
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
 R.mailMenu(10, 10, R.mailV.list[0]);
