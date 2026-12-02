@@ -65,6 +65,7 @@ export async function haber(zorla?: boolean){
   if(k!==haberK())return; // the category changed in the meantime
   const l=(r.durum!=='ok'?null:k==='sondakika'?Array.isArray(r.veri)&&(hbKaynakSay=r.veri.length,hbBirlestir(r.veri.flatMap(f=>typeof f?.x==='string'?trtAyir(f.x,String(f.k||'')):[])))
     :rssMi(k)?typeof r.veri==='string'&&trtAyir(r.veri,hKaynak(k))
+    // why any: raw feed entries from the server (title, link, channelName, ... vary by source)
     :Array.isArray(r.veri)&&r.veri.map((x: any)=>({b:String(x.title||''),l:String(x.link||''),k:String(x.channelName||x.channel_name||''),lg:x.channel_logo_src||'',g:x.imageLink||'',t:/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(x.pubDate)?x.pubDate+'Z':x.pubDate||''}))) as News[]|null;
   haberHata[k]=!l?.length;
   if(l?.length){

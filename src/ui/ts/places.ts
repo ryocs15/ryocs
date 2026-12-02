@@ -88,6 +88,7 @@ export async function konumDenetle(){
   const r=await api('/api/config',{konum:y});konumLog('kaydedildi '+r.durum);
   if(r.durum==='ok')await hava();
 }
+// why any: the text from the settings field, or an array of names/places
 export async function sehirlerKaydet(v: any){
   const eski=sehirler(),ok=[],yok=[],g=new Set([katla(havaV?.sehir+'|'+(havaV?.bolge||''))]); // the main city and duplicates are skipped
   for(const t of String(v).split(',').map(x=>x.trim().slice(0,120)).filter(Boolean)){

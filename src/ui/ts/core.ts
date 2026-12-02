@@ -97,6 +97,7 @@ addEventListener('error',e=>/ResizeObserver loop/.test(e.message)||hataGonder(`$
 addEventListener('unhandledrejection',e=>hataGonder('promise: '+(e.reason?.stack||e.reason)));
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
+// why any: each setter takes its own variable's type
 TEST: Object.assign(setters, {
   adO: (v: any) => (adO = v),
   bekleyen: (v: any) => (bekleyen = v),

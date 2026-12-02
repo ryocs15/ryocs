@@ -50,6 +50,7 @@ export let spSiraId=null;
 export async function spSira(){
   let h='';
   if(spSiraId){
+    // why any (queue items, devices): Spotify's own payload, only a few fields are read
     const r=await api('/api/spotify/queue',{});
     if(r.durum==='ok'){const l=(r.veri?.queue||[]).slice(0,5);if(l.length)h=L('<div class="spSira"><h3>Sıradaki</h3>','<div class="spSira"><h3>Up next</h3>')+l.map((t: any)=>{const im=(t.album||t.show)?.images?.at(-1);
       return `<div class="row">${im?`<img src="${esc(im.url)}" alt="">`:''}<span title="${esc(t.name)}">${esc(t.name)}</span><small>${esc((t.artists||[]).map((a: {name: string})=>a.name).join(', '))}</small></div>`}).join('')+'</div>'}
@@ -77,6 +78,7 @@ export async function spKomut(c: string,b: unknown,tamam?: string){
 }
 export async function spMenu(x: number,y: number){
   if(!spDurum)return;
+  // why any: a Spotify device
   const r=await Promise.race([api('/api/spotify/devices'),new Promise<Reply>(t=>setTimeout(()=>t({} as Reply),1500))]),cihazlar=r.durum==='ok'?(r.veri?.devices||[]).filter((d: any)=>d.id&&!d.is_active&&!d.is_restricted):[];
   const sonraki={off:['context',L('Listeyi tekrarla','Repeat the list')],context:['track',L('Bu şarkıyı tekrarla','Repeat this track')],track:['off',L('Tekrarı kapat','Turn repeat off')]}[spDurum.repeat]||['off',L('Tekrarı kapat','Turn repeat off')];
   menu(x,y,[L('Çalma','Playback'),[spDurum!.shuffle?L('Karışık çalmayı kapat','Turn shuffle off'):L('Karışık çal','Shuffle'),()=>spKomut('shuffle',{on:!spDurum!.shuffle})],

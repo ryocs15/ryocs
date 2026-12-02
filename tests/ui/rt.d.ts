@@ -1,8 +1,8 @@
 // Globals the page builder (tests/ui/calis.py) injects before each test runs.
 type AppModules = typeof import('../../src/ui/ts/all');
 
-// R reads every module's exports live. Keys are checked against the modules; values stay `any` until the
-// modules are typed (they are @ts-nocheck now, so their inferred types are not trustworthy).
+// R reads every module's exports live. Keys are checked against the modules; values stay `any` because the tests set up
+// partial state and fixtures (typing R from the module types gives ~100 errors in the test files; see the Task 5 report).
 type AppNamespace = { [K in keyof AppModules]: any } & {
   set(o: Record<string, any>): void;
   lastMenu(): any[];

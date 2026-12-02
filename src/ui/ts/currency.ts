@@ -15,6 +15,7 @@ export interface Rates{t: number;tarih: string;ecb?: number;k: Record<string,any
 export let kurV: Rates|null=null,kurHata: boolean|string=false;try{kurV=JSON.parse(localStorage.kur||'null');if(!kurV?.k)kurV=null}catch{} // cache from before 1.1 (no k) is dropped
 // TCMB: per currency, TL for one unit (JPY is quoted per 100): s selling, a buying, e banknote selling
 // codes the central bank lacks (e.g. PLN) are cross-calculated from world rates per dollar: TL per X = TL per USD ÷ X per USD
+// why any (this and the next functions): rate entries are {s,a,e} objects (TCMB) or numbers (ECB)
 export const capraz=(k: Record<string,any>,dunya: unknown,f: (r: number)=>unknown)=>Object.entries((dunya&&typeof dunya==='object'?dunya:{}) as Record<string,number>).filter(([c,r])=>/^[A-Z]{3}$/.test(c)&&r>0&&!k[c]&&c!=='TRY').map(([c,r])=>(k[c]=f(r),c));
 export const kurAyir=(xml: string,ons: number,ag: number,dunya: unknown): Rates|null=>{const d=new DOMParser().parseFromString(xml,'text/xml'),k: Record<string,any>={};
   for(const c of d.querySelectorAll('Currency[CurrencyCode]')){const u=+c.querySelector('Unit')?.textContent!||1,al=(t: string)=>+c.querySelector(t)?.textContent!/u||0;
