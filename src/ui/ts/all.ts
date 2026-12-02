@@ -13,6 +13,7 @@ export * from './calendar';
 export * from './weather';
 export * from './places';
 export * from './state';
+export * from './stored';
 export * from './tasks';
 export * from './taskdates';
 export * from './habits';

@@ -189,6 +189,7 @@ Tests (they also run on every push; run `npm ci` once first):
 cargo test --release
 npm run format:check
 node tests/sonraki.test.ts
+node tests/stored.test.ts
 python tests/ui/calis.py
 ```
 

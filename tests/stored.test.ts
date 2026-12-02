@@ -1,0 +1,84 @@
+// Self-check for the translation between the saved format and the names the page uses. Run: node tests/stored.test.ts
+const fs = require('fs'), assert = require('assert'), esbuild = require('esbuild');
+const { translate, objectOf, listOf, recordOf, valuesOf, fromStored, toStored, looksLikeSave } = require('../src/ui/ts/stored.ts');
+const same = (got:any, want:any, name:string) => assert.strictEqual(JSON.stringify(got, null, 1), JSON.stringify(want, null, 1), name); // also compares the key order
+const copy = (x:any) => JSON.parse(JSON.stringify(x));
+
+// a small shape with every entry kind; two names swap places on purpose (t → text, x → t)
+const task = objectOf({ t: ['text'], x: ['t'], tek: ['repeat', valuesOf({ gun: 'day', ay: 'month' })] });
+const shape = objectOf({
+  surum: ['version'],
+  gorevler: ['tasks', listOf(task)],
+  ayar: ['settings', objectOf({ dil: ['language'], kart: ['cards', recordOf(objectOf({ boy: ['height'] }))], gizli: ['hidden', listOf(valuesOf({ yok: 'none' }))] })],
+});
+const load = (v:any) => translate(shape, v), save = (v:any) => translate(shape, v, true);
+const both = (stored:any, page:any, name:string) => { const before = JSON.stringify(stored); same(load(stored), page, name + ' (load)'); same(save(load(stored)), stored, name + ' (save)'); assert.strictEqual(JSON.stringify(stored), before, name + ': input changed'); };
+
+both({ surum: 1, gorevler: [{ t: 'a', x: 1, tek: 'gun' }, { tek: 'ay' }] }, { version: 1, tasks: [{ text: 'a', t: 1, repeat: 'day' }, { repeat: 'month' }] }, 'names and values');
+both({ ayar: { kart: { boy: { boy: 2 }, dil: { boy: 3 }, surum: {} } } }, { settings: { cards: { boy: { height: 2 }, dil: { height: 3 }, surum: {} } } }, 'record keys stay');
+both({ gorevler: [{ t: 'gun' }, { t: 'surum' }], ayar: { dil: 'yok' } }, { tasks: [{ text: 'gun' }, { text: 'surum' }], settings: { language: 'yok' } }, 'user text stays');
+both({ ayar: { gizli: ['yok', 'saat', 'yok'] } }, { settings: { hidden: ['none', 'saat', 'none'] } }, 'list of values');
+both({ yeni: { surum: 1, tek: 'gun' }, gorevler: [{ tek: 'g:1,3', dil: 1 }] }, { yeni: { surum: 1, tek: 'gun' }, tasks: [{ repeat: 'g:1,3', dil: 1 }] }, 'unknown fields and values stay');
+both({ z: 1, ayar: {}, b: 2, surum: 3, a: 4 }, { z: 1, settings: {}, b: 2, version: 3, a: 4 }, 'key order');
+// an unknown field or value that looks like an English name must come back unchanged and must not be read as the known one
+for (const o of [{ surum: 1, version: 'x' }, { version: 'x', surum: 1 }]) { assert.strictEqual(load(o).version, 1); same(save(load(o)), o, 'English-named unknown field'); }
+assert.strictEqual(load({ version: 'x' }).version, undefined);
+same(save(load({ version: 'x', '~version': 2, '~~version': 3, '~z': 4 })), { version: 'x', '~version': 2, '~~version': 3, '~z': 4 }, 'escaped names');
+assert.notStrictEqual(load({ gorevler: [{ tek: 'day' }] }).tasks[0].repeat, 'day');
+same(save(load({ gorevler: [{ tek: 'day' }, { tek: '~day' }] })), { gorevler: [{ tek: 'day' }, { tek: '~day' }] }, 'English-named unknown value');
+// wrong types anywhere
+for (const v of [null, undefined, 5, 'surum', [], [{ surum: 1 }]]) same(save(load(v)), v, 'not an object');
+for (const x of [null, 5, 'x', true, [null], {}])
+  for (const o of [{ gorevler: x }, { gorevler: [null, x] }, { ayar: x }, { ayar: { kart: x, gizli: x } }, { ayar: { kart: { a: x } } }, { gorevler: [{ tek: x }] }]) same(save(load(o)), o, 'wrong types');
+// names every object inherits are ordinary data
+const odd = JSON.parse('{"__proto__":{"surum":1},"constructor":2,"toString":3,"gorevler":[{"tek":"constructor"},{"tek":"__proto__"}],"ayar":{"kart":{"__proto__":{"boy":1}}}}');
+same(save(load(odd)), odd, '__proto__ and constructor');
+assert.strictEqual(load(odd).surum, undefined); assert.strictEqual(Object.getPrototypeOf(load(odd)), Object.prototype);
+// two stored names must not share one English name
+assert.throws(() => objectOf({ a: ['x'], b: ['x'] })); assert.throws(() => valuesOf({ a: 'x', b: 'x' }));
+// saving must not change the page's own state
+const page = load({ surum: 1, gorevler: [{ tek: 'gun' }], ayar: { kart: { a: { boy: 1 } } } }), before = copy(page);
+const out = save(page); out.surum = 9; out.gorevler[0].tek = 'ay'; out.ayar.kart.a.boy = 9;
+same(page, before, 'save changed the state');
+
+// every saved file opens as recorded and is written back as it was. tests/fixtures/normal/ holds normal()'s result in the saved format.
+// normal() is cut out of the sources (state.ts itself needs a browser) and runs on 2 December 2026
+const src = __dirname + '/../src/ui/ts/';
+const code = Object.fromEntries(fs.readdirSync(src).filter((f:any) => f.endsWith('.ts')).map((f:any) => [f, esbuild.transformSync(fs.readFileSync(src + f, 'utf8'), { loader: 'ts' }).code.replace(/\r\n/g, '\n')]));
+const all = Object.values(code).join('\n');
+const cut = (start:any) => { const i = all.indexOf(start); assert(i >= 0, start); return all.slice(i, i + all.slice(i).search(/\n(?=[^\s}\])])/)); };
+class FixedDate extends Date { static now() { return new Date(2026, 11, 2, 12).getTime(); } }
+const normal = new Function('Date', "const L=(tr,en)=>en,iki=n=>String(n).padStart(2,'0');" + cut('const gunStr =') + cut('const VERI_SURUM =') + cut('function normal(') + ';return normal')(FixedDate);
+const dir = __dirname + '/fixtures/', read = (f:any) => JSON.parse(fs.readFileSync(dir + f, 'utf8'));
+const keyCount = (v:any):number => v && typeof v === 'object' ? Object.entries(v).reduce((n, [, x]) => n + 1 + keyCount(x), 0) : 0;
+for (const f of fs.readdirSync(dir).filter((f:any) => f.endsWith('.json'))) {
+  same(toStored(fromStored(read(f))), read(f), f + ': load then save');
+  const n = normal(fromStored(read(f))), kept = copy(n);
+  same(toStored(n), read('normal/' + f), f + ': normal()');
+  assert.strictEqual(keyCount(toStored(n)), keyCount(n), f + ': two names of the page are saved under one stored name');
+  same(n, kept, f + ': save changed the state');
+}
+
+// the page loads and saves only through the translation
+const calls = Object.entries(code).flatMap(([f, c]:any) => c.split('\n').filter((l:any) => l.includes('/api/state')).map((l:any) => f + ' ' + l.trim()));
+assert.deepStrictEqual(calls.map((c:any) => c.replace(/.*?(\w+\.ts).*?(api\("\/api\/state"(?:, toStored\(S\))?\)).*/, '$1 $2')), ['load.ts api("/api/state")', 'state.ts api("/api/state", toStored(S))']);
+assert(code['load.ts'].includes('setS(normal(fromStored(r.veri)))'), 'load.ts: fromStored');
+
+// the import check looks at the saved format
+for (const v of [{ todos: [] }, { notlar: [] }, { notes: 'old' }]) assert(looksLikeSave(v));
+for (const v of [null, 5, 'x', [], {}, { todos: 1 }, { notlar: {} }, { notes: 1 }]) assert(!looksLikeSave(v));
+
+// the browser storage keys are on users' computers: a renamed one silently loses a setting. * is a changing part.
+const keys = new Set<string>();
+for (const [f, c] of Object.entries(code) as any) {
+  for (const m of c.matchAll(/localStorage(?:\.(?:get|set|remove)Item\(\s*([^,)]+)|\.(\w+)|\[([^\]]+)\]|)/g)) {
+    const e = m[1] ?? m[3];
+    if (m[2]) keys.add(m[2]);
+    else if (e && /^["'`][^"'`]*["'`]$/.test(e)) keys.add(e.slice(1, -1));
+    else if (e && /^["'][^"']*["'] \+/.test(e)) keys.add(e.match(/["'](.*?)["']/)![1] + '*');
+    else if (e && f === 'core.ts') for (const k of JSON.parse(c.match(new RegExp(`for \\(const ${e} of (\\[[^\\]]+\\])\\)\\s+if \\(localStorage\\[`))![1])) keys.add(k);
+    else assert.fail(`${f}: cannot read the storage key in ${c.slice(m.index, m.index + 60)}`);
+  }
+}
+assert.deepStrictEqual([...keys].sort(), ['ad', 'anim', 'arkaSon', 'ayKat', 'bekleyen', 'dil', 'ekranUyar', 'fav', 'gunGoster', 'gunT', 'gunes', 'haber_*', 'hava', 'hbGorulen', 'hbOkundu', 'hbT', 'ileri', 'kronometre', 'kur', 'odakO', 'palet', 'panoDur', 'sayac', 'sayacAd', 'sayacDk', 'skin', 'sp', 'tCache', 'tema']);
+console.log('stored: all checks passed');

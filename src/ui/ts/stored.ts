@@ -1,0 +1,67 @@
+// The saved format (data.json, backups, OneDrive copy) keeps its own names. The page uses English ones, and this file is the only
+// place that knows both: fromStored() after GET /api/state, toStored() before POST /api/state.
+
+// A shape says what the saved data looks like. Whatever it does not describe passes through unchanged, so text the user typed is never translated.
+type Names = { load: Map<string, string>; save: Map<string, string> };
+export type Shape =
+  | (Names & { kind: 'object'; of: Map<string, Shape> })
+  | (Names & { kind: 'values' })
+  | { kind: 'list'; of: Shape }
+  | { kind: 'record'; of: Shape };
+
+const names = (pairs: [string, string][]): Names => {
+  const load = new Map(pairs),
+    save = new Map(pairs.map(([s, en]) => [en, s]));
+  if (save.size !== load.size) throw new Error('two stored names share one English name');
+  return { load, save };
+};
+// { stored name: [English name, shape of its value] }
+export const objectOf = (fields: Record<string, [string, Shape?]>): Shape => ({
+  kind: 'object',
+  ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
+  of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => (shape ? [[s, shape] as const] : []))),
+});
+// { stored value: English value }
+export const valuesOf = (values: Record<string, string>): Shape => ({
+  kind: 'values',
+  ...names(Object.entries(values)),
+});
+export const listOf = (of: Shape): Shape => ({ kind: 'list', of });
+// an object whose keys are data (dates, card names, addresses): only its values are translated
+export const recordOf = (of: Shape): Shape => ({ kind: 'record', of });
+
+// An unknown stored word that equals an English name gets a "~" while the page holds it, so it is not read as the known one; saving removes it.
+function word(n: Names, w: string, save: boolean): string {
+  const known = (save ? n.save : n.load).get(w);
+  if (known !== undefined) return known;
+  if (!n.save.has(w.replace(/^~+/, ''))) return w;
+  return save ? w.replace('~', '') : '~' + w;
+}
+// Returns a copy of every part the shape describes; v itself is not changed.
+export function translate(shape: Shape, v: unknown, save = false): unknown {
+  if (shape.kind === 'values') return typeof v === 'string' ? word(shape, v, save) : v;
+  if (shape.kind === 'list') return Array.isArray(v) ? v.map((x) => translate(shape.of, x, save)) : v;
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  // Object.fromEntries defines the keys, so a saved "__proto__" stays plain data
+  return Object.fromEntries(
+    Object.entries(v).map(([k, x]) => {
+      if (shape.kind === 'record') return [k, translate(shape.of, x, save)];
+      const to = word(shape, k, save),
+        of = shape.of.get(save ? to : k);
+      return [to, of ? translate(of, x, save) : x];
+    }),
+  );
+}
+
+// data.json. Empty for now: the page still uses the stored names.
+const SHAPE: Shape = objectOf({});
+export const fromStored = (v: unknown): unknown => translate(SHAPE, v);
+export const toStored = (v: unknown): unknown => translate(SHAPE, v, true);
+
+// An imported file is in the saved format and goes to the server as it is.
+export const looksLikeSave = (v: any): boolean =>
+  // why: any file the user picks
+  !!v &&
+  typeof v === 'object' &&
+  !Array.isArray(v) &&
+  (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === 'string');

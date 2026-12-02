@@ -2,6 +2,7 @@ import { $, IKON, SVG, animMs, api, esc, tost } from './core';
 import { kapat, pencere, sor } from './dialog';
 import { takvimYenile } from './calendar';
 import { A, S, kaydet, kaydetSimdi, kt, setS } from './state';
+import { looksLikeSave } from './stored';
 import { ayarCiz, yedekAd } from './settings';
 import { spotify } from './spotify';
 import { mail, mailRenkSec } from './mail';
@@ -412,12 +413,7 @@ export function initSetup() {
     } catch {
       return tost(L('Dosya okunamadı: geçerli bir JSON değil', 'Could not read the file: not valid JSON'));
     }
-    if (
-      !v ||
-      typeof v !== 'object' ||
-      Array.isArray(v) ||
-      !(Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === 'string')
-    )
+    if (!looksLikeSave(v))
       return tost(L('Bu bir RYOCS yedeği gibi görünmüyor', 'This does not look like a RYOCS backup'));
     if (
       await sor(

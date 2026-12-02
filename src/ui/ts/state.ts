@@ -1,5 +1,6 @@
 import { $, api, gunStr, tost } from './core';
 import { katla } from './search';
+import { toStored } from './stored';
 import { setters } from './test';
 import type { Settings, State } from './types';
 
@@ -14,7 +15,7 @@ export const kaydetSimdi = () => {
   clearTimeout(kt);
   if (!S) return Promise.resolve();
   const p = kayitSira
-    .then(() => api('/api/state', S))
+    .then(() => api('/api/state', toStored(S)))
     .then((r) => {
       if (r.durum !== 'ok') tost(L('Kaydedilemedi: ', 'Could not save: ') + String(r.durum).slice(0, 120));
       return r;

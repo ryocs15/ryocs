@@ -1,0 +1,362 @@
+{
+  "surum": 1,
+  "tema": "gunes",
+  "todos": [
+    {
+      "t": "Pay the rent",
+      "d": false,
+      "due": "2026-12-31T10:00",
+      "p": 2,
+      "tek": "ay",
+      "ayGun": 31,
+      "n": true,
+      "alt": [
+        {
+          "t": "Check the amount",
+          "d": true
+        },
+        {
+          "t": "gun",
+          "d": false
+        }
+      ]
+    },
+    {
+      "t": "Water the plants",
+      "d": false,
+      "due": "2026-12-03T09:00",
+      "tek": "gun",
+      "p": 1
+    },
+    {
+      "t": "Stand-up",
+      "d": false,
+      "due": "2026-12-03T09:30",
+      "tek": "isgunu"
+    },
+    {
+      "t": "Weekly report",
+      "d": false,
+      "due": "2026-12-04T17:00",
+      "tek": "hafta"
+    },
+    {
+      "t": "Gym",
+      "d": false,
+      "due": "2026-12-04T19:00",
+      "tek": "g:1,3,5"
+    },
+    {
+      "t": "surum",
+      "d": true,
+      "futureField": {
+        "gun": "gun"
+      }
+    }
+  ],
+  "notlar": [
+    {
+      "ad": "Ideas",
+      "metin": "# Plan\n- [ ] ayar\n- [x] tema",
+      "t": 1796200000000
+    },
+    {
+      "ad": "yok",
+      "metin": ""
+    }
+  ],
+  "aktifNot": 1,
+  "links": [
+    {
+      "a": "Mail",
+      "u": "https://mail.example.com"
+    }
+  ],
+  "uygulamalar": [
+    {
+      "ad": "Notepad",
+      "yol": "C:/Windows/notepad.exe",
+      "simge": "data:image/png;base64,iVBORw0KGgo=",
+      "n": 3,
+      "son": 1796200000000
+    },
+    {
+      "ad": "Game",
+      "yol": "steam://rungameid/1",
+      "simge": ""
+    }
+  ],
+  "aliskanlik": [
+    {
+      "ad": "Read",
+      "g": {
+        "2026-12-01": 1,
+        "2026-12-02": 1
+      }
+    }
+  ],
+  "haberKayit": [
+    {
+      "l": "https://example.com/story",
+      "b": "A saved story",
+      "k": "Example News",
+      "t": 1796200000000
+    }
+  ],
+  "alarmlar": [
+    {
+      "s": "07:30",
+      "ad": "Wake up",
+      "tekrar": true,
+      "acik": true
+    },
+    {
+      "s": "22:00",
+      "ad": "",
+      "tekrar": false,
+      "acik": false
+    }
+  ],
+  "sayimlar": [
+    {
+      "ad": "Holiday",
+      "t": "2027-01-15"
+    }
+  ],
+  "odak": {
+    "2026-12-01": 4
+  },
+  "biten": {
+    "2026-12-01": 2
+  },
+  "odakLog": [
+    {
+      "g": "2026-12-01",
+      "dk": 50,
+      "ne": "Essay"
+    },
+    {
+      "g": "2026-12-02",
+      "dk": 25
+    }
+  ],
+  "ozet": "2026-12-02",
+  "haftaOzet": "2026-11-30",
+  "havaUyari": "2026-12-02",
+  "havaAksam": "2026-12-01",
+  "ayar": {
+    "ad": "Sam Example",
+    "foto": "data:image/jpeg;base64,/9j/4AAQ",
+    "pin": {
+      "tuz": "00112233",
+      "oz": "aabbccdd"
+    },
+    "dil": "en",
+    "tur": 1,
+    "saatBicim": "h24",
+    "saat2": "Asia/Tokyo",
+    "saatModel": "romen",
+    "saniye": true,
+    "temaGunduz": "",
+    "temaGece": "dark",
+    "vurgu": "#e9a25b",
+    "arka": "kabarcik",
+    "cam": true,
+    "anim": false,
+    "gorunum": "hafta",
+    "kartKapali": [
+      "pano",
+      "ekran"
+    ],
+    "kartBilinen": [
+      "kur",
+      "sistem",
+      "pano",
+      "mail",
+      "ekran"
+    ],
+    "kartGizle": {
+      "hava": [
+        "egri"
+      ],
+      "saat": [
+        "alt"
+      ]
+    },
+    "kartYuk": "icerik",
+    "kartBoy": {
+      "takvim": 1.5
+    },
+    "kartMin": {
+      "notlar": 240
+    },
+    "sutunEn": {
+      "sol": 320,
+      "sag": 300
+    },
+    "yanOran": {
+      "saat|hava": 0.6
+    },
+    "yerlesim": {
+      "sol": [
+        "saat",
+        "takvim"
+      ],
+      "orta": [
+        "gorevler",
+        "notlar"
+      ],
+      "sag": [
+        "hava",
+        "odak",
+        "kur",
+        "sistem",
+        "mail"
+      ]
+    },
+    "yerYedek": [
+      {
+        "ad": "sol",
+        "t": 1796200000000,
+        "v": {
+          "yerlesim": {
+            "sol": [
+              "saat"
+            ],
+            "orta": [
+              "gorevler"
+            ],
+            "sag": [
+              "hava"
+            ]
+          },
+          "kartBoy": {
+            "saat": 2
+          },
+          "sutunEn": {
+            "sol": 300,
+            "sag": 280
+          },
+          "yanOran": {
+            "saat|hava": 0.5
+          },
+          "kartMin": {
+            "saat": 120
+          },
+          "kartKapali": [
+            "mail"
+          ],
+          "kartGizle": {
+            "saat": [
+              "alt"
+            ]
+          }
+        }
+      }
+    ],
+    "uygBoyut": "buyuk",
+    "sehirler": [
+      "Springfield",
+      {
+        "ad": "Sampleton",
+        "bolge": "Example County",
+        "lat": 37.5,
+        "lon": 29.75
+      }
+    ],
+    "yerUlke": "GB",
+    "birim": "c",
+    "havaGun": true,
+    "haftaBasi": "pzt",
+    "tatil": "uk",
+    "gizliTakvim": [
+      "hidden@example.com"
+    ],
+    "etk": true,
+    "etkDk": "15",
+    "havaUyari": true,
+    "havaAksam": true,
+    "ozet": true,
+    "haftaOzet": true,
+    "rahatsiz": true,
+    "stil": {
+      "tur": {
+        "diger": {
+          "c": "#8fb996",
+          "i": "★"
+        }
+      },
+      "ev": {
+        "event1": {
+          "c": "#e6c35c",
+          "i": "☆",
+          "ad": "tur"
+        }
+      }
+    },
+    "mailHesap": "sam@example.com",
+    "mailRenk": {
+      "sam@example.com": "#336699"
+    },
+    "mailBildir": true,
+    "mailSayi": 10,
+    "ekranGizli": [
+      "explorer"
+    ],
+    "ekranToplam": 300,
+    "ekranSinir": {
+      "msedge": 60
+    },
+    "ekranAd": {
+      "msedge": "Browser"
+    },
+    "kurAlarm": {
+      "USD": {
+        "y": ">",
+        "v": 1.5,
+        "b": "EUR",
+        "u": "2026-12-01"
+      },
+      "GBP": {
+        "y": "<",
+        "v": 0.8,
+        "b": "EUR"
+      }
+    },
+    "kurCevir": true,
+    "kurListe": "USD,GBP",
+    "kurTaban": "EUR",
+    "kurTur": "al",
+    "kurDegisim": false,
+    "altinBirim": "ons",
+    "gumus": true,
+    "haberGizli": [
+      "Example News"
+    ],
+    "haberKat": "spor",
+    "haberKelime": "lottery, tema",
+    "bitenGizle": true,
+    "odakNe": "Essay",
+    "calisma": 50,
+    "mola": 10,
+    "calismaAd": "Study",
+    "molaAd": "Rest",
+    "odakOto": true,
+    "uzunMola": 20,
+    "uzunAralik": 4,
+    "hedef": 6,
+    "notYazi": "kucuk",
+    "gelistirici": true,
+    "kisayol": "yok",
+    "tepsiBilgi": true,
+    "futureSetting": {
+      "ad": "ad",
+      "dil": [
+        "gun",
+        null,
+        5
+      ]
+    }
+  },
+  "futureField": "kept as is"
+}

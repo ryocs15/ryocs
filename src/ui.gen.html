@@ -8640,6 +8640,43 @@ const gunesO = () => {
     $("#panoSil").onclick = () => panoAyar(true);
   }
 
+  // src/ui/ts/stored.ts
+  var names = (pairs) => {
+    const load = new Map(pairs), save = new Map(pairs.map(([s, en]) => [en, s]));
+    if (save.size !== load.size) throw new Error("two stored names share one English name");
+    return { load, save };
+  };
+  var objectOf = (fields) => ({
+    kind: "object",
+    ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
+    of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
+  });
+  function word(n, w, save) {
+    const known = (save ? n.save : n.load).get(w);
+    if (known !== void 0) return known;
+    if (!n.save.has(w.replace(/^~+/, ""))) return w;
+    return save ? w.replace("~", "") : "~" + w;
+  }
+  function translate(shape, v, save = false) {
+    if (shape.kind === "values") return typeof v === "string" ? word(shape, v, save) : v;
+    if (shape.kind === "list") return Array.isArray(v) ? v.map((x) => translate(shape.of, x, save)) : v;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+    return Object.fromEntries(
+      Object.entries(v).map(([k, x]) => {
+        if (shape.kind === "record") return [k, translate(shape.of, x, save)];
+        const to = word(shape, k, save), of = shape.of.get(save ? to : k);
+        return [to, of ? translate(of, x, save) : x];
+      })
+    );
+  }
+  var SHAPE = objectOf({});
+  var fromStored = (v) => translate(SHAPE, v);
+  var toStored = (v) => translate(SHAPE, v, true);
+  var looksLikeSave = (v) => (
+    // why: any file the user picks
+    !!v && typeof v === "object" && !Array.isArray(v) && (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string")
+  );
+
   // src/ui/ts/setup.ts
   var KUR = {
     google: {
@@ -9004,7 +9041,7 @@ const gunesO = () => {
       } catch {
         return tost(L("Dosya okunamadı: geçerli bir JSON değil", "Could not read the file: not valid JSON"));
       }
-      if (!v || typeof v !== "object" || Array.isArray(v) || !(Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string"))
+      if (!looksLikeSave(v))
         return tost(L("Bu bir RYOCS yedeği gibi görünmüyor", "This does not look like a RYOCS backup"));
       if (await sor(
         L("İçe aktarılsın mı?", "Import?"),
@@ -9721,7 +9758,7 @@ const gunesO = () => {
     if (r.durum !== "ok")
       veriKurtar(r.durum);
     else {
-      setS(normal(r.veri));
+      setS(normal(fromStored(r.veri)));
       if (adO !== (A("ad") || "")) {
         setAdO(A("ad") || "");
         onbSakla();
@@ -11899,7 +11936,7 @@ const gunesO = () => {
   var kaydetSimdi = () => {
     clearTimeout(kt);
     if (!S) return Promise.resolve();
-    const p = kayitSira.then(() => api("/api/state", S)).then((r) => {
+    const p = kayitSira.then(() => api("/api/state", toStored(S))).then((r) => {
       if (r.durum !== "ok") tost(L("Kaydedilemedi: ", "Could not save: ") + String(r.durum).slice(0, 120));
       return r;
     });

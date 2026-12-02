@@ -7,6 +7,7 @@ import { ileriAl, setSonGuncel, setUstSon } from './topbar';
 import { setGorunum, takvim } from './calendar';
 import { hava } from './weather';
 import { A, S, kaydet, kaydetSimdi, normal, setS } from './state';
+import { fromStored } from './stored';
 import { ciz } from './tasks';
 import { notCiz } from './notes';
 import { hatirlat } from './reminders';
@@ -55,7 +56,7 @@ export async function yukle() {
   if (r.durum !== 'ok')
     veriKurtar(r.durum); // S stays null: do not overwrite data that failed to load
   else {
-    setS(normal(r.veri));
+    setS(normal(fromStored(r.veri)));
     if (adO !== (A('ad') || '')) {
       setAdO(A('ad') || '');
       onbSakla();

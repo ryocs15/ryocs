@@ -40,6 +40,9 @@ jobs:
       - name: Repeat logic
         run: node tests/sonraki.test.ts
 
+      - name: Saved data format
+        run: node tests/stored.test.ts
+
       - name: UI tests (headless Edge)
         run: python tests/ui/calis.py
 
