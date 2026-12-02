@@ -48,7 +48,15 @@ const { esit, dogru } = RT;
       tCache: [
         [
           'd',
-          { durum: 'ok', veri: { items: [{ id: 'a', _t: 'primary' }], takvimler: [], eksik_izin: false, hatalar: [] } },
+          {
+            durum: 'ok',
+            veri: {
+              items: [{ id: 'a', _t: 'primary' }],
+              takvimler: [{ id: 'primary', ad: 'Ana', renk: '#8fb996', yaz: true }],
+              eksik_izin: false,
+              hatalar: [],
+            },
+          },
         ],
       ],
       bekleyen: ['not'],
@@ -71,6 +79,7 @@ const { esit, dogru } = RT;
       R.ileri[0]?.id,
       R.tCache.get('d')?.r.data.items[0].id,
       R.tCache.get('d')?.r.status,
+      R.tCache.get('d')?.r.data.calendars[0].name,
       R.spO?.data.item.id,
       R.bekleyen,
       R.havaO?.v,
@@ -79,6 +88,7 @@ const { esit, dogru } = RT;
       'x',
       'a',
       'ok',
+      'Ana',
       't9',
       ['not'],
       { city: 'Muğla', region: 'Ege', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 } },

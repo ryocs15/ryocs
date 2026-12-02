@@ -2137,24 +2137,24 @@ fn calendar(req_body: &str) -> Result<Value, String> {
             .map(|c| json!({
                 "id": c["id"],
                 // the primary calendar's name is the e-mail address; show the user "Main calendar"
-                "ad": c["summaryOverride"].as_str()
+                "name": c["summaryOverride"].as_str()
                     .or(if c["primary"].as_bool() == Some(true) { Some(crate::l("Main calendar")) } else { c["summary"].as_str() })
                     .unwrap_or(crate::l("Calendar")),
-                "renk": c["backgroundColor"].as_str().unwrap_or("#8fb996"),
-                "yaz": matches!(c["accessRole"].as_str(), Some("owner" | "writer")),
+                "color": c["backgroundColor"].as_str().unwrap_or("#8fb996"),
+                "writable": matches!(c["accessRole"].as_str(), Some("owner" | "writer")),
             }))
             .collect(),
         Err(_) if missing_permission => vec![],
         Err(e) => return Err(e),
     };
     if calendars.is_empty() {
-        calendars.push(json!({ "id": "primary", "ad": l("Calendar"), "renk": "#8fb996", "yaz": true }));
+        calendars.push(json!({ "id": "primary", "name": l("Calendar"), "color": "#8fb996", "writable": true }));
     }
-    // "yok": the user turned public holidays off
-    let holidays = r["tatil"].as_str().filter(|t| is_calendar_id(t) && t.ends_with("#holiday@group.v.calendar.google.com")).unwrap_or(TR_HOLIDAYS);
-    if r["tatil"] != "yok" && !calendars.iter().any(|c| c["id"] == holidays) {
+    // "none": the user turned public holidays off
+    let holidays = r["holidays"].as_str().filter(|t| is_calendar_id(t) && t.ends_with("#holiday@group.v.calendar.google.com")).unwrap_or(TR_HOLIDAYS);
+    if r["holidays"] != "none" && !calendars.iter().any(|c| c["id"] == holidays) {
         let name = if holidays == TR_HOLIDAYS { l("Holidays in Turkey") } else { l("Holidays") };
-        calendars.push(json!({ "id": holidays, "ad": name, "renk": "#e9a25b", "yaz": false }));
+        calendars.push(json!({ "id": holidays, "name": name, "color": "#e9a25b", "writable": false }));
     }
     let outcome: Vec<Result<Value, String>> = thread::scope(|k| {
         let jobs: Vec<_> = calendars.iter().map(|c| {
@@ -2190,13 +2190,13 @@ fn calendar(req_body: &str) -> Result<Value, String> {
                 e["_t"] = c["id"].clone();
                 e
             })),
-            Err(e) => errors.push(json!({ "ad": c["ad"], "hata": e })),
+            Err(e) => errors.push(json!({ "name": c["name"], "error": e })),
         }
     }
     if items.is_empty() && errors.len() == calendars.len() {
-        return Err(errors[0]["hata"].as_str().unwrap_or(l("Could not load the calendar")).into()); // none could be fetched: a connection problem
+        return Err(errors[0]["error"].as_str().unwrap_or(l("Could not load the calendar")).into()); // none could be fetched: a connection problem
     }
-    Ok(json!({ "items": items, "takvimler": calendars, "eksik_izin": missing_permission, "hatalar": errors }))
+    Ok(json!({ "items": items, "calendars": calendars, "missing_permission": missing_permission, "errors": errors }))
 }
 
 /// Adds an event. Important dates (types) can repeat every year, do not show as busy, and keep their type in the event.
@@ -2205,18 +2205,18 @@ fn calendar_add(req_body: &str) -> Result<Value, String> {
     if r["summary"].as_str().is_none_or(|s| s.trim().is_empty()) || !r["start"].is_object() || !r["end"].is_object() {
         return Err(l("Title and date are required").into());
     }
-    let calendar_id = r["takvim"].as_str().unwrap_or("primary");
+    let calendar_id = r["calendar"].as_str().unwrap_or("primary");
     if !is_calendar_id(calendar_id) {
         return Err(l("Invalid calendar").into());
     }
     let mut event = json!({ "summary": r["summary"], "start": r["start"], "end": r["end"] });
-    if r["yillik"].as_bool() == Some(true) {
+    if r["yearly"].as_bool() == Some(true) {
         event["recurrence"] = json!(["RRULE:FREQ=YEARLY"]);
     }
-    if let Some(kind) = r["tur"].as_str().filter(|t| stored::event::KINDS.contains(t)) {
+    if let Some(kind) = r["kind"].as_str().filter(|t| stored::event::KINDS.contains(t)) {
         event["transparency"] = json!("transparent");
         event["extendedProperties"] = json!({ "private": { (stored::event::KIND): kind } });
-        if let Some(y) = r["yil"].as_u64().filter(|y| (1900..=2100).contains(y)) {
+        if let Some(y) = r["year"].as_u64().filter(|y| (1900..=2100).contains(y)) {
             event["extendedProperties"]["private"][stored::event::YEAR] = json!(y.to_string()); // for age / anniversary year
         }
     }
@@ -2228,7 +2228,7 @@ fn calendar_add(req_body: &str) -> Result<Value, String> {
 fn calendar_edit(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
     let id = r["id"].as_str().filter(|s| is_event_id(s)).ok_or(l("Invalid event"))?;
-    let calendar_id = r["takvim"].as_str().unwrap_or("primary");
+    let calendar_id = r["calendar"].as_str().unwrap_or("primary");
     if !is_calendar_id(calendar_id) {
         return Err(l("Invalid calendar").into());
     }
@@ -2260,7 +2260,7 @@ fn is_event_id(s: &str) -> bool {
 fn calendar_delete(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
     let id = r["id"].as_str().filter(|s| is_event_id(s)).ok_or(l("Invalid event"))?;
-    let calendar_id = r["takvim"].as_str().unwrap_or("primary");
+    let calendar_id = r["calendar"].as_str().unwrap_or("primary");
     if !is_calendar_id(calendar_id) {
         return Err(l("Invalid calendar").into());
     }
@@ -3727,7 +3727,7 @@ mod tests {
     fn event_edit_check() {
         // rejected before any network call
         assert!(calendar_edit(r#"{"id":"a/b","summary":"x"}"#).is_err());
-        assert!(calendar_edit(r#"{"id":"abc","takvim":"x y","summary":"x"}"#).is_err());
+        assert!(calendar_edit(r#"{"id":"abc","calendar":"x y","summary":"x"}"#).is_err());
         assert!(calendar_edit(r#"{"id":"abc","summary":"   "}"#).is_err());
         assert!(calendar_edit(r#"{"id":"abc"}"#).is_err());
         assert!(calendar_edit(r#"{"id":"abc","start":{"date":"2026-01-01"}}"#).is_err()); // start without end

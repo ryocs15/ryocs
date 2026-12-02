@@ -23,6 +23,10 @@ for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').
 
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['calendar_delete', '', 'id calendar', 'eventdialog.ts'],
+  ['calendar_edit', 'summary start end', 'id calendar', 'eventdialog.ts'],
+  ['calendar_add', 'summary start end ~recurrence ~transparency extendedProperties private', 'calendar yearly kind year', 'eventdialog.ts eventstyles.ts types.ts'],
+  ['calendar', 'id name color writable items ~error calendars missing_permission ~errors _t', 'min max holidays', 'calendar.ts topbar.ts settings.ts eventdialog.ts eventstyles.ts types.ts'],
   ['place_list', 'code id name', '', 'places.ts types.ts'],
   ['split_yesterday', 'yesterday', '', 'weather.ts types.ts'],
   ['weather', 'air_quality unit city region lat lon', 'name', 'weather.ts places.ts reminders.ts types.ts'],
@@ -45,6 +49,7 @@ for (const [fns, writes, reads, files] of FIELDS) {
 // words the server answers that the page acts on
 const VALUES: [string, string][] = [
   ['read unread archive', 'mail.ts'],
+  ['none', 'cardoptions.ts'],
   ['no_credentials not_connected no_permission', 'core.ts setup.ts settings.ts mail.ts'],
 ];
 for (const [values, files] of VALUES) for (const v of values.split(' ')) {

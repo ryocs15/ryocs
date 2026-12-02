@@ -273,7 +273,7 @@ export interface CalEvent {
 export interface CalInfo {
   id: string;
   summary?: string;
-  ad?: string;
+  name?: string;
   [k: string]: unknown;
 }
 

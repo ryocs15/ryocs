@@ -39,7 +39,7 @@ export function detay(i: number) {
         ? `${gun}, ${saat(z)}${bit ? ' – ' + saat(bit) : ''}`
         : `${gun}${L(' · all day')}`) +
     (e.recurringEventId ? L(' · repeating') : '') +
-    (tb.ad ? ' · ' + tb.ad : '');
+    (tb.name ? ' · ' + tb.name : '');
   // video meeting (Google Meet or another conference link) and the place on a map: only https links are offered
   const meet = [
     e.hangoutLink,
@@ -51,7 +51,7 @@ export function detay(i: number) {
     .replace(/<[^>]+>/g, '')
     .slice(0, 2000); // Google descriptions may be HTML
   const sil =
-    tb.yaz === false
+    tb.writable === false
       ? ''
       : e.recurringEventId
         ? L(
@@ -61,7 +61,7 @@ export function detay(i: number) {
   const d =
     pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>
     <p class="m">${esc(ne)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${acik.trim() ? `<div class="aciklama">${esc(acik.trim())}</div>` : ''}
-    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${harita ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${tb.yaz === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${sil}</div></div>`);
+    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${harita ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${tb.writable === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${sil}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
   d.querySelector<HTMLElement>('#eStil')!.onclick = () => evStil(e);
   d.querySelector('#eDuz')?.addEventListener('click', () => etkDuzenle(e));
@@ -78,7 +78,7 @@ export function detay(i: number) {
     } // Google has no undo
     b.disabled = true;
     const r = await api('/api/calendar/delete', {
-      takvim: e._t,
+      calendar: e._t,
       id: b.dataset.sil === 'seri' ? e.recurringEventId : e.id,
     });
     if (r.status !== 'ok') {
@@ -122,7 +122,7 @@ export async function etkDuzenle(e: CalEvent) {
   if (!v || !v[0]) return;
   const [ad, tarih, st, kapsam] = v,
     g: Record<string, unknown> = {
-      takvim: e._t,
+      calendar: e._t,
       id: kapsam === 'seri' ? e.recurringEventId : e.id,
       summary: ad.slice(0, 300),
     };
@@ -185,9 +185,9 @@ export async function onemliEkle(gun?: string | null) {
     summary: baslik.slice(0, 200),
     start: { date: tarih },
     end: { date: gunStr(s) },
-    yillik: tek === 'yil',
-    tur: t,
-    yil: d.getFullYear(),
+    yearly: tek === 'yil',
+    kind: t,
+    year: d.getFullYear(),
   });
   if (r.status !== 'ok') return tost(L('Could not add: ') + String(r.status).slice(0, 120));
   tost(TUR[t] + ' ' + ad + L(' added') + (tek === 'yil' ? L(' (every year)') : ''));

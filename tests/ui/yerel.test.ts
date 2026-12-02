@@ -87,12 +87,12 @@ esit('holidays by region', R.tatilId(), 'en.usa#holiday@group.v.calendar.google.
 R.S.ayar.tatil = 'turkish';
 esit('chosen country', R.tatilId(), 'en.turkish#holiday@group.v.calendar.google.com');
 R.S.ayar.tatil = 'yok';
-esit('off', R.tatilId(), 'yok');
+esit('off', R.tatilId(), 'none');
 istek.length = 0;
 await R.takvimAl(new Date(2026, 10, 1), new Date(2026, 11, 1), true);
 dogru(
   'calendar request carries the choice',
-  istek.some((x: any) => x.includes('"tatil":"yok"')),
+  istek.some((x: any) => x.includes('"holidays":"none"')),
 );
 R.S.ayar.tatil = 'bilinmeyen';
 esit('unknown value falls back', R.tatilId(), 'en.usa#holiday@group.v.calendar.google.com');

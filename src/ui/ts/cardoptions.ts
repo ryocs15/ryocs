@@ -156,9 +156,9 @@ export const OTO_TATIL =
     BR: 'brazilian',
   }[BOLGE] || (DIL === 'tr' ? 'turkish' : 'usa');
 export const tatilId = () => {
-  const v = TATIL_YER[A('tatil') as string] ? (A('tatil') as string) : A('tatil') === 'yok' ? 'yok' : OTO_TATIL;
-  return v === 'yok'
-    ? 'yok'
+  const v = TATIL_YER[A('tatil') as string] ? (A('tatil') as string) : A('tatil') === 'yok' ? 'none' : OTO_TATIL;
+  return v === 'none'
+    ? 'none'
     : (({ turkish: 'tr', polish: 'pl', spain: 'es' } as Record<string, string>)[v] === DIL ? DIL + '.' : 'en.') +
         v +
         '#holiday@group.v.calendar.google.com';

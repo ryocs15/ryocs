@@ -90,3 +90,29 @@ esit(
   (document.activeElement as any)?.dataset.t,
   R.gunStr(new Date(bugun.getFullYear(), bugun.getMonth() + 1, 8)),
 );
+// the calendar of an event: its name and colour in the lists, a read-only one offers no editing, an old permission asks for an update
+{
+  const { bas, son } = R.aralik();
+  const gun = R.gunStr(new Date()),
+    cizili = {
+      status: 'ok',
+      data: {
+        items: [{ id: 'ro1', _t: 'ro', summary: 'Ders', start: { date: gun }, end: { date: gun } }],
+        calendars: [{ id: 'ro', name: 'Okul', color: '#123456', writable: false }],
+        missing_permission: true,
+        errors: [],
+      },
+    };
+  R.S.ayar.gizliTakvim = [];
+  R.takvimCiz(cizili, bas, son);
+  RT.dogru('old permission: update offered', !!q('#olay .bilgi'));
+  R.detay(0);
+  RT.dogru('event: calendar name, no editing', q('#sor').textContent.includes('Okul') && !q('#sor #eDuz'));
+  R.kapat(q('#sor'));
+  R.takvimAyarCiz();
+  RT.dogru(
+    'settings: name and colour',
+    q('#aTk').textContent.includes('Okul') && q('#aTk').innerHTML.includes('#123456'),
+  );
+  delete R.S.ayar.gizliTakvim;
+}

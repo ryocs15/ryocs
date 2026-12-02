@@ -41,7 +41,7 @@ export async function ileriAl(zorla?: boolean) {
   b.setHours(0, 0, 0, 0);
   const s = new Date(b);
   s.setDate(s.getDate() + 183);
-  const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), tatil: tatilId() });
+  const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), holidays: tatilId() });
   setTakvimDenendi(true);
   if (r.status !== 'ok') {
     if (r.status === 'no_credentials' || r.status === 'not_connected') {

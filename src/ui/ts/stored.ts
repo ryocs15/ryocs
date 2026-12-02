@@ -64,7 +64,12 @@ export const fromStored = (v: unknown): unknown => translate(SHAPE, v);
 export const toStored = (v: unknown): unknown => translate(SHAPE, v, true);
 
 // onbellek.json (fast start) holds answers of the server as 1.2.5 and older name their fields; those versions may read it again.
-const REPLY: Shape = objectOf({ durum: ['status'], veri: ['data'] });
+const EVENTS: Shape = objectOf({
+  takvimler: ['calendars', listOf(objectOf({ ad: ['name'], renk: ['color'], yaz: ['writable'] }))],
+  eksik_izin: ['missing_permission'],
+  hatalar: ['errors', listOf(objectOf({ ad: ['name'], hata: ['error'] }))],
+});
+const reply = (data?: Shape): Shape => objectOf({ durum: ['status'], veri: ['data', data] });
 const WEATHER: Shape = objectOf({
   sehir: ['city'],
   bolge: ['region'],
@@ -73,8 +78,8 @@ const WEATHER: Shape = objectOf({
   kalite: ['air_quality'],
 });
 const CACHE: Shape = objectOf({
-  tCache: ['tCache', listOf(listOf(REPLY))],
-  sp: ['sp', REPLY],
+  tCache: ['tCache', listOf(listOf(reply(EVENTS)))],
+  sp: ['sp', reply()],
   hava: ['hava', objectOf({ v: ['v', WEATHER] })],
 });
 export const cacheFromStored = (v: unknown): any => translate(CACHE, v); // why any: each entry is checked by its reader

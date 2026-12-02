@@ -113,7 +113,7 @@ export function takvimAyarCiz() {
   $('#aTk').innerHTML = takvimler
     .map(
       (t) =>
-        `<div class="ar"><span><span class="dot" style="--c:${esc(t.renk)}"></span>${esc(t.ad)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.ad)}${L(' show"></button></div>')}`,
+        `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`,
     )
     .join('');
 }

@@ -88,7 +88,7 @@ const zamanli = {
 let g = await ac(zamanli, { a0: 'Meeting 2', a1: '2026-11-20' });
 const b = new Date(2026, 10, 20, 18, 0);
 esit('timed event moved, 90 min kept', g, {
-  takvim: 'primary',
+  calendar: 'primary',
   id: 'e1',
   summary: 'Meeting 2',
   start: { dateTime: R.offTarih(b), date: null },
@@ -126,7 +126,7 @@ g = await ac(
   },
   { a0: 'Gym (new)', a3: 'seri' },
 );
-esit('series: title only, series id', g, { takvim: 'primary', id: 'e3', summary: 'Gym (new)' });
+esit('series: title only, series id', g, { calendar: 'primary', id: 'e3', summary: 'Gym (new)' });
 
 // 0.8.2 focus history by "working on" text
 R.S.odakLog = [];

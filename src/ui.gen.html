@@ -7592,19 +7592,19 @@ const gunesO = () => {
     if (!e) return;
     const tb = tBilgi(e), z = zaman(e), bit = e.end && new Date(e.end.dateTime || e.end.date + "T00:00"), gun = z.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
     const gs = gunleri(e), uz = (d2) => (/* @__PURE__ */ new Date(d2 + "T00:00")).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
-    const ne = (gs.length > 1 && !e.start.dateTime ? `${uz(gs[0])} – ${uz(gs.at(-1))} · ${gs.length}${Ln(" days", gs.length, " day")}` : e.start.dateTime ? `${gun}, ${saat(z)}${bit ? " – " + saat(bit) : ""}` : `${gun}${L(" · all day")}`) + (e.recurringEventId ? L(" · repeating") : "") + (tb.ad ? " · " + tb.ad : "");
+    const ne = (gs.length > 1 && !e.start.dateTime ? `${uz(gs[0])} – ${uz(gs.at(-1))} · ${gs.length}${Ln(" days", gs.length, " day")}` : e.start.dateTime ? `${gun}, ${saat(z)}${bit ? " – " + saat(bit) : ""}` : `${gun}${L(" · all day")}`) + (e.recurringEventId ? L(" · repeating") : "") + (tb.name ? " · " + tb.name : "");
     const meet = [
       e.hangoutLink,
       ...(e.conferenceData?.entryPoints || []).filter((p) => p.entryPointType === "video").map((p) => p.uri)
     ].find((u) => /^https:\/\//.test(u || ""));
     const harita = e.location ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.location) : "";
     const acik = (e.description || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").slice(0, 2e3);
-    const sil2 = tb.yaz === false ? "" : e.recurringEventId ? L(
+    const sil2 = tb.writable === false ? "" : e.recurringEventId ? L(
       '<button class="btn tehb" data-sil="tek">Delete only this</button><button class="btn tehb" data-sil="seri">Delete all repeats</button>'
     ) : L('<button class="btn tehb" data-sil="tek">Delete</button>');
     const d = pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(IKON.kapat)}</button></div>
     <p class="m">${esc(ne)}</p>${e.location ? `<p class="m">${L("Place")}: ${esc(e.location)}</p>` : ""}${acik.trim() ? `<div class="aciklama">${esc(acik.trim())}</div>` : ""}
-    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L("Join the meeting")}</button>` : ""}${harita ? `<button class="btn" id="eHarita">${L("Open in Maps")}</button>` : ""}${tb.yaz === false ? "" : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ""}${sil2}</div></div>`);
+    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L("Join the meeting")}</button>` : ""}${harita ? `<button class="btn" id="eHarita">${L("Open in Maps")}</button>` : ""}${tb.writable === false ? "" : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ""}${sil2}</div></div>`);
     d.querySelector("[data-kapat]").focus();
     d.querySelector("#eStil").onclick = () => evStil(e);
     d.querySelector("#eDuz")?.addEventListener("click", () => etkDuzenle(e));
@@ -7621,7 +7621,7 @@ const gunesO = () => {
       }
       b.disabled = true;
       const r = await api("/api/calendar/delete", {
-        takvim: e._t,
+        calendar: e._t,
         id: b.dataset.sil === "seri" ? e.recurringEventId : e.id
       });
       if (r.status !== "ok") {
@@ -7657,7 +7657,7 @@ const gunesO = () => {
     const v = await sor(L("Edit event"), alan, L("Save"));
     if (!v || !v[0]) return;
     const [ad, tarih, st, kapsam] = v, g = {
-      takvim: e._t,
+      calendar: e._t,
       id: kapsam === "seri" ? e.recurringEventId : e.id,
       summary: ad.slice(0, 300)
     };
@@ -7717,9 +7717,9 @@ const gunesO = () => {
       summary: baslik.slice(0, 200),
       start: { date: tarih },
       end: { date: gunStr(s) },
-      yillik: tek === "yil",
-      tur: t,
-      yil: d.getFullYear()
+      yearly: tek === "yil",
+      kind: t,
+      year: d.getFullYear()
     });
     if (r.status !== "ok") return tost(L("Could not add: ") + String(r.status).slice(0, 120));
     tost(TUR[t] + " " + ad + L(" added") + (tek === "yil" ? L(" (every year)") : ""));
@@ -8400,7 +8400,12 @@ const gunesO = () => {
   var SHAPE = objectOf({});
   var fromStored = (v) => translate(SHAPE, v);
   var toStored = (v) => translate(SHAPE, v, true);
-  var REPLY = objectOf({ durum: ["status"], veri: ["data"] });
+  var EVENTS = objectOf({
+    takvimler: ["calendars", listOf(objectOf({ ad: ["name"], renk: ["color"], yaz: ["writable"] }))],
+    eksik_izin: ["missing_permission"],
+    hatalar: ["errors", listOf(objectOf({ ad: ["name"], hata: ["error"] }))]
+  });
+  var reply = (data) => objectOf({ durum: ["status"], veri: ["data", data] });
   var WEATHER = objectOf({
     sehir: ["city"],
     bolge: ["region"],
@@ -8409,8 +8414,8 @@ const gunesO = () => {
     kalite: ["air_quality"]
   });
   var CACHE = objectOf({
-    tCache: ["tCache", listOf(listOf(REPLY))],
-    sp: ["sp", REPLY],
+    tCache: ["tCache", listOf(listOf(reply(EVENTS)))],
+    sp: ["sp", reply()],
     hava: ["hava", objectOf({ v: ["v", WEATHER] })]
   });
   var cacheFromStored = (v) => translate(CACHE, v);
@@ -9570,7 +9575,7 @@ const gunesO = () => {
   function takvimAyarCiz() {
     $("#aTkB").hidden = !takvimler.length;
     $("#aTk").innerHTML = takvimler.map(
-      (t) => `<div class="ar"><span><span class="dot" style="--c:${esc(t.renk)}"></span>${esc(t.ad)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.ad)}${L(' show"></button></div>')}`
+      (t) => `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`
     ).join("");
   }
   function ayKat(b) {
@@ -11635,8 +11640,8 @@ const gunesO = () => {
     BR: "brazilian"
   }[BOLGE] || (DIL === "tr" ? "turkish" : "usa");
   var tatilId = () => {
-    const v = TATIL_YER[A("tatil")] ? A("tatil") : A("tatil") === "yok" ? "yok" : OTO_TATIL;
-    return v === "yok" ? "yok" : ({ turkish: "tr", polish: "pl", spain: "es" }[v] === DIL ? DIL + "." : "en.") + v + "#holiday@group.v.calendar.google.com";
+    const v = TATIL_YER[A("tatil")] ? A("tatil") : A("tatil") === "yok" ? "none" : OTO_TATIL;
+    return v === "none" ? "none" : ({ turkish: "tr", polish: "pl", spain: "es" }[v] === DIL ? DIL + "." : "en.") + v + "#holiday@group.v.calendar.google.com";
   };
   var EURO = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ");
   var TABAN0 = EURO.includes(BOLGE) ? "EUR" : {
@@ -11991,7 +11996,7 @@ const gunesO = () => {
   async function takvimAl(bas, son, zorla) {
     const k = tAnahtar(bas, son), c = tCache.get(k);
     if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
-    const r = await api("/api/calendar", { min: bas.toISOString(), max: son.toISOString(), tatil: tatilId() });
+    const r = await api("/api/calendar", { min: bas.toISOString(), max: son.toISOString(), holidays: tatilId() });
     if (r.status === "ok") {
       tCache.delete(k);
       tCache.set(k, { t: Date.now(), r });
@@ -12046,8 +12051,8 @@ const gunesO = () => {
       el.insertAdjacentHTML("afterbegin", L("<h2>Events</h2>"));
       return;
     }
-    takvimler = r.data.takvimler || [];
-    eksikIzin = !!r.data.eksik_izin;
+    takvimler = r.data.calendars || [];
+    eksikIzin = !!r.data.missing_permission;
     const gizli = gizliT();
     evler = (r.data.items || []).filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
     izgara();
@@ -12057,7 +12062,7 @@ const gunesO = () => {
     el.innerHTML = L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') + SVG(IKON.arti) + L("Important date</button></h2>") + (eksikIzin ? L(
       `<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="bagla('google')">Update</button></div>`
     ) : "") + '<div id="etk"></div>' + (liste.map(
-      ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).ad ? " · " + esc(tBilgi(e).ad) : ""}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ""}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + saat(zaman(e)) : "")}</small></div>`
+      ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).name ? " · " + esc(tBilgi(e).name) : ""}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ""}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + saat(zaman(e)) : "")}</small></div>`
     ).join("") || '<p class="m">' + (gorunum === "ay" ? L("No upcoming events this month.") : L("No upcoming events this week.")) + "</p>");
     formCiz();
     $("#etk").insertAdjacentHTML("afterend", '<div id="takvimEk"></div>');
@@ -13085,7 +13090,7 @@ const gunesO = () => {
     b.setHours(0, 0, 0, 0);
     const s = new Date(b);
     s.setDate(s.getDate() + 183);
-    const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), tatil: tatilId() });
+    const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), holidays: tatilId() });
     setTakvimDenendi(true);
     if (r.status !== "ok") {
       if (r.status === "no_credentials" || r.status === "not_connected") {

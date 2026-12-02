@@ -246,7 +246,7 @@ export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
   const k = tAnahtar(bas, son),
     c = tCache.get(k);
   if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
-  const r = await api('/api/calendar', { min: bas.toISOString(), max: son.toISOString(), tatil: tatilId() });
+  const r = await api('/api/calendar', { min: bas.toISOString(), max: son.toISOString(), holidays: tatilId() });
   if (r.status === 'ok') {
     tCache.delete(k);
     tCache.set(k, { t: Date.now(), r });
@@ -306,8 +306,8 @@ export function takvimCiz(r: Reply, bas: Date, son: Date) {
     el.insertAdjacentHTML('afterbegin', L('<h2>Events</h2>'));
     return;
   }
-  takvimler = r.data.takvimler || [];
-  eksikIzin = !!r.data.eksik_izin;
+  takvimler = r.data.calendars || [];
+  eksikIzin = !!r.data.missing_permission;
   const gizli = gizliT();
   evler = (r.data.items || [])
     .filter((e: CalEvent) => e.start && !gizli.includes(e._t))
@@ -331,7 +331,7 @@ export function takvimCiz(r: Reply, bas: Date, son: Date) {
     (liste
       .map(
         ([e, i]) =>
-          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).ad ? ' · ' + esc(tBilgi(e).ad) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + saat(zaman(e)) : '')}</small></div>`,
+          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).name ? ' · ' + esc(tBilgi(e).name) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + saat(zaman(e)) : '')}</small></div>`,
       )
       .join('') ||
       '<p class="m">' +
