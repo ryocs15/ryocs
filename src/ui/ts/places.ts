@@ -192,20 +192,20 @@ export async function ekSehirEkle(y: Place) {
 // An older save keeps only the city name, and the weather took the first town with it (Köyceğiz → the one in Şırnak, not Muğla):
 // ask once which place it is. Offline or cancelled: asked again at the next start.
 // Each step goes to hata.log (names only, no coordinates): the question did not show in the real app, these lines say where it stops.
-export const konumLog = (m: unknown) => api('/api/log', { message: 'konum: ' + String(m).slice(0, 200) });
+export const konumLog = (m: unknown) => api('/api/log', { message: 'place: ' + String(m).slice(0, 200) });
 export async function konumDenetle() {
   if (kilitli) return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
   if (S && A('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c = await api('/api/config');
-  if (c.status !== 'ok') return konumLog('config hata: ' + c.status);
+  if (c.status !== 'ok') return konumLog('config error: ' + c.status);
   if (c.data.located !== false) return;
-  konumLog('yalnız ad kayıtlı');
+  konumLog('only a name is saved');
   const y = await yerSec(c.data.city);
-  if (!y) return konumLog('iptal (pencere kapandı)');
-  if (y.hata) return konumLog('hata: ' + y.hata);
-  konumLog('seçildi ' + [y.ad, y.bolge].filter(Boolean).join(', '));
+  if (!y) return konumLog('cancelled (dialog closed)');
+  if (y.hata) return konumLog('error: ' + y.hata);
+  konumLog('picked ' + [y.ad, y.bolge].filter(Boolean).join(', '));
   const r = await api('/api/config', { place: y });
-  konumLog('kaydedildi ' + r.status);
+  konumLog('saved ' + r.status);
   if (r.status === 'ok') await hava();
 }
 // why any: the text from the settings field, or an array of names/places

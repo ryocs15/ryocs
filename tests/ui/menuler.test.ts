@@ -192,11 +192,11 @@ R.panoMenu(1, 1, 'pinli');
 hep('clipboard pinned', R.lastMenu(), ['Unpin']);
 R.set({ panoL: pl0 });
 // mail
-R.mailMenu(1, 1, { yeni: true, id: '1', e: 'a' });
+R.mailMenu(1, 1, { unread: true, id: '1', e: 'a' });
 o = R.lastMenu();
 hep('mail', o, [L('Open in Gmail'), 'Mark as read', 'Archive']);
 sonKart('mail', o, 'mail');
-R.mailMenu(1, 1, { yeni: false, id: '1', e: 'a' });
+R.mailMenu(1, 1, { unread: false, id: '1', e: 'a' });
 hep('mail read', R.lastMenu(), ['Mark as unread']);
 // screen time
 const es = R.S.ayar.ekranSinir,

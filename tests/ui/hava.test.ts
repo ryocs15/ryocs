@@ -303,9 +303,9 @@ esit(
     lon: 29.75,
   });
   esit('name-only city: steps logged, no coordinates', log, [
-    'konum: yalnız ad kayıtlı',
-    'konum: seçildi Yeşilova, Burdur',
-    'konum: kaydedildi ok',
+    'place: only a name is saved',
+    'place: picked Yeşilova, Burdur',
+    'place: saved ok',
   ]);
   g = { city: 'Yeşilova', located: true };
   cfg = null;

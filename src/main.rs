@@ -39,6 +39,8 @@ mod stored {
         pub const BACKUPS: &str = "yedekler";
         pub const UNDO_BACKUP: &str = "data-geri-alma.json";
         pub const ONEDRIVE_BACKUP: &str = "data-onedrive.json";
+        /// exported copies in Downloads: this and the date
+        pub const EXPORT: &str = "RYOCS-yedek-";
     }
     pub mod data {
         pub const SETTINGS: &str = "ayar";
@@ -1593,7 +1595,7 @@ fn save_mail_account(email: &str, t: Option<Value>, old: Option<&str>) {
 /// The Gmail address behind an access token.
 fn gmail_address(auth: &str) -> Result<String, String> {
     let r = body(AGENT.get("https://gmail.googleapis.com/gmail/v1/users/me/profile").query("fields", "emailAddress").set("Authorization", auth).call())?;
-    r["emailAddress"].as_str().filter(|e| e.contains('@')).map(|e| e.to_lowercase()).ok_or("profil okunamadı".into())
+    r["emailAddress"].as_str().filter(|e| e.contains('@')).map(|e| e.to_lowercase()).ok_or(l("could not read the profile").into())
 }
 /// The main Google account's address, read once and kept with its token.
 fn main_email(auth: &str) -> Option<String> {
@@ -1605,7 +1607,7 @@ fn main_email(auth: &str) -> Option<String> {
 /// The Outlook address behind an access token (mail, else the sign-in name, which is the address for personal accounts).
 fn outlook_address(auth: &str) -> Result<String, String> {
     let r = body(AGENT.get("https://graph.microsoft.com/v1.0/me").query("$select", "mail,userPrincipalName").set("Authorization", auth).call())?;
-    r["mail"].as_str().or(r["userPrincipalName"].as_str()).filter(|e| e.contains('@')).map(|e| e.to_lowercase()).ok_or("profil okunamadı".into())
+    r["mail"].as_str().or(r["userPrincipalName"].as_str()).filter(|e| e.contains('@')).map(|e| e.to_lowercase()).ok_or(l("could not read the profile").into())
 }
 /// After signing in an extra account (kind: "gmail" | "microsoft"): its address is read and the token stored under it.
 /// The main Google account is not added twice.
@@ -1623,7 +1625,7 @@ fn add_mail_account(kind: &str, mut t: Value) -> Result<(), String> {
     Ok(())
 }
 fn remove_mail_account(b: &str) -> Result<Value, String> {
-    let e = serde_json::from_str::<Value>(b).ok().and_then(|v| v["email"].as_str().map(String::from)).ok_or("eposta yok")?;
+    let e = serde_json::from_str::<Value>(b).ok().and_then(|v| v["email"].as_str().map(String::from)).ok_or("no address")?;
     update_tokens(|all| { all[stored::tokens::MAIL].as_object_mut().map(|o| o.remove(&e)); })?;
     Ok(Value::Null)
 }
@@ -1713,7 +1715,7 @@ fn app_icons(b: &str) -> Result<Value, String> {
 fn favicon(address: &str) -> Result<Value, String> {
     let u = url::Url::parse(address).map_err(|e| e.to_string())?;
     if !matches!(u.scheme(), "http" | "https") || u.host_str().is_none() {
-        return Err("http(s) değil".into());
+        return Err("not an http(s) address".into());
     }
     let load = |a: &str| -> Option<(String, Vec<u8>)> {
         let r = AGENT.get(a).call().ok()?;
@@ -1730,7 +1732,7 @@ fn favicon(address: &str) -> Result<Value, String> {
         load(root.join(&href).ok()?.as_str()).and_then(image)
     });
     use base64::Engine;
-    let (kind, b) = found.ok_or("simge yok")?;
+    let (kind, b) = found.ok_or("no icon")?;
     Ok(Value::String(format!("data:{kind};base64,{}", base64::engine::general_purpose::STANDARD.encode(b))))
 }
 /// Image type of a downloaded icon from its header or its first bytes (servers often send .ico as octet-stream); None if not an image.
@@ -1901,11 +1903,11 @@ fn result_page(service: &str, outcome: Result<(), String>) -> String {
     const PAGE: &str = r#"<!doctype html><meta charset=utf-8><title>RYOCS</title><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e9eaec;color:#4a4d55;font:15px "Segoe UI",sans-serif}
 main{padding:40px 48px;border-radius:28px;box-shadow:8px 8px 18px #c5c7cc,-8px -8px 18px #fff;max-width:440px;text-align:center}
-i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 18px;border-radius:50%;font:normal 30px "Segoe UI";color:#fff;background:$RENK}
+i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 18px;border-radius:50%;font:normal 30px "Segoe UI";color:#fff;background:$COLOR}
 h1{font-weight:400;font-size:20px;margin:0 0 8px}p{color:#747780;line-height:1.5;margin:0}small{display:block;margin-top:22px;letter-spacing:4px;color:#a0a3aa}
-</style><main><i>$SIMGE</i><h1>$BASLIK</h1><p>$METIN</p><small>RYOCS</small></main>"#;
-    PAGE.replace("$RENK", if ok { "#8fb996" } else { "#e9a25b" }).replace("$SIMGE", if ok { "✓" } else { "!" })
-        .replace("$BASLIK", &title).replace("$METIN", &text)
+</style><main><i>$ICON</i><h1>$TITLE</h1><p>$TEXT</p><small>RYOCS</small></main>"#;
+    PAGE.replace("$COLOR", if ok { "#8fb996" } else { "#e9a25b" }).replace("$ICON", if ok { "✓" } else { "!" })
+        .replace("$TITLE", &title).replace("$TEXT", &text)
 }
 
 fn callback(p: &Provider, path_and_query: &str) -> Result<(), String> {
@@ -1941,7 +1943,7 @@ fn is_calendar_id(s: &str) -> bool {
 /// calendars/{calendar}/... address; # and @ in the ID are encoded as a path segment.
 fn calendar_url(calendar_id: &str, rest: &[&str]) -> Result<url::Url, String> {
     let mut u = url::Url::parse("https://www.googleapis.com/calendar/v3/calendars").map_err(|e| e.to_string())?;
-    u.path_segments_mut().map_err(|_| "adres".to_string())?.push(calendar_id).extend(rest);
+    u.path_segments_mut().map_err(|_| "invalid address".to_string())?.push(calendar_id).extend(rest);
     Ok(u)
 }
 
@@ -2072,22 +2074,22 @@ fn mail_action(req_body: &str) -> Result<Value, String> {
     let account = v["account"].as_str().unwrap_or("");
     // Outlook: Graph marks with isRead and archives by moving to the Archive folder
     if mail_kind(&read_tokens()[stored::tokens::MAIL][account]) == "microsoft" {
-        let id = v["id"].as_str().filter(|i| is_outlook_id(i)).ok_or("geçersiz id")?;
+        let id = v["id"].as_str().filter(|i| is_outlook_id(i)).ok_or(l("invalid id"))?;
         let u = format!("https://graph.microsoft.com/v1.0/me/messages/{}", url::form_urlencoded::byte_serialize(id.as_bytes()).collect::<String>());
         let auth = format!("Bearer {}", mail_token(account)?);
         match action {
             "read" | "unread" => body(AGENT.request("PATCH", &u).set("Authorization", &auth).send_json(json!({ "isRead": action == "read" })))?,
             "archive" => body(AGENT.post(&format!("{u}/move")).set("Authorization", &auth).send_json(json!({ "destinationId": "archive" })))?,
-            _ => return Err("geçersiz işlem".into()),
+            _ => return Err(l("invalid action").into()),
         };
         return Ok(json!(true));
     }
-    let id = v["id"].as_str().filter(|i| is_mail_id(i)).ok_or("geçersiz id")?;
+    let id = v["id"].as_str().filter(|i| is_mail_id(i)).ok_or(l("invalid id"))?;
     let change = match action {
         "read" => json!({ "removeLabelIds": ["UNREAD"] }),
         "unread" => json!({ "addLabelIds": ["UNREAD"] }),
         "archive" => json!({ "removeLabelIds": ["INBOX"] }),
-        _ => return Err("geçersiz işlem".into()),
+        _ => return Err(l("invalid action").into()),
     };
     // an extra account by its address; the main one when none is given or it is the main address
     let auth = if !account.is_empty() && read_tokens()[stored::tokens::MAIL][account].is_object() {
@@ -2327,7 +2329,7 @@ fn export_data() -> Result<Value, String> {
         Some(k) => k,
         None => PathBuf::from(std::env::var("USERPROFILE").map_err(|e| e.to_string())?).join("Downloads"),
     };
-    let target = folder.join(format!("RYOCS-yedek-{}.json", today()));
+    let target = folder.join(format!("{}{}.json", stored::file::EXPORT, today()));
     // plain JSON on purpose: the only copy that still opens after a Windows reinstall or on another PC (the UI says it is not encrypted)
     fs::write(&target, serde_json::to_string_pretty(&read_data()?).unwrap_or_default()).map_err(|e| e.to_string())?;
     quiet("explorer").raw_arg(format!("/select,\"{}\"", target.display())).spawn().ok();
@@ -2378,7 +2380,7 @@ fn spotify(cmd: &str, b: &str) -> Result<Value, String> {
         "repeat" => AGENT.put(&format!("{base}/repeat")).query("state", &value).set("Authorization", &auth).send_string(""),
         // keeps playing on the new device if something was playing
         "transfer" => AGENT.put(base).set("Authorization", &auth).send_json(json!({ "device_ids": [value], "play": true })),
-        _ => return Err("bilinmeyen komut".into()),
+        _ => return Err("unknown command".into()),
     })
 }
 
@@ -2457,12 +2459,12 @@ fn handle(mut req: Request) {
     let hdr = |n: &'static str| req.headers().iter().find(|h| h.field.equiv(n)).map(|h| h.value.as_str().to_string());
     let (host, origin) = (hdr("Host"), hdr("Origin"));
     if !allowed(host.as_deref(), origin.as_deref()) && !is_ms_return(host.as_deref(), origin.as_deref(), req.url(), *req.method() == Method::Get) {
-        return send(req, 403, "text/plain", "yasak".into());
+        return send(req, 403, "text/plain", "forbidden".into());
     }
     let url = req.url().to_string();
     let path = url.split('?').next().unwrap_or("");
     if needs_key(path) && hdr("X-Ryocs").as_deref() != Some(API_KEY.as_str()) {
-        return send(req, 403, "text/plain", "yasak".into());
+        return send(req, 403, "text/plain", "forbidden".into());
     }
     let mut b = String::new();
     // 16 MB: data.json with years of notes must still save (1 MB cut it off and the save failed)
@@ -2474,7 +2476,7 @@ fn handle(mut req: Request) {
         return send(req, 200, HTML, include_str!("ui.gen.html").replace("__REGION__", &region()).replacen("__DICT__", &dict_js(), 1));
     }
     if let (false, Some(name)) = (post, path.strip_prefix("/fonts/")) {
-        let Some((_, b)) = FONTS.iter().find(|y| y.0 == name) else { return send(req, 404, "text/plain", "yok".into()) };
+        let Some((_, b)) = FONTS.iter().find(|y| y.0 == name) else { return send(req, 404, "text/plain", "not found".into()) };
         let h = |a: &str, d: &str| Header::from_bytes(a.as_bytes(), d.as_bytes()).unwrap();
         req.respond(Response::from_data(b.to_vec()).with_header(h("Content-Type", "font/woff2")).with_header(h("Cache-Control", "max-age=31536000"))).ok();
         return;
@@ -2506,7 +2508,7 @@ fn handle(mut req: Request) {
     } else if post && path == "/api/apps/icons" {
         app_icons(&b)
     } else if !post && path == "/api/favicon" {
-        url::form_urlencoded::parse(url.split_once('?').map_or("", |x| x.1).as_bytes()).find(|(k, _)| k == "u").ok_or("u yok".to_string()).and_then(|(_, u)| favicon(&u))
+        url::form_urlencoded::parse(url.split_once('?').map_or("", |x| x.1).as_bytes()).find(|(k, _)| k == "u").ok_or("no address".to_string()).and_then(|(_, u)| favicon(&u))
     } else if !post && path == "/api/apps/desktop" {
         desktop_shortcuts()
     } else if post && path == "/api/apps/browse" {
@@ -2596,7 +2598,7 @@ fn handle(mut req: Request) {
         Ok(read_json(stored::file::CACHE))
     } else if post && path == "/api/cache" {
         // calendar and held-notification cache for a fast start (was localStorage, which is plain text on disk)
-        serde_json::from_str::<Value>(&b).ok().filter(Value::is_object).ok_or("geçersiz".to_string()).and_then(|v| write_json(stored::file::CACHE, &v)).map(|_| Value::Null)
+        serde_json::from_str::<Value>(&b).ok().filter(Value::is_object).ok_or("invalid cache".to_string()).and_then(|v| write_json(stored::file::CACHE, &v)).map(|_| Value::Null)
     } else if post && path == "/api/folder" {
         quiet("explorer").arg(dir()).spawn().map(|_| Value::Null).map_err(|e| e.to_string())
     } else if post && path == "/api/news" {
@@ -2610,7 +2612,7 @@ fn handle(mut req: Request) {
     } else if let (true, Some(n)) = (post, path.strip_prefix("/api/connect/")) {
         provider(n).and_then(|p| connect(&p))
     } else {
-        return send(req, 404, "text/plain", "yok".into());
+        return send(req, 404, "text/plain", "not found".into());
     };
     let j = match out {
         Ok(v) => json!({ "status": "ok", "data": v }),
@@ -2879,7 +2881,7 @@ fn main() {
     if let Some((x, y, w, h)) = normal {
         wb = wb.with_position(tao::dpi::PhysicalPosition::new(x, y)).with_inner_size(tao::dpi::PhysicalSize::new(w, h));
     }
-    let window = wb.build(&event_loop).expect("pencere");
+    let window = wb.build(&event_loop).expect("window");
     unsafe {
         // Windows 11: rounded corners for the borderless window too (no effect on Windows 10)
         use tao::platform::windows::WindowExtWindows;
@@ -3134,7 +3136,7 @@ mod tests {
         assert_eq!(NEWS_CATEGORIES[..6], ["sondakika", "gundem", "bilim", "finans", "yasam", "spor"]);
         assert_eq!([file::DATA, file::CONFIG, file::TOKENS, file::CACHE, file::SYNC, file::PINS, file::SCREEN, file::WINDOW, file::LOG],
             ["data.json", "config.json", "tokens.json", "onbellek.json", "esitle.json", "pano.json", "ekran.json", "pencere.json", "hata.log"]);
-        assert_eq!([file::DAMAGED, file::BACKUPS, file::UNDO_BACKUP, file::ONEDRIVE_BACKUP], ["bozuk.json", "yedekler", "data-geri-alma.json", "data-onedrive.json"]);
+        assert_eq!([file::DAMAGED, file::BACKUPS, file::UNDO_BACKUP, file::ONEDRIVE_BACKUP, file::EXPORT], ["bozuk.json", "yedekler", "data-geri-alma.json", "data-onedrive.json", "RYOCS-yedek-"]);
         assert_eq!([data::SETTINGS, data::LANGUAGE, data::SHORTCUT, data::SHORTCUT_OFF], ["ayar", "dil", "kisayol", "yok"]);
         assert_eq!([config::CITY, config::PLACE, config::NAME, config::REGION], ["sehir", "konum", "ad", "bolge"]);
         assert_eq!(serde_json::from_str::<Value>(config::TEMPLATE).unwrap(), json!({ "sehir": "Istanbul", "google": { "client_id": "", "client_secret": "" }, "spotify": { "client_id": "", "client_secret": "" } }));
@@ -3456,6 +3458,7 @@ mod tests {
 
     #[test]
     fn mail_cache() {
+        let _k = lock(&FILE_TEST); // another test changes the language meanwhile
         let mut o = HashMap::new();
         let ids = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let r = merge_mail(&mut o, vec![json!({"id": "a"}), json!({"id": "b"})], &ids(&["b", "a"]));
@@ -3463,8 +3466,8 @@ mod tests {
         let r = merge_mail(&mut o, vec![json!({"id": "c"})], &ids(&["c", "a"])); // b was read: gone from memory too
         assert_eq!(r, vec![json!({"id": "c"}), json!({"id": "a"})]);
         assert!(is_mail_id("18c2ab9F") && !is_mail_id("") && !is_mail_id("a/../b") && !is_mail_id(&"a".repeat(65)));
-        assert!(mail_action(r#"{"id":"../labels"}"#).is_err_and(|e| e == "geçersiz id")); // refused before any request
-        assert!(mail_action(r#"{"id":"abc","action":"delete"}"#).is_err_and(|e| e == "geçersiz işlem")); // nothing else, deleting least of all
+        assert!(mail_action(r#"{"id":"../labels"}"#).is_err_and(|e| e == l("invalid id"))); // refused before any request
+        assert!(mail_action(r#"{"id":"abc","action":"delete"}"#).is_err_and(|e| e == l("invalid action"))); // nothing else, deleting least of all
         assert_eq!(o.len(), 2);
     }
 

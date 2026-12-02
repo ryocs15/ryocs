@@ -6642,20 +6642,20 @@ const gunesO = () => {
     kaydet();
     await havaDiger(true);
   }
-  var konumLog = (m) => api("/api/log", { message: "konum: " + String(m).slice(0, 200) });
+  var konumLog = (m) => api("/api/log", { message: "place: " + String(m).slice(0, 200) });
   async function konumDenetle() {
     if (kilitli) return;
     if (S && A("ad") === void 0) return;
     const c = await api("/api/config");
-    if (c.status !== "ok") return konumLog("config hata: " + c.status);
+    if (c.status !== "ok") return konumLog("config error: " + c.status);
     if (c.data.located !== false) return;
-    konumLog("yalnız ad kayıtlı");
+    konumLog("only a name is saved");
     const y = await yerSec(c.data.city);
-    if (!y) return konumLog("iptal (pencere kapandı)");
-    if (y.hata) return konumLog("hata: " + y.hata);
-    konumLog("seçildi " + [y.ad, y.bolge].filter(Boolean).join(", "));
+    if (!y) return konumLog("cancelled (dialog closed)");
+    if (y.hata) return konumLog("error: " + y.hata);
+    konumLog("picked " + [y.ad, y.bolge].filter(Boolean).join(", "));
     const r = await api("/api/config", { place: y });
-    konumLog("kaydedildi " + r.status);
+    konumLog("saved " + r.status);
     if (r.status === "ok") await hava();
   }
   async function sehirlerKaydet(v) {
@@ -7225,7 +7225,7 @@ const gunesO = () => {
     } catch {
     }
     const m = `${a.fps} fps (${L("longest frame")} ${a.uz} ms) · ${L("background hidden")}: ${b.fps} fps (${b.uz} ms) · ${L("glass")}: ${A("cam") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.arka || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${pil} · GPU: ${gpu}`;
-    api("/api/log", { message: "kare: " + m });
+    api("/api/log", { message: "frames: " + m });
     pencere(
       `<div class="ic"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(IKON.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
     );
@@ -7240,7 +7240,7 @@ const gunesO = () => {
       for (const e of l) {
         const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
         sat.push(
-          `  ${kartAd(e)} y${Math.round(r.top + c.scrollTop)} h${Math.round(r.height)} içerik${e.scrollHeight} min${cs.minHeight} max${cs.maxHeight} ${e.className} ${cs.transform !== "none" ? cs.transform : ""}`
+          `  ${kartAd(e)} y${Math.round(r.top + c.scrollTop)} h${Math.round(r.height)} content${e.scrollHeight} min${cs.minHeight} max${cs.maxHeight} ${e.className} ${cs.transform !== "none" ? cs.transform : ""}`
         );
       }
       for (let i = 0; i < l.length; i++)
@@ -7252,7 +7252,7 @@ const gunesO = () => {
     }
     const m = `${L("overlapping")}: ${ust.join(", ") || L("none")} · ${innerWidth}×${innerHeight}
 ` + sat.join("\n");
-    api("/api/log", { message: "yer: " + m.replace(/\n/g, " | ") });
+    api("/api/log", { message: "layout: " + m.replace(/\n/g, " | ") });
     pencere(
       `<div class="ic"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(IKON.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
       true
