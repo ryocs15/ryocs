@@ -23,6 +23,7 @@ for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').
 
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['sync_request', 'status folder on password', 'keep startup', 'sync.ts load.ts'],
   ['screen_time', 'on today days', 'delete', 'screentime.ts summary.ts'],
   ['clipboard', 'on version list m t s', 'clear delete pin', 'clipboard.ts'],
   ['system_info', 'cpu memory total free disks name battery percent charging remaining uptime', '', 'system.ts'],
@@ -53,6 +54,7 @@ for (const [fns, writes, reads, files] of FIELDS) {
 const VALUES: [string, string][] = [
   ['read unread archive', 'mail.ts'],
   ['none', 'cardoptions.ts'],
+  ['off no_folder remote_newer conflict unreadable password updated remote local', 'sync.ts'],
   ['no_credentials not_connected no_permission', 'core.ts setup.ts settings.ts mail.ts'],
 ];
 for (const [values, files] of VALUES) for (const v of values.split(' ')) {

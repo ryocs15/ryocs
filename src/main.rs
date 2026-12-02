@@ -1222,13 +1222,13 @@ fn onedrive() -> Option<PathBuf> {
         .filter(|p| p.is_dir())
 }
 /// Pure decision: what to do from the local and remote hashes and the last synced hash.
-/// "ok": can be sent · "uzak_yeni": local unchanged, remote can be pulled · "catisma": both changed, ask the user
+/// "ok": can be sent · "remote_newer": local unchanged, remote can be pulled · "conflict": both changed, ask the user
 fn sync_decision(local: Option<&str>, remote: Option<&str>, last: Option<&str>) -> &'static str {
     match (local, remote) {
         (_, None) => "ok",
         (y, u) if y == u || u == last => "ok",
-        (y, _) if y.is_none() || y == last => "uzak_yeni",
-        _ => "catisma",
+        (y, _) if y.is_none() || y == last => "remote_newer",
+        _ => "conflict",
     }
 }
 /// Plain JSON text of local data.json (decrypted); None if missing or not openable.
@@ -1244,18 +1244,18 @@ fn onedrive_password() -> Option<String> {
 fn read_remote(k: &std::path::Path) -> Option<std::io::Result<Vec<u8>>> {
     Some(fs::read(k.join("RYOCS").join(stored::file::DATA))).filter(|r| r.as_ref().err().is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound))
 }
-/// Plain text of the OneDrive copy: None if there is none; Err is the sync state: "okunamadi" (cannot be read now) or "parola"
+/// Plain text of the OneDrive copy: None if there is none; Err is the sync state: "unreadable" (cannot be read now) or "password"
 /// (password-encrypted and the password here is missing or wrong).
 fn remote_text(k: &std::path::Path) -> Option<Result<String, &'static str>> {
-    let Ok(b) = read_remote(k)? else { return Some(Err("okunamadi")) };
+    let Ok(b) = read_remote(k)? else { return Some(Err("unreadable")) };
     let s = String::from_utf8_lossy(b.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&b)).into_owned();
-    Some(if s.trim_start().starts_with(PASSWORD_PREFIX) { onedrive_password().and_then(|p| password_decrypt(&p, &s)).ok_or("parola") } else { Ok(s) })
+    Some(if s.trim_start().starts_with(PASSWORD_PREFIX) { onedrive_password().and_then(|p| password_decrypt(&p, &s)).ok_or("password") } else { Ok(s) })
 }
 /// Hashes are over the plain JSON: encrypted bytes differ at every write. (Older versions hashed the plain file, so old "oz" values still match.)
 fn sync_state() -> (&'static str, Option<PathBuf>) {
     let e = read_json(stored::file::SYNC);
-    if e[stored::sync::ON] != true { return ("kapali", onedrive()); }
-    let Some(k) = onedrive() else { return ("klasor_yok", None) };
+    if e[stored::sync::ON] != true { return ("off", onedrive()); }
+    let Some(k) = onedrive() else { return ("no_folder", None) };
     let u = match remote_text(&k) {
         None => None,
         Some(Ok(s)) => Some(fingerprint(s.as_bytes())),
@@ -1287,7 +1287,7 @@ fn sync_push() {
 /// Replaces local with the remote data; local stays as the "State before restore" backup.
 fn sync_pull(k: &std::path::Path) -> Result<(), String> {
     let corrupt = || l("The data file on OneDrive is corrupt").to_string();
-    let s = remote_text(k).ok_or_else(corrupt)?.map_err(|d| if d == "parola" {
+    let s = remote_text(k).ok_or_else(corrupt)?.map_err(|d| if d == "password" {
         l("The OneDrive copy needs its password")
     } else {
         l("Could not read the OneDrive copy")
@@ -1301,10 +1301,10 @@ fn sync_pull(k: &std::path::Path) -> Result<(), String> {
 }
 fn sync_request(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).unwrap_or_default();
-    if r["acik"].is_boolean() || r["klasor"].is_string() || r["parola"].is_string() {
+    if r["on"].is_boolean() || r["folder"].is_string() || r["password"].is_string() {
         let mut e = read_for_update(stored::file::SYNC)?;
-        if let Some(a) = r["acik"].as_bool() { e[stored::sync::ON] = json!(a); }
-        if let Some(p) = r["parola"].as_str() {
+        if let Some(a) = r["on"].as_bool() { e[stored::sync::ON] = json!(a); }
+        if let Some(p) = r["password"].as_str() {
             if !p.is_empty() && p.chars().count() < 8 { return Err(l("The password needs at least 8 characters").into()); }
             // A copy already password-encrypted on OneDrive is opened with the password this PC has (or the one typed: the first time
             // on a second PC) and written again under the new setting. Otherwise removing or changing the password would leave a copy
@@ -1329,31 +1329,31 @@ fn sync_request(b: &str) -> Result<Value, String> {
                 e[stored::sync::PASSWORD] = json!(dpapi_encrypt(p)?);
             }
         }
-        if let Some(k) = r["klasor"].as_str() {
+        if let Some(k) = r["folder"].as_str() {
             if !k.is_empty() && !PathBuf::from(k).is_dir() { return Err(l("Folder not found").into()); }
             e[stored::sync::FOLDER] = json!(k);
         }
         write_json(stored::file::SYNC, &e)?;
     }
     let (mut d, k) = sync_state();
-    if let (Some(choice), Some(k)) = (r["sec"].as_str(), k.as_ref()) {
-        if d == "catisma" {
-            if choice == "uzak" {
+    if let (Some(choice), Some(k)) = (r["keep"].as_str(), k.as_ref()) {
+        if d == "conflict" {
+            if choice == "remote" {
                 sync_pull(k)?;
-            } else if choice == "yerel" {
+            } else if choice == "local" {
                 // the losing side is backed up, then overwritten
                 let remote = remote_text(k).and_then(Result::ok).ok_or(l("Could not read the OneDrive copy"))?;
                 fs::create_dir_all(dir().join(stored::file::BACKUPS)).ok();
                 write_text(&format!("{}/{}", stored::file::BACKUPS, stored::file::ONEDRIVE_BACKUP), &remote)?;
                 save_fingerprint(&fingerprint(remote.as_bytes()));
             }
-            d = if choice == "uzak" { "guncellendi" } else { "ok" };
+            d = if choice == "remote" { "updated" } else { "ok" };
         }
-    } else if d == "uzak_yeni" && r["baslangic"] == true {
-        if let Some(k) = k.as_ref() { sync_pull(k)?; d = "guncellendi"; }
+    } else if d == "remote_newer" && r["startup"] == true {
+        if let Some(k) = k.as_ref() { sync_pull(k)?; d = "updated"; }
     }
     if d == "ok" { sync_push(); }
-    Ok(json!({ "status": d, "klasor": k, "acik": read_json(stored::file::SYNC)[stored::sync::ON] == true, "parola": onedrive_password().is_some() }))
+    Ok(json!({ "status": d, "folder": k, "on": read_json(stored::file::SYNC)[stored::sync::ON] == true, "password": onedrive_password().is_some() }))
 }
 
 fn b64(b: &[u8]) -> String {
@@ -2590,7 +2590,7 @@ fn handle(mut req: Request) {
         Ok(clipboard(&b))
     } else if post && path == "/api/screentime" {
         Ok(screen_time(&b))
-    } else if post && path == "/api/esitle" {
+    } else if post && path == "/api/sync" {
         sync_request(&b)
     } else if !post && path == "/api/onbellek" {
         Ok(read_json(stored::file::CACHE))
@@ -3245,7 +3245,7 @@ mod tests {
         // a folder in the file's place: every read fails, and not with "not found"
         for name in ["tokens.json", "esitle.json", "pano.json"] { fs::create_dir(r.join(name)).unwrap(); }
         assert!(disconnect(&provider("google").unwrap()).is_err());
-        assert!(sync_request(r#"{"acik":true}"#).unwrap_err().contains("esitle.json"));
+        assert!(sync_request(r#"{"on":true}"#).unwrap_err().contains("esitle.json"));
         // tokens that do not open in this Windows account: kept aside, so the user can connect again
         fs::remove_dir(r.join("tokens.json")).unwrap();
         fs::write(r.join("tokens.json"), format!("{DPAPI_PREFIX}AAAA")).unwrap();
@@ -3358,52 +3358,52 @@ mod tests {
         let plain = || dpapi_decrypt(&fs::read_to_string(&local).unwrap()).unwrap();
         write_json("data.json", &json!({"a": 1})).unwrap();
         assert!(fs::read_to_string(&local).unwrap().starts_with(DPAPI_PREFIX)); // encrypted on disk
-        assert_eq!(d("{}"), "kapali");
-        assert!(sync_request(&json!({"acik": true, "klasor": root.join("yok")}).to_string()).is_err());
-        assert_eq!(d(&json!({"acik": true, "klasor": od}).to_string()), "ok"); // first start: no remote, send
+        assert_eq!(d("{}"), "off");
+        assert!(sync_request(&json!({"on": true, "folder": root.join("yok")}).to_string()).is_err());
+        assert_eq!(d(&json!({"on": true, "folder": od}).to_string()), "ok"); // first start: no remote, send
         assert_eq!(fs::read_to_string(&remote).unwrap(), plain()); // no password: plain copy as before
         fs::write(&remote, r#"{"a":2}"#).unwrap(); // another computer wrote, local unchanged
-        assert_eq!(d("{}"), "uzak_yeni"); // not pulled without asking
-        assert_eq!(d(r#"{"baslangic":true}"#), "guncellendi");
+        assert_eq!(d("{}"), "remote_newer"); // not pulled without asking
+        assert_eq!(d(r#"{"startup":true}"#), "updated");
         assert_eq!(read_data().unwrap()["a"], 2);
         fs::write(&remote, r#"{"a": 22}"#).unwrap(); // after a pull the remote changed again with local unchanged: not a conflict
-        assert_eq!(d(r#"{"baslangic":true}"#), "guncellendi");
+        assert_eq!(d(r#"{"startup":true}"#), "updated");
         assert_eq!(read_data().unwrap()["a"], 22);
         assert!(dir().join("yedekler").join("data-geri-alma.json").exists()); // the old local data is in the backups
         write_json("data.json", &json!({"a": 3})).unwrap();
         fs::write(&remote, r#"{"a":4}"#).unwrap(); // both sides changed
-        assert_eq!(d(r#"{"baslangic":true}"#), "catisma");
+        assert_eq!(d(r#"{"startup":true}"#), "conflict");
         sync_push(); // does not overwrite on conflict
         assert_eq!(fs::read_to_string(&remote).unwrap(), r#"{"a":4}"#);
-        assert_eq!(d(r#"{"sec":"yerel"}"#), "ok");
+        assert_eq!(d(r#"{"keep":"local"}"#), "ok");
         assert_eq!(fs::read_to_string(&remote).unwrap(), plain());
         assert_eq!(dpapi_decrypt(&fs::read_to_string(dir().join("yedekler").join("data-onedrive.json")).unwrap()).unwrap(), r#"{"a":4}"#);
         // password: the copy is encrypted, nothing changes for the sync decision, the other PC needs the same password
-        assert!(sync_request(r#"{"parola":"kisa"}"#).is_err());
-        assert_eq!(d(r#"{"parola":"uzun-parola-1"}"#), "ok");
+        assert!(sync_request(r#"{"password":"kisa"}"#).is_err());
+        assert_eq!(d(r#"{"password":"uzun-parola-1"}"#), "ok");
         assert!(fs::read_to_string(&remote).unwrap().starts_with(PASSWORD_PREFIX));
         assert_eq!(d("{}"), "ok"); // same plain text: no conflict
-        assert_eq!(d(r#"{"parola":"yeni-parola-22"}"#), "ok"); // change: the copy is written again with the new one
+        assert_eq!(d(r#"{"password":"yeni-parola-22"}"#), "ok"); // change: the copy is written again with the new one
         assert!(password_decrypt("yeni-parola-22", &fs::read_to_string(&remote).unwrap()).is_some());
         let mut e = read_json("esitle.json");
         e.as_object_mut().unwrap().remove("parola"); // like a second PC that has no password yet
         write_json("esitle.json", &e).unwrap();
-        assert_eq!(d("{}"), "parola"); // no password on this PC: neither sends nor pulls
-        assert!(sync_request(r#"{"parola":""}"#).is_err()); // cannot remove what it cannot open
-        assert!(sync_request(r#"{"parola":"yanlis-parola"}"#).is_err()); // does not open the copy: refused
-        assert_eq!(d(r#"{"parola":"yeni-parola-22"}"#), "ok");
-        let v = sync_request(r#"{"parola":""}"#).unwrap(); // removed: the copy is plain again and sync goes on
-        assert_eq!((v["status"].as_str(), v["parola"].as_bool()), (Some("ok"), Some(false)));
+        assert_eq!(d("{}"), "password"); // no password on this PC: neither sends nor pulls
+        assert!(sync_request(r#"{"password":""}"#).is_err()); // cannot remove what it cannot open
+        assert!(sync_request(r#"{"password":"yanlis-parola"}"#).is_err()); // does not open the copy: refused
+        assert_eq!(d(r#"{"password":"yeni-parola-22"}"#), "ok");
+        let v = sync_request(r#"{"password":""}"#).unwrap(); // removed: the copy is plain again and sync goes on
+        assert_eq!((v["status"].as_str(), v["password"].as_bool()), (Some("ok"), Some(false)));
         assert_eq!(fs::read_to_string(&remote).unwrap(), plain());
-        assert_eq!(d(r#"{"parola":"uzun-parola-1"}"#), "ok");
+        assert_eq!(d(r#"{"password":"uzun-parola-1"}"#), "ok");
         fs::write(&remote, "bozuk").unwrap(); // remote file corrupt: local is kept, an error returns
-        assert!(sync_request(r#"{"baslangic":true}"#).is_err());
+        assert!(sync_request(r#"{"startup":true}"#).is_err());
         assert_eq!(read_data().unwrap()["a"], 3);
         // the copy is there but cannot be read (here: a folder; in real life an online-only file without internet): not "no copy"
         fs::remove_file(&remote).unwrap();
         fs::create_dir(&remote).unwrap();
-        assert_eq!(d("{}"), "okunamadi");
-        assert!(sync_request(r#"{"parola":"uzun-parola-3"}"#).is_err());
+        assert_eq!(d("{}"), "unreadable");
+        assert!(sync_request(r#"{"password":"uzun-parola-3"}"#).is_err());
         fs::remove_dir(&remote).unwrap();
         assert_eq!(d("{}"), "ok"); // really missing: sent again
         assert!(remote.is_file());
@@ -3554,10 +3554,10 @@ mod tests {
         assert_eq!(sync_decision(Some("a"), None, None), "ok"); // no file remotely: send
         assert_eq!(sync_decision(Some("a"), Some("a"), None), "ok"); // same content
         assert_eq!(sync_decision(Some("b"), Some("a"), Some("a")), "ok"); // only local changed
-        assert_eq!(sync_decision(Some("a"), Some("b"), Some("a")), "uzak_yeni"); // only remote changed
-        assert_eq!(sync_decision(None, Some("b"), None), "uzak_yeni"); // new computer, no local data
-        assert_eq!(sync_decision(Some("c"), Some("b"), Some("a")), "catisma"); // both changed
-        assert_eq!(sync_decision(Some("a"), Some("b"), None), "catisma"); // first start, two different data sets
+        assert_eq!(sync_decision(Some("a"), Some("b"), Some("a")), "remote_newer"); // only remote changed
+        assert_eq!(sync_decision(None, Some("b"), None), "remote_newer"); // new computer, no local data
+        assert_eq!(sync_decision(Some("c"), Some("b"), Some("a")), "conflict"); // both changed
+        assert_eq!(sync_decision(Some("a"), Some("b"), None), "conflict"); // first start, two different data sets
     }
 
     #[test]

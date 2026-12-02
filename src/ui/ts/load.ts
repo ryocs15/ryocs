@@ -50,7 +50,7 @@ export async function veriKurtar(m: string) {
   };
 }
 export async function yukle() {
-  const es = await api('/api/esitle', { baslangic: true });
+  const es = await api('/api/sync', { startup: true });
   setEsDurum(es.data?.status || ''); // if sync is off or fails, continue with the local data
   const [r] = await Promise.all([api('/api/state'), onbYukle()]);
   if (r.status !== 'ok')

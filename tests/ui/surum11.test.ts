@@ -151,14 +151,42 @@ dogru('retry on rates error', R.$('#kur button[onclick="hepsi()"]'));
   esit('keyboard resize', +(R.kb(k) - once).toFixed(2), 0.25);
 }
 // OneDrive: the password button only with sync on; the state text says whether the copy is encrypted
-R.esitleYaz({ status: 'ok', data: { status: 'ok', acik: true, klasor: 'D:\\OD', parola: false } });
+R.esitleYaz({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD', password: false } });
 esit(
   'unencrypted copy is mentioned',
   [R.$('#aEsPar').hidden, /şifresiz/.test(R.$('#aEsD').textContent)],
   [false, true],
 );
-R.esitleYaz({ status: 'ok', data: { status: 'parola', acik: true, klasor: 'D:\\OD', parola: false } });
+R.esitleYaz({ status: 'ok', data: { status: 'password', on: true, folder: 'D:\\OD', password: false } });
 dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
+for (const [durum, metin] of [
+  ['off', 'kapalı · D:\\OD'],
+  ['updated', 'açık · D:\\OD'],
+  ['remote_newer', 'daha yeni'],
+  ['unreadable', 'okunamıyor'],
+  ['no_folder', 'bulunamadı'],
+  ['conflict', 'bekliyor'],
+])
+  (R.esitleYaz({ status: 'ok', data: { status: durum, on: true, folder: 'D:\\OD', password: true } }),
+    dogru('OneDrive state: ' + durum, R.$('#aEsD').textContent.includes(metin)));
+dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
+// conflict: this computer's data is kept
+{
+  const f = window.fetch;
+  let govde: any = null;
+  (window as any).fetch = (p: any, o: any) => {
+    if (p !== '/api/sync') return f(p, o);
+    govde = JSON.parse(o.body);
+    return Promise.resolve({
+      json: async () => ({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD' } }),
+    });
+  };
+  R.esitleSor();
+  R.$('#sor [data-es="yerel"]').click();
+  await RT.bek(300);
+  (window as any).fetch = f;
+  esit('conflict: keeps this one', [govde, R.$('#aEsCoz').hidden], [{ keep: 'local' }, true]);
+}
 // Weather, the last track and the name leave plain localStorage; only sunrise/sunset stays there for the splash screen
 {
   const f = window.fetch;

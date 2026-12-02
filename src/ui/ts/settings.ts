@@ -70,7 +70,7 @@ export async function ayarCiz() {
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
   if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
   if (y.status === 'ok') {
-    api('/api/esitle', {}).then(esitleYaz);
+    api('/api/sync', {}).then(esitleYaz);
     $('#aYedekSec').innerHTML =
       y.data.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('') ||
       L('<option value="">No backups yet</option>');
