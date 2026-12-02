@@ -70,3 +70,9 @@ esit('glass submenu: no backdrop blur',cs.backdropFilter,'none');
 const al=cs.backgroundColor.match(/[\d.]+/g)!;
 dogru('glass submenu: background is near-opaque',al.length>=4&&+al[3]>=.9||al.length===3);
 R.K.dataset.skin=sk;if(th!==undefined)R.K.dataset.theme=th;}
+// a skipped (0) entry inside a submenu draws no button and does not shift the actions of the buttons after it
+vurulan='';R.menu(20,20,[['Alt',[['X',()=>vurulan='x'],0,['Z',()=>vurulan='z']]]]);
+q('#menu>button').click();
+esit('0 inside a submenu is skipped',[...m.querySelectorAll('.altMenu button')].map(b=>b.textContent),['X','Z']);
+([...m.querySelectorAll('.altMenu button')].pop() as HTMLElement).click();
+esit('the button after a skipped entry runs its own action',vurulan,'z');

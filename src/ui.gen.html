@@ -1453,8 +1453,9 @@ const gunesO = () => {
     const a = document.createElement("div");
     a.className = "altMenu";
     a.setAttribute("role", "menu");
-    a.innerHTML = menuHtml(b._o[1]);
-    menuBagla(a, b._o[1]);
+    const l = b._o[1].filter((o) => o !== 0);
+    a.innerHTML = menuHtml(l);
+    menuBagla(a, l);
     m.append(a);
     const mr = m.getBoundingClientRect(), br = b.getBoundingClientRect(), w = a.offsetWidth, h = a.offsetHeight;
     let x = br.right;

@@ -14,8 +14,8 @@ export function altKapat(){const m=$('#menu');clearTimeout(m.hT);const a=m.query
   a?.remove();for(const b of m.querySelectorAll('[aria-expanded]'))b.setAttribute('aria-expanded','false')}
 export function altAc(b: MenuButton,odak?: number){
   const m=$('#menu');altKapat();b.setAttribute('aria-expanded','true');
-  const a=document.createElement('div');a.className='altMenu';a.setAttribute('role','menu');a.innerHTML=menuHtml(b._o[1] as MenuEntry[]);
-  menuBagla(a,b._o[1] as MenuEntry[]);m.append(a);
+  const a=document.createElement('div');a.className='altMenu';a.setAttribute('role','menu');const l=(b._o[1] as MenuEntry[]).filter(o=>o!==0);a.innerHTML=menuHtml(l);
+  menuBagla(a,l);m.append(a);
   // absolute inside #menu (a fixed child would be offset by the skin's backdrop-filter); measured after insert
   const mr=m.getBoundingClientRect(),br=b.getBoundingClientRect(),w=a.offsetWidth,h=a.offsetHeight;
   let x=br.right;if(x+w>innerWidth-8)x=Math.max(8,br.left-w);
