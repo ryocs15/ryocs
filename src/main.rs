@@ -1702,7 +1702,7 @@ fn ps(script: &str, input: &str) -> Result<String, String> {
 /// File icons (PNG, data: URL). For a shortcut the target's icon is used: no Windows arrow overlay
 fn app_icons(b: &str) -> Result<Value, String> {
     let v: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
-    let paths: Vec<&str> = v["yollar"].as_array().into_iter().flatten().filter_map(|y| y.as_str())
+    let paths: Vec<&str> = v["paths"].as_array().into_iter().flatten().filter_map(|y| y.as_str())
         .filter(|y| !y.contains("://") && check_app(y).is_ok()).take(80).collect();
     let output = ps(r#"Add-Type -AssemblyName System.Drawing;$o=@{};$k=New-Object -ComObject WScript.Shell;foreach($p in ($env:RYOCS_GIRDI|ConvertFrom-Json)){try{$h=$p;if($p -like '*.lnk'){$s=$k.CreateShortcut($p);$i=($s.IconLocation -split ',')[0];$h=@($i,$s.TargetPath,$p)|?{$_ -and (Test-Path -LiteralPath $_ -PathType Leaf)}|select -First 1}elseif($p -like '*.url'){$i=(Select-String -LiteralPath $p -Pattern '^IconFile=(.+)$'|select -First 1).Matches.Groups[1].Value;if($i -and (Test-Path -LiteralPath $i)){$h=$i}};$b=[System.Drawing.Icon]::ExtractAssociatedIcon($h).ToBitmap();$m=New-Object IO.MemoryStream;$b.Save($m,[System.Drawing.Imaging.ImageFormat]::Png);$o[[string]$p]='data:image/png;base64,'+[Convert]::ToBase64String($m.ToArray())}catch{}};$o|ConvertTo-Json -Compress"#, &serde_json::to_string(&paths).unwrap_or_default())?;
     Ok(serde_json::from_str(&output).unwrap_or(json!({})))
@@ -1776,10 +1776,10 @@ fn desktop_shortcuts() -> Result<Value, String> {
     dirs.dedup();
     let mut l: Vec<Value> = dirs.iter().filter_map(|d| fs::read_dir(d).ok()).flatten().flatten().map(|e| e.path())
         .filter(|p| check_app(&p.to_string_lossy()).is_ok())
-        .map(|p| json!({ "ad": p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default(), "yol": p.to_string_lossy() }))
+        .map(|p| json!({ "name": p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default(), "path": p.to_string_lossy() }))
         .collect();
-    l.sort_by_key(|v| v["ad"].as_str().unwrap_or("").to_lowercase());
-    l.dedup_by(|a, b| a["ad"] == b["ad"]);
+    l.sort_by_key(|v| v["name"].as_str().unwrap_or("").to_lowercase());
+    l.dedup_by(|a, b| a["name"] == b["name"]);
     Ok(json!(l))
 }
 
@@ -2392,7 +2392,7 @@ fn is_ms_return(host: Option<&str>, origin: Option<&str>, url: &str, get: bool) 
     get && host == Some(MS_HOST) && origin.is_none() && url.split('?').next() == Some("/callback/microsoft")
 }
 /// Key made at every start and given only to the app's own window (initialization script, not the served HTML).
-/// Without it another Windows user or a browser tab on this PC could read /api/state or start programs through /api/uygulama.
+/// Without it another Windows user or a browser tab on this PC could read /api/state or start programs through /api/apps/open.
 static API_KEY: LazyLock<String> = LazyLock::new(random_token);
 /// The window only ever shows its own page: a link or file dropped on it would otherwise replace the app (no way back without
 /// restarting) and the initialization script would hand the key to that page. Links open in the browser through /api/open.
@@ -2501,15 +2501,15 @@ fn handle(mut req: Request) {
         notify(&b)
     } else if post && path == "/api/open" {
         serde_json::from_str::<Value>(&b).map_err(|e| e.to_string()).and_then(|v| open_url(v["url"].as_str().unwrap_or("")))
-    } else if post && path == "/api/uygulama" {
-        serde_json::from_str::<Value>(&b).map_err(|e| e.to_string()).and_then(|v| open_app(v["yol"].as_str().unwrap_or(""), v["yonetici"] == true))
-    } else if post && path == "/api/simgeler" {
+    } else if post && path == "/api/apps/open" {
+        serde_json::from_str::<Value>(&b).map_err(|e| e.to_string()).and_then(|v| open_app(v["path"].as_str().unwrap_or(""), v["admin"] == true))
+    } else if post && path == "/api/apps/icons" {
         app_icons(&b)
     } else if !post && path == "/api/favicon" {
         url::form_urlencoded::parse(url.split_once('?').map_or("", |x| x.1).as_bytes()).find(|(k, _)| k == "u").ok_or("u yok".to_string()).and_then(|(_, u)| favicon(&u))
-    } else if !post && path == "/api/kisayollar" {
+    } else if !post && path == "/api/apps/desktop" {
         desktop_shortcuts()
-    } else if post && path == "/api/dosya-sec" {
+    } else if post && path == "/api/apps/browse" {
         pick_file()
     } else if post && path == "/api/backups" {
         backup();
@@ -3043,7 +3043,7 @@ mod tests {
 
     #[test]
     fn api_is_closed_without_key() {
-        assert!(needs_key("/api/state") && needs_key("/api/uygulama") && needs_key("/api/favicon"));
+        assert!(needs_key("/api/state") && needs_key("/api/apps/open") && needs_key("/api/favicon"));
         assert!(!needs_key("/") && !needs_key("/callback/google") && !needs_key("/api/show"));
         assert!(API_KEY.len() >= 40 && !include_str!("ui.gen.html").contains(API_KEY.as_str()));
     }

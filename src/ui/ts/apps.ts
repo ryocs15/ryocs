@@ -80,7 +80,7 @@ export async function uygAc(i: number, yonetici?: boolean) {
   $(`#uyglar [data-u="${i}"]`)?.classList.remove('acil');
   void document.body.offsetWidth;
   $(`#uyglar [data-u="${i}"]`)?.classList.add('acil');
-  const r = await api('/api/uygulama', { yol: u.yol, yonetici: !!yonetici });
+  const r = await api('/api/apps/open', { path: u.yol, admin: !!yonetici });
   // a moved or uninstalled app: removing it is offered right in the message
   if (r.status === 'ok') tost(u.ad + L(' opening…'));
   else
@@ -164,22 +164,22 @@ export async function uygEkle() {
     true,
   );
   const var_ = new Set(S.uygulamalar.map((u) => u.yol.toLocaleLowerCase(LOC))),
-    secili = new Map<string, { ad: string; yol: string }>();
+    secili = new Map<string, { name: string; path: string }>();
   const tamam = () => {
     const b = d.querySelector<HTMLButtonElement>('#uygTamam')!;
     b.disabled = !secili.size;
     b.textContent = secili.size > 1 ? secili.size + Ln(' apps to add', secili.size, ' app to add') : L('Add');
   };
-  const ekle = async (l: { ad: string; yol: string }[]) => {
-    const r = await api('/api/simgeler', { yollar: l.map((u) => u.yol) }),
+  const ekle = async (l: { name: string; path: string }[]) => {
+    const r = await api('/api/apps/icons', { paths: l.map((u) => u.path) }),
       sm = r.status === 'ok' ? r.data : {};
-    for (const u of l) S.uygulamalar.push({ ad: u.ad.slice(0, 60), yol: u.yol, simge: sm[u.yol] || '' });
+    for (const u of l) S.uygulamalar.push({ ad: u.name.slice(0, 60), yol: u.path, simge: sm[u.path] || '' });
     uygCiz();
     kaydet();
-    tost(l.length > 1 ? l.length + Ln(' apps added', l.length, ' app added') : l[0].ad + L(' added'));
+    tost(l.length > 1 ? l.length + Ln(' apps added', l.length, ' app added') : l[0].name + L(' added'));
   };
   d.querySelector<HTMLElement>('#uygGozat')!.onclick = async () => {
-    const r = await api('/api/dosya-sec', {});
+    const r = await api('/api/apps/browse', {});
     if (r.status !== 'ok' || !r.data) return;
     const yol = r.data,
       ad = yol
@@ -188,16 +188,16 @@ export async function uygEkle() {
         .replace(/\.(exe|lnk|url|appref-ms)$/i, '');
     if (var_.has(yol.toLocaleLowerCase(LOC))) return tost(ad + L(' is already added'));
     kapat(d);
-    ekle([{ ad, yol }]);
+    ekle([{ name: ad, path: yol }]);
   };
   d.querySelector<HTMLElement>('#uygTamam')!.onclick = () => {
     const l = [...secili.values()];
     kapat(d);
     ekle(l);
   };
-  const r = await api('/api/kisayollar');
+  const r = await api('/api/apps/desktop');
   if (!d.open) return;
-  const l: { ad: string; yol: string }[] = r.status === 'ok' ? r.data : [],
+  const l: { name: string; path: string }[] = r.status === 'ok' ? r.data : [],
     kut = d.querySelector<HTMLElement>('#uygSec')!;
   if (!l.length) {
     kut.innerHTML = L('<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>');
@@ -205,23 +205,23 @@ export async function uygEkle() {
   }
   kut.innerHTML = l
     .map((u, i) => {
-      const ekli = var_.has(u.yol.toLocaleLowerCase(LOC));
-      return `<button data-k="${i}" aria-pressed="false"${ekli ? L(' disabled title="Already added"') : ''}><i></i><span>${esc(u.ad)}</span></button>`;
+      const ekli = var_.has(u.path.toLocaleLowerCase(LOC));
+      return `<button data-k="${i}" aria-pressed="false"${ekli ? L(' disabled title="Already added"') : ''}><i></i><span>${esc(u.name)}</span></button>`;
     })
     .join('');
   kut.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-k]');
     if (!b) return;
     const u = l[+b.dataset.k!],
-      on = !secili.has(u.yol);
-    on ? secili.set(u.yol, u) : secili.delete(u.yol);
+      on = !secili.has(u.path);
+    on ? secili.set(u.path, u) : secili.delete(u.path);
     b.setAttribute('aria-pressed', on);
     tamam();
   };
-  const sm = await api('/api/simgeler', { yollar: l.map((u) => u.yol) });
+  const sm = await api('/api/apps/icons', { paths: l.map((u) => u.path) });
   if (sm.status === 'ok' && d.open)
     for (const b of kut.querySelectorAll<HTMLElement>('[data-k]')) {
-      const s = sm.data[l[+b.dataset.k!].yol];
+      const s = sm.data[l[+b.dataset.k!].path];
       if (s) b.querySelector('i')!.outerHTML = `<img src="${esc(s)}" alt="">`;
     }
 }

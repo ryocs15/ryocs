@@ -5695,7 +5695,7 @@ const gunesO = () => {
     $(`#uyglar [data-u="${i}"]`)?.classList.remove("acil");
     void document.body.offsetWidth;
     $(`#uyglar [data-u="${i}"]`)?.classList.add("acil");
-    const r = await api("/api/uygulama", { yol: u.yol, yonetici: !!yonetici });
+    const r = await api("/api/apps/open", { path: u.yol, admin: !!yonetici });
     if (r.status === "ok") tost(u.ad + L(" opening…"));
     else
       tost(u.ad + L(" could not be opened: ") + String(r.status).slice(0, 120), L("Remove"), () => {
@@ -5781,26 +5781,26 @@ const gunesO = () => {
       b.textContent = secili2.size > 1 ? secili2.size + Ln(" apps to add", secili2.size, " app to add") : L("Add");
     };
     const ekle = async (l2) => {
-      const r2 = await api("/api/simgeler", { yollar: l2.map((u) => u.yol) }), sm2 = r2.status === "ok" ? r2.data : {};
-      for (const u of l2) S.uygulamalar.push({ ad: u.ad.slice(0, 60), yol: u.yol, simge: sm2[u.yol] || "" });
+      const r2 = await api("/api/apps/icons", { paths: l2.map((u) => u.path) }), sm2 = r2.status === "ok" ? r2.data : {};
+      for (const u of l2) S.uygulamalar.push({ ad: u.name.slice(0, 60), yol: u.path, simge: sm2[u.path] || "" });
       uygCiz();
       kaydet();
-      tost(l2.length > 1 ? l2.length + Ln(" apps added", l2.length, " app added") : l2[0].ad + L(" added"));
+      tost(l2.length > 1 ? l2.length + Ln(" apps added", l2.length, " app added") : l2[0].name + L(" added"));
     };
     d.querySelector("#uygGozat").onclick = async () => {
-      const r2 = await api("/api/dosya-sec", {});
+      const r2 = await api("/api/apps/browse", {});
       if (r2.status !== "ok" || !r2.data) return;
       const yol = r2.data, ad = yol.split("\\").pop().replace(/\.(exe|lnk|url|appref-ms)$/i, "");
       if (var_.has(yol.toLocaleLowerCase(LOC))) return tost(ad + L(" is already added"));
       kapat(d);
-      ekle([{ ad, yol }]);
+      ekle([{ name: ad, path: yol }]);
     };
     d.querySelector("#uygTamam").onclick = () => {
       const l2 = [...secili2.values()];
       kapat(d);
       ekle(l2);
     };
-    const r = await api("/api/kisayollar");
+    const r = await api("/api/apps/desktop");
     if (!d.open) return;
     const l = r.status === "ok" ? r.data : [], kut = d.querySelector("#uygSec");
     if (!l.length) {
@@ -5808,21 +5808,21 @@ const gunesO = () => {
       return;
     }
     kut.innerHTML = l.map((u, i) => {
-      const ekli = var_.has(u.yol.toLocaleLowerCase(LOC));
-      return `<button data-k="${i}" aria-pressed="false"${ekli ? L(' disabled title="Already added"') : ""}><i></i><span>${esc(u.ad)}</span></button>`;
+      const ekli = var_.has(u.path.toLocaleLowerCase(LOC));
+      return `<button data-k="${i}" aria-pressed="false"${ekli ? L(' disabled title="Already added"') : ""}><i></i><span>${esc(u.name)}</span></button>`;
     }).join("");
     kut.onclick = (e) => {
       const b = e.target.closest("[data-k]");
       if (!b) return;
-      const u = l[+b.dataset.k], on = !secili2.has(u.yol);
-      on ? secili2.set(u.yol, u) : secili2.delete(u.yol);
+      const u = l[+b.dataset.k], on = !secili2.has(u.path);
+      on ? secili2.set(u.path, u) : secili2.delete(u.path);
       b.setAttribute("aria-pressed", on);
       tamam();
     };
-    const sm = await api("/api/simgeler", { yollar: l.map((u) => u.yol) });
+    const sm = await api("/api/apps/icons", { paths: l.map((u) => u.path) });
     if (sm.status === "ok" && d.open)
       for (const b of kut.querySelectorAll("[data-k]")) {
-        const s = sm.data[l[+b.dataset.k].yol];
+        const s = sm.data[l[+b.dataset.k].path];
         if (s) b.querySelector("i").outerHTML = `<img src="${esc(s)}" alt="">`;
       }
   }

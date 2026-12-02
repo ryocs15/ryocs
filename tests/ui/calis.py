@@ -47,7 +47,7 @@ def demo():
           "todos": [{"t": "Rapor", "due": g() + "T18:00"}, {"t": "Ödev", "due": g() + "T20:00"}],
           "uygulamalar": [{"ad": "Notepad", "yol": "C:/Windows/notepad.exe", "simge": "", "n": 3, "son": int(n.timestamp() * 1000) - 600000},
                           {"ad": "Hunt Showdown 1896", "yol": "steam://rungameid/594650", "simge": ""}]}
-    ks = [{"ad": "GIMP 3.2.4", "yol": "C:/g.lnk"}, {"ad": "Tetris® Effect Connected", "yol": "C:/t.url"}]
+    ks = [{"name": "GIMP 3.2.4", "path": "C:/g.lnk"}, {"name": "Tetris® Effect Connected", "path": "C:/t.url"}]
     hb = [{"title": b, "link": "https://example.com/" + str(i), "channelName": c, "channel_logo_src": "", "imageLink": "", "pubDate": (n - dt.timedelta(minutes=7 * i + 3)).strftime("%Y-%m-%dT%H:%M:%S")}
           for i, (b, c) in enumerate([("Merkez Bankası faiz kararını açıkladı", "Gazete Oksijen"), ("Fenerbahçe deplasmanda kazandı", "beIN SPORTS"),
                                       ("Yapay zekâ düzenlemesi Avrupa Parlamentosundan geçti", "BBC Türkçe"), ("Borsa güne yükselişle başladı", "Ekonomist")] * 2)]
@@ -85,7 +85,7 @@ def sayfa(test, dil):
     fix = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(KOK, 'tests', 'fixtures', '*.json'))}
     on = ("<script>window.HATA=[];addEventListener('error',e=>HATA.push(e.message+' @'+e.lineno));"
           f"try{{localStorage.dil='{dil}'}}catch{{}}"
-          "window.fetch=async p=>({json:async()=>p==='/api/state'?{status:'ok',data:%s}:p.split('?')[0]==='/api/weather'?{status:'ok',data:%s}:p.startsWith('/api/calendar')?{status:'ok',data:{items:%s,calendars:[{id:'primary',name:'Ana',color:'#8fb996',writable:true}]}}:p==='/api/kisayollar'?{status:'ok',data:%s}:p==='/api/simgeler'?{status:'ok',data:{}}:p==='/api/haber'?{status:'ok',data:%s}:p==='/api/uygulama'?{status:'ok'}:{status:'no_credentials'}});"
+          "window.fetch=async p=>({json:async()=>p==='/api/state'?{status:'ok',data:%s}:p.split('?')[0]==='/api/weather'?{status:'ok',data:%s}:p.startsWith('/api/calendar')?{status:'ok',data:{items:%s,calendars:[{id:'primary',name:'Ana',color:'#8fb996',writable:true}]}}:p==='/api/apps/desktop'?{status:'ok',data:%s}:p==='/api/apps/icons'?{status:'ok',data:{}}:p==='/api/haber'?{status:'ok',data:%s}:p==='/api/apps/open'?{status:'ok'}:{status:'no_credentials'}});"
           "window.RT={ok:0,fail:[],FIX:%s,NAMES:%s,SHIPPED:%s,"
           "esit(a,g,b){const x=JSON.stringify(g),y=JSON.stringify(b);if(x===y)this.ok++;else this.fail.push(a+': '+x+' != '+y)},"
           "dogru(a,v){if(v)this.ok++;else this.fail.push(a)},bek:ms=>new Promise(r=>setTimeout(r,ms)),q:s=>document.querySelector(s)};"

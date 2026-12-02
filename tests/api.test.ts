@@ -23,6 +23,9 @@ for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').
 
 // [functions of main.rs, every JSON name they write (~: the page does not use it, e.g. sent to another service), names they read, page files, where those names must appear (not only as part of a longer one)]
 const FIELDS: [string, string, string, string][] = [
+  ['handle', 'status data ~path', 'path admin', 'apps.ts types.ts'],
+  ['app_icons', '', 'paths', 'apps.ts'],
+  ['desktop_shortcuts', 'name path', '', 'apps.ts'],
   ['sync_request', 'status folder on password', 'keep startup', 'sync.ts load.ts'],
   ['screen_time', 'on today days', 'delete', 'screentime.ts summary.ts'],
   ['clipboard', 'on version list m t s', 'clear delete pin', 'clipboard.ts'],
