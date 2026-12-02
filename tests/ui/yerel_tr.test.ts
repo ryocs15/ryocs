@@ -1,9 +1,14 @@
 // dil: tr
 // Turkish defaults stay as before: 24-hour clock, Monday-first weeks, °C, Turkish holidays
-const {esit}=RT;
-esit('tr defaults',[R.OTO12,R.saat(new Date(2026,10,4,18,5)),R.OTO_HB,R.GUN()[0],R.FAH(),R.tatilId()],
-  [false,'18:05',1,'Pzt',false,'tr.turkish#holiday@group.v.calendar.google.com']);
-R.S.ayar.saatBicim='h12';esit('12 h in Turkish',R.saat(new Date(2026,10,4,18,5)),'6:05 ÖS');
+const { esit } = RT;
+esit(
+  'tr defaults',
+  [R.OTO12, R.saat(new Date(2026, 10, 4, 18, 5)), R.OTO_HB, R.GUN()[0], R.FAH(), R.tatilId()],
+  [false, '18:05', 1, 'Pzt', false, 'tr.turkish#holiday@group.v.calendar.google.com'],
+);
+R.S.ayar.saatBicim = 'h12';
+esit('12 h in Turkish', R.saat(new Date(2026, 10, 4, 18, 5)), '6:05 ÖS');
 
 // Bundle news times are UTC without a zone: they get a Z so "… ago" is right
-await R.haber(true);RT.dogru('Bundle time read as UTC',R.haberV[R.haberK()]?.[0]?.t.endsWith('Z'));
+await R.haber(true);
+RT.dogru('Bundle time read as UTC', R.haberV[R.haberK()]?.[0]?.t.endsWith('Z'));

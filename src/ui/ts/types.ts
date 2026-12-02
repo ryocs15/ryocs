@@ -4,9 +4,13 @@
 // A Date the code also uses in arithmetic (`a-b`, `n<gd-60e3`): JavaScript converts it to milliseconds, TypeScript wants this intersection to allow both
 export type DateN = Date & number;
 
-export interface Subtask { t: string; d: boolean }
+export interface Subtask {
+  t: string;
+  d: boolean;
+}
 export interface Todo {
-  t: string; d: boolean;
+  t: string;
+  d: boolean;
   due?: string;
   p?: number; // priority: 1 important, 2 urgent, missing: normal
   tek?: string; // repeat: 'gun' | 'isgunu' | 'hafta' | 'ay' | 'g:1,3,5'
@@ -14,48 +18,176 @@ export interface Todo {
   n?: boolean; // reminder already sent
   alt?: Subtask[];
 }
-export interface Note { ad: string; metin: string; t?: number }
-export interface Link { a: string; u: string }
-export interface AppEntry { ad: string; yol: string; simge?: string; n?: number; son?: number }
-export interface Habit { ad: string; g?: Record<string, number> }
-export interface Alarm { s: string; ad: string; tekrar?: boolean; acik?: boolean }
-export interface Countdown { ad: string; t: string }
-export interface FocusLog { g: string; dk: number; ne?: string }
-export interface SavedNews { l: string; b: string; k?: string; t?: number }
+export interface Note {
+  ad: string;
+  metin: string;
+  t?: number;
+}
+export interface Link {
+  a: string;
+  u: string;
+}
+export interface AppEntry {
+  ad: string;
+  yol: string;
+  simge?: string;
+  n?: number;
+  son?: number;
+}
+export interface Habit {
+  ad: string;
+  g?: Record<string, number>;
+}
+export interface Alarm {
+  s: string;
+  ad: string;
+  tekrar?: boolean;
+  acik?: boolean;
+}
+export interface Countdown {
+  ad: string;
+  t: string;
+}
+export interface FocusLog {
+  g: string;
+  dk: number;
+  ne?: string;
+}
+export interface SavedNews {
+  l: string;
+  b: string;
+  k?: string;
+  t?: number;
+}
 
-export interface Place { ad: string; bolge?: string; lat?: number; lon?: number }
-export interface GeoItem { ad: string; id?: string | number; kod?: string; bolge?: string; ulke?: string } // an entry of the country / province / district lists
-export interface LayoutBackup { ad: string; t: number; v: Record<string, unknown> }
-export interface EventStyle { c?: string; i?: string; ad?: string }
-export interface CurrencyAlarm { y: '>' | '<'; v: number; b: string; u?: string }
+export interface Place {
+  ad: string;
+  bolge?: string;
+  lat?: number;
+  lon?: number;
+}
+export interface GeoItem {
+  ad: string;
+  id?: string | number;
+  kod?: string;
+  bolge?: string;
+  ulke?: string;
+} // an entry of the country / province / district lists
+export interface LayoutBackup {
+  ad: string;
+  t: number;
+  v: Record<string, unknown>;
+}
+export interface EventStyle {
+  c?: string;
+  i?: string;
+  ad?: string;
+}
+export interface CurrencyAlarm {
+  y: '>' | '<';
+  v: number;
+  b: string;
+  u?: string;
+}
 
 export interface Settings {
-  ad?: string; foto?: string; pin?: { tuz: string; oz: string }; dil?: string; tur?: number;
-  saatBicim?: 'h24' | 'h12'; saat2?: string; saatModel?: string; saniye?: boolean;
-  temaGunduz?: string; temaGece?: string; vurgu?: string; arka?: string; cam?: boolean; anim?: boolean; gorunum?: string;
-  kartKapali?: string[]; kartBilinen?: string[]; kartGizle?: Record<string, string[]>; kartYuk?: string;
-  kartBoy?: Record<string, number>; kartMin?: Record<string, number>;
-  sutunEn?: { sol?: number; sag?: number }; yanOran?: Record<string, number>;
-  yerlesim?: Record<string, string[]>; yerYedek?: LayoutBackup[]; uygBoyut?: string;
-  sehirler?: (Place | string)[]; yerUlke?: string; birim?: string; havaGun?: boolean; haftaBasi?: string; tatil?: string; gizliTakvim?: string[];
-  etk?: boolean; etkDk?: string; havaUyari?: boolean; havaAksam?: boolean; ozet?: boolean; haftaOzet?: boolean; rahatsiz?: boolean;
+  ad?: string;
+  foto?: string;
+  pin?: { tuz: string; oz: string };
+  dil?: string;
+  tur?: number;
+  saatBicim?: 'h24' | 'h12';
+  saat2?: string;
+  saatModel?: string;
+  saniye?: boolean;
+  temaGunduz?: string;
+  temaGece?: string;
+  vurgu?: string;
+  arka?: string;
+  cam?: boolean;
+  anim?: boolean;
+  gorunum?: string;
+  kartKapali?: string[];
+  kartBilinen?: string[];
+  kartGizle?: Record<string, string[]>;
+  kartYuk?: string;
+  kartBoy?: Record<string, number>;
+  kartMin?: Record<string, number>;
+  sutunEn?: { sol?: number; sag?: number };
+  yanOran?: Record<string, number>;
+  yerlesim?: Record<string, string[]>;
+  yerYedek?: LayoutBackup[];
+  uygBoyut?: string;
+  sehirler?: (Place | string)[];
+  yerUlke?: string;
+  birim?: string;
+  havaGun?: boolean;
+  haftaBasi?: string;
+  tatil?: string;
+  gizliTakvim?: string[];
+  etk?: boolean;
+  etkDk?: string;
+  havaUyari?: boolean;
+  havaAksam?: boolean;
+  ozet?: boolean;
+  haftaOzet?: boolean;
+  rahatsiz?: boolean;
   stil?: { tur?: Record<string, EventStyle>; ev?: Record<string, EventStyle> };
-  mailHesap?: string; mailRenk?: Record<string, string>; mailBildir?: boolean; mailSayi?: number;
-  ekranGizli?: string[]; ekranToplam?: number; ekranSinir?: Record<string, number>; ekranAd?: Record<string, string>;
-  kurAlarm?: Record<string, CurrencyAlarm>; kurCevir?: boolean; kurListe?: string; kurTaban?: string; kurTur?: string; kurDegisim?: boolean;
-  altinBirim?: string; gumus?: boolean;
-  haberGizli?: string[]; haberKat?: string; haberKelime?: string; bitenGizle?: boolean;
-  odakNe?: string; calisma?: number; mola?: number; calismaAd?: string; molaAd?: string; odakOto?: boolean; uzunMola?: number; uzunAralik?: number; hedef?: number;
-  notYazi?: string; gelistirici?: boolean; kisayol?: string; tepsiBilgi?: boolean;
+  mailHesap?: string;
+  mailRenk?: Record<string, string>;
+  mailBildir?: boolean;
+  mailSayi?: number;
+  ekranGizli?: string[];
+  ekranToplam?: number;
+  ekranSinir?: Record<string, number>;
+  ekranAd?: Record<string, string>;
+  kurAlarm?: Record<string, CurrencyAlarm>;
+  kurCevir?: boolean;
+  kurListe?: string;
+  kurTaban?: string;
+  kurTur?: string;
+  kurDegisim?: boolean;
+  altinBirim?: string;
+  gumus?: boolean;
+  haberGizli?: string[];
+  haberKat?: string;
+  haberKelime?: string;
+  bitenGizle?: boolean;
+  odakNe?: string;
+  calisma?: number;
+  mola?: number;
+  calismaAd?: string;
+  molaAd?: string;
+  odakOto?: boolean;
+  uzunMola?: number;
+  uzunAralik?: number;
+  hedef?: number;
+  notYazi?: string;
+  gelistirici?: boolean;
+  kisayol?: string;
+  tepsiBilgi?: boolean;
 }
 
 export interface State {
   surum: number;
-  todos: Todo[]; notlar: Note[]; aktifNot: number; links: Link[]; uygulamalar: AppEntry[]; aliskanlik: Habit[];
-  haberKayit: SavedNews[]; ayar: Settings;
-  odak: Record<string, number>; biten: Record<string, number>; odakLog: FocusLog[];
-  alarmlar?: Alarm[]; sayimlar?: Countdown[];
-  tema?: string; ozet?: string; haftaOzet?: string; havaUyari?: string; havaAksam?: string;
+  todos: Todo[];
+  notlar: Note[];
+  aktifNot: number;
+  links: Link[];
+  uygulamalar: AppEntry[];
+  aliskanlik: Habit[];
+  haberKayit: SavedNews[];
+  ayar: Settings;
+  odak: Record<string, number>;
+  biten: Record<string, number>;
+  odakLog: FocusLog[];
+  alarmlar?: Alarm[];
+  sayimlar?: Countdown[];
+  tema?: string;
+  ozet?: string;
+  haftaOzet?: string;
+  havaUyari?: string;
+  havaAksam?: string;
 }
 
 // Answer of the local server (src/main.rs): durum is 'ok' or an error text; veri is the payload and differs per endpoint, so each caller narrows it.
@@ -66,48 +198,141 @@ export interface Reply {
 }
 // Open-Meteo forecast as src/main.rs forwards it (+ sehir/bolge/birim). The hourly/daily/air series are read by index; their keys depend on the query.
 export interface Weather {
-  sehir: string; bolge?: string; birim?: string; utc_offset_seconds?: number; dun?: number; // dun: yesterday's temperature at this hour
- 
-  current: { time: string; temperature_2m: number; apparent_temperature: number; weather_code: number; is_day?: number; [k: string]: any }; // why: series values are numbers or text by key
-  hourly: { time: string[]; weather_code: number[]; temperature_2m: number[]; precipitation_probability: number[]; is_day?: number[]; [k: string]: any[] | undefined }; // why: as above
-  daily: { time: string[]; weather_code: number[]; sunrise?: string[]; sunset?: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max?: number[]; wind_gusts_10m_max?: number[]; [k: string]: any[] | undefined }; // why: as above
+  sehir: string;
+  bolge?: string;
+  birim?: string;
+  utc_offset_seconds?: number;
+  dun?: number; // dun: yesterday's temperature at this hour
+
+  current: {
+    time: string;
+    temperature_2m: number;
+    apparent_temperature: number;
+    weather_code: number;
+    is_day?: number;
+    [k: string]: any;
+  }; // why: series values are numbers or text by key
+  hourly: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m: number[];
+    precipitation_probability: number[];
+    is_day?: number[];
+    [k: string]: any[] | undefined;
+  }; // why: as above
+  daily: {
+    time: string[];
+    weather_code: number[];
+    sunrise?: string[];
+    sunset?: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_probability_max?: number[];
+    wind_gusts_10m_max?: number[];
+    [k: string]: any[] | undefined;
+  }; // why: as above
   kalite?: { european_aqi?: number; [k: string]: any }; // why: air-quality values by key
 }
-export interface WeatherCache { t: number; v: Weather }
+export interface WeatherCache {
+  t: number;
+  v: Weather;
+}
 
 // One field of the small form dialog sor(): a text input, or a select when `secenek` is given
 export interface Field {
-  ad: string; v?: string | number | null; tip?: string; ipucu?: string; zorunlu?: boolean | number;
+  ad: string;
+  v?: string | number | null;
+  tip?: string;
+  ipucu?: string;
+  zorunlu?: boolean | number;
   secenek?: Record<string, string>;
 }
 
 // Google Calendar event as the server returns it (src/main.rs adds `_t`: the calendar it came from)
-export interface CalTime { date?: string; dateTime?: string; timeZone?: string }
+export interface CalTime {
+  date?: string;
+  dateTime?: string;
+  timeZone?: string;
+}
 export interface CalEvent {
-  id: string; _t: string; summary?: string; start: CalTime; end?: CalTime;
-  description?: string; location?: string; htmlLink?: string; recurringEventId?: string; recurrence?: string[]; eventType?: string;
-  hangoutLink?: string; conferenceData?: { entryPoints?: { entryPointType: string; uri: string }[] };
+  id: string;
+  _t: string;
+  summary?: string;
+  start: CalTime;
+  end?: CalTime;
+  description?: string;
+  location?: string;
+  htmlLink?: string;
+  recurringEventId?: string;
+  recurrence?: string[];
+  eventType?: string;
+  hangoutLink?: string;
+  conferenceData?: { entryPoints?: { entryPointType: string; uri: string }[] };
   extendedProperties?: { private?: Record<string, string> };
 }
-export interface CalInfo { id: string; summary?: string; ad?: string; [k: string]: unknown }
+export interface CalInfo {
+  id: string;
+  summary?: string;
+  ad?: string;
+  [k: string]: unknown;
+}
 
 // Mail list from the server: every item has an id; the other keys depend on the provider (Gmail / Outlook)
-export interface MailItem { id: string; hesap?: string; yeni?: boolean; link?: string; zincir?: string; [k: string]: any } // why: provider-specific keys
-export interface MailAccount { eposta: string; okunmamis: number; [k: string]: any } // why: as above
-export interface MailData { liste: MailItem[]; okunmamis: number; hesaplar?: MailAccount[]; [k: string]: any } // why: as above
+export interface MailItem {
+  id: string;
+  hesap?: string;
+  yeni?: boolean;
+  link?: string;
+  zincir?: string;
+  [k: string]: any;
+} // why: provider-specific keys
+export interface MailAccount {
+  eposta: string;
+  okunmamis: number;
+  [k: string]: any;
+} // why: as above
+export interface MailData {
+  liste: MailItem[];
+  okunmamis: number;
+  hesaplar?: MailAccount[];
+  [k: string]: any;
+} // why: as above
 
-export interface Theme { ad: string; k?: number; r: string[]; cz?: string; ek?: string } // a TEMALAR entry (boot.ts has the same shape for the inline script)
+export interface Theme {
+  ad: string;
+  k?: number;
+  r: string[];
+  cz?: string;
+  ek?: string;
+} // a TEMALAR entry (boot.ts has the same shape for the inline script)
 
 // Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
 export type MenuItem = [string, (() => unknown) | MenuEntry[], string?]; // [name, function | submenu items, class]
 export type MenuEntry = MenuItem | string | null | 0; // a string is a header, null a separator, 0 is skipped
-export interface MenuButton extends HTMLButtonElement { _o: MenuItem }
-export interface MenuEl extends HTMLElement { og?: MenuEntry[]; hT?: ReturnType<typeof setTimeout>; sahip?: Element | null; kapanan?: Element | null; kapanT: number }
-export interface ExtraEl extends HTMLElement { _h?: string } // the last text written by ekYaz()
-export interface DialogEl extends HTMLDialogElement { bitti?: ((v: string) => void) | null; yokla?: ReturnType<typeof setInterval> }
+export interface MenuButton extends HTMLButtonElement {
+  _o: MenuItem;
+}
+export interface MenuEl extends HTMLElement {
+  og?: MenuEntry[];
+  hT?: ReturnType<typeof setTimeout>;
+  sahip?: Element | null;
+  kapanan?: Element | null;
+  kapanT: number;
+}
+export interface ExtraEl extends HTMLElement {
+  _h?: string;
+} // the last text written by ekYaz()
+export interface DialogEl extends HTMLDialogElement {
+  bitti?: ((v: string) => void) | null;
+  yokla?: ReturnType<typeof setInterval>;
+}
 export interface Ids {
-  menu: MenuEl; tost: HTMLElement;
-  sor: DialogEl; sor2: DialogEl; ayarlar: DialogEl; kilit: DialogEl;
+  menu: MenuEl;
+  tost: HTMLElement;
+  sor: DialogEl;
+  sor2: DialogEl;
+  ayarlar: DialogEl;
+  kilit: DialogEl;
   arka: HTMLElement;
   baslik: HTMLElement;
   pBuyut: HTMLButtonElement;

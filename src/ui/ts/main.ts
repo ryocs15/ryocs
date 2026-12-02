@@ -48,11 +48,22 @@ import * as all from './all';
 // startup step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
 publish({ gizlendi, kapandi, pencereDurum, bagla, hepsi, kurulum, kaydetSimdi: () => kaydetSimdi() });
 // Static HTML text is written in Turkish; in English it is replaced once at startup (exact text and title/aria-label/placeholder/alt). Dynamic text uses L().
-if(DIL!=='tr'){const c=(v: string)=>{const t=v.trim();return (T as Record<string,string>)[t]?v.replace(t,SOZ[(T as Record<string,string>)[t]]??(T as Record<string,string>)[t]):v};
-  for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),_=0;w.nextNode();)if(w.currentNode.nodeValue!.trim())w.currentNode.nodeValue=c(w.currentNode.nodeValue!);
-  for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const k of ['title','aria-label','placeholder','alt'])if(e.hasAttribute(k))e.setAttribute(k,c(e.getAttribute(k)!));}
+if (DIL !== 'tr') {
+  const c = (v: string) => {
+    const t = v.trim();
+    return (T as Record<string, string>)[t]
+      ? v.replace(t, SOZ[(T as Record<string, string>)[t]] ?? (T as Record<string, string>)[t])
+      : v;
+  };
+  for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), _ = 0; w.nextNode();)
+    if (w.currentNode.nodeValue!.trim()) w.currentNode.nodeValue = c(w.currentNode.nodeValue!);
+  for (const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))
+    for (const k of ['title', 'aria-label', 'placeholder', 'alt'])
+      if (e.hasAttribute(k)) e.setAttribute(k, c(e.getAttribute(k)!));
+}
 // the window is shown at once (on hidden start Rust does not show it): the user sees the splash screen in the first frame
-baslikRengi();window.ipc?.postMessage('hazir');
+baslikRengi();
+window.ipc?.postMessage('hazir');
 initTitlebar();
 initCore();
 initMenu();
@@ -88,16 +99,37 @@ initDrag();
 initProfile();
 initLoad();
 initUpdate();
-tick();setInterval(tick,1000);setInterval(gunDenetle,36e5);
-yukle().then(()=>{konumDenetle();return hepsi()}).then(gunDenetle); // the city question must not wait for (or be lost with) a slow or failing card
-addEventListener('online',hepsi);setInterval(()=>{if($('main .ag'))hepsi()},3e4);
-setInterval(sistem,3000);setInterval(ekran,6e4);setInterval(()=>(!gizliMi()||A('mailBildir')!==false)&&mail(),6e4); // in the tray too while new-mail notifications are on (every 5 min)
-setInterval(pano,2000);setInterval(kur,18e5);setInterval(()=>gizliMi()||(!spPos?.on&&Date.now()-spIstekT<14e3)||spotify(),5000); // paused or nothing playing: every 15 s
-setInterval(hava,9e5);setInterval(()=>gizliMi()||haber(),18e4);setInterval(()=>{takvim(true);ileriAl()},6e5);addEventListener('offline',()=>setUstSon(''));setInterval(hatirlat,15e3);
+tick();
+setInterval(tick, 1000);
+setInterval(gunDenetle, 36e5);
+yukle()
+  .then(() => {
+    konumDenetle();
+    return hepsi();
+  })
+  .then(gunDenetle); // the city question must not wait for (or be lost with) a slow or failing card
+addEventListener('online', hepsi);
+setInterval(() => {
+  if ($('main .ag')) hepsi();
+}, 3e4);
+setInterval(sistem, 3000);
+setInterval(ekran, 6e4);
+setInterval(() => (!gizliMi() || A('mailBildir') !== false) && mail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
+setInterval(pano, 2000);
+setInterval(kur, 18e5);
+setInterval(() => gizliMi() || (!spPos?.on && Date.now() - spIstekT < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s
+setInterval(hava, 9e5);
+setInterval(() => gizliMi() || haber(), 18e4);
+setInterval(() => {
+  takvim(true);
+  ileriAl();
+}, 6e5);
+addEventListener('offline', () => setUstSon(''));
+setInterval(hatirlat, 15e3);
 // Test build only (the shipped build drops this label): R reads every module live, R.set rebinds what tests replace, R.lastMenu is the menu last shown.
 TEST: {
   window.R = Object.assign(Object.create(all), {
-    set(o: Record<string,unknown>) {
+    set(o: Record<string, unknown>) {
       for (const k in o) {
         if (!setters[k]) throw new Error('R.set: ' + k);
         setters[k](o[k]);

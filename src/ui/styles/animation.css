@@ -1,54 +1,256 @@
 /* Startup: cards settle into place one after another */
-.hazir nav,.hazir main .card:not(.card .card){animation:gir .55s var(--yay) both}
-.hazir main>div:nth-child(2) .card{animation-delay:.07s}
-.hazir main>div:nth-child(3) .card{animation-delay:.14s}
-@keyframes gir{from{opacity:0;transform:translateY(10px)}}
-@keyframes cik{from{max-height:40px}to{max-height:0;opacity:0;transform:translateX(18px);padding-block:0;border-width:0}}
-@keyframes kay{from{opacity:0;transform:translateX(var(--dx))}}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
-@keyframes popc{to{opacity:0;transform:translateY(6px) scale(.98)}}
-@keyframes sol{from{opacity:0}}
-@keyframes solc{to{opacity:0}}
-@keyframes tost{from{opacity:0;transform:translateY(16px)}}
-@keyframes don{to{transform:rotate(360deg)}}
-@keyframes nabiz{to{opacity:.4}}
+.hazir nav,
+.hazir main .card:not(.card .card) {
+  animation: gir 0.55s var(--yay) both;
+}
+.hazir main > div:nth-child(2) .card {
+  animation-delay: 0.07s;
+}
+.hazir main > div:nth-child(3) .card {
+  animation-delay: 0.14s;
+}
+@keyframes gir {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes cik {
+  from {
+    max-height: 40px;
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+    transform: translateX(18px);
+    padding-block: 0;
+    border-width: 0;
+  }
+}
+@keyframes kay {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dx));
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes popc {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@keyframes sol {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes solc {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes tost {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes don {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nabiz {
+  to {
+    opacity: 0.4;
+  }
+}
 /* Micro animations (the global rule stops them all when Animations are off or "reduce motion" is on) */
 /* when a task is completed: the dot bounces, a ✓ is drawn inside; the strike-through line fades in */
-.done .dot::after{content:'';position:absolute;left:3.6px;top:1.4px;width:2.6px;height:5.6px;border:solid var(--ye);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
-.bitti .dot{animation:noktaPop .4s var(--yay)}
-.bitti .dot::after{animation:tik .35s .1s var(--yay) backwards}
-#todos .row>span:nth-child(2){text-decoration:line-through;text-decoration-color:transparent;transition:color .3s,text-decoration-color .45s}
-#todos .done>span:nth-child(2){text-decoration-color:currentColor}
-@keyframes noktaPop{40%{transform:scale(1.6)}}
-@keyframes tik{from{transform:rotate(45deg) scale(0)}}
+.done .dot::after {
+  content: '';
+  position: absolute;
+  left: 3.6px;
+  top: 1.4px;
+  width: 2.6px;
+  height: 5.6px;
+  border: solid var(--ye);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.bitti .dot {
+  animation: noktaPop 0.4s var(--yay);
+}
+.bitti .dot::after {
+  animation: tik 0.35s 0.1s var(--yay) backwards;
+}
+#todos .row > span:nth-child(2) {
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  transition:
+    color 0.3s,
+    text-decoration-color 0.45s;
+}
+#todos .done > span:nth-child(2) {
+  text-decoration-color: currentColor;
+}
+@keyframes noktaPop {
+  40% {
+    transform: scale(1.6);
+  }
+}
+@keyframes tik {
+  from {
+    transform: rotate(45deg) scale(0);
+  }
+}
 /* a short bounce when a number changes (counter, rounds, temperature) */
-.pop{display:inline-block;animation:sayiPop .45s var(--yay)}
-@keyframes sayiPop{from{transform:scale(1.3);color:var(--ye)}}
+.pop {
+  display: inline-block;
+  animation: sayiPop 0.45s var(--yay);
+}
+@keyframes sayiPop {
+  from {
+    transform: scale(1.3);
+    color: var(--ye);
+  }
+}
 /* the ring glows three times when a focus round ends */
-.halka.bitti{animation:parla .9s ease 3}
-@keyframes parla{50%{box-shadow:var(--up-s),0 0 0 6px color-mix(in srgb,var(--ye) 35%,transparent),0 0 26px color-mix(in srgb,var(--ye) 60%,transparent)}}
+.halka.bitti {
+  animation: parla 0.9s ease 3;
+}
+@keyframes parla {
+  50% {
+    box-shadow:
+      var(--up-s),
+      0 0 0 6px color-mix(in srgb, var(--ye) 35%, transparent),
+      0 0 26px color-mix(in srgb, var(--ye) 60%, transparent);
+  }
+}
 /* weather icons: animate when hovering the card */
-#hava svg{transform-origin:50% 50%;overflow:visible}
-#hava:hover svg.hi-gunes{animation:don 9s linear infinite}
-#hava:hover :is(svg.hi-bulut,svg.hi-parcali,svg.hi-sis){animation:sal 3s ease-in-out infinite}
-#hava:hover :is(svg.hi-yagmur,svg.hi-kar) path+path{animation:damla 1.1s linear infinite}
-#hava:hover svg.hi-kar path+path{animation-duration:2.2s}
-#hava:hover svg.hi-firtina path+path{animation:simsek 1.6s steps(1) infinite}
-@keyframes sal{50%{transform:translateX(2px)}}
-@keyframes damla{from{transform:translateY(-2px);opacity:0}30%{opacity:1}to{transform:translateY(3px);opacity:0}}
-@keyframes simsek{0%,70%,90%{opacity:1}80%,100%{opacity:.15}}
+#hava svg {
+  transform-origin: 50% 50%;
+  overflow: visible;
+}
+#hava:hover svg.hi-gunes {
+  animation: don 9s linear infinite;
+}
+#hava:hover :is(svg.hi-bulut, svg.hi-parcali, svg.hi-sis) {
+  animation: sal 3s ease-in-out infinite;
+}
+#hava:hover :is(svg.hi-yagmur, svg.hi-kar) path + path {
+  animation: damla 1.1s linear infinite;
+}
+#hava:hover svg.hi-kar path + path {
+  animation-duration: 2.2s;
+}
+#hava:hover svg.hi-firtina path + path {
+  animation: simsek 1.6s steps(1) infinite;
+}
+@keyframes sal {
+  50% {
+    transform: translateX(2px);
+  }
+}
+@keyframes damla {
+  from {
+    transform: translateY(-2px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+}
+@keyframes simsek {
+  0%,
+  70%,
+  90% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0.15;
+  }
+}
 /* sound wave in the title while Spotify plays */
-.dalga{display:none;align-items:flex-end;gap:2px;height:12px;margin:0 auto 0 8px}
-.calar .dalga{display:inline-flex}
-.dalga i{width:3px;height:100%;border-radius:2px;background:var(--ye);transform-origin:bottom;animation:esit .9s ease-in-out infinite alternate}
-.dalga i:nth-child(2){animation-duration:.7s;animation-delay:-.3s}.dalga i:nth-child(3){animation-duration:1.1s;animation-delay:-.6s}.dalga i:nth-child(4){animation-duration:.8s;animation-delay:-.2s}
-@keyframes esit{from{transform:scaleY(.25)}}
+.dalga {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  margin: 0 auto 0 8px;
+}
+.calar .dalga {
+  display: inline-flex;
+}
+.dalga i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ye);
+  transform-origin: bottom;
+  animation: esit 0.9s ease-in-out infinite alternate;
+}
+.dalga i:nth-child(2) {
+  animation-duration: 0.7s;
+  animation-delay: -0.3s;
+}
+.dalga i:nth-child(3) {
+  animation-duration: 1.1s;
+  animation-delay: -0.6s;
+}
+.dalga i:nth-child(4) {
+  animation-duration: 0.8s;
+  animation-delay: -0.2s;
+}
+@keyframes esit {
+  from {
+    transform: scaleY(0.25);
+  }
+}
 /* app icon: the card lifts and the icon grows a little on hover */
-.uygB{transition:transform .25s var(--yay),box-shadow .25s}
-.uygB>:first-child{transition:transform .25s var(--yay)}
-.uygB.surukle{opacity:.4}.uygB.hedef{box-shadow:inset 0 0 0 2px var(--ye)}
-.uygB:hover>:first-child{transform:scale(1.1)}
-.bar7 i{transform-origin:bottom}.cizgi>i{transform-origin:left} /* bars fill from the bottom / left when an extra appears */
+.uygB {
+  transition:
+    transform 0.25s var(--yay),
+    box-shadow 0.25s;
+}
+.uygB > :first-child {
+  transition: transform 0.25s var(--yay);
+}
+.uygB.surukle {
+  opacity: 0.4;
+}
+.uygB.hedef {
+  box-shadow: inset 0 0 0 2px var(--ye);
+}
+.uygB:hover > :first-child {
+  transform: scale(1.1);
+}
+.bar7 i {
+  transform-origin: bottom;
+}
+.cizgi > i {
+  transform-origin: left;
+} /* bars fill from the bottom / left when an extra appears */
 /* search results: come in one after another on a new search */
-.araSonuc.gelis [role=option]{animation:gir .28s var(--yay) backwards;animation-delay:calc(min(var(--i),10)*22ms)}
-:root[data-anim=off] *,:root[data-anim=off] *::before,:root[data-anim=off] *::after,:root[data-anim=off] dialog::backdrop{animation:none!important;transition:none!important}
+.araSonuc.gelis [role='option'] {
+  animation: gir 0.28s var(--yay) backwards;
+  animation-delay: calc(min(var(--i), 10) * 22ms);
+}
+:root[data-anim='off'] *,
+:root[data-anim='off'] *::before,
+:root[data-anim='off'] *::after,
+:root[data-anim='off'] dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
+}

@@ -1,35 +1,169 @@
 /* Layout: left = clock + small calendar and events, middle = tasks and notes (widest), right = weather, Spotify, focus */
-main{display:grid;grid-template-columns:300px minmax(0,1fr) 310px;gap:14px;min-height:0}
+main {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 310px;
+  gap: 14px;
+  min-height: 0;
+}
 /* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (boyutla) sets their heights:
    .buyur = fills the remaining space, in the middle .tam = spans both columns */
-.left,.sag{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0;overflow:auto;scrollbar-width:none;margin:-6px;padding:6px}
-.left::-webkit-scrollbar,.sag::-webkit-scrollbar{display:none}
-.orta{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));gap:14px 0;min-height:0;min-width:0;overflow:auto;scrollbar-width:none;margin:-6px;padding:6px}
-.orta::-webkit-scrollbar{display:none}
-.orta>*{min-width:0;grid-column:span 50}
-.orta>[data-kart]{min-height:auto}
-.orta>.tam{grid-column:1/-1}
-.left>*,.sag>*{flex:0 0 auto}
-.left>.buyur,.sag>.buyur{flex:1 1 0;min-height:auto} /* at least as tall as its content (the calendar is not squeezed); if it does not fit, the column scrolls */
-:where(main) [data-kart]{display:flex;flex-direction:column}
+.left,
+.sag {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  margin: -6px;
+  padding: 6px;
+}
+.left::-webkit-scrollbar,
+.sag::-webkit-scrollbar {
+  display: none;
+}
+.orta {
+  display: grid;
+  grid-template-columns: repeat(100, minmax(0, 1fr));
+  gap: 14px 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  margin: -6px;
+  padding: 6px;
+}
+.orta::-webkit-scrollbar {
+  display: none;
+}
+.orta > * {
+  min-width: 0;
+  grid-column: span 50;
+}
+.orta > [data-kart] {
+  min-height: auto;
+}
+.orta > .tam {
+  grid-column: 1/-1;
+}
+.left > *,
+.sag > * {
+  flex: 0 0 auto;
+}
+.left > .buyur,
+.sag > .buyur {
+  flex: 1 1 0;
+  min-height: auto;
+} /* at least as tall as its content (the calendar is not squeezed); if it does not fit, the column scrolls */
+:where(main) [data-kart] {
+  display: flex;
+  flex-direction: column;
+}
 /* "Fit content": cards keep their content height; list cards up to half the window, then they scroll inside; a short card next to a
    tall one in the middle does not stretch. The lists drop contain:size so their content gives the card its height. */
-:root[data-kart-yuk=icerik] .orta>[data-kart]{align-self:start}
-:root[data-kart-yuk=icerik] main :is([data-kart=haber],[data-kart=pano],[data-kart=mail],[data-kart=gorevler],[data-kart=notlar]){max-height:50vh}
-:root[data-kart-yuk=icerik] :is(#haberler,#pano,#mail){contain:none}
-:root[data-kart-yuk=icerik] #not{min-height:12em}
+:root[data-kart-yuk='icerik'] .orta > [data-kart] {
+  align-self: start;
+}
+:root[data-kart-yuk='icerik']
+  main
+  :is([data-kart='haber'], [data-kart='pano'], [data-kart='mail'], [data-kart='gorevler'], [data-kart='notlar']) {
+  max-height: 50vh;
+}
+:root[data-kart-yuk='icerik'] :is(#haberler, #pano, #mail) {
+  contain: none;
+}
+:root[data-kart-yuk='icerik'] #not {
+  min-height: 12em;
+}
 /* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; ekSig hides a block that does not fit */
-.ek{flex:1 1 0;min-height:0;contain:size;overflow:clip;overflow-clip-margin:14px;display:flex;flex-direction:column} /* the clip margin: a block that ends at the bottom edge keeps its shadow and focus ring (the card's 18px padding holds them) */
-.panel>.ek{margin-top:-10px;flex-grow:2} /* .panel gap: an empty extra must not stretch the card; extra share for the event list */
-.ek>*{flex:none;margin-top:14px}
-.ek>:empty,.ek>[hidden],.kirp>[hidden]{display:none!important}
-:is(.uygSon,.ek) h3{font-size:11px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:0 0 8px}
-.cizgi{height:6px;border-radius:3px;box-shadow:var(--in);position:relative;overflow:hidden}
-.cizgi>i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ye)}
-.ekSat{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mu);margin-top:5px;white-space:nowrap}
-.ekSat>*{overflow:hidden;text-overflow:ellipsis}
-.bar7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:86px;align-items:end;text-align:center}
-.bar7>span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:11px;color:var(--mu)}
-.bar7 i{width:min(70%,18px);min-height:3px;border-radius:4px;background:var(--ye);opacity:.75}
-.bar7>span:last-child i{background:var(--tu);opacity:1}
-.bar7 b{font-weight:500;color:var(--tx)}
+.ek {
+  flex: 1 1 0;
+  min-height: 0;
+  contain: size;
+  overflow: clip;
+  overflow-clip-margin: 14px;
+  display: flex;
+  flex-direction: column;
+} /* the clip margin: a block that ends at the bottom edge keeps its shadow and focus ring (the card's 18px padding holds them) */
+.panel > .ek {
+  margin-top: -10px;
+  flex-grow: 2;
+} /* .panel gap: an empty extra must not stretch the card; extra share for the event list */
+.ek > * {
+  flex: none;
+  margin-top: 14px;
+}
+.ek > :empty,
+.ek > [hidden],
+.kirp > [hidden] {
+  display: none !important;
+}
+:is(.uygSon, .ek) h3 {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mu);
+  margin: 0 0 8px;
+}
+.cizgi {
+  height: 6px;
+  border-radius: 3px;
+  box-shadow: var(--in);
+  position: relative;
+  overflow: hidden;
+}
+.cizgi > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--ye);
+}
+.ekSat {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--mu);
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.ekSat > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  height: 86px;
+  align-items: end;
+  text-align: center;
+}
+.bar7 > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--mu);
+}
+.bar7 i {
+  width: min(70%, 18px);
+  min-height: 3px;
+  border-radius: 4px;
+  background: var(--ye);
+  opacity: 0.75;
+}
+.bar7 > span:last-child i {
+  background: var(--tu);
+  opacity: 1;
+}
+.bar7 b {
+  font-weight: 500;
+  color: var(--tx);
+}

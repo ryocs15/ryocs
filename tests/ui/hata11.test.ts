@@ -1,27 +1,96 @@
 // dil: tr
 // Next 7 days lists only days with events; an empty week shows no block
-const {esit}=RT;
-const bu=R.gunStr(new Date());
-R.set({ileri:[{start:{date:bu},end:{date:R.gunStr(new Date(Date.now()+864e5))},summary:'Toplantı'}]});R.takvimEk();
-esit('only the day with an event',[...document.querySelectorAll('#takvimEk .yedi>div')].map(d=>d.textContent),['BugünToplantı']);
-R.set({ileri:[{start:{date:'2000-01-01'},end:{date:'2000-01-02'},summary:'Eski'}]});R.takvimEk();
-esit('empty week: no block',document.querySelector('#takvimEk')?.innerHTML,'');
+const { esit } = RT;
+const bu = R.gunStr(new Date());
+R.set({ ileri: [{ start: { date: bu }, end: { date: R.gunStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }] });
+R.takvimEk();
+esit(
+  'only the day with an event',
+  [...document.querySelectorAll('#takvimEk .yedi>div')].map((d) => d.textContent),
+  ['BugünToplantı'],
+);
+R.set({ ileri: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });
+R.takvimEk();
+esit('empty week: no block', document.querySelector('#takvimEk')?.innerHTML, '');
 // Quick links show the site icon when one is known, otherwise the letter
-R.S.links=[{a:'GitHub',u:'https://github.com/x'},{a:'Kitap',u:'https://ornek.test'}];R.set({FAV:{'github.com':{v:'data:image/png;base64,iVBORw0KGgo=',t:Date.now()}}});R.linkCiz();
-esit('icon and letter',[...document.querySelectorAll('#linkler [data-l]:not([data-l="+"])')].map(b=>[!!b.querySelector('img'),b.querySelector('span').textContent]),[[true,'G'],[false,'K']]);
-await RT.bek(100);RT.dogru('unknown host was asked once and remembered as failed',R.FAV['ornek.test']?.v==='');
+R.S.links = [
+  { a: 'GitHub', u: 'https://github.com/x' },
+  { a: 'Kitap', u: 'https://ornek.test' },
+];
+R.set({ FAV: { 'github.com': { v: 'data:image/png;base64,iVBORw0KGgo=', t: Date.now() } } });
+R.linkCiz();
+esit(
+  'icon and letter',
+  [...document.querySelectorAll('#linkler [data-l]:not([data-l="+"])')].map((b) => [
+    !!b.querySelector('img'),
+    b.querySelector('span').textContent,
+  ]),
+  [
+    [true, 'G'],
+    [false, 'K'],
+  ],
+);
+await RT.bek(100);
+RT.dogru('unknown host was asked once and remembered as failed', R.FAV['ornek.test']?.v === '');
 // A timed event ending at 00:00 stays on its own day; an all-day event still ends the day before its end date
-esit('ends at midnight',[R.gunleri({start:{dateTime:'2026-11-20T22:00:00'},end:{dateTime:'2026-11-21T00:00:00'}}),R.gunleri({start:{date:'2026-11-20'},end:{date:'2026-11-22'}})],[['2026-11-20'],['2026-11-20','2026-11-21']]);
+esit(
+  'ends at midnight',
+  [
+    R.gunleri({ start: { dateTime: '2026-11-20T22:00:00' }, end: { dateTime: '2026-11-21T00:00:00' } }),
+    R.gunleri({ start: { date: '2026-11-20' }, end: { date: '2026-11-22' } }),
+  ],
+  [['2026-11-20'], ['2026-11-20', '2026-11-21']],
+);
 // Currency: silver and world rates are asked for only when the card shows them; every request carries the window key
-{const f=window.fetch,yol:any=[];(window as any).fetch=(p:any,o:any)=>{yol.push([p,o?.headers?.['X-Ryocs']]);return f(p,o)};R.kartAc('kur',true);R.S.ayar.kurTaban='';
- const xml='<T Tarih="19.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency><Currency CurrencyCode="EUR"><Unit>1</Unit><ForexSelling>46</ForexSelling></Currency></T>';
- R.set({kurV:null});await R.kur(true); // nothing fetched yet: world rates too
- R.set({kurV:R.kurAyir(xml,3000,null,{PLN:4})});R.S.ayar.kurListe='USD, EUR';R.S.ayar.gumus=false;await R.kur(true); // both in the TCMB feed
- R.S.ayar.kurListe='USD, BGN';R.S.ayar.gumus=true;await R.kur(true); // BGN is not in the feed (TCMB dropped it): world rates
- R.S.ayar.kurListe='PLN';R.S.ayar.gumus=false;await R.kur(true);(window as any).fetch=f; // PLN came as a cross rate last time: still needed
- esit('only what is shown',yol.filter(([p]:any)=>p.startsWith('/api/kur')).map(([p]:any)=>p).slice(-4),['/api/kur?ag=0&dunya=1','/api/kur?ag=0&dunya=0','/api/kur?ag=1&dunya=1','/api/kur?ag=0&dunya=1']);
- esit('key header sent',yol.every(([,h]:any)=>h===''),true);} // no key in the test page (no Rust window), but the header is always set
+{
+  const f = window.fetch,
+    yol: any = [];
+  (window as any).fetch = (p: any, o: any) => {
+    yol.push([p, o?.headers?.['X-Ryocs']]);
+    return f(p, o);
+  };
+  R.kartAc('kur', true);
+  R.S.ayar.kurTaban = '';
+  const xml =
+    '<T Tarih="19.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency><Currency CurrencyCode="EUR"><Unit>1</Unit><ForexSelling>46</ForexSelling></Currency></T>';
+  R.set({ kurV: null });
+  await R.kur(true); // nothing fetched yet: world rates too
+  R.set({ kurV: R.kurAyir(xml, 3000, null, { PLN: 4 }) });
+  R.S.ayar.kurListe = 'USD, EUR';
+  R.S.ayar.gumus = false;
+  await R.kur(true); // both in the TCMB feed
+  R.S.ayar.kurListe = 'USD, BGN';
+  R.S.ayar.gumus = true;
+  await R.kur(true); // BGN is not in the feed (TCMB dropped it): world rates
+  R.S.ayar.kurListe = 'PLN';
+  R.S.ayar.gumus = false;
+  await R.kur(true);
+  (window as any).fetch = f; // PLN came as a cross rate last time: still needed
+  esit(
+    'only what is shown',
+    yol
+      .filter(([p]: any) => p.startsWith('/api/kur'))
+      .map(([p]: any) => p)
+      .slice(-4),
+    ['/api/kur?ag=0&dunya=1', '/api/kur?ag=0&dunya=0', '/api/kur?ag=1&dunya=1', '/api/kur?ag=0&dunya=1'],
+  );
+  esit(
+    'key header sent',
+    yol.every(([, h]: any) => h === ''),
+    true,
+  );
+} // no key in the test page (no Rust window), but the header is always set
 // The focus timer is kept in localStorage; a round that ended while RYOCS was closed counts on its own day, without starting the next one
-{const g=R.gunStr(new Date(Date.now()-864e5)),once=R.S.odak[g]||0;R.set({O:{mod:'calisma',kalan:0,bitis:Date.now()-864e5}});R.S.ayar.odakOto=true;R.odakCiz();
- esit('round counted on the day it ended, next one not started',[R.S.odak[g]-once,R.O.mod,R.O.bitis],[1,'mola',0]);
- esit('stored',JSON.parse(localStorage.odakO),{mod:'mola',kalan:R.sure('mola'),bitis:0});}
+{
+  const g = R.gunStr(new Date(Date.now() - 864e5)),
+    once = R.S.odak[g] || 0;
+  R.set({ O: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
+  R.S.ayar.odakOto = true;
+  R.odakCiz();
+  esit(
+    'round counted on the day it ended, next one not started',
+    [R.S.odak[g] - once, R.O.mod, R.O.bitis],
+    [1, 'mola', 0],
+  );
+  esit('stored', JSON.parse(localStorage.odakO), { mod: 'mola', kalan: R.sure('mola'), bitis: 0 });
+}

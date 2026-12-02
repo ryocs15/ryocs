@@ -1,172 +1,1043 @@
 /* closing: menus and the toast leave the way they came (transition-behavior keeps them on screen until it ends) */
-.menu{transition:opacity .12s,transform .12s,display .12s allow-discrete,overlay .12s allow-discrete}.menu:not(:popover-open){opacity:0;transform:translateY(-4px) scale(.98)}
-#tost{transition:opacity .2s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}#tost:not(:popover-open){opacity:0;transform:translateY(10px)}
-.alt{padding:2px 0 6px 21px;border-bottom:1px solid var(--ln);animation:gir .2s}.alt.done{opacity:.6}
-.altO{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:var(--mu)}.altO>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .3s}
-.altO.bitti>span{text-decoration:line-through}.altO.cik{animation:cik .22s forwards;overflow:hidden;pointer-events:none}
-.altK{width:13px;height:13px;border-radius:4px;padding:0;flex:none;background:var(--bg);box-shadow:var(--in);position:relative}
-.altO.bitti .altK{background:var(--ye);box-shadow:none;animation:noktaPop .35s var(--yay)}
-.altO.bitti .altK::after{content:'';position:absolute;left:4.2px;top:1.6px;width:2.6px;height:6px;border:solid var(--bg);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);animation:tik .3s var(--yay) backwards}
-.haftaS b{font-weight:500;color:var(--tx);margin-right:4px}.haftaS{animation:gir .25s backwards}.haftaS:nth-of-type(2){animation-delay:.04s}.haftaS:nth-of-type(3){animation-delay:.08s}.haftaS:nth-of-type(4){animation-delay:.12s}
-.mhN{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
-.mailHs{margin:0 0 2px;padding:4px 4px 10px} /* inside the scrolling mail list: room for the selected chip's frame and shadow, which the list's edge would cut */
-.ar.alt2{padding-left:16px}
-.renkNokta{width:12px;height:12px;border-radius:50%;padding:0;background:var(--c);margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ln);transition:transform .15s}.renkNokta:hover{transform:scale(1.25)}
-.hfFark{color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
-.altSay{font-variant-numeric:tabular-nums;color:var(--mu);font-size:11px}.altSay.tam{color:var(--ye)}
-.row[draggable=true]{cursor:grab}
-.row.suruk{opacity:.35}
-.row.ustu{box-shadow:inset 0 2px 0 var(--ye)}
-.hafta7{display:flex;gap:5px}
-.gn{width:14px;height:14px;border-radius:50%;box-shadow:var(--in);padding:0;position:relative}
-.gn::before{content:"";position:absolute;inset:-3px}
-.gn.on{background:var(--ye);box-shadow:none}
-.gn:last-child{outline:1.5px solid var(--mu);outline-offset:1px} /* today */
-.now{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
-.now b{font:200 34px "Segoe UI Variable Display","Segoe UI",sans-serif}
-#hava>*{animation:sol .4s}
-.saatlik{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;margin:6px 0 0;padding:7px 0;border-radius:16px;box-shadow:var(--in)}
-.saatlik.gunluk{grid-template-columns:repeat(3,minmax(0,1fr))}
-.saatlik svg{display:block;width:18px;height:18px;margin:2px auto;fill:none;stroke:var(--tx);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.now .m{margin:0;line-height:1.45}
-.now>svg{width:30px;height:30px;align-self:flex-start;margin-top:7px;flex:none;fill:none;stroke:var(--tx);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.hvNot{color:var(--mu)}
-[data-g7]{cursor:pointer;border-radius:8px}.hv7>div.sec{box-shadow:var(--up-s)}.saatlik.gunluk>div:hover,.hv7>div:hover{background:var(--ln)}
-#hava h2 .seg.k button{padding:2px 8px;font-size:11px}
-.hvAd{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.hvAd small{color:var(--mu);font-weight:400;font-size:.85em}.hvAd small::before{content:' · '}
-.saatlik small{display:block;color:var(--mu);font-size:11px}
-.saatlik b{font-weight:400;font-size:13px}
-.saatlik .yag{color:var(--ma)}
-.todo{flex:1;display:flex;flex-direction:column}
-.cip{font-size:12px;border-radius:10px;padding:2px 6px 2px 9px;margin-right:6px;box-shadow:var(--in);color:var(--tx);vertical-align:middle}
-.cip svg{width:10px;height:10px;fill:currentColor;margin-left:4px;vertical-align:-1px}
-#todos{overflow:auto;flex:1;min-height:0}
-.ekle{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px;align-items:center}
-.ekle #son{grid-column:1/-1}
-.rb.k{width:36px;height:36px}
-#sonBtn.dolu{box-shadow:var(--in)}
-#sonBtn.dolu svg{fill:var(--ye)}
+.menu {
+  transition:
+    opacity 0.12s,
+    transform 0.12s,
+    display 0.12s allow-discrete,
+    overlay 0.12s allow-discrete;
+}
+.menu:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+}
+#tost {
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+}
+#tost:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.alt {
+  padding: 2px 0 6px 21px;
+  border-bottom: 1px solid var(--ln);
+  animation: gir 0.2s;
+}
+.alt.done {
+  opacity: 0.6;
+}
+.altO {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--mu);
+}
+.altO > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.altO.bitti > span {
+  text-decoration: line-through;
+}
+.altO.cik {
+  animation: cik 0.22s forwards;
+  overflow: hidden;
+  pointer-events: none;
+}
+.altK {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  padding: 0;
+  flex: none;
+  background: var(--bg);
+  box-shadow: var(--in);
+  position: relative;
+}
+.altO.bitti .altK {
+  background: var(--ye);
+  box-shadow: none;
+  animation: noktaPop 0.35s var(--yay);
+}
+.altO.bitti .altK::after {
+  content: '';
+  position: absolute;
+  left: 4.2px;
+  top: 1.6px;
+  width: 2.6px;
+  height: 6px;
+  border: solid var(--bg);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  animation: tik 0.3s var(--yay) backwards;
+}
+.haftaS b {
+  font-weight: 500;
+  color: var(--tx);
+  margin-right: 4px;
+}
+.haftaS {
+  animation: gir 0.25s backwards;
+}
+.haftaS:nth-of-type(2) {
+  animation-delay: 0.04s;
+}
+.haftaS:nth-of-type(3) {
+  animation-delay: 0.08s;
+}
+.haftaS:nth-of-type(4) {
+  animation-delay: 0.12s;
+}
+.mhN {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.mailHs {
+  margin: 0 0 2px;
+  padding: 4px 4px 10px;
+} /* inside the scrolling mail list: room for the selected chip's frame and shadow, which the list's edge would cut */
+.ar.alt2 {
+  padding-left: 16px;
+}
+.renkNokta {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--c);
+  margin-right: 8px;
+  vertical-align: -1px;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3px var(--ln);
+  transition: transform 0.15s;
+}
+.renkNokta:hover {
+  transform: scale(1.25);
+}
+.hfFark {
+  color: var(--mu);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.altSay {
+  font-variant-numeric: tabular-nums;
+  color: var(--mu);
+  font-size: 11px;
+}
+.altSay.tam {
+  color: var(--ye);
+}
+.row[draggable='true'] {
+  cursor: grab;
+}
+.row.suruk {
+  opacity: 0.35;
+}
+.row.ustu {
+  box-shadow: inset 0 2px 0 var(--ye);
+}
+.hafta7 {
+  display: flex;
+  gap: 5px;
+}
+.gn {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: var(--in);
+  padding: 0;
+  position: relative;
+}
+.gn::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+.gn.on {
+  background: var(--ye);
+  box-shadow: none;
+}
+.gn:last-child {
+  outline: 1.5px solid var(--mu);
+  outline-offset: 1px;
+} /* today */
+.now {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.now b {
+  font:
+    200 34px 'Segoe UI Variable Display',
+    'Segoe UI',
+    sans-serif;
+}
+#hava > * {
+  animation: sol 0.4s;
+}
+.saatlik {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  text-align: center;
+  margin: 6px 0 0;
+  padding: 7px 0;
+  border-radius: 16px;
+  box-shadow: var(--in);
+}
+.saatlik.gunluk {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.saatlik svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 2px auto;
+  fill: none;
+  stroke: var(--tx);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.now .m {
+  margin: 0;
+  line-height: 1.45;
+}
+.now > svg {
+  width: 30px;
+  height: 30px;
+  align-self: flex-start;
+  margin-top: 7px;
+  flex: none;
+  fill: none;
+  stroke: var(--tx);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hvNot {
+  color: var(--mu);
+}
+[data-g7] {
+  cursor: pointer;
+  border-radius: 8px;
+}
+.hv7 > div.sec {
+  box-shadow: var(--up-s);
+}
+.saatlik.gunluk > div:hover,
+.hv7 > div:hover {
+  background: var(--ln);
+}
+#hava h2 .seg.k button {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.hvAd {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hvAd small {
+  color: var(--mu);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+.hvAd small::before {
+  content: ' · ';
+}
+.saatlik small {
+  display: block;
+  color: var(--mu);
+  font-size: 11px;
+}
+.saatlik b {
+  font-weight: 400;
+  font-size: 13px;
+}
+.saatlik .yag {
+  color: var(--ma);
+}
+.todo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.cip {
+  font-size: 12px;
+  border-radius: 10px;
+  padding: 2px 6px 2px 9px;
+  margin-right: 6px;
+  box-shadow: var(--in);
+  color: var(--tx);
+  vertical-align: middle;
+}
+.cip svg {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+#todos {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.ekle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+.ekle #son {
+  grid-column: 1/-1;
+}
+.rb.k {
+  width: 36px;
+  height: 36px;
+}
+#sonBtn.dolu {
+  box-shadow: var(--in);
+}
+#sonBtn.dolu svg {
+  fill: var(--ye);
+}
 
-.panel{gap:10px;min-width:0}
-.panel>.head,.panel>.grid{flex:none} /* the calendar grid is not squeezed; if space is short only the event list narrows */
-.head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.head h1{flex:1 1 100%;margin:0 0 2px;font:300 19px "Segoe UI Variable Display","Segoe UI",sans-serif}.head h1::first-letter{text-transform:uppercase}/* only the first letter: capitalize also raised the Spanish "de" (Noviembre De 2026) */
-.head #gor{margin-right:auto}
-.head .btn{padding:5px 12px;font-size:13px}
-.head .rb{width:32px;height:32px}
-.head .rb svg{width:13px;height:13px}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-content:start;text-align:center;min-height:0}
-.grid.kay{animation:kay .3s var(--yay)}
-.grid i{font-style:normal;color:var(--mu);font-size:12px;padding-bottom:4px}
-.grid button{height:31px;border-radius:11px;position:relative;padding:0;font-size:13px}
-.grid i{font-size:11px}
-.grid button:hover{box-shadow:var(--up-s)}
-.grid .today{box-shadow:var(--in);font-weight:500}
-.grid .sec{box-shadow:var(--in);color:color-mix(in srgb,var(--ye),#000 30%)}
-.grid .ev{padding-bottom:7px} /* the number a little higher, room for the dots */
-.nk{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:3px;pointer-events:none}
-.nk span{width:7px;height:7px;border-radius:50%;background:var(--c);transition:transform .15s}
+.panel {
+  gap: 10px;
+  min-width: 0;
+}
+.panel > .head,
+.panel > .grid {
+  flex: none;
+} /* the calendar grid is not squeezed; if space is short only the event list narrows */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.head h1 {
+  flex: 1 1 100%;
+  margin: 0 0 2px;
+  font:
+    300 19px 'Segoe UI Variable Display',
+    'Segoe UI',
+    sans-serif;
+}
+.head h1::first-letter {
+  text-transform: uppercase;
+} /* only the first letter: capitalize also raised the Spanish "de" (Noviembre De 2026) */
+.head #gor {
+  margin-right: auto;
+}
+.head .btn {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.head .rb {
+  width: 32px;
+  height: 32px;
+}
+.head .rb svg {
+  width: 13px;
+  height: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  align-content: start;
+  text-align: center;
+  min-height: 0;
+}
+.grid.kay {
+  animation: kay 0.3s var(--yay);
+}
+.grid i {
+  font-style: normal;
+  color: var(--mu);
+  font-size: 12px;
+  padding-bottom: 4px;
+}
+.grid button {
+  height: 31px;
+  border-radius: 11px;
+  position: relative;
+  padding: 0;
+  font-size: 13px;
+}
+.grid i {
+  font-size: 11px;
+}
+.grid button:hover {
+  box-shadow: var(--up-s);
+}
+.grid .today {
+  box-shadow: var(--in);
+  font-weight: 500;
+}
+.grid .sec {
+  box-shadow: var(--in);
+  color: color-mix(in srgb, var(--ye), #000 30%);
+}
+.grid .ev {
+  padding-bottom: 7px;
+} /* the number a little higher, room for the dots */
+.nk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.nk span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  transition: transform 0.15s;
+}
 /* Multi-day event (exam period, holiday): an unbroken band from start to end.
    isolation: the band is drawn above the button background and below the number */
-.grid .bant{isolation:isolate;background:none}
-.grid .bant::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:-2px;right:-2px; /* grid gap 4px: neighbouring pieces join exactly */
-  background:color-mix(in srgb,var(--bc) 20%,transparent);border:1.5px solid color-mix(in srgb,var(--bc) 70%,transparent);border-left-width:0;border-right-width:0}
-:root[data-theme=dark] .grid .bant::before{background:color-mix(in srgb,var(--bc) 16%,transparent);border-color:color-mix(in srgb,var(--bc) 80%,transparent)}
-.grid .bant.bb::before{left:3px;border-left-width:1.5px;border-radius:11px 0 0 11px}
-.grid .bant.bs::before{right:3px;border-right-width:1.5px;border-radius:0 11px 11px 0}
-.grid .bant.bb.bs::before{border-radius:11px}
-.grid .bant.sb::before{left:0}   /* start/end of a row: must not overflow the grid */
-.grid .bant.ss::before{right:0}
-.grid button{container-type:inline-size} /* the label is chosen by the cell's own width */
-.grid .et{padding-bottom:10px}
-.grid .et b{position:absolute;left:4px;right:4px;bottom:5px;font:600 8px/1 "Segoe UI",sans-serif;letter-spacing:.2px;white-space:nowrap;overflow:hidden;color:color-mix(in srgb,var(--bc) 50%,var(--tx));pointer-events:none}
+.grid .bant {
+  isolation: isolate;
+  background: none;
+}
+.grid .bant::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: -2px;
+  right: -2px; /* grid gap 4px: neighbouring pieces join exactly */
+  background: color-mix(in srgb, var(--bc) 20%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--bc) 70%, transparent);
+  border-left-width: 0;
+  border-right-width: 0;
+}
+:root[data-theme='dark'] .grid .bant::before {
+  background: color-mix(in srgb, var(--bc) 16%, transparent);
+  border-color: color-mix(in srgb, var(--bc) 80%, transparent);
+}
+.grid .bant.bb::before {
+  left: 3px;
+  border-left-width: 1.5px;
+  border-radius: 11px 0 0 11px;
+}
+.grid .bant.bs::before {
+  right: 3px;
+  border-right-width: 1.5px;
+  border-radius: 0 11px 11px 0;
+}
+.grid .bant.bb.bs::before {
+  border-radius: 11px;
+}
+.grid .bant.sb::before {
+  left: 0;
+} /* start/end of a row: must not overflow the grid */
+.grid .bant.ss::before {
+  right: 0;
+}
+.grid button {
+  container-type: inline-size;
+} /* the label is chosen by the cell's own width */
+.grid .et {
+  padding-bottom: 10px;
+}
+.grid .et b {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 5px;
+  font:
+    600 8px/1 'Segoe UI',
+    sans-serif;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--bc) 50%, var(--tx));
+  pointer-events: none;
+}
 /* narrow cell: short form ("start"/"end"); very narrow: only the band's rounded end shows the start/end */
-@container (max-width:40px){.grid .et b{font-size:0}.grid .et b::after{content:attr(data-k);font-size:8px}}
-@container (max-width:24px){.grid .et b{display:none}}
-.grid .ev:hover .nk span{transform:scale(1.25)}
-#olay h2{flex-wrap:wrap}
-.bilgi{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;box-shadow:var(--in);font-size:13px;margin-bottom:10px}
-.ar .dot{display:inline-block;margin-right:8px;vertical-align:0}
-.grid.hafta{gap:4px;align-content:start}
-.grid .ec{display:none!important} /* week view in a narrow calendar: days on one row, events in the list below */
-.hg{display:flex;flex-direction:column;gap:5px;min-width:0}
-.hg>button{height:auto;padding:6px 0;display:grid}
-.hg>button i{padding:0}
-.hg>button b{font-weight:400;font-size:18px}
-.grid .ec{height:auto;font-size:12px;line-height:1.35;text-align:left;padding:5px 7px;border-radius:9px;border-left:3px solid var(--c);overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;box-shadow:var(--up-s)} /* at most two lines */
-#olay{flex:1;overflow:auto;overflow-x:hidden;min-height:120px;contain:size;transition:opacity .2s;padding-top:11px} /* contain: a long list and the 7-day calendar must not stretch the card, they scroll in the remaining space */
+@container (max-width:40px) {
+  .grid .et b {
+    font-size: 0;
+  }
+  .grid .et b::after {
+    content: attr(data-k);
+    font-size: 8px;
+  }
+}
+@container (max-width:24px) {
+  .grid .et b {
+    display: none;
+  }
+}
+.grid .ev:hover .nk span {
+  transform: scale(1.25);
+}
+#olay h2 {
+  flex-wrap: wrap;
+}
+.bilgi {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 14px;
+  box-shadow: var(--in);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.ar .dot {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: 0;
+}
+.grid.hafta {
+  gap: 4px;
+  align-content: start;
+}
+.grid .ec {
+  display: none !important;
+} /* week view in a narrow calendar: days on one row, events in the list below */
+.hg {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.hg > button {
+  height: auto;
+  padding: 6px 0;
+  display: grid;
+}
+.hg > button i {
+  padding: 0;
+}
+.hg > button b {
+  font-weight: 400;
+  font-size: 18px;
+}
+.grid .ec {
+  height: auto;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border-left: 3px solid var(--c);
+  overflow: hidden;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  box-shadow: var(--up-s);
+} /* at most two lines */
+#olay {
+  flex: 1;
+  overflow: auto;
+  overflow-x: hidden;
+  min-height: 120px;
+  contain: size;
+  transition: opacity 0.2s;
+  padding-top: 11px;
+} /* contain: a long list and the 7-day calendar must not stretch the card, they scroll in the remaining space */
 /* scrolling lists: the focus ring (4px outside the item) must not be clipped at the edge. Content stays in place, the clip edge moves 5px out;
    a background line instead of a border so the top line keeps its old width */
-#olay,#todos,.uygSon,#haberler{padding-inline:5px;margin-inline:-5px;padding-bottom:5px}
-#olay,.uygSon{background:linear-gradient(var(--ln),var(--ln)) 5px 0/calc(100% - 10px) 1px no-repeat}
-#olay.yukleniyor{opacity:.45}
-#olay .row[data-e]{cursor:pointer;border-radius:10px;padding-inline:6px;transition:background-color .2s}
-#olay .row[data-e]:hover{background:var(--ln)}
-#etk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:4px} /* in a narrow column the time and the button wrap to the next line; padding: keeps the focus ring (clipped at the #olay edge) inside */
-#etkAd{flex:1 1 150px;min-width:0}#etkSaat{flex:0 0 118px}#etk .btn{flex:0 0 auto}
-#aStil{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.btn .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
-.palet,.simgeler{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.palet{gap:6px}
-#aVurgu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:240px}
-#aVurgu .renkB{width:22px;height:22px}
-.renkB.ozel{background:var(--c);position:relative;cursor:pointer}
-.renkB.tema{background:var(--yeT);box-shadow:var(--up-s),inset 0 0 0 3px color-mix(in srgb,var(--bg),transparent 30%)} /* the theme's colour: set apart by an inner ring */
-.renkB.ozel input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.renkB.ozel[aria-pressed=true]{outline:2px solid var(--tx);outline-offset:3px}
-.renkB{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:var(--up-s);transition:transform .15s}
-.renkB[aria-pressed=true]{outline:2px solid var(--tx);outline-offset:3px}
-.simB{width:38px;height:38px;border-radius:12px;font-size:18px;line-height:1;background:var(--bg);box-shadow:var(--up-s);color:var(--mu);transition:transform .15s}
-.simB[aria-pressed=true]{box-shadow:var(--in);outline:2px solid color-mix(in srgb,var(--tx) 40%,transparent)}
-.renkB:hover,.simB:hover{transform:scale(1.08)}
-.onizle{border:0;margin-top:6px}
-#etk p{flex-basis:100%;margin:0}
-#etk .row{flex-basis:100%;cursor:pointer;border-radius:10px;padding-inline:6px}
-#etk .row:hover{background:var(--ln)}
-#ses{width:96px;accent-color:var(--ye);margin:0}
-#sp{display:flex;gap:14px;align-items:center;flex:1;min-height:0}
-#sp img,#sp .noart{width:76px;height:76px;border-radius:20px;box-shadow:var(--up-s);object-fit:cover;flex:none}
-#sp img{animation:sol .4s}
-#sp .noart{box-shadow:var(--in)}
-.tr{min-width:0;flex:1}
-.tr b,.tr span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr b{font-weight:400}.tr span{color:var(--mu);font-size:13px}
-.tr.bekle{opacity:.45;transition:opacity .2s}
-.ilerle{padding:6px 0;margin-top:2px;cursor:pointer;border-radius:4px} /* the padding makes the 4 px bar easy to hit */
-.ilerle>span{display:block;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
-.ilerle i{display:block;height:100%;width:0;background:var(--ye);transition:width 1s linear}
-.spAlt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:-2px}
-#spZaman{display:block;color:var(--mu);font-size:11px;flex:none}
-.spCihaz{border:0;background:none;padding:0;color:var(--mu);font:inherit;font-size:11px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.spCihaz:hover{color:var(--tx)}
-.tr b[data-u]{cursor:pointer}.tr b[data-u]:hover{text-decoration:underline}
-.ctl{display:flex;gap:12px;margin-top:8px}
-.spBegen svg{fill:none;stroke:currentColor;stroke-width:1.8}.spBegen[aria-pressed=true] svg{fill:var(--ye);stroke:var(--ye)}
-#serbest{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;margin-top:8px;min-height:28px;color:var(--mu)}
-#serbest b{color:var(--tx);font-variant-numeric:tabular-nums}
-.odak{display:flex;align-items:center;gap:16px;flex:1}
-.halka{width:96px;height:96px;position:relative;flex:none;border-radius:50%;box-shadow:var(--up-s)}
-.halka svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.halka b{position:absolute;inset:0;display:grid;place-items:center;font:200 24px "Segoe UI Variable Display","Segoe UI",sans-serif}
-.halka small{position:absolute;left:0;right:0;top:64%;text-align:center;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px}
-.odakNe{display:block;max-width:100%;margin:8px auto 0;border:0;background:none;color:var(--tx);font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.odNe>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:12px;margin-top:6px}.odNe span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.odNe small{color:var(--mu)}.odNe i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--ye);opacity:.7}
-.tur{margin:14px 0 0;padding-left:20px;display:grid;gap:10px;font-size:14px;line-height:1.45}
-.ayAra{margin:0 2px 10px;padding:8px 12px;font-size:13px}#ayarlar .araGizli,.ayBol.ayBulundu>:is(h3,p){display:none}
-.ayBol.ayBulundu::before{content:attr(data-ad);display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin:22px 0 2px}.ayBol.ayBulundu:first-of-type::before{margin-top:4px}
-.odakNe.bos{color:var(--mu)}.odakNe:hover{box-shadow:var(--up-s)}.odakNe{transition:box-shadow .2s,color .2s}
-#ilerleme{transition:stroke-dashoffset 1s linear,stroke .3s}
-.odak .ctl{flex-direction:column;margin:0}
-.spark{display:inline-flex;align-items:flex-end;gap:2px;height:14px;margin-right:6px;vertical-align:-2px}
-.spark i{width:4px;min-height:2px;border-radius:1px;background:var(--ye)}
-.spark i:last-child{background:var(--tu)}
-#nsek{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:4px;margin:-4px}
-#nsek::-webkit-scrollbar{display:none}
-.sek{border-radius:10px;padding:2px 10px;font-size:13px;white-space:nowrap;flex:none;background:none;color:var(--mu);max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.sek svg{width:12px;height:12px;fill:currentColor;vertical-align:-1px}
-#linkler .rb svg{width:14px;height:14px}
-.sek:hover{color:var(--tx)}
-.sek[aria-pressed=true]{box-shadow:var(--in);color:var(--tx)}
-textarea{flex:1;width:100%;resize:none;line-height:1.5}
-
+#olay,
+#todos,
+.uygSon,
+#haberler {
+  padding-inline: 5px;
+  margin-inline: -5px;
+  padding-bottom: 5px;
+}
+#olay,
+.uygSon {
+  background: linear-gradient(var(--ln), var(--ln)) 5px 0 / calc(100% - 10px) 1px no-repeat;
+}
+#olay.yukleniyor {
+  opacity: 0.45;
+}
+#olay .row[data-e] {
+  cursor: pointer;
+  border-radius: 10px;
+  padding-inline: 6px;
+  transition: background-color 0.2s;
+}
+#olay .row[data-e]:hover {
+  background: var(--ln);
+}
+#etk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 4px;
+} /* in a narrow column the time and the button wrap to the next line; padding: keeps the focus ring (clipped at the #olay edge) inside */
+#etkAd {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+#etkSaat {
+  flex: 0 0 118px;
+}
+#etk .btn {
+  flex: 0 0 auto;
+}
+#aStil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 7px;
+  vertical-align: 0;
+}
+.palet,
+.simgeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.palet {
+  gap: 6px;
+}
+#aVurgu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  max-width: 240px;
+}
+#aVurgu .renkB {
+  width: 22px;
+  height: 22px;
+}
+.renkB.ozel {
+  background: var(--c);
+  position: relative;
+  cursor: pointer;
+}
+.renkB.tema {
+  background: var(--yeT);
+  box-shadow:
+    var(--up-s),
+    inset 0 0 0 3px color-mix(in srgb, var(--bg), transparent 30%);
+} /* the theme's colour: set apart by an inner ring */
+.renkB.ozel input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.renkB.ozel[aria-pressed='true'] {
+  outline: 2px solid var(--tx);
+  outline-offset: 3px;
+}
+.renkB {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: var(--up-s);
+  transition: transform 0.15s;
+}
+.renkB[aria-pressed='true'] {
+  outline: 2px solid var(--tx);
+  outline-offset: 3px;
+}
+.simB {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 1;
+  background: var(--bg);
+  box-shadow: var(--up-s);
+  color: var(--mu);
+  transition: transform 0.15s;
+}
+.simB[aria-pressed='true'] {
+  box-shadow: var(--in);
+  outline: 2px solid color-mix(in srgb, var(--tx) 40%, transparent);
+}
+.renkB:hover,
+.simB:hover {
+  transform: scale(1.08);
+}
+.onizle {
+  border: 0;
+  margin-top: 6px;
+}
+#etk p {
+  flex-basis: 100%;
+  margin: 0;
+}
+#etk .row {
+  flex-basis: 100%;
+  cursor: pointer;
+  border-radius: 10px;
+  padding-inline: 6px;
+}
+#etk .row:hover {
+  background: var(--ln);
+}
+#ses {
+  width: 96px;
+  accent-color: var(--ye);
+  margin: 0;
+}
+#sp {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+#sp img,
+#sp .noart {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  box-shadow: var(--up-s);
+  object-fit: cover;
+  flex: none;
+}
+#sp img {
+  animation: sol 0.4s;
+}
+#sp .noart {
+  box-shadow: var(--in);
+}
+.tr {
+  min-width: 0;
+  flex: 1;
+}
+.tr b,
+.tr span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr b {
+  font-weight: 400;
+}
+.tr span {
+  color: var(--mu);
+  font-size: 13px;
+}
+.tr.bekle {
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.ilerle {
+  padding: 6px 0;
+  margin-top: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+} /* the padding makes the 4 px bar easy to hit */
+.ilerle > span {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ln);
+  overflow: hidden;
+}
+.ilerle i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ye);
+  transition: width 1s linear;
+}
+.spAlt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: -2px;
+}
+#spZaman {
+  display: block;
+  color: var(--mu);
+  font-size: 11px;
+  flex: none;
+}
+.spCihaz {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--mu);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spCihaz:hover {
+  color: var(--tx);
+}
+.tr b[data-u] {
+  cursor: pointer;
+}
+.tr b[data-u]:hover {
+  text-decoration: underline;
+}
+.ctl {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.spBegen svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.spBegen[aria-pressed='true'] svg {
+  fill: var(--ye);
+  stroke: var(--ye);
+}
+#serbest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 8px;
+  min-height: 28px;
+  color: var(--mu);
+}
+#serbest b {
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+.odak {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+.halka {
+  width: 96px;
+  height: 96px;
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: var(--up-s);
+}
+.halka svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.halka b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    200 24px 'Segoe UI Variable Display',
+    'Segoe UI',
+    sans-serif;
+}
+.halka small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64%;
+  text-align: center;
+  font-size: 11px;
+  color: var(--mu);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 16px;
+}
+.odakNe {
+  display: block;
+  max-width: 100%;
+  margin: 8px auto 0;
+  border: 0;
+  background: none;
+  color: var(--tx);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.odNe > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.odNe span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.odNe small {
+  color: var(--mu);
+}
+.odNe i {
+  grid-column: 1/-1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ye);
+  opacity: 0.7;
+}
+.tur {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ayAra {
+  margin: 0 2px 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+#ayarlar .araGizli,
+.ayBol.ayBulundu > :is(h3, p) {
+  display: none;
+}
+.ayBol.ayBulundu::before {
+  content: attr(data-ad);
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mu);
+  margin: 22px 0 2px;
+}
+.ayBol.ayBulundu:first-of-type::before {
+  margin-top: 4px;
+}
+.odakNe.bos {
+  color: var(--mu);
+}
+.odakNe:hover {
+  box-shadow: var(--up-s);
+}
+.odakNe {
+  transition:
+    box-shadow 0.2s,
+    color 0.2s;
+}
+#ilerleme {
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke 0.3s;
+}
+.odak .ctl {
+  flex-direction: column;
+  margin: 0;
+}
+.spark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+.spark i {
+  width: 4px;
+  min-height: 2px;
+  border-radius: 1px;
+  background: var(--ye);
+}
+.spark i:last-child {
+  background: var(--tu);
+}
+#nsek {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+  padding: 4px;
+  margin: -4px;
+}
+#nsek::-webkit-scrollbar {
+  display: none;
+}
+.sek {
+  border-radius: 10px;
+  padding: 2px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex: none;
+  background: none;
+  color: var(--mu);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sek svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  vertical-align: -1px;
+}
+#linkler .rb svg {
+  width: 14px;
+  height: 14px;
+}
+.sek:hover {
+  color: var(--tx);
+}
+.sek[aria-pressed='true'] {
+  box-shadow: var(--in);
+  color: var(--tx);
+}
+textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  line-height: 1.5;
+}

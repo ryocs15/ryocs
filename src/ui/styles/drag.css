@@ -1,112 +1,657 @@
 /* dragging */
-main [data-kart]>h2,main .head h1,main .clock{cursor:grab}
-.kartYer{border-radius:26px;box-shadow:var(--in);min-height:60px}
-.degisHedef{outline:2px dashed var(--ye);outline-offset:3px;transition:outline-offset .2s}
-.boyutlaniyor,.boyutlaniyor *{user-select:none!important;transition:none!important}
-.boyutlaniyor main [data-kart]{pointer-events:none}
-.tasinan{position:fixed;z-index:45;margin:0!important;pointer-events:none;cursor:grabbing;box-shadow:0 24px 50px -10px rgba(0,0,0,.28),var(--up-s);transition:none!important;animation:none!important;opacity:.96}
-html.tasiyor,html.tasiyor *{cursor:grabbing!important;user-select:none}
-.uyg:not(.buyur) #uygSon{display:none} /* short compared with the icons; recently opened shows while the card fills empty space */
-.uygSon{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:14px;padding-top:13px}
-.uygSon button{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;text-align:left;min-width:0}
-.uygSon button:hover{box-shadow:var(--up-s)}
-.uygSon img,.uygSon i{width:22px;height:22px;flex:none;border-radius:6px;object-fit:contain}
-.uygSon i{display:grid;place-items:center;font:400 11px "Segoe UI",sans-serif;font-style:normal;color:#fff;background:var(--c)}
-.uygSon span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.uygSon small{color:var(--mu);font-size:11px;white-space:nowrap}
-#uyglar{--ub:80px;--us:32px;flex:none;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ub),1fr));grid-auto-rows:max-content;gap:12px;padding:8px;margin:-8px;align-content:start}
-:root[data-uyg=kucuk] #uyglar{--ub:64px;--us:26px;gap:10px}
-:root[data-uyg=buyuk] #uyglar{--ub:98px;--us:42px;gap:14px}
-.uygB{display:grid;justify-items:center;align-content:start;gap:calc(var(--us)/4.5);padding:calc(var(--us)/2.6) 5px calc(var(--us)/3.4);border-radius:calc(var(--us)/2.2 + 4px);box-shadow:var(--up-s);min-width:0}
-.uygB:hover{transform:translateY(-2px)}
-.uygB:active{box-shadow:var(--in);transform:none}
-.uygB img,.uygB i{width:var(--us);height:var(--us);border-radius:calc(var(--us)/4);object-fit:contain;image-rendering:auto}
-.uygB i{display:grid;place-items:center;font:400 calc(var(--us)/2.2) "Segoe UI",sans-serif;font-style:normal;color:#fff;background:var(--c)}
-.uygB span{font-size:calc(9px + var(--us)/14);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
-.uygB.yeni{box-shadow:var(--in);color:var(--mu)}
-.uygB.yeni i{background:none;color:var(--mu);font-size:24px;font-weight:300}
-.uygB.acil{animation:uygAc .5s var(--yay)}
-@keyframes uygAc{40%{transform:scale(.92)}100%{transform:none}}
-.uygBos{grid-column:1/-1;display:grid;justify-items:center;gap:10px;padding:18px;text-align:center}
-.secList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:4px;margin:12px -4px 0}
-.secList button{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;text-align:left;box-shadow:var(--up-s);min-width:0}
-.secList button[aria-pressed=true]{box-shadow:var(--in);outline:2px solid var(--ye)}
-.secList button:disabled{opacity:.45}
-.secList img,.secList i{width:24px;height:24px;flex:none;border-radius:6px}
-.secList i{background:var(--ln)}
-.secList span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-[data-kart=odak] .odak{justify-content:center}
+main [data-kart] > h2,
+main .head h1,
+main .clock {
+  cursor: grab;
+}
+.kartYer {
+  border-radius: 26px;
+  box-shadow: var(--in);
+  min-height: 60px;
+}
+.degisHedef {
+  outline: 2px dashed var(--ye);
+  outline-offset: 3px;
+  transition: outline-offset 0.2s;
+}
+.boyutlaniyor,
+.boyutlaniyor * {
+  user-select: none !important;
+  transition: none !important;
+}
+.boyutlaniyor main [data-kart] {
+  pointer-events: none;
+}
+.tasinan {
+  position: fixed;
+  z-index: 45;
+  margin: 0 !important;
+  pointer-events: none;
+  cursor: grabbing;
+  box-shadow:
+    0 24px 50px -10px rgba(0, 0, 0, 0.28),
+    var(--up-s);
+  transition: none !important;
+  animation: none !important;
+  opacity: 0.96;
+}
+html.tasiyor,
+html.tasiyor * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.uyg:not(.buyur) #uygSon {
+  display: none;
+} /* short compared with the icons; recently opened shows while the card fills empty space */
+.uygSon {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 13px;
+}
+.uygSon button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  text-align: left;
+  min-width: 0;
+}
+.uygSon button:hover {
+  box-shadow: var(--up-s);
+}
+.uygSon img,
+.uygSon i {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.uygSon i {
+  display: grid;
+  place-items: center;
+  font:
+    400 11px 'Segoe UI',
+    sans-serif;
+  font-style: normal;
+  color: #fff;
+  background: var(--c);
+}
+.uygSon span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.uygSon small {
+  color: var(--mu);
+  font-size: 11px;
+  white-space: nowrap;
+}
+#uyglar {
+  --ub: 80px;
+  --us: 32px;
+  flex: none;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--ub), 1fr));
+  grid-auto-rows: max-content;
+  gap: 12px;
+  padding: 8px;
+  margin: -8px;
+  align-content: start;
+}
+:root[data-uyg='kucuk'] #uyglar {
+  --ub: 64px;
+  --us: 26px;
+  gap: 10px;
+}
+:root[data-uyg='buyuk'] #uyglar {
+  --ub: 98px;
+  --us: 42px;
+  gap: 14px;
+}
+.uygB {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: calc(var(--us) / 4.5);
+  padding: calc(var(--us) / 2.6) 5px calc(var(--us) / 3.4);
+  border-radius: calc(var(--us) / 2.2 + 4px);
+  box-shadow: var(--up-s);
+  min-width: 0;
+}
+.uygB:hover {
+  transform: translateY(-2px);
+}
+.uygB:active {
+  box-shadow: var(--in);
+  transform: none;
+}
+.uygB img,
+.uygB i {
+  width: var(--us);
+  height: var(--us);
+  border-radius: calc(var(--us) / 4);
+  object-fit: contain;
+  image-rendering: auto;
+}
+.uygB i {
+  display: grid;
+  place-items: center;
+  font:
+    400 calc(var(--us)/2.2) 'Segoe UI',
+    sans-serif;
+  font-style: normal;
+  color: #fff;
+  background: var(--c);
+}
+.uygB span {
+  font-size: calc(9px + var(--us) / 14);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tx);
+}
+.uygB.yeni {
+  box-shadow: var(--in);
+  color: var(--mu);
+}
+.uygB.yeni i {
+  background: none;
+  color: var(--mu);
+  font-size: 24px;
+  font-weight: 300;
+}
+.uygB.acil {
+  animation: uygAc 0.5s var(--yay);
+}
+@keyframes uygAc {
+  40% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: none;
+  }
+}
+.uygBos {
+  grid-column: 1/-1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+}
+.secList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 4px;
+  margin: 12px -4px 0;
+}
+.secList button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: var(--up-s);
+  min-width: 0;
+}
+.secList button[aria-pressed='true'] {
+  box-shadow: var(--in);
+  outline: 2px solid var(--ye);
+}
+.secList button:disabled {
+  opacity: 0.45;
+}
+.secList img,
+.secList i {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+}
+.secList i {
+  background: var(--ln);
+}
+.secList span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+[data-kart='odak'] .odak {
+  justify-content: center;
+}
 
-.saatUst{display:flex;align-items:flex-end;justify-content:space-between;flex:none}
-.dial{width:118px;height:118px;border-radius:50%;box-shadow:var(--up-s),var(--in)}
-.dial .tk{stroke:var(--mu)}.dial .hd{stroke:var(--tx)}.dial:not(.w7) circle{fill:var(--tx)}.dial #sh{stroke:var(--tu)}
-.dial line{transform-origin:50px 50px}
+.saatUst {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex: none;
+}
+.dial {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  box-shadow: var(--up-s), var(--in);
+}
+.dial .tk {
+  stroke: var(--mu);
+}
+.dial .hd {
+  stroke: var(--tx);
+}
+.dial:not(.w7) circle {
+  fill: var(--tx);
+}
+.dial #sh {
+  stroke: var(--tu);
+}
+.dial line {
+  transform-origin: 50px 50px;
+}
 /* Clock styles (right-click): dial marks are drawn into #yuz */
-.dial{position:relative;container-type:inline-size}
-.dial:not(.w7) #yuz :is(line,path){stroke:var(--mu)}
-.dial:not(.w7) #yuz circle{fill:var(--mu)}
-#yuz text{text-anchor:middle;dominant-baseline:central}
-.dial:not(.w7) #yuz text{fill:var(--tx);stroke:none;font:400 8.5px "Segoe UI Variable Display","Segoe UI",sans-serif}
-#yuz.romen text{font-size:6.6px;letter-spacing:-.2px}
-#yuz.kucuk text{font-size:6.4px;fill:var(--mu)}
-#dijital{display:none;position:absolute;inset:0;place-content:center;text-align:center;font:200 23cqw/1 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:1px}
-#dijital small{display:block;font-size:10cqw;color:var(--mu);margin-top:4px;letter-spacing:2px}
-.dial[data-m=dijital] svg{display:none}
-.dial[data-m=dijital] #dijital{display:grid}
-.dial.saniyesiz #sh{display:none}
+.dial {
+  position: relative;
+  container-type: inline-size;
+}
+.dial:not(.w7) #yuz :is(line, path) {
+  stroke: var(--mu);
+}
+.dial:not(.w7) #yuz circle {
+  fill: var(--mu);
+}
+#yuz text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.dial:not(.w7) #yuz text {
+  fill: var(--tx);
+  stroke: none;
+  font:
+    400 8.5px 'Segoe UI Variable Display',
+    'Segoe UI',
+    sans-serif;
+}
+#yuz.romen text {
+  font-size: 6.6px;
+  letter-spacing: -0.2px;
+}
+#yuz.kucuk text {
+  font-size: 6.4px;
+  fill: var(--mu);
+}
+#dijital {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  text-align: center;
+  font:
+    200 23cqw/1 'Segoe UI Variable Display',
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: 1px;
+}
+#dijital small {
+  display: block;
+  font-size: 10cqw;
+  color: var(--mu);
+  margin-top: 4px;
+  letter-spacing: 2px;
+}
+.dial[data-m='dijital'] svg {
+  display: none;
+}
+.dial[data-m='dijital'] #dijital {
+  display: grid;
+}
+.dial.saniyesiz #sh {
+  display: none;
+}
 /* Win7-style dials draw their own body (attributes in saatYuz); only the hands are themed here. !important beats the glass skin's .dial background */
-.dial.w7{box-shadow:none;background:none!important}
-.dial.w7 :is(#hh,#mh){stroke:var(--el)}.dial.w7 #sh{stroke:var(--sn)}.dial.w7 .hd~circle{fill:var(--gb)}
-.dial.w7 #hh{stroke-width:var(--hw)}.dial.w7 #mh{stroke-width:var(--mw)}.dial.w7 #sh{stroke-width:var(--sw)}
-.dial[data-m=krom]{--el:#111;--sn:#d22;--gb:#d22;--hw:3;--mw:2;--sw:1}
-.dial[data-m=gece]{--el:#fff;--sn:#ff8a1f;--gb:#ff8a1f;--hw:3;--mw:2;--sw:.9}
-.dial[data-m=ahsap]{--el:#b8892e;--sn:#8a2a1a;--gb:#8a2a1a;--hw:3;--mw:2;--sw:.9}
-.dial[data-m=cicek]{--el:#6b4a2a;--sn:#e0457b;--gb:#c98a1c;--hw:2.4;--mw:1.7;--sw:.8}
-.dial[data-m=istasyon]{--el:#000;--sn:#c00;--gb:#c00;--hw:4.5;--mw:3;--sw:1}
-.dial[data-m=cam]{--el:#16344f;--sn:#2a8bdc;--gb:#2a8bdc;--hw:2.6;--mw:1.8;--sw:.9}
-.dial[data-m=gumus]{--el:#2c3a42;--sn:#1d2329;--gb:#2f5566;--hw:1.8;--mw:1.3;--sw:.8}
-.dial.canli line{transition:transform .35s cubic-bezier(.4,2.2,.6,1)} /* the second hand ticks with a small spring */
-.saatUst{flex-wrap:wrap;row-gap:10px}
-.date{text-align:right}
-.saatalt #geriSay{cursor:pointer}
-.saatalt{flex-basis:100%;display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mu);min-width:0}
-#saatSay{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mu)}#saatSay:empty{display:none}
-#saatSay b,#serbest b[data-sy]{font-weight:500;color:var(--tx);font-variant-numeric:tabular-nums;cursor:pointer;border-radius:6px;padding:1px 4px}
-:is(#saatSay,#serbest) b.durdu{color:var(--mu);animation:nabiz 1.6s ease-in-out infinite}.ssOge{display:inline-flex;align-items:center;animation:gir .25s}
-.saatalt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#gunes{flex-shrink:0;display:flex;gap:9px}
-#gunes span{display:inline-flex;align-items:center;gap:3px}
-#gunes svg{width:15px;height:15px;fill:none;stroke:var(--tu);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#gunes span+span svg{stroke:var(--ma)}
-.saatalt b{color:var(--tx);font-weight:500}
-.saatalt:not(:has(span:not(:empty))){display:none}
-.selam{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.selam b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.selam small{color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.selam small:empty{display:none}
-#siradaki{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
-#yenile{position:relative}
-#yenile.cevrim::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#e9a25b;box-shadow:0 0 0 2px var(--bg)} /* offline: last known data */
-.date span{display:block;color:var(--mu);font-size:13px}
-#tarih,#gun{cursor:pointer}#sAlarm{cursor:pointer;font-size:12px}
-.date b{font:200 30px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:2px}
+.dial.w7 {
+  box-shadow: none;
+  background: none !important;
+}
+.dial.w7 :is(#hh, #mh) {
+  stroke: var(--el);
+}
+.dial.w7 #sh {
+  stroke: var(--sn);
+}
+.dial.w7 .hd ~ circle {
+  fill: var(--gb);
+}
+.dial.w7 #hh {
+  stroke-width: var(--hw);
+}
+.dial.w7 #mh {
+  stroke-width: var(--mw);
+}
+.dial.w7 #sh {
+  stroke-width: var(--sw);
+}
+.dial[data-m='krom'] {
+  --el: #111;
+  --sn: #d22;
+  --gb: #d22;
+  --hw: 3;
+  --mw: 2;
+  --sw: 1;
+}
+.dial[data-m='gece'] {
+  --el: #fff;
+  --sn: #ff8a1f;
+  --gb: #ff8a1f;
+  --hw: 3;
+  --mw: 2;
+  --sw: 0.9;
+}
+.dial[data-m='ahsap'] {
+  --el: #b8892e;
+  --sn: #8a2a1a;
+  --gb: #8a2a1a;
+  --hw: 3;
+  --mw: 2;
+  --sw: 0.9;
+}
+.dial[data-m='cicek'] {
+  --el: #6b4a2a;
+  --sn: #e0457b;
+  --gb: #c98a1c;
+  --hw: 2.4;
+  --mw: 1.7;
+  --sw: 0.8;
+}
+.dial[data-m='istasyon'] {
+  --el: #000;
+  --sn: #c00;
+  --gb: #c00;
+  --hw: 4.5;
+  --mw: 3;
+  --sw: 1;
+}
+.dial[data-m='cam'] {
+  --el: #16344f;
+  --sn: #2a8bdc;
+  --gb: #2a8bdc;
+  --hw: 2.6;
+  --mw: 1.8;
+  --sw: 0.9;
+}
+.dial[data-m='gumus'] {
+  --el: #2c3a42;
+  --sn: #1d2329;
+  --gb: #2f5566;
+  --hw: 1.8;
+  --mw: 1.3;
+  --sw: 0.8;
+}
+.dial.canli line {
+  transition: transform 0.35s cubic-bezier(0.4, 2.2, 0.6, 1);
+} /* the second hand ticks with a small spring */
+.saatUst {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.date {
+  text-align: right;
+}
+.saatalt #geriSay {
+  cursor: pointer;
+}
+.saatalt {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--mu);
+  min-width: 0;
+}
+#saatSay {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--mu);
+}
+#saatSay:empty {
+  display: none;
+}
+#saatSay b,
+#serbest b[data-sy] {
+  font-weight: 500;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 1px 4px;
+}
+:is(#saatSay, #serbest) b.durdu {
+  color: var(--mu);
+  animation: nabiz 1.6s ease-in-out infinite;
+}
+.ssOge {
+  display: inline-flex;
+  align-items: center;
+  animation: gir 0.25s;
+}
+.saatalt span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#gunes {
+  flex-shrink: 0;
+  display: flex;
+  gap: 9px;
+}
+#gunes span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+#gunes svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--tu);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#gunes span + span svg {
+  stroke: var(--ma);
+}
+.saatalt b {
+  color: var(--tx);
+  font-weight: 500;
+}
+.saatalt:not(:has(span:not(:empty))) {
+  display: none;
+}
+.selam {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.selam b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.selam small {
+  color: var(--mu);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.selam small:empty {
+  display: none;
+}
+#siradaki {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 1 auto;
+}
+#yenile {
+  position: relative;
+}
+#yenile.cevrim::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e9a25b;
+  box-shadow: 0 0 0 2px var(--bg);
+} /* offline: last known data */
+.date span {
+  display: block;
+  color: var(--mu);
+  font-size: 13px;
+}
+#tarih,
+#gun {
+  cursor: pointer;
+}
+#sAlarm {
+  cursor: pointer;
+  font-size: 12px;
+}
+.date b {
+  font:
+    200 30px 'Segoe UI Variable Display',
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: 2px;
+}
 
-.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}
-.row:last-child{border:0}
-.row>span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .25s}
-.row small{color:var(--mu);white-space:nowrap}
-.row small.gec{color:var(--tu)}
-.dot{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none;padding:0;position:relative}
-button.dot::before{content:"";position:absolute;inset:-9px} /* small dot, comfortable click area */
-button.dot:hover{transform:scale(1.3)}
-.done .dot{background:var(--bg);box-shadow:var(--in)}
-.done>span{text-decoration:line-through;color:var(--mu)}
-.x{color:var(--mu);padding:2px;display:grid;opacity:0;background:none;border-radius:6px}
-.x svg{width:14px;height:14px;fill:currentColor}
-.row small svg{width:11px;height:11px;fill:currentColor;vertical-align:-1px;margin-right:3px}
-.row:hover .x,.x:focus-visible{opacity:1}
-.x:hover{color:var(--kr)}
-.row.yeni{animation:gir .3s var(--yay)}
-.row.cik,.hb.cik,.pn.cik{animation:cik .22s forwards;overflow:hidden;pointer-events:none}
-.gecis{animation:sekGir .24s cubic-bezier(.2,.8,.3,1)}@keyframes sekGir{from{opacity:0;transform:translateY(6px)}}
-.satirGir{animation:satirGir .4s cubic-bezier(.2,.8,.3,1) backwards}@keyframes satirGir{from{opacity:0;transform:translateX(-10px)}}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--ln);
+}
+.row:last-child {
+  border: 0;
+}
+.row > span:nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.row small {
+  color: var(--mu);
+  white-space: nowrap;
+}
+.row small.gec {
+  color: var(--tu);
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+  padding: 0;
+  position: relative;
+}
+button.dot::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+} /* small dot, comfortable click area */
+button.dot:hover {
+  transform: scale(1.3);
+}
+.done .dot {
+  background: var(--bg);
+  box-shadow: var(--in);
+}
+.done > span {
+  text-decoration: line-through;
+  color: var(--mu);
+}
+.x {
+  color: var(--mu);
+  padding: 2px;
+  display: grid;
+  opacity: 0;
+  background: none;
+  border-radius: 6px;
+}
+.x svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.row small svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  vertical-align: -1px;
+  margin-right: 3px;
+}
+.row:hover .x,
+.x:focus-visible {
+  opacity: 1;
+}
+.x:hover {
+  color: var(--kr);
+}
+.row.yeni {
+  animation: gir 0.3s var(--yay);
+}
+.row.cik,
+.hb.cik,
+.pn.cik {
+  animation: cik 0.22s forwards;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gecis {
+  animation: sekGir 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes sekGir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.satirGir {
+  animation: satirGir 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes satirGir {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
