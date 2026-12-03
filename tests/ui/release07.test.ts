@@ -5,7 +5,7 @@ const { equal, truthy, q, wait } = RT;
 const f0 = window.fetch,
   notices: any = [],
   edits: any = [],
-  kisayol: any = [];
+  shortcuts: any = [];
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/notify') {
     notices.push(JSON.parse(a.body));
@@ -17,7 +17,7 @@ const f0 = window.fetch,
   }
   if (p === '/api/shortcut') {
     const b = JSON.parse(a.body);
-    kisayol.push(b);
+    shortcuts.push(b);
     return {
       json: async () => ({
         status: 'ok',
@@ -212,8 +212,8 @@ equal(
 q('#setHotkey').value = '3';
 q('#setHotkey').dispatchEvent(new Event('change'));
 await wait(100);
-equal('shortcut changed', [kisayol.at(-1), R.S.settings.shortcut], [{ i: 3 }, 3]);
+equal('shortcut changed', [shortcuts.at(-1), R.S.settings.shortcut], [{ i: 3 }, 3]);
 q('#setHotkey').value = 'off';
 q('#setHotkey').dispatchEvent(new Event('change'));
 await wait(100);
-equal('shortcut off', [kisayol.at(-1), R.S.settings.shortcut], [{ i: null }, 'off']);
+equal('shortcut off', [shortcuts.at(-1), R.S.settings.shortcut], [{ i: null }, 'off']);

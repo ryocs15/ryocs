@@ -191,6 +191,7 @@ npm run format:check
 node tests/next.test.ts
 node tests/stored.test.ts
 python tests/ui/run.py
+node tools/turkish.mjs
 ```
 
 `tests/ui/run.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).

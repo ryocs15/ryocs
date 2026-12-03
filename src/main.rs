@@ -188,7 +188,7 @@ fn dir() -> PathBuf {
     d
 }
 
-/// Language of user-facing text: the choice in Settings (data.json ayar.dil), otherwise the Windows UI language if it is one of LANGS, else English.
+/// Language of user-facing text: the choice in Settings (`stored::data::LANGUAGE`), otherwise the Windows UI language if it is one of LANGS, else English.
 /// Cached (0: not read yet, otherwise index in LANGS + 1); reset whenever data.json is written, because the setting may have changed.
 static LANG: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 const LANGS: [&str; 4] = ["tr", "en", "pl", "es"];
@@ -258,7 +258,7 @@ fn read_json(name: &str) -> Value {
 }
 
 /// For read-change-write: like read_json, but a file that exists and cannot be read now (locked, disk error) is an error, so the write
-/// does not replace it with almost nothing. One that does not open here (another Windows account, damaged) is kept aside as *.bozuk.json.
+/// does not replace it with almost nothing. One that does not open here (another Windows account, damaged) is kept aside under `stored::file::DAMAGED`.
 fn read_for_update(name: &str) -> Result<Value, String> {
     let p = dir().join(name);
     let mut r = fs::read(&p);
@@ -1217,7 +1217,7 @@ fn screen_time(b: &str) -> Value {
     json!({ "on": SCREEN_ON.load(Relaxed), "today": today(), "days": days })
 }
 
-/// OneDrive sync: data.json is paired with <OneDrive>\RYOCS\data.json. esitle.json: {acik, klasor, oz}.
+/// OneDrive sync: data.json is paired with <OneDrive>\RYOCS\data.json. esitle.json: the fields of `stored::sync`.
 /// oz = hash of the last synced remote file; if the remote file differs from it, another computer wrote it.
 fn fingerprint(b: &[u8]) -> String {
     use sha2::{Digest, Sha256};
@@ -1560,7 +1560,7 @@ fn refresh(p: &Provider, t: &Value, id: &str, secret: &str) -> Result<Refresh, S
     }
 }
 
-/// Extra Gmail accounts (mail only): tokens.json "posta": {address: {access_token, refresh_token, expires_at, scope}}.
+/// Extra Gmail accounts (mail only): tokens.json `stored::tokens::MAIL`: {address: {access_token, refresh_token, expires_at, scope}}.
 /// A revoked one stays listed without tokens, so the card can offer to reconnect it.
 /// "gmail" or "microsoft" (entries from before Outlook have no type: Gmail)
 fn mail_kind(v: &Value) -> &str {
@@ -2645,7 +2645,7 @@ mod tray {
     const MENU_EXIT: i32 = 2;
     static WINDOW: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
     static TASKBAR: AtomicU32 = AtomicU32::new(0);
-    /// The user's choice first (data.json ayar.kisayol), then in this order; Windows 11 reserves Win+Shift+R for screen recording.
+    /// The user's choice first (`stored::data::SHORTCUT`), then in this order; Windows 11 reserves Win+Shift+R for screen recording.
     const SHORTCUTS: [(u32, char, &str); 4] = [
         (MOD_WIN | MOD_CONTROL, 'R', "Win+Ctrl+R"),
         (MOD_WIN | MOD_ALT, 'Y', "Win+Alt+Y"),
@@ -2974,7 +2974,7 @@ fn main() {
                 *control_flow = ControlFlow::Exit;
             }
             Event::UserEvent(AppEvent::Show(one)) if !quitting && (one || (!start_hidden && !window.is_visible())) => show(),
-            // started in the tray (--gizli): the page is told it is hidden, or it polls and animates until the window is opened once
+            // started in the tray (`stored::START_HIDDEN`): the page is told it is hidden, or it polls and animates until the window is opened once
             Event::UserEvent(AppEvent::Show(false)) if start_hidden && !window.is_visible() => {
                 webview.set_visible(false).ok();
                 webview.evaluate_script("window.hiddenChanged&&hiddenChanged(true)").ok();

@@ -41,6 +41,9 @@ jobs:
       - name: Repeat logic
         run: node tests/next.test.ts
 
+      - name: English everywhere it should be
+        run: node tools/turkish.mjs
+
       - name: Saved data format
         run: node tests/stored.test.ts
 

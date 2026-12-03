@@ -46,7 +46,7 @@ truthy('list card capped at 50vh', h <= innerHeight / 2 + 1 && h > 100);
 R.S.settings.cardMinHeights = { odak: 420 };
 R.sizeCards();
 await wait(30);
-truthy('kartMin kept', q('[data-card=odak]').getBoundingClientRect().height >= 419);
+truthy('minimum height kept', q('[data-card=odak]').getBoundingClientRect().height >= 419);
 // back to filling
 delete R.S.settings.cardMinHeights;
 R.openSettings();

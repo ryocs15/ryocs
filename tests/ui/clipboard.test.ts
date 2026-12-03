@@ -3,7 +3,7 @@
 const { equal, q, wait } = RT;
 const requests: any = [];
 let list: any = [],
-  surum = 5;
+  version = 5;
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p !== '/api/clipboard') return f0(p, a);
@@ -11,21 +11,19 @@ const f0 = window.fetch;
   requests.push(b);
   if (b.delete) {
     list = list.filter((x: any) => x.m !== b.delete);
-    surum++;
+    version++;
   }
   if (b.pin) {
     const o = list.find((x: any) => x.m === b.pin.m);
     o.s = b.pin.on;
     list = [...list.filter((x: any) => x.s), ...list.filter((x: any) => !x.s)];
-    surum++;
+    version++;
   }
   return {
     json: async () => ({
       status: 'ok',
       data:
-        b.version === surum
-          ? { on: true, version: surum }
-          : { on: true, version: surum, list: list.map((x: any) => ({ ...x })) },
+        b.version === version ? { on: true, version } : { on: true, version, list: list.map((x: any) => ({ ...x })) },
     }),
   };
 };
@@ -35,7 +33,7 @@ list = [
   { m: 'birinci', t: Date.now() - 120000, s: false },
   { m: 'ikinci', t: Date.now() - 3000, s: false },
 ];
-surum = 6;
+version = 6;
 R.set({ clipVersion: 0 });
 await R.pollClipboard();
 equal(

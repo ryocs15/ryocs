@@ -11,7 +11,7 @@ import { cardOpen } from './cards';
 import { connectService, addMailAccount } from './setup';
 import { setters } from './test';
 import type { MailAccount, MailData, MailItem, Reply } from './types';
-// Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
+// Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailCount), unread ones bold. Every 5 min while the card is open;
 // clicking opens the mail in the browser and marks it read, the right-click menu marks it read without opening.
 export let mailData: MailData | null = null,
   mailError = '',

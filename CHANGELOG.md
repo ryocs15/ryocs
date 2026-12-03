@@ -9,6 +9,7 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 **Developer**
 - Turkish UI texts moved from the code to `src/lang/tr.json`. Nothing changes on screen.
+- The code, the tests and the tools are in English. Saved files and browser storage keep their names.
 
 ## 1.2.5 (2026-12-02)
 

@@ -15,6 +15,7 @@ Everything RYOCS stores lives in `%APPDATA%\RYOCS`. Nothing is sent anywhere exc
 | `yedekler\` | Backups (encrypted): `data-YYYY-MM-DD.json` (one per day, last 14), `data-geri-alma.json` (the state before the last restore or import), `data-onedrive.json` (the OneDrive copy that lost a sync conflict). |
 | `hata.log` | Error log (over 1 MB the old one becomes `hata.old`). |
 | `ryocs.png` | Notification icon. |
+| `*.bozuk.json` | A file that did not open, kept aside under its own name with this ending. |
 
 Files are written to a temporary file, flushed to disk and then renamed, so neither a crash nor a power cut can leave half a file.
 
@@ -112,7 +113,7 @@ Files keep the names above, so every version can read them. The page uses Englis
 
 The same in both on purpose: card names (`saat`, `takvim`, …) and the names of a card's parts (`kartGizle`), because they are also keys and marks in the page; news categories (`sondakika`, `gundem`, …), which the server sends on; event kinds (`onemli`, `diger`, …), which are also in Google Calendar; keys that are data (days, addresses, programs, currencies, event ids).
 
-Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme and the last random background are written there in the stored words.
+Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme, the last random background, the open settings tab (`genel`, `kartlar`, …), the focus round and the cached rates are written there in the stored words.
 
 ## config.json
 
