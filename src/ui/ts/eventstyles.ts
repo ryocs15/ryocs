@@ -78,7 +78,7 @@ export const ICON_CHOICES = [
   '🌙',
   '☀️',
 ];
-// Colour/icon picker: {c,i} | 'reset' | null (cancel)
+// Colour/icon picker: {color,icon} | 'reset' | null (cancel)
 export function pickStyle(
   title: string,
   s: EventStyle,

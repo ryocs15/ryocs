@@ -466,5 +466,5 @@ export function initSettings() {
     v ? (S.settings.language = v) : delete S.settings.language;
     await saveNow();
     location.reload();
-  }; // Rust tray and notifications read ayar.dil too
+  }; // Rust tray and notifications read the saved language too
 }

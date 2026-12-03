@@ -68,6 +68,52 @@ Missing keys mean the default.
 | `ozet`, `tepsiBilgi`, `tur` | Morning summary on/off, "running in the tray" notice already shown, first-run tips already shown. |
 | `kisayol` | Global show / hide shortcut: index in the list (0 Win+Ctrl+R, 1 Win+Alt+Y, 2 Ctrl+Alt+Shift+R, 3 Ctrl+Alt+Space) or `yok` = off. |
 
+## Stored names and the names in the code
+
+Files keep the names above, so every version can read them. The page uses English names and translates in one place, `src/ui/ts/stored.ts`, after `GET /api/state` and before `POST /api/state`; import, export, backups and OneDrive copies stay in the stored names. Each pair below is *stored* = *in the code*. Names that are not listed are the same in both, and unknown fields and words are kept as they are.
+
+| Where | Fields |
+|---|---|
+| top level | `surum` = `version` · `notlar` = `noteList` · `aktifNot` = `activeNote` · `uygulamalar` = `apps` · `aliskanlik` = `habits` · `haberKayit` = `savedNews` · `ayar` = `settings` · `odak` = `focusDays` · `biten` = `doneDays` · `odakLog` = `focusLog` · `alarmlar` = `alarms` · `sayimlar` = `countdowns` · `tema` = `theme` · `ozet` = `summaryDay` · `haftaOzet` = `weekSummaryDay` · `havaUyari` = `weatherAlertDay` · `havaAksam` = `eveningWeatherDay` |
+| `ayar` (settings) | `ad` = `name` · `foto` = `photo` · `dil` = `language` · `tur` = `tipsShown` · `saatBicim` = `timeFormat` · `saat2` = `secondClock` · `saatModel` = `clockStyle` · `saniye` = `secondHand` · `temaGunduz` = `dayTheme` · `temaGece` = `nightTheme` · `vurgu` = `accent` · `arka` = `background` · `cam` = `glass` · `anim` = `animations` · `gorunum` = `calendarView` · `kartKapali` = `closedCards` · `kartBilinen` = `knownCards` · `kartGizle` = `hiddenParts` · `kartYuk` = `cardHeight` · `kartBoy` = `cardWeights` · `kartMin` = `cardMinHeights` · `sutunEn` = `columnWidths` · `yanOran` = `sideRatios` · `yerlesim` = `layout` · `yerYedek` = `layoutBackups` · `uygBoyut` = `appSize` · `sehirler` = `cities` · `yerUlke` = `placeCountry` · `birim` = `units` · `havaGun` = `threeDayWeather` · `haftaBasi` = `weekStart` · `tatil` = `holidays` · `gizliTakvim` = `hiddenCalendars` · `etk` = `eventNotices` · `etkDk` = `eventNoticeMinutes` · `havaUyari` = `weatherAlert` · `havaAksam` = `eveningWeather` · `ozet` = `morningSummary` · `haftaOzet` = `weekSummary` · `rahatsiz` = `doNotDisturb` · `stil` = `eventStyles` · `mailHesap` = `mailAccount` · `mailRenk` = `mailColors` · `mailBildir` = `mailNotices` · `mailSayi` = `mailCount` · `ekranGizli` = `hiddenPrograms` · `ekranToplam` = `screenTimeLimit` · `ekranSinir` = `programLimits` · `ekranAd` = `programNames` · `kurAlarm` = `rateAlarms` · `kurCevir` = `converterOpen` · `kurListe` = `currencies` · `kurTaban` = `homeCurrency` · `kurTur` = `rateType` · `kurDegisim` = `rateChange` · `altinBirim` = `goldUnit` · `gumus` = `silverRow` · `haberGizli` = `hiddenSources` · `haberKat` = `newsCategory` · `haberKelime` = `hiddenWords` · `bitenGizle` = `hideDone` · `odakNe` = `focusTask` · `calisma` = `workMinutes` · `mola` = `breakMinutes` · `calismaAd` = `workLabel` · `molaAd` = `breakLabel` · `odakOto` = `focusAuto` · `uzunMola` = `longBreak` · `uzunAralik` = `longBreakEvery` · `hedef` = `dailyGoal` · `notYazi` = `noteSize` · `gelistirici` = `developer` · `kisayol` = `shortcut` · `tepsiBilgi` = `trayNoticeShown` |
+| `pin` | `tuz` = `salt` · `oz` = `hash` |
+| `yerlesim`, `sutunEn` (also inside a saved layout) | `sol` = `left` · `orta` = `middle` · `sag` = `right` |
+| `stil` | `tur` = `byKind` · `ev` = `byEvent` |
+| a task | `tek` = `repeat` · `ayGun` = `monthDay` · `alt` = `subtasks` · `t` = `text` · `d` = `done` · `p` = `priority` · `n` = `reminded` |
+| a subtask | `t` = `text` · `d` = `done` |
+| a note | `ad` = `name` · `metin` = `text` |
+| a quick link | `a` = `name` · `u` = `url` |
+| an app | `ad` = `name` · `yol` = `path` · `simge` = `icon` · `n` = `opens` · `son` = `lastOpened` |
+| a habit | `ad` = `name` · `g` = `days` |
+| an alarm | `s` = `time` · `ad` = `name` · `tekrar` = `daily` · `acik` = `on` |
+| a countdown | `ad` = `name` · `t` = `date` |
+| a finished round (`odakLog`) | `g` = `day` · `dk` = `minutes` · `ne` = `task` |
+| a saved story (`haberKayit`) | `l` = `link` · `b` = `title` · `k` = `source` |
+| a saved layout (`yerYedek`) | `ad` = `name` |
+| an event style | `ad` = `name` · `c` = `color` · `i` = `icon` |
+| a currency alert (`kurAlarm`) | `y` = `when` · `b` = `base` · `u` = `unit` |
+| a place (`sehirler`, also `konum` in config.json) | `ad` = `name` · `bolge` = `region` |
+| `onbellek.json` | `ileri` = `upcoming` · `tCache` = `calendarReplies` · `bekleyen` = `heldNotices` · `hava` = `weather` · `sp` = `track` · `ad` = `name` |
+
+| Field | Words |
+|---|---|
+| `tek` | `gun` = `day` · `isgunu` = `workday` · `hafta` = `week` · `ay` = `month` |
+| `gorunum` | `ay` = `month` · `hafta` = `week` |
+| `haftaBasi` | `pzt` = `monday` · `paz` = `sunday` |
+| `tatil` | `yok` = `off` |
+| `uygBoyut`, `notYazi` | `kucuk` = `small` · `buyuk` = `large` |
+| `kartYuk` | `icerik` = `content` |
+| `kurTur` | `al` = `buying` · `ef` = `banknote` |
+| `altinBirim`, `u` of a currency alert | `ons` = `ounce` |
+| `kisayol` | `yok` = `off` |
+| `arka` | `yok` = `none` · `isik` = `light` · `kabarcik` = `bubbles` · `serit` = `ribbon` · `geometri` = `geometry` · `dalga` = `waves` · `yildiz` = `stars` · `lav` = `lava` · `kar` = `snow` · `ates` = `fireflies` · `rastgele` = `random` |
+| `saatModel` | `sade` = `plain` · `cizgi` = `ticks` · `nokta` = `dots` · `rakam` = `numbers` · `klasik` = `classic` · `dort` = `fourNumbers` · `romen` = `roman` · `romenDort` = `romanFour` · `dijital` = `digital` · `krom` = `chrome` · `gece` = `night` · `ahsap` = `wood` · `cicek` = `flower` · `istasyon` = `station` · `cam` = `glass` · `gumus` = `silver` |
+| `tema`, `temaGunduz`, `temaGece` | `kum` = `sand` · `buz` = `ice` · `adacayi` = `sage` · `lavanta` = `lavender` · `gul` = `rose` · `nane` = `mint` · `seftali` = `peach` · `kontrast` = `contrast` · `gece` = `midnight` · `orman` = `forest` · `kahve` = `coffee` · `grafit` = `graphite` · `okyanus` = `ocean` · `erik` = `plum` · `gunes` = `sun` |
+
+The same in both on purpose: card names (`saat`, `takvim`, …) and the names of a card's parts (`kartGizle`), because they are also keys and marks in the page; news categories (`sondakika`, `gundem`, …), which the server sends on; event kinds (`onemli`, `diger`, …), which are also in Google Calendar; keys that are data (days, addresses, programs, currencies, event ids).
+
+Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme and the last random background are written there in the stored words.
+
 ## config.json
 
 ```json
