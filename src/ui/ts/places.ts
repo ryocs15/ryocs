@@ -173,7 +173,7 @@ export async function pickFromLists() {
   const r = await api('/api/places?id=' + encodeURIComponent(id));
   return r.status === 'ok' ? r.data : { error: String(r.status) };
 }
-// "Pick from list" for the main city (ek: false) or an extra city
+// "Pick from list" for the main city (extra: false) or an extra city
 export async function pickPlace(extra?: boolean) {
   const y = await pickFromLists();
   if (!y) return;

@@ -183,7 +183,7 @@ export async function setupService(p: string) {
     waitConnect(p);
   };
 }
-// An extra mail account (tur: 'gmail' | 'microsoft'): the service asks which account in the browser; done once the settings
+// An extra mail account (kind: 'gmail' | 'microsoft'): the service asks which account in the browser; done once the settings
 // list a new connected address. Gmail uses the main Google client (connected first), Outlook its own app registration.
 export async function addMailAccount(kind = 'gmail') {
   const c0 = await api('/api/config');
@@ -196,7 +196,7 @@ export async function addMailAccount(kind = 'gmail') {
   if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
   waitMailAccount(kind, start);
 }
-// waits for an account of this type signed in after bas (seconds): an account already there, or re-added, is told apart by that
+// waits for an account of this type signed in after start (seconds): an account already there, or re-added, is told apart by that
 export function waitMailAccount(kind: string, start: number) {
   const ms = kind === 'microsoft';
   const d = openWindow(
@@ -320,7 +320,7 @@ export function initSetup() {
         true,
       )
     )
-      replaceData('/api/backups/restore', { name: name });
+      replaceData('/api/backups/restore', { name });
   };
   $('#aIc').onclick = () => $('#aDosya').click();
   $('#aDosya').onchange = async (e) => {

@@ -22,7 +22,7 @@ export function withSlide(fn: () => void) {
       });
   }
 }
-// the dragged card; yer, r, kol0, hx and hy are set once the drag has started (basladi)
+// the dragged card; placeholder, r, startColumn, hx and hy are set once the drag has started (started)
 export interface CardDrag {
   k: HTMLElement;
   x: number;

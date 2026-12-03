@@ -77,7 +77,7 @@ export function drawFocus() {
       }
       const ring = $('.halka')!;
       ring.classList.add('bitti');
-      ring.onanimationend = () => ring.classList.remove('bitti'); // tur bitti: halka parlar
+      ring.onanimationend = () => ring.classList.remove('bitti'); // round finished: the ring glows
       const n = heldNotices.length,
         y = nextRound(true),
         fresh = Date.now() - focusRound.bitis < 6e4; // not fresh: ended while RYOCS was closed
@@ -235,7 +235,7 @@ export async function startTimer() {
   } catch {}
   drawFreeTimer();
 }
-// Stopwatch on the clock card: KR = {bas: start ms while running (0: paused), top: ms counted before}; kept across restarts
+// Stopwatch on the clock card: stopwatch = {bas: start ms while running (0: paused), top: ms counted before}; kept across restarts
 export let stopwatch: { bas: number; top: number } | null = null;
 try {
   stopwatch = JSON.parse(localStorage.kronometre || 'null');

@@ -196,7 +196,7 @@ export async function mailAction(m: MailItem, action: string, silent?: boolean) 
     if (wasUnread) changeUnread(-1, m.account);
   } // archive: out of the inbox (it stays in All Mail)
   drawMail();
-  const r = await api('/api/mail/action', { id: m.id, action: action, account: m.account || '' });
+  const r = await api('/api/mail/action', { id: m.id, action, account: m.account || '' });
   if (r.status === 'ok' || silent) return;
   // back as it was, if the list was not refreshed meanwhile
   if (action === 'read') readMails.delete(m.id);

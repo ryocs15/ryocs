@@ -1,7 +1,7 @@
 import { $, esc } from './core';
 import type { MenuButton, MenuEntry, MenuItem } from './types';
 
-// Popup menu: og = [name, function, class] | [name, [items]] (one-level submenu) | 'Header' | null (separator) | 0 (skip)
+// Popup menu: items = [name, function, class] | [name, [items]] (one-level submenu) | 'Header' | null (separator) | 0 (skip)
 // When the button that opened the menu is pressed again, light dismiss closes the menu; the following click must not reopen it
 export let pressed: Element | null = null;
 export const menuHtml = (l: MenuEntry[]) =>

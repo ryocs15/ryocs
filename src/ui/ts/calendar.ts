@@ -349,7 +349,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
 }
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
 export function goMonth(n: number, target?: Date | string | number) {
-  // hedef: go to that day's month / week (keyboard)
+  // target: go to that day's month / week (keyboard)
   const old = viewRange().start.getTime();
   if (target) {
     viewDate = new Date(target);

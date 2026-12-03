@@ -149,7 +149,7 @@ export async function editEvent(e: CalEvent) {
     } else {
       const s = new Date(date + 'T00:00');
       s.setDate(s.getDate() + (allDay ? dayCount : 1));
-      g.start = { date: date, dateTime: null };
+      g.start = { date, dateTime: null };
       g.end = { date: dayStr(s), dateTime: null };
     }
   }
@@ -196,7 +196,7 @@ export async function addSpecialDay(day?: string | null) {
   const title = t === 'dogum' ? L('Birthday: ') + name : t === 'yildonumu' ? L('Anniversary: ') + name : name;
   const r = await api('/api/calendar/add', {
     summary: title.slice(0, 200),
-    start: { date: date },
+    start: { date },
     end: { date: dayStr(s) },
     yearly: yearly === 'yil',
     kind: t,

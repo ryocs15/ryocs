@@ -12,7 +12,7 @@ import { notifyWeek } from './diagnostics';
 // Reminders: one Windows notification for due tasks and (if enabled) events starting within 10 minutes
 export const notified = new Set();
 export const eventMinutes = () => ([5, 10, 15, 30].includes(+setting('etkDk')!) ? +setting('etkDk')! : 10); // reminder lead time (card setting)
-// events of the next 6 months (ileri) without hidden calendars: reminders and the summary use these, whatever month the calendar shows
+// events of the next 6 months (upcoming) without hidden calendars: reminders and the summary use these, whatever month the calendar shows
 export const upcomingVisible = () => {
   const g = hiddenCalendars();
   return upcoming.filter((e) => e.start && !g.includes(e._t));

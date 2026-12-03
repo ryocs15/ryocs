@@ -223,7 +223,7 @@ export function toast(text: string, action?: string, fn?: () => void) {
     (t.lastChild as HTMLElement).onclick = () => {
       t.hidePopover();
       fn!();
-    }; // fn is given whenever eylem is
+    }; // fn is given whenever action is
   t.hidePopover();
   t.showPopover(); // show again: stay above an open dialog too
   toastTimer = setTimeout(() => t.hidePopover(), 6000);

@@ -323,7 +323,7 @@ html.tasiyor * {
 .dial.saniyesiz #sh {
   display: none;
 }
-/* Win7-style dials draw their own body (attributes in saatYuz); only the hands are themed here. !important beats the glass skin's .dial background */
+/* Win7-style dials draw their own body (attributes in drawDial); only the hands are themed here. !important beats the glass skin's .dial background */
 .dial.w7 {
   box-shadow: none;
   background: none !important;

@@ -1,5 +1,5 @@
 import { repeatDays, localIso } from './core';
-// Next time of a repeating task: the first repeat after now (time of day kept). gun: a monthly task's own day of the month
+// Next time of a repeating task: the first repeat after now (time of day kept). monthDay: a monthly task's own day of the month
 // (t.ayGun), so 31 Jan → 28 Feb → 31 Mar, not 28 Mar: the stored date of a short month is not the task's day.
 export function nextTime(due: string | undefined, repeat: string, now = new Date(), monthDay?: number) {
   let d = due ? new Date(due) : new Date(NaN);

@@ -268,7 +268,7 @@ export function initSpotify() {
     for (const x of $('#sp').querySelectorAll<HTMLButtonElement>('[data-c]')) x.disabled = true;
     try {
       const r = await api('/api/spotify/' + c, {});
-      await new Promise((t) => setTimeout(t, 500)); // Spotify yeni durumu hemen bildirmez
+      await new Promise((t) => setTimeout(t, 500)); // Spotify does not report the new state right away
       spLastHtml = '';
       await spotify(r.status === 'ok' ? '' : L('Command refused (needs Premium and an active device)'));
     } finally {

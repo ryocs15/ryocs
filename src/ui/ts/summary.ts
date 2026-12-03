@@ -86,7 +86,7 @@ export async function loadWeek(start: Date | number | string, n: number) {
   }
   return r;
 }
-// tam: a finished week (from the notification); otherwise this week so far, against the same days of last week
+// full: a finished week (from the notification); otherwise this week so far, against the same days of last week
 export async function showWeek(start?: Date, full = false) {
   // on Monday the new week has one day: the finished week before it is the useful one
   if (!start) {
