@@ -163,9 +163,9 @@ export async function editRateAlarm(c: string) {
     `${METALS[c] ? METALS[c] + (goldUnit() === 'gram' ? L(' (gram)') : L(' (ounce)')) : c} ${L('alert')}`,
     [
       {
-        ad: (METALS[c] ? L('Target price') : L('Target rate')) + ` (${homeCurrency()})`,
+        label: (METALS[c] ? L('Target price') : L('Target rate')) + ` (${homeCurrency()})`,
         v: alarms[c]?.v ?? '',
-        zorunlu: 1,
+        required: 1,
       },
     ],
     L('Set'),

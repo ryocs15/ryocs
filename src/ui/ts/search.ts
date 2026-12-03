@@ -165,9 +165,9 @@ export function commands(): [string, string, () => unknown][] {
 }
 export interface SearchHit {
   p: number;
-  si: string;
-  ad: string;
-  alt: string;
+  icon: string;
+  title: string;
+  sub: string;
   fn: (q: string) => unknown;
 }
 export function findAll(rawQuery: string) {
@@ -190,11 +190,11 @@ export function findAll(rawQuery: string) {
     L('Apps'),
     S.uygulamalar.map((u, i) => ({
       p: score(u.ad),
-      si: u.simge
+      icon: u.simge
         ? `<img class="si" src="${esc(u.simge)}" alt="">`
         : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`,
-      ad: markMatch(u.ad, q),
-      alt: L('Open'),
+      title: markMatch(u.ad, q),
+      sub: L('Open'),
       fn: () => openApp(i),
     })),
   );
@@ -202,9 +202,9 @@ export function findAll(rawQuery: string) {
     L('Commands'),
     commands().map(([name, keywords, fn]) => ({
       p: Math.max(score(name), score(keywords) - 1),
-      si: searchIcon('komut'),
-      ad: markMatch(name, q),
-      alt: '',
+      icon: searchIcon('komut'),
+      title: markMatch(name, q),
+      sub: '',
       fn,
     })),
     4,
@@ -215,9 +215,9 @@ export function findAll(rawQuery: string) {
       const a = score(t.t) < 0 && t.alt?.find((a) => fold(a.t).includes(q)); // found by a subtask: shown under the task
       return {
         p: (a ? 0.5 : score(t.t)) - (t.d ? 0.5 : 0),
-        si: searchIcon('gorev'),
-        ad: a ? esc(t.t) : markMatch(t.t, q),
-        alt: a
+        icon: searchIcon('gorev'),
+        title: a ? esc(t.t) : markMatch(t.t, q),
+        sub: a
           ? markMatch(a.t, q)
           : (t.d ? L('Completed') : '') +
             (t.due
@@ -231,9 +231,9 @@ export function findAll(rawQuery: string) {
     L('Habits'),
     S.aliskanlik.map((h, i) => ({
       p: score(h.ad),
-      si: searchIcon('aliskanlik'),
-      ad: markMatch(h.ad, q),
-      alt: '',
+      icon: searchIcon('aliskanlik'),
+      title: markMatch(h.ad, q),
+      sub: '',
       fn: () => revealTask('aliskanlik', i),
     })),
     3,
@@ -245,9 +245,9 @@ export function findAll(rawQuery: string) {
         textScore = fold(n.metin).includes(q) ? 1 : -1;
       return {
         p: Math.max(nameScore, textScore),
-        si: searchIcon('not'),
-        ad: markMatch(n.ad, q),
-        alt: textScore > 0 ? markMatch(n.metin.replace(/\s+/g, ' '), q, 70) : '',
+        icon: searchIcon('not'),
+        title: markMatch(n.ad, q),
+        sub: textScore > 0 ? markMatch(n.metin.replace(/\s+/g, ' '), q, 70) : '',
         fn: () => findInNote(k, q),
       };
     }),
@@ -258,9 +258,9 @@ export function findAll(rawQuery: string) {
     L('Events'),
     found.map((e) => ({
       p: Math.max(score(e.summary), e.location && score(e.location) >= 0 ? 0.5 : -1),
-      si: searchIcon('etkinlik'),
-      ad: markMatch(eventName(e), q),
-      alt:
+      icon: searchIcon('etkinlik'),
+      title: markMatch(eventName(e), q),
+      sub:
         eventDays(e).length > 1
           ? timeRangeText(e)
           : eventStart(e).toLocaleDateString(LOC, {
@@ -275,9 +275,9 @@ export function findAll(rawQuery: string) {
     L('Links'),
     S.links.map((l, i) => ({
       p: Math.max(score(l.a), score(l.u) - 1),
-      si: searchIcon('baglanti'),
-      ad: markMatch(l.a, q),
-      alt: esc(l.u.replace(/^https?:\/\//, '')),
+      icon: searchIcon('baglanti'),
+      title: markMatch(l.a, q),
+      sub: esc(l.u.replace(/^https?:\/\//, '')),
       fn: () => openLink(i),
     })),
     3,
@@ -308,7 +308,7 @@ export function drawSearch() {
               l
                 .map(
                   (o: SearchHit) =>
-                    `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === searchIndex}">${o.si}<b>${o.ad}</b><small>${o.alt}</small></button>`,
+                    `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === searchIndex}">${o.icon}<b>${o.title}</b><small>${o.sub}</small></button>`,
                 )
                 .join(''),
           )

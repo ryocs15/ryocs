@@ -92,7 +92,7 @@ esit(
 );
 // the calendar of an event: its name and colour in the lists, a read-only one offers no editing, an old permission asks for an update
 {
-  const { bas, son } = R.viewRange();
+  const { start: bas, end: son } = R.viewRange();
   const gun = R.dayStr(new Date()),
     cizili = {
       status: 'ok',

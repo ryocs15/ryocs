@@ -51,7 +51,7 @@ export async function loadOtherWeather(force?: boolean) {
   drawWeather();
 }
 // Place picker: several towns share a name (Köyceğiz, Yeşilova…). One result is taken as is; with more the user chooses.
-// "Name (region)" narrows the search. Returns {ad,bolge,lat,lon} | {hata} | null (cancelled).
+// "Name (region)" narrows the search. Returns {ad,bolge,lat,lon} | {error} | null (cancelled).
 export async function choosePlace(text: string) {
   const m = String(text)
       .trim()
@@ -63,9 +63,9 @@ export async function choosePlace(text: string) {
       .filter(Boolean);
   if (!name) return null;
   const r = await api('/api/places/search?q=' + encodeURIComponent(name));
-  if (r.status !== 'ok') return { hata: String(r.status) };
+  if (r.status !== 'ok') return { error: String(r.status) };
   let l = Array.isArray(r.data) ? r.data : [];
-  if (!l.length) return { hata: L('Not found: ') + name };
+  if (!l.length) return { error: L('Not found: ') + name };
   if (parts.length) {
     const f = l.filter((y) => parts.every((i) => fold(y.bolge + ', ' + y.ulke).includes(i)));
     if (f.length) l = f;
@@ -75,8 +75,8 @@ export async function choosePlace(text: string) {
     `${esc(name)}${L(': which one?')}`,
     [
       {
-        ad: L('Place'),
-        secenek: Object.fromEntries(l.map((y, i) => [i, [y.ad, y.bolge, y.ulke].filter(Boolean).join(', ')])),
+        label: L('Place'),
+        options: Object.fromEntries(l.map((y, i) => [i, [y.ad, y.bolge, y.ulke].filter(Boolean).join(', ')])),
         v: '0',
       },
     ],
@@ -88,11 +88,11 @@ export async function choosePlace(text: string) {
   return v ? l[+v[0]] : null;
 }
 // Country → province → district picker: the lists are in the app (GeoNames), the chosen place's coordinates come from the
-// weather service by its public id. Returns {ad,bolge,lat,lon} | {hata} | null (cancelled).
+// weather service by its public id. Returns {ad,bolge,lat,lon} | {error} | null (cancelled).
 export async function pickFromLists() {
   if ($('#sor2').open) return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
   const countries = await api('/api/places');
-  if (countries.status !== 'ok') return { hata: String(countries.status) };
+  if (countries.status !== 'ok') return { error: String(countries.status) };
   const regionNames = (() => {
       try {
         return new Intl.DisplayNames([LOC], { type: 'region' });
@@ -165,19 +165,19 @@ export async function pickFromLists() {
     if (provinceSel.value) closeDialog(d, 'ok');
   };
   const id = await new Promise<string | null>(
-    (c) => (d.bitti = (v) => c(v === 'ok' ? districtSel.value || provinceSel.value : null)),
+    (c) => (d.onDone = (v) => c(v === 'ok' ? districtSel.value || provinceSel.value : null)),
   );
   if (!id) return null;
   S.ayar.yerUlke = countrySel.value;
   save();
   const r = await api('/api/places?id=' + encodeURIComponent(id));
-  return r.status === 'ok' ? r.data : { hata: String(r.status) };
+  return r.status === 'ok' ? r.data : { error: String(r.status) };
 }
 // "Pick from list" for the main city (ek: false) or an extra city
 export async function pickPlace(extra?: boolean) {
   const y = await pickFromLists();
   if (!y) return;
-  if (y.hata) return toast(y.hata.slice(0, 120));
+  if (y.error) return toast(y.error.slice(0, 120));
   return extra ? addExtraCity(y) : savePlace(y);
 }
 export async function addExtraCity(y: Place) {
@@ -206,7 +206,7 @@ export async function checkPlace() {
   placeLog('only a name is saved');
   const y = await choosePlace(c.data.city);
   if (!y) return placeLog('cancelled (dialog closed)');
-  if (y.hata) return placeLog('error: ' + y.hata);
+  if (y.error) return placeLog('error: ' + y.error);
   placeLog('picked ' + [y.ad, y.bolge].filter(Boolean).join(', '));
   const r = await api('/api/config', { place: y });
   placeLog('saved ' + r.status);
@@ -225,7 +225,7 @@ export async function saveCities(v: any) {
     if (ok.length >= 4) break;
     const y = old.find((y) => fold(placeLabel(y)) === fold(t)) || (await choosePlace(t)); // an unchanged entry is kept without asking again
     if (!y) continue;
-    if (y.hata) {
+    if (y.error) {
       missing.push(t);
       continue;
     }
@@ -249,7 +249,7 @@ export async function saveCity(city: string) {
   if (!city) return;
   const y = await choosePlace(city);
   if (!y) return;
-  if (y.hata) return toast(y.hata.slice(0, 120));
+  if (y.error) return toast(y.error.slice(0, 120));
   return savePlace(y);
 }
 export async function savePlace(y: Place) {

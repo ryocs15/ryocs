@@ -145,15 +145,15 @@ export const shortDate = (d: Date) =>
 // UI icons (all on the same 24-unit grid, not text characters)
 export const SVG = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
-  kapat: 'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z',
-  arti: 'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',
-  tekrar:
+  close: 'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z',
+  plus: 'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',
+  repeat:
     'M17 3.5 21 7.5l-4 4V8.5H8.5A3.5 3.5 0 0 0 5 12H3a5.5 5.5 0 0 1 5.5-5.5H17zM7 20.5l-4-4 4-4v3h8.5A3.5 3.5 0 0 0 19 12h2a5.5 5.5 0 0 1-5.5 5.5H7z',
 };
 export const PRIORITIES = [
-  { ad: 'Normal', c: '#8fb996' },
-  { ad: L('Important'), c: '#e6c35c' },
-  { ad: L('Urgent'), c: '#e9a25b' },
+  { name: 'Normal', c: '#8fb996' },
+  { name: L('Important'), c: '#e6c35c' },
+  { name: L('Urgent'), c: '#e9a25b' },
 ];
 export const REPEATS: Record<string, string> = {
   '': L('No repeat'),

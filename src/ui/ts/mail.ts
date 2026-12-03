@@ -87,7 +87,7 @@ export const mailColor = (e: string) => {
       ];
 };
 export async function pickMailColor(e: string) {
-  const v = await askForm(L('Account colour'), [{ ad: e, tip: 'color', v: mailColor(e) }], L('Save'));
+  const v = await askForm(L('Account colour'), [{ label: e, type: 'color', v: mailColor(e) }], L('Save'));
   if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
   S.ayar.mailRenk = { ...setting('mailRenk'), [e]: v[0].toLowerCase() };
   save();

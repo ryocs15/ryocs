@@ -26,7 +26,7 @@ const mix = (a: any, b: any) =>
 const dusuk = [];
 for (const [v, t] of Object.entries<any>(THEMES)) {
   const [bg, , , tx, mu, , ye] = t.r.map(hex),
-    cz = t.cz || (v === '' ? '#e9ecf1' : null),
+    cz = t.glass || (v === '' ? '#e9ecf1' : null),
     ad = v || 'light';
   if (kar(tx, bg) < 7) dusuk.push(`${ad}: text ${kar(tx, bg).toFixed(2)}`);
   for (const [n, b] of [

@@ -193,7 +193,7 @@ export interface State {
 // Answer of the local server (src/main.rs): status is 'ok' or an error text; data is the payload and differs per endpoint (Replies below).
 export interface Reply<T = any> {
   status: string;
-  eski?: boolean; // a cached answer shown because the network failed
+  stale?: boolean; // a cached answer shown because the network failed
   data: T; // missing unless status is 'ok'. why any by default: a service's own payload (Spotify, news), or the saved state
 }
 // the payload of each address api() is called with; the compiler then sees a field name the server does not send
@@ -289,14 +289,14 @@ export interface WeatherCache {
   v: Weather;
 }
 
-// One field of the small form dialog askForm(): a text input, or a select when `secenek` is given
+// One field of the small form dialog askForm(): a text input, or a select when `options` is given
 export interface Field {
-  ad: string;
+  label: string;
   v?: string | number | null;
-  tip?: string;
-  ipucu?: string;
-  zorunlu?: boolean | number;
-  secenek?: Record<string, string>;
+  type?: string;
+  hint?: string;
+  required?: boolean | number;
+  options?: Record<string, string>;
 }
 
 // Google Calendar event as the server returns it (src/main.rs adds `_t`: the calendar it came from)
@@ -353,11 +353,11 @@ export interface MailData {
 }
 
 export interface Theme {
-  ad: string;
+  name: string;
   k?: number;
   r: string[];
-  cz?: string;
-  ek?: string;
+  glass?: string;
+  vars?: string;
 } // a THEMES entry (boot.ts has the same shape for the inline script)
 
 // Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
@@ -367,18 +367,18 @@ export interface MenuButton extends HTMLButtonElement {
   _o: MenuItem;
 }
 export interface MenuEl extends HTMLElement {
-  og?: MenuEntry[];
-  hT?: ReturnType<typeof setTimeout>;
-  sahip?: Element | null;
-  kapanan?: Element | null;
-  kapanT: number;
+  items?: MenuEntry[];
+  hoverTimer?: ReturnType<typeof setTimeout>;
+  owner?: Element | null;
+  lastClosed?: Element | null;
+  closedAt: number;
 }
 export interface ExtraEl extends HTMLElement {
   _h?: string;
 } // the last text written by setHtml()
 export interface DialogEl extends HTMLDialogElement {
-  bitti?: ((v: string) => void) | null;
-  yokla?: ReturnType<typeof setInterval>;
+  onDone?: ((v: string) => void) | null;
+  pollTimer?: ReturnType<typeof setInterval>;
 }
 export interface Ids {
   menu: MenuEl;

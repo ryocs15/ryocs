@@ -44,7 +44,7 @@ export function drawTasks() {
     b.setAttribute('aria-pressed', b.dataset.v === taskTab);
   const g = taskTab === 'gorev';
   $('#suzEt').hidden = !g || taskFilter === 'tumu';
-  $('#suzEt').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.kapat);
+  $('#suzEt').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.close);
   $('#sonBtn').hidden = !g;
   if (!g) showDue(false);
   $('#yeni').placeholder = g ? L('New task (Ctrl+N)') : L('New habit (Ctrl+N)');
@@ -77,12 +77,12 @@ export function drawTaskList() {
     const z = t.due && new Date(t.due),
       p = PRIORITIES[t.p!] || PRIORITIES[0];
     const dueText = z
-      ? `<small class="${!t.d && z < now ? 'gec' : ''}">${t.tek ? `<span title="${repeatName(t.tek)}">${SVG(ICONS.tekrar)}</span>` : ''}${shortDate(z)}</small>`
+      ? `<small class="${!t.d && z < now ? 'gec' : ''}">${t.tek ? `<span title="${repeatName(t.tek)}">${SVG(ICONS.repeat)}</span>` : ''}${shortDate(z)}</small>`
       : '';
     const subs = t.alt || [],
       subsDone = subs.filter((a) => a.d).length;
     return (
-      `<div class="row${t.d ? ' done' : ''}${t === newTask ? ' yeni' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Undo') : L('Complete')}: ${esc(t.t)} (${p.ad})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? ' tam' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(ICONS.kapat)}</button></div>` +
+      `<div class="row${t.d ? ' done' : ''}${t === newTask ? ' yeni' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Undo') : L('Complete')}: ${esc(t.t)} (${p.name})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? ' tam' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
       (subs.length
         ? `<div class="alt${t.d ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.d ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.d}" aria-label="${esc(a.t)}"></button><span>${esc(a.t)}</span></div>`).join('')}</div>`
         : '')
@@ -216,14 +216,14 @@ export function moveTask(a: number, b: number) {
 export async function editTask(i: number) {
   const t = S.todos[i],
     v = await askForm(L('Edit task'), [
-      { ad: L('Task'), v: t.t, zorunlu: 1 },
-      { ad: L('Reminder time (optional)'), tip: 'datetime-local', v: t.due },
-      { ad: L('Priority'), secenek: Object.fromEntries(PRIORITIES.map((p, k) => [k, p.ad])), v: t.p || 0 },
-      { ad: L('Repeat'), secenek: REPEATS, v: repeatDays(t.tek) ? '' : t.tek || '' },
+      { label: L('Task'), v: t.t, required: 1 },
+      { label: L('Reminder time (optional)'), type: 'datetime-local', v: t.due },
+      { label: L('Priority'), options: Object.fromEntries(PRIORITIES.map((p, k) => [k, p.name])), v: t.p || 0 },
+      { label: L('Repeat'), options: REPEATS, v: repeatDays(t.tek) ? '' : t.tek || '' },
       {
-        ad: L('Or specific days'),
+        label: L('Or specific days'),
         v: repeatDays(t.tek) ? repeatName(t.tek).slice(4) : '',
-        ipucu: L('e.g. Mon, Wed, Fri'),
+        hint: L('e.g. Mon, Wed, Fri'),
       },
     ]);
   if (!v || !v[0]) return;
@@ -263,7 +263,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
     [L('Edit…'), () => editTask(i)],
     [L('Add subtask…'), () => addSubtask(i)],
     null,
-    [L('Priority'), PRIORITIES.map((p, k) => [p.ad, setPriority(k), (t.p || 0) === k ? 'sec' : ''])],
+    [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.p || 0) === k ? 'sec' : ''])],
     ...menuGroup(
       L('Reminder'),
       t.due && !t.d && [L('Snooze 1 hour'), () => snooze(t, 'saat')],

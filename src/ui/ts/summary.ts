@@ -26,10 +26,10 @@ export const dayList = (start: Date | number | string, n: number) =>
     return dayStr(d);
   });
 export interface WeekData {
-  odak?: { n: number; n0: number; dk: number; en?: [string, number] };
-  gorev?: { n: number; n0: number };
-  alis?: { ad: string; n: number }[];
-  ekran?: { t: number; t0: number; ort: number; ilk: string[] };
+  focus?: { n: number; n0: number; dk: number; top?: [string, number] };
+  tasks?: { n: number; n0: number };
+  habits?: { name: string; n: number }[];
+  screen?: { t: number; t0: number; average: number; first: string[] };
 }
 export async function loadWeek(start: Date | number | string, n: number) {
   const thisWeek = dayList(start, n),
@@ -44,17 +44,17 @@ export async function loadWeek(start: Date | number | string, n: number) {
       min = (g: string[]) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0),
       byTopic: Record<string, number> = {};
     for (const x of log) if (thisWeek.includes(x.g) && x.ne) byTopic[x.ne] = (byTopic[x.ne] || 0) + x.dk;
-    r.odak = {
+    r.focus = {
       n: sumOf(S.odak, thisWeek),
       n0: sumOf(S.odak, lastWeek),
       dk: min(thisWeek),
-      en: Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0],
+      top: Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0],
     };
   }
   if (cardOpen('gorevler')) {
-    r.gorev = { n: sumOf(S.biten, thisWeek), n0: sumOf(S.biten, lastWeek) };
+    r.tasks = { n: sumOf(S.biten, thisWeek), n0: sumOf(S.biten, lastWeek) };
     if (S.aliskanlik.length)
-      r.alis = S.aliskanlik.map((h) => ({ ad: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
+      r.habits = S.aliskanlik.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
   }
   if (cardOpen('ekran')) {
     const v = await api('/api/screentime', {}),
@@ -73,11 +73,11 @@ export async function loadWeek(start: Date | number | string, n: number) {
         t = Object.values(p).reduce((a, b) => a + b, 0),
         t0 = Object.values(sumApps(lastWeek)).reduce((a, b) => a + b, 0);
       if (t || t0)
-        r.ekran = {
+        r.screen = {
           t,
           t0,
-          ort: t / n,
-          ilk: Object.entries(p)
+          average: t / n,
+          first: Object.entries(p)
             .sort((a, b) => b[1] - a[1])
             .slice(0, 3)
             .map((x) => x[0]),
@@ -105,31 +105,31 @@ export async function showWeek(start?: Date, full = false) {
   const row = (name: string, mainText: string | number, subText: string | undefined, f: string) =>
     `<div class="ar haftaS"><span><b>${name}</b> ${mainText}${subText ? `<small>${subText}</small>` : ''}</span><small class="hfFark">${f}</small></div>`;
   let h = '';
-  if (r.odak)
+  if (r.focus)
     h += row(
       L('Focus'),
-      `${r.odak.n}${Ln(' rounds', r.odak.n, ' round')}${r.odak.dk ? ' · ' + durationText(r.odak.dk * 6e4) : ''}`,
-      r.odak.en ? L('Most: ') + esc(r.odak.en[0]) + ' (' + durationText(r.odak.en[1] * 6e4) + ')' : '',
-      diff(r.odak.n, r.odak.n0, (x) => x + Ln(' rounds', x, ' round')),
+      `${r.focus.n}${Ln(' rounds', r.focus.n, ' round')}${r.focus.dk ? ' · ' + durationText(r.focus.dk * 6e4) : ''}`,
+      r.focus.top ? L('Most: ') + esc(r.focus.top[0]) + ' (' + durationText(r.focus.top[1] * 6e4) + ')' : '',
+      diff(r.focus.n, r.focus.n0, (x) => x + Ln(' rounds', x, ' round')),
     );
-  if (r.gorev) h += row(L('Tasks'), `${r.gorev.n}${L(' completed')}`, '', diff(r.gorev.n, r.gorev.n0));
-  if (r.alis)
+  if (r.tasks) h += row(L('Tasks'), `${r.tasks.n}${L(' completed')}`, '', diff(r.tasks.n, r.tasks.n0));
+  if (r.habits)
     h += row(
       L('Habits'),
       '',
-      r.alis.map((a) => esc(a.ad) + ' ' + a.n + '/' + n + (a.n === n ? ' 🔥' : '')).join(' · '),
+      r.habits.map((a) => esc(a.name) + ' ' + a.n + '/' + n + (a.n === n ? ' 🔥' : '')).join(' · '),
       '',
     );
-  if (r.ekran)
+  if (r.screen)
     h += row(
       L('Screen time'),
-      `${screenDuration(r.ekran.t)} · ${L('daily avg. ')}${screenDuration(r.ekran.ort)}`,
-      r.ekran.ilk.map(esc).join(' · '),
-      diff(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4)),
+      `${screenDuration(r.screen.t)} · ${L('daily avg. ')}${screenDuration(r.screen.average)}`,
+      r.screen.first.map(esc).join(' · '),
+      diff(Math.round(r.screen.t / 60), Math.round(r.screen.t0 / 60), (x) => durationText(x * 6e4)),
     );
   const date = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       `<p class="m">${date(start)} – ${date(end)}${n < 7 ? L(' · so far, against the same days of last week') : ''}</p>` +
       (h || `<p class="m">${L('Nothing to show: the focus, tasks or screen time card is not open.')}</p>`) +
       '</div>',

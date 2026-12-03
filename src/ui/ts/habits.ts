@@ -48,7 +48,7 @@ export const habitMenu = (x: number, y: number, i: number) => {
     [
       L('Rename…'),
       async () => {
-        const v = await askForm(L('Habit'), [{ ad: L('Name'), v: h.ad, zorunlu: 1 }]);
+        const v = await askForm(L('Habit'), [{ label: L('Name'), v: h.ad, required: 1 }]);
         if (v?.[0]) {
           h.ad = v[0].slice(0, 100);
           drawTasks();

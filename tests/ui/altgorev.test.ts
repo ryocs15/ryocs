@@ -48,7 +48,7 @@ esit(
 R.$('#ara').value = '';
 R.drawTasks();
 const g = R.findAll('nakliye').find((x: any) => x[0] === 'Görevler')?.[1]?.[0];
-esit('Ctrl+F: task found by its subtask', [g?.ad, g?.alt.replace(/<[^>]+>/g, '')], ['Taşınma', 'Nakliye']);
+esit('Ctrl+F: task found by its subtask', [g?.title, g?.sub.replace(/<[^>]+>/g, '')], ['Taşınma', 'Nakliye']);
 // repeating task: next date opens the subtasks again; undo brings the ticks back
 R.S.todos[1].alt = [{ t: 'Veri', d: true }];
 R.drawTasks();

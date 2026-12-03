@@ -171,11 +171,11 @@ export function cardSettings(k: string) {
     );
   };
   const d = openWindow(
-    `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
       `${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` +
-      a.ayar.map(settingRow).join('') +
-      (a.gizle.length ? L('<h3>Show on card</h3>') : '') +
-      a.gizle
+      a.settings.map(settingRow).join('') +
+      (a.parts.length ? L('<h3>Show on card</h3>') : '') +
+      a.parts
         .map(
           ([id, name]) =>
             `<div class="ar"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`,
@@ -256,7 +256,7 @@ export function initCards() {
     '<style>' +
       Object.entries(CARD_OPTIONS)
         .flatMap(([k, a]) =>
-          a.gizle
+          a.parts
             .filter((g) => g[2])
             .map(([id, , sel]) => `[data-kart=${k}][data-gizle~=${id}] ${sel}{display:none!important}`),
         )

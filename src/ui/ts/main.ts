@@ -130,6 +130,6 @@ TEST: {
         setters[k](o[k]);
       }
     },
-    lastMenu: () => $('#menu').og,
+    lastMenu: () => $('#menu').items,
   });
 }

@@ -171,7 +171,7 @@ export function drawThemes() {
   const auto = ['auto', 'gunes'].includes(S.tema!),
     now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
-    `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
+    `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
   $('#aTemaTemel').innerHTML = themeList((v) => BASE_THEMES.includes(v))
     .map(k)
     .join('');
@@ -233,8 +233,8 @@ export function initSettings() {
     (e.target as HTMLElement).setAttribute('aria-checked', !g.includes(id));
     save();
     const a = viewRange(),
-      c = calendarCache.get(rangeKey(a.bas, a.son));
-    if (c) drawCalendar(c.r, a.bas, a.son);
+      c = calendarCache.get(rangeKey(a.start, a.end));
+    if (c) drawCalendar(c.r, a.start, a.end);
     else loadCalendar();
   };
   $('.ayNav')!.onclick = (e) => {
@@ -281,7 +281,7 @@ export function initSettings() {
   {
     const themeOptions = (f: (v: string, t: Theme) => unknown) =>
       themeList(f)
-        .map(([v, t]) => `<option value="${v}">${t.ad}</option>`)
+        .map(([v, t]) => `<option value="${v}">${t.name}</option>`)
         .join('');
     $('#aGunduz').innerHTML = $('#aGece').innerHTML =
       `<optgroup label="${L('Basic')}">${themeOptions((v) => BASE_THEMES.includes(v))}</optgroup><optgroup label="${L('Light@theme')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && !t.k)}</optgroup><optgroup label="${L('Dark')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && t.k)}</optgroup>`;
@@ -442,7 +442,7 @@ export function initSettings() {
       if (d !== 'ok') return connectService(p);
       if (
         !(await askForm(
-          SERVICES[p].ad + L(' – disconnect?'),
+          SERVICES[p].name + L(' – disconnect?'),
           [],
           L('Disconnect'),
           L('To reconnect you will need to grant permission again in the browser.'),

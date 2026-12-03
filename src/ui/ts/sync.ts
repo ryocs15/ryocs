@@ -63,8 +63,8 @@ export function initSync() {
       L('OneDrive password'),
       [
         {
-          ad: L('Password (at least 8 characters; empty: no encryption)'),
-          tip: 'password',
+          label: L('Password (at least 8 characters; empty: no encryption)'),
+          type: 'password',
         },
       ],
       L('Save'),
@@ -85,7 +85,7 @@ export function initSync() {
     if (on && v.status === 'no_folder') {
       const k = await askForm(
         L('OneDrive folder'),
-        [{ ad: L('Folder path'), ipucu: L('e.g. D:\\OneDrive'), zorunlu: 1 }],
+        [{ label: L('Folder path'), hint: L('e.g. D:\\OneDrive'), required: 1 }],
         L('Save'),
         L('The OneDrive folder was not found automatically. Type its full path.'),
       );

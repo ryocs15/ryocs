@@ -88,7 +88,7 @@ export const pairName = (s: HTMLElement[]) => s.map(cardName).join('|');
 export function applyMiddleRatio() {
   const W = $(COLUMNS.orta)!.clientWidth - 12,
     lo = Math.min(50, Math.max(30, Math.ceil((100 * 267) / W)));
-  for (const s of (sizeCards as SizeCardsEx).cift || []) {
+  for (const s of (sizeCards as SizeCardsEx).pairs || []) {
     const v = setting('yanOran')?.[pairName(s)],
       f = typeof v === 'number' && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5,
       n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
@@ -100,10 +100,10 @@ export function applyMiddleRatio() {
 export const grows = (e: HTMLElement) =>
   e.classList.contains('buyur') || (e.parentElement === $(COLUMNS.orta) && isGrowing(cardName(e)));
 export interface Gap {
-  yan?: string;
-  cift?: HTMLElement[];
-  ust?: HTMLElement[];
-  alt?: HTMLElement[];
+  side?: string;
+  pairs?: HTMLElement[];
+  upper?: HTMLElement[];
+  lower?: HTMLElement[];
 }
 export function findGap(e: PointerEvent): Gap | null {
   const m = document.querySelector('main'),
@@ -113,12 +113,13 @@ export function findGap(e: PointerEvent): Gap | null {
     o = R('orta'),
     x = e.clientX,
     y = e.clientY;
-  if (Math.abs(x - (R('sol').right + o.left) / 2) <= 7) return { yan: 'sol' };
-  if (Math.abs(x - (o.right + R('sag').left) / 2) <= 7) return { yan: 'sag' };
+  if (Math.abs(x - (R('sol').right + o.left) / 2) <= 7) return { side: 'sol' };
+  if (Math.abs(x - (o.right + R('sag').left) / 2) <= 7) return { side: 'sag' };
   if (t === m) return null;
-  for (const s of (sizeCards as SizeCardsEx).cift || []) {
+  for (const s of (sizeCards as SizeCardsEx).pairs || []) {
     const [a, b] = s.map((e: HTMLElement) => e.getBoundingClientRect());
-    if (t === $(COLUMNS.orta) && y >= a.top && y <= a.bottom && x >= a.right - 2 && x <= b.left + 2) return { cift: s };
+    if (t === $(COLUMNS.orta) && y >= a.top && y <= a.bottom && x >= a.right - 2 && x <= b.left + 2)
+      return { pairs: s };
   }
   const l = ([...t.children] as HTMLElement[])
       .filter(cardName)
@@ -131,7 +132,7 @@ export function findGap(e: PointerEvent): Gap | null {
   if (underStart - aboveEnd > 20) return null; // the vertical gap between two side-by-side cards: not a handle
   const upper = above.filter(([, r]) => aboveEnd - r.bottom < 2).map((x) => x[0]),
     lower = under.filter(([, r]) => r.top - underStart < 2).map((x) => x[0]);
-  return upper.length && lower.length ? { ust: upper, alt: lower } : null;
+  return upper.length && lower.length ? { upper, lower } : null;
 }
 export const contentHeight = (el: HTMLElement) => {
   const c = getComputedStyle(el);
@@ -148,15 +149,15 @@ export const contentHeight = (el: HTMLElement) => {
 export const validMin = (v: unknown): v is number => typeof v === 'number' && v >= 40 && v <= 4000;
 export function applyMin(b: SizeDrag) {
   const mins = (S.ayar.kartMin ??= {});
-  for (const el of b.ust!) {
+  for (const el of b.upper!) {
     delete mins[cardName(el)];
     el.style.minHeight = '';
   }
-  const el = b.ust![0],
+  const el = b.upper![0],
     grow = b.hU! + b.dy! - contentHeight(el);
   if (grow > 1) {
     const px = Math.round(el.getBoundingClientRect().height + grow);
-    for (const e of b.ust!) {
+    for (const e of b.upper!) {
       mins[cardName(e)] = px;
       e.style.minHeight = px + 'px';
     }
@@ -167,11 +168,11 @@ export type SizeDrag = Gap & {
   id: number;
   x: number;
   y: number;
-  eski: string;
+  before: string;
   raf: number;
   aW?: number;
   bW?: number;
-  en?: number;
+  width?: number;
   hU?: number;
   hA?: number;
   top?: number;
@@ -181,7 +182,7 @@ export let sizeDrag: SizeDrag | null = null;
 export function endSizeDrag(cancel?: boolean) {
   if (!sizeDrag) return;
   const b = sizeDrag,
-    [oldWeights, oldWidths, oldRatios, oldMins] = JSON.parse(b.eski);
+    [oldWeights, oldWidths, oldRatios, oldMins] = JSON.parse(b.before);
   sizeDrag = null;
   K.classList.remove('boyutlaniyor');
   const restore = () => {
@@ -200,13 +201,13 @@ export function endSizeDrag(cancel?: boolean) {
       setting('sutunEn') || null,
       setting('yanOran') || null,
       setting('kartMin') || null,
-    ]) === b.eski
+    ]) === b.before
   )
     return;
   save();
   toast(L('Size changed'), L('Undo'), restore);
 }
-type SizeCardsEx = typeof sizeCards & { cift?: HTMLElement[][]; dar?: boolean }; // sizeCards remembers the side-by-side pairs and the narrow state on itself
+type SizeCardsEx = typeof sizeCards & { pairs?: HTMLElement[][]; narrow?: boolean }; // sizeCards remembers the side-by-side pairs and the narrow state on itself
 export function sizeCards() {
   // "Fit content" (S.ayar.kartYuk='icerik'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (kartMin) still count.
   const byContent = setting('kartYuk') === 'icerik';
@@ -254,7 +255,7 @@ export function sizeCards() {
   // max-content, not auto: when the column overflows, auto rows stay at a card's hand-set minimum (kartMin) below its content and the next card overlaps it
   if (byContent) {
     o.style.gridTemplateRows = rows.map(() => 'max-content').join(' ');
-    (sizeCards as SizeCardsEx).cift = rows.filter((s) => s.length === 2);
+    (sizeCards as SizeCardsEx).pairs = rows.filter((s) => s.length === 2);
     applyMiddleRatio();
     return applyColumns();
   }
@@ -268,7 +269,7 @@ export function sizeCards() {
         : 'auto',
     )
     .join(' ');
-  (sizeCards as SizeCardsEx).cift = rows.filter((s) => s.length === 2);
+  (sizeCards as SizeCardsEx).pairs = rows.filter((s) => s.length === 2);
   applyMiddleRatio();
   applyColumns();
 }
@@ -280,17 +281,17 @@ export function initLayout() {
     applyColumns();
     applyMiddleRatio();
     const d = $(COLUMNS.orta)!.clientWidth < 560;
-    if (d !== (sizeCards as SizeCardsEx).dar) {
-      (sizeCards as SizeCardsEx).dar = d;
+    if (d !== (sizeCards as SizeCardsEx).narrow) {
+      (sizeCards as SizeCardsEx).narrow = d;
       sizeCards();
     }
   });
   {
     const m = document.querySelector<HTMLElement>('main')!;
     m.addEventListener('pointermove', (e) => {
-      if (!sizeDrag && !cardDrag?.basladi) {
+      if (!sizeDrag && !cardDrag?.started) {
         const b = findGap(e);
-        m.style.cursor = b ? (b.yan || b.cift ? 'col-resize' : 'row-resize') : '';
+        m.style.cursor = b ? (b.side || b.pairs ? 'col-resize' : 'row-resize') : '';
       }
     });
     m.addEventListener('pointerdown', (e) => {
@@ -301,11 +302,13 @@ export function initLayout() {
         heightOf = (l: HTMLElement[]) => h(l[0]);
       // the starting weight of a non-growing card comes from its current height: cards do not jump when the drag starts
       const refCard =
-          b.ust &&
-          ([...b.ust[0].parentElement!.children] as HTMLElement[]).find(
+          b.upper &&
+          ([...b.upper[0].parentElement!.children] as HTMLElement[]).find(
             (el) => cardName(el) && isGrowing(cardName(el)) && grows(el),
           ),
-        unit = refCard ? h(refCard) / sizeWeight(cardName(refCard)) : b.ust && (heightOf(b.ust) + heightOf(b.alt!)) / 2;
+        unit = refCard
+          ? h(refCard) / sizeWeight(cardName(refCard))
+          : b.upper && (heightOf(b.upper) + heightOf(b.lower!)) / 2;
       const weightOf = (l: HTMLElement[]) =>
         Math.max(...l.map((el) => (isGrowing(cardName(el)) ? sizeWeight(cardName(el)) : h(el) / unit!)));
       sizeDrag = {
@@ -313,18 +316,18 @@ export function initLayout() {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
-        eski: JSON.stringify([
+        before: JSON.stringify([
           setting('kartBoy') || null,
           setting('sutunEn') || null,
           setting('yanOran') || null,
           setting('kartMin') || null,
         ]),
         raf: 0,
-        ...(b.cift
-          ? { aW: b.cift[0].getBoundingClientRect().width, bW: b.cift[1].getBoundingClientRect().width }
-          : b.yan
-            ? { en: $(COLUMNS[b.yan])!.getBoundingClientRect().width - 12 }
-            : { hU: heightOf(b.ust!), hA: heightOf(b.alt!), top: weightOf(b.ust!) + weightOf(b.alt!) }),
+        ...(b.pairs
+          ? { aW: b.pairs[0].getBoundingClientRect().width, bW: b.pairs[1].getBoundingClientRect().width }
+          : b.side
+            ? { width: $(COLUMNS[b.side])!.getBoundingClientRect().width - 12 }
+            : { hU: heightOf(b.upper!), hA: heightOf(b.lower!), top: weightOf(b.upper!) + weightOf(b.lower!) }),
       };
       K.classList.add('boyutlaniyor');
     });
@@ -332,18 +335,22 @@ export function initLayout() {
   addEventListener('pointermove', (e) => {
     if (!sizeDrag || e.pointerId !== sizeDrag.id) return;
     const b = sizeDrag as SizeDrag;
-    if (b.cift)
-      (S.ayar.yanOran ??= {})[pairName(b.cift)] = +Math.min(
+    if (b.pairs)
+      (S.ayar.yanOran ??= {})[pairName(b.pairs)] = +Math.min(
         0.7,
         Math.max(0.3, (b.aW! + e.clientX - b.x) / (b.aW! + b.bW!)),
       ).toFixed(3);
-    else if (b.yan) {
+    else if (b.side) {
       const m = document.querySelector<HTMLElement>('main')!,
-        otherWidth = $(COLUMNS[b.yan === 'sol' ? 'sag' : 'sol'])!.getBoundingClientRect().width - 12;
-      (S.ayar.sutunEn ??= {})[b.yan as 'sol' | 'sag'] = Math.round(
+        otherWidth = $(COLUMNS[b.side === 'sol' ? 'sag' : 'sol'])!.getBoundingClientRect().width - 12;
+      (S.ayar.sutunEn ??= {})[b.side as 'sol' | 'sag'] = Math.round(
         Math.max(
           240,
-          Math.min(420, m.clientWidth - otherWidth - 28 - 480, b.en! + (b.yan === 'sol' ? 1 : -1) * (e.clientX - b.x)),
+          Math.min(
+            420,
+            m.clientWidth - otherWidth - 28 - 480,
+            b.width! + (b.side === 'sol' ? 1 : -1) * (e.clientX - b.x),
+          ),
         ),
       ); // the middle column does not go below 480 px
     } else {
@@ -351,15 +358,15 @@ export function initLayout() {
         u = Math.min(8, Math.max(0.1, b.top! * f)),
         a = Math.min(8, Math.max(0.1, b.top! - u));
       S.ayar.kartBoy ??= {};
-      for (const el of b.ust!) S.ayar.kartBoy[cardName(el)] = +u.toFixed(3);
-      for (const el of b.alt!) S.ayar.kartBoy[cardName(el)] = +a.toFixed(3);
+      for (const el of b.upper!) S.ayar.kartBoy[cardName(el)] = +u.toFixed(3);
+      for (const el of b.lower!) S.ayar.kartBoy[cardName(el)] = +a.toFixed(3);
     }
     b.dy = e.clientY - b.y;
     b.raf ||= requestAnimationFrame(() => {
       b.raf = 0;
       const scrolls = Object.values(COLUMNS).map((x): [HTMLElement, number] => [$(x)!, $(x)!.scrollTop]);
       sizeCards();
-      if (b.ust) applyMin(b);
+      if (b.upper) applyMin(b);
       for (const [x, t] of scrolls) x.scrollTop = t;
     }); // a column scrolled down must not jump to the top // one layout per frame; the card contents are not redrawn
   });

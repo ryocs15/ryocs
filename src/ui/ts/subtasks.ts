@@ -17,9 +17,9 @@ export async function addSubtask(i: number) {
       L('Add subtask'),
       [
         {
-          ad: L('Subtask'),
-          zorunlu: 1,
-          ipucu: L('Separate several with commas'),
+          label: L('Subtask'),
+          required: 1,
+          hint: L('Separate several with commas'),
         },
       ],
       L('Add'),
@@ -42,7 +42,7 @@ export function subtaskMenu(x: number, y: number, i: number, j: number) {
     [
       L('Edit…'),
       async () => {
-        const v = await askForm(L('Edit subtask'), [{ ad: L('Subtask'), v: a.t, zorunlu: 1 }]);
+        const v = await askForm(L('Edit subtask'), [{ label: L('Subtask'), v: a.t, required: 1 }]);
         if (v?.[0]) {
           a.t = v[0].slice(0, 200);
           drawTasks();

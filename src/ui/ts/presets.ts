@@ -31,7 +31,7 @@ export function initPresets() {
   $('#aYerKaydet').onclick = async () => {
     const a = await askForm(
       L('Save layout'),
-      [{ ad: L('Name'), ipucu: L('e.g. Work layout'), zorunlu: 1 }],
+      [{ label: L('Name'), hint: L('e.g. Work layout'), required: 1 }],
       L('Save'),
       L('Card places, sizes and which cards are open are saved. Replaces a layout with the same name.'),
     );

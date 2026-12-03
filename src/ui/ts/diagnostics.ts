@@ -5,7 +5,7 @@ import { showWeek, mondayOf } from './summary';
 import { COLUMNS, cardName } from './layout';
 // diagnosis for "animations stutter": frames per second as is and with the moving background hidden, and what draws them (GPU or software)
 export const countFrames = (ms: number) =>
-  new Promise<{ fps: number; uz: number }>((r) => {
+  new Promise<{ fps: number; long: number }>((r) => {
     let n = 0,
       longFrames = 0;
     const t0 = performance.now();
@@ -14,7 +14,9 @@ export const countFrames = (ms: number) =>
       n++;
       longFrames = Math.max(longFrames, t - last);
       last = t;
-      t - t0 < ms ? requestAnimationFrame(f) : r({ fps: Math.round((n * 1e3) / (t - t0)), uz: Math.round(longFrames) });
+      t - t0 < ms
+        ? requestAnimationFrame(f)
+        : r({ fps: Math.round((n * 1e3) / (t - t0)), long: Math.round(longFrames) });
     };
     requestAnimationFrame(f);
   });
@@ -38,10 +40,10 @@ export async function measureFrames() {
     ).getBattery?.();
     if (p) battery = ` · ${L('battery')} ${Math.round(p.level * 100)}%${p.charging ? L(' (charging)') : ''}`;
   } catch {}
-  const m = `${a.fps} fps (${L('longest frame')} ${a.uz} ms) · ${L('background hidden')}: ${b.fps} fps (${b.uz} ms) · ${L('glass')}: ${setting('cam') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.arka || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
+  const m = `${a.fps} fps (${L('longest frame')} ${a.long} ms) · ${L('background hidden')}: ${b.fps} fps (${b.long} ms) · ${L('glass')}: ${setting('cam') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.arka || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
   api('/api/log', { message: 'frames: ' + m });
   openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,
+    `<div class="ic"><div class="dh"><h1>${L('Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,
   );
 }
 // diagnosis for "cards overlap": each column's cards with their boxes and size rules, and which ones overlap
@@ -74,7 +76,7 @@ export function measureLayout() {
     `${L('overlapping')}: ${rowsAbove.join(', ') || L('none')} · ${innerWidth}×${innerHeight}\n` + lines.join('\n');
   api('/api/log', { message: 'layout: ' + m.replace(/\n/g, ' | ') });
   openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Layout')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
+    `<div class="ic"><div class="dh"><h1>${L('Layout')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
     true,
   );
 }

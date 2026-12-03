@@ -27,12 +27,12 @@ export interface CardDrag {
   k: HTMLElement;
   x: number;
   y: number;
-  basladi: boolean;
+  started: boolean;
   id: number;
   r: DOMRect;
-  yer: HTMLElement;
-  kol0: HTMLElement | null;
-  hedef?: HTMLElement | null;
+  placeholder: HTMLElement;
+  startColumn: HTMLElement | null;
+  target?: HTMLElement | null;
   hx: number;
   hy: number;
 }
@@ -44,8 +44,8 @@ export const endCardDrag = (e?: PointerEvent) => {
   if (!cardDrag || (e && e.pointerId !== cardDrag!.id)) return;
   const t = cardDrag;
   cardDrag = null;
-  if (!t.basladi) return;
-  const { k, yer: placeholder, hedef: target } = t,
+  if (!t.started) return;
+  const { k, placeholder, target } = t,
     r = k.getBoundingClientRect();
   target?.classList.remove('degisHedef');
   withSlide(() => {
@@ -83,14 +83,14 @@ export function initDrag() {
   document.querySelector<HTMLElement>('main')!.addEventListener('pointerdown', (e) => {
     const k = (e.target as Element).closest<HTMLElement>('[data-kart]');
     if (e.button || !k || !S || !draggable(e, k)) return;
-    cardDrag = { k, x: e.clientX, y: e.clientY, basladi: false, id: e.pointerId } as CardDrag;
+    cardDrag = { k, x: e.clientX, y: e.clientY, started: false, id: e.pointerId } as CardDrag;
   });
   addEventListener('pointermove', (e) => {
     if (!cardDrag || e.pointerId !== cardDrag!.id) return;
     const { k } = cardDrag;
-    if (!cardDrag!.basladi) {
+    if (!cardDrag!.started) {
       if (Math.hypot(e.clientX - cardDrag!.x, e.clientY - cardDrag!.y) < 6) return;
-      cardDrag!.basladi = true;
+      cardDrag!.started = true;
       getSelection()?.removeAllRanges();
       const r = k.getBoundingClientRect();
       cardDrag!.r = r;
@@ -99,8 +99,8 @@ export function initDrag() {
         'kartYer' + (k.classList.contains('tam') ? ' tam' : '') + (k.classList.contains('buyur') ? ' buyur' : '');
       placeholder.dataset.yer = k.dataset.kart;
       if (!k.classList.contains('buyur')) placeholder.style.height = r.height + 'px';
-      cardDrag!.yer = placeholder;
-      cardDrag!.kol0 = k.parentElement;
+      cardDrag!.placeholder = placeholder;
+      cardDrag!.startColumn = k.parentElement;
       k.before(placeholder);
       Object.assign(k.style, {
         left: r.left + 'px',
@@ -129,24 +129,26 @@ export function initDrag() {
     // the chosen card stays chosen while hovered or until the cursor moves 40 px: no flicker when cards shift as the gap returns
     if (
       !swapWith &&
-      cardDrag!.hedef &&
-      (below === cardDrag!.hedef || Math.hypot(mx - cardDrag!.hx, my - cardDrag!.hy) < 40)
+      cardDrag!.target &&
+      (below === cardDrag!.target || Math.hypot(mx - cardDrag!.hx, my - cardDrag!.hy) < 40)
     )
-      swapWith = cardDrag!.hedef;
-    if (swapWith !== cardDrag!.hedef) {
-      cardDrag!.hedef?.classList.remove('degisHedef');
+      swapWith = cardDrag!.target;
+    if (swapWith !== cardDrag!.target) {
+      cardDrag!.target?.classList.remove('degisHedef');
       swapWith?.classList.add('degisHedef');
-      cardDrag!.hedef = swapWith;
+      cardDrag!.target = swapWith;
       cardDrag!.hx = mx;
       cardDrag!.hy = my;
     }
     if (swapWith) {
       // a swap is relative to the card's original place: if it was inserted on the way, the gap returns to the original place
-      if (cardDrag!.yer.nextElementSibling !== k)
+      if (cardDrag!.placeholder.nextElementSibling !== k)
         withSlide(() => {
-          k.before(cardDrag!.yer);
+          k.before(cardDrag!.placeholder);
           sizeCards();
-          cardDrag!.yer.style.height = cardDrag!.yer.classList.contains('buyur') ? '' : cardDrag!.r.height + 'px';
+          cardDrag!.placeholder.style.height = cardDrag!.placeholder.classList.contains('buyur')
+            ? ''
+            : cardDrag!.r.height + 'px';
         });
       return;
     }
@@ -172,14 +174,14 @@ export function initDrag() {
       return my > r.bottom || (my >= r.top && mx > r.left + r.width / 2);
     }).length;
     const target = l[before] ?? null;
-    let after = cardDrag!.yer.nextElementSibling;
+    let after = cardDrag!.placeholder.nextElementSibling;
     if (after === k) after = k.nextElementSibling;
-    if (cardDrag!.yer.parentNode === column && after === target) return; // place did not change: cards must not jump
+    if (cardDrag!.placeholder.parentNode === column && after === target) return; // place did not change: cards must not jump
     withSlide(() => {
-      column.insertBefore(cardDrag!.yer, target);
+      column.insertBefore(cardDrag!.placeholder, target);
       sizeCards();
-      cardDrag!.yer.style.height =
-        cardDrag!.yer.classList.contains('buyur') || (isMiddle && column !== cardDrag!.kol0)
+      cardDrag!.placeholder.style.height =
+        cardDrag!.placeholder.classList.contains('buyur') || (isMiddle && column !== cardDrag!.startColumn)
           ? ''
           : cardDrag!.r.height + 'px';
     });
@@ -197,14 +199,14 @@ export function initDrag() {
   addEventListener('pointerup', endCardDrag);
   addEventListener('pointercancel', endCardDrag);
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && cardDrag?.basladi) {
+    if (e.key === 'Escape' && cardDrag?.started) {
       const t = cardDrag;
       cardDrag = null;
-      t.hedef?.classList.remove('degisHedef');
+      t.target?.classList.remove('degisHedef');
       t.k.classList.remove('tasinan');
       K.classList.remove('tasiyor');
       t.k.style.cssText = '';
-      t.yer.remove();
+      t.placeholder.remove();
       applyLayout();
     }
   });

@@ -32,7 +32,7 @@ export function drawLinks() {
         return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.a[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
       })
       .join('') +
-    `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.arti)}</button>`;
+    `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.plus)}</button>`;
   markOverflow($('#linkler'));
   for (const l of S.links) {
     const h = favHost(l.u),
@@ -62,8 +62,8 @@ export async function editLink(i: number) {
     v = await askForm(
       l.a ? L('Edit link') : L('Add link'),
       [
-        { ad: L('Name'), v: l.a, zorunlu: 1, ipucu: L('Mail@hint') },
-        { ad: L('Address'), v: l.u, zorunlu: 1, ipucu: 'mail.google.com' },
+        { label: L('Name'), v: l.a, required: 1, hint: L('Mail@hint') },
+        { label: L('Address'), v: l.u, required: 1, hint: 'mail.google.com' },
       ],
       l.a ? L('Save') : L('Add'),
     );

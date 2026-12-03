@@ -101,6 +101,6 @@ esit('turned off: none', bildirim.filter((b: any) => b.title === 'Haftalık öze
 delete R.S.ayar.haftaOzet;
 dogru(
   'in the command palette',
-  R.findAll('özet').some((g: any) => g[1].some((x: any) => x.ad.replace(/<[^>]+>/g, '') === 'Haftalık özet')),
+  R.findAll('özet').some((g: any) => g[1].some((x: any) => x.title.replace(/<[^>]+>/g, '') === 'Haftalık özet')),
 );
 (window as any).fetch = f0;

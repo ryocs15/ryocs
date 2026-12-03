@@ -164,10 +164,10 @@ export function alarmWindow() {
     return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L('Alarm'))}<small>${a.tekrar ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
   };
   const d = openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       (l.map(row).join('') ||
         `<p class="m">${L('No alarms yet. They ring while RYOCS is running (in the tray too).')}</p>`) +
-      `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.arti)}${L('Add alarm')}</button></div></div>`,
+      `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.plus)}${L('Add alarm')}</button></div></div>`,
   );
   d.onclick = async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-aa],[data-ad],[data-as],[data-ae]');
@@ -192,11 +192,11 @@ export function alarmWindow() {
     }
     const x = b.dataset.ad !== undefined ? S.alarmlar![+b.dataset.ad] : null;
     const v = await askForm(x ? L('Edit alarm') : L('Add alarm'), [
-      { ad: L('Time'), tip: 'time', v: x?.s || '', zorunlu: 1 },
-      { ad: L('Name'), v: x?.ad || '', ipucu: L('e.g. Wake up') },
+      { label: L('Time'), type: 'time', v: x?.s || '', required: 1 },
+      { label: L('Name'), v: x?.ad || '', hint: L('e.g. Wake up') },
       {
-        ad: L('Repeat'),
-        secenek: { '': L('Once'), her: L('Every day') },
+        label: L('Repeat'),
+        options: { '': L('Once'), her: L('Every day') },
         v: x?.tekrar ? 'her' : '',
       },
     ]);
@@ -426,10 +426,10 @@ export function countdownWindow() {
       (a[0].t < today ? (a[0].t < b[0].t ? 1 : -1) : a[0].t < b[0].t ? -1 : 1),
   );
   const d = openWindow(
-    `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` +
+    `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
       (sorted.map(([x, i]) => row(x, i)).join('') ||
         L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) +
-      `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.arti)}${L('Add date</button></div></div>')}`,
+      `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.plus)}${L('Add date</button></div></div>')}`,
   );
   d.onclick = async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-sd],[data-ss],[data-se]');
@@ -449,8 +449,8 @@ export function countdownWindow() {
     }
     const x = b.dataset.sd !== undefined ? S.sayimlar![+b.dataset.sd] : null;
     const v = await askForm(x ? L('Edit countdown') : L('Add countdown'), [
-      { ad: L('Name'), v: x?.ad || '', zorunlu: 1 },
-      { ad: L('Date'), tip: 'date', v: x?.t || '', zorunlu: 1 },
+      { label: L('Name'), v: x?.ad || '', required: 1 },
+      { label: L('Date'), type: 'date', v: x?.t || '', required: 1 },
     ]);
     if (v && v[0] && validCountdown({ ad: v[0], t: v[1] })) {
       const y = { ad: v[0].slice(0, 60), t: v[1] };

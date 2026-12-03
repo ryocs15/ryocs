@@ -82,18 +82,18 @@ export const ICON_CHOICES = [
 export function pickStyle(
   title: string,
   s: EventStyle,
-  sample: { c: string; i: string; ad: string },
+  sample: { c: string; i: string; name: string },
 ): Promise<EventStyle | 'sifir' | null> {
   let c = s.c,
     i = s.i;
   const d: DialogEl = openWindow(
-    `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
+    `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
   );
   const draw = () => {
     const r = c || sample.c,
       icon = i !== undefined ? i : sample.i;
     d.querySelector<HTMLElement>('.onizle .dot')!.style.setProperty('--c', r);
-    d.querySelector('.onizle span:last-child')!.textContent = (icon ? icon + ' ' : '') + sample.ad;
+    d.querySelector('.onizle span:last-child')!.textContent = (icon ? icon + ' ' : '') + sample.name;
     for (const b of d.querySelectorAll<HTMLElement>('.renkB')) b.setAttribute('aria-pressed', b.dataset.c === r);
     for (const b of d.querySelectorAll<HTMLElement>('.simB')) b.setAttribute('aria-pressed', b.dataset.i === icon);
   };
@@ -110,7 +110,7 @@ export function pickStyle(
   };
   return new Promise<EventStyle | 'sifir' | null>(
     (t) =>
-      (d.bitti = (v) => {
+      (d.onDone = (v) => {
         d.onclick = null;
         t(v === 'ok' ? { c, i } : v === 'sifir' ? 'sifir' : null);
       }),
@@ -127,8 +127,8 @@ export function saveStyle(group: 'tur' | 'ev', k: string, v: EventStyle | 'sifir
   }
   save();
   const a = viewRange(),
-    c = calendarCache.get(rangeKey(a.bas, a.son));
-  if (c) drawCalendar(c.r, a.bas, a.son);
+    c = calendarCache.get(rangeKey(a.start, a.end));
+  if (c) drawCalendar(c.r, a.start, a.end);
   setTopbarLast('');
   if ($('#ayarlar').open) drawStyleSettings();
 }
@@ -137,7 +137,7 @@ export async function editEventStyle(e: CalEvent) {
   const v = await pickStyle(L('Color and icon'), setting('stil')?.ev?.[eventKey(e)] || {}, {
     c: kindStyle.c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''],
     i: kindStyle.i ?? KIND_ICONS[eventKind(e)] ?? '',
-    ad: e.summary || L('(untitled)'),
+    name: e.summary || L('(untitled)'),
   });
   if (v) saveStyle('ev', eventKey(e), v);
   const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
@@ -160,7 +160,7 @@ export function initEventstyles() {
     const v = await pickStyle(KIND_NAMES[t], setting('stil')?.tur?.[t] || {}, {
       c: KIND_COLORS[t === 'diger' ? '' : t],
       i: KIND_ICONS[t] || '',
-      ad: KIND_NAMES[t],
+      name: KIND_NAMES[t],
     });
     if (v) saveStyle('tur', t, v);
   };

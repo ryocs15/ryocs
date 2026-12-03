@@ -124,7 +124,7 @@ export function showTour() {
 export async function askName() {
   const v = await askForm(
     L('Welcome'),
-    [{ ad: L('Your name'), ipucu: L('What should we call you?') }],
+    [{ label: L('Your name'), hint: L('What should we call you?') }],
     L('Start@welcome'),
     L('RYOCS will greet you by name. You can change it later in Settings → Profile.'),
   );

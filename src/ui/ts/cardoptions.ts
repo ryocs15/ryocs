@@ -229,54 +229,54 @@ export const homeCurrency = () => {
 export const defaultCodes = (b: string) =>
   b === 'TRY' ? ['USD', 'EUR'] : ['USD', 'EUR', 'GBP'].filter((c) => c !== b).slice(0, 2);
 export type CardSetting = [key: string, label: string, kind: string, options?: any, def?: any]; // why: options are a value map, a number range or unused, by kind
-export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string, string, (string | null)?][] }> = {
+export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [string, string, (string | null)?][] }> = {
   saat: {
-    ayar: [
+    settings: [
       ['saatModel', L('Clock style'), 'sec', CLOCK_MODELS, 'sade'],
       ['saatBicim', L('Time format'), 'seg', { '': L('Auto'), h24: L('24 h'), h12: L('12 h') }, ''],
       ['saniye', L('Second hand'), 'sw', 0, true],
       ['saat2', L('Second clock'), 'sec', SECOND_CLOCKS, ''],
     ],
-    gizle: [
+    parts: [
       ['alt', L('Countdown and sun times'), '.saatalt'],
       ['ek', L('Daylight and long date (when the card is large)'), '#saatEk'],
     ],
   },
   takvim: {
-    ayar: [
+    settings: [
       ['haftaBasi', L('Week starts on'), 'seg', { '': L('Auto'), pzt: L('Monday'), paz: L('Sunday') }, ''],
       ['tatil', L('Public holidays'), 'sec', { '': L('Auto'), yok: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
       ['gorunum', L('Opening view'), 'seg', { ay: L('Month'), hafta: L('Week') }, 'ay'],
       ['etk', L('Notify before events'), 'sw', 0, true],
       ['etkDk', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
     ],
-    gizle: [
+    parts: [
       ['yedi', L('Next 7 days'), '#takvimEk'],
       ['ad', L('Event names in cells (wide card)'), '.grid em'],
       ['hf', L('Week numbers (wide card)'), '.grid button[data-hf]::after'],
     ],
   },
   uygulamalar: {
-    ayar: [['uygBoyut', L('Icon size'), 'seg', SIZES, '']],
-    gizle: [
+    settings: [['uygBoyut', L('Icon size'), 'seg', SIZES, '']],
+    parts: [
       ['ara', L('Search box (when the card is large)'), '#uygAra'],
       ['son', L('Recently opened'), '.uygBol>div:first-child'],
       ['cok', L('Most opened'), '.uygBol>div:nth-child(2)'],
     ],
   },
   gorevler: {
-    ayar: [['bitenGizle', L('Hide completed tasks'), 'sw', 0, false]],
-    gizle: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#gorevEk']],
+    settings: [['bitenGizle', L('Hide completed tasks'), 'sw', 0, false]],
+    parts: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#gorevEk']],
   },
   notlar: {
-    ayar: [['notYazi', L('Font size'), 'seg', SIZES, '']],
-    gizle: [
+    settings: [['notYazi', L('Font size'), 'seg', SIZES, '']],
+    parts: [
       ['liste', L('Note list on wide card'), null],
       ['ek', L('Word and character count'), '#notEk'],
     ],
   },
   hava: {
-    ayar: [
+    settings: [
       ['sehir', L('Main city'), 'metin', 0, ''],
       ['birim', L('Units'), 'seg', { '': L('Auto'), c: '°C · km/h', f: '°F · mph' }, ''],
       ['sehirler', L('Other cities (comma separated, up to 4)'), 'metin', 0, ''],
@@ -284,7 +284,7 @@ export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string,
       ['havaUyari', L('Morning weather alert'), 'sw', 0, true],
       ['havaAksam', L("Tomorrow's weather in the evening"), 'sw', 0, true],
     ], // no numeric keys: they would move to the front of the object
-    gizle: [
+    parts: [
       ['det', L('Humidity, pressure, UV, wind (when the card is large)'), '.hvDet'],
       ['egri', L('24-hour curve (when the card is large)'), '.hvEgri'],
       ['yedi', L('7-day forecast (when the card is large)'), '.hv7'],
@@ -292,11 +292,11 @@ export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string,
     ],
   },
   haber: {
-    ayar: [
+    settings: [
       ['haberKat', L('Category'), 'seg', NEWS_CATEGORIES, 'gundem'],
       ['haberKelime', L('Words to hide (comma separated)'), 'metin', 0, ''],
     ],
-    gizle: [
+    parts: [
       ['kat', L('Category buttons'), '#hKat'],
       ['logo', L('Source logos'), '.hbLogo'],
       ['gorsel', L('News images (wide card)'), '.hbGorsel'],
@@ -308,15 +308,15 @@ export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string,
     ],
   },
   spotify: {
-    ayar: [],
-    gizle: [
+    settings: [],
+    parts: [
       ['ses', L('Volume slider'), '#ses'],
       ['kapak', L('Large cover (when the card is tall)'), null],
       ['sira', L('Up next (when the card is large)'), '#spEk'],
     ],
   },
   kur: {
-    ayar: [
+    settings: [
       ['kurTaban', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'metin', 0, DEFAULT_HOME],
       [
         'kurListe',
@@ -330,23 +330,23 @@ export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string,
       ['gumus', L('Silver row'), 'sw', 0, false],
       ['kurDegisim', L('Change since the previous day'), 'sw', 0, true],
     ],
-    gizle: [
+    parts: [
       ['altin', L('Gold and silver rows'), '.kurAltin'],
       ['kaynak', L('Source and update line'), '#kurAlt'],
     ],
   },
-  sistem: { ayar: [], gizle: [] },
-  ekran: { ayar: [], gizle: [['hafta', L('Last 7 days chart'), '.ekHaftaK']] },
-  pano: { ayar: [], gizle: [] },
+  sistem: { settings: [], parts: [] },
+  ekran: { settings: [], parts: [['hafta', L('Last 7 days chart'), '.ekHaftaK']] },
+  pano: { settings: [], parts: [] },
   mail: {
-    ayar: [
+    settings: [
       ['mailSayi', L('Emails per account (5–50)'), 'sayi', [5, 50], 15],
       ['mailBildir', L('Notify about new email'), 'sw', 0, true],
     ],
-    gizle: [],
+    parts: [],
   },
   odak: {
-    ayar: [
+    settings: [
       ['calisma', L('Work time (min)'), 'sayi', [1, 180], 25],
       ['mola', L('Break time (min)'), 'sayi', [1, 180], 5],
       ['uzunMola', L('Long break (min, 0: off)'), 'sayi', [0, 60], 15],
@@ -363,7 +363,7 @@ export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string,
         true,
       ],
     ],
-    gizle: [
+    parts: [
       ['ne', L('What you are working on'), '#odakNe'],
       ['hafta', L('This week by task (when the card is large)'), '.odNe'],
       ['sayac', L('Free timer'), '#serbest'],

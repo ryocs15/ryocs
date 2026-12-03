@@ -105,7 +105,7 @@ export function drawTopbar() {
       : '',
     dueTasks ? dueTasks + (dueTasks > 1 ? Ln(' tasks', dueTasks, ' task') : L(' task')) : '',
     place.w
-      ? (place.ad && place.ad + ' ') +
+      ? (place.name && place.name + ' ') +
         Math.round(place.w.current.temperature_2m) +
         '° ' +
         (WMO[place.w.current.weather_code] || '').toLocaleLowerCase(LOC)
@@ -155,7 +155,7 @@ export function drawTopbar() {
     name = L('Turkey');
   }
   const d = place.w?.daily,
-    placeText = place.ad ? ' · ' + esc(place.ad) : '',
+    placeText = place.name ? ' · ' + esc(place.name) : '',
     sunText = d?.sunrise?.[0]
       ? `<span title="${L('Sunrise')}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L('Sunset')}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset![0].slice(11, 16))}</span>`
       : '';

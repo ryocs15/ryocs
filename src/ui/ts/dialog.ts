@@ -18,12 +18,12 @@ export function closeDialog(d: DialogEl, v = '') {
   setTimeout(() => {
     d.classList.remove('kapan');
     d.close();
-    d.bitti?.(v);
+    d.onDone?.(v);
   }, animMs(150));
 }
 export function openWindow(html: string, wide?: boolean, d: DialogEl = $('#sor')) {
-  d.bitti = null;
-  clearInterval(d.yokla);
+  d.onDone = null;
+  clearInterval(d.pollTimer);
   d.classList.toggle('genis', !!wide);
   d.innerHTML = html;
   openDialog(d);
@@ -43,15 +43,15 @@ export function askForm(
       fields
         .map(
           (a, i) =>
-            `<label>${a.ad}${
-              a.secenek
-                ? `<select class="in" name="a${i}">${Object.entries(a.secenek)
+            `<label>${a.label}${
+              a.options
+                ? `<select class="in" name="a${i}">${Object.entries(a.options)
                     .map(
                       ([k, v]) =>
                         `<option value="${k}"${k === String(a.v ?? '') ? ' selected' : ''}>${esc(v)}</option>`,
                     )
                     .join('')}</select>`
-                : `<input class="in" name="a${i}" type="${a.tip === 'pin' ? 'password' : a.tip || 'text'}" value="${esc(a.v)}" placeholder="${a.ipucu || ''}"${a.zorunlu ? ' required' : ''}${a.tip === 'pin' ? ' inputmode="numeric" maxlength="8" autocomplete="off"' : ' maxlength="300"'}>`
+                : `<input class="in" name="a${i}" type="${a.type === 'pin' ? 'password' : a.type || 'text'}" value="${esc(a.v)}" placeholder="${a.hint || ''}"${a.required ? ' required' : ''}${a.type === 'pin' ? ' inputmode="numeric" maxlength="8" autocomplete="off"' : ' maxlength="300"'}>`
             }</label>`,
         )
         .join('') +
@@ -70,7 +70,7 @@ export function askForm(
   } else d.querySelector<HTMLElement>('.db button:last-child')!.focus();
   return new Promise(
     (c) =>
-      (d.bitti = (v) =>
+      (d.onDone = (v) =>
         c(v === 'ok' ? fields.map((_, i) => d.querySelector<HTMLInputElement>(`[name=a${i}]`)!.value.trim()) : null)),
   );
 }

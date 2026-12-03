@@ -1,12 +1,12 @@
 import { K } from './core';
 
 // Marquee: text cut with "…" scrolls to show all of it on hover (or keyboard focus)
-export let movingText: { el: HTMLElement; kap: Element; a: Animation } | null = null;
+export let movingText: { el: HTMLElement; holder: Element; a: Animation } | null = null;
 export const isCut = (x: HTMLElement) =>
   x.nodeType === 1 && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow === 'ellipsis';
 export function startMarquee(e: Pick<Event, 'target'>) {
   const t = e.target as HTMLElement;
-  if (t.nodeType !== 1 || movingText?.kap.contains(t)) return;
+  if (t.nodeType !== 1 || movingText?.holder.contains(t)) return;
   const rowEl = t.closest<HTMLElement>('button,[role=button],[role=option],.row,li,a,h2,label,.cip'),
     holder = rowEl || t;
   let el: HTMLElement | null | undefined = null;
@@ -22,7 +22,7 @@ export function startMarquee(e: Pick<Event, 'target'>) {
   el.style.textOverflow = 'clip';
   movingText = {
     el,
-    kap: holder,
+    holder,
     a: el.animate(
       [
         { textIndent: '0' },
@@ -45,9 +45,9 @@ export function initMarquee() {
   document.addEventListener('mouseover', startMarquee);
   document.addEventListener('focusin', startMarquee);
   document.addEventListener('mouseout', (e) => {
-    if (movingText && !movingText.kap.contains(e.relatedTarget as Node)) stopMarquee();
+    if (movingText && !movingText.holder.contains(e.relatedTarget as Node)) stopMarquee();
   });
   document.addEventListener('focusout', (e) => {
-    if (movingText && !movingText.kap.contains(e.relatedTarget as Node)) stopMarquee();
+    if (movingText && !movingText.holder.contains(e.relatedTarget as Node)) stopMarquee();
   });
 }

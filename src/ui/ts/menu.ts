@@ -23,7 +23,7 @@ export const wireMenu = (k: HTMLElement, l: MenuEntry[]) => {
 };
 export function closeSubmenu() {
   const m = $('#menu');
-  clearTimeout(m.hT);
+  clearTimeout(m.hoverTimer);
   const a = m.querySelector('.altMenu');
   if (a?.contains(document.activeElement)) m.querySelector<HTMLElement>('[aria-expanded=true]')?.focus(); // else focus falls to body
   a?.remove();
@@ -53,18 +53,18 @@ export function openSubmenu(b: MenuButton, focusIndex?: number) {
 }
 export function showMenu(x: number, y: number, items: MenuEntry[]) {
   const m = $('#menu');
-  if (pressed && pressed === m.kapanan && performance.now() - m.kapanT < 500) {
-    m.kapanan = null;
+  if (pressed && pressed === m.lastClosed && performance.now() - m.closedAt < 500) {
+    m.lastClosed = null;
     return;
   }
-  m.sahip = pressed;
+  m.owner = pressed;
   // drop headers with nothing under them, then leading/trailing/double separators
   items = items.filter((o) => o !== 0);
   items = items.filter((o, i) => typeof o !== 'string' || Array.isArray(items[i + 1]));
   items = items.filter((o, i) => o !== null || (i > 0 && items[i - 1] !== null));
   while (items.at(-1) === null) items.pop();
-  m.og = items; // the menu last shown (tests read it)
-  clearTimeout(m.hT);
+  m.items = items; // the menu last shown (tests read it)
+  clearTimeout(m.hoverTimer);
   m.innerHTML = menuHtml(items);
   wireMenu(m, items);
   m.onclick = (e) => {
@@ -87,9 +87,9 @@ export function initMenu() {
     (e) => {
       pressed = (e.target as Element).closest('button');
       const m = $('#menu');
-      if (pressed && pressed === m.sahip && m.matches(':popover-open')) {
-        m.kapanan = pressed;
-        m.kapanT = performance.now();
+      if (pressed && pressed === m.owner && m.matches(':popover-open')) {
+        m.lastClosed = pressed;
+        m.closedAt = performance.now();
       } // the toggle event comes after the click, it is marked here
     },
     true,
@@ -97,11 +97,11 @@ export function initMenu() {
   // hover opens/switches a submenu after a delay, so the pointer can cross other buttons on the way to it
   $('#menu').addEventListener('mouseover', (e) => {
     const m = $('#menu');
-    clearTimeout(m.hT);
+    clearTimeout(m.hoverTimer);
     const b = (e.target as Element).closest<MenuButton>('button');
     if (!b || b.closest('.altMenu') || (e.target as Element).closest('.altMenu')) return;
     if (b.getAttribute('aria-expanded') === 'true') return;
-    m.hT = setTimeout(() => (Array.isArray(b._o[1]) ? openSubmenu(b) : closeSubmenu()), 250);
+    m.hoverTimer = setTimeout(() => (Array.isArray(b._o[1]) ? openSubmenu(b) : closeSubmenu()), 250);
   });
   $('#menu').onkeydown = (e) => {
     const m = $('#menu'),

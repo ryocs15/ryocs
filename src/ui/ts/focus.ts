@@ -57,8 +57,8 @@ export const focusText = (nextMode: string, isLong?: boolean | number) => {
     ? `${modeName('calisma')}${L(' done')}${what}. ${modeName('mola', isLong)}: ${isLong ? longBreakMinutes() : focusMinutes('mola')}${L(' min.')}`
     : `${modeName('mola')}${L(' over. Next: ')}${modeName('calisma')}${what}.`;
 };
-type DrawFocusEx = typeof drawFocus & { son?: string };
-type FocusStatsEx = typeof drawFocusStats & { son?: number };
+type DrawFocusEx = typeof drawFocus & { last?: string };
+type FocusStatsEx = typeof drawFocusStats & { last?: number };
 export function drawFocus() {
   if (focusRound.bitis) {
     focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1000));
@@ -98,8 +98,8 @@ export function drawFocus() {
     });
   } // paused/reset/setting turned off
   const roundJson = JSON.stringify(focusRound);
-  if (roundJson !== (drawFocus as DrawFocusEx).son) {
-    (drawFocus as DrawFocusEx).son = roundJson;
+  if (roundJson !== (drawFocus as DrawFocusEx).last) {
+    (drawFocus as DrawFocusEx).last = roundJson;
     try {
       localStorage.odakO = roundJson;
     } catch {}
@@ -131,9 +131,9 @@ export function drawFocusStats() {
   $('#odakIst').innerHTML =
     `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')}">${g.map(([d, n]) => `<i style="height:${Math.max(2, (n / max) * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: 'long' })}: ${n}${Ln(' rounds', n, ' round')}"></i>`).join('')}</span>${g[6][1]}${Ln(' rounds', g[6][1], ' round')}`;
   $('#odakIst').title = `${L('Today ')}${g[6][1]}${Ln(' focus rounds', g[6][1], ' focus round')}`;
-  if ((drawFocusStats as FocusStatsEx).son !== undefined && (drawFocusStats as FocusStatsEx).son! < g[6][1])
+  if ((drawFocusStats as FocusStatsEx).last !== undefined && (drawFocusStats as FocusStatsEx).last! < g[6][1])
     popNumber($('#odakIst'));
-  (drawFocusStats as FocusStatsEx).son = g[6][1];
+  (drawFocusStats as FocusStatsEx).last = g[6][1];
   // extra (on a tall card): today, streak, daily goal, the large 7-day chart
   const todayRounds = g[6][1],
     goal = setting('hedef') || 4;
@@ -210,8 +210,8 @@ export function drawFreeTimer() {
   setHtml(
     '#serbest',
     timer
-      ? `<span>${esc(timer.ad)} · <b class="${paused ? 'durdu' : ''}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.kapat)}</button>`
-      : `<button class="btn k" data-sy="yeni" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(ICONS.arti)}${L('Timer</button>')}`,
+      ? `<span>${esc(timer.ad)} · <b class="${paused ? 'durdu' : ''}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>`
+      : `<button class="btn k" data-sy="yeni" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(ICONS.plus)}${L('Timer</button>')}`,
   );
   drawClockTimers();
 }
@@ -219,8 +219,8 @@ export async function startTimer() {
   const v = await askForm(
     L('Start timer'),
     [
-      { ad: L('Name'), v: localStorage.sayacAd || L('Tea'), zorunlu: 1 },
-      { ad: L('Duration (minutes)'), tip: 'number', v: localStorage.sayacDk || 10, zorunlu: 1 },
+      { label: L('Name'), v: localStorage.sayacAd || L('Tea'), required: 1 },
+      { label: L('Duration (minutes)'), type: 'number', v: localStorage.sayacDk || 10, required: 1 },
     ],
     L('Start'),
   );
@@ -271,7 +271,7 @@ export function drawClockTimers() {
   const seconds = stopwatch ? Math.floor(stopwatchMs() / 1000) : 0,
     stopText = L('Stop');
   const p = (name: string, cls: string, timeText: string, stopped: boolean, dataName: string) =>
-    `<span class="ssOge ${cls}"><b class="${stopped ? 'durdu' : ''}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L('Resume@timer') : L('Pause')}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.kapat)}</button></span>`;
+    `<span class="ssOge ${cls}"><b class="${stopped ? 'durdu' : ''}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L('Resume@timer') : L('Pause')}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
   setHtml(
     '#saatSay',
     (timer ? p('⏳ ' + esc(timer.ad) + ' · ', 'sy', setTimerLength(timerLeft()), timer.dur! > 0, 'sy') : '') +
@@ -375,9 +375,9 @@ export function initFocus() {
       L('What you are working on@prompt'),
       [
         {
-          ad: L('What are you working on?'),
+          label: L('What are you working on?'),
           v: setting('odakNe') || '',
-          ipucu: L('e.g. Math homework'),
+          hint: L('e.g. Math homework'),
         },
       ],
       L('Save'),

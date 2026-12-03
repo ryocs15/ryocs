@@ -314,16 +314,16 @@ export function pollen(k: Record<string, number> | null | undefined) {
     .map((x): [string, number] => [x, k?.[x] as number])
     .filter(([, v]) => v >= 1)
     .sort((x, y) => y[1] - x[1])[0] || []) as [string, number];
-  return a ? { ad: POLLEN_NAMES[a], sev: v < 10 ? L('low') : v < 50 ? L('moderate') : L('high'), v } : null;
+  return a ? { name: POLLEN_NAMES[a], sev: v < 10 ? L('low') : v < 50 ? L('moderate') : L('high'), v } : null;
 }
 export function airQuality(k: Weather['air_quality']) {
   if (k?.european_aqi == null) return '';
   const p = pollen(k),
-    t = `PM2.5 ${Math.round(k.pm2_5 ?? 0)} µg/m³` + (p ? L(' · pollen: ') + p.ad + ` (${p.sev})` : '');
+    t = `PM2.5 ${Math.round(k.pm2_5 ?? 0)} µg/m³` + (p ? L(' · pollen: ') + p.name + ` (${p.sev})` : '');
   const name = aqiName(k.european_aqi); // a long word (Polish "Umiarkowana") does not fit a 78 px tile: that tile takes two columns
   return (
     `<span title="${esc(t)}"${name.length > 9 ? ' style="grid-column:span 2"' : ''}><small>${L('Air quality')}</small><b>${name}</b></span>` +
-    (p && p.v >= 10 ? `<span title="${esc(p.ad)}"><small>${L('Pollen')}</small><b>${esc(p.sev)}</b></span>` : '')
+    (p && p.v >= 10 ? `<span title="${esc(p.name)}"><small>${L('Pollen')}</small><b>${esc(p.sev)}</b></span>` : '')
   );
 }
 // Weather extra (when the card is large): details, 24-hour curve, 7-day forecast. A block is skipped if an old cache lacks its fields.

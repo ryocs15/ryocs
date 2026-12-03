@@ -77,4 +77,4 @@ esit(
   }),
 );
 esit('proper names in the page stay', q('#aDil').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
-dogru('the theme list has the other Light', THEMES[''].ad === L('Light@theme'));
+dogru('the theme list has the other Light', THEMES[''].name === L('Light@theme'));

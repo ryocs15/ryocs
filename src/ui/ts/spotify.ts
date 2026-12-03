@@ -25,7 +25,7 @@ export const playerButton = (c: string) =>
   `<button class="rb" data-c="${c}" aria-label="${PLAYER_NAMES[c]}" title="${PLAYER_NAMES[c]}"><svg viewBox="0 0 24 24"><path d="${PLAYER_ICONS[c]}"/></svg></button>`;
 export const minSec = (ms: number) => ((ms / 6e4) | 0) + ':' + pad2(((ms / 1e3) | 0) % 60);
 export let spLastHtml = '',
-  spPos: { p: number; d: number; t: number; on: boolean; son?: number } | null = null,
+  spPos: { p: number; d: number; t: number; on: boolean; ended?: number } | null = null,
   volumeHold = 0,
   spAskedAt = 0;
 export async function spotify(error?: boolean | string) {
@@ -61,7 +61,7 @@ export function drawSpotify(r: Reply, error?: boolean | string) {
     subText = it ? (it.artists || []).map((a: { name: string }) => a.name).join(', ') || it.show?.name || '' : '';
   const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || '') ? it.external_urls.spotify : '';
   spState = v
-    ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || 'off', cihaz: v.device?.name || '', url }
+    ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || 'off', device: v.device?.name || '', url }
     : null;
   spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
   $('[data-kart=spotify]')!.classList.toggle('calar', !!spPos?.on); // sound wave in the title
@@ -130,17 +130,17 @@ export function drawProgress() {
   s.ariaValueNow = Math.round(p / 1e3) as unknown as string;
   s.ariaValueText = minSec(p);
   // the track ends before the next 5 s poll: ask once right after it, so the next track shows at once
-  if (spPos.on && spPos.d && p >= spPos.d && !spPos.son) {
-    spPos.son = 1;
+  if (spPos.on && spPos.d && p >= spPos.d && !spPos.ended) {
+    spPos.ended = 1;
     setTimeout(() => isHidden() || spotify(), 900);
   }
 }
 // Device line: device name, shuffle and repeat; a click (or right-click on the card) opens the player menu
-export let spState: { shuffle: boolean; repeat: string; cihaz: string; url: string } | null = null;
+export let spState: { shuffle: boolean; repeat: string; device: string; url: string } | null = null;
 export const spDeviceText = () =>
   spState
     ? [
-        spState.cihaz,
+        spState.device,
         spState.shuffle && L('shuffle'),
         spState.repeat === 'track' ? L('repeat: track') : spState.repeat === 'context' && L('repeat'),
       ]
@@ -191,7 +191,7 @@ type SpSeekEx = typeof spSeek & { t?: ReturnType<typeof setTimeout> };
 export function spSeek(ms: number) {
   if (!spPos?.d) return;
   ms = Math.max(0, Math.min(spPos.d - 1000, Math.round(ms)));
-  spPos = { ...progressNow(), p: ms, son: 0 };
+  spPos = { ...progressNow(), p: ms, ended: 0 };
   drawProgress();
   clearTimeout((spSeek as SpSeekEx).t);
   (spSeek as SpSeekEx).t = setTimeout(() => spCommand('seek', { ms }), 400); // a held arrow key: one request, not 30 a second

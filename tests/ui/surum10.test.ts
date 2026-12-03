@@ -32,7 +32,7 @@ dogru(
   ['nane', 'seftali', 'okyanus', 'erik'].every(
     (v) =>
       q(`#aTemaDiger [data-v="${v}"], #aTemaDiger [data-t="${v}"]`) ||
-      q('#aTemaDiger').innerHTML.includes(THEMES[v].ad),
+      q('#aTemaDiger').innerHTML.includes(THEMES[v].name),
   ),
 );
 const kat = [...document.querySelectorAll('.ayNav [data-b]')].map((b) => b.dataset.b);

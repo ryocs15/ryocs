@@ -36,7 +36,7 @@ export async function pinHash(pin: string, salt: string) {
 export const pinMatches = async (pin: string) =>
   !!setting('pin') && (await pinHash(pin, setting('pin')!.tuz)) === setting('pin')!.oz;
 export async function askPin(title: string) {
-  const v = await askForm(title, [{ ad: L('Current PIN'), tip: 'pin', zorunlu: true }], L('Continue'));
+  const v = await askForm(title, [{ label: L('Current PIN'), type: 'pin', required: true }], L('Continue'));
   if (!v) return false;
   if (await pinMatches(v[0])) return true;
   toast(L('Wrong PIN'));
@@ -50,7 +50,7 @@ export function lockScreen() {
     if (d.id !== 'kilit') {
       d.classList.remove('kapan');
       d.close();
-      d.bitti?.('');
+      d.onDone?.('');
     }
   locked = true;
   $('#kilitB').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('ad'));
@@ -95,8 +95,8 @@ export function initProfile() {
     const v = await askForm(
       L('Set PIN'),
       [
-        { ad: L('New PIN (4–8 digits)'), tip: 'pin', zorunlu: true },
-        { ad: L('Repeat new PIN'), tip: 'pin', zorunlu: true },
+        { label: L('New PIN (4–8 digits)'), type: 'pin', required: true },
+        { label: L('Repeat new PIN'), type: 'pin', required: true },
       ],
       L('Save'),
       L('If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.'),

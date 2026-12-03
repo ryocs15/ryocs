@@ -72,7 +72,7 @@ export function eventDetails(i: number) {
           )
         : L('<button class="btn tehb" data-sil="tek">Delete</button>');
   const d =
-    openWindow(`<div class="ic"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>
+    openWindow(`<div class="ic"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="aciklama">${esc(description.trim())}</div>` : ''}
     <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
@@ -118,14 +118,14 @@ export async function editEvent(e: CalEvent) {
           ),
         );
   const fields: Field[] = [
-    { ad: L('Title'), v: e.summary || '', zorunlu: 1 },
-    { ad: L('Date'), tip: 'date', v: dayStr(z), zorunlu: 1 },
-    { ad: L('Time (empty for all day)'), tip: 'time', v: allDay ? '' : time24(z) },
+    { label: L('Title'), v: e.summary || '', required: 1 },
+    { label: L('Date'), type: 'date', v: dayStr(z), required: 1 },
+    { label: L('Time (empty for all day)'), type: 'time', v: allDay ? '' : time24(z) },
   ];
   if (e.recurringEventId)
     fields.push({
-      ad: L('Apply to'),
-      secenek: {
+      label: L('Apply to'),
+      options: {
         tek: L('Only this one'),
         seri: L('All repeats (title only)'),
       },
@@ -164,24 +164,24 @@ export async function addSpecialDay(day?: string | null) {
     L('Add important date'),
     [
       {
-        ad: L('Type'),
-        secenek: {
+        label: L('Type'),
+        options: {
           dogum: L('🎂 Birthday'),
           yildonumu: L('💐 Anniversary'),
           onemli: L('⭐ Important day'),
         },
         v: 'dogum',
       },
-      { ad: L('Who / what'), zorunlu: 1, ipucu: L('e.g. Alex') },
+      { label: L('Who / what'), required: 1, hint: L('e.g. Alex') },
       {
-        ad: L('Date (if you know the birth or start year, pick it; the age is calculated automatically)'),
-        tip: 'date',
+        label: L('Date (if you know the birth or start year, pick it; the age is calculated automatically)'),
+        type: 'date',
         v: day || dayStr(new Date()),
-        zorunlu: 1,
+        required: 1,
       },
       {
-        ad: L('Repeat'),
-        secenek: { yil: L('Every year'), bir: L('Only once') },
+        label: L('Repeat'),
+        options: { yil: L('Every year'), bir: L('Only once') },
         v: 'yil',
       },
     ],

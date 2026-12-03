@@ -88,8 +88,8 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
       const g = i === 6 ? screenData!.today : dayStr(d);
       return {
         g,
-        ad: d.toLocaleDateString(LOC, { weekday: 'short' }),
-        uzun: d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }),
+        name: d.toLocaleDateString(LOC, { weekday: 'short' }),
+        long: d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }),
         t: countOf(g).reduce((t, x) => t + x[1], 0),
       };
     }),
@@ -113,7 +113,7 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
     diff = total - average;
   setHtml(
     '#ekran',
-    `<div class="ekTop${reached && !screenDay ? ' asti' : ''}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.uzun) : L('today')}</small></div>` +
+    `<div class="ekTop${reached && !screenDay ? ' asti' : ''}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.long) : L('today')}</small></div>` +
       (totalLimit && !screenDay
         ? `<div class="ekSn ${state}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * todayTotal) / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(' · limit reached') : ''}</small></div>`
         : '') +
@@ -128,7 +128,7 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
         : screenDay
           ? L('<p class="m">Nothing measured that day.</p>')
           : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) +
-      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? 'bu' : ''}" aria-pressed="${g === shown}" style="height:${Math.max(6, (100 * g.t) / maxDay)}%" title="${g.ad}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
+      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? 'bu' : ''}" aria-pressed="${g === shown}" style="height:${Math.max(6, (100 * g.t) / maxDay)}%" title="${g.name}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.long)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
       (average
         ? `<small class="ekOrt">${L('Daily avg. ') + screenDuration(average)}${total && Math.abs(diff) >= 60 ? ' · ' + (diff > 0 ? Lf('{0} above average', screenDuration(diff)) : Lf('{0} below average', screenDuration(-diff))) : ''}</small>`
         : '') +
@@ -197,8 +197,8 @@ export function saveTotalLimit(min: number) {
 export async function askTotalLimit() {
   const min = +setting('ekranToplam')! || 360,
     v = await askForm(L('Daily total screen time limit'), [
-      { ad: L('Hours'), tip: 'number', v: Math.floor(min / 60) },
-      { ad: L('Minutes'), tip: 'number', v: min % 60 },
+      { label: L('Hours'), type: 'number', v: Math.floor(min / 60) },
+      { label: L('Minutes'), type: 'number', v: min % 60 },
     ]);
   if (!v) return;
   const m = Math.round(Math.max(0, +v[0] || 0) * 60 + Math.max(0, +v[1] || 0));
@@ -240,7 +240,7 @@ export function screenTimeMenu(x: number, y: number, p: string) {
         s[p] ? L('Change daily limit…') : L('Set a daily limit…'),
         async () => {
           const v = await askForm(esc(p) + L(': daily limit'), [
-              { ad: L('Minutes'), tip: 'number', v: s[p] || 60, zorunlu: true },
+              { label: L('Minutes'), type: 'number', v: s[p] || 60, required: true },
             ]),
             min = Math.round(+v?.[0]!);
           if (v && min > 0) saveAppLimit(p, Math.min(1440, min));
@@ -253,7 +253,7 @@ export function screenTimeMenu(x: number, y: number, p: string) {
       [
         L('Rename…'),
         async () => {
-          const v = await askForm(L('Program name'), [{ ad: L('Name'), v: p }]);
+          const v = await askForm(L('Program name'), [{ label: L('Name'), v: p }]);
           if (v) renameApp(p, v[0]);
         },
       ],

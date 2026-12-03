@@ -111,7 +111,7 @@ export const appMenu = (x: number, y: number, i: number) => {
     [
       L('Rename…'),
       async () => {
-        const v = await askForm(L('Rename'), [{ ad: L('Name'), v: u.ad, zorunlu: 1 }]);
+        const v = await askForm(L('Rename'), [{ label: L('Name'), v: u.ad, required: 1 }]);
         if (v?.[0]) {
           u.ad = v[0].slice(0, 60);
           drawApps();
@@ -160,7 +160,7 @@ export const appMenu = (x: number, y: number, i: number) => {
 // Add dialog: pick a desktop shortcut or find a file with Browse
 export async function addApps() {
   const d = openWindow(
-    `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
+    `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
     true,
   );
   const known = new Set(S.uygulamalar.map((u) => u.yol.toLocaleLowerCase(LOC))),

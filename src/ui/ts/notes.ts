@@ -17,15 +17,15 @@ export function drawNotes() {
           `<button class="sek" data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`,
       )
       .join('') +
-    `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.arti)}</button>`;
+    `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.plus)}</button>`;
   $('#not').value = S.notlar[S.aktifNot].metin;
   drawNoteCount();
   drawNoteList();
 }
 // On a wide card a note list on the left (name + first line) instead of tabs
 export const noteFirstLine = () => S.aktifNot + '|' + S.notlar[S.aktifNot].metin.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
-export const drawNoteList: (() => string) & { ilk?: string } = () => (
-  (drawNoteList.ilk = noteFirstLine()),
+export const drawNoteList: (() => string) & { first?: string } = () => (
+  (drawNoteList.first = noteFirstLine()),
   ($('#nliste').innerHTML =
     S.notlar
       .map(
@@ -69,7 +69,7 @@ export const selectNote = (i: number) => {
 };
 export async function renameNote(i: number) {
   const n = S.notlar[i],
-    v = await askForm(L('Note name'), [{ ad: L('Name'), v: n.ad, zorunlu: 1 }]);
+    v = await askForm(L('Note name'), [{ label: L('Name'), v: n.ad, required: 1 }]);
   if (v?.[0]) {
     n.ad = v[0].slice(0, 40);
     drawNotes();
@@ -183,7 +183,7 @@ export function initNotes() {
       n.t = Date.now();
       save();
       drawNoteCount();
-      if (noteFirstLine() !== drawNoteList.ilk) drawNoteList();
+      if (noteFirstLine() !== drawNoteList.first) drawNoteList();
     }
   };
   // execCommand('insertText') is used so Ctrl+Z can undo it

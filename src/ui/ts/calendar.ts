@@ -127,9 +127,9 @@ export function viewRange(r = viewDate) {
   if (calendarView === 'ay') {
     const start = new Date(r.getFullYear(), r.getMonth(), 1);
     return {
-      bas: start,
-      son: new Date(r.getFullYear(), r.getMonth() + 1, 1),
-      baslik: start.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }),
+      start,
+      end: new Date(r.getFullYear(), r.getMonth() + 1, 1),
+      title: start.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }),
     };
   }
   const start = new Date(r);
@@ -140,9 +140,9 @@ export function viewRange(r = viewDate) {
   lastDay.setDate(lastDay.getDate() - 1);
   const monthName = (d: Date) => d.toLocaleDateString(LOC, { month: 'long' });
   return {
-    bas: start,
-    son: end,
-    baslik:
+    start,
+    end,
+    title:
       start.getMonth() === lastDay.getMonth()
         ? `${start.getDate()} – ${lastDay.getDate()} ${monthName(lastDay)} ${lastDay.getFullYear()}`
         : `${start.getDate()} ${monthName(start)} – ${lastDay.getDate()} ${monthName(lastDay)} ${lastDay.getFullYear()}`,
@@ -156,7 +156,7 @@ export const shiftDate = (r: Date, n: number) => {
   return r;
 };
 export function drawGrid() {
-  const { bas: start } = viewRange(),
+  const { start } = viewRange(),
     today = dayStr(new Date()),
     selected = selectedDate && dayStr(selectedDate),
     g = $('#grid');
@@ -259,7 +259,7 @@ export async function fetchCalendar(start: Date, end: Date, force?: boolean) {
   } else if (r.status === 'no_credentials' || r.status === 'not_connected') {
     calendarCache.clear();
     saveCalendarCache();
-  } else if (c) return { ...c.r, eski: true }; // network error: keep showing the last known data
+  } else if (c) return { ...c.r, stale: true }; // network error: keep showing the last known data
   return r;
 }
 export let calendarWarned = false;
@@ -270,7 +270,7 @@ export const reloadCalendar = () => {
   return loadCalendar(true);
 }; // after add/delete/connect
 export async function loadCalendar(force?: boolean) {
-  const { bas: start, son: end, baslik: title } = viewRange(),
+  const { start, end, title } = viewRange(),
     request = calendarView + start.getTime(),
     c = calendarCache.get(rangeKey(start, end));
   $('#ayad').textContent = title;
@@ -284,9 +284,9 @@ export async function loadCalendar(force?: boolean) {
     }
   }
   const r = await fetchCalendar(start, end, force);
-  if (calendarView + viewRange().bas.getTime() !== request) return; // the view changed in the meantime
+  if (calendarView + viewRange().start.getTime() !== request) return; // the view changed in the meantime
   $('#olay').classList.remove('yukleniyor');
-  if (r.eski) {
+  if (r.stale) {
     if (!calendarWarned) toast(L('Internet is slow or offline: showing the last known calendar'));
     calendarWarned = true;
     return;
@@ -296,7 +296,7 @@ export async function loadCalendar(force?: boolean) {
   // neighbouring periods: open without waiting when going forward/back
   for (const n of [-1, 1]) {
     const a = viewRange(shiftDate(new Date(viewDate), n));
-    if (!calendarCache.has(rangeKey(a.bas, a.son))) fetchCalendar(a.bas, a.son);
+    if (!calendarCache.has(rangeKey(a.start, a.end))) fetchCalendar(a.start, a.end);
   }
 }
 export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
@@ -325,7 +325,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
     .filter(([e]) => new Date(eventDays(e).at(-1) + 'T00:00') >= todayStart || start > todayStart || end <= todayStart); // periods that started but have not ended too
   el.innerHTML =
     L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') +
-    SVG(ICONS.arti) +
+    SVG(ICONS.plus) +
     L('Important date</button></h2>') +
     (missingPermission
       ? L(
@@ -350,7 +350,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
 export function goMonth(n: number, target?: Date | string | number) {
   // hedef: go to that day's month / week (keyboard)
-  const old = viewRange().bas.getTime();
+  const old = viewRange().start.getTime();
   if (target) {
     viewDate = new Date(target);
     viewDate.setHours(0, 0, 0, 0);
@@ -360,7 +360,7 @@ export function goMonth(n: number, target?: Date | string | number) {
   } else shiftDate(viewDate, n);
   selectedDate = null;
   const g = $('#grid'),
-    direction = Math.sign(viewRange().bas.getTime() - old);
+    direction = Math.sign(viewRange().start.getTime() - old);
   if (direction) {
     g.style.setProperty('--dx', direction * 16 + 'px');
     g.classList.remove('kay');

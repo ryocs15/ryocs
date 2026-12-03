@@ -55,90 +55,90 @@ function translateStatic(root: Element) {
     for (const k of ['title', 'aria-label', 'placeholder', 'alt'])
       if (e.hasAttribute(k)) e.setAttribute(k, c(e.getAttribute(k)!));
 }
-// Themes in one place: r = [background, light shadow, dark shadow, text, muted text, line, accent]; k: dark; cz: glass background; ek: extra variables.
+// Themes in one place: r = [background, light shadow, dark shadow, text, muted text, line, accent]; k: dark; glass: glass background; vars: extra variables.
 // '' (Light) and dark (Dark) are the base themes and come from the :root rules in CSS; the rules of the others are generated here.
 // Contrast (tests/ui/erisim.test.ts): text ≥ 7:1, muted text ≥ 4.5:1 on the background and the glass background, focus ring ≥ 3:1.
 interface Theme {
-  ad: string;
+  name: string;
   k?: number;
   r: string[];
-  cz?: string;
-  ek?: string;
+  glass?: string;
+  vars?: string;
 }
 var THEMES: Record<string, Theme> = {
-  '': { ad: L('Light@theme'), r: ['#e9eaec', '#fff', '#c5c7cc', '#4a4d55', '#65686f', '#dcdde1', '#8fb996'] },
+  '': { name: L('Light@theme'), r: ['#e9eaec', '#fff', '#c5c7cc', '#4a4d55', '#65686f', '#dcdde1', '#8fb996'] },
   dark: {
-    ad: L('Dark'),
+    name: L('Dark'),
     k: 1,
     r: ['#2a2d32', '#363a41', '#1c1e22', '#d9dbe0', '#959aa3', '#3a3e45', '#8fb996'],
   },
   kum: {
-    ad: L('Sand'),
+    name: L('Sand'),
     r: ['#ece6dc', '#fffaf2', '#cfc6b6', '#4d463c', '#6d6355', '#ddd5c7', '#c98b55'],
-    cz: '#ebe4d8',
+    glass: '#ebe4d8',
   },
   buz: {
-    ad: L('Ice'),
+    name: L('Ice'),
     r: ['#e4ebf2', '#fbfdff', '#c3ccd8', '#3f4a57', '#5d6978', '#d3dce6', '#5f95c9'],
-    cz: '#e3eaf3',
+    glass: '#e3eaf3',
   },
   adacayi: {
-    ad: L('Sage'),
+    name: L('Sage'),
     r: ['#e3e9e2', '#fafdf9', '#c3cdc2', '#3f4a40', '#5d695d', '#d3dbd2', '#5e9468'],
-    cz: '#e2e9e1',
+    glass: '#e2e9e1',
   },
   lavanta: {
-    ad: L('Lavender'),
+    name: L('Lavender'),
     r: ['#e8e5ef', '#fdfcff', '#c9c4d6', '#49445a', '#686279', '#dad6e4', '#9a85c9'],
-    cz: '#e7e3ef',
+    glass: '#e7e3ef',
   },
   gul: {
-    ad: L('Rose'),
+    name: L('Rose'),
     r: ['#efe4e4', '#fffafa', '#d2c3c3', '#574547', '#736062', '#e1d3d3', '#c27b88'],
-    cz: '#eee2e3',
+    glass: '#eee2e3',
   },
   nane: {
-    ad: L('Mint'),
+    name: L('Mint'),
     r: ['#e2eeea', '#fafffd', '#c1d2cc', '#38494a', '#576a68', '#d0e0da', '#3f9d8a'],
-    cz: '#e1ede9',
+    glass: '#e1ede9',
   },
   seftali: {
-    ad: L('Peach'),
+    name: L('Peach'),
     r: ['#f1e6df', '#fffaf6', '#d6c5ba', '#54453c', '#725f53', '#e4d5cb', '#e08e6d'],
-    cz: '#f0e4dc',
+    glass: '#f0e4dc',
   },
   kontrast: {
-    ad: L('High contrast'),
+    name: L('High contrast'),
     r: ['#eceef1', '#fff', '#a9aeb8', '#15171b', '#383c44', '#9aa0aa', '#2f6fb3'],
-    ek: '--kr:#a8392f;--ma:#2f6fb3',
+    vars: '--kr:#a8392f;--ma:#2f6fb3',
   },
   gece: {
-    ad: L('Midnight blue'),
+    name: L('Midnight blue'),
     k: 1,
     r: ['#252b38', '#2f3646', '#1a1f29', '#d8deea', '#9aa4b8', '#343c4d', '#7fb0e6'],
   },
   orman: {
-    ad: L('Forest'),
+    name: L('Forest'),
     k: 1,
     r: ['#232a26', '#2c3530', '#19201c', '#d6e0d9', '#96a59c', '#313b35', '#8fb996'],
   },
   kahve: {
-    ad: L('Coffee'),
+    name: L('Coffee'),
     k: 1,
     r: ['#2d2723', '#38302b', '#211c19', '#e6dcd3', '#ab9c8f', '#3d342e', '#d08c5e'],
   },
   grafit: {
-    ad: L('Graphite'),
+    name: L('Graphite'),
     k: 1,
     r: ['#1c1d20', '#25272b', '#121315', '#e4e5e8', '#9a9da5', '#2a2c31', '#d6d8dd'],
   },
   okyanus: {
-    ad: L('Ocean'),
+    name: L('Ocean'),
     k: 1,
     r: ['#1f2b31', '#29373e', '#151e22', '#d5e3e8', '#93a9b1', '#2c3a41', '#5cc0c7'],
   },
   erik: {
-    ad: L('Plum'),
+    name: L('Plum'),
     k: 1,
     r: ['#2b2330', '#362c3c', '#1e1822', '#e6dbe9', '#ab9cb1', '#3a3040', '#c58fd6'],
   },
@@ -152,7 +152,7 @@ document.head.insertAdjacentHTML(
       .map(([v, t]) => {
         const [bg, light, dark, textColor, muted, line, accent] = t.r,
           accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
-        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--ye:${accent};--yeT:${accent};--pk:${accentRgb}${t.cz ? ';--cz:' + t.cz : ''}${t.ek ? ';' + t.ek : ''}}`;
+        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--ye:${accent};--yeT:${accent};--pk:${accentRgb}${t.glass ? ';--cz:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
       })
       .join('') +
     '</style>',

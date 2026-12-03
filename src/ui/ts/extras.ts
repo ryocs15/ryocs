@@ -137,11 +137,11 @@ export const placeToday = (w: Weather) => placeTime(w).slice(0, 10);
 // the city the weather card shows, with its name (the main city's too, so every city looks the same)
 export const topPlace = () => {
   const w = shownWeather();
-  return { w, ad: String(w?.city || '') };
+  return { w, name: String(w?.city || '') };
 };
 export function drawClockExtra() {
   const n = new Date() as DateN,
-    { w, ad: name } = topPlace(),
+    { w, name } = topPlace(),
     d = w?.daily;
   let h = '';
   const sunrise = (d?.sunrise?.[0] && placeInstant(w, d.sunrise[0])) as DateN,
