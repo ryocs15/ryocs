@@ -102,7 +102,7 @@ enum AppEvent {
     Toggle, // shortcut: show/hide
     Show(bool), // true: bring to front; false: show only if still hidden
     Dark(bool),   // the title bar should match the theme
-    Window(String), // from our own title bar: surukle | kucult | buyut | kapat | boyut:<direction>
+    Window(String), // from our own title bar: drag | minimize | maximize | close | resize:<direction>
 }
 static PROXY: Mutex<Option<tao::event_loop::EventLoopProxy<AppEvent>>> = Mutex::new(None);
 fn post_event(o: AppEvent) {
@@ -2903,9 +2903,9 @@ fn main() {
         // Without this Chromium wakes chained timers only once a minute after 5 minutes hidden.
         .with_additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling --disable-background-timer-throttling")
         .with_ipc_handler(|r| match r.body().as_str() {
-            "hazir" => post_event(AppEvent::Show(false)),
-            "koyu" => post_event(AppEvent::Dark(true)),
-            "acik" => post_event(AppEvent::Dark(false)),
+            "ready" => post_event(AppEvent::Show(false)),
+            "dark" => post_event(AppEvent::Dark(true)),
+            "light" => post_event(AppEvent::Dark(false)),
             m if m.len() < 20 => post_event(AppEvent::Window(m.into())),
             _ => {}
         })
@@ -2987,16 +2987,16 @@ fn main() {
             Event::UserEvent(AppEvent::Window(k)) => {
                 use tao::window::ResizeDirection as Y;
                 match k.as_str() {
-                    "surukle" => drop(window.drag_window()),
-                    "kucult" => window.set_minimized(true),
-                    "buyut" => window.set_maximized(!window.is_maximized()),
-                    "kapat" => {
+                    "drag" => drop(window.drag_window()),
+                    "minimize" => window.set_minimized(true),
+                    "maximize" => window.set_maximized(!window.is_maximized()),
+                    "close" => {
                         save_window(&window);
                         hide();
                         webview.evaluate_script("kapandi()").ok();
                     }
                     b if !window.is_maximized() => {
-                        let y = match b.strip_prefix("boyut:") {
+                        let y = match b.strip_prefix("resize:") {
                             Some("n") => Y::North, Some("s") => Y::South, Some("e") => Y::East, Some("w") => Y::West,
                             Some("ne") => Y::NorthEast, Some("nw") => Y::NorthWest, Some("se") => Y::SouthEast, Some("sw") => Y::SouthWest,
                             _ => return,
@@ -3017,7 +3017,7 @@ fn main() {
                         webview.evaluate_script("window.gizlendi&&gizlendi(false)").ok(); // the page redraws and polls again
                     }
                 }
-                webview.evaluate_script(&format!("window.pencereDurum&&pencereDurum({})", window.is_maximized())).ok();
+                webview.evaluate_script(&format!("window.windowState&&windowState({})", window.is_maximized())).ok();
             }
             _ => {}
         }

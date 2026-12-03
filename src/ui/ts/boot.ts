@@ -1,5 +1,5 @@
 // Language: Settings → Language and region (kept in localStorage so it is known before the data loads); otherwise the Windows language if it is one of these, English otherwise.
-const DIL = (() => {
+const LANG = (() => {
   const D = ['tr', 'en', 'pl', 'es'];
   try {
     const d = localStorage.dil;
@@ -10,44 +10,44 @@ const DIL = (() => {
 })();
 // Country: Windows "Country or region" (filled in by the server); otherwise (opened as a file) Turkey in Turkish, the browser's region in English. The language only says which words to use,
 // the country decides currency, °C/°F, holidays, 12/24 h clock and the first day of the week (an English user in Germany gets en-DE).
-const BOLGE = (() => {
+const REGION = (() => {
   const b = '__REGION__';
-  return /^[A-Z]{2}$/.test(b) ? b : DIL === 'tr' ? 'TR' : (navigator.language.split('-')[1] || 'US').toUpperCase();
+  return /^[A-Z]{2}$/.test(b) ? b : LANG === 'tr' ? 'TR' : (navigator.language.split('-')[1] || 'US').toUpperCase();
 })();
 // src/lang/<language>.json, keyed by the English text (the server fills in the placeholder below); English has none and a missing text shows in English
-const SOZ = (() => {
+const DICT = (() => {
   try {
-    return __DICT__[DIL] || {};
+    return __DICT__[LANG] || {};
   } catch {
     return {};
   }
 })();
 // Ln: a text after the number n. en is the plural, en1 the English singular when it differs; the dictionaries keep
 // the other forms as "<English>#one" (Spanish 1 tarea, Polish 1 zadanie) and "#few"/"#many" (Polish 2 zadania, 5 zadań); Turkish has one form.
-const PLR = new Intl.PluralRules(DIL);
+const PLURALS = new Intl.PluralRules(LANG);
 // "Clear@sky": two translations of one English text; the key keeps the context, the English shown does not
-const lookup = (en: string): string => SOZ[en] ?? en.replace(/@[a-z]+$/, '');
+const lookup = (en: string): string => DICT[en] ?? en.replace(/@[a-z]+$/, '');
 const L = lookup,
   Ln = (en: string, n: number, en1?: string): string => {
-    const c = PLR.select(n);
-    return SOZ[en + '#' + c] || SOZ[en] || (c === 'one' && en1) || lookup(en);
+    const c = PLURALS.select(n);
+    return DICT[en + '#' + c] || DICT[en] || (c === 'one' && en1) || lookup(en);
   },
   Lf = (en: string, ...a: (string | number | null | undefined)[]): string =>
     lookup(en).replace(/\{(\d)\}/g, (_: string, i: string) => a[i as unknown as number] as string),
-  yz = (x: number | string): string => (DIL === 'tr' ? '%' + x : x + '%'),
+  pct = (x: number | string): string => (LANG === 'tr' ? '%' + x : x + '%'),
   LOC = (() => {
     try {
-      return new Intl.Locale(DIL + '-' + BOLGE).toString();
+      return new Intl.Locale(LANG + '-' + REGION).toString();
     } catch {
-      return DIL === 'tr' ? 'tr-TR' : 'en-US';
+      return LANG === 'tr' ? 'tr-TR' : 'en-US';
     }
   })();
-document.documentElement.lang = DIL;
+document.documentElement.lang = LANG;
 // The text written in index.html (and its title/aria-label/placeholder/alt) is English: the whole text is the key
 function translateStatic(root: Element) {
   const c = (v: string) => {
     const t = v.trim();
-    return t && SOZ[t] ? v.replace(t, () => SOZ[t]) : v;
+    return t && DICT[t] ? v.replace(t, () => DICT[t]) : v;
   };
   for (const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); w.nextNode();)
     w.currentNode.nodeValue = c(w.currentNode.nodeValue!);
@@ -65,7 +65,7 @@ interface Theme {
   cz?: string;
   ek?: string;
 }
-var TEMALAR: Record<string, Theme> = {
+var THEMES: Record<string, Theme> = {
   '': { ad: L('Light@theme'), r: ['#e9eaec', '#fff', '#c5c7cc', '#4a4d55', '#65686f', '#dcdde1', '#8fb996'] },
   dark: {
     ad: L('Dark'),
@@ -147,12 +147,12 @@ var TEMALAR: Record<string, Theme> = {
 document.head.insertAdjacentHTML(
   'beforeend',
   '<style>' +
-    Object.entries(TEMALAR)
+    Object.entries(THEMES)
       .filter(([v]) => v && v !== 'dark')
       .map(([v, t]) => {
-        const [bg, hi, lo, tx, mu, ln, ye] = t.r,
-          pk = [1, 3, 5].map((i) => parseInt(ye.slice(i, i + 2), 16)).join(' ');
-        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${hi};--lo:${lo};--tx:${tx};--mu:${mu};--ln:${ln};--ye:${ye};--yeT:${ye};--pk:${pk}${t.cz ? ';--cz:' + t.cz : ''}${t.ek ? ';' + t.ek : ''}}`;
+        const [todayStr, light, dark, textColor, muted, line, accent] = t.r,
+          accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
+        return `:root:root[data-palet=${v}]{--bg:${todayStr};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--ye:${accent};--yeT:${accent};--pk:${accentRgb}${t.cz ? ';--cz:' + t.cz : ''}${t.ek ? ';' + t.ek : ''}}`;
       })
       .join('') +
     '</style>',

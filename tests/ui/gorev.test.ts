@@ -5,7 +5,7 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // Thursday 2026-11-19, 10:30
 const an = new Date(2026, 10, 19, 10, 30);
 const c = (m: any) => {
-  const r = R.gorevCoz(m, an);
+  const r = R.parseTask(m, an);
   return [r.t, r.due || null];
 };
 esit('tomorrow with a time', c('Dişçi yarın 15:00'), ['Dişçi', '2026-11-20T15:00']);
@@ -38,12 +38,12 @@ esit('added with a reminder', [R.S.todos.length - n0, t.t, !!t.due], [1, 'Fatura
 // snooze
 t.due = '2026-01-01T08:00';
 t.n = true;
-R.ertele(t, 'yarin');
+R.snooze(t, 'yarin');
 const y = new Date();
 y.setDate(y.getDate() + 1);
-esit('snoozed to tomorrow, same time, reminds again', [t.due, t.n], [R.gunStr(y) + 'T08:00', undefined]);
+esit('snoozed to tomorrow, same time, reminds again', [t.due, t.n], [R.dayStr(y) + 'T08:00', undefined]);
 const once = Date.now();
-R.ertele(t, 'saat');
+R.snooze(t, 'saat');
 dogru('an hour later', Math.abs(+new Date(t.due) - once - 36e5) < 6e4);
 // complete all: counted for the 7-day chart
 R.S.todos = [
@@ -52,10 +52,10 @@ R.S.todos = [
   { t: 'c', d: false },
   { t: 'd', d: false, tek: 'gun', due: '2030-01-01T09:00' },
 ];
-const g = R.gunStr(new Date()),
+const g = R.dayStr(new Date()),
   b0 = R.S.biten[g] || 0;
-R.set({ sekme: 'gorev' });
-R.ciz();
+R.set({ taskTab: 'gorev' });
+R.drawTasks();
 q('#tmenu').click();
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Tümünü tamamla').click();

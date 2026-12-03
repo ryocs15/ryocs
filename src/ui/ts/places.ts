@@ -1,8 +1,8 @@
-import { $, api, esc, tost } from './core';
+import { $, api, esc, toast } from './core';
 import { kapat, pencere, sor } from './dialog';
 import { kilitli } from './profile';
 import { hava, havaCiz, havaV } from './weather';
-import { A, S, kaydet } from './state';
+import { setting, S, save } from './state';
 import { katla } from './search';
 import { setters } from './test';
 import type { DialogEl, GeoItem, Place, Reply, Weather } from './types';
@@ -22,14 +22,14 @@ export const setHavaSehir = (v: string) => {
   }; // other modules assign through these (an imported binding is read-only)
 // Units: S.ayar.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.unit from the server).
 export const FAH = () => {
-  const b = A('birim');
+  const b = setting('birim');
   return b === 'f' || (!b && /-(US|LR|MM)$/i.test(LOC));
 };
 export const birimQ = (ilk?: boolean | number) => (FAH() ? (ilk ? '?' : '&') + 'unit=f' : '');
 export const hizB = (w: { unit?: string }) => (w.unit === 'f' ? ' mph' : L(' km/h')),
   yagisB = (w: { unit?: string }) => (w.unit === 'f' ? ' in' : ' mm');
 export const sehirler = () =>
-  (Array.isArray(A('sehirler')) ? (A('sehirler') as (Place | string)[]) : [])
+  (Array.isArray(setting('sehirler')) ? (setting('sehirler') as (Place | string)[]) : [])
     .map((s) => (typeof s === 'string' ? { ad: s } : s))
     .filter((y) => y && typeof y.ad === 'string' && y.ad.trim())
     .slice(0, 4);
@@ -108,7 +108,7 @@ export async function konumListe() {
       }
     };
   const sira = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.name.localeCompare(b.name, LOC)),
-    u0 = A('yerUlke') || 'TR';
+    u0 = setting('yerUlke') || 'TR';
   const d: DialogEl = pencere(
     `<form class="ic"><h1>${L('Pick from list')}</h1>` +
       [
@@ -165,7 +165,7 @@ export async function konumListe() {
   const id = await new Promise<string | null>((c) => (d.bitti = (v) => c(v === 'ok' ? sc.value || si.value : null)));
   if (!id) return null;
   S.ayar.yerUlke = su.value;
-  kaydet();
+  save();
   const r = await api('/api/places?id=' + encodeURIComponent(id));
   return r.status === 'ok' ? r.data : { hata: String(r.status) };
 }
@@ -173,20 +173,20 @@ export async function konumListe() {
 export async function listedenSec(ek?: boolean) {
   const y = await konumListe();
   if (!y) return;
-  if (y.hata) return tost(y.hata.slice(0, 120));
+  if (y.hata) return toast(y.hata.slice(0, 120));
   return ek ? ekSehirEkle(y) : konumKaydet(y);
 }
 export async function ekSehirEkle(y: Place) {
   const k = (x: Place) => katla(x.ad + '|' + (x.bolge || '')),
     l = sehirler();
   if (k(y) === k({ ad: havaV?.city || '', bolge: havaV?.region }) || l.some((x) => k(x) === k(y)))
-    return tost(L('Already in the list: ') + yerEtiket(y));
-  if (l.length >= 4) return tost(L('Up to 4 cities can be added'));
+    return toast(L('Already in the list: ') + yerEtiket(y));
+  if (l.length >= 4) return toast(L('Up to 4 cities can be added'));
   S.ayar.sehirler = [
-    ...(Array.isArray(A('sehirler')) ? (A('sehirler') as (Place | string)[]) : []),
+    ...(Array.isArray(setting('sehirler')) ? (setting('sehirler') as (Place | string)[]) : []),
     { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon },
   ];
-  kaydet();
+  save();
   await havaDiger(true);
 }
 // An older save keeps only the city name, and the weather took the first town with it (Köyceğiz → the one in Şırnak, not Muğla):
@@ -195,7 +195,7 @@ export async function ekSehirEkle(y: Place) {
 export const konumLog = (m: unknown) => api('/api/log', { message: 'place: ' + String(m).slice(0, 200) });
 export async function konumDenetle() {
   if (kilitli) return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
-  if (S && A('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
+  if (S && setting('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c = await api('/api/config');
   if (c.status !== 'ok') return konumLog('config error: ' + c.status);
   if (c.data.located !== false) return;
@@ -237,20 +237,20 @@ export async function sehirlerKaydet(v: any) {
   }
   if (ok.length) S.ayar.sehirler = ok;
   else delete S.ayar.sehirler;
-  kaydet();
+  save();
   havaDiger();
-  if (yok.length) tost(L('Could not add: ') + yok.join(', '));
+  if (yok.length) toast(L('Could not add: ') + yok.join(', '));
 }
 export async function sehirKaydet(sehir: string) {
   if (!sehir) return;
   const y = await yerSec(sehir);
   if (!y) return;
-  if (y.hata) return tost(y.hata.slice(0, 120));
+  if (y.hata) return toast(y.hata.slice(0, 120));
   return konumKaydet(y);
 }
 export async function konumKaydet(y: Place) {
   const r = await api('/api/config', { place: y });
-  tost(r.status === 'ok' ? L('Weather city: ') + yerEtiket(y) : String(r.status).slice(0, 120));
+  toast(r.status === 'ok' ? L('Weather city: ') + yerEtiket(y) : String(r.status).slice(0, 120));
   if (r.status === 'ok') await hava();
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

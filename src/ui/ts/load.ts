@@ -1,18 +1,18 @@
-import { acilisT } from './titlebar';
-import { $, K, adO, animMs, api, esc, onbSakla, onbYukle, setAdO } from './core';
+import { openedAt } from './titlebar';
+import { $, K, cachedName, animMs, api, esc, saveCache, loadCache, setCachedName } from './core';
 import { pencere, sor } from './dialog';
 import { kilitle, kilitli, profilCiz } from './profile';
 import { tick } from './clock';
 import { ileriAl, setSonGuncel, setUstSon } from './topbar';
 import { setGorunum, takvim } from './calendar';
 import { hava } from './weather';
-import { A, S, kaydet, kaydetSimdi, normal, setS } from './state';
+import { setting, S, save, saveNow, normal, setS } from './state';
 import { fromStored } from './stored';
-import { ciz } from './tasks';
-import { notCiz } from './notes';
+import { drawTasks } from './tasks';
+import { drawNotes } from './notes';
 import { hatirlat } from './reminders';
 import { ozet } from './summary';
-import { uygCiz } from './apps';
+import { drawApps } from './apps';
 import { linkCiz } from './links';
 import { ayarUygula } from './theme';
 import { ayarAc, ayarCiz, yedekAd } from './settings';
@@ -52,27 +52,27 @@ export async function veriKurtar(m: string) {
 export async function yukle() {
   const es = await api('/api/sync', { startup: true });
   setEsDurum(es.data?.status || ''); // if sync is off or fails, continue with the local data
-  const [r] = await Promise.all([api('/api/state'), onbYukle()]);
+  const [r] = await Promise.all([api('/api/state'), loadCache()]);
   if (r.status !== 'ok')
     veriKurtar(r.status); // S stays null: do not overwrite data that failed to load
   else {
     setS(normal(fromStored(r.data)));
-    if (adO !== (A('ad') || '')) {
-      setAdO(A('ad') || '');
-      onbSakla();
+    if (cachedName !== (setting('ad') || '')) {
+      setCachedName(setting('ad') || '');
+      saveCache();
     }
     profilCiz();
-    if (A('pin')) kilitle();
-    if (A('gorunum') === 'hafta') {
+    if (setting('pin')) kilitle();
+    if (setting('gorunum') === 'hafta') {
       setGorunum('hafta');
       takvim();
     }
     if (!odakGeri) O.kalan = sure('calisma'); // the work length is in the settings; a round restored from the last run keeps its time
     yerlesimUygula();
-    ciz();
-    notCiz();
+    drawTasks();
+    drawNotes();
     linkCiz();
-    uygCiz();
+    drawApps();
     ayarUygula();
     hatirlat();
     odakCiz();
@@ -84,13 +84,13 @@ export async function yukle() {
       K.classList.add('hazir');
       $('#acilis')!.classList.add('bitti');
       setTimeout(() => $('#acilis')!.remove(), 600);
-      if (S && A('ad') === undefined && !kilitli) adSor();
+      if (S && setting('ad') === undefined && !kilitli) adSor();
       else if (S && !kilitli) {
         esitleBildir();
         turGoster();
       }
     },
-    Math.max(0, (K.dataset.anim === 'off' ? 300 : 1700) - (performance.now() - acilisT)),
+    Math.max(0, (K.dataset.anim === 'off' ? 300 : 1700) - (performance.now() - openedAt)),
   );
 }
 export function adKaydet(a: string | null | undefined) {
@@ -98,17 +98,17 @@ export function adKaydet(a: string | null | undefined) {
     .trim()
     .slice(0, 40);
   S.ayar.ad = a;
-  setAdO(a);
-  onbSakla();
-  kaydet();
+  setCachedName(a);
+  saveCache();
+  save();
   tick();
   profilCiz();
 }
 // A few tips, once (S.ayar.tur); people updating from an older version see them once too
 export function turGoster() {
-  if (!S || A('tur') || kilitli || $('#sor').open) return;
+  if (!S || setting('tur') || kilitli || $('#sor').open) return;
   S.ayar.tur = 1;
-  kaydet();
+  save();
   pencere(
     `<div class="ic"><h1>${L('A few tips')}</h1><ul class="tur">${[
       L('Drag a card by its title to move it; drag the gap between cards to resize them.'),
@@ -170,5 +170,5 @@ export function initLoad() {
     spotify();
     if ($('#ayarlar').open) ayarCiz();
   }); // cards refresh after returning from the OAuth consent in the browser
-  addEventListener('pagehide', kaydetSimdi);
+  addEventListener('pagehide', saveNow);
 }

@@ -1,12 +1,12 @@
 import type { Replies, Reply } from './types';
-import { $, api, bildir, esc, gunStr } from './core';
-import { menu } from './menu';
+import { $, api, notify, esc, dayStr } from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
 import { ekYaz, sureYaz } from './extras';
-import { A, S, kaydet } from './state';
-import { gecisOynat } from './tasks';
+import { setting, S, save } from './state';
+import { playTransition } from './tasks';
 import { kartAcik } from './cards';
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
 // in the tray too while a daily limit is set. S.ayar.ekranGizli: programs left out; S.ayar.ekranSinir: {program: daily minutes}
@@ -16,7 +16,7 @@ export let ekranV: { days: Record<string, Record<string, number>>; today: string
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
 export const ekranSure = (s: number) => (s > 0 && s < 60 ? '<' + sureYaz(6e4) : sureYaz(s * 1e3));
 // S.ayar.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
-export const ekranAdi = (p: string) => A('ekranAd')?.[p] || p;
+export const ekranAdi = (p: string) => setting('ekranAd')?.[p] || p;
 export function ekranTopla(g: string) {
   const o: Record<string, number> = {};
   for (const [p, s] of Object.entries(ekranV!.days[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
@@ -27,7 +27,7 @@ export function ekranAdYaz(p: string, yeni: string) {
   yeni = String(yeni || '')
     .trim()
     .slice(0, 60);
-  const ad = { ...A('ekranAd') },
+  const ad = { ...setting('ekranAd') },
     asil = [
       ...new Set(
         Object.values(ekranV?.days || {})
@@ -40,8 +40,8 @@ export function ekranAdYaz(p: string, yeni: string) {
     else ad[k] = yeni;
   // the hide and the limit follow the row to its new name(s)
   const hedef = [...new Set(asil.map((k) => ad[k] || k))].filter((n) => n !== p),
-    sinir = { ...A('ekranSinir') },
-    gz = A('ekranGizli') || [];
+    sinir = { ...setting('ekranSinir') },
+    gz = setting('ekranGizli') || [];
   if (hedef.length) {
     if (sinir[p]) for (const n of hedef) sinir[n] ??= sinir[p];
     delete sinir[p];
@@ -57,14 +57,18 @@ export function ekranAdYaz(p: string, yeni: string) {
     }
   }
   S.ayar.ekranAd = ad;
-  kaydet();
+  save();
   ekranCiz();
 }
 export async function ekranAyar(sil?: boolean) {
   ekranCiz(await api('/api/screentime', { on: !!S && kartAcik('ekran'), ...(sil ? { delete: true } : {}) }));
 }
 export async function ekran() {
-  if (S && kartAcik('ekran') && (!gizliMi() || +A('ekranToplam')! > 0 || Object.keys(A('ekranSinir') || {}).length))
+  if (
+    S &&
+    kartAcik('ekran') &&
+    (!gizliMi() || +setting('ekranToplam')! > 0 || Object.keys(setting('ekranSinir') || {}).length)
+  )
     ekranCiz(await api('/api/screentime', {}));
 }
 export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
@@ -73,13 +77,13 @@ export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
     ekranV = r.data;
   }
   if (!ekranV) return;
-  const gz = Array.isArray(A('ekranGizli')) ? A('ekranGizli') : [],
-    sinir = A('ekranSinir') || {},
+  const gz = Array.isArray(setting('ekranGizli')) ? setting('ekranGizli') : [],
+    sinir = setting('ekranSinir') || {},
     say = (g: string) => Object.entries(ekranTopla(g)).filter(([p, s]) => !gz!.includes(p) && s > 0);
   const gun = [...Array(7)].map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + i);
-      const g = i === 6 ? ekranV!.today : gunStr(d);
+      const g = i === 6 ? ekranV!.today : dayStr(d);
       return {
         g,
         ad: d.toLocaleDateString(LOC, { weekday: 'short' }),
@@ -89,7 +93,7 @@ export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
     }),
     enG = Math.max(...gun.map((g) => g.t), 1);
   // total daily limit (minutes): orange from 75%, red from 90%, a red card edge once passed; counts what the card counts, so hidden programs stay out of it
-  const ts = +A('ekranToplam')! > 0 ? +A('ekranToplam')! * 60 : 0,
+  const ts = +setting('ekranToplam')! > 0 ? +setting('ekranToplam')! * 60 : 0,
     bt = gun[6].t,
     durum = !ts ? '' : bt >= ts * 0.9 ? 'asti' : bt >= ts * 0.75 ? 'yakin' : '',
     doldu = ts && bt >= ts;
@@ -133,7 +137,7 @@ export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
     if (b) {
       ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV!.today ? null : b.dataset.g;
       ekranCiz();
-      gecisOynat('#ekran :is(.ekTop,[data-e],p.m)');
+      playTransition('#ekran :is(.ekTop,[data-e],p.m)');
     }
   };
 }
@@ -154,21 +158,21 @@ export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, n
     if (s >= dk * 60 && !ekranU!.p.includes(p)) {
       ekranU!.p.push(p);
       yeni = true;
-      bildir(L('Screen time limit'), p + L(": today's ") + sureYaz(dk * 6e4) + L(' limit is reached.'));
+      notify(L('Screen time limit'), p + L(": today's ") + sureYaz(dk * 6e4) + L(' limit is reached.'));
     } else if (dk > 10 && s < dk * 60 && s >= (dk - 10) * 60 && !ekranU!.o.includes(p)) {
       ekranU!.o.push(p);
       yeni = true;
-      bildir(L('Screen time limit'), p + L(": 10 min left of today's limit."));
+      notify(L('Screen time limit'), p + L(": 10 min left of today's limit."));
     }
   }
-  const dk = +A('ekranToplam')!;
+  const dk = +setting('ekranToplam')!;
   if (top && dk > 0) {
     if (top >= dk * 60 && !ekranU!.tp) {
       ekranU!.tp = yeni = true;
-      bildir(L('Screen time limit'), Lf("Today's total {0} limit is reached. Time for a break?", sureYaz(dk * 6e4)));
+      notify(L('Screen time limit'), Lf("Today's total {0} limit is reached. Time for a break?", sureYaz(dk * 6e4)));
     } else if (dk > 10 && top < dk * 60 && top >= (dk - 10) * 60 && !ekranU!.to) {
       ekranU!.to = yeni = true;
-      bildir(L('Screen time limit'), L("10 min left of today's total limit."));
+      notify(L('Screen time limit'), L("10 min left of today's total limit."));
     }
   }
   if (yeni)
@@ -178,15 +182,15 @@ export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, n
 }
 // total daily limit in minutes, 0 removes it; a changed limit may warn again today
 export function ekranToplamYaz(dk: number) {
-  if (dk === (+A('ekranToplam')! || 0)) return;
+  if (dk === (+setting('ekranToplam')! || 0)) return;
   if (dk) S.ayar.ekranToplam = dk;
   else delete S.ayar.ekranToplam;
   if (ekranU) ekranU.tp = ekranU.to = false;
-  kaydet();
+  save();
   ekranCiz();
 }
 export async function ekranToplamSor() {
-  const dk = +A('ekranToplam')! || 360,
+  const dk = +setting('ekranToplam')! || 360,
     v = await sor(L('Daily total screen time limit'), [
       { ad: L('Hours'), tip: 'number', v: Math.floor(dk / 60) },
       { ad: L('Minutes'), tip: 'number', v: dk % 60 },
@@ -196,7 +200,7 @@ export async function ekranToplamSor() {
   if (m > 0) ekranToplamYaz(Math.min(1440, m));
 }
 export function ekranSinirYaz(p: string, dk: number) {
-  const o = { ...A('ekranSinir') };
+  const o = { ...setting('ekranSinir') };
   if (dk) o[p] = dk;
   else delete o[p];
   S.ayar.ekranSinir = o;
@@ -204,16 +208,16 @@ export function ekranSinirYaz(p: string, dk: number) {
     ekranU.p = ekranU.p.filter((x) => x !== p);
     ekranU.o = (ekranU.o || []).filter((x) => x !== p);
   }
-  kaydet();
+  save();
   ekranCiz();
 }
 // hidden programs: bring one back, or all
 export function ekranGizliOgeler() {
-  const gz = A('ekranGizli') || [],
+  const gz = setting('ekranGizli') || [],
     yaz = (l: string[]) => {
       if (l.length) S.ayar.ekranGizli = l;
       else delete S.ayar.ekranGizli;
-      kaydet();
+      save();
       ekranCiz();
     };
   return [
@@ -223,8 +227,8 @@ export function ekranGizliOgeler() {
   ];
 }
 export function ekranMenu(x: number, y: number, p: string) {
-  const s = A('ekranSinir') || {};
-  menu(x, y, [
+  const s = setting('ekranSinir') || {};
+  showMenu(x, y, [
     ...grup(
       L('Limit'),
       [
@@ -248,12 +252,12 @@ export function ekranMenu(x: number, y: number, p: string) {
           if (v) ekranAdYaz(p, v[0]);
         },
       ],
-      Object.values(A('ekranAd') || {}).includes(p) && [L('Back to its own name'), () => ekranAdYaz(p, '')],
+      Object.values(setting('ekranAd') || {}).includes(p) && [L('Back to its own name'), () => ekranAdYaz(p, '')],
       [
         L('Hide from the list'),
         () => {
-          S.ayar.ekranGizli = [...(A('ekranGizli') || []), p];
-          kaydet();
+          S.ayar.ekranGizli = [...(setting('ekranGizli') || []), p];
+          save();
           ekranCiz();
         },
       ],

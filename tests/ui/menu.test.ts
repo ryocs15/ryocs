@@ -5,7 +5,7 @@ const m = q('#menu'),
   tus = (k: any) =>
     (document.activeElement as any).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
 let vurulan = '';
-R.menu(20, 20, [
+R.showMenu(20, 20, [
   'Başlık A',
   ['Bir', () => (vurulan = 'bir')],
   0,
@@ -65,12 +65,12 @@ tus('ArrowRight');
 q('.altMenu button').click();
 esit('submenu item runs and both close', [vurulan, m.matches(':popover-open')], ['x', false]);
 // edge: opened at the bottom-right corner, the submenu stays inside the window
-R.menu(innerWidth - 5, innerHeight - 5, [['Alt', [...Array(12)].map((_, i) => ['Öğe ' + i, () => {}])]]);
+R.showMenu(innerWidth - 5, innerHeight - 5, [['Alt', [...Array(12)].map((_, i) => ['Öğe ' + i, () => {}])]]);
 m.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 const r = q('.altMenu').getBoundingClientRect();
 dogru('submenu fits the window', r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight);
 // hover: passing over another submenu button for less than the delay does not switch
-R.menu(20, 20, [
+R.showMenu(20, 20, [
   ['A', [['a1', () => {}]]],
   ['B', [['b1', () => {}]]],
 ]);
@@ -87,7 +87,7 @@ document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 m.hidePopover();
 dogru('closed together', !m.matches(':popover-open'));
 // long labels do not wrap
-R.menu(20, 20, [
+R.showMenu(20, 20, [
   [
     'Alt',
     [
@@ -100,7 +100,7 @@ m.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', { key: 'Arr
 const [k1, k2] = q('.altMenu').querySelectorAll('button');
 esit('long submenu label does not wrap', k2.offsetHeight, k1.offsetHeight);
 // hover closing a keyboard-opened submenu must not drop focus to body
-R.menu(20, 20, [
+R.showMenu(20, 20, [
   ['A', [['a1', () => {}]]],
   ['Düz', () => {}],
 ]);
@@ -115,7 +115,7 @@ R.menu(20, 20, [
   dogru('focus returns to the parent button', (document.activeElement as any) === pa);
 }
 // the parent item stays highlighted while its submenu is open
-R.menu(20, 20, [
+R.showMenu(20, 20, [
   ['A', [['a1', () => {}]]],
   ['Düz', () => {}],
 ]);
@@ -129,7 +129,7 @@ R.menu(20, 20, [
 }
 // separator pruning for any run of nulls
 const hr = (og: any) => {
-  R.menu(10, 10, og);
+  R.showMenu(10, 10, og);
   return m.querySelectorAll(':scope>hr').length;
 };
 const f = () => {};
@@ -141,7 +141,7 @@ esit('runs of nulls collapse to one hr', hr([null, null, ['a', f], null, null, [
     th = R.K.dataset.theme;
   R.K.dataset.skin = 'cam';
   delete R.K.dataset.theme;
-  R.menu(20, 20, [['A', [['a1', f]]]]);
+  R.showMenu(20, 20, [['A', [['a1', f]]]]);
   m.querySelector('button').click();
   const cs = getComputedStyle(q('.altMenu'));
   esit('glass submenu: no backdrop blur', cs.backdropFilter, 'none');
@@ -152,7 +152,7 @@ esit('runs of nulls collapse to one hr', hr([null, null, ['a', f], null, null, [
 }
 // a skipped (0) entry inside a submenu draws no button and does not shift the actions of the buttons after it
 vurulan = '';
-R.menu(20, 20, [['Alt', [['X', () => (vurulan = 'x')], 0, ['Z', () => (vurulan = 'z')]]]]);
+R.showMenu(20, 20, [['Alt', [['X', () => (vurulan = 'x')], 0, ['Z', () => (vurulan = 'z')]]]]);
 q('#menu>button').click();
 esit(
   '0 inside a submenu is skipped',

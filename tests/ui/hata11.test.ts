@@ -1,8 +1,8 @@
 // dil: tr
 // Next 7 days lists only days with events; an empty week shows no block
 const { esit } = RT;
-const bu = R.gunStr(new Date());
-R.set({ ileri: [{ start: { date: bu }, end: { date: R.gunStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }] });
+const bu = R.dayStr(new Date());
+R.set({ ileri: [{ start: { date: bu }, end: { date: R.dayStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }] });
 R.takvimEk();
 esit(
   'only the day with an event',
@@ -115,7 +115,7 @@ esit(
 } // no key in the test page (no Rust window), but the header is always set
 // The focus timer is kept in localStorage; a round that ended while RYOCS was closed counts on its own day, without starting the next one
 {
-  const g = R.gunStr(new Date(Date.now() - 864e5)),
+  const g = R.dayStr(new Date(Date.now() - 864e5)),
     once = R.S.odak[g] || 0;
   R.set({ O: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
   R.S.ayar.odakOto = true;

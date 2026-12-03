@@ -23,18 +23,18 @@ const d = new Date(2026, 10, 4, 18, 5);
 // time format
 esit(
   '12 h by default in en-US',
-  [R.OTO12, R.saat(d), R.saatS('07:30'), R.saat24(d)],
+  [R.AUTO12, R.formatTime(d), R.formatTimeStr('07:30'), R.time24(d)],
   [true, '6:05 PM', '7:30 AM', '18:05'],
 );
 R.S.ayar.saatBicim = 'h24';
-esit('24 h when chosen', [R.saat(d), R.saatS('07:30')], ['18:05', '07:30']);
+esit('24 h when chosen', [R.formatTime(d), R.formatTimeStr('07:30')], ['18:05', '07:30']);
 R.S.ayar.saatBicim = 'h12';
-esit('12 h when chosen', R.saat(new Date(2026, 0, 1, 0, 7)), '12:07 AM');
+esit('12 h when chosen', R.formatTime(new Date(2026, 0, 1, 0, 7)), '12:07 AM');
 esit('second clock follows the format', R.dilimSaat('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '03:04 PM');
 R.S.ayar.saatBicim = 'h24';
 esit('second clock in 24 h', R.dilimSaat('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '15:04');
 delete R.S.ayar.saatBicim;
-esit('datetime-local stays 24 h', R.yerel(d), '2026-11-04T18:05');
+esit('datetime-local stays 24 h', R.localIso(d), '2026-11-04T18:05');
 // the second clock is not shown twice when it is the computer's own zone
 const yerelTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 if (R.SAAT2[yerelTz] !== undefined) {
@@ -56,9 +56,9 @@ R.izgara();
 esit('Monday first when chosen', [ilk()[0], bosluk()], ['Mon', 6]);
 R.set({ gorunum: 'hafta' });
 R.set({ ref: new Date(2026, 10, 4) });
-esit('week view starts on Monday', R.gunStr(R.aralik().bas), '2026-11-02');
+esit('week view starts on Monday', R.dayStr(R.aralik().bas), '2026-11-02');
 R.S.ayar.haftaBasi = 'paz';
-esit('week view starts on Sunday', R.gunStr(R.aralik().bas), '2026-11-01');
+esit('week view starts on Sunday', R.dayStr(R.aralik().bas), '2026-11-01');
 R.set({ gorunum: 'ay' });
 R.set({ ref: new Date() });
 R.ref.setHours(0, 0, 0, 0);

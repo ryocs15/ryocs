@@ -1,4 +1,18 @@
-import { $, AG_YOK, K, SAAT12, agYok, ampm, api, esc, havaO, onbSakla, saatS, setHavaO, tost } from './core';
+import {
+  $,
+  OFFLINE,
+  K,
+  is12h,
+  offlineHtml,
+  ampm,
+  api,
+  esc,
+  cachedWeather,
+  saveCache,
+  formatTimeStr,
+  setCachedWeather,
+  toast,
+} from './core';
 import { setUstSon, ustCiz } from './topbar';
 import { ekYaz, saatEk, yerSaat } from './extras';
 import {
@@ -18,8 +32,8 @@ import {
   yerEtiket,
   yerSorgu,
 } from './places';
-import { A, S, kaydet } from './state';
-import { sayiPop } from './tasks';
+import { setting, S, save } from './state';
+import { popNumber } from './tasks';
 import { setters } from './test';
 import type { Reply, Weather } from './types';
 
@@ -103,17 +117,17 @@ export function havaCiz() {
     d = w.daily,
     s = w.hourly,
     T = (x: number) => Math.round(x) + '°',
-    gun = A('havaGun');
+    gun = setting('havaGun');
   const yagis = d.precipitation_probability_max?.[0] ?? 0;
   // a day picked in the 7-day list or the 3-day strip (havaSec): its hours replace the strip; it is dropped by itself
   // when another city is shown or the day leaves the forecast. Index 0 (today) is the normal hourly strip.
   const sec = havaSec?.k === havaSehir ? d.time.indexOf(havaSec.g) : -1;
   const hucre = (k: number, et: string) => {
     const y = s.precipitation_probability[k] ?? 0;
-    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + yz(y) : ''}"><small>${et}</small>${havaIkon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? yz(y) : ' '}</small></div>`;
+    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + pct(y) : ''}"><small>${et}</small>${havaIkon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? pct(y) : ' '}</small></div>`;
   };
   const saatEt = (k: number) =>
-    SAAT12() ? (+s.time[k].slice(11, 13) % 12 || 12) + ampm(+s.time[k].slice(11, 13)) : s.time[k].slice(11, 13);
+    is12h() ? (+s.time[k].slice(11, 13) % 12 || 12) + ampm(+s.time[k].slice(11, 13)) : s.time[k].slice(11, 13);
   let serit = '';
   const j = sec > 0 && s ? s.time.findIndex((t: string) => t.startsWith(d.time[sec])) : -1;
   if (j >= 0)
@@ -165,7 +179,7 @@ export function havaCiz() {
       : '';
   const bas = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${cip}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
   const not = havaNot(w);
-  const govde = `<div class="now">${havaIkon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${hizB(w)}${yagis >= 30 ? L(' · rain today ') + yz(yagis) : ''}${not ? `<br><span class="hvNot">${esc(not)}</span>` : ''}</span></div>`;
+  const govde = `<div class="now">${havaIkon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${hizB(w)}${yagis >= 30 ? L(' · rain today ') + pct(yagis) : ''}${not ? `<br><span class="hvNot">${esc(not)}</span>` : ''}</span></div>`;
   const el = $('#hava');
   if (havaSon !== bas || !el.querySelector('.havaGovde')) {
     el.innerHTML = havaSon = bas;
@@ -196,7 +210,7 @@ export function havaCiz() {
     g.insertAdjacentHTML('afterbegin', govde);
     const t = Math.round(c.temperature_2m);
     if (!gecis && (havaCiz as HavaCizEx).t !== undefined && (havaCiz as HavaCizEx).t !== t)
-      sayiPop(g.querySelector('.now b'));
+      popNumber(g.querySelector('.now b'));
     (havaCiz as HavaCizEx).t = t;
   }
   if (serit !== havaSerit) {
@@ -246,7 +260,7 @@ export function havaNot(w: Weather) {
     // not raining yet but likely within this hour: "soon"; a stop is looked for from the next hour on
     for (let k = simdi ? i + 1 : i; k < Math.min(s.time.length, i + 13); k++) {
       if (simdi ? (s.precipitation_probability[k] ?? 0) < 30 : yag(k)) {
-        const sa = k === i ? null : saatS(s.time[k].slice(11, 16)),
+        const sa = k === i ? null : formatTimeStr(s.time[k].slice(11, 16)),
           kar = havaTur(s.weather_code[k]) === 'kar';
         p.push(
           simdi
@@ -326,10 +340,10 @@ export function havaEk(w: Weather) {
           pl: ['Pn', 'PnW', 'W', 'PdW', 'Pd', 'PdZ', 'Z', 'PnZ'],
           es: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
         } as Record<string, string[]>
-      )[DIL] || ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])[Math.round(c.wind_direction_10m / 45) % 8],
+      )[LANG] || ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])[Math.round(c.wind_direction_10m / 45) % 8],
       uv = d.uv_index_max?.[0];
     h +=
-      `<div class="hvDet"><span><small>${L('Humidity')}</small><b>${yz(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ''}` +
+      `<div class="hvDet"><span><small>${L('Humidity')}</small><b>${pct(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ''}` +
       (uv != null
         ? `${L('<span title="Today\'s maximum UV: ')}${uv < 3 ? L('low') : uv < 6 ? L('moderate') : uv < 8 ? L('high') : L('very high')}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>`
         : '') +
@@ -349,7 +363,7 @@ export function havaEk(w: Weather) {
       p
         .map((v: number, k: number) =>
           v
-            ? `<rect x="${(x(k) - 2.5).toFixed(1)}" y="${60 - v * 0.16}" width="5" height="${v * 0.16}" rx="1.5" fill="var(--ma)" opacity=".55"><title>${yz(v)}</title></rect>`
+            ? `<rect x="${(x(k) - 2.5).toFixed(1)}" y="${60 - v * 0.16}" width="5" height="${v * 0.16}" rx="1.5" fill="var(--ma)" opacity=".55"><title>${pct(v)}</title></rect>`
             : '',
         )
         .join('') +
@@ -367,7 +381,7 @@ export function havaEk(w: Weather) {
         .slice(0, 7)
         .map((g: string, k: number) => {
           const ac = havaSec?.k === havaSehir && havaSec.g === g && k > 0;
-          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${ac}"${ac ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + yz(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${havaIkon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${hRenk((d.temperature_2m_min[k] - mn) / r)},${hRenk((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
+          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${ac}"${ac ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + pct(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${havaIkon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${hRenk((d.temperature_2m_min[k] - mn) / r)},${hRenk((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
         })
         .join('') +
       '</div>';
@@ -397,7 +411,7 @@ export let havaNo = 0;
 export async function hava() {
   // at startup the last forecast (if newer than 12 h) is drawn without waiting and updated when the network answers
   if (!havaV) {
-    const o = havaO;
+    const o = cachedWeather;
     if (o && Date.now() - o.t < 432e5 && (o.v?.unit === 'f') === FAH()) {
       havaV = o.v;
       havaCiz();
@@ -409,8 +423,8 @@ export async function hava() {
   if (n !== havaNo) return; // a newer request was sent meanwhile (the city was just chosen): this answer may be for the old place
   if (r.status === 'ok') {
     havaV = r.data;
-    setHavaO({ t: Date.now(), v: r.data });
-    onbSakla();
+    setCachedWeather({ t: Date.now(), v: r.data });
+    saveCache();
     const d = r.data.daily;
     try {
       localStorage.gunes = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
@@ -419,7 +433,7 @@ export async function hava() {
     return havaDiger();
   }
   if (havaV) return; // network error: keep the last known forecast
-  const h = `${L('<h2>Weather</h2>')}${r.status === AG_YOK ? agYok() : `<p class="m">${esc(String(r.status).slice(0, 200))}</p>`}`;
+  const h = `${L('<h2>Weather</h2>')}${r.status === OFFLINE ? offlineHtml() : `<p class="m">${esc(String(r.status).slice(0, 200))}</p>`}`;
   havaSerit = '';
   if (h !== havaSon) $('#hava').innerHTML = havaSon = h;
 }
@@ -451,7 +465,7 @@ export function initWeather() {
         const r: Reply<Weather> = await api('/api/weather?' + yerSorgu(y) + birimQ());
         setHavaYuk(false);
         hs.classList.remove('yuk');
-        if (r.status !== 'ok') return tost(L('Could not load the weather: ') + y.ad);
+        if (r.status !== 'ok') return toast(L('Could not load the weather: ') + y.ad);
         havaC[s] = { t: Date.now(), v: r.data };
       }
       setHavaSehir(s as string);
@@ -461,7 +475,7 @@ export function initWeather() {
     if (v === undefined || !S) return;
     havaSec = null;
     S.ayar.havaGun = !!v;
-    kaydet();
+    save();
     havaCiz();
   };
   $('#hava').addEventListener('keydown', (e) => {

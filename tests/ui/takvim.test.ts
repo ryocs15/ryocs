@@ -53,7 +53,7 @@ R.set({
     {
       id: 'x',
       summary: 'Kötü bağlantı',
-      start: { date: R.gunStr(new Date()) },
+      start: { date: R.dayStr(new Date()) },
       conferenceData: { entryPoints: [{ entryPointType: 'video', uri: 'javascript:alert(1)' }] },
       _t: 'primary',
     },
@@ -77,23 +77,23 @@ R.ayGit(0);
 await bek(300);
 const bugun = new Date(),
   son = new Date(bugun.getFullYear(), bugun.getMonth() + 1, 0),
-  t = R.gunStr(son);
+  t = R.dayStr(son);
 q(`#grid [data-t="${t}"]`).focus();
 q(`#grid [data-t="${t}"]`).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 await bek(400);
-const ilk = R.gunStr(new Date(bugun.getFullYear(), bugun.getMonth() + 1, 1));
+const ilk = R.dayStr(new Date(bugun.getFullYear(), bugun.getMonth() + 1, 1));
 esit('past the month end: next month, first day focused', (document.activeElement as any)?.dataset.t, ilk);
 (document.activeElement as any).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 await bek(100);
 esit(
   'down: a week later',
   (document.activeElement as any)?.dataset.t,
-  R.gunStr(new Date(bugun.getFullYear(), bugun.getMonth() + 1, 8)),
+  R.dayStr(new Date(bugun.getFullYear(), bugun.getMonth() + 1, 8)),
 );
 // the calendar of an event: its name and colour in the lists, a read-only one offers no editing, an old permission asks for an update
 {
   const { bas, son } = R.aralik();
-  const gun = R.gunStr(new Date()),
+  const gun = R.dayStr(new Date()),
     cizili = {
       status: 'ok',
       data: {

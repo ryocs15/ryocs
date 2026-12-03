@@ -266,7 +266,7 @@ esit(
   esit(
     "other time zone: strip starts at that city's hour",
     ilk,
-    R.SAAT12()
+    R.is12h()
       ? String(+saat(-5 * 3600 + 7200).slice(11, 13) % 12 || 12) + R.ampm(+saat(-5 * 3600 + 7200).slice(11, 13))
       : saat(-5 * 3600 + 7200).slice(11, 13),
   );

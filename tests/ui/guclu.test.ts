@@ -28,7 +28,7 @@ esit('not crossed: no notification', giden.length, 0);
 R.set({ kurV: R.kurAyir(xml('41.20'), 3000, null) });
 R.kurCiz();
 esit('crossed: one notification', giden.length, 1);
-dogru('alert removed after firing', !R.A('kurAlarm').USD && !q('#kur .kurA'));
+dogru('alert removed after firing', !R.setting('kurAlarm').USD && !q('#kur .kurA'));
 R.kurCiz();
 esit('fires only once', giden.length, 1);
 R.S.ayar.kurAlarm = { EUR: { y: '<', v: 45, b: 'TRY' } };
@@ -40,7 +40,7 @@ R.S.ayar.kurAlarm = { USD: { y: '<', v: 50, b: 'EUR' } };
 R.kurCiz();
 dogru(
   'other home currency: no bell, no notification, kept',
-  !q('#kur .kurA') && giden.length === 1 && !!R.A('kurAlarm').USD,
+  !q('#kur .kurA') && giden.length === 1 && !!R.setting('kurAlarm').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
 R.S.ayar.kurAlarm = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
@@ -105,8 +105,8 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   R.set({ S: R.normal({ todos: [null, { t: 'ok' }, { d: true }], notlar: [{ ad: 'x' }, null, { metin: 'm' }] }) });
   let h = '';
   try {
-    R.ciz();
-    R.notCiz();
+    R.drawTasks();
+    R.drawNotes();
   } catch (e) {
     h = String(e);
   }
@@ -125,8 +125,8 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
     ],
   );
   R.set({ S: eski });
-  R.ciz();
-  R.notCiz();
+  R.drawTasks();
+  R.drawNotes();
 }
 // one-click update: saves first, then asks Rust to install; never opens a web page; a failure is shown and can be retried
 {
@@ -164,10 +164,10 @@ dogru(
 );
 q('#aHavaUy').click();
 q('#aRahatsiz').click();
-esit('switches write the card keys', [R.A('havaUyari'), R.A('rahatsiz')], [false, false]);
+esit('switches write the card keys', [R.setting('havaUyari'), R.setting('rahatsiz')], [false, false]);
 q('#aHavaUy').click();
 q('#aRahatsiz').click();
-esit('and back', [R.A('havaUyari'), R.A('rahatsiz')], [true, true]);
+esit('and back', [R.setting('havaUyari'), R.setting('rahatsiz')], [true, true]);
 dogru('PIN and encryption under privacy', q('#aPin').closest('.ayBol').dataset.b === 'gizlilik');
 q('#ayarlar [data-kapat]').click();
 await RT.bek(300);

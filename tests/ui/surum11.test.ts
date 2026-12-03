@@ -14,14 +14,14 @@ const { esit, dogru } = RT;
   localStorage.ileri = JSON.stringify([{ id: 'x', summary: 'Eski önbellek', start: { date: '2030-01-01' } }]);
   localStorage.tCache = '[["k",{"items":[]}]]';
   localStorage.bekleyen = '["Hatırlatıcı: çay"]';
-  R.set({ bekleyen: [] });
-  await R.onbYukle();
+  R.set({ heldNotices: [] });
+  await R.loadCache();
   esit(
     'moved from localStorage',
     [
       R.ileri[0]?.summary,
       R.tCache.has('k'),
-      R.bekleyen,
+      R.heldNotices,
       localStorage.ileri,
       localStorage.tCache,
       localStorage.bekleyen,
@@ -70,9 +70,9 @@ const { esit, dogru } = RT;
     if (o?.body) gonder = JSON.parse(o.body);
     return Promise.resolve({ json: async () => ({ status: 'ok', data: o?.body ? null : disk }) });
   };
-  R.set({ bekleyen: [], havaO: null, spO: null, adO: '', spSon: '' });
+  R.set({ heldNotices: [], cachedWeather: null, cachedTrack: null, cachedName: '', spSon: '' });
   R.tCache.clear();
-  await R.onbYukle();
+  await R.loadCache();
   esit(
     'the cache of 1.2.5 is read',
     [
@@ -80,9 +80,9 @@ const { esit, dogru } = RT;
       R.tCache.get('d')?.r.data.items[0].id,
       R.tCache.get('d')?.r.status,
       R.tCache.get('d')?.r.data.calendars[0].name,
-      R.spO?.data.item.id,
-      R.bekleyen,
-      R.havaO?.v,
+      R.cachedTrack?.data.item.id,
+      R.heldNotices,
+      R.cachedWeather?.v,
     ],
     [
       'x',
@@ -97,7 +97,7 @@ const { esit, dogru } = RT;
   await RT.bek(700);
   (window as any).fetch = f;
   esit('and written with the same names', gonder, disk);
-  R.set({ bekleyen: [], spO: null, havaO: null });
+  R.set({ heldNotices: [], cachedTrack: null, cachedWeather: null });
   R.tCache.clear();
 }
 // A moved event is reminded again before its new time
@@ -208,13 +208,20 @@ dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
   });
   localStorage.ad = 'Deneme';
   localStorage.sp = '{"durum":"ok","veri":{"item":{"id":"t1"}}}';
-  R.set({ havaO: null, spO: null, adO: '' });
-  await R.onbYukle();
+  R.set({ cachedWeather: null, cachedTrack: null, cachedName: '' });
+  await R.loadCache();
   await RT.bek(700);
   (window as any).fetch = f;
   esit(
     'moved and removed',
-    [R.havaO?.v?.city, R.spO?.data?.item?.id, R.adO, localStorage.hava, localStorage.ad, localStorage.sp],
+    [
+      R.cachedWeather?.v?.city,
+      R.cachedTrack?.data?.item?.id,
+      R.cachedName,
+      localStorage.hava,
+      localStorage.ad,
+      localStorage.sp,
+    ],
     ['Köyceğiz', 't1', 'Deneme', undefined, undefined, undefined],
   );
   esit(

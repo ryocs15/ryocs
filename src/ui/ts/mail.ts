@@ -1,11 +1,11 @@
-import { $, C, api, baglan, bildir, esc, tost } from './core';
-import { menu } from './menu';
+import { $, COLORS, api, connectPrompt, notify, esc, toast } from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { kartAltMenu } from './clock';
 import { ekYaz } from './extras';
-import { A, S, kaydet } from './state';
-import { gecisOynat, yeniSatirlar } from './tasks';
-import { oncesi } from './apps';
+import { setting, S, save } from './state';
+import { playTransition, markNewRows } from './tasks';
+import { timeAgo } from './apps';
 import { ayarCiz } from './settings';
 import { kartAcik } from './cards';
 import { bagla, postaEkle } from './setup';
@@ -21,7 +21,7 @@ export const mailOkunan = new Set<string>(),
 export async function mail(zorla?: boolean) {
   if (!S || !kartAcik('mail')) return;
   if (!zorla && mailV && Date.now() - mailT < 3e5) return mailCiz();
-  const r: Reply<MailData> = await api('/api/mail?n=' + (A('mailSayi') || 15));
+  const r: Reply<MailData> = await api('/api/mail?n=' + (setting('mailSayi') || 15));
   mailT = Date.now();
   if (r.status === 'ok' && Array.isArray(r.data?.list)) {
     mailV = r.data;
@@ -49,12 +49,12 @@ export function mailYeniBildir(l: MailItem[]) {
     : [];
   for (const m of l) mailHesapGor.add(m.account || '');
   mailGorulen = new Set([...l.map((m) => m.id), ...(mailGorulen || [])].slice(0, 300));
-  if (!y.length || A('mailBildir') === false) return;
+  if (!y.length || setting('mailBildir') === false) return;
   // with several accounts the notification says which one (all the same: in the title, mixed: on each line)
   const cok = (mailV?.accounts?.length || 0) > 1,
     hs = [...new Set(y.map((m) => m.account))],
     tek = cok && hs.length === 1 ? ' · ' + hs[0] : '';
-  bildir(
+  notify(
     (y.length > 1 ? y.length + Ln(' new emails', y.length, ' new email') : L('New email')) + tek,
     y
       .slice(0, 3)
@@ -71,15 +71,15 @@ export function mailYeniBildir(l: MailItem[]) {
 // Several accounts: S.ayar.mailHesap = the address shown ('' or unknown: all, newest first, a colour dot per account)
 export const mailHesaplar = () => mailV?.accounts || [];
 export const mailSecili = () => {
-  const h = A('mailHesap') || '';
+  const h = setting('mailHesap') || '';
   return mailHesaplar().some((x) => x.email === h) ? h : '';
 };
 // colour of an account: the one chosen (S.ayar.mailRenk {address: #rrggbb}, checked: it goes into a style), else by its place
 export const mailRenk = (e: string) => {
-  const r = A('mailRenk')?.[e];
+  const r = setting('mailRenk')?.[e];
   return /^#[0-9a-f]{6}$/i.test(r || '')
     ? r
-    : C[
+    : COLORS[
         Math.max(
           0,
           mailHesaplar().findIndex((x) => x.email === e),
@@ -89,24 +89,24 @@ export const mailRenk = (e: string) => {
 export async function mailRenkSec(e: string) {
   const v = await sor(L('Account colour'), [{ ad: e, tip: 'color', v: mailRenk(e) }], L('Save'));
   if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-  S.ayar.mailRenk = { ...A('mailRenk'), [e]: v[0].toLowerCase() };
-  kaydet();
+  S.ayar.mailRenk = { ...setting('mailRenk'), [e]: v[0].toLowerCase() };
+  save();
   mailCiz();
   if ($('#ayarlar').open) ayarCiz();
 }
 export function mailRenkSifirla(e: string) {
-  const o = { ...A('mailRenk') };
+  const o = { ...setting('mailRenk') };
   delete o[e];
   if (Object.keys(o).length) S.ayar.mailRenk = o;
   else delete S.ayar.mailRenk;
-  kaydet();
+  save();
   mailCiz();
   if ($('#ayarlar').open) ayarCiz();
 }
 export function mailHesapMenu(x: number, y: number, e: string) {
-  menu(x, y, [
+  showMenu(x, y, [
     [L('Change its colour…'), () => mailRenkSec(e)],
-    A('mailRenk')?.[e] ? [L('Default colour'), () => mailRenkSifirla(e)] : 0,
+    setting('mailRenk')?.[e] ? [L('Default colour'), () => mailRenkSifirla(e)] : 0,
   ]);
 }
 // Gmail's preview text comes HTML-escaped (&#39; …): turned into plain text (DOMParser runs no scripts)
@@ -129,7 +129,7 @@ export function mailCiz() {
     return (el.innerHTML = L(
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',
     ));
-  if (mailHata && !mailV) return baglan(el, { status: mailHata }, 'Google', 'google');
+  if (mailHata && !mailV) return connectPrompt(el, { status: mailHata }, 'Google', 'google');
   if (!mailV) return ekYaz('#mail', L('<p class="m yuk">Loading mail…</p>'));
   // account chips (only with more than one account): unread count each, "!" for one that needs reconnecting
   const cip =
@@ -152,12 +152,12 @@ export function mailCiz() {
         l
           .map(
             ([m, i]) =>
-              `<button class="hb${m.unread ? ' yeni' : ''}" data-m="${i}" title="${esc(m.subject || L('(no subject)'))} — ${esc(m.from)}${hl.length > 1 && m.account ? ' → ' + esc(m.account) : ''}${m.preview ? '\n\n' + esc(mailOzet(m.preview)) : ''}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.account as string)}" aria-hidden="true"></i>` : ''}${esc(m.subject || L('(no subject)'))}</b><small>${esc(mailAd(m.from))}${m.t ? ' · ' + oncesi(m.t) : ''}</small></span></button>`,
+              `<button class="hb${m.unread ? ' yeni' : ''}" data-m="${i}" title="${esc(m.subject || L('(no subject)'))} — ${esc(m.from)}${hl.length > 1 && m.account ? ' → ' + esc(m.account) : ''}${m.preview ? '\n\n' + esc(mailOzet(m.preview)) : ''}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.account as string)}" aria-hidden="true"></i>` : ''}${esc(m.subject || L('(no subject)'))}</b><small>${esc(mailAd(m.from))}${m.t ? ' · ' + timeAgo(m.t) : ''}</small></span></button>`,
           )
           .join('') ||
         L('<p class="m">The inbox is empty.</p>')),
   );
-  yeniSatirlar(
+  markNewRows(
     'mail',
     [...el.querySelectorAll<HTMLElement>('[data-m]')].map((b): [HTMLElement, string] => [
       b,
@@ -165,7 +165,7 @@ export function mailCiz() {
     ]),
   );
   $('#mailAlt').textContent =
-    'Mail · ' + Lf('updated {0}', oncesi(mailT)) + (mailHata ? L(' · could not refresh') : '');
+    'Mail · ' + Lf('updated {0}', timeAgo(mailT)) + (mailHata ? L(' · could not refresh') : '');
 }
 // The card changes at once; a failed request puts it back (opening the mail in Gmail marks it read anyway, so a click stays quiet)
 export const mailSay = (d: number, e?: string) => {
@@ -208,8 +208,8 @@ export async function mailIslem(m: MailItem, action: string, sessiz?: boolean) {
   }
   mailCiz();
   if (r.status === 'no_permission')
-    tost(L('Update the Google permission for this'), L('Update permission'), () => bagla('google'));
-  else tost(L('Could not do it: ') + r.status);
+    toast(L('Update the Google permission for this'), L('Update permission'), () => bagla('google'));
+  else toast(L('Could not do it: ') + r.status);
 }
 export const mailOkundu = (m: MailItem, sessiz?: boolean) => mailIslem(m, 'read', sessiz);
 // Gmail: /u/<address> opens the right account when several are signed in. Outlook: the message's own web link from Graph.
@@ -233,7 +233,7 @@ export const mailAc = (m?: MailItem | null) => {
   }
 };
 export function mailMenu(x: number, y: number, m: MailItem) {
-  menu(x, y, [
+  showMenu(x, y, [
     [mailOutlook(m) ? L('Open in Outlook') : L('Open in Gmail'), () => mailAc(m)],
     null,
     m.unread ? [L('Mark as read'), () => mailIslem(m, 'read')] : [L('Mark as unread'), () => mailIslem(m, 'unread')],
@@ -249,9 +249,9 @@ export function initMail() {
     if (h) {
       if (h.dataset.mh) S.ayar.mailHesap = h.dataset.mh;
       else delete S.ayar.mailHesap;
-      kaydet();
+      save();
       mailCiz();
-      return gecisOynat('#mail .hb');
+      return playTransition('#mail .hb');
     }
     if ((e.target as Element).closest<HTMLElement>('[data-mbagla]')) return postaEkle();
     const b = (e.target as Element).closest<HTMLElement>('[data-m]');

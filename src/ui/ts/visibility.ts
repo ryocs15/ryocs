@@ -1,11 +1,11 @@
-import { K, api, bildir } from './core';
+import { K, api, notify } from './core';
 import { kapat } from './dialog';
 import { kilitle } from './profile';
 import { setSonDk, tick } from './clock';
 import { setUstSon } from './topbar';
 import { saatEk, takvimEk } from './extras';
-import { A, S, kaydetSimdi } from './state';
-import { notBilgi } from './notes';
+import { setting, S, saveNow } from './state';
+import { noteInfo } from './notes';
 import { arkaYenile } from './background';
 import { spotify } from './spotify';
 import { haber, haberCiz, haberK, hbIsle } from './news';
@@ -51,7 +51,7 @@ export function gizlendi(g: boolean) {
     tick();
     saatEk();
     takvimEk();
-    notBilgi();
+    noteInfo();
     hbIsle(haberK());
     haberCiz();
     spotify();
@@ -67,17 +67,17 @@ export function kapandi() {
   uykuYaz();
   arkaYenile();
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) kapat(d);
-  if (S && !A('tepsiBilgi')) {
+  if (S && !setting('tepsiBilgi')) {
     S.ayar.tepsiBilgi = true;
     api('/api/config').then((c) =>
-      bildir(
+      notify(
         L('RYOCS is running in the background'),
         `${L('To open it use ')}${c.data?.shortcut ? c.data.shortcut + L(' or ') : ''}${L('the tray icon. To quit completely, right-click the icon and choose Exit.')}`,
       ),
     );
   }
-  kaydetSimdi();
-  if (A('pin')) kilitle();
+  saveNow();
+  if (setting('pin')) kilitle();
 }
 // wiring, run once by main.ts at startup
 export function initVisibility() {

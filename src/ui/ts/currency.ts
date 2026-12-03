@@ -1,10 +1,10 @@
-import { $, AG_YOK, agYok, api, bildir, esc, gunStr, tekrarB, tost } from './core';
-import { menu } from './menu';
+import { $, OFFLINE, offlineHtml, api, notify, esc, dayStr, retryButton, toast } from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { ONS0, kurTaban, kurVarsListe } from './cardoptions';
 import { ekYaz } from './extras';
-import { A, S, kaydet } from './state';
-import { oncesi } from './apps';
+import { setting, S, save } from './state';
+import { timeAgo } from './apps';
 import { kartAcik } from './cards';
 import { setters } from './test';
 // Currency and gold: USD/EUR from the TCMB daily rate (renewed at 15:30 on working days; on weekends the last working day),
@@ -81,7 +81,7 @@ export const kurKodlar = () => {
   const b = kurTaban(),
     l = [
       ...new Set(
-        String(A('kurListe') ?? '')
+        String(setting('kurListe') ?? '')
           .toUpperCase()
           .split(/[^A-Z]+/)
           .filter((x) => x.length === 3 && x !== b),
@@ -98,7 +98,7 @@ export async function kur(zorla?: boolean) {
     son = kurUygun(kurV) ? kurV : null,
     capr = !son || [...kurKodlar(), ...(kurTR() ? [] : [b])].some((c) => !son.k[c] || son.w?.includes(c));
   const r = await api(
-      (kurTR() ? '/api/rates' : '/api/rates/ecb') + `?silver=${A('gumus') ? 1 : 0}&world=${capr ? 1 : 0}`,
+      (kurTR() ? '/api/rates' : '/api/rates/ecb') + `?silver=${setting('gumus') ? 1 : 0}&world=${capr ? 1 : 0}`,
     ),
     x = r.data || {},
     v =
@@ -109,14 +109,14 @@ export async function kur(zorla?: boolean) {
           : typeof x.ecb === 'string'
             ? ecbAyir(x.ecb, x.gold, x.silver, x.world)
             : null;
-  kurHata = !v && (r.status === AG_YOK ? 'ag' : true);
+  kurHata = !v && (r.status === OFFLINE ? 'ag' : true);
   if (v) {
     if (!!v.ecb !== !!kurV?.ecb) kurV = null;
     v.ons ||= kurV?.ons || null;
     v.ag ||= kurV?.ag || null; // if gold or silver could not be fetched, the old price stays
     v.dun = kurV && kurV.tarih !== v.tarih ? kurV.k : kurV?.dun || null; // rates of the previous published day, for the change arrow
     v.mDun =
-      kurV && gunStr(new Date(kurV.t)) !== gunStr(new Date())
+      kurV && dayStr(new Date(kurV.t)) !== dayStr(new Date())
         ? { ons: kurV.ons, ag: kurV.ag, usd: kurUsd(kurV), b: kurTaban() }
         : kurV?.mDun || null; // gold / silver of an earlier day, in that day's home currency
     kurV = v;
@@ -130,10 +130,10 @@ export async function kur(zorla?: boolean) {
 export let kurDeg: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
 export const MADEN: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
-  kurBirim = () => ((A('altinBirim') || ONS0) === 'gram' ? 'gram' : 'ons');
+  kurBirim = () => ((setting('altinBirim') || ONS0) === 'gram' ? 'gram' : 'ons');
 export const kurAlarmlar = () =>
   Object.fromEntries(
-    Object.entries(A('kurAlarm') || {}).filter(
+    Object.entries(setting('kurAlarm') || {}).filter(
       ([c, a]) =>
         (a?.y === '<' || a?.y === '>') &&
         typeof a.v === 'number' &&
@@ -146,15 +146,15 @@ export const kurAlarmlar = () =>
 export const kurUsd = (V: Rates | null) =>
   !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[kurTaban()] > 0 && V.k.USD > 0 ? V.k[kurTaban()] / V.k.USD : 0;
 export const kurAlarmSil = (c: string) => {
-  const a = { ...A('kurAlarm') };
+  const a = { ...setting('kurAlarm') };
   delete a[c];
   S.ayar.kurAlarm = a;
-  kaydet();
+  save();
 };
 export async function kurAlarm(c: string) {
   const al = kurAlarmlar(),
     su = kurDeg(c);
-  if (!su) return tost(L('This rate is not available right now, so no alert can be set'));
+  if (!su) return toast(L('This rate is not available right now, so no alert can be set'));
   const v = await sor(
     `${MADEN[c] ? MADEN[c] + (kurBirim() === 'gram' ? L(' (gram)') : L(' (ounce)')) : c} ${L('alert')}`,
     [
@@ -173,19 +173,19 @@ export async function kurAlarm(c: string) {
   );
   if (!v) return;
   const h = +v[0].replace(/\s/g, '').replace(',', '.');
-  if (!(h > 0)) return tost(L('Enter a valid number'));
-  if (h === su) return tost(L('The target must differ from the current rate'));
+  if (!(h > 0)) return toast(L('Enter a valid number'));
+  if (h === su) return toast(L('The target must differ from the current rate'));
   S.ayar.kurAlarm = {
-    ...A('kurAlarm'),
+    ...setting('kurAlarm'),
     [c]: { y: h >= su ? '>' : '<', v: h, b: kurTaban(), ...(MADEN[c] ? { u: kurBirim() } : {}) },
   };
-  kaydet();
+  save();
   kurCiz();
-  tost(L('Alert set'));
+  toast(L('Alert set'));
 }
 export function kurAlarmMenu(x: number, y: number, c: string) {
   const al = kurAlarmlar();
-  menu(x, y, [
+  showMenu(x, y, [
     [al[c] ? L('Change alert…') : L('Set alert…'), () => kurAlarm(c)],
     al[c]
       ? [
@@ -206,9 +206,9 @@ export function kurCiz() {
     return ekYaz(
       '#kur',
       kurHata === 'ag'
-        ? agYok()
+        ? offlineHtml()
         : kurHata
-          ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + tekrarB()
+          ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton()
           : L('<p class="m yuk">Loading rates…</p>'),
     );
   const tr = !V.ecb,
@@ -217,8 +217,8 @@ export function kurCiz() {
     $('#kurAlt').textContent = '';
     return ekYaz('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
   }
-  const tur = tr ? A('kurTur') || '' : '',
-    gram = (A('altinBirim') || ONS0) === 'gram',
+  const tur = tr ? setting('kurTur') || '' : '',
+    gram = (setting('altinBirim') || ONS0) === 'gram',
     ad = new Intl.DisplayNames([LOC], { type: 'currency' }),
     yok = [];
   // value of one unit of code c in the home currency; 0 if missing
@@ -235,7 +235,7 @@ export function kurCiz() {
   };
   const fark = (c: string, v: number) => {
     const o = deg(V.dun, c);
-    if (A('kurDegisim') === false || !o || !v) return '';
+    if (setting('kurDegisim') === false || !o || !v) return '';
     const p = ((v - o) / o) * 100;
     return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
@@ -260,14 +260,14 @@ export function kurCiz() {
   const farkM = (o: number | null, od: number | null | undefined) => {
     const v = metal(o),
       e = V.mDun?.b === B ? metal(od, V.mDun.usd) : 0; // another home currency since then: no comparison
-    if (A('kurDegisim') === false || !v || !e) return '';
+    if (setting('kurDegisim') === false || !v || !e) return '';
     const p = ((v - e) / e) * 100;
     return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
   const maden = (o: number | null, od: number | null | undefined, a: string, c: string) =>
     sat(a, gram ? L('gram · calculated') : L('ounce'), metal(o) ? para(metal(o)) : '—', farkM(o, od), ' kurAltin', c);
   h += maden(V.ons, V.mDun?.ons, MADEN.XAU, 'XAU');
-  if (A('gumus')) h += maden(V.ag, V.mDun?.ag, MADEN.XAG, 'XAG');
+  if (setting('gumus')) h += maden(V.ag, V.mDun?.ag, MADEN.XAG, 'XAG');
   kurDeg = (c: string) => (c === 'XAU' ? metal(V.ons) : c === 'XAG' ? metal(V.ag) : deg(k, c));
   ekYaz('#kur', h);
   kurCevCiz();
@@ -276,7 +276,7 @@ export function kurCiz() {
     for (const [c, a] of Object.entries(al)) {
       const v = kurDeg(c);
       if (v && (a.y === '>' ? v >= a.v : v <= a.v)) {
-        bildir(
+        notify(
           MADEN[c] ? L('Price alert') : L('Rate alert'),
           `${MADEN[c] || c} → ${B}: ${para(v)} (${a.y} ${para(a.v)})`,
         );
@@ -291,7 +291,7 @@ export function kurCiz() {
     (tr
       ? `TCMB ${V.tarih} ` +
         (tur === 'al' ? L('buying rate') : tur === 'ef' ? L('banknote selling rate') : L('selling rate'))
-      : `ECB ${V.tarih} ` + L('reference rate')) + ` · ${Lf('updated {0}', oncesi(V.t))}${eksik}${yenilenmedi}`;
+      : `ECB ${V.tarih} ` + L('reference rate')) + ` · ${Lf('updated {0}', timeAgo(V.t))}${eksik}${yenilenmedi}`;
 }
 // Converter (opened with ⇄ in the title, remembered): an amount in one of the shown currencies ⇄ the home currency (the card's rates)
 export let kurCevYon = 0; // 0: currency → home, 1: home → currency
@@ -299,7 +299,7 @@ export function kurCevCiz() {
   const el = $('#kurCev'),
     B = kurTaban(),
     kod = kurKodlar().filter((c) => kurDeg(c) > 0);
-  const ac = A('kurCevir') === true,
+  const ac = setting('kurCevir') === true,
     b = $('#kurCevB');
   b.setAttribute('aria-pressed', ac);
   b.title = b.ariaLabel = ac ? L('Close the converter') : L('Converter');
@@ -342,8 +342,8 @@ export function initCurrency() {
   $('#kurCev').oninput = $('#kurCev').onchange = () => kurCevCiz();
   $('#kurCevB').onclick = () => {
     if (!S) return;
-    S.ayar.kurCevir = A('kurCevir') !== true;
-    kaydet();
+    S.ayar.kurCevir = setting('kurCevir') !== true;
+    save();
     kurCevCiz();
     if (S.ayar.kurCevir) $('#kurCev input')?.focus();
   };

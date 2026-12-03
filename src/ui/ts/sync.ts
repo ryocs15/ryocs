@@ -1,6 +1,6 @@
-import { $, api, tost } from './core';
+import { $, api, toast } from './core';
 import { kapat, pencere, sor } from './dialog';
-import { kaydetSimdi } from './state';
+import { saveNow } from './state';
 import { dugmeSw } from './settings';
 import { veriDegistir } from './setup';
 import type { Replies, Reply } from './types';
@@ -34,10 +34,10 @@ export function esitleYaz(r: Reply<Replies['/api/sync']>) {
 export function esitleBildir() {
   const d = esDurum;
   esDurum = '';
-  if (d === 'updated') tost(L('Loaded the newer data from OneDrive'));
-  else if (d === 'unreadable') tost(L('The OneDrive copy cannot be read right now: sync is waiting'));
+  if (d === 'updated') toast(L('Loaded the newer data from OneDrive'));
+  else if (d === 'unreadable') toast(L('The OneDrive copy cannot be read right now: sync is waiting'));
   else if (d === 'conflict') esitleSor();
-  else if (d === 'password') tost(L('The OneDrive copy has a password: Settings → Data and backups → Password…'));
+  else if (d === 'password') toast(L('The OneDrive copy has a password: Settings → Data and backups → Password…'));
 } // once at startup
 export async function esitleSor() {
   const d = pencere(
@@ -49,9 +49,9 @@ export async function esitleSor() {
     if (!s) return;
     kapat(d);
     if (s === 'uzak') return veriDegistir('/api/sync', { keep: 'remote' });
-    await kaydetSimdi();
+    await saveNow();
     const v = esitleYaz(await api('/api/sync', { keep: 'local' }));
-    tost(v.status === 'ok' ? L("Wrote this computer's data to OneDrive") : L('Could not sync'));
+    toast(v.status === 'ok' ? L("Wrote this computer's data to OneDrive") : L('Could not sync'));
   };
 }
 // wiring, run once by main.ts at startup
@@ -73,11 +73,11 @@ export function initSync() {
       ),
     );
     if (!k) return;
-    await kaydetSimdi();
+    await saveNow();
     const r = await api('/api/sync', { password: k[0] });
-    if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
+    if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
     const v = esitleYaz(r);
-    tost(k[0] ? L('OneDrive password saved') : L('The OneDrive copy is no longer encrypted'));
+    toast(k[0] ? L('OneDrive password saved') : L('The OneDrive copy is no longer encrypted'));
     if (v.status === 'remote_newer' || v.status === 'conflict') esitleSor();
   };
   dugmeSw('#aEs', async (on: boolean) => {
@@ -90,7 +90,7 @@ export function initSync() {
         L('The OneDrive folder was not found automatically. Type its full path.'),
       );
       v = esitleYaz(await api('/api/sync', k ? { on: true, folder: k[0] } : { on: false }));
-      if (k && v.status === 'error') tost(L('Folder not found'));
+      if (k && v.status === 'error') toast(L('Folder not found'));
     }
     if (v.status === 'conflict') esitleSor();
   });

@@ -16,7 +16,7 @@ const kopya = () => JSON.parse(JSON.stringify(R.havaV)),
     const d = new Date();
     d.setMinutes(0, 0, 0);
     d.setHours(d.getHours() + h);
-    return R.gunStr(d) + 'T' + R.iki(d.getHours()) + ':00';
+    return R.dayStr(d) + 'T' + R.pad2(d.getHours()) + ':00';
   };
 // 48 hours from now: dry, then rain from +3 h
 const ciz = (w: any) => {
@@ -38,7 +38,7 @@ const g0 = new Date();
 g0.setHours(0, 0, 0, 0);
 for (let h = 0; h < 24 * 7; h++) {
   const d = new Date(+g0 + h * 36e5);
-  w.hourly.time.push(R.gunStr(d) + 'T' + R.iki(d.getHours()) + ':00');
+  w.hourly.time.push(R.dayStr(d) + 'T' + R.pad2(d.getHours()) + ':00');
   w.hourly.temperature_2m.push(h);
   const ileri = (+d - Date.now()) / 36e5;
   w.hourly.precipitation_probability.push(ileri >= 2.5 && ileri < 6 ? 80 : 0);
@@ -146,7 +146,7 @@ const gh = Date.prototype.getHours,
       return h;
     });
 const u = kopya();
-u.daily.time[0] = R.gunStr(new Date());
+u.daily.time[0] = R.dayStr(new Date());
 u.daily.weather_code[0] = 95;
 u.daily.wind_gusts_10m_max = [72];
 u.daily.temperature_2m_max[0] = 36;

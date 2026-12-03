@@ -17,7 +17,7 @@ R.S.uygulamalar = [
   { ad: 'İki', yol: 'C:\\a\\iki.lnk' },
   { ad: 'Üç', yol: 'C:\\a\\uc.exe' },
 ];
-R.uygCiz();
+R.drawApps();
 const adlar = () => R.S.uygulamalar.map((u: any) => u.ad);
 // drag "Üç" onto "Bir": it goes first
 const dt = new DataTransfer(),
@@ -38,20 +38,20 @@ await bek(30);
 esit('in a text field: nothing', istek.length, 0);
 q('#ara').blur();
 // administrator: only for .exe
-R.uygMenu(10, 10, 0);
+R.appMenu(10, 10, 0);
 await bek(20);
 const ogeler = () => [...q('#menu').querySelectorAll('button')].map((x) => x.textContent);
 dogru('exe: open as administrator offered', ogeler().includes('Yönetici olarak aç'));
 [...q('#menu').querySelectorAll('button')].find((x) => x.textContent === 'Yönetici olarak aç').click();
 await bek(30);
 esit('sent as administrator', istek.at(-1), { path: 'C:\\a\\uc.exe', admin: true });
-R.uygMenu(10, 10, 2);
+R.appMenu(10, 10, 2);
 await bek(20);
 dogru('shortcut: not offered', !ogeler().includes('Yönetici olarak aç'));
 q('#menu').hidePopover();
 // cannot be opened: the message offers to remove it
 cevap = { status: 'Dosya bulunamadı' };
-await R.uygAc(1);
+await R.openApp(1);
 dogru(
   'message with remove',
   q('#tost').textContent.startsWith('Bir açılamadı') && q('#tost button')?.textContent === 'Kaldır',
@@ -69,7 +69,7 @@ esit('removed', adlar(), ['Üç', 'İki']);
     return { json: async () => ({ status: 'ok', data: { 'C:/t.url': ikon } }) };
   };
   R.S.uygulamalar = [];
-  R.uygEkle();
+  R.addApps();
   await bek(80);
   const l = [...q('#uygSec').querySelectorAll('[data-k]')];
   esit(

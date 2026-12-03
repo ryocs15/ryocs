@@ -1,5 +1,5 @@
 import type { CalEvent, DateN, Field } from './types';
-import { $, IKON, SVG, api, esc, gunStr, offTarih, saat, saat24, tost } from './core';
+import { $, ICONS, SVG, api, esc, dayStr, offsetIso, formatTime, time24, toast } from './core';
 import { kapat, pencere, sor } from './dialog';
 import { ekTazele } from './extras';
 import { etkAd, evGunde, evler, gunleri, izgara, secili, setSecili, surecYazi, takvimYenile, zaman } from './calendar';
@@ -8,14 +8,14 @@ export function formCiz() {
   const f = $('#etk');
   if (!f) return;
   // events of the selected day (past days included): click opens details; the new event form is below
-  const sg = secili && gunStr(secili),
+  const sg = secili && dayStr(secili),
     gunun = secili ? evler.map((e, i): [CalEvent, number] => [e, i]).filter(([e]) => evGunde(e, sg!)) : [];
   f.innerHTML = secili
     ? `<p class="m">${secili.toLocaleDateString(LOC, { day: 'numeric', month: 'long', weekday: 'long' })}${gunun.length ? '' : L(' · no events')}</p>` +
       gunun
         .map(
           ([e, i]) =>
-            `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}">${esc(etkAd(e))}</span><small>${e.start.dateTime ? saat(zaman(e)) : gunleri(e).length > 1 ? surecYazi(e) : L('all day')}</small></div>`,
+            `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}">${esc(etkAd(e))}</span><small>${e.start.dateTime ? formatTime(zaman(e)) : gunleri(e).length > 1 ? surecYazi(e) : L('all day')}</small></div>`,
         )
         .join('') +
       `${L('<p class="m">New event</p>\n      <input class="in" id="etkAd" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="etkEkle">Add</button>')}`
@@ -36,7 +36,7 @@ export function detay(i: number) {
     (gs.length > 1 && !e.start.dateTime
       ? `${uz(gs[0])} – ${uz(gs.at(-1)!)} · ${gs.length}${Ln(' days', gs.length, ' day')}`
       : e.start.dateTime
-        ? `${gun}, ${saat(z)}${bit ? ' – ' + saat(bit) : ''}`
+        ? `${gun}, ${formatTime(z)}${bit ? ' – ' + formatTime(bit) : ''}`
         : `${gun}${L(' · all day')}`) +
     (e.recurringEventId ? L(' · repeating') : '') +
     (tb.name ? ' · ' + tb.name : '');
@@ -59,7 +59,7 @@ export function detay(i: number) {
           )
         : L('<button class="btn tehb" data-sil="tek">Delete</button>');
   const d =
-    pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>
+    pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>
     <p class="m">${esc(ne)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${acik.trim() ? `<div class="aciklama">${esc(acik.trim())}</div>` : ''}
     <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${harita ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${tb.writable === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(renk(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${sil}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
@@ -83,10 +83,10 @@ export function detay(i: number) {
     });
     if (r.status !== 'ok') {
       b.disabled = false;
-      return tost(L('Could not delete: ') + String(r.status).slice(0, 120));
+      return toast(L('Could not delete: ') + String(r.status).slice(0, 120));
     }
     kapat(d);
-    tost(b.dataset.sil === 'seri' ? L('All repeats deleted') : L('Event deleted'));
+    toast(b.dataset.sil === 'seri' ? L('All repeats deleted') : L('Event deleted'));
     takvimYenile();
   });
 }
@@ -106,8 +106,8 @@ export async function etkDuzenle(e: CalEvent) {
         );
   const alan: Field[] = [
     { ad: L('Title'), v: e.summary || '', zorunlu: 1 },
-    { ad: L('Date'), tip: 'date', v: gunStr(z), zorunlu: 1 },
-    { ad: L('Time (empty for all day)'), tip: 'time', v: tum ? '' : saat24(z) },
+    { ad: L('Date'), tip: 'date', v: dayStr(z), zorunlu: 1 },
+    { ad: L('Time (empty for all day)'), tip: 'time', v: tum ? '' : time24(z) },
   ];
   if (e.recurringEventId)
     alan.push({
@@ -131,18 +131,18 @@ export async function etkDuzenle(e: CalEvent) {
       const [h, m] = st.split(':'),
         b = new Date(tarih + 'T00:00');
       b.setHours(+h, +m, 0, 0);
-      g.start = { dateTime: offTarih(b), date: null };
-      g.end = { dateTime: offTarih(new Date(b.getTime() + (dk || 60) * 6e4)), date: null };
+      g.start = { dateTime: offsetIso(b), date: null };
+      g.end = { dateTime: offsetIso(new Date(b.getTime() + (dk || 60) * 6e4)), date: null };
     } else {
       const s = new Date(tarih + 'T00:00');
       s.setDate(s.getDate() + (tum ? gun : 1));
       g.start = { date: tarih, dateTime: null };
-      g.end = { date: gunStr(s), dateTime: null };
+      g.end = { date: dayStr(s), dateTime: null };
     }
   }
   const r = await api('/api/calendar/edit', g);
-  if (r.status !== 'ok') return tost(L('Could not save: ') + String(r.status).slice(0, 120));
-  tost(L('Event updated'));
+  if (r.status !== 'ok') return toast(L('Could not save: ') + String(r.status).slice(0, 120));
+  toast(L('Event updated'));
   takvimYenile();
 }
 // Birthday, anniversary or important day: added to Google as an all-day event that repeats every year
@@ -163,7 +163,7 @@ export async function onemliEkle(gun?: string | null) {
       {
         ad: L('Date (if you know the birth or start year, pick it; the age is calculated automatically)'),
         tip: 'date',
-        v: gun || gunStr(new Date()),
+        v: gun || dayStr(new Date()),
         zorunlu: 1,
       },
       {
@@ -176,7 +176,7 @@ export async function onemliEkle(gun?: string | null) {
   );
   if (!v) return;
   const [t, ad, tarih, tek] = v;
-  if (!ad || !/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return tost(L('Name and date are required'));
+  if (!ad || !/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return toast(L('Name and date are required'));
   const d = new Date(tarih + 'T00:00'),
     s = new Date(d);
   s.setDate(s.getDate() + 1);
@@ -184,13 +184,13 @@ export async function onemliEkle(gun?: string | null) {
   const r = await api('/api/calendar/add', {
     summary: baslik.slice(0, 200),
     start: { date: tarih },
-    end: { date: gunStr(s) },
+    end: { date: dayStr(s) },
     yearly: tek === 'yil',
     kind: t,
     year: d.getFullYear(),
   });
-  if (r.status !== 'ok') return tost(L('Could not add: ') + String(r.status).slice(0, 120));
-  tost(TUR[t] + ' ' + ad + L(' added') + (tek === 'yil' ? L(' (every year)') : ''));
+  if (r.status !== 'ok') return toast(L('Could not add: ') + String(r.status).slice(0, 120));
+  toast(TUR[t] + ' ' + ad + L(' added') + (tek === 'yil' ? L(' (every year)') : ''));
   takvimYenile();
 }
 // wiring, run once by main.ts at startup
@@ -198,7 +198,7 @@ export function initEventdialog() {
   $('#olay').addEventListener('click', async (e) => {
     const row = (e.target as Element).closest<HTMLElement>('[data-e]');
     if (row) return detay(+row.dataset.e!);
-    if ((e.target as HTMLElement).id === 'onemliEkle') return onemliEkle(secili && gunStr(secili));
+    if ((e.target as HTMLElement).id === 'onemliEkle') return onemliEkle(secili && dayStr(secili));
     if ((e.target as HTMLElement).id !== 'etkEkle') return;
     const ad = $<HTMLInputElement>('#etkAd')!.value.trim(),
       st = $<HTMLInputElement>('#etkSaat')!.value;
@@ -209,21 +209,21 @@ export function initEventdialog() {
         b = new Date(secili!);
       b.setHours(+h, +m, 0, 0);
       const s = new Date(b.getTime() + 36e5);
-      start = { dateTime: offTarih(b) };
-      end = { dateTime: offTarih(s) };
+      start = { dateTime: offsetIso(b) };
+      end = { dateTime: offsetIso(s) };
     } else {
       const s = new Date(secili!);
       s.setDate(s.getDate() + 1);
-      start = { date: gunStr(secili!) };
-      end = { date: gunStr(s) };
+      start = { date: dayStr(secili!) };
+      end = { date: dayStr(s) };
     }
     (e.target as HTMLButtonElement).disabled = true;
     const r = await api('/api/calendar/add', { summary: ad, start, end });
     if (r.status !== 'ok') {
       (e.target as HTMLButtonElement).disabled = false;
-      return tost(L('Could not add: ') + String(r.status).slice(0, 120));
+      return toast(L('Could not add: ') + String(r.status).slice(0, 120));
     }
-    tost(L('Event added'));
+    toast(L('Event added'));
     setSecili(null);
     (document.activeElement as HTMLElement).blur();
     takvimYenile();

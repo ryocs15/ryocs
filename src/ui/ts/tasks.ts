@@ -1,98 +1,114 @@
-import { $, IKON, K, P, SVG, TEK, animMs, esc, gunStr, kisaTarih, tekAd, tekCoz, tekGun, tost, yerel } from './core';
-import { menu } from './menu';
+import {
+  $,
+  ICONS,
+  K,
+  PRIORITIES,
+  SVG,
+  REPEATS,
+  animMs,
+  esc,
+  dayStr,
+  shortDate,
+  repeatName,
+  parseRepeatDays,
+  repeatDays,
+  toast,
+  localIso,
+} from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { bar7, ekYaz } from './extras';
-import { A, S, ara, eslesir, kaydet } from './state';
-import { gorevCoz, sonraki } from './taskdates';
-import { aliskanlikCiz } from './habits';
-import { altEkle, altIsaretle } from './subtasks';
-import { notSay } from './notes';
+import { setting, S, searchText, matchesSearch, save } from './state';
+import { parseTask, nextTime } from './taskdates';
+import { drawHabits } from './habits';
+import { addSubtask, toggleSubtask } from './subtasks';
+import { drawNoteCount } from './notes';
 import { setters } from './test';
 import type { MenuItem, Todo } from './types';
-export let yeniGorev: Todo | null = null;
+export let newTask: Todo | null = null;
 
 // Tasks and habits
-export let sekme = 'gorev',
-  suz = 'tumu',
-  surukI: number | null = null;
-export function gorunur(t: Todo) {
-  if (!eslesir(t.t) && !(ara() && t.alt?.some((a) => eslesir(a.t)))) return false; // search finds a task by its subtasks too
-  if (t.d && A('bitenGizle') && !ara()) return false; // card setting: completed tasks hidden (still found by search)
-  if (suz === 'bugun') return !!t.due && t.due.slice(0, 10) === gunStr(new Date());
-  if (suz === 'geciken') return !t.d && !!t.due && new Date(t.due) < new Date();
+export let taskTab = 'gorev',
+  taskFilter = 'tumu',
+  draggedTask: number | null = null;
+export function taskVisible(t: Todo) {
+  if (!matchesSearch(t.t) && !(searchText() && t.alt?.some((a) => matchesSearch(a.t)))) return false; // search finds a task by its subtasks too
+  if (t.d && setting('bitenGizle') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
+  if (taskFilter === 'bugun') return !!t.due && t.due.slice(0, 10) === dayStr(new Date());
+  if (taskFilter === 'geciken') return !t.d && !!t.due && new Date(t.due) < new Date();
   return true;
 }
-export function ciz() {
+export function drawTasks() {
   for (const b of $('#sekme').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', b.dataset.v === sekme);
-  const g = sekme === 'gorev';
-  $('#suzEt').hidden = !g || suz === 'tumu';
-  $('#suzEt').innerHTML = SUZ[suz] + SVG(IKON.kapat);
+    b.setAttribute('aria-pressed', b.dataset.v === taskTab);
+  const g = taskTab === 'gorev';
+  $('#suzEt').hidden = !g || taskFilter === 'tumu';
+  $('#suzEt').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.kapat);
   $('#sonBtn').hidden = !g;
-  if (!g) sonAc(false);
+  if (!g) showDue(false);
   $('#yeni').placeholder = g ? L('New task (Ctrl+N)') : L('New habit (Ctrl+N)');
   $('#yeni').setAttribute('aria-label', g ? L('New task') : L('New habit'));
-  if (g) gorevCiz();
-  else aliskanlikCiz();
-  notSay();
-  gorevEk();
+  if (g) drawTaskList();
+  else drawHabits();
+  drawNoteCount();
+  drawTaskExtra();
 }
 // Tasks extra (when the card is large): today's progress ring, overdue tasks, completed in the last 7 days
-export function gorevEk() {
+export function drawTaskExtra() {
   let h = '';
-  if (sekme === 'gorev' && S.todos.length) {
-    const bg = gunStr(new Date()),
-      bt = S.todos.filter((t) => t.due?.slice(0, 10) === bg),
-      l = bt.length ? bt : S.todos,
-      tam = l.filter((t) => t.d).length;
-    const gec = S.todos.filter((t) => !t.d && t.due && new Date(t.due) < new Date()).length;
+  if (taskTab === 'gorev' && S.todos.length) {
+    const todayStr = dayStr(new Date()),
+      dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr),
+      l = dueToday.length ? dueToday : S.todos,
+      done = l.filter((t) => t.d).length;
+    const late = S.todos.filter((t) => !t.d && t.due && new Date(t.due) < new Date()).length;
     h =
-      `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(tam / l.length) * 100} 100"/></svg>` +
-      `<div><b>${tam}/${l.length}</b><small>${bt.length ? L("of today's tasks done") : L('tasks done')}</small>${gec && suz !== 'geciken' ? `<button class="cip" data-gec>${gec}${Ln(' overdue tasks</button>', gec, ' overdue task</button>')}` : ''}</div></div>` +
+      `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
+      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'geciken' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
       `${L('<div><h3>Completed in the last 7 days</h3>')}${bar7(S.biten, L('tasks'))}</div>`;
   }
   ekYaz('#gorevEk', h);
 }
-export function gorevCiz() {
-  const simdi = new Date(),
-    tasinir = !ara() && suz === 'tumu';
-  const satir = (t: Todo, i: number) => {
+export function drawTaskList() {
+  const now = new Date(),
+    movable = !searchText() && taskFilter === 'tumu';
+  const row = (t: Todo, i: number) => {
     const z = t.due && new Date(t.due),
-      p = P[t.p!] || P[0];
-    const zs = z
-      ? `<small class="${!t.d && z < simdi ? 'gec' : ''}">${t.tek ? `<span title="${tekAd(t.tek)}">${SVG(IKON.tekrar)}</span>` : ''}${kisaTarih(z)}</small>`
+      p = PRIORITIES[t.p!] || PRIORITIES[0];
+    const dueText = z
+      ? `<small class="${!t.d && z < now ? 'gec' : ''}">${t.tek ? `<span title="${repeatName(t.tek)}">${SVG(ICONS.tekrar)}</span>` : ''}${shortDate(z)}</small>`
       : '';
-    const al = t.alt || [],
-      ab = al.filter((a) => a.d).length;
+    const subs = t.alt || [],
+      subsDone = subs.filter((a) => a.d).length;
     return (
-      `<div class="row${t.d ? ' done' : ''}${t === yeniGorev ? ' yeni' : ''}" data-r="${i}" draggable="${tasinir}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Undo') : L('Complete')}: ${esc(t.t)} (${p.ad})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${al.length ? `<small class="altSay${ab === al.length ? ' tam' : ''}">${ab}/${al.length}</small>` : ''}${zs}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(IKON.kapat)}</button></div>` +
-      (al.length
-        ? `<div class="alt${t.d ? ' done' : ''}" data-ar="${i}">${al.map((a, j) => `<div class="altO${a.d ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.d}" aria-label="${esc(a.t)}"></button><span>${esc(a.t)}</span></div>`).join('')}</div>`
+      `<div class="row${t.d ? ' done' : ''}${t === newTask ? ' yeni' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Undo') : L('Complete')}: ${esc(t.t)} (${p.ad})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? ' tam' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(ICONS.kapat)}</button></div>` +
+      (subs.length
+        ? `<div class="alt${t.d ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.d ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.d}" aria-label="${esc(a.t)}"></button><span>${esc(a.t)}</span></div>`).join('')}</div>`
         : '')
     );
   };
-  const html = S.todos.map((t, i) => (gorunur(t) ? satir(t, i) : '')).join('');
+  const html = S.todos.map((t, i) => (taskVisible(t) ? row(t, i) : '')).join('');
   $('#todos').innerHTML =
     html ||
-    `<p class="m">${ara() || suz !== 'tumu' ? L('No matching tasks.') : L('The list is empty. Add one below.')}</p>`;
-  if (yeniGorev) {
+    `<p class="m">${searchText() || taskFilter !== 'tumu' ? L('No matching tasks.') : L('The list is empty. Add one below.')}</p>`;
+  if (newTask) {
     $('#todos .yeni')?.scrollIntoView({ block: 'nearest' });
-    yeniGorev = null;
+    newTask = null;
   }
-  sayac();
+  drawTaskCount();
 }
 // Short bounce when a number changes (counter, rounds, temperature); not on first write
-export function sayiPop(el: HTMLElement | null | undefined) {
+export function popNumber(el: HTMLElement | null | undefined) {
   if (!el || K.dataset.anim === 'off') return;
   el.classList.remove('pop');
   void el.offsetWidth;
   el.classList.add('pop');
 }
 // A tab the user switches to: its content fades in from slightly below (not on refreshes). sec: selector of one or more elements.
-export function gecisOynat(sec: string) {
+export function playTransition(selector: string) {
   if (K.dataset.anim === 'off') return;
-  for (const el of document.querySelectorAll<HTMLElement>(sec)) {
+  for (const el of document.querySelectorAll<HTMLElement>(selector)) {
     el.classList.remove('gecis');
     void el.offsetWidth;
     el.classList.add('gecis');
@@ -100,64 +116,64 @@ export function gecisOynat(sec: string) {
 }
 // Rows that appear on a refresh slide in; rows already on screen stay still. k: list name, l: [[row element, id]].
 // The first drawing of a list animates nothing (startup, switching tabs).
-export const satirSon = new Map();
-export function yeniSatirlar(k: string, l: [HTMLElement, unknown][]) {
-  const o = satirSon.get(k);
-  satirSon.set(k, new Set(l.map((x) => x[1])));
+export const lastRows = new Map();
+export function markNewRows(k: string, l: [HTMLElement, unknown][]) {
+  const o = lastRows.get(k);
+  lastRows.set(k, new Set(l.map((x) => x[1])));
   if (!o || K.dataset.anim === 'off') return;
   for (const [el, id] of l) if (!o.has(id)) el.classList.add('satirGir');
 }
 // a row leaving (deleted, hidden) shrinks away, then fn redraws
-export function satirCik(els: (Element | null)[], fn: () => void) {
+export function rowsOut(els: (Element | null)[], fn: () => void) {
   els = els.filter(Boolean);
   if (!els.length || K.dataset.anim === 'off') return fn();
   for (const e of els as Element[]) e.classList.add('cik');
   setTimeout(fn, animMs(220));
 }
-export function sayac() {
+export function drawTaskCount() {
   const e = $('#sayac'),
     y =
-      sekme === 'gorev'
+      taskTab === 'gorev'
         ? S.todos.length
           ? S.todos.filter((t) => t.d).length + '/' + S.todos.length
           : ''
         : S.aliskanlik.length
-          ? L('today ') + S.aliskanlik.filter((h) => h.g?.[gunStr(new Date())]).length + '/' + S.aliskanlik.length
+          ? L('today ') + S.aliskanlik.filter((h) => h.g?.[dayStr(new Date())]).length + '/' + S.aliskanlik.length
           : '';
   if (e.textContent === y) return;
-  const once = e.textContent;
+  const before = e.textContent;
   e.textContent = y;
-  if (once && y && once.split('/')[1] === y.split('/')[1]) sayiPop(e); // on number change, not on tab change
+  if (before && y && before.split('/')[1] === y.split('/')[1]) popNumber(e); // on number change, not on tab change
 }
 // Complete/undo: updates the row without redrawing so the transition is visible. A repeating task moves to its next time.
-export const bitenSay = (d: number) => {
-  const g = gunStr(new Date());
+export const countDone = (d: number) => {
+  const g = dayStr(new Date());
   S.biten[g] = Math.max(0, (S.biten[g] || 0) + d);
 }; // number completed per day (tasks extra chart)
-export function isaretle(i: number) {
+export function toggleTask(i: number) {
   const t = S.todos[i],
     r = $(`#todos [data-r="${i}"]`);
   if (t.tek && !t.d) {
-    const eski = { due: t.due, n: t.n, alt: t.alt && t.alt.map((a) => ({ ...a })) };
+    const old = { due: t.due, n: t.n, alt: t.alt && t.alt.map((a) => ({ ...a })) };
     if (t.tek === 'ay') t.ayGun ??= new Date(t.due!).getDate();
-    t.due = sonraki(t.due, t.tek, new Date(), t.ayGun);
+    t.due = nextTime(t.due, t.tek, new Date(), t.ayGun);
     delete t.n;
-    bitenSay(1);
+    countDone(1);
     if (t.alt) for (const a of t.alt) a.d = false; // the next time starts with its subtasks open
-    ciz();
-    kaydet();
-    return tost(L('Next: ') + kisaTarih(new Date(t.due)), L('Undo'), () => {
-      t.due = eski.due;
-      if (eski.n) t.n = eski.n;
-      if (eski.alt) t.alt = eski.alt;
-      bitenSay(-1);
-      ciz();
-      kaydet();
+    drawTasks();
+    save();
+    return toast(L('Next: ') + shortDate(new Date(t.due)), L('Undo'), () => {
+      t.due = old.due;
+      if (old.n) t.n = old.n;
+      if (old.alt) t.alt = old.alt;
+      countDone(-1);
+      drawTasks();
+      save();
     });
   }
   t.d = !t.d;
-  bitenSay(t.d ? 1 : -1);
-  gorevEk();
+  countDone(t.d ? 1 : -1);
+  drawTaskExtra();
   if (r) {
     r.classList.toggle('done', t.d);
     r.classList.remove('bitti');
@@ -168,57 +184,57 @@ export function isaretle(i: number) {
     (r.firstChild as HTMLElement).setAttribute('aria-label', (t.d ? L('Undo') : L('Complete')) + ': ' + t.t);
     r.querySelector('small')?.classList.toggle('gec', !t.d && new Date(t.due!) < new Date());
   }
-  if (suz !== 'tumu') setTimeout(ciz, animMs(400));
-  sayac();
-  kaydet();
+  if (taskFilter !== 'tumu') setTimeout(drawTasks, animMs(400));
+  drawTaskCount();
+  save();
 }
-export function sil(i: number) {
+export function deleteTask(i: number) {
   const t = S.todos[i];
   $(`#todos [data-r="${i}"]`)?.classList.add('cik');
   setTimeout(() => {
     const k = S.todos.indexOf(t);
     if (k < 0) return;
     S.todos.splice(k, 1);
-    ciz();
-    kaydet();
-    tost(L('Task deleted'), L('Undo'), () => {
+    drawTasks();
+    save();
+    toast(L('Task deleted'), L('Undo'), () => {
       S.todos.splice(Math.min(k, S.todos.length), 0, t);
-      yeniGorev = t;
-      ciz();
-      kaydet();
+      newTask = t;
+      drawTasks();
+      save();
     });
   }, animMs(210));
 }
-export function tasi(a: number, b: number) {
+export function moveTask(a: number, b: number) {
   if (a === b || b < 0 || b >= S.todos.length) return false;
   const [t] = S.todos.splice(a, 1);
   S.todos.splice(b, 0, t);
-  ciz();
-  kaydet();
+  drawTasks();
+  save();
   return true;
 }
-export async function duzenle(i: number) {
+export async function editTask(i: number) {
   const t = S.todos[i],
     v = await sor(L('Edit task'), [
       { ad: L('Task'), v: t.t, zorunlu: 1 },
       { ad: L('Reminder time (optional)'), tip: 'datetime-local', v: t.due },
-      { ad: L('Priority'), secenek: Object.fromEntries(P.map((p, k) => [k, p.ad])), v: t.p || 0 },
-      { ad: L('Repeat'), secenek: TEK, v: tekGun(t.tek) ? '' : t.tek || '' },
+      { ad: L('Priority'), secenek: Object.fromEntries(PRIORITIES.map((p, k) => [k, p.ad])), v: t.p || 0 },
+      { ad: L('Repeat'), secenek: REPEATS, v: repeatDays(t.tek) ? '' : t.tek || '' },
       {
         ad: L('Or specific days'),
-        v: tekGun(t.tek) ? tekAd(t.tek).slice(4) : '',
+        v: repeatDays(t.tek) ? repeatName(t.tek).slice(4) : '',
         ipucu: L('e.g. Mon, Wed, Fri'),
       },
     ]);
   if (!v || !v[0]) return;
-  let [ad, due, p, tek, gunler] = v;
-  if (tekCoz(gunler)) tek = tekCoz(gunler); // typed days take precedence over the choice
-  if (tek && !due) {
+  let [name, due, p, repeat, dayNames] = v;
+  if (parseRepeatDays(dayNames)) repeat = parseRepeatDays(dayNames); // typed days take precedence over the choice
+  if (repeat && !due) {
     const b = new Date();
     b.setHours(9, 0, 0, 0);
-    due = b > new Date() ? yerel(b) : sonraki(yerel(b), tek);
+    due = b > new Date() ? localIso(b) : nextTime(localIso(b), repeat);
   } // a repeat needs a time
-  if (due !== (t.due || '') || tek !== (t.tek || '')) {
+  if (due !== (t.due || '') || repeat !== (t.tek || '')) {
     delete t.ayGun;
   } // a new date or repeat: the monthly day comes from the new date
   if (due !== (t.due || '')) {
@@ -226,58 +242,58 @@ export async function duzenle(i: number) {
     if (due) t.due = due;
     else delete t.due;
   } // remind again if the time changed
-  t.t = ad.slice(0, 200);
+  t.t = name.slice(0, 200);
   if (+p) t.p = +p;
   else delete t.p;
-  if (tek) t.tek = tek;
+  if (repeat) t.tek = repeat;
   else delete t.tek;
-  ciz();
-  kaydet();
+  drawTasks();
+  save();
 }
-export const gorevMenu = (x: number, y: number, i: number) => {
+export const taskMenu = (x: number, y: number, i: number) => {
   const t = S.todos[i],
-    oncelik = (k: number) => () => {
+    setPriority = (k: number) => () => {
       if (k) t.p = k;
       else delete t.p;
-      ciz();
-      kaydet();
+      drawTasks();
+      save();
     };
-  menu(x, y, [
-    [t.d ? L('Undo') : t.tek ? L('Complete (move to next)') : L('Complete'), () => isaretle(i)],
-    [L('Edit…'), () => duzenle(i)],
-    [L('Add subtask…'), () => altEkle(i)],
+  showMenu(x, y, [
+    [t.d ? L('Undo') : t.tek ? L('Complete (move to next)') : L('Complete'), () => toggleTask(i)],
+    [L('Edit…'), () => editTask(i)],
+    [L('Add subtask…'), () => addSubtask(i)],
     null,
-    [L('Priority'), P.map((p, k) => [p.ad, oncelik(k), (t.p || 0) === k ? 'sec' : ''])],
+    [L('Priority'), PRIORITIES.map((p, k) => [p.ad, setPriority(k), (t.p || 0) === k ? 'sec' : ''])],
     ...grup(
       L('Reminder'),
-      t.due && !t.d && [L('Snooze 1 hour'), () => ertele(t, 'saat')],
-      t.due && !t.d && [L('Snooze until tomorrow'), () => ertele(t, 'yarin')],
+      t.due && !t.d && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
+      t.due && !t.d && [L('Snooze until tomorrow'), () => snooze(t, 'yarin')],
       t.due && [
         L('Remove reminder'),
         () => {
           delete t.due;
           delete t.n;
           delete t.tek;
-          ciz();
-          kaydet();
+          drawTasks();
+          save();
         },
       ],
     ),
     ...grup(
       L('Order'),
-      i > 0 && [L('Move up'), () => tasi(i, i - 1)],
-      i < S.todos.length - 1 && [L('Move down'), () => tasi(i, i + 1)],
+      i > 0 && [L('Move up'), () => moveTask(i, i - 1)],
+      i < S.todos.length - 1 && [L('Move down'), () => moveTask(i, i + 1)],
     ),
     null,
-    [L('Delete'), () => sil(i), 'teh'],
+    [L('Delete'), () => deleteTask(i), 'teh'],
     null,
     kartAltMenu('gorevler'),
   ]);
 };
 // Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again
-export function ertele(t: Todo, ne: string) {
+export function snooze(t: Todo, what: string) {
   const d =
-    ne === 'saat'
+    what === 'saat'
       ? new Date(Date.now() + 36e5)
       : (() => {
           const z = t.due ? new Date(t.due) : new Date();
@@ -286,33 +302,33 @@ export function ertele(t: Todo, ne: string) {
           y.setHours(t.due ? z.getHours() : 9, t.due ? z.getMinutes() : 0, 0, 0);
           return y;
         })();
-  t.due = yerel(d);
+  t.due = localIso(d);
   delete t.n;
-  ciz();
-  kaydet();
-  tost(L('Snoozed: ') + kisaTarih(d));
+  drawTasks();
+  save();
+  toast(L('Snoozed: ') + shortDate(d));
 }
 // the row under the pointer; a task's subtask list counts as the task
-export const hedefSatir = (e: Event) =>
+export const dropRow = (e: Event) =>
   (e.target as Element).closest<HTMLElement>('[data-r]') ||
   $(`#todos [data-r="${(e.target as Element).closest<HTMLElement>('[data-ar]')?.dataset.ar}"]`);
-export const SUZ: Record<string, string> = {
+export const FILTER_TEXT: Record<string, string> = {
   tumu: L('All'),
   bugun: L('Today'),
   geciken: L('Overdue'),
 };
-export function sonAc(ac: boolean) {
-  $('#son').hidden = !ac;
-  $('#sonBtn').setAttribute('aria-expanded', ac);
-  if (!ac) $('#son').value = '';
-  $('#sonBtn').classList.toggle('dolu', ac && !!$('#son').value);
+export function showDue(open: boolean) {
+  $('#son').hidden = !open;
+  $('#sonBtn').setAttribute('aria-expanded', open);
+  if (!open) $('#son').value = '';
+  $('#sonBtn').classList.toggle('dolu', open && !!$('#son').value);
 }
 // Shows a task/habit in its list: switches tab, removes the filter, scrolls to the row and highlights it
-export function gorevGoster(t: string, i: number) {
-  if (sekme !== t) $(`#sekme [data-v=${t}]`)!.click();
-  if (suz !== 'tumu') {
-    suz = 'tumu';
-    ciz();
+export function revealTask(t: string, i: number) {
+  if (taskTab !== t) $(`#sekme [data-v=${t}]`)!.click();
+  if (taskFilter !== 'tumu') {
+    taskFilter = 'tumu';
+    drawTasks();
   }
   const r = $(`#todos [data-${t === 'gorev' ? 'r' : 'h'}="${i}"]`);
   if (!r) return;
@@ -325,93 +341,93 @@ export function gorevGoster(t: string, i: number) {
 export function initTasks() {
   $('#gorevEk').onclick = (e) => {
     if ((e.target as Element).closest<HTMLElement>('[data-gec]')) {
-      suz = 'geciken';
-      ciz();
+      taskFilter = 'geciken';
+      drawTasks();
     }
   };
   $('#todos').onclick = (e) => {
     const ai = (e.target as Element).closest<HTMLElement>('[data-ai]')?.dataset.ai;
     if (ai) {
       const [i, j] = ai.split(':');
-      return altIsaretle(+i, +j);
+      return toggleSubtask(+i, +j);
     }
-    const { i, x, h, gun } = (e.target as HTMLElement).dataset;
-    if (gun !== undefined) {
+    const { i, x, h, gun: day } = (e.target as HTMLElement).dataset;
+    if (day !== undefined) {
       const a = S.aliskanlik[h as unknown as number];
       a.g = a.g || {};
-      if (a.g[gun]) delete a.g[gun];
-      else a.g[gun] = 1;
-      ciz();
-      kaydet();
+      if (a.g[day]) delete a.g[day];
+      else a.g[day] = 1;
+      drawTasks();
+      save();
       return;
     }
-    if (i !== undefined) isaretle(+i);
-    else if (x !== undefined) sil(+x);
+    if (i !== undefined) toggleTask(+i);
+    else if (x !== undefined) deleteTask(+x);
   };
   $('#todos').ondblclick = (e) => {
     const r = (e.target as Element).closest<HTMLElement>('[data-r]');
-    if (r && !(e.target as Element).closest<HTMLElement>('button')) duzenle(+r.dataset.r!);
+    if (r && !(e.target as Element).closest<HTMLElement>('button')) editTask(+r.dataset.r!);
   };
   $('#todos').onkeydown = (e) => {
     const i = (e.target as HTMLElement).dataset.i;
     if (i === undefined || !e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault();
     const j = +i + (e.key === 'ArrowUp' ? -1 : 1);
-    if (tasi(+i, j)) $(`#todos [data-i="${j}"]`)?.focus();
+    if (moveTask(+i, j)) $(`#todos [data-i="${j}"]`)?.focus();
   };
   $('#todos').ondragstart = (e) => {
     const r = (e.target as Element).closest<HTMLElement>('[data-r]');
     if (!r) return;
-    surukI = +r.dataset.r!;
+    draggedTask = +r.dataset.r!;
     r.classList.add('suruk');
     e.dataTransfer!.effectAllowed = 'move';
   };
   $('#todos').ondragover = (e) => {
-    if (surukI === null) return;
+    if (draggedTask === null) return;
     e.preventDefault();
-    const r = hedefSatir(e);
+    const r = dropRow(e);
     for (const x of document.querySelectorAll('.ustu')) if (x !== r) x.classList.remove('ustu');
     r?.classList.add('ustu');
   };
   $('#todos').ondrop = (e) => {
     e.preventDefault();
-    const r = hedefSatir(e);
-    if (r && surukI !== null) {
-      const a = surukI;
-      surukI = null;
-      tasi(a, +r.dataset.r!);
+    const r = dropRow(e);
+    if (r && draggedTask !== null) {
+      const a = draggedTask;
+      draggedTask = null;
+      moveTask(a, +r.dataset.r!);
     }
   };
   $('#todos').ondragend = () => {
-    surukI = null;
-    ciz();
+    draggedTask = null;
+    drawTasks();
   };
   $('#sekme').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
-    if (v && S && v !== sekme) {
-      sekme = v;
-      ciz();
-      gecisOynat('#todos');
+    if (v && S && v !== taskTab) {
+      taskTab = v;
+      drawTasks();
+      playTransition('#todos');
     }
   };
   $('#suzEt').onclick = () => {
-    suz = 'tumu';
-    ciz();
+    taskFilter = 'tumu';
+    drawTasks();
   };
   $('#tmenu').onclick = (e) => {
     if (!S) return;
     const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (sekme !== 'gorev') return menu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#yeni').focus()]]);
-    const eski = S.todos,
-      biten = eski.filter((t) => t.d).length;
-    menu(b.right - 190, b.bottom + 6, [
-      ...Object.keys(SUZ).map((v): MenuItem => [
-        L('Show: ') + SUZ[v],
+    if (taskTab !== 'gorev') return showMenu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#yeni').focus()]]);
+    const old = S.todos,
+      doneCount = old.filter((t) => t.d).length;
+    showMenu(b.right - 190, b.bottom + 6, [
+      ...Object.keys(FILTER_TEXT).map((v): MenuItem => [
+        L('Show: ') + FILTER_TEXT[v],
         () => {
-          suz = v;
-          ciz();
+          taskFilter = v;
+          drawTasks();
         },
-        suz === v ? 'sec' : '',
+        taskFilter === v ? 'sec' : '',
       ]),
       null,
       [
@@ -423,9 +439,9 @@ export function initTasks() {
               t.d = true;
               n++;
             }
-          bitenSay(n);
-          ciz();
-          kaydet();
+          countDone(n);
+          drawTasks();
+          save();
         },
       ], // counted for the 7-day chart like single ones
       [
@@ -433,27 +449,27 @@ export function initTasks() {
         () => {
           const o = S.todos.slice();
           S.todos.sort((a, b) => (b.p || 0) - (a.p || 0) || (a.d as unknown as number) - (b.d as unknown as number));
-          ciz();
-          kaydet();
-          tost(L('Sorted'), L('Undo'), () => {
+          drawTasks();
+          save();
+          toast(L('Sorted'), L('Undo'), () => {
             S.todos = o;
-            ciz();
-            kaydet();
+            drawTasks();
+            save();
           });
         },
       ],
       null,
       [
-        `${L('Clear completed (')}${biten})`,
+        `${L('Clear completed (')}${doneCount})`,
         () => {
-          if (!biten) return tost(L('No completed tasks'));
-          S.todos = eski.filter((t) => !t.d);
-          ciz();
-          kaydet();
-          tost(biten + Ln(' tasks deleted', biten, ' task deleted'), L('Undo'), () => {
-            S.todos = eski;
-            ciz();
-            kaydet();
+          if (!doneCount) return toast(L('No completed tasks'));
+          S.todos = old.filter((t) => !t.d);
+          drawTasks();
+          save();
+          toast(doneCount + Ln(' tasks deleted', doneCount, ' task deleted'), L('Undo'), () => {
+            S.todos = old;
+            drawTasks();
+            save();
           });
         },
         'teh',
@@ -461,9 +477,9 @@ export function initTasks() {
     ]);
   };
   $('#sonBtn').onclick = () => {
-    const ac = $('#son').hidden;
-    sonAc(ac as boolean);
-    if (ac) $('#son').focus();
+    const open = $('#son').hidden;
+    showDue(open as boolean);
+    if (open) $('#son').focus();
   };
   $('#son').oninput = () => $('#sonBtn').classList.toggle('dolu', !!$('#son').value);
   $('#tform').onsubmit = (e) => {
@@ -471,25 +487,25 @@ export function initTasks() {
     const t = $('#yeni').value.trim(),
       due = $('#son').value;
     if (!t || !S) return;
-    if (sekme === 'aliskanlik') {
+    if (taskTab === 'aliskanlik') {
       S.aliskanlik.push({ ad: t.slice(0, 100), g: {} });
       $('#yeni').value = '';
-      ciz();
-      kaydet();
+      drawTasks();
+      save();
       return;
     }
-    if (suz !== 'tumu') suz = 'tumu'; // yeni görev süzgeçte gizli kalmasın
-    const c = due ? { t } : gorevCoz(t); // a date typed in the text, unless one was picked
-    S.todos.push((yeniGorev = due ? { t, d: false, due } : c.due ? { t: c.t, d: false, due: c.due } : { t, d: false }));
-    if (c.due) tost(L('Reminder: ') + kisaTarih(new Date(c.due)));
+    if (taskFilter !== 'tumu') taskFilter = 'tumu'; // a new task must not stay hidden by the filter
+    const c = due ? { t } : parseTask(t); // a date typed in the text, unless one was picked
+    S.todos.push((newTask = due ? { t, d: false, due } : c.due ? { t: c.t, d: false, due: c.due } : { t, d: false }));
+    if (c.due) toast(L('Reminder: ') + shortDate(new Date(c.due)));
     $('#yeni').value = '';
-    sonAc(false);
-    ciz();
-    kaydet();
+    showDue(false);
+    drawTasks();
+    save();
   };
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  sekme: (v: string) => (sekme = v),
-  suz: (v: string) => (suz = v),
+  taskTab: (v: string) => (taskTab = v),
+  taskFilter: (v: string) => (taskFilter = v),
 });

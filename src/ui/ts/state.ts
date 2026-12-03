@@ -1,4 +1,4 @@
-import { $, api, gunStr, tost } from './core';
+import { $, api, dayStr, toast } from './core';
 import { katla } from './search';
 import { toStored } from './stored';
 import { setters } from './test';
@@ -6,42 +6,42 @@ import type { Settings, State } from './types';
 
 // Persistent state (data.json)
 export let S: State = null!,
-  kt: ReturnType<typeof setTimeout> | undefined; // S is null until yukle() has loaded data.json; code that can run earlier checks `if(!S)`
+  saveTimeout: ReturnType<typeof setTimeout> | undefined; // S is null until yukle() has loaded data.json; code that can run earlier checks `if(!S)`
 export const setS = (v: State | null) => {
   S = v as State;
 }; // other modules assign through these (an imported binding is read-only)
-export let kayitSira: Promise<unknown> = Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
-export const kaydetSimdi = () => {
-  clearTimeout(kt);
+export let saveQueue: Promise<unknown> = Promise.resolve(); // saves are sent one after another, so the server never writes an older state after a newer one
+export const saveNow = () => {
+  clearTimeout(saveTimeout);
   if (!S) return Promise.resolve();
-  const p = kayitSira
+  const p = saveQueue
     .then(() => api('/api/state', toStored(S)))
     .then((r) => {
-      if (r.status !== 'ok') tost(L('Could not save: ') + String(r.status).slice(0, 120));
+      if (r.status !== 'ok') toast(L('Could not save: ') + String(r.status).slice(0, 120));
       return r;
     });
-  kayitSira = p.catch(() => {});
+  saveQueue = p.catch(() => {});
   return p;
 }; // Rust also calls this when the window closes
-export const kaydet = () => {
-  clearTimeout(kt);
-  kt = setTimeout(kaydetSimdi, 300);
+export const save = () => {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveNow, 300);
 };
-export const A = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.ayar?.[k];
-export const ara = () => $('#ara').value.trim().toLocaleLowerCase(LOC);
-export const eslesir = (s: string) => {
-  const q = katla(ara());
+export const setting = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.ayar?.[k];
+export const searchText = () => $('#ara').value.trim().toLocaleLowerCase(LOC);
+export const matchesSearch = (s: string) => {
+  const q = katla(searchText());
   return !q || katla(s).includes(q);
 }; // accent-insensitive (see fold below)
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
-export const VERI_SURUM = 1;
+export const DATA_VERSION = 1;
 export function normal(v: any): State {
   // why: data.json is parsed from disk and may be damaged: every field is checked below
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {},
-    dizi = (x: unknown): any[] => (Array.isArray(x) ? x : []),
-    nesne = (x: unknown): any => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+    listOrEmpty = (x: unknown): any[] => (Array.isArray(x) ? x : []),
+    objectOrEmpty = (x: unknown): any => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   // a damaged entry (hand-edited or cut-off file) must not stop the whole panel from drawing: tasks without text are dropped, notes get text
-  const notlar = dizi(o.notlar)
+  const notes = listOrEmpty(o.notlar)
     .filter((x) => x && typeof x === 'object')
     .map((x) => ({
       ...x,
@@ -50,24 +50,24 @@ export function normal(v: any): State {
     }));
   const n = {
     ...o,
-    todos: dizi(o.todos)
+    todos: listOrEmpty(o.todos)
       .filter((t) => typeof t?.t === 'string')
       .map((t) => {
         if (t.alt === undefined) return t;
-        const alt = dizi(t.alt)
+        const subs = listOrEmpty(t.alt)
           .filter((a) => typeof a?.t === 'string')
           .map((a) => ({ t: a.t, d: !!a.d }));
         const { alt: _, ...r } = t;
-        return alt.length ? { ...r, alt } : r;
+        return subs.length ? { ...r, alt: subs } : r;
       }),
-    links: dizi(o.links).filter((x) => typeof x?.a === 'string' && typeof x.u === 'string'),
-    uygulamalar: dizi(o.uygulamalar).filter((x) => typeof x?.ad === 'string' && typeof x.yol === 'string'),
-    aliskanlik: dizi(o.aliskanlik).filter((x) => typeof x?.ad === 'string'),
-    haberKayit: dizi(o.haberKayit).filter((x) => typeof x?.l === 'string' && typeof x.b === 'string'),
-    ayar: nesne(o.ayar),
-    odak: nesne(o.odak),
-    biten: nesne(o.biten),
-    notlar: notlar.length ? notlar : [{ ad: L('Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
+    links: listOrEmpty(o.links).filter((x) => typeof x?.a === 'string' && typeof x.u === 'string'),
+    uygulamalar: listOrEmpty(o.uygulamalar).filter((x) => typeof x?.ad === 'string' && typeof x.yol === 'string'),
+    aliskanlik: listOrEmpty(o.aliskanlik).filter((x) => typeof x?.ad === 'string'),
+    haberKayit: listOrEmpty(o.haberKayit).filter((x) => typeof x?.l === 'string' && typeof x.b === 'string'),
+    ayar: objectOrEmpty(o.ayar),
+    odak: objectOrEmpty(o.odak),
+    biten: objectOrEmpty(o.biten),
+    notlar: notes.length ? notes : [{ ad: L('Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
   }; // the old single-note format is migrated
   delete n.notes;
   // Format steps, oldest first; each runs once for saves older than its number (a save without "surum" is format 0)
@@ -76,18 +76,18 @@ export function normal(v: any): State {
     // the second clock used to default to Warsaw: existing saves keep it, new installs start with it off
     if (n.ayar.saat2 === undefined && Object.keys(n.ayar).length) n.ayar.saat2 = 'Europe/Warsaw';
   }
-  n.surum = Math.max(s, VERI_SURUM); // a save from a newer RYOCS keeps its number
+  n.surum = Math.max(s, DATA_VERSION); // a save from a newer RYOCS keeps its number
   // a new card unknown to an old save is marked "closed" once; if the user opens it, it stays open
-  const bl = dizi(n.ayar.kartBilinen),
-    yk = ['kur', 'sistem', 'pano', 'mail', 'ekran'].filter((k) => !bl.includes(k));
-  if (yk.length) {
-    n.ayar.kartKapali = [...new Set([...dizi(n.ayar.kartKapali), ...yk])];
-    n.ayar.kartBilinen = [...bl, ...yk];
+  const knownCards = listOrEmpty(n.ayar.kartBilinen),
+    newCards = ['kur', 'sistem', 'pano', 'mail', 'ekran'].filter((k) => !knownCards.includes(k));
+  if (newCards.length) {
+    n.ayar.kartKapali = [...new Set([...listOrEmpty(n.ayar.kartKapali), ...newCards])];
+    n.ayar.kartBilinen = [...knownCards, ...newCards];
   }
   n.aktifNot = Math.min(Math.max(0, +o.aktifNot || 0), n.notlar.length - 1);
-  const sinir = gunStr(new Date(Date.now() - 90 * 864e5));
-  for (const o of [n.odak, n.biten]) for (const k in o) if (k < sinir) delete o[k];
-  n.odakLog = dizi(o.odakLog).filter((x) => x && typeof x.g === 'string' && x.g >= sinir && x.dk > 0); // finished work rounds {g, dk, ne}, 90 days
+  const oldest = dayStr(new Date(Date.now() - 90 * 864e5));
+  for (const o of [n.odak, n.biten]) for (const k in o) if (k < oldest) delete o[k];
+  n.odakLog = listOrEmpty(o.odakLog).filter((x) => x && typeof x.g === 'string' && x.g >= oldest && x.dk > 0); // finished work rounds {g, dk, ne}, 90 days
   return n;
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

@@ -4,9 +4,9 @@ const { esit, dogru } = RT,
   s = RT.SHIPPED;
 const scripts = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ({ i: m.index, k: m[1] }));
 const find = (re: any) => scripts.find((b) => re.test(b.k));
-const early = find(/\bconst DIL\s*=/),
-  opening = find(/\bfunction selamYazi\(/),
-  main = find(/\bfunction pencereDurum\(/);
+const early = find(/\bconst LANG\s*=/),
+  opening = find(/\bfunction greeting\(/),
+  main = find(/\bfunction windowState\(/);
 dogru('three scripts found', early && opening && main);
 if (!early || !opening || !main) throw new Error('scripts missing');
 dogru('early script before </head>', early.i < s.indexOf('</head>'));
@@ -17,7 +17,7 @@ dogru(
 );
 // Rust calls kapandi()/kaydetSimdi() on close: they must reach window even if a startup step throws (the first one is the static text translation)
 const pub = main.k.indexOf('publish({'),
-  start = main.k.search(/\n {2}if \(DIL !== "en"\)/);
+  start = main.k.search(/\n {2}if \(LANG !== "en"\)/);
 dogru('publish runs before the first startup statement', pub > 0 && start > 0 && pub < start);
 dogru(
   'title bar translated before the frame exists',

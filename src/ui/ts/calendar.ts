@@ -1,9 +1,9 @@
-import { $, GUNK, IKON, SVG, api, baglan, esc, gunStr, onbSakla, saat, tost } from './core';
+import { $, DAYS_SHORT, ICONS, SVG, api, connectPrompt, esc, dayStr, saveCache, formatTime, toast } from './core';
 import { alarmPencere } from './clock';
 import { tatilId } from './cardoptions';
 import { ileriAl } from './topbar';
 import { haftaNo, takvimEk } from './extras';
-import { A, S, kaydet } from './state';
+import { setting, S, save } from './state';
 import { takvimAyarCiz } from './settings';
 import { kartAcik } from './cards';
 import { renk, simge, tBilgi, tur } from './eventstyles';
@@ -35,10 +35,10 @@ export const OTO_HB = (() => {
   }
 })();
 export const HB = () => {
-  const v = A('haftaBasi');
+  const v = setting('haftaBasi');
   return v === 'paz' ? 0 : v === 'pzt' ? 1 : OTO_HB;
 };
-export const GUN = () => [...Array(7)].map((_, i) => GUNK[(i + HB()) % 7]); // column titles, in week order
+export const GUN = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + HB()) % 7]); // column titles, in week order
 export const sutun = (d: Date) => (d.getDay() - HB() + 7) % 7; // column of a day in a week row
 export let ref = new Date();
 ref.setHours(0, 0, 0, 0);
@@ -53,7 +53,7 @@ export const setGorunum = (v: string) => {
     secili = v;
   }; // other modules assign through these (an imported binding is read-only)
 export const zaman = (e: CalEvent) => new Date(e.start.dateTime || e.start.date + 'T00:00') as DateN,
-  evGun = (e: CalEvent) => gunStr(zaman(e));
+  evGun = (e: CalEvent) => dayStr(zaman(e));
 export function gunleri(e: CalEvent) {
   const d: Date = zaman(e);
   d.setHours(0, 0, 0, 0);
@@ -63,11 +63,11 @@ export function gunleri(e: CalEvent) {
       ? new Date(+new Date(e.end.dateTime) - 1)
       : null; // -1 ms: ending at 00:00 is not on the next day
   if (son && e.end!.date) son.setDate(son.getDate() - 1); // all day: the end date is exclusive
-  const g = [gunStr(d)];
+  const g = [dayStr(d)];
   for (let n = 0; son && n < 62; n++) {
     d.setDate(d.getDate() + 1);
     if (d > son) break;
-    g.push(gunStr(d));
+    g.push(dayStr(d));
   }
   return g;
 }
@@ -84,7 +84,7 @@ export const aralikYazi = (e: CalEvent) => {
 // an ongoing period in the list: days left says more than the date range
 export const surecYazi = (e: CalEvent) => {
   const g = gunleri(e),
-    b = g.indexOf(gunStr(new Date()));
+    b = g.indexOf(dayStr(new Date()));
   return b < 0
     ? aralikYazi(e)
     : b === g.length - 1
@@ -101,7 +101,7 @@ export const setTakvimDenendi = (v: boolean) => {
 // Holiday calendar by language/region (Google's public holiday calendars); other holiday calendars are hidden unless the user picks
 
 export const gizliT = (): string[] => {
-  if (A('gizliTakvim')) return A('gizliTakvim') as string[];
+  if (setting('gizliTakvim')) return setting('gizliTakvim') as string[];
   const t = tatilId();
   return takvimler.some((x) => x.id === t)
     ? takvimler.filter((x) => x.id.includes('#holiday') && x.id !== t).map((x) => x.id)
@@ -157,8 +157,8 @@ export const kaydir = (r: Date, n: number) => {
 };
 export function izgara() {
   const { bas } = aralik(),
-    bugun = gunStr(new Date()),
-    sec = secili && gunStr(secili),
+    bugun = dayStr(new Date()),
+    sec = secili && dayStr(secili),
     g = $('#grid');
   for (const b of $('#gor').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === gorunum);
@@ -168,14 +168,14 @@ export function izgara() {
       .map((ad, k) => {
         const d = new Date(bas);
         d.setDate(d.getDate() + k);
-        const t = gunStr(d);
+        const t = dayStr(d);
         return (
           `<div class="hg"><button data-t="${t}" class="${t === bugun ? 'today ' : ''}${t === sec ? 'sec' : ''}" aria-label="${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}"><i>${ad}</i><b>${d.getDate()}</b></button>` +
           evler
             .map((e, i) =>
               !evGunde(e, t)
                 ? ''
-                : `<button class="ec" data-e="${i}" style="--c:${esc(renk(e))}" title="${esc(etkAd(e))}">${e.start.dateTime ? saat(zaman(e)) + ' ' : ''}${esc(etkAd(e))}</button>`,
+                : `<button class="ec" data-e="${i}" style="--c:${esc(renk(e))}" title="${esc(etkAd(e))}">${e.start.dateTime ? formatTime(zaman(e)) + ' ' : ''}${esc(etkAd(e))}</button>`,
             )
             .join('') +
           '</div>'
@@ -197,7 +197,7 @@ export function izgara() {
       .map((g) => `<i>${g}</i>`)
       .join('') + '<span></span>'.repeat(bos);
   for (let k = 1; k <= gun; k++) {
-    const t = gunStr(new Date(y, m, k)),
+    const t = dayStr(new Date(y, m, k)),
       ev = gunEv[t] || [],
       sut = (bos + k - 1) % 7;
     const tekler = ev.filter(([e]) => gunleri(e).length === 1),
@@ -241,7 +241,7 @@ export function izgara() {
 // Recent periods are kept on disk too: at startup and on a slow network the calendar shows without waiting (t:0 = refresh now)
 export const tCache = new Map<string, { t: number; r: Reply<CalData> }>(),
   tAnahtar = (b: Date, s: Date) => b.getTime() + '|' + s.getTime();
-export const tSakla = () => onbSakla();
+export const tSakla = () => saveCache();
 export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
   const k = tAnahtar(bas, son),
     c = tCache.get(k);
@@ -282,7 +282,7 @@ export async function takvim(zorla?: boolean) {
   if (gorunum + aralik().bas.getTime() !== istek) return; // the view changed in the meantime
   $('#olay').classList.remove('yukleniyor');
   if (r.eski) {
-    if (!takvimUyarildi) tost(L('Internet is slow or offline: showing the last known calendar'));
+    if (!takvimUyarildi) toast(L('Internet is slow or offline: showing the last known calendar'));
     takvimUyarildi = true;
     return;
   }
@@ -302,7 +302,7 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')
     return; // refresh while the form is being typed
   gBagli = r.status === 'ok';
-  if (baglan(el, r, L('Google Calendar'), 'google')) {
+  if (connectPrompt(el, r, L('Google Calendar'), 'google')) {
     el.insertAdjacentHTML('afterbegin', L('<h2>Events</h2>'));
     return;
   }
@@ -320,7 +320,7 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
     .filter(([e]) => new Date(gunleri(e).at(-1) + 'T00:00') >= g0 || bas > g0 || son <= g0); // periods that started but have not ended too
   el.innerHTML =
     L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') +
-    SVG(IKON.arti) +
+    SVG(ICONS.arti) +
     L('Important date</button></h2>') +
     (eksikIzin
       ? L(
@@ -331,7 +331,7 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
     (liste
       .map(
         ([e, i]) =>
-          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).name ? ' · ' + esc(tBilgi(e).name) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + saat(zaman(e)) : '')}</small></div>`,
+          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).name ? ' · ' + esc(tBilgi(e).name) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + formatTime(zaman(e)) : '')}</small></div>`,
       )
       .join('') ||
       '<p class="m">' +
@@ -374,7 +374,7 @@ export function initCalendar() {
     e.preventDefault();
     const d = new Date(t + 'T00:00');
     d.setDate(d.getDate() + n);
-    const h = gunStr(d);
+    const h = dayStr(d);
     if (!$(`#grid [data-t="${h}"]`)) await ayGit(0, d);
     $(`#grid [data-t="${h}"]`)?.focus();
   });
@@ -382,7 +382,7 @@ export function initCalendar() {
     const b = (e.target as Element).closest<HTMLElement>('[data-t],[data-e]');
     if (!b) return;
     if (b.dataset.e !== undefined) return detay(+b.dataset.e);
-    if (!gBagli) return tost(L('Connect Google Calendar first to add events'));
+    if (!gBagli) return toast(L('Connect Google Calendar first to add events'));
     secili = new Date(b.dataset.t + 'T00:00');
     izgara();
     formCiz();
@@ -407,7 +407,7 @@ export function initCalendar() {
     gorunum = v;
     if (S) {
       S.ayar.gorunum = v;
-      kaydet();
+      save();
     }
     const n = new Date();
     if (v === 'hafta' && n.getFullYear() === ref.getFullYear() && n.getMonth() === ref.getMonth())

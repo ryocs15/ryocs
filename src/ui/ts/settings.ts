@@ -1,12 +1,12 @@
 import type { Theme } from './types';
-import { $, K, api, esc, tost } from './core';
+import { $, K, api, esc, toast } from './core';
 import { ac, sor } from './dialog';
 import { profilCiz } from './profile';
 import { SAAT2 } from './cardoptions';
 import { setUstSon } from './topbar';
 import { aralik, gizliT, tAnahtar, tCache, takvim, takvimCiz, takvimYenile, takvimler } from './calendar';
 import { listedenSec, sehirKaydet } from './places';
-import { A, S, kaydet, kaydetSimdi } from './state';
+import { setting, S, save, saveNow } from './state';
 import { kareOlc, yerOlc } from './diagnostics';
 import { katla } from './search';
 import { ayarUygula, temaGecis, temaHedef } from './theme';
@@ -41,32 +41,32 @@ export const yedekAd = (a: string) =>
 export async function ayarCiz() {
   temaCiz();
   $('#aAnim').setAttribute('aria-checked', K.dataset.anim !== 'off');
-  $('#aCam').setAttribute('aria-checked', !!A('cam'));
+  $('#aCam').setAttribute('aria-checked', !!setting('cam'));
   for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (A('uygBoyut') || '') === b.dataset.v);
-  $('#aArka').value = A('arka') || '';
+    b.setAttribute('aria-pressed', (setting('uygBoyut') || '') === b.dataset.v);
+  $('#aArka').value = setting('arka') || '';
   vurguCiz();
   kartYukCiz();
   kartListeCiz();
   yerListe();
-  $('#aDil').value = A('dil') || '';
-  $('#aEtk').setAttribute('aria-checked', A('etk') !== false);
-  $('#aGelis').setAttribute('aria-checked', !!A('gelistirici'));
-  $('#aGelisAlan').hidden = !A('gelistirici');
-  $('#aOzet').setAttribute('aria-checked', A('ozet') !== false);
-  $('#aHaftaOzet').setAttribute('aria-checked', A('haftaOzet') !== false);
-  $('#aHavaUy').setAttribute('aria-checked', A('havaUyari') !== false);
-  $('#aHavaAksam').setAttribute('aria-checked', A('havaAksam') !== false);
-  $('#aRahatsiz').setAttribute('aria-checked', A('rahatsiz') !== false);
-  if (document.activeElement !== $('#aAd')) $('#aAd').value = A('ad') || '';
+  $('#aDil').value = setting('dil') || '';
+  $('#aEtk').setAttribute('aria-checked', setting('etk') !== false);
+  $('#aGelis').setAttribute('aria-checked', !!setting('gelistirici'));
+  $('#aGelisAlan').hidden = !setting('gelistirici');
+  $('#aOzet').setAttribute('aria-checked', setting('ozet') !== false);
+  $('#aHaftaOzet').setAttribute('aria-checked', setting('haftaOzet') !== false);
+  $('#aHavaUy').setAttribute('aria-checked', setting('havaUyari') !== false);
+  $('#aHavaAksam').setAttribute('aria-checked', setting('havaAksam') !== false);
+  $('#aRahatsiz').setAttribute('aria-checked', setting('rahatsiz') !== false);
+  if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('ad') || '';
   profilCiz();
   stilAyarCiz();
   $('#aSaat2').innerHTML = Object.entries(SAAT2)
-    .map(([k, v]) => `<option value="${k}"${k === (A('saat2') ?? '') ? ' selected' : ''}>${v}</option>`)
+    .map(([k, v]) => `<option value="${k}"${k === (setting('saat2') ?? '') ? ' selected' : ''}>${v}</option>`)
     .join('');
   $('#aCal').value = dk('calisma') as unknown as string;
   $('#aMola').value = dk('mola') as unknown as string;
-  $('#aHedef').value = (A('hedef') || 4) as unknown as string;
+  $('#aHedef').value = (setting('hedef') || 4) as unknown as string;
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
   if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
   if (y.status === 'ok') {
@@ -85,7 +85,7 @@ export async function ayarCiz() {
   $('#aKbd').value = c.data.shortcut ? String(ks.indexOf(c.data.shortcut)) : 'yok';
   $('#aKisa').textContent = c.data.shortcut
     ? L('anywhere')
-    : A('kisayol') === 'yok'
+    : setting('kisayol') === 'yok'
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.data.version;
@@ -136,7 +136,7 @@ export function ayKat(b: string) {
   } catch {}
 }
 export const ayarAc = () => {
-  if (!S) return tost(L('Could not load data'));
+  if (!S) return toast(L('Could not load data'));
   let k;
   try {
     k = localStorage.ayKat;
@@ -149,7 +149,7 @@ export const ayarAc = () => {
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.
 export const TEMEL = ['', 'dark'],
-  temaL = (f: (v: string, t: Theme) => unknown) => Object.entries(TEMALAR).filter(([v, t]) => f(v, t));
+  temaL = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
 export function temaCiz() {
   const oto = ['auto', 'gunes'].includes(S.tema!),
     simdi = temaHedef();
@@ -170,8 +170,8 @@ export function temaCiz() {
   for (const b of $('#aOto').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (oto ? S.tema : '') === b.dataset.v);
   $('#aTemaCift').hidden = !oto;
-  $('#aGunduz').value = A('temaGunduz') ?? '';
-  $('#aGece').value = A('temaGece') ?? 'dark';
+  $('#aGunduz').value = setting('temaGunduz') ?? '';
+  $('#aGece').value = setting('temaGece') ?? 'dark';
 }
 export const temaMerkez = (el: HTMLElement) => {
   const k = el.getBoundingClientRect();
@@ -179,7 +179,7 @@ export const temaMerkez = (el: HTMLElement) => {
 }; // the reveal starts from the chosen tile
 export const kartYukCiz = () => {
   for (const b of $('#aKartYuk').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (A('kartYuk') === 'icerik' ? 'icerik' : '') === b.dataset.v);
+    b.setAttribute('aria-pressed', (setting('kartYuk') === 'icerik' ? 'icerik' : '') === b.dataset.v);
 };
 export const dugmeSw = (id: string, fn: (on: boolean) => unknown) =>
   ($(id)!.onclick = (e) => {
@@ -189,7 +189,7 @@ export const dugmeSw = (id: string, fn: (on: boolean) => unknown) =>
   });
 // Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
 export function vurguCiz() {
-  const v = A('vurgu') || '',
+  const v = setting('vurgu') || '',
     ozel = !!v && !PALET.includes(v);
   $('#aVurgu').innerHTML =
     `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
@@ -202,7 +202,7 @@ export function vurguCiz() {
 export const vurguSec = (c: string) => {
   S.ayar.vurgu = c;
   ayarUygula();
-  kaydet();
+  save();
   vurguCiz();
 };
 // wiring, run once by main.ts at startup
@@ -214,7 +214,7 @@ export function initSettings() {
     if ((e.target as HTMLElement).getAttribute('aria-checked') === 'true') g.push(id);
     S.ayar.gizliTakvim = g;
     (e.target as HTMLElement).setAttribute('aria-checked', !g.includes(id));
-    kaydet();
+    save();
     const a = aralik(),
       c = tCache.get(tAnahtar(a.bas, a.son));
     if (c) takvimCiz(c.r, a.bas, a.son);
@@ -274,7 +274,7 @@ export function initSettings() {
     if (!b) return;
     S.tema = b.dataset.t;
     temaGecis(...temaMerkez(b));
-    kaydet();
+    save();
     temaCiz();
   };
   $('#aKartYuk').onclick = (e) => {
@@ -284,26 +284,26 @@ export function initSettings() {
     else delete S.ayar.kartYuk;
     kaydirarak(boyutla);
     kartYukCiz();
-    kaydet();
+    save();
   };
   $('#aOto').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
     S.tema = v || temaHedef();
     temaGecis(...temaMerkez(e.target as HTMLElement));
-    kaydet();
+    save();
     temaCiz();
   };
   $('#aGunduz').onchange = (e) => {
     S.ayar.temaGunduz = (e.target as HTMLInputElement).value;
     temaGecis(...temaMerkez(e.target as HTMLElement));
-    kaydet();
+    save();
     temaCiz();
   };
   $('#aGece').onchange = (e) => {
     S.ayar.temaGece = (e.target as HTMLInputElement).value;
     temaGecis(...temaMerkez(e.target as HTMLElement));
-    kaydet();
+    save();
     temaCiz();
   };
   $('#aUyg').onclick = (e) => {
@@ -311,7 +311,7 @@ export function initSettings() {
     if (v === undefined) return;
     S.ayar.uygBoyut = v;
     ayarUygula();
-    kaydet();
+    save();
     for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
       b.setAttribute('aria-pressed', v === b.dataset.v);
   };
@@ -325,7 +325,7 @@ export function initSettings() {
   $('#aArka').onchange = (e) => {
     S.ayar.arka = (e.target as HTMLInputElement).value;
     ayarUygula();
-    kaydet();
+    save();
   };
   $('#aYerSifir').onclick = () => {
     delete S.ayar.yerlesim;
@@ -334,29 +334,29 @@ export function initSettings() {
     delete S.ayar.yanOran;
     delete S.ayar.kartMin;
     kaydirarak(yerlesimUygula);
-    kaydet();
-    tost(L('Cards are back in their default places and sizes'));
+    save();
+    toast(L('Cards are back in their default places and sizes'));
   };
   dugmeSw('#aAnim', (on) => {
     S.ayar.anim = on;
     ayarUygula();
-    kaydet();
+    save();
   });
   dugmeSw('#aCam', (on) => {
     S.ayar.cam = on;
     const k = $('#aCam').getBoundingClientRect();
     temaGecis(k.left + k.width / 2, k.top + k.height / 2);
-    kaydet();
-    if (on && K.dataset.theme === 'dark') tost(L('The glass look shows in light themes'));
+    save();
+    if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
   dugmeSw('#aEtk', (on) => {
     S.ayar.etk = on;
-    kaydet();
+    save();
   });
   dugmeSw('#aGelis', (on) => {
     S.ayar.gelistirici = on;
     $('#aGelisAlan').hidden = !on;
-    kaydet();
+    save();
   });
   $('#aKare').onclick = () => {
     $('#ayarlar').close();
@@ -368,33 +368,33 @@ export function initSettings() {
   };
   dugmeSw('#aOzet', (on) => {
     S.ayar.ozet = on;
-    kaydet();
+    save();
   });
   dugmeSw('#aHaftaOzet', (on) => {
     S.ayar.haftaOzet = on;
-    kaydet();
+    save();
   });
   dugmeSw('#aHavaUy', (on) => {
     S.ayar.havaUyari = on;
-    kaydet();
+    save();
   });
   dugmeSw('#aHavaAksam', (on) => {
     S.ayar.havaAksam = on;
-    kaydet();
+    save();
   });
   dugmeSw('#aRahatsiz', (on) => {
     S.ayar.rahatsiz = on;
-    kaydet();
+    save();
   });
   $('#aSaat2').onchange = (e) => {
     S.ayar.saat2 = (e.target as HTMLInputElement).value;
-    kaydet();
+    save();
     setUstSon('');
   };
   dugmeSw('#aBaslat', async (on) => {
     const r = await api('/api/autostart', { on });
     $('#aBaslat').setAttribute('aria-checked', r.status === 'ok' && r.data === true);
-    if (r.status !== 'ok' || r.data !== on) tost(L('Could not change the setting'));
+    if (r.status !== 'ok' || r.data !== on) toast(L('Could not change the setting'));
   });
   $('#aAd').onchange = (e) => adKaydet((e.target as HTMLInputElement).value);
   $('#aSehirL').onclick = () => listedenSec(false).then(ayarCiz);
@@ -406,7 +406,7 @@ export function initSettings() {
   $('#aHedef').onchange = (e) => {
     const n = Math.min(20, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || 4));
     (e.target as HTMLInputElement).value = (S.ayar.hedef = n) as unknown as string;
-    kaydet();
+    save();
     odakIstat();
   };
   for (const k of ['calisma', 'mola'] as const)
@@ -415,7 +415,7 @@ export function initSettings() {
       (e.target as HTMLInputElement).value = (S.ayar[k] = n) as unknown as string;
       if (!O.bitis) setO({ mod: 'calisma', kalan: sure('calisma'), bitis: 0 }); // a running timer is not disturbed; the new duration applies from the next round
       odakCiz();
-      kaydet();
+      save();
     };
   for (const p of ['google', 'spotify'] as const) {
     $('#k_' + p)!.onclick = () => kurulum(p);
@@ -434,7 +434,7 @@ export function initSettings() {
       )
         return;
       const r = await api('/api/disconnect/' + p, {});
-      tost(r.status === 'ok' ? L('Disconnected') : String(r.status).slice(0, 120));
+      toast(r.status === 'ok' ? L('Disconnected') : String(r.status).slice(0, 120));
       ayarCiz();
       takvimYenile();
       spotify();
@@ -446,7 +446,7 @@ export function initSettings() {
       v ? (localStorage.dil = v) : localStorage.removeItem('dil');
     } catch {}
     v ? (S.ayar.dil = v) : delete S.ayar.dil;
-    await kaydetSimdi();
+    await saveNow();
     location.reload();
   }; // Rust tray and notifications read ayar.dil too
 }

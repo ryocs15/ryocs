@@ -1,15 +1,15 @@
-import { $, IKON, SVG, esc, tost } from './core';
-import { menu } from './menu';
+import { $, ICONS, SVG, esc, toast } from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { ekYaz } from './extras';
-import { S, ara, kaydet } from './state';
-import { gecisOynat } from './tasks';
+import { S, searchText, save } from './state';
+import { playTransition } from './tasks';
 import { setAraPos } from './search';
-import { oncesi } from './apps';
+import { timeAgo } from './apps';
 
-// Notlar: sekmeler, yapılacak kutuları
-export function notCiz() {
+// Notes: tabs, checklist boxes
+export function drawNotes() {
   $('#nsek').innerHTML =
     S.notlar
       .map(
@@ -17,15 +17,15 @@ export function notCiz() {
           `<button class="sek" data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`,
       )
       .join('') +
-    `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(IKON.arti)}</button>`;
+    `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.arti)}</button>`;
   $('#not').value = S.notlar[S.aktifNot].metin;
-  notSay();
-  notListe();
+  drawNoteCount();
+  drawNoteList();
 }
 // On a wide card a note list on the left (name + first line) instead of tabs
-export const notIlk = () => S.aktifNot + '|' + S.notlar[S.aktifNot].metin.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
-export const notListe: (() => string) & { ilk?: string } = () => (
-  (notListe.ilk = notIlk()),
+export const noteFirstLine = () => S.aktifNot + '|' + S.notlar[S.aktifNot].metin.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
+export const drawNoteList: (() => string) & { ilk?: string } = () => (
+  (drawNoteList.ilk = noteFirstLine()),
   ($('#nliste').innerHTML =
     S.notlar
       .map(
@@ -35,18 +35,18 @@ export const notListe: (() => string) & { ilk?: string } = () => (
       .join('') + `${L('<button data-n="+" title="New note"><b>+ New note</b></button>')}`)
 );
 // Notes extra: words, characters, last edit
-export function notBilgi() {
+export function noteInfo() {
   const n = S.notlar[S.aktifNot],
     m = n.metin.trim();
   ekYaz(
     '#notEk',
     m
-      ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.metin.length}${Ln(' characters', n.metin.length, ' character')}${n.t ? ' · ' + oncesi(n.t) + L(' edited') : ''}</p>`
+      ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.metin.length}${Ln(' characters', n.metin.length, ' character')}${n.t ? ' · ' + timeAgo(n.t) + L(' edited') : ''}</p>`
       : '',
   );
 }
-export function notSay() {
-  const q = ara(),
+export function drawNoteCount() {
+  const q = searchText(),
     m = S.notlar[S.aktifNot].metin;
   let t = '';
   if (q) {
@@ -57,84 +57,84 @@ export function notSay() {
     if (k) t = (m.match(/^\s*- \[[xX]\]/gm) || []).length + '/' + k + ' ✓';
   }
   $('#nsay').textContent = t;
-  notBilgi();
+  noteInfo();
 }
-export const notSec = (i: number) => {
+export const selectNote = (i: number) => {
   const d = i !== S.aktifNot;
   S.aktifNot = i;
   setAraPos(0);
-  notCiz();
-  kaydet();
-  if (d) gecisOynat('#not');
+  drawNotes();
+  save();
+  if (d) playTransition('#not');
 };
-export async function notAdi(i: number) {
+export async function renameNote(i: number) {
   const n = S.notlar[i],
     v = await sor(L('Note name'), [{ ad: L('Name'), v: n.ad, zorunlu: 1 }]);
   if (v?.[0]) {
     n.ad = v[0].slice(0, 40);
-    notCiz();
-    kaydet();
+    drawNotes();
+    save();
   }
 }
 // checked list items ("- [x] …") of a note, with what is nested under them (deeper indented lines)
-export function isaretliSil(m: string) {
+export function removeChecked(m: string) {
   const l = m.split('\n'),
     o = [];
-  let derin = -1;
+  let depth = -1;
   for (const s of l) {
     const g = s.match(/^\s*/)![0].length;
-    if (derin >= 0 && g > derin && s.trim()) continue;
-    derin = -1;
+    if (depth >= 0 && g > depth && s.trim()) continue;
+    depth = -1;
     if (/^\s*- \[[xX]\]/.test(s)) {
-      derin = g;
+      depth = g;
       continue;
     }
     o.push(s);
   }
   return o.join('\n');
 }
-export const notTasi = (i: number, j: number) => {
+export const moveNote = (i: number, j: number) => {
   const l = S.notlar,
     a = l[S.aktifNot];
   l.splice(j, 0, l.splice(i, 1)[0]);
   S.aktifNot = l.indexOf(a);
-  notCiz();
-  kaydet();
+  drawNotes();
+  save();
 };
-export const notMenu = (x: number, y: number, i: number) => {
+export const noteMenu = (x: number, y: number, i: number) => {
   const n = S.notlar[i],
-    isaretli = /^\s*- \[[xX]\]/m.test(n.metin);
-  menu(x, y, [
-    [L('Rename…'), () => notAdi(i)],
+    hasChecked = /^\s*- \[[xX]\]/m.test(n.metin);
+  showMenu(x, y, [
+    [L('Rename…'), () => renameNote(i)],
     [
       L('Copy to clipboard'),
       () =>
         navigator.clipboard.writeText(n.metin).then(
-          () => tost(L('Note copied')),
-          () => tost(L('Could not copy')),
+          () => toast(L('Note copied')),
+          () => toast(L('Could not copy')),
         ),
     ],
-    isaretli
+    hasChecked
       ? [
           L('Clear checked items'),
           () => {
-            const eski = n.metin;
-            n.metin = isaretliSil(eski);
+            const old = n.metin;
+            n.metin = removeChecked(old);
             n.t = Date.now();
-            notCiz();
-            kaydet();
-            tost(L('Checked items cleared'), L('Undo'), () => {
-              n.metin = eski;
-              notCiz();
-              kaydet();
+            drawNotes();
+            save();
+            toast(L('Checked items cleared'), L('Undo'), () => {
+              n.metin = old;
+              drawNotes();
+              save();
             });
           },
         ]
       : 0,
     ...grup(
       L('Order'),
-      i > 0 && [L('Move left'), () => notTasi(i, i - 1)],
-      i < S.notlar.length - 1 && [L('Move right'), () => notTasi(i, i + 1)],
+      i > 0 && [L('Move left'), () => moveNote(i, i - 1)],
+      i < S.notlar.length - 1 && [L('Move right'), () => moveNote(i, i + 1)],
     ),
     S.notlar.length > 1 ? null : 0,
     S.notlar.length > 1
@@ -143,13 +143,13 @@ export const notMenu = (x: number, y: number, i: number) => {
           () => {
             const n = S.notlar.splice(i, 1)[0];
             S.aktifNot = i < S.aktifNot ? S.aktifNot - 1 : Math.min(S.aktifNot, S.notlar.length - 1);
-            notCiz();
-            kaydet(); // a note on the left gone: the open one moves one place left
-            tost(`"${n.ad}" ${L('deleted')}`, L('Undo'), () => {
+            drawNotes();
+            save(); // a note on the left gone: the open one moves one place left
+            toast(`"${n.ad}" ${L('deleted')}`, L('Undo'), () => {
               S.notlar.splice(i, 0, n);
               S.aktifNot = i;
-              notCiz();
-              kaydet();
+              drawNotes();
+              save();
             });
           },
           'teh',
@@ -164,14 +164,14 @@ export function initNotes() {
   $('#nsek').onclick = (e) => {
     const n = (e.target as HTMLElement).dataset.n;
     if (n === undefined || !S) return;
-    if (n !== '+') return notSec(+n);
+    if (n !== '+') return selectNote(+n);
     S.notlar.push({ ad: L('Note ') + (S.notlar.length + 1), metin: '' });
-    notSec(S.notlar.length - 1);
+    selectNote(S.notlar.length - 1);
     $('#not').focus();
   };
   $('#nsek').ondblclick = (e) => {
     const n = (e.target as HTMLElement).dataset.n;
-    if (n !== undefined && n !== '+') notAdi(+n);
+    if (n !== undefined && n !== '+') renameNote(+n);
   };
   $('#nliste').onclick = (e) => $('#nsek').onclick!(e);
   $('#nliste').ondblclick = (e) => $('#nsek').ondblclick!(e);
@@ -181,9 +181,9 @@ export function initNotes() {
       const n = S.notlar[S.aktifNot];
       n.metin = (e.target as HTMLTextAreaElement).value;
       n.t = Date.now();
-      kaydet();
-      notSay();
-      if (notIlk() !== notListe.ilk) notListe();
+      save();
+      drawNoteCount();
+      if (noteFirstLine() !== drawNoteList.ilk) drawNoteList();
     }
   };
   // execCommand('insertText') is used so Ctrl+Z can undo it
@@ -195,10 +195,10 @@ export function initNotes() {
       b = v.lastIndexOf('\n', a - 1) + 1;
     let s = v.indexOf('\n', a);
     if (s < 0) s = v.length;
-    const satir = v.slice(b, s);
+    const line = v.slice(b, s);
     if (e.ctrlKey) {
       e.preventDefault();
-      const m = satir.match(/^(\s*)- \[([ xX])\] /);
+      const m = line.match(/^(\s*)- \[([ xX])\] /);
       if (m) {
         const k = b + m[1].length + 3;
         ta.setSelectionRange(k, k + 1);
@@ -211,10 +211,10 @@ export function initNotes() {
       }
       return;
     }
-    const m = satir.match(/^(\s*)(- \[[ xX]\] |- |\* )/);
+    const m = line.match(/^(\s*)(- \[[ xX]\] |- |\* )/);
     if (!m || a !== ta.selectionEnd) return;
     e.preventDefault();
-    if (satir === m[0]) {
+    if (line === m[0]) {
       ta.setSelectionRange(b, s);
       document.execCommand('delete');
     } // empty item: end the list

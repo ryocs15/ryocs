@@ -2,7 +2,7 @@
 // data.json format: saves from 0.2–0.4 open through normal() with defaults and migrations; the format number is set
 const { esit, dogru } = RT;
 const kopya = (x: any) => JSON.parse(JSON.stringify(x));
-esit('format number', R.VERI_SURUM, 1);
+esit('format number', R.DATA_VERSION, 1);
 
 // 0.2: a single note string, no cards list, old focus days
 const a = R.normal(kopya(RT.FIX['data-0.2']));

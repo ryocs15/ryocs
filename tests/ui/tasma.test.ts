@@ -4,7 +4,7 @@
 // Checked as is and with settings windows forced narrow (a small or scaled screen), like ayarsatir.
 const { dogru, bek } = RT;
 const soz = new Set(
-  Object.values<string>(SOZ)
+  Object.values<string>(DICT)
     .map((v) => v.trim())
     .filter((v) => v.length > 2),
 );

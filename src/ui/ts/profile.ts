@@ -1,8 +1,8 @@
-import { $, esc, tost } from './core';
+import { $, esc, toast } from './core';
 import { sor } from './dialog';
 import { havaV } from './weather';
 import { konumDenetle } from './places';
-import { A, S, kaydet } from './state';
+import { setting, S, save } from './state';
 import { ayarAc } from './settings';
 import { esitleBildir } from './sync';
 import { adSor, turGoster } from './load';
@@ -11,8 +11,8 @@ import type { DialogEl } from './types';
 // Profile: avatar (photo or initial) and PIN lock.
 // The PIN is stored only as a salted SHA-256 hash; this is a privacy lock, data.json is not encrypted.
 export function avatarHtml() {
-  const f = A('foto'),
-    a = (A('ad') || '').trim();
+  const f = setting('foto'),
+    a = (setting('ad') || '').trim();
   return f
     ? `<img src="${esc(f)}" alt="">`
     : a
@@ -22,23 +22,24 @@ export function avatarHtml() {
 export function profilCiz() {
   const h = avatarHtml();
   $('#avatar').innerHTML = $('#aAvatar').innerHTML = $('#kilit .avatar')!.innerHTML = h;
-  $('#avatar').title = A('ad') || L('Profile');
-  const p = !!A('pin');
+  $('#avatar').title = setting('ad') || L('Profile');
+  const p = !!setting('pin');
   $('#aPinD').textContent = p ? L('on: the PIN is asked at startup and when restoring from the tray') : L('off');
   $('#aPin').textContent = p ? L('Change') : L('Set PIN');
   $('#aPinSil').hidden = !p;
-  $('#aFotoSil').hidden = !A('foto');
+  $('#aFotoSil').hidden = !setting('foto');
 }
 export async function pinOz(pin: string, tuz: string) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tuz + ':' + pin));
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
-export const pinDogru = async (pin: string) => !!A('pin') && (await pinOz(pin, A('pin')!.tuz)) === A('pin')!.oz;
+export const pinDogru = async (pin: string) =>
+  !!setting('pin') && (await pinOz(pin, setting('pin')!.tuz)) === setting('pin')!.oz;
 export async function pinSor(baslik: string) {
   const v = await sor(baslik, [{ ad: L('Current PIN'), tip: 'pin', zorunlu: true }], L('Continue'));
   if (!v) return false;
   if (await pinDogru(v[0])) return true;
-  tost(L('Wrong PIN'));
+  toast(L('Wrong PIN'));
   return false;
 }
 export let kilitli = false; // the PIN lock screen is showing
@@ -52,7 +53,7 @@ export function kilitle() {
       d.bitti?.('');
     }
   kilitli = true;
-  $('#kilitB').textContent = selamAd(selamYazi(new Date(), havaV?.daily), A('ad'));
+  $('#kilitB').textContent = greetName(greeting(new Date(), havaV?.daily), setting('ad'));
   $('#kilitHata').textContent = '';
   $('#kilitPin').value = '';
   $('#kilit').showModal();
@@ -78,19 +79,19 @@ export function initProfile() {
       c.width = c.height = 128; // crop square, scale to 128 px: keep data.json small
       c.getContext('2d')!.drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
       S.ayar.foto = c.toDataURL('image/jpeg', 0.85);
-      kaydet();
+      save();
       profilCiz();
     } catch {
-      tost(L('Could not open this image'));
+      toast(L('Could not open this image'));
     }
   };
   $('#aFotoSil').onclick = () => {
     delete S.ayar.foto;
-    kaydet();
+    save();
     profilCiz();
   };
   $('#aPin').onclick = async () => {
-    if (A('pin') && !(await pinSor(L('Change PIN')))) return;
+    if (setting('pin') && !(await pinSor(L('Change PIN')))) return;
     const v = await sor(
       L('Set PIN'),
       [
@@ -101,20 +102,20 @@ export function initProfile() {
       L('If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.'),
     );
     if (!v) return;
-    if (!/^\d{4,8}$/.test(v[0])) return tost(L('The PIN must be 4–8 digits'));
-    if (v[0] !== v[1]) return tost(L('The PINs do not match'));
+    if (!/^\d{4,8}$/.test(v[0])) return toast(L('The PIN must be 4–8 digits'));
+    if (v[0] !== v[1]) return toast(L('The PINs do not match'));
     const tuz = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
     S.ayar.pin = { tuz, oz: await pinOz(v[0], tuz) };
-    kaydet();
+    save();
     profilCiz();
-    tost(L('PIN lock is on'));
+    toast(L('PIN lock is on'));
   };
   $('#aPinSil').onclick = async () => {
     if (!(await pinSor(L('Remove PIN lock')))) return;
     delete S.ayar.pin;
-    kaydet();
+    save();
     profilCiz();
-    tost(L('PIN lock removed'));
+    toast(L('PIN lock removed'));
   };
   addEventListener('input', (e) => {
     const i = e.target as HTMLInputElement;
@@ -130,7 +131,7 @@ export function initProfile() {
       kilitli = false;
       $('#kilit').close();
       konumDenetle();
-      if (A('ad') === undefined) adSor();
+      if (setting('ad') === undefined) adSor();
       else {
         esitleBildir();
         turGoster();

@@ -1,7 +1,7 @@
-import { $, K, tost } from './core';
+import { $, K, toast } from './core';
 import { KART_AD } from './cardoptions';
 import { ekSig } from './extras';
-import { A, S, kaydet } from './state';
+import { setting, S, save } from './state';
 import { kaydirarak, tas } from './drag';
 
 // ===== Card layout: every card can be grabbed by its title and dragged elsewhere; sizes adjust by themselves
@@ -16,7 +16,7 @@ export const GENIS = new Set(['uygulamalar', 'takvim']); // a row of its own in 
 export const kartAd = (el: HTMLElement): string =>
   (el.classList.contains('tasinan') || el.hidden ? undefined : el.dataset.kart || el.dataset.yer) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
 export function yerlesim() {
-  const y = A('yerlesim'),
+  const y = setting('yerlesim'),
     gorulen = new Set<string>(),
     o: Record<string, string[]> = { sol: [], orta: [], sag: [] };
   if (y && typeof y === 'object')
@@ -36,14 +36,14 @@ export function yerlesimUygula() {
 }
 // Card size: S.ayar.kartBoy[card] is the share weight of a growing card (a ratio, not pixels; missing → 1, so old saves look the same),
 // S.ayar.sutunEn={sol,sag} side column widths (px). Cards stay in the flow, so they cannot overlap.
-export const buyuyenMi = (k: string) => BUYUYEN.has(k) || typeof A('kartBoy')?.[k] === 'number'; // a card resized by hand also shares the remaining space
+export const buyuyenMi = (k: string) => BUYUYEN.has(k) || typeof setting('kartBoy')?.[k] === 'number'; // a card resized by hand also shares the remaining space
 export const kb = (k: string) => {
-  const v = A('kartBoy')?.[k];
+  const v = setting('kartBoy')?.[k];
   return typeof v === 'number' && v > 0 && isFinite(v) ? Math.min(8, Math.max(0.1, v)) : 1;
 };
 export function sutunUygula() {
   const m = document.querySelector<HTMLElement>('main')!,
-    se = A('sutunEn'),
+    se = setting('sutunEn'),
     px = (v: unknown) => (typeof v === 'number' && v >= 240 && v <= 420 ? Math.round(v) : 0);
   const sol = px(se?.sol),
     sag = px(se?.sag),
@@ -56,7 +56,7 @@ export function sutunUygula() {
 }
 export function kartBoyDeg(k: string, carpan: number) {
   const el = $(`[data-kart="${k}"]`)!,
-    eski = [A('kartBoy')?.[k] ?? null, A('kartMin')?.[k] ?? null],
+    eski = [setting('kartBoy')?.[k] ?? null, setting('kartMin')?.[k] ?? null],
     h0 = el.getBoundingClientRect().height;
   kaydirarak(() => {
     const km = (S.ayar.kartMin ??= {});
@@ -70,13 +70,13 @@ export function kartBoyDeg(k: string, carpan: number) {
     } // no free space: grow with a minimum height
     if (!Object.keys(km).length) delete S.ayar.kartMin;
   });
-  kaydet();
-  tost(KART_AD[k] + (carpan ? (carpan > 1 ? L(' enlarged') : L(' shrunk')) : L(' at default size')), L('Undo'), () => {
+  save();
+  toast(KART_AD[k] + (carpan ? (carpan > 1 ? L(' enlarged') : L(' shrunk')) : L(' at default size')), L('Undo'), () => {
     const [b, m] = eski;
     b === null ? delete S.ayar.kartBoy?.[k] : ((S.ayar.kartBoy ??= {})[k] = b);
     m === null ? delete S.ayar.kartMin?.[k] : ((S.ayar.kartMin ??= {})[k] = m);
     kaydirarak(boyutla);
-    kaydet();
+    save();
   });
 }
 // Two cards side by side in the middle column: S.ayar.yanOran["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
@@ -85,7 +85,7 @@ export function ortaOran() {
   const W = $(KOLON.orta)!.clientWidth - 12,
     lo = Math.min(50, Math.max(30, Math.ceil((100 * 267) / W)));
   for (const s of (boyutla as BoyutlaEx).cift || []) {
-    const v = A('yanOran')?.[ciftAd(s)],
+    const v = setting('yanOran')?.[ciftAd(s)],
       f = typeof v === 'number' && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5,
       n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
     Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: '7px' });
@@ -186,21 +186,26 @@ export function boyBitir(iptal?: boolean) {
     yo0 ? (S.ayar.yanOran = yo0) : delete S.ayar.yanOran;
     km0 ? (S.ayar.kartMin = km0) : delete S.ayar.kartMin;
     boyutla();
-    kaydet();
+    save();
   };
   if (iptal) return geri();
   boyutla();
   if (
-    JSON.stringify([A('kartBoy') || null, A('sutunEn') || null, A('yanOran') || null, A('kartMin') || null]) === b.eski
+    JSON.stringify([
+      setting('kartBoy') || null,
+      setting('sutunEn') || null,
+      setting('yanOran') || null,
+      setting('kartMin') || null,
+    ]) === b.eski
   )
     return;
-  kaydet();
-  tost(L('Size changed'), L('Undo'), geri);
+  save();
+  toast(L('Size changed'), L('Undo'), geri);
 }
 type BoyutlaEx = typeof boyutla & { cift?: HTMLElement[][]; dar?: boolean }; // boyutla remembers the side-by-side pairs and the narrow state on itself
 export function boyutla() {
   // "Fit content" (S.ayar.kartYuk='icerik'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (kartMin) still count.
-  const icerik = A('kartYuk') === 'icerik';
+  const icerik = setting('kartYuk') === 'icerik';
   K.dataset.kartYuk = icerik ? 'icerik' : '';
   for (const k of ['sol', 'sag']) {
     const l = ([...$(KOLON[k])!.children] as HTMLElement[]).filter(kartAd),
@@ -212,7 +217,7 @@ export function boyutla() {
     });
   }
   for (const e of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
-    const v = A('kartMin')?.[e.dataset.kart!];
+    const v = setting('kartMin')?.[e.dataset.kart!];
     e.style.minHeight = kmGecerli(v) ? v + 'px' : '';
   }
   const o = $(KOLON.orta)!,
@@ -301,7 +306,12 @@ export function initLayout() {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
-        eski: JSON.stringify([A('kartBoy') || null, A('sutunEn') || null, A('yanOran') || null, A('kartMin') || null]),
+        eski: JSON.stringify([
+          setting('kartBoy') || null,
+          setting('sutunEn') || null,
+          setting('yanOran') || null,
+          setting('kartMin') || null,
+        ]),
         raf: 0,
         ...(b.cift
           ? { aW: b.cift[0].getBoundingClientRect().width, bW: b.cift[1].getBoundingClientRect().width }
@@ -363,7 +373,7 @@ export function initLayout() {
       (S.ayar.sutunEn ??= {})[yan as 'sol' | 'sag'] = Math.round(Math.max(240, Math.min(420, en + d)));
     } else return;
     boyutla();
-    kaydet();
+    save();
   });
   addEventListener('pointerup', () => boyBitir());
   addEventListener('pointercancel', () => boyBitir(true));

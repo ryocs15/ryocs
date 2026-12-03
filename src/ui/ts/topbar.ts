@@ -1,4 +1,4 @@
-import { $, SAAT12, api, esc, gunStr, onbSakla, saat, saat24, saatS } from './core';
+import { $, is12h, api, esc, dayStr, saveCache, formatTime, time24, formatTimeStr } from './core';
 import { sayimSirali, sayimYazi } from './clock';
 import { SAAT2, tatilId } from './cardoptions';
 import { takvimEk, ustYer } from './extras';
@@ -15,7 +15,7 @@ import {
   zaman,
 } from './calendar';
 import { WMO } from './weather';
-import { A, S } from './state';
+import { setting, S } from './state';
 import { tur } from './eventstyles';
 import { setters } from './test';
 import type { CalEvent, Countdown, DateN } from './types';
@@ -52,7 +52,7 @@ export async function ileriAl(zorla?: boolean) {
   }
   ileriT = Date.now();
   ileri = r.data.items || [];
-  onbSakla();
+  saveCache();
   takvimEk();
 }
 export const dilimSaat = (tz: string, d: Date, mak?: boolean | number) =>
@@ -60,7 +60,7 @@ export const dilimSaat = (tz: string, d: Date, mak?: boolean | number) =>
     timeZone: tz,
     hour: '2-digit',
     minute: '2-digit',
-    hourCycle: mak || !SAAT12() ? 'h23' : 'h12',
+    hourCycle: mak || !is12h() ? 'h23' : 'h12',
   }); // mak: 24 h for comparing
 export const kalanYazi = (dk: number) =>
   dk < 60
@@ -70,8 +70,8 @@ export const kalanYazi = (dk: number) =>
       : null;
 export function ustCiz() {
   const n = new Date() as DateN,
-    bugun = gunStr(n),
-    yarin = gunStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)),
+    bugun = dayStr(n),
+    yarin = dayStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)),
     gizli = gizliT();
   const ev = ileri.filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
   // next: a timed event starting within 24 hours; otherwise tomorrow's special day
@@ -80,7 +80,10 @@ export function ustCiz() {
     cipE = null;
   if (s) {
     const dk = Math.ceil((zaman(s) - n) / 6e4);
-    cip = etkAd(s) + ' · ' + (kalanYazi(dk) || (evGun(s) === bugun ? saat(zaman(s)) : L('tomorrow ') + saat(zaman(s))));
+    cip =
+      etkAd(s) +
+      ' · ' +
+      (kalanYazi(dk) || (evGun(s) === bugun ? formatTime(zaman(s)) : L('tomorrow ') + formatTime(zaman(s))));
     cipE = s;
   } else {
     const y = ev.find((e) => tur(e) && evGun(e) === yarin);
@@ -139,16 +142,16 @@ export function ustCiz() {
       new Date(yl.t + 'T00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
   }
   // second clock in our own zone is hidden; in Turkish it shows Turkey instead (for those living abroad)
-  let tz = A('saat2') ?? '',
+  let tz = setting('saat2') ?? '',
     ad = SAAT2[tz];
-  if (tz && dilimSaat(tz, n, 1) === saat24(n)) {
-    tz = DIL === 'tr' && tz !== 'Europe/Istanbul' ? 'Europe/Istanbul' : '';
+  if (tz && dilimSaat(tz, n, 1) === time24(n)) {
+    tz = LANG === 'tr' && tz !== 'Europe/Istanbul' ? 'Europe/Istanbul' : '';
     ad = L('Turkey');
   }
   const d = hy.w?.daily,
     yt = hy.ad ? ' · ' + esc(hy.ad) : '',
     gunes = d?.sunrise?.[0]
-      ? `<span title="${L('Sunrise')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${saatS(d.sunrise[0].slice(11, 16))}</span><span title="${L('Sunset')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${saatS(d.sunset![0].slice(11, 16))}</span>`
+      ? `<span title="${L('Sunrise')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L('Sunset')}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset![0].slice(11, 16))}</span>`
       : '';
   const cevrim = !navigator.onLine || takvimUyarildi || !!document.querySelector('#hava .ag,#olay .ag');
   if (sonGuncel) {

@@ -1,4 +1,4 @@
-import { $, K, esc, saat, tost } from './core';
+import { $, K, esc, formatTime, toast } from './core';
 import { ileri } from './topbar';
 import {
   aralikYazi,
@@ -13,12 +13,12 @@ import {
   setSecili,
   zaman,
 } from './calendar';
-import { A, S, ara, kaydet } from './state';
-import { ciz, gorevGoster, sekme } from './tasks';
-import { notCiz, notSec } from './notes';
+import { setting, S, searchText, save } from './state';
+import { drawTasks, revealTask, taskTab } from './tasks';
+import { drawNotes, selectNote } from './notes';
 import { haftaOzet } from './summary';
 import { kareOlc, yerOlc } from './diagnostics';
-import { harfRenk, uygAc, uygEkle } from './apps';
+import { letterColor, openApp, addApps } from './apps';
 import { linkAc } from './links';
 import { temaGecis } from './theme';
 import { ayarAc } from './settings';
@@ -78,7 +78,7 @@ export const SIM: Record<string, string> = {
 export const simgeSvg = (t: string) => `<i class="si"><svg viewBox="0 0 24 24"><path d="${SIM[t]}"/></svg></i>`;
 // highlights the matching part; if it is inside the text, gives a short excerpt around it
 export function eslesmeIsaretle(m: string, q: string, kes?: number) {
-  // search: the matching part is <mark> (not to be confused with the task's isaretle(i))
+  // search: the matching part is <mark> (not to be confused with the task's toggleTask(i))
   m = String(m ?? '');
   const i = katla(m).indexOf(q);
   if (i < 0) return esc(kes ? m.slice(0, kes) : m);
@@ -105,7 +105,7 @@ export function komutlar(): [string, string, () => unknown][] {
       L('New task'),
       L('add task todo'),
       () => {
-        if (sekme !== 'gorev') $('#sekme [data-v=gorev]')!.click();
+        if (taskTab !== 'gorev') $('#sekme [data-v=gorev]')!.click();
         $('#yeni').focus();
       },
     ],
@@ -122,14 +122,14 @@ export function komutlar(): [string, string, () => unknown][] {
               formCiz();
               $('#etkAd')?.focus();
             })
-          : tost(L('Connect Google Calendar first')),
+          : toast(L('Connect Google Calendar first')),
     ],
     [
       L('Add important date'),
       L('birthday anniversary'),
-      () => (gBagli ? onemliEkle() : tost(L('Connect Google Calendar first'))),
+      () => (gBagli ? onemliEkle() : toast(L('Connect Google Calendar first'))),
     ],
-    [L('Add app'), L('game shortcut'), () => uygEkle()],
+    [L('Add app'), L('game shortcut'), () => addApps()],
     [L('Go to today'), L('calendar today'), () => ayGit(0)],
     [
       koyu ? L('Switch to light theme') : L('Switch to dark theme'),
@@ -138,21 +138,21 @@ export function komutlar(): [string, string, () => unknown][] {
         S.tema = koyu ? '' : 'dark';
         const k = $('#ara').getBoundingClientRect();
         temaGecis(k.left + k.width / 2, k.top + k.height / 2);
-        kaydet();
+        save();
       },
     ],
     [
-      A('cam') ? L('Turn off glass look') : L('Turn on glass look'),
+      setting('cam') ? L('Turn off glass look') : L('Turn on glass look'),
       L('glass theme skin'),
       () => {
-        S.ayar.cam = !A('cam');
+        S.ayar.cam = !setting('cam');
         temaGecis();
-        kaydet();
+        save();
       },
     ],
     [O.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#obas').click()],
     [L('Weekly summary'), L('summary week report stats'), () => haftaOzet()],
-    ...((A('gelistirici')
+    ...((setting('gelistirici')
       ? [
           [L('Measure the frame rate'), L('fps animation stutter developer'), () => kareOlc()],
           [L('Check the layout'), L('card overlap developer'), () => yerOlc()],
@@ -191,10 +191,10 @@ export function araHesapla(qHam: string) {
       p: puan(u.ad),
       si: u.simge
         ? `<img class="si" src="${esc(u.simge)}" alt="">`
-        : `<i class="si" style="background:${harfRenk(u.ad)};color:#fff">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`,
+        : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`,
       ad: eslesmeIsaretle(u.ad, q),
       alt: L('Open'),
-      fn: () => uygAc(i),
+      fn: () => openApp(i),
     })),
   );
   grup(
@@ -222,7 +222,7 @@ export function araHesapla(qHam: string) {
             (t.due
               ? (t.d ? ' · ' : '') + new Date(t.due).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })
               : ''),
-        fn: () => gorevGoster('gorev', i),
+        fn: () => revealTask('gorev', i),
       };
     }),
   );
@@ -233,7 +233,7 @@ export function araHesapla(qHam: string) {
       si: simgeSvg('aliskanlik'),
       ad: eslesmeIsaretle(h.ad, q),
       alt: '',
-      fn: () => gorevGoster('aliskanlik', i),
+      fn: () => revealTask('aliskanlik', i),
     })),
     3,
   );
@@ -266,7 +266,7 @@ export function araHesapla(qHam: string) {
               day: 'numeric',
               month: 'short',
               year: zaman(e).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
-            }) + (e.start.dateTime ? ' ' + saat(zaman(e)) : ''),
+            }) + (e.start.dateTime ? ' ' + formatTime(zaman(e)) : ''),
       fn: () => etkinlikAc(e),
     })),
   );
@@ -331,13 +331,13 @@ export function araCalistir(i: number) {
   araPos = 0;
   araSec = 0;
   $('#araSonuc').hidden = true;
-  if (S) ciz();
+  if (S) drawTasks();
   $('#ara').blur();
   o.fn(q);
 }
 // Opens the note and selects the searched place
 export function notBul(k: number, q: string) {
-  if (k !== S.aktifNot) notSec(k);
+  if (k !== S.aktifNot) selectNote(k);
   const ta = $('#not'),
     i = katla(ta.value).indexOf(q);
   ta.focus();
@@ -367,7 +367,7 @@ export function initSearch() {
     araPos = 0;
     araSec = 0;
     if (S) {
-      ciz();
+      drawTasks();
       araCiz();
     }
   };
@@ -386,7 +386,7 @@ export function initSearch() {
         e.stopPropagation();
         $('#ara').value = '';
         araPos = 0;
-        if (S) ciz();
+        if (S) drawTasks();
         araCiz();
       } else $('#ara').blur();
       return;
@@ -395,7 +395,7 @@ export function initSearch() {
       e.preventDefault();
       return araCalistir(araSec);
     }
-    const q = ara();
+    const q = searchText();
     if (e.key !== 'Enter' || !q || !S) return;
     const es: [number, number][] = [];
     S.notlar.forEach((n, k) => {
@@ -406,8 +406,8 @@ export function initSearch() {
     const [k, i] = es.find(([k, i]) => k > S.aktifNot || (k === S.aktifNot && i >= araPos)) || es[0];
     if (k !== S.aktifNot) {
       S.aktifNot = k;
-      notCiz();
-      kaydet();
+      drawNotes();
+      save();
     }
     const ta = $('#not');
     ta.focus();

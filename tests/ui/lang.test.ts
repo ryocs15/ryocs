@@ -1,7 +1,7 @@
 // dil: en,tr,pl,es
 // L, Lf and Ln: the English text is the key, a trailing @context separates English texts with two translations and is never shown
 const { esit, dogru, q } = RT;
-const want = (o: Record<string, unknown>) => o[DIL];
+const want = (o: Record<string, unknown>) => o[LANG];
 esit(
   'one English text, two meanings',
   [L('Clear'), L('Clear@sky')],
@@ -14,7 +14,7 @@ esit(
 );
 esit(
   'the other contexts in Turkish',
-  DIL === 'tr' && [
+  LANG === 'tr' && [
     L('Light@theme'),
     L('Off@holidays'),
     L('What you are working on@prompt'),
@@ -24,7 +24,7 @@ esit(
     L('connected@done'),
     L('Snow@weather'),
   ],
-  DIL === 'tr' && [
+  LANG === 'tr' && [
     'Açık',
     'Gösterme',
     'Üzerinde çalıştığın iş',
@@ -68,13 +68,13 @@ esit(
 // the page's own text
 esit(
   'static text and attributes',
-  [q('#ayB').textContent, q('#baslik [data-p=kucult]').title, q('#aArka option[value=""]').textContent],
+  [q('#ayB').textContent, q('#baslik [data-p=minimize]').title, q('#aArka option[value=""]').textContent],
   want({
     en: ['Settings', 'Minimize', 'Light'],
     tr: ['Ayarlar', 'Simge durumuna küçült', 'Işık'],
-    pl: ['Ustawienia', SOZ['Minimize'], SOZ['Light']],
-    es: ['Ajustes', SOZ['Minimize'], SOZ['Light']],
+    pl: ['Ustawienia', DICT['Minimize'], DICT['Light']],
+    es: ['Ajustes', DICT['Minimize'], DICT['Light']],
   }),
 );
 esit('proper names in the page stay', q('#aDil').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
-dogru('the theme list has the other Light', TEMALAR[''].ad === L('Light@theme'));
+dogru('the theme list has the other Light', THEMES[''].ad === L('Light@theme'));

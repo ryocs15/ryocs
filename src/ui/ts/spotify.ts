@@ -1,5 +1,5 @@
-import { $, AG_YOK, api, baglan, esc, iki, onbSakla, setSpO, spO, tost } from './core';
-import { menu } from './menu';
+import { $, OFFLINE, api, connectPrompt, esc, pad2, saveCache, setCachedTrack, cachedTrack, toast } from './core';
+import { showMenu } from './menu';
 import { grup, kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
 import { ekYaz } from './extras';
@@ -23,7 +23,7 @@ export const AD: Record<string, string> = {
 };
 export const dugme = (c: string) =>
   `<button class="rb" data-c="${c}" aria-label="${AD[c]}" title="${AD[c]}"><svg viewBox="0 0 24 24"><path d="${IK[c]}"/></svg></button>`;
-export const dkSn = (ms: number) => ((ms / 6e4) | 0) + ':' + iki(((ms / 1e3) | 0) % 60);
+export const dkSn = (ms: number) => ((ms / 6e4) | 0) + ':' + pad2(((ms / 1e3) | 0) % 60);
 export let spSon = '',
   spPos: { p: number; d: number; t: number; on: boolean; son?: number } | null = null,
   sesBekle = 0,
@@ -34,19 +34,19 @@ export async function spotify(hata?: boolean | string) {
   spIstekT = Date.now();
   const r = await api('/api/spotify');
   if (spMesgul && hata === undefined) return; // a slow response must not undo the optimistic view of a command given meanwhile
-  if (r.status === AG_YOK && spPos && hata === undefined) {
+  if (r.status === OFFLINE && spPos && hata === undefined) {
     spPos.on = false;
     return;
   } // offline: keep the last track in its paused state
   spCiz(r, hata);
-  if (r.status === 'ok' && r.data?.item?.id !== spO?.data?.item?.id) {
-    setSpO(r);
-    onbSakla();
+  if (r.status === 'ok' && r.data?.item?.id !== cachedTrack?.data?.item?.id) {
+    setCachedTrack(r);
+    saveCache();
   } // written when the track changes, not every 5 s
 }
 export function spCiz(r: Reply, hata?: boolean | string) {
   const el = $('#sp');
-  if (baglan(el, r, 'Spotify', 'spotify')) {
+  if (connectPrompt(el, r, 'Spotify', 'spotify')) {
     spSon = '';
     spPos = null;
     $('#ses').hidden = true;
@@ -85,7 +85,7 @@ export function spCiz(r: Reply, hata?: boolean | string) {
   s.hidden = ses == null;
   if (ses != null && document.activeElement !== s && Date.now() > sesBekle) {
     s.value = ses;
-    s.title = L('Volume: ') + yz(ses);
+    s.title = L('Volume: ') + pct(ses);
   }
   spIlerle();
 }
@@ -149,8 +149,8 @@ export const spCihazYazi = () =>
     : '';
 export async function spKomut(c: string, b: unknown, tamam?: string) {
   const r = await api('/api/spotify/' + c, b || {});
-  if (r.status !== 'ok') tost(L('Command refused (needs Premium and an active device)'));
-  else if (tamam) tost(tamam);
+  if (r.status !== 'ok') toast(L('Command refused (needs Premium and an active device)'));
+  else if (tamam) toast(tamam);
   if (r.status === 'ok') await new Promise((t) => setTimeout(t, 500)); // Spotify reports the new state a little later
   spSon = '';
   spotify(''); // refused too: the bar or the menu state shown in advance goes back to the real one
@@ -169,7 +169,7 @@ export async function spMenu(x: number, y: number) {
     context: ['track', L('Repeat this track')],
     track: ['off', L('Turn repeat off')],
   }[spDurum.repeat] || ['off', L('Turn repeat off')];
-  menu(x, y, [
+  showMenu(x, y, [
     L('Playback'),
     [spDurum!.shuffle ? L('Turn shuffle off') : L('Shuffle'), () => spKomut('shuffle', { on: !spDurum!.shuffle })],
     [sonraki[1], () => spKomut('repeat', { mode: sonraki[0] })],
@@ -224,14 +224,14 @@ export async function spBegenDegistir() {
   begenCiz(); // shown at once; put back if Spotify refuses
   const r = await api('/api/spotify/' + (on ? 'like' : 'unlike'), { uri });
   if (r.status === 'ok') {
-    if (spBegen.uri === uri) tost(on ? L('Added to Liked Songs') : L('Removed from Liked Songs'));
+    if (spBegen.uri === uri) toast(on ? L('Added to Liked Songs') : L('Removed from Liked Songs'));
     return;
   }
   if (spBegen.uri === uri) {
     spBegen.on = !on;
     begenCiz();
   }
-  tost(
+  toast(
     r.status === 'no_permission'
       ? L('To like songs, connect Spotify again once (Settings → Accounts)')
       : L('Spotify could not save the like'),
@@ -288,11 +288,11 @@ export function initSpotify() {
     }
   });
   $('#ses').oninput = (e) =>
-    ((e.target as HTMLInputElement).title = L('Volume: ') + yz((e.target as HTMLInputElement).value));
+    ((e.target as HTMLInputElement).title = L('Volume: ') + pct((e.target as HTMLInputElement).value));
   $('#ses').onchange = async (e) => {
     sesBekle = Date.now() + 3000; // Spotify can take a few seconds to report the new value: the slider must not jump back
     const r = await api('/api/spotify/volume', { v: +(e.target as HTMLInputElement).value });
-    if (r.status !== 'ok') tost(L('Could not change the volume (needs Premium and a device that supports it)'));
+    if (r.status !== 'ok') toast(L('Could not change the volume (needs Premium and a device that supports it)'));
   };
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

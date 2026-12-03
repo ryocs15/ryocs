@@ -1,28 +1,28 @@
-import { baslikRengi } from './titlebar';
-import { K, gunStr } from './core';
+import { sendTitleColor } from './titlebar';
+import { K, dayStr } from './core';
 import { saatYuz } from './clock';
 import { havaV } from './weather';
-import { A, S } from './state';
+import { setting, S } from './state';
 import { arkaRastgele } from './background';
 import { kartAyarUygula } from './cards';
 import { setters } from './test';
 
 // Ayarlar
-// S.tema: one of TEMALAR (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
+// S.tema: one of THEMES (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
 export const geceMi = () => {
   const n = new Date(),
     d = havaV?.daily;
-  if (d?.sunrise?.[0] && gunStr(new Date(d.sunrise[0])) === gunStr(n))
+  if (d?.sunrise?.[0] && dayStr(new Date(d.sunrise[0])) === dayStr(n))
     return n < new Date(d.sunrise[0]) || n >= new Date(d.sunset![0]);
   const s = n.getHours();
   return s < 7 || s >= 19;
 }; // without weather data, day is 07–19
 export function temaHedef() {
   const t = S?.tema || '';
-  if (t !== 'auto' && t !== 'gunes') return TEMALAR[t] ? t : '';
+  if (t !== 'auto' && t !== 'gunes') return THEMES[t] ? t : '';
   const gece = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : geceMi(),
-    v = gece ? (A('temaGece') ?? 'dark') : (A('temaGunduz') ?? '');
-  return TEMALAR[v] ? v : gece ? 'dark' : '';
+    v = gece ? (setting('temaGece') ?? 'dark') : (setting('temaGunduz') ?? '');
+  return THEMES[v] ? v : gece ? 'dark' : '';
 }
 // Primary button text: whether white or dark reads better on the accent (custom colours included)
 export function yaziRengi() {
@@ -40,14 +40,14 @@ export function yaziRengi() {
 }
 export function ayarUygula() {
   const T = temaHedef(),
-    koyu = !!TEMALAR[T].k;
+    koyu = !!THEMES[T].k;
   K.dataset.theme = koyu ? 'dark' : '';
   K.dataset.palet = T;
-  K.dataset.anim = (A('anim') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
-  K.dataset.skin = A('cam') ? 'cam' : '';
-  K.dataset.uyg = A('uygBoyut') || '';
-  K.dataset.arka = A('arka') === 'rastgele' ? arkaRastgele() : A('arka') || 'isik';
-  if (A('vurgu')) K.style.setProperty('--ye', A('vurgu')!);
+  K.dataset.anim = (setting('anim') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
+  K.dataset.skin = setting('cam') ? 'cam' : '';
+  K.dataset.uyg = setting('uygBoyut') || '';
+  K.dataset.arka = setting('arka') === 'rastgele' ? arkaRastgele() : setting('arka') || 'isik';
+  if (setting('vurgu')) K.style.setProperty('--ye', setting('vurgu')!);
   else K.style.removeProperty('--ye');
   yaziRengi();
   kartAyarUygula();
@@ -58,7 +58,7 @@ export function ayarUygula() {
     localStorage.skin = K.dataset.skin;
   } catch {}
   saatYuz();
-  baslikRengi(); // the window's title bar follows the theme too
+  sendTitleColor(); // the window's title bar follows the theme too
 }
 // Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
 export function temaGecis(x = innerWidth / 2, y = innerHeight / 2) {

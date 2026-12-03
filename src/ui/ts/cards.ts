@@ -1,5 +1,5 @@
 import type { Settings } from './types';
-import { $, IKON, SVG, esc, onbSakla, setHavaO, tost } from './core';
+import { $, ICONS, SVG, esc, saveCache, setCachedWeather, toast } from './core';
 import { pencere } from './dialog';
 import { saatYuz, tick } from './clock';
 import { KART_AD, KART_AYAR, type CardSetting } from './cardoptions';
@@ -8,9 +8,9 @@ import { ekSig } from './extras';
 import { setGorunum, setSecili, takvim, takvimYenile } from './calendar';
 import { hava, havaCiz, havaV, setHavaSerit } from './weather';
 import { listedenSec, sehirKaydet, sehirler, sehirlerKaydet, setHavaC, yerEtiket } from './places';
-import { A, S, kaydet } from './state';
-import { ciz } from './tasks';
-import { uygSuz } from './apps';
+import { setting, S, save } from './state';
+import { drawTasks } from './tasks';
+import { filterApps } from './apps';
 import { ayarUygula } from './theme';
 import { O, odakCiz, odakIstat, setO, sure, uzunDk } from './focus';
 import { spotify } from './spotify';
@@ -25,17 +25,17 @@ import { kaydirarak } from './drag';
 export const kartGizli = (el: HTMLElement, id: string) => (el.dataset.gizle || '').split(' ').includes(id);
 export function kartAyarUygula() {
   for (const el of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
-    el.dataset.gizle = (A('kartGizle')?.[el.dataset.kart!] || []).join(' ');
-    if (el.dataset.kart === 'notlar') el.dataset.yazi = A('notYazi') || '';
-    el.hidden = (A('kartKapali') || []).includes(el.dataset.kart!);
+    el.dataset.gizle = (setting('kartGizle')?.[el.dataset.kart!] || []).join(' ');
+    if (el.dataset.kart === 'notlar') el.dataset.yazi = setting('notYazi') || '';
+    el.hidden = (setting('kartKapali') || []).includes(el.dataset.kart!);
   }
 } // a closed card keeps its place in the layout and returns there when opened
-export const kartAcik = (k: string) => !(A('kartKapali') || []).includes(k);
+export const kartAcik = (k: string) => !(setting('kartKapali') || []).includes(k);
 export function kartAc(k: string, on: boolean) {
-  const l = new Set(A('kartKapali') || []);
+  const l = new Set(setting('kartKapali') || []);
   on ? l.delete(k) : l.add(k);
   S.ayar.kartKapali = [...l];
-  kaydet();
+  save();
   kaydirarak(() => {
     kartAyarUygula();
     boyutla();
@@ -48,7 +48,7 @@ export function kartAc(k: string, on: boolean) {
   if (k === 'pano') panoAyar();
   if (k === 'ekran') ekranAyar();
   if ($('#ayarlar').open) kartListeCiz();
-  if (!on) tost(KART_AD[k] + L(' card closed'), L('Undo'), () => kartAc(k, true));
+  if (!on) toast(KART_AD[k] + L(' card closed'), L('Undo'), () => kartAc(k, true));
 }
 // Settings → Cards: an on/off switch and own settings for each card
 export function kartListeCiz() {
@@ -65,7 +65,7 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
   saatBicim: () => {
     setUstSon('');
     tick();
-    ciz();
+    drawTasks();
     setHavaSerit('');
     havaCiz();
     $('#grid').dataset.ay = '';
@@ -78,8 +78,8 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
   },
   birim: () => {
     setHavaC({});
-    setHavaO(null);
-    onbSakla();
+    setCachedWeather(null);
+    saveCache();
     hava();
   },
   tatil: () => takvimYenile(),
@@ -98,7 +98,7 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
     takvim();
   },
   uygBoyut: () => ayarUygula(),
-  bitenGizle: () => ciz(),
+  bitenGizle: () => drawTasks(),
   notYazi: () => kartAyarUygula(),
   havaGun: () => havaCiz(),
   hedef: () => odakIstat(),
@@ -134,7 +134,7 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
 };
 export function kartAyar(k: string) {
   const a = KART_AYAR[k],
-    gz = A('kartGizle')?.[k] || [],
+    gz = setting('kartGizle')?.[k] || [],
     deger = (key: string, vars: unknown): unknown =>
       key === 'sehir'
         ? havaV
@@ -142,7 +142,7 @@ export function kartAyar(k: string) {
           : ''
         : key === 'sehirler'
           ? sehirler().map(yerEtiket).join(', ')
-          : (A(key as keyof Settings) ?? vars);
+          : (setting(key as keyof Settings) ?? vars);
   const sat = ([key, ad, tur, sec, vars]: CardSetting) => {
     const v = deger(key, vars),
       s = v === true ? 'gun' : v === false ? '' : String(v);
@@ -167,7 +167,7 @@ export function kartAyar(k: string) {
     );
   };
   const d = pencere(
-    `<div class="ic"><div class="dh"><h1>${KART_AD[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${KART_AD[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` +
       `${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${KART_AD[k]}${L(' card"></button></div>')}` +
       a.ayar.map(sat).join('') +
       (a.gizle.length ? L('<h3>Show on card</h3>') : '') +
@@ -182,7 +182,7 @@ export function kartAyar(k: string) {
   const kart = $(`main [data-kart="${k}"]`),
     yaz = (key: string, v: unknown) => {
       (S.ayar as Record<string, unknown>)[key] = v;
-      kaydet();
+      save();
       KART_SONRA[key]?.(v);
       ekSig(kart!);
     };
@@ -205,15 +205,15 @@ export function kartAyar(k: string) {
     if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
     if (b.dataset.g) {
       const on = b.getAttribute('aria-checked') !== 'true',
-        l = new Set(A('kartGizle')?.[k] || []);
+        l = new Set(setting('kartGizle')?.[k] || []);
       b.setAttribute('aria-checked', on);
       on ? l.delete(b.dataset.g) : l.add(b.dataset.g);
       (S.ayar.kartGizle ??= {})[k] = [...l];
-      kaydet();
+      save();
       kartAyarUygula();
       if (k === 'uygulamalar' && !on) {
         $('#uygAra').value = '';
-        uygSuz();
+        filterApps();
       }
       if (k === 'haber') haber();
       ekSig(kart!);

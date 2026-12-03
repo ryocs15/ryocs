@@ -66,7 +66,7 @@ R.S.todos = [
   { t: 'b', d: false, due: '2099-01-01T10:00', p: 2 },
   { t: 'c', d: true, due: '2099-01-01T10:00' },
 ];
-R.gorevMenu(1, 1, 1);
+R.taskMenu(1, 1, 1);
 o = R.lastMenu();
 hep('task with due', o, [
   'Complete',
@@ -87,7 +87,7 @@ dogru('task: Order header', bas(o).includes(L('Order')));
 const pr = o.find((x) => x?.[0] === L('Priority'))?.[1];
 esit('task: priority submenu', [pr?.length, pr?.map((x: any) => x[2])], [3, ['', '', 'sec']]);
 sonKart('task', o, 'gorevler');
-R.gorevMenu(1, 1, 0);
+R.taskMenu(1, 1, 0);
 o = R.lastMenu();
 hep('task without due', o, [
   'Complete',
@@ -100,7 +100,7 @@ hep('task without due', o, [
   'Delete',
 ]);
 dogru('task: no Reminder header without due', !bas(o).includes(L('Reminder')));
-R.gorevMenu(1, 1, 2);
+R.taskMenu(1, 1, 2);
 dogru(
   'task: done with due, lone Remove has no header',
   !bas(R.lastMenu()).includes(L('Reminder')) && duz(R.lastMenu()).includes('Remove reminder'),
@@ -108,7 +108,7 @@ dogru(
 R.S.todos = t0;
 // habit
 R.S.aliskanlik = [{ ad: 'h', g: {} }];
-R.aliskanlikMenu(1, 1, 0);
+R.habitMenu(1, 1, 0);
 o = R.lastMenu();
 hep('habit', o, ['Rename…', 'Delete']);
 sonKart('habit', o, 'gorevler');
@@ -119,12 +119,12 @@ R.S.notlar = [
   { ad: '2', metin: 'b' },
   { ad: '3', metin: 'c' },
 ];
-R.notMenu(1, 1, 1);
+R.noteMenu(1, 1, 1);
 o = R.lastMenu();
 hep('note', o, ['Rename…', 'Copy to clipboard', 'Move left', 'Move right', 'Delete']);
 dogru('note: Order header', bas(o).includes(L('Order')));
 sonKart('note', o, 'notlar');
-R.notMenu(1, 1, 0);
+R.noteMenu(1, 1, 0);
 hep('note with checked', R.lastMenu(), ['Clear checked items']);
 R.S.notlar = n0;
 // app
@@ -134,7 +134,7 @@ R.S.uygulamalar = [
   { ad: 'b', yol: 'C:\b.exe' },
   { ad: 'c', yol: 'C:\c.exe' },
 ];
-R.uygMenu(1, 1, 1);
+R.appMenu(1, 1, 1);
 o = R.lastMenu();
 hep('app', o, ['Open', 'Open as administrator', 'Rename…', 'Move left', 'Move right', 'Remove']);
 dogru('app: separator before Rename', o[o.findIndex((x) => x?.[0] === 'Rename…') - 1] === null);

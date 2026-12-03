@@ -1,7 +1,7 @@
 // dil: es
 // Spanish: texts from src/lang/es.json, news from El País
 const { esit, dogru, q } = RT;
-esit('language', [DIL, document.documentElement.lang], ['es', 'es']);
+esit('language', [LANG, document.documentElement.lang], ['es', 'es']);
 esit('static text from the table', q('#ayB').textContent, 'Ajustes');
 esit('L()', [R.KART_AD.hava, R.KART_AD.gorevler, L('Save')], ['Tiempo', 'Tareas', 'Guardar']);
 esit('Lf() fills the placeholder', Lf('{0}° warmer than yesterday', 3), '3° más cálido que ayer');
@@ -23,7 +23,7 @@ esit(
 );
 esit(
   'time ago reads as in Spanish',
-  [R.oncesi(Date.now() - 5 * 6e4), R.oncesi(Date.now() - 3 * 36e5)],
+  [R.timeAgo(Date.now() - 5 * 6e4), R.timeAgo(Date.now() - 3 * 36e5)],
   ['hace 5 min', 'hace 3 h'],
 );
 // news tabs that do not fit fade at the right edge (they scroll sideways), and not once scrolled to the end.

@@ -91,8 +91,8 @@ esit('timed event moved, 90 min kept', g, {
   calendar: 'primary',
   id: 'e1',
   summary: 'Meeting 2',
-  start: { dateTime: R.offTarih(b), date: null },
-  end: { dateTime: R.offTarih(new Date(b.getTime() + 90 * 6e4)), date: null },
+  start: { dateTime: R.offsetIso(b), date: null },
+  end: { dateTime: R.offsetIso(new Date(b.getTime() + 90 * 6e4)), date: null },
 });
 g = await ac(
   { id: 'e2', _t: 'primary', summary: 'Trip', start: { date: '2026-11-17' }, end: { date: '2026-11-20' } },
@@ -138,7 +138,7 @@ esit(
   R.S.odakLog.map((x: any) => [x.dk, x.ne]),
   [[25, 'Thesis']],
 );
-R.S.odakLog.push({ g: R.gunStr(new Date()), dk: 50 });
+R.S.odakLog.push({ g: R.dayStr(new Date()), dk: 50 });
 dogru(
   'weekly breakdown',
   R.odakNeEk().includes('Thesis') && R.odakNeEk().includes('25 min') && R.odakNeEk().includes('No note'),

@@ -1,9 +1,9 @@
 import type { DateN, ExtraEl, Weather } from './types';
-import { $, K, esc, gunStr, iki, saat, saatS } from './core';
+import { $, K, esc, dayStr, pad2, formatTime, formatTimeStr } from './core';
 import { ileri } from './topbar';
 import { etkAd, evGunde, gizliT, zaman } from './calendar';
 import { havaGoster } from './places';
-import { uygSuz } from './apps';
+import { filterApps } from './apps';
 import { kartGizli } from './cards';
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
 export function ekSig(k: HTMLElement) {
@@ -12,7 +12,7 @@ export function ekSig(k: HTMLElement) {
   k.classList.toggle('uzun', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && kartGizli(k, 'kapak')));
   if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('buyur') && $('#uygAra').value) {
     $('#uygAra').value = '';
-    uygSuz();
+    filterApps();
   } // when search is hidden, no filter should remain
   const ek = k.querySelector<ExtraEl & { _n?: number }>(':scope>.ek');
   if (!ek) return;
@@ -108,7 +108,7 @@ export function bar7(o: Record<string, number>, ad: string) {
   const g = [...Array(7)].map((_, k): [Date, number] => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, o[gunStr(d)] || 0];
+      return [d, o[dayStr(d)] || 0];
     }),
     en = Math.max(1, ...g.map((x) => x[1]));
   return (
@@ -131,7 +131,7 @@ export const yerSaat = (w: Weather) => {
   const n = new Date();
   return w.utc_offset_seconds != null
     ? new Date(+n + w.utc_offset_seconds * 1e3).toISOString().slice(0, 13)
-    : gunStr(n) + 'T' + iki(n.getHours());
+    : dayStr(n) + 'T' + pad2(n.getHours());
 }; // "2026-11-21T14" on the place's clock
 export const yerBugun = (w: Weather) => yerSaat(w).slice(0, 10);
 // the city the weather card shows, with its name (the main city's too, so every city looks the same)
@@ -157,7 +157,7 @@ export function saatEk() {
           : ys > n
             ? L('Sunrise in ') + sureYaz(ys - n)
             : L('The sun has set');
-    h += `${L('<div class="gIsik"><h3>Daylight · ')}${ad ? esc(ad) + ' · ' : ''}${sureYaz(gb - gd)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${saatS(d.sunrise![0].slice(11, 16))}</span><span>${yazi}</span><span>${saatS(d.sunset![0].slice(11, 16))}</span></div></div>`;
+    h += `${L('<div class="gIsik"><h3>Daylight · ')}${ad ? esc(ad) + ' · ' : ''}${sureYaz(gb - gd)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${formatTimeStr(d.sunrise![0].slice(11, 16))}</span><span>${yazi}</span><span>${formatTimeStr(d.sunset![0].slice(11, 16))}</span></div></div>`;
   }
   const y0 = new Date(n.getFullYear(), 0, 1) as DateN,
     yg = Math.round(((new Date(n.getFullYear(), n.getMonth(), n.getDate()) as DateN) - y0) / 864e5) + 1,
@@ -177,11 +177,11 @@ export function takvimEk() {
       .map((_, k) => {
         const d = new Date(b);
         d.setDate(d.getDate() + k);
-        const t = gunStr(d),
+        const t = dayStr(d),
           ev = ileri
             .filter((e) => e.start && !gizli.includes(e._t) && evGunde(e, t))
             .sort((x, y) => zaman(x) - zaman(y));
-        const y = ev.map((e) => (e.start.dateTime ? saat(zaman(e)) + ' ' : '') + etkAd(e)).join(' · ');
+        const y = ev.map((e) => (e.start.dateTime ? formatTime(zaman(e)) + ' ' : '') + etkAd(e)).join(' · ');
         return ev.length
           ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</b><span title="${esc(y)}">${esc(y)}</span></div>`
           : '';

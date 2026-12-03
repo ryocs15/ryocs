@@ -4,7 +4,7 @@ const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit(
   'checked items and their sub-lines go',
-  R.isaretliSil('Alışveriş\n- [x] süt\n  - yarım litre\n- [ ] ekmek\n  - [x] tam buğday\n- [X] yumurta\nson'),
+  R.removeChecked('Alışveriş\n- [x] süt\n  - yarım litre\n- [ ] ekmek\n  - [x] tam buğday\n- [X] yumurta\nson'),
   'Alışveriş\n- [ ] ekmek\nson',
 );
 R.S.notlar = [
@@ -13,15 +13,15 @@ R.S.notlar = [
   { ad: 'C', metin: 'c' },
 ];
 R.S.aktifNot = 0;
-R.notCiz();
+R.drawNotes();
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
-R.notMenu(10, 10, 0);
+R.noteMenu(10, 10, 0);
 await bek(20);
 sec('İşaretlenenleri temizle').click();
 esit('cleared, shown in the editor', [R.S.notlar[0].metin, q('#not').value], ['- [ ] kaldı', '- [ ] kaldı']);
 q('#tost button').click();
 esit('undo', R.S.notlar[0].metin, '- [x] bitti\n- [ ] kaldı');
-R.notMenu(10, 10, 1);
+R.noteMenu(10, 10, 1);
 await bek(20);
 dogru('no checked items: not offered', !sec('İşaretlenenleri temizle'));
 sec('Sağa taşı').click();

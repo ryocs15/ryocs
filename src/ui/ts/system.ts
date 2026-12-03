@@ -29,7 +29,7 @@ export async function sistem() {
   ekYaz(
     '#sistem',
     (typeof v.cpu === 'number'
-      ? cubuk(L('CPU'), v.cpu, yz(Math.round(v.cpu)), egri)
+      ? cubuk(L('CPU'), v.cpu, pct(Math.round(v.cpu)), egri)
       : cubuk(L('CPU'), 0, L('measuring…'))) +
       (v.memory
         ? cubuk(
@@ -47,7 +47,7 @@ export async function sistem() {
           ),
         )
         .join('') +
-      (pil ? cubuk(L('Battery'), pil.percent, yz(pil.percent) + (pil.charging ? L(' · charging') : kalan)) : '') +
+      (pil ? cubuk(L('Battery'), pil.percent, pct(pil.percent) + (pil.charging ? L(' · charging') : kalan)) : '') +
       (v.uptime > 0
         ? `<small class="sisAcik">${L('Up for ')}${v.uptime < 864e2 ? sureYaz(v.uptime * 1e3) : Math.floor(v.uptime / 864e2) + L(' d ') + Math.floor((v.uptime % 864e2) / 3600) + L(' h')}</small>`
         : ''),

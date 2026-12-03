@@ -81,7 +81,7 @@ esit(
 );
 q('#sor2 [data-kapat]').click();
 await p;
-esit('picker: cancel saves nothing, country remembered', [cfg?.place?.ad, R.A('yerUlke')], ['Antalya', 'TR']);
+esit('picker: cancel saves nothing, country remembered', [cfg?.place?.ad, R.setting('yerUlke')], ['Antalya', 'TR']);
 
 // no network for the coordinates: nothing saved, a message
 cfg = null;

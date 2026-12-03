@@ -1,5 +1,20 @@
-import { $, IKON, K, SAAT12, SVG, ampm, api, esc, gunStr, iki, saat, saat24, saatS, tost } from './core';
-import { menu } from './menu';
+import {
+  $,
+  ICONS,
+  K,
+  is12h,
+  SVG,
+  ampm,
+  api,
+  esc,
+  dayStr,
+  pad2,
+  formatTime,
+  time24,
+  formatTimeStr,
+  toast,
+} from './core';
+import { showMenu } from './menu';
 import { pencere, sor } from './dialog';
 import { gizliMi } from './visibility';
 import { KART_AD, SAAT_MOD } from './cardoptions';
@@ -7,9 +22,9 @@ import { sayimTk, setUstSon, ustCiz } from './topbar';
 import { saatEk, takvimEk } from './extras';
 import { takvim } from './calendar';
 import { havaV } from './weather';
-import { A, S, kaydet } from './state';
-import { ciz } from './tasks';
-import { notBilgi } from './notes';
+import { setting, S, save } from './state';
+import { drawTasks } from './tasks';
+import { noteInfo } from './notes';
 import { temaGecis, temaHedef } from './theme';
 import { kartAc, kartAyar } from './cards';
 import { KR, SY, krBaslat, krDurdur, odakCiz, odakIstat, sayacBaslat, serbestCiz, setSY, sySakla } from './focus';
@@ -29,10 +44,10 @@ export const setSonDk = (v: number) => {
 export function tick() {
   const d = new Date(),
     sn = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-  if (gunStr(d) !== sonGun) {
-    sonGun = gunStr(d);
+  if (dayStr(d) !== sonGun) {
+    sonGun = dayStr(d);
     if (S) {
-      ciz();
+      drawTasks();
       odakIstat();
     }
     takvim();
@@ -50,15 +65,15 @@ export function tick() {
   // text is written only when it changes: rewriting the same text every second still costs a style and layout pass
   metinYaz('#gun', d.toLocaleDateString(LOC, { weekday: 'long' }));
   metinYaz('#tarih', d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' })); // 21.11 / 21/11 / 11/21: the locale's order
-  metinYaz('#saat', saat(d));
+  metinYaz('#saat', formatTime(d));
   if ($('.dial')!.dataset.m === 'dijital')
     $('#dijital').innerHTML =
-      (SAAT12() ? (d.getHours() % 12 || 12) + ':' + iki(d.getMinutes()) : saat24(d)) +
+      (is12h() ? (d.getHours() % 12 || 12) + ':' + pad2(d.getMinutes()) : time24(d)) +
       '<small>' +
-      iki(d.getSeconds()) +
-      (SAAT12() ? ' ' + ampm(d.getHours()) : '') +
+      pad2(d.getSeconds()) +
+      (is12h() ? ' ' + ampm(d.getHours()) : '') +
       '</small>';
-  metinYaz('#selam', selamAd(selamYazi(d, havaV?.daily), A('ad')));
+  metinYaz('#selam', greetName(greeting(d, havaV?.daily), setting('ad')));
   spIlerle();
   ustCiz();
   // a new minute, not second 0: the 1 s timer drifts and is slowed down behind other windows, so second 0 is often skipped
@@ -69,7 +84,7 @@ export function tick() {
     takvimEk();
     alarmBilgi();
     if (S) {
-      notBilgi();
+      noteInfo();
       haberCiz();
     }
   } // once a minute: card extras, news times
@@ -96,16 +111,16 @@ export function alarmBak(d: Date) {
   if (!once) return; // the minute RYOCS starts in does not ring (an alarm for "now" would ring at every start)
   let degisti = false;
   for (let t = su - once > 3 * 36e5 ? su : once + 6e4; t <= su; t += 6e4) {
-    const hm = saat24(new Date(t)),
+    const hm = time24(new Date(t)),
       gec = t < su;
     for (const a of alarmlar())
       if (a.acik !== false && a.s === hm) {
         const ad = a.ad || L('Alarm');
         api('/api/notify', {
-          title: L('Alarm') + ' · ' + saatS(hm),
+          title: L('Alarm') + ' · ' + formatTimeStr(hm),
           text: ad + (gec ? L(' (missed: the PC was asleep)') : ''),
         });
-        tost('⏰ ' + ad);
+        toast('⏰ ' + ad);
         if (!a.tekrar) {
           a.acik = false;
           degisti = true;
@@ -113,13 +128,13 @@ export function alarmBak(d: Date) {
       }
   }
   if (degisti) {
-    kaydet();
+    save();
     alarmBilgi();
   }
 }
 // next active alarm under the time, e.g. "⏰ 07:30"
 export function alarmBilgi() {
-  const n = saat24(new Date()),
+  const n = time24(new Date()),
     l = alarmlar()
       .filter((a) => a.acik !== false)
       .map((a) => a.s)
@@ -127,21 +142,21 @@ export function alarmBilgi() {
     s = l.find((x) => x > n) || l[0],
     e = $('#sAlarm');
   e.hidden = !s;
-  e.textContent = s ? '⏰ ' + saatS(s) : '';
+  e.textContent = s ? '⏰ ' + formatTimeStr(s) : '';
   e.title = L('Next alarm · click: alarms');
-  e.ariaLabel = s ? L('Next alarm ') + saatS(s) : L('Alarms');
+  e.ariaLabel = s ? L('Next alarm ') + formatTimeStr(s) : L('Alarms');
 }
 export function alarmPencere() {
   const l = alarmlar().sort((a, b) => (a.s < b.s ? -1 : 1));
   const sat = (a: Alarm) => {
     const i = S.alarmlar!.indexOf(a);
-    return `<div class="ar"><span>${saatS(a.s)} · ${esc(a.ad || L('Alarm'))}<small>${a.tekrar ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${saatS(a.s)} ${esc(a.ad || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
+    return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L('Alarm'))}<small>${a.tekrar ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
   };
   const d = pencere(
-    `<div class="ic"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       (l.map(sat).join('') ||
         `<p class="m">${L('No alarms yet. They ring while RYOCS is running (in the tray too).')}</p>`) +
-      `<div class="db"><button class="btn ana" data-ae>${SVG(IKON.arti)}${L('Add alarm')}</button></div></div>`,
+      `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.arti)}${L('Add alarm')}</button></div></div>`,
   );
   d.onclick = async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-aa],[data-ad],[data-as],[data-ae]');
@@ -149,18 +164,18 @@ export function alarmPencere() {
     if (b.dataset.aa !== undefined) {
       const a = S.alarmlar![+b.dataset.aa];
       a.acik = a.acik === false;
-      kaydet();
+      save();
       alarmBilgi();
       return alarmPencere();
     }
     if (b.dataset.as !== undefined) {
       const [x] = S.alarmlar!.splice(+b.dataset.as, 1);
-      kaydet();
+      save();
       alarmBilgi();
       alarmPencere();
-      return tost(L('Alarm deleted'), L('Undo'), () => {
+      return toast(L('Alarm deleted'), L('Undo'), () => {
         S.alarmlar!.push(x);
-        kaydet();
+        save();
         alarmBilgi();
       });
     }
@@ -178,7 +193,7 @@ export function alarmPencere() {
       const y = { s: v[0], ad: String(v[1] || '').slice(0, 60), tekrar: v[2] === 'her', acik: true };
       if (!Array.isArray(S.alarmlar)) S.alarmlar = [];
       x ? Object.assign(x, y) : S.alarmlar!.push(y);
-      kaydet();
+      save();
       alarmBilgi();
     }
     alarmPencere();
@@ -249,7 +264,7 @@ export function saatW7(m: string) {
   }[m] as string;
 }
 export function saatYuz() {
-  const m = SAAT_MOD[A('saatModel') as string] ? (A('saatModel') as string) : 'sade',
+  const m = SAAT_MOD[setting('saatModel') as string] ? (setting('saatModel') as string) : 'sade',
     nok = (dk: number, r: number) =>
       [50 + r * Math.sin((dk * Math.PI) / 30), 50 - r * Math.cos((dk * Math.PI) / 30)].map((v) => v.toFixed(2)); // dk: 0-59
   const yazi = (i: number, t: string | number, r = 37) => {
@@ -292,14 +307,14 @@ export function saatYuz() {
   const d = $('.dial')!;
   d.dataset.m = m;
   d.classList.toggle('w7', w7);
-  d.classList.toggle('saniyesiz', A('saniye') === false);
+  d.classList.toggle('saniyesiz', setting('saniye') === false);
 }
 // Shared "Card" section: settings, resize, close (empty-space menu inline, item menus as a submenu)
 export const kartMenuOgeleri = (k: string): MenuEntry[] => [
   [KART_AD[k] + L(' settings…'), () => kartAyar(k)],
   [L('Enlarge card'), () => kartBoyDeg(k, 1.25)],
   [L('Shrink card'), () => kartBoyDeg(k, 0.8)],
-  A('kartBoy')?.[k] || A('kartMin')?.[k] ? [L('Reset size'), () => kartBoyDeg(k, 0)] : 0,
+  setting('kartBoy')?.[k] || setting('kartMin')?.[k] ? [L('Reset size'), () => kartBoyDeg(k, 0)] : 0,
   [L('Close card'), () => kartAc(k, false)],
 ];
 export const kartAltMenu = (k: string): MenuItem => [L('Card'), kartMenuOgeleri(k)];
@@ -309,16 +324,16 @@ export const grup = (b: string, ...o: (MenuEntry | false | undefined | null)[]):
   return o.length > 1 ? [null, b, ...(o as MenuEntry[])] : o.length ? [null, ...(o as MenuEntry[])] : [];
 };
 export function saatMenu(x: number, y: number) {
-  const m = SAAT_MOD[A('saatModel') as string] ? (A('saatModel') as string) : 'sade',
+  const m = SAAT_MOD[setting('saatModel') as string] ? (setting('saatModel') as string) : 'sade',
     sec = (k: string, v: string | boolean) => () => {
       (S.ayar as Record<string, unknown>)[k] = v;
       saatYuz();
       tick();
-      kaydet();
+      save();
     },
     mod = ([k, ad]: [string, string]): MenuItem => [ad, sec('saatModel', k), k === m ? 'sec' : ''],
     ml = Object.entries(SAAT_MOD);
-  menu(x, y, [
+  showMenu(x, y, [
     L('View'),
     [
       L('Style'),
@@ -329,7 +344,10 @@ export function saatMenu(x: number, y: number) {
         ...ml.filter((e) => SAAT_W7.has(e[0])).map(mod),
       ],
     ],
-    [A('saniye') === false ? L('Show second hand') : L('Hide second hand'), sec('saniye', A('saniye') === false)],
+    [
+      setting('saniye') === false ? L('Show second hand') : L('Hide second hand'),
+      sec('saniye', setting('saniye') === false),
+    ],
     L('Tools'),
     [L('Alarms…'), alarmPencere],
     [L('Countdowns…'), sayimPencere],
@@ -370,7 +388,7 @@ export const sayimYazi = (t: string, bugun: string) => {
           : -f + Ln(' days ago', -f, ' day ago');
 };
 export function sayimPencere() {
-  const bugun = gunStr(new Date()),
+  const bugun = dayStr(new Date()),
     l = sayimSirali(),
     uz = (t: string) =>
       new Date(t + 'T00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -390,23 +408,23 @@ export function sayimPencere() {
       (a[0].t < bugun ? (a[0].t < b[0].t ? 1 : -1) : a[0].t < b[0].t ? -1 : 1),
   );
   const d = pencere(
-    `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}</button></div>` +
+    `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` +
       (sirali.map(([x, i]) => sat(x, i)).join('') ||
         L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) +
-      `<div class="db"><button class="btn ana" data-se>${SVG(IKON.arti)}${L('Add date</button></div></div>')}`,
+      `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.arti)}${L('Add date</button></div></div>')}`,
   );
   d.onclick = async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-sd],[data-ss],[data-se]');
     if (!b) return;
     if (b.dataset.ss !== undefined) {
       const [x] = S.sayimlar!.splice(+b.dataset.ss, 1);
-      kaydet();
+      save();
       setUstSon('');
       ustCiz();
       sayimPencere();
-      return tost(L('Countdown deleted'), L('Undo'), () => {
+      return toast(L('Countdown deleted'), L('Undo'), () => {
         S.sayimlar!.push(x);
-        kaydet();
+        save();
         setUstSon('');
         ustCiz();
       });
@@ -420,7 +438,7 @@ export function sayimPencere() {
       const y = { ad: v[0].slice(0, 60), t: v[1] };
       if (!Array.isArray(S.sayimlar)) S.sayimlar = [];
       x ? Object.assign(x, y) : S.sayimlar!.push(y);
-      kaydet();
+      save();
       setUstSon('');
       ustCiz();
     }
@@ -429,7 +447,7 @@ export function sayimPencere() {
 } // Card extras (.ek): when a card's size changes (move, window), blocks appear in order as far as they fit.
 // wiring, run once by main.ts at startup
 export function initClock() {
-  sonGun = gunStr(new Date()); // at startup: gunStr is in another module
+  sonGun = dayStr(new Date()); // at startup: dayStr is in another module
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

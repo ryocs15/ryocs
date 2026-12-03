@@ -1,6 +1,6 @@
-import { $, esc, tost } from './core';
+import { $, esc, toast } from './core';
 import { sor } from './dialog';
-import { A, S, kaydet, kaydetSimdi } from './state';
+import { setting, S, save, saveNow } from './state';
 import type { LayoutBackup, Settings } from './types';
 // Layout backups (Settings → Appearance): S.ayar.yerYedek=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
 export const YER_ANAH: (keyof Settings)[] = [
@@ -17,7 +17,7 @@ export const yerAl = () =>
     JSON.stringify(Object.fromEntries(YER_ANAH.filter((k) => S.ayar[k] !== undefined).map((k) => [k, S.ayar[k]]))),
   );
 export function yerListe() {
-  const l = (Array.isArray(A('yerYedek')) ? (A('yerYedek') as LayoutBackup[]) : []).filter(
+  const l = (Array.isArray(setting('yerYedek')) ? (setting('yerYedek') as LayoutBackup[]) : []).filter(
     (y) => y && typeof y.ad === 'string' && y.v && typeof y.v === 'object',
   );
   $('#aYerSec').innerHTML =
@@ -38,9 +38,9 @@ export function initPresets() {
     const ad = a?.[0]?.trim().slice(0, 40);
     if (!ad) return;
     S.ayar.yerYedek = [{ ad, t: Date.now(), v: yerAl() }, ...yerListe().filter((y) => y.ad !== ad)].slice(0, 10);
-    kaydet();
+    save();
     yerListe();
-    tost(L('Layout saved: ') + ad);
+    toast(L('Layout saved: ') + ad);
   };
   $('#aYerYukle').onclick = async () => {
     const l = yerListe(),
@@ -50,7 +50,7 @@ export function initPresets() {
     for (const k of YER_ANAH)
       y.v[k] === undefined ? delete S.ayar[k] : (S.ayar[k] = JSON.parse(JSON.stringify(y.v[k])));
     S.ayar.yerYedek = [once, ...l.filter((x) => x.ad !== once.ad)].slice(0, 10);
-    await kaydetSimdi();
+    await saveNow();
     location.reload(); // cards, sizes and open/closed state are rebuilt from scratch
   };
   $('#aYerSilB').onclick = () => {
@@ -58,8 +58,8 @@ export function initPresets() {
       i = +$('#aYerSec').value;
     if (!l[i]) return;
     S.ayar.yerYedek = l.filter((_, j) => j !== i);
-    kaydet();
+    save();
     yerListe();
-    tost(L('Backup deleted'));
+    toast(L('Backup deleted'));
   };
 }

@@ -7,8 +7,8 @@ R.S.notlar = [
   { ad: 'C', metin: 'c' },
 ];
 R.S.aktifNot = 1;
-R.notCiz();
-R.notMenu(0, 0, 0);
+R.drawNotes();
+R.noteMenu(0, 0, 0);
 await bek(30);
 [...document.querySelectorAll('.menu button')].find((b) => b.textContent.trim() === 'Delete').click();
 esit(

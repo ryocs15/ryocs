@@ -6,11 +6,11 @@ const s = fs.readdirSync(d).filter((f:any) => f.endsWith('.ts')).map((f:any) => 
 // from `bas` up to the next top-level statement (the code is esbuild-formatted: a statement may span several lines)
 const al = (bas:any) => { const i = s.indexOf(bas); assert(i >= 0, bas); return s.slice(i, i + s.slice(i).search(/\n(?=[^\s}\])])/)); };
 const TR = JSON.parse(fs.readFileSync(__dirname + '/../src/lang/tr.json', 'utf8'));
-const kur = (dil:any) => new Function(`const DIL='${dil}',TR=${dil === 'tr' ? JSON.stringify(TR) : '{}'},L=en=>TR[en]??en,LOC=DIL==='tr'?'tr-TR':'en-US',iki=n=>String(n).padStart(2,'0');` + al('const gunStr =') + al('const saat24 =') + al('const yerel =')
-  + al("const GUNK =") + al('const tekGun =') + al('const tekAd =') + al('const tekCoz =') + al('function sonraki(')
-  + ';return {sonraki,tekCoz,tekAd,tekGun}')();
-const { sonraki, tekCoz, tekAd, tekGun } = kur('tr'), N = (t:any) => new Date(t);
-const es = (due:any, tek:any, simdi:any, beklenen:any) => assert.strictEqual(sonraki(due, tek, N(simdi)), beklenen, `${due} ${tek} @${simdi}`);
+const kur = (dil:any) => new Function(`const LANG='${dil}',TR=${dil === 'tr' ? JSON.stringify(TR) : '{}'},L=en=>TR[en]??en,LOC=LANG==='tr'?'tr-TR':'en-US',pad2=n=>String(n).padStart(2,'0');` + al('const dayStr =') + al('const time24 =') + al('const localIso =')
+  + al("const DAYS_SHORT =") + al('const repeatDays =') + al('const repeatName =') + al('const parseRepeatDays =') + al('function nextTime(')
+  + ';return {nextTime,parseRepeatDays,repeatName,repeatDays}')();
+const { nextTime, parseRepeatDays, repeatName, repeatDays } = kur('tr'), N = (t:any) => new Date(t);
+const es = (due:any, tek:any, simdi:any, beklenen:any) => assert.strictEqual(nextTime(due, tek, N(simdi)), beklenen, `${due} ${tek} @${simdi}`);
 
 // daily, year rollover
 es('2026-12-31T09:00', 'gun', '2026-12-31T10:00', '2027-01-01T09:00');
@@ -31,20 +31,20 @@ es('2026-11-20T07:00', 'g:1,3,5', '2026-11-20T08:00', '2026-11-23T07:00'); // Fr
 es('2026-12-30T07:00', 'g:5', '2026-12-30T08:00', '2027-01-01T07:00');     // year rollover, 1 Jan 2027 is a Friday
 // monthly on the 31st: the task's own day comes back after a short month (it is passed as t.ayGun)
 { let d = '2027-01-31T10:00'; const yol = [];
-  for (let i = 0; i < 4; i++) { d = sonraki(d, 'ay', N(d), 31); yol.push(d.slice(0, 10)); }
+  for (let i = 0; i < 4; i++) { d = nextTime(d, 'ay', N(d), 31); yol.push(d.slice(0, 10)); }
   assert.deepStrictEqual(yol, ['2027-02-28', '2027-03-31', '2027-04-30', '2027-05-31']); }
 // untimed task: tomorrow if today's 09:00 has passed
 es('', 'gun', '2026-11-16T12:00', '2026-11-17T09:00');
 // parsing day names (Turkish case rules) and a broken rule
-assert.strictEqual(tekCoz('Pzt, ÇAR cuma'), 'g:1,3,5');
-assert.strictEqual(tekCoz('pazartesi; Pazar'), 'g:0,1');
-assert.strictEqual(tekCoz('xyz, pa'), '');
-assert.strictEqual(tekCoz('Cumartesi, cum'), 'g:5,6');
-assert.strictEqual(tekAd('g:0,1,5'), 'Her Pzt, Cum, Paz');
-assert.strictEqual(tekGun('g:9'), null);
-assert.strictEqual(tekGun('hafta'), null);
+assert.strictEqual(parseRepeatDays('Pzt, ÇAR cuma'), 'g:1,3,5');
+assert.strictEqual(parseRepeatDays('pazartesi; Pazar'), 'g:0,1');
+assert.strictEqual(parseRepeatDays('xyz, pa'), '');
+assert.strictEqual(parseRepeatDays('Cumartesi, cum'), 'g:5,6');
+assert.strictEqual(repeatName('g:0,1,5'), 'Her Pzt, Cum, Paz');
+assert.strictEqual(repeatDays('g:9'), null);
+assert.strictEqual(repeatDays('hafta'), null);
 // English day names
 const en = kur('en');
-assert.strictEqual(en.tekCoz('mon, Wed fri'), 'g:1,3,5');
-assert.strictEqual(en.tekAd('g:0,1,5'), 'Every Mon, Fri, Sun');
+assert.strictEqual(en.parseRepeatDays('mon, Wed fri'), 'g:1,3,5');
+assert.strictEqual(en.repeatName('g:0,1,5'), 'Every Mon, Fri, Sun');
 console.log('sonraki: all checks passed');

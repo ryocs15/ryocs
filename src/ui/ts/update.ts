@@ -1,5 +1,5 @@
-import { $, api, tost } from './core';
-import { kaydetSimdi } from './state';
+import { $, api, toast } from './core';
+import { saveNow } from './state';
 import { setters } from './test';
 import type { Reply } from './types';
 // Update check: once a day (also while running in the tray for days) and from Settings → General.
@@ -15,13 +15,13 @@ export async function gunKur() {
   if (gunKuruyor) return;
   gunKuruyor = true;
   gunYaz(L('downloading and checking…'));
-  tost(L('Downloading the update…'));
-  const k = (await kaydetSimdi()) as Reply | undefined; // the installer closes RYOCS: nothing may be left unsaved
+  toast(L('Downloading the update…'));
+  const k = (await saveNow()) as Reply | undefined; // the installer closes RYOCS: nothing may be left unsaved
   const r = k?.status === 'ok' ? await api('/api/update/install', {}) : { status: L('the data could not be saved') };
-  if (r.status === 'ok') return tost(L('RYOCS is updating and will open again shortly'));
+  if (r.status === 'ok') return toast(L('RYOCS is updating and will open again shortly'));
   gunKuruyor = false;
   gunYaz(L('could not update: ') + String(r.status).slice(0, 100));
-  tost(L('Could not update: ') + String(r.status).slice(0, 100));
+  toast(L('Could not update: ') + String(r.status).slice(0, 100));
 }
 export async function guncelle(elle?: boolean) {
   const r = await api('/api/update');
@@ -40,9 +40,9 @@ export async function guncelle(elle?: boolean) {
     try {
       localStorage.gunGoster = gunV.latest;
     } catch {}
-    tost(L('A new version is available: RYOCS ') + gunV.latest, L('Update'), gunKur);
+    toast(L('A new version is available: RYOCS ') + gunV.latest, L('Update'), gunKur);
   } // the toast once per new version
-  else if (elle && !gunV.newer) tost(L('RYOCS is up to date'));
+  else if (elle && !gunV.newer) toast(L('RYOCS is up to date'));
 }
 export const gunDenetle = () => {
   let t = 0;

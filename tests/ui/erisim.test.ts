@@ -24,7 +24,7 @@ const mix = (a: any, b: any) =>
     )
     .join('');
 const dusuk = [];
-for (const [v, t] of Object.entries<any>(TEMALAR)) {
+for (const [v, t] of Object.entries<any>(THEMES)) {
   const [bg, , , tx, mu, , ye] = t.r.map(hex),
     cz = t.cz || (v === '' ? '#e9ecf1' : null),
     ad = v || 'light';

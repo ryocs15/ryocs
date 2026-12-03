@@ -3,13 +3,13 @@
 // again at the next date (undo brings them back), deleted from their own menu, damaged ones dropped on load
 const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.set({ sekme: 'gorev' });
-R.set({ suz: 'tumu' });
+R.set({ taskTab: 'gorev' });
+R.set({ taskFilter: 'tumu' });
 R.$('#ara').value = '';
-R.S.todos = [{ t: 'Taşınma' }, { t: 'Haftalık rapor', due: R.yerel(new Date(Date.now() + 36e5)), tek: 'hafta' }];
-R.ciz();
+R.S.todos = [{ t: 'Taşınma' }, { t: 'Haftalık rapor', due: R.localIso(new Date(Date.now() + 36e5)), tek: 'hafta' }];
+R.drawTasks();
 const menuBas = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t).click();
-R.gorevMenu(10, 10, 0);
+R.taskMenu(10, 10, 0);
 menuBas('Alt görev ekle…');
 await bek(60);
 q('#sor input[name=a0]').value = 'Kutular, Nakliye ,  , Adres değişikliği';
@@ -39,20 +39,20 @@ esit(
 dogru('task not completed by its subtasks', !R.S.todos[0].d);
 // search by a subtask's text
 R.$('#ara').value = 'nakliye';
-R.ciz();
+R.drawTasks();
 esit(
   'found by subtask',
   [...q('#todos').querySelectorAll('.row>span')].map((s) => s.textContent),
   ['Taşınma'],
 );
 R.$('#ara').value = '';
-R.ciz();
+R.drawTasks();
 const g = R.araHesapla('nakliye').find((x: any) => x[0] === 'Görevler')?.[1]?.[0];
 esit('Ctrl+F: task found by its subtask', [g?.ad, g?.alt.replace(/<[^>]+>/g, '')], ['Taşınma', 'Nakliye']);
 // repeating task: next date opens the subtasks again; undo brings the ticks back
 R.S.todos[1].alt = [{ t: 'Veri', d: true }];
-R.ciz();
-R.isaretle(1);
+R.drawTasks();
+R.toggleTask(1);
 esit('repeat: subtasks open again', R.S.todos[1].alt[0].d, false);
 q('#tost button')?.click();
 await bek(20);

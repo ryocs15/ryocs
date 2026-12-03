@@ -1,58 +1,58 @@
 import type { Habit } from './types';
-import { $, C, esc, gunStr, tost } from './core';
-import { menu } from './menu';
+import { $, COLORS, esc, dayStr, toast } from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { kartAltMenu } from './clock';
-import { S, ara, eslesir, kaydet } from './state';
-import { ciz, sayac } from './tasks';
+import { S, searchText, matchesSearch, save } from './state';
+import { drawTasks, drawTaskCount } from './tasks';
 // Habits: ticks of the last 7 days and streak length
-export function seri(h: Habit) {
+export function streak(h: Habit) {
   const d = new Date();
   let n = 0;
-  if (!h.g?.[gunStr(d)]) d.setDate(d.getDate() - 1); // if today is not ticked yet, the streak is not counted as broken
-  while (h.g?.[gunStr(d)]) {
+  if (!h.g?.[dayStr(d)]) d.setDate(d.getDate() - 1); // if today is not ticked yet, the streak is not counted as broken
+  while (h.g?.[dayStr(d)]) {
     n++;
     d.setDate(d.getDate() - 1);
   }
   return n;
 }
-export function aliskanlikCiz() {
-  const gunler = [...Array(7)].map((_, k) => {
+export function drawHabits() {
+  const days = [...Array(7)].map((_, k) => {
     const d = new Date();
     d.setDate(d.getDate() - 6 + k);
     return d;
   });
   const html = S.aliskanlik
     .map((h, i) =>
-      !eslesir(h.ad)
+      !matchesSearch(h.ad)
         ? ''
-        : `<div class="row" data-h="${i}"><span class="dot" style="--c:${C[i % 4]}"></span><span title="${esc(h.ad)}">${esc(h.ad)}</span><span class="hafta7">${gunler
+        : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.ad)}">${esc(h.ad)}</span><span class="hafta7">${days
             .map((d) => {
-              const g = gunStr(d),
+              const g = dayStr(d),
                 on = !!h.g?.[g];
               return `<button class="gn${on ? ' on' : ''}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.ad)}, ${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}" title="${d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}"></button>`;
             })
             .join(
               '',
-            )}</span><small title="${L('Days in a row')}">${seri(h)}${Ln(' days</small></div>', seri(h), ' day</small></div>')}`,
+            )}</span><small title="${L('Days in a row')}">${streak(h)}${Ln(' days</small></div>', streak(h), ' day</small></div>')}`,
     )
     .join('');
   $('#todos').innerHTML =
     html ||
-    `<p class="m">${ara() ? L('No matching habits.') : L('Drinking water, a walk, reading… Add the things you want to tick off every day below.')}</p>`;
-  sayac();
+    `<p class="m">${searchText() ? L('No matching habits.') : L('Drinking water, a walk, reading… Add the things you want to tick off every day below.')}</p>`;
+  drawTaskCount();
 }
-export const aliskanlikMenu = (x: number, y: number, i: number) => {
+export const habitMenu = (x: number, y: number, i: number) => {
   const h = S.aliskanlik[i];
-  menu(x, y, [
+  showMenu(x, y, [
     [
       L('Rename…'),
       async () => {
         const v = await sor(L('Habit'), [{ ad: L('Name'), v: h.ad, zorunlu: 1 }]);
         if (v?.[0]) {
           h.ad = v[0].slice(0, 100);
-          ciz();
-          kaydet();
+          drawTasks();
+          save();
         }
       },
     ],
@@ -61,12 +61,12 @@ export const aliskanlikMenu = (x: number, y: number, i: number) => {
       L('Delete'),
       () => {
         S.aliskanlik.splice(i, 1);
-        ciz();
-        kaydet();
-        tost(`"${h.ad}" ${L('deleted')}`, L('Undo'), () => {
+        drawTasks();
+        save();
+        toast(`"${h.ad}" ${L('deleted')}`, L('Undo'), () => {
           S.aliskanlik.splice(i, 0, h);
-          ciz();
-          kaydet();
+          drawTasks();
+          save();
         });
       },
       'teh',

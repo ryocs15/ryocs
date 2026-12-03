@@ -1,7 +1,7 @@
-import { $, IKON, SVG, animMs, api, esc, tost } from './core';
+import { $, ICONS, SVG, animMs, api, esc, toast } from './core';
 import { kapat, pencere, sor } from './dialog';
 import { takvimYenile } from './calendar';
-import { A, S, kaydet, kaydetSimdi, kt, setS } from './state';
+import { setting, S, save, saveNow, saveTimeout, setS } from './state';
 import { looksLikeSave } from './stored';
 import { ayarCiz, yedekAd } from './settings';
 import { spotify } from './spotify';
@@ -110,7 +110,7 @@ export async function kurulum(p: string) {
     id = c.data?.[(p + '_id') as 'google_id'] || '',
     kurulu = !!id;
   const d = pencere(
-    `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
+    `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
     ${k.gizli ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
     ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${kurulu ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${kurulu ? '' : ' required'}></label>` : ''}
     <p class="m kucuk">${k.not}${L('</p><p class="hata" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ana">Save and connect</button></div></form>')}`,
@@ -189,18 +189,18 @@ export async function postaEkle(tur = 'gmail') {
   const c0 = await api('/api/config');
   if (tur === 'gmail') {
     if (c0.data?.google === 'no_credentials') return kurulum('google');
-    if (c0.data?.google !== 'ok') return tost(L('Connect your main Google account first'));
+    if (c0.data?.google !== 'ok') return toast(L('Connect your main Google account first'));
   } else if (c0.data?.microsoft !== 'ok') return kurulum('microsoft');
   const bas = Math.floor(Date.now() / 1000) - 2;
   const r = await api('/api/connect/' + tur, {});
-  if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
+  if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
   postaBekle(tur, bas);
 }
 // waits for an account of this type signed in after bas (seconds): an account already there, or re-added, is told apart by that
 export function postaBekle(tur: string, bas: number) {
   const ms = tur === 'microsoft';
   const d = pencere(
-    `<div class="ic"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       `<div class="durum" aria-live="polite"><span class="cark"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
       `<div class="db"><button class="btn" id="kTekrar">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
   );
@@ -224,14 +224,14 @@ export function postaBekle(tur: string, bas: number) {
 export async function bagla(p: string) {
   const r = await api('/api/connect/' + p, {});
   if (r.status === 'no_credentials') return kurulum(p);
-  if (r.status !== 'ok') return tost(String(r.status).slice(0, 120));
+  if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
   bekle(p);
 }
 // Waits for permission in the browser; the dialog updates itself once connected
 export function bekle(p: string) {
   const k = KUR[p],
     d = pencere(
-      `<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
+      `<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
     );
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + p, {});
   d.yokla = setInterval(async () => {
@@ -248,14 +248,14 @@ export function bekle(p: string) {
 }
 // Operations that replace all data: the current state is saved first, then the page reloads
 export async function veriDegistir(yol: string, govde: unknown) {
-  await kaydetSimdi();
-  clearTimeout(kt);
+  await saveNow();
+  clearTimeout(saveTimeout);
   const eski = S;
   setS(null); // S empty: no autosave during the request or on close writes the old data over the new
   const r = await api(yol, govde);
   if (r.status !== 'ok') {
     setS(eski);
-    return tost(String(r.status).slice(0, 120));
+    return toast(String(r.status).slice(0, 120));
   }
   location.reload();
 }
@@ -282,7 +282,7 @@ export function initSetup() {
     )
       return;
     await api('/api/mail/remove', { email: s });
-    if (A('mailHesap') === s) delete S.ayar.mailHesap;
+    if (setting('mailHesap') === s) delete S.ayar.mailHesap;
     ayarCiz();
     mail(true);
   };
@@ -291,21 +291,21 @@ export function initSetup() {
       r = await api('/api/shortcut', { i: v === 'yok' ? null : +v });
     if (r.status === 'ok') {
       S.ayar.kisayol = v === 'yok' ? 'yok' : (+v as unknown as string);
-      kaydet();
-      tost(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
-    } else tost(String(r.status).slice(0, 120));
+      save();
+      toast(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
+    } else toast(String(r.status).slice(0, 120));
     ayarCiz();
   };
   $('#aCfg').onclick = () => api('/api/config/open', {});
   $('#aLog').onclick = () => api('/api/log/open', {});
   $('#aYedek').onclick = async () => {
-    await kaydetSimdi();
+    await saveNow();
     api('/api/backups', {});
   };
   $('#aDis').onclick = async () => {
-    await kaydetSimdi();
+    await saveNow();
     const r = await api('/api/export', {});
-    tost(r.status === 'ok' ? L('Saved to the Downloads folder (not encrypted)') : String(r.status).slice(0, 120));
+    toast(r.status === 'ok' ? L('Saved to the Downloads folder (not encrypted)') : String(r.status).slice(0, 120));
   };
   $('#aGeri').onclick = async () => {
     const ad = $('#aYedekSec').value;
@@ -330,9 +330,9 @@ export function initSetup() {
     try {
       v = JSON.parse(await f.text());
     } catch {
-      return tost(L('Could not read the file: not valid JSON'));
+      return toast(L('Could not read the file: not valid JSON'));
     }
-    if (!looksLikeSave(v)) return tost(L('This does not look like a RYOCS backup'));
+    if (!looksLikeSave(v)) return toast(L('This does not look like a RYOCS backup'));
     if (
       await sor(
         L('Import?'),

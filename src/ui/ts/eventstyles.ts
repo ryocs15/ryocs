@@ -1,8 +1,8 @@
-import { $, IKON, SVG, esc } from './core';
+import { $, ICONS, SVG, esc } from './core';
 import { kapat, pencere } from './dialog';
 import { setUstSon } from './topbar';
 import { aralik, evler, tAnahtar, tCache, takvimCiz, takvimler } from './calendar';
-import { A, S, kaydet } from './state';
+import { setting, S, save } from './state';
 import { detay } from './eventdialog';
 import type { CalEvent, CalInfo, DialogEl, EventStyle } from './types';
 export const TUR: Record<string, string> = { dogum: '🎂', yildonumu: '💐', onemli: '⭐', tatil: '🎉' };
@@ -24,7 +24,10 @@ export const RENK: Record<string, string> = {
 };
 // Colour/icon chosen by the user: first the event's own (for repeating ones the whole series), then its type's
 export const evAnahtar = (e: CalEvent) => e.recurringEventId || e.id;
-export const stilAl = (e: CalEvent) => ({ ...A('stil')?.tur?.[tur(e) || 'diger'], ...A('stil')?.ev?.[evAnahtar(e)] });
+export const stilAl = (e: CalEvent) => ({
+  ...setting('stil')?.tur?.[tur(e) || 'diger'],
+  ...setting('stil')?.ev?.[evAnahtar(e)],
+});
 export const renk = (e: CalEvent) => stilAl(e).c || RENK[tur(e)] || RENK[''];
 export const simge = (e: CalEvent) => {
   const s = stilAl(e);
@@ -84,7 +87,7 @@ export function stilSec(
   let c = s.c,
     i = s.i;
   const d: DialogEl = pencere(
-    `<div class="ic"><div class="dh"><h1>${esc(baslik)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALET.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${SIMGE.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
+    `<div class="ic"><div class="dh"><h1>${esc(baslik)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALET.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${SIMGE.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
   );
   const ciz = () => {
     const r = c || ornek.c,
@@ -122,7 +125,7 @@ export function stilYaz(alan: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') 
     if (v.c) o[k].c = v.c;
     if (v.i !== undefined) o[k].i = v.i;
   }
-  kaydet();
+  save();
   const a = aralik(),
     c = tCache.get(tAnahtar(a.bas, a.son));
   if (c) takvimCiz(c.r, a.bas, a.son);
@@ -130,8 +133,8 @@ export function stilYaz(alan: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') 
   if ($('#ayarlar').open) stilAyarCiz();
 }
 export async function evStil(e: CalEvent) {
-  const ts = A('stil')?.tur?.[tur(e) || 'diger'] || {};
-  const v = await stilSec(L('Color and icon'), A('stil')?.ev?.[evAnahtar(e)] || {}, {
+  const ts = setting('stil')?.tur?.[tur(e) || 'diger'] || {};
+  const v = await stilSec(L('Color and icon'), setting('stil')?.ev?.[evAnahtar(e)] || {}, {
     c: ts.c || RENK[tur(e)] || RENK[''],
     i: ts.i ?? TUR[tur(e)] ?? '',
     ad: e.summary || L('(untitled)'),
@@ -143,7 +146,7 @@ export async function evStil(e: CalEvent) {
 export function stilAyarCiz() {
   $('#aStil').innerHTML = Object.entries(TUR_AD)
     .map(([t, ad]) => {
-      const s = A('stil')?.tur?.[t] || {},
+      const s = setting('stil')?.tur?.[t] || {},
         sm = s.i !== undefined ? s.i : TUR[t] || '';
       return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || RENK[t === 'diger' ? '' : t]}"></span>${sm ? sm + ' ' : ''}${ad}</button>`;
     })
@@ -154,7 +157,7 @@ export function initEventstyles() {
   $('#aStil').onclick = async (e) => {
     const t = (e.target as Element).closest<HTMLElement>('[data-t]')?.dataset.t;
     if (!t) return;
-    const v = await stilSec(TUR_AD[t], A('stil')?.tur?.[t] || {}, {
+    const v = await stilSec(TUR_AD[t], setting('stil')?.tur?.[t] || {}, {
       c: RENK[t === 'diger' ? '' : t],
       i: TUR[t] || '',
       ad: TUR_AD[t],

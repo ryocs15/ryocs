@@ -1,9 +1,9 @@
-import { $, AG_YOK, IKON, K, SVG, api, esc, tost } from './core';
-import { menu } from './menu';
+import { $, OFFLINE, ICONS, K, SVG, api, esc, toast } from './core';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { ayGit, gBagli, izgara, secili, setSecili } from './calendar';
-import { S, kaydet } from './state';
-import { sekme } from './tasks';
+import { S, save } from './state';
+import { taskTab } from './tasks';
 import { formCiz, onemliEkle } from './eventdialog';
 import { setters } from './test';
 import type { Link } from './types';
@@ -32,7 +32,7 @@ export function linkCiz() {
         return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.a[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
       })
       .join('') +
-    `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(IKON.arti)}</button>`;
+    `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.arti)}</button>`;
   tasma($('#linkler'));
   for (const l of S.links) {
     const h = favHost(l.u),
@@ -44,7 +44,7 @@ export function linkCiz() {
         r.status === 'ok' && typeof r.data === 'string' && r.data.startsWith('data:image/') && r.data.length < 2e5
           ? r.data
           : '';
-      if (r.status === AG_YOK) return favSor.delete(h); // offline: try again next time
+      if (r.status === OFFLINE) return favSor.delete(h); // offline: try again next time
       FAV[h] = { v, t: Date.now() };
       try {
         localStorage.fav = JSON.stringify(FAV);
@@ -72,14 +72,14 @@ export async function linkDuzenle(i: number) {
   if (l.a) S.links[i] = yeni;
   else S.links.push(yeni);
   linkCiz();
-  kaydet();
+  save();
 }
 export const linkAc = (i: number) =>
   api('/api/open', { url: S.links[i].u }).then((r) => {
-    if (r.status !== 'ok') tost(String(r.status).slice(0, 120));
+    if (r.status !== 'ok') toast(String(r.status).slice(0, 120));
   });
 export const linkMenu = (x: number, y: number, i: number) =>
-  menu(x, y, [
+  showMenu(x, y, [
     [L('Open'), () => linkAc(i)],
     [L('Edit…'), () => linkDuzenle(i)],
     null,
@@ -88,11 +88,11 @@ export const linkMenu = (x: number, y: number, i: number) =>
       () => {
         const l = S.links.splice(i, 1)[0];
         linkCiz();
-        kaydet();
-        tost(`"${l.a}" ${L('deleted')}`, L('Undo'), () => {
+        save();
+        toast(`"${l.a}" ${L('deleted')}`, L('Undo'), () => {
           S.links.splice(i, 0, l);
           linkCiz();
-          kaydet();
+          save();
         });
       },
       'teh',
@@ -173,19 +173,19 @@ export function initLinks() {
     if (l === undefined || !S) return;
     if (l !== '+') return linkAc(+l);
     const k = (e.target as Element).closest<HTMLElement>('button')!.getBoundingClientRect();
-    menu(k.left, k.bottom + 6, [
+    showMenu(k.left, k.bottom + 6, [
       L('Add'),
       [
         L('Add task'),
         () => {
-          if (sekme !== 'gorev') $('#sekme [data-v=gorev]')!.click();
+          if (taskTab !== 'gorev') $('#sekme [data-v=gorev]')!.click();
           $('#yeni').focus();
         },
       ],
       [
         L('Add event'),
         async () => {
-          if (!gBagli) return tost(L('Connect Google Calendar first to add events'));
+          if (!gBagli) return toast(L('Connect Google Calendar first to add events'));
           await ayGit(0);
           setSecili(new Date());
           secili!.setHours(0, 0, 0, 0);
@@ -194,7 +194,7 @@ export function initLinks() {
           $('#etkAd')?.focus();
         },
       ],
-      [L('Add important date'), () => (gBagli ? onemliEkle() : tost(L('Connect Google Calendar first')))],
+      [L('Add important date'), () => (gBagli ? onemliEkle() : toast(L('Connect Google Calendar first')))],
       [L('New note'), () => $('#nsek [data-n="+"]')!.click()],
       null,
       [L('Add quick link…'), () => linkDuzenle(-1)],

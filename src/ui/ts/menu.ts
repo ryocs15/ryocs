@@ -3,7 +3,7 @@ import type { MenuButton, MenuEntry, MenuItem } from './types';
 
 // Popup menu: og = [name, function, class] | [name, [items]] (one-level submenu) | 'Header' | null (separator) | 0 (skip)
 // When the button that opened the menu is pressed again, light dismiss closes the menu; the following click must not reopen it
-export let basilan: Element | null = null;
+export let pressed: Element | null = null;
 export const menuHtml = (l: MenuEntry[]) =>
   (l as (MenuItem | string | null)[])
     .map((o) =>
@@ -17,11 +17,11 @@ export const menuHtml = (l: MenuEntry[]) =>
     )
     .join('');
 // buttons come in the same order as the item entries; headers and separators have no button
-export const menuBagla = (k: HTMLElement, l: MenuEntry[]) => {
+export const wireMenu = (k: HTMLElement, l: MenuEntry[]) => {
   const it = l.filter(Array.isArray) as MenuItem[];
   k.querySelectorAll<MenuButton>(':scope>button').forEach((b, i) => (b._o = it[i]));
 };
-export function altKapat() {
+export function closeSubmenu() {
   const m = $('#menu');
   clearTimeout(m.hT);
   const a = m.querySelector('.altMenu');
@@ -29,16 +29,16 @@ export function altKapat() {
   a?.remove();
   for (const b of m.querySelectorAll('[aria-expanded]')) b.setAttribute('aria-expanded', 'false');
 }
-export function altAc(b: MenuButton, odak?: number) {
+export function openSubmenu(b: MenuButton, focusIndex?: number) {
   const m = $('#menu');
-  altKapat();
+  closeSubmenu();
   b.setAttribute('aria-expanded', 'true');
   const a = document.createElement('div');
   a.className = 'altMenu';
   a.setAttribute('role', 'menu');
   const l = (b._o[1] as MenuEntry[]).filter((o) => o !== 0);
   a.innerHTML = menuHtml(l);
-  menuBagla(a, l);
+  wireMenu(a, l);
   m.append(a);
   // absolute inside #menu (a fixed child would be offset by the skin's backdrop-filter); measured after insert
   const mr = m.getBoundingClientRect(),
@@ -49,28 +49,28 @@ export function altAc(b: MenuButton, odak?: number) {
   if (x + w > innerWidth - 8) x = Math.max(8, br.left - w);
   a.style.left = x - mr.left + 'px';
   a.style.top = Math.max(8, Math.min(br.top - 6, innerHeight - 8 - h)) - mr.top + 'px';
-  if (odak) a.querySelector('button')?.focus();
+  if (focusIndex) a.querySelector('button')?.focus();
 }
-export function menu(x: number, y: number, og: MenuEntry[]) {
+export function showMenu(x: number, y: number, items: MenuEntry[]) {
   const m = $('#menu');
-  if (basilan && basilan === m.kapanan && performance.now() - m.kapanT < 500) {
+  if (pressed && pressed === m.kapanan && performance.now() - m.kapanT < 500) {
     m.kapanan = null;
     return;
   }
-  m.sahip = basilan;
+  m.sahip = pressed;
   // drop headers with nothing under them, then leading/trailing/double separators
-  og = og.filter((o) => o !== 0);
-  og = og.filter((o, i) => typeof o !== 'string' || Array.isArray(og[i + 1]));
-  og = og.filter((o, i) => o !== null || (i > 0 && og[i - 1] !== null));
-  while (og.at(-1) === null) og.pop();
-  m.og = og; // the menu last shown (tests read it)
+  items = items.filter((o) => o !== 0);
+  items = items.filter((o, i) => typeof o !== 'string' || Array.isArray(items[i + 1]));
+  items = items.filter((o, i) => o !== null || (i > 0 && items[i - 1] !== null));
+  while (items.at(-1) === null) items.pop();
+  m.og = items; // the menu last shown (tests read it)
   clearTimeout(m.hT);
-  m.innerHTML = menuHtml(og);
-  menuBagla(m, og);
+  m.innerHTML = menuHtml(items);
+  wireMenu(m, items);
   m.onclick = (e) => {
     const b = (e.target as Element).closest<MenuButton>('button');
     if (!b) return;
-    if (Array.isArray(b._o[1])) return altAc(b, 1);
+    if (Array.isArray(b._o[1])) return openSubmenu(b, 1);
     m.hidePopover();
     b._o[1]();
   };
@@ -85,10 +85,10 @@ export function initMenu() {
   addEventListener(
     'pointerdown',
     (e) => {
-      basilan = (e.target as Element).closest('button');
+      pressed = (e.target as Element).closest('button');
       const m = $('#menu');
-      if (basilan && basilan === m.sahip && m.matches(':popover-open')) {
-        m.kapanan = basilan;
+      if (pressed && pressed === m.sahip && m.matches(':popover-open')) {
+        m.kapanan = pressed;
         m.kapanT = performance.now();
       } // the toggle event comes after the click, it is marked here
     },
@@ -101,7 +101,7 @@ export function initMenu() {
     const b = (e.target as Element).closest<MenuButton>('button');
     if (!b || b.closest('.altMenu') || (e.target as Element).closest('.altMenu')) return;
     if (b.getAttribute('aria-expanded') === 'true') return;
-    m.hT = setTimeout(() => (Array.isArray(b._o[1]) ? altAc(b) : altKapat()), 250);
+    m.hT = setTimeout(() => (Array.isArray(b._o[1]) ? openSubmenu(b) : closeSubmenu()), 250);
   });
   $('#menu').onkeydown = (e) => {
     const m = $('#menu'),
@@ -109,13 +109,13 @@ export function initMenu() {
       a = f.closest('.altMenu');
     if (e.key === 'ArrowRight' && Array.isArray(f._o?.[1])) {
       e.preventDefault();
-      return altAc(f, 1);
+      return openSubmenu(f, 1);
     }
     // Escape closes only the submenu whenever one is open (it may have been opened by hover)
     if (m.querySelector('.altMenu') && (e.key === 'Escape' || (a && e.key === 'ArrowLeft'))) {
       e.preventDefault();
       const s = m.querySelector<HTMLElement>('[aria-expanded=true]');
-      altKapat();
+      closeSubmenu();
       return s!.focus();
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;

@@ -358,7 +358,7 @@ export interface Theme {
   r: string[];
   cz?: string;
   ek?: string;
-} // a TEMALAR entry (boot.ts has the same shape for the inline script)
+} // a THEMES entry (boot.ts has the same shape for the inline script)
 
 // Elements of src/ui/index.html by id (generated from the markup; `$('#id')` of one of these is never null).
 export type MenuItem = [string, (() => unknown) | MenuEntry[], string?]; // [name, function | submenu items, class]

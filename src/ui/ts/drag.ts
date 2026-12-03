@@ -1,5 +1,5 @@
 import { $, K } from './core';
-import { S, kaydet } from './state';
+import { S, save } from './state';
 import { kayanPlanla } from './slider';
 import { KOLON, boyutla, yerlesimUygula } from './layout';
 // FLIP: cards that change place slide in from their old positions
@@ -67,7 +67,7 @@ export const tasBitir = (e?: PointerEvent) => {
       ([...$(sel)!.children] as HTMLElement[]).map((x) => x.dataset.kart).filter(Boolean) as string[],
     ]),
   );
-  kaydet();
+  save();
   const n = k.getBoundingClientRect();
   if (K.dataset.anim !== 'off')
     k.animate([{ transform: `translate(${r.left - n.left}px,${r.top - n.top}px)` }, { transform: 'none' }], {

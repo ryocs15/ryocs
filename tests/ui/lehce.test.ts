@@ -1,7 +1,7 @@
 // dil: pl
 // Polish: plural forms after a number (Ln), texts from src/lang/pl.json, numbers and dates from the pl locale, news from Polsat News, wind directions in Polish
 const { esit, dogru, q } = RT;
-esit('language', [DIL, document.documentElement.lang], ['pl', 'pl']);
+esit('language', [LANG, document.documentElement.lang], ['pl', 'pl']);
 esit('static text from the table', q('#ayB').textContent, 'Ustawienia');
 esit('L()', [R.KART_AD.hava, R.KART_AD.gorevler, L('Save')], ['Pogoda', 'Zadania', 'Zapisz']);
 esit('Lf() fills the placeholder', Lf('{0}° warmer than yesterday', 3), 'o 3° cieplej niż wczoraj');

@@ -29,19 +29,19 @@ declare const __dirname: string;
 
 // Bindings of the two inline scripts that run first (src/ui/ts/boot.ts, splash.ts). Those files are plain scripts, so under
 // the main tsconfig their top-level names are globals by themselves; this config makes every file a module, so they are restated here.
-declare const DIL: string;
-declare const BOLGE: string;
-declare const SOZ: Record<string, string>;
-declare const PLR: Intl.PluralRules;
+declare const LANG: string;
+declare const REGION: string;
+declare const DICT: Record<string, string>;
+declare const PLURALS: Intl.PluralRules;
 declare const LOC: string;
 declare const L: (en: string) => string;
 declare const Ln: (en: string, n: number, en1?: string) => string;
 declare const Lf: (en: string, ...a: (string | number | null | undefined)[]) => string;
-declare const yz: (x: number | string) => string;
-declare const TEMALAR: Record<string, { ad: string; k?: number; r: string[]; cz?: string; ek?: string }>;
-declare const selamAd: (s: string, a: string | undefined) => string;
-declare function selamYazi(n: Date, d?: { sunrise?: string[]; sunset?: string[] } | null): string;
-declare const gunesO: () => any; // JSON.parse of localStorage.gunes
+declare const pct: (x: number | string) => string;
+declare const THEMES: Record<string, { ad: string; k?: number; r: string[]; cz?: string; ek?: string }>;
+declare const greetName: (s: string, a: string | undefined) => string;
+declare function greeting(n: Date, d?: { sunrise?: string[]; sunset?: string[] } | null): string;
+declare const savedSun: () => any; // JSON.parse of localStorage.gunes
 
 // Tests look elements up by CSS selector in the app's own markup: results are loosely typed.
 interface ParentNode {

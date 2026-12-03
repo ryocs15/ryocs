@@ -7,7 +7,7 @@ R.K.dataset.anim = '';
 // news: first drawing still, then only the new story
 R.kartAc('haber', true);
 const k = R.haberK();
-R.satirSon.delete('haber:' + k);
+R.lastRows.delete('haber:' + k);
 R.haberV[k] = [
   { b: 'Bir', l: 'https://x/1', k: 'A', t: '' },
   { b: 'İki', l: 'https://x/2', k: 'A', t: '' },
@@ -22,8 +22,8 @@ esit(
   ['Yeni'],
 );
 // switching the task tab fades the list in
-R.set({ sekme: 'gorev' });
-R.ciz();
+R.set({ taskTab: 'gorev' });
+R.drawTasks();
 q('#sekme [data-v="aliskanlik"]').click();
 dogru('tab switch: content fades in', q('#todos').classList.contains('gecis'));
 q('#sekme [data-v="gorev"]').click();
@@ -35,7 +35,7 @@ dogru('rows leave with an animation', q('#haberler').querySelectorAll('.hb.cik')
 await bek(400);
 esit(
   'then hidden',
-  [R.A('haberGizli'), [...q('#haberler').querySelectorAll('.hb')].filter((b) => b.title.endsWith('— A')).length],
+  [R.setting('haberGizli'), [...q('#haberler').querySelectorAll('.hb')].filter((b) => b.title.endsWith('— A')).length],
   [['A'], 0],
 );
 R.S.ayar.haberGizli = [];
@@ -52,6 +52,6 @@ R.haberV[k] = [{ b: 'Başka', l: 'https://x/4', k: 'B', t: '' }, ...R.haberV[k]]
 R.haberCiz();
 esit('off: no slide-in', q('#haberler').querySelectorAll('.satirGir').length, 0);
 q('#todos').classList.remove('gecis');
-R.gecisOynat('#todos');
+R.playTransition('#todos');
 dogru('off: no fade', !q('#todos').classList.contains('gecis'));
 R.K.dataset.anim = '';

@@ -1,13 +1,13 @@
 import type { MenuEntry } from './types';
-import { menu } from './menu';
+import { showMenu } from './menu';
 import { sor } from './dialog';
 import { kartMenuOgeleri, saatMenu } from './clock';
-import { A, S, kaydet } from './state';
-import { gorevMenu } from './tasks';
-import { aliskanlikMenu } from './habits';
-import { altMenu } from './subtasks';
-import { notMenu } from './notes';
-import { uygMenu } from './apps';
+import { setting, S, save } from './state';
+import { taskMenu } from './tasks';
+import { habitMenu } from './habits';
+import { subtaskMenu } from './subtasks';
+import { noteMenu } from './notes';
+import { appMenu } from './apps';
 import { linkMenu } from './links';
 import { odakMenu } from './focus';
 import { spDurum, spMenu } from './spotify';
@@ -66,7 +66,7 @@ export function initContextmenu() {
     if (ao) {
       const r = ao.getBoundingClientRect(),
         [i, j] = ao.dataset.ao!.split(':');
-      return altMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +i, +j);
+      return subtaskMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +i, +j);
     }
     const eb = (e.target as Element).closest<HTMLElement>('#ekran [data-e]');
     if (eb) {
@@ -84,18 +84,18 @@ export function initContextmenu() {
       if (kk) {
         const r = kk.getBoundingClientRect(),
           k = kk.dataset.kart!;
-        menu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
+        showMenu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
           L('Card'),
           ...kartMenuOgeleri(k),
           ...((k === 'haber'
             ? [
                 L('News'),
-                A('haberGizli')?.length
+                setting('haberGizli')?.length
                   ? [
-                      L('Show hidden sources (') + A('haberGizli')!.length + ')',
+                      L('Show hidden sources (') + setting('haberGizli')!.length + ')',
                       () => {
                         delete S.ayar.haberGizli;
-                        kaydet();
+                        save();
                         haberCiz();
                       },
                     ]
@@ -107,10 +107,13 @@ export function initContextmenu() {
           ...((k === 'ekran'
             ? [
                 L('Screen time'),
-                [+A('ekranToplam')! > 0 ? L('Change daily total limit…') : L('Daily total limit…'), ekranToplamSor],
-                +A('ekranToplam')! > 0 ? [L('Remove total limit'), () => ekranToplamYaz(0)] : 0,
-                A('ekranGizli')?.length
-                  ? [L('Hidden programs (') + A('ekranGizli')!.length + ')', ekranGizliOgeler()]
+                [
+                  +setting('ekranToplam')! > 0 ? L('Change daily total limit…') : L('Daily total limit…'),
+                  ekranToplamSor,
+                ],
+                +setting('ekranToplam')! > 0 ? [L('Remove total limit'), () => ekranToplamYaz(0)] : 0,
+                setting('ekranGizli')?.length
+                  ? [L('Hidden programs (') + setting('ekranGizli')!.length + ')', ekranGizliOgeler()]
                   : 0,
                 [
                   L('Delete measured data…'),
@@ -138,12 +141,12 @@ export function initContextmenu() {
       x = e.clientX || k.left + 12,
       y = e.clientY || k.bottom,
       d = el.dataset; // opened from the keyboard (Shift+F10) there is no cursor position
-    if (d.r !== undefined) gorevMenu(x, y, +d.r);
-    else if (d.h !== undefined) aliskanlikMenu(x, y, +d.h);
+    if (d.r !== undefined) taskMenu(x, y, +d.r);
+    else if (d.h !== undefined) habitMenu(x, y, +d.h);
     else if (d.l !== undefined) {
       if (d.l !== '+') linkMenu(x, y, +d.l);
     } else if (d.u !== undefined) {
-      if (d.u !== '+') uygMenu(x, y, +d.u);
-    } else if (d.n !== '+') notMenu(x, y, +d.n!);
+      if (d.u !== '+') appMenu(x, y, +d.u);
+    } else if (d.n !== '+') noteMenu(x, y, +d.n!);
   });
 }

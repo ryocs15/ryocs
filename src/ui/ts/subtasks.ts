@@ -1,17 +1,17 @@
 import { $, K, animMs } from './core';
-import { menu } from './menu';
+import { showMenu } from './menu';
 import { sor } from './dialog';
-import { S, kaydet } from './state';
-import { ciz } from './tasks';
+import { S, save } from './state';
+import { drawTasks } from './tasks';
 // Subtasks: t.alt = [{t, d}]. Ticking them does not complete the task; a repeating task starts its subtasks over at the next date.
-export function altIsaretle(i: number, j: number) {
+export function toggleSubtask(i: number, j: number) {
   const a = S.todos[i]?.alt?.[j];
   if (!a) return;
   a.d = !a.d;
-  ciz();
-  kaydet();
+  drawTasks();
+  save();
 }
-export async function altEkle(i: number) {
+export async function addSubtask(i: number) {
   const t = S.todos[i],
     v = await sor(
       L('Add subtask'),
@@ -30,23 +30,23 @@ export async function altEkle(i: number) {
     .filter(Boolean);
   if (!t || !l.length) return;
   t.alt = [...(t.alt || []), ...l.map((s) => ({ t: s, d: false }))].slice(0, 30);
-  ciz();
-  kaydet();
+  drawTasks();
+  save();
 }
-export function altMenu(x: number, y: number, i: number, j: number) {
+export function subtaskMenu(x: number, y: number, i: number, j: number) {
   const t = S.todos[i],
     a = t?.alt?.[j];
   if (!a) return;
-  menu(x, y, [
-    [a.d ? L('Undo') : L('Complete'), () => altIsaretle(i, j)],
+  showMenu(x, y, [
+    [a.d ? L('Undo') : L('Complete'), () => toggleSubtask(i, j)],
     [
       L('Edit…'),
       async () => {
         const v = await sor(L('Edit subtask'), [{ ad: L('Subtask'), v: a.t, zorunlu: 1 }]);
         if (v?.[0]) {
           a.t = v[0].slice(0, 200);
-          ciz();
-          kaydet();
+          drawTasks();
+          save();
         }
       },
     ],
@@ -55,16 +55,16 @@ export function altMenu(x: number, y: number, i: number, j: number) {
       L('Delete'),
       () => {
         const el = $(`#todos [data-ao="${i}:${j}"]`);
-        const bitir = () => {
+        const finish = () => {
           t.alt!.splice(j, 1);
           if (!t.alt!.length) delete t.alt;
-          ciz();
-          kaydet();
+          drawTasks();
+          save();
         };
         if (el && K.dataset.anim !== 'off') {
           el.classList.add('cik');
-          setTimeout(bitir, animMs(250));
-        } else bitir();
+          setTimeout(finish, animMs(250));
+        } else finish();
       },
       'teh',
     ],

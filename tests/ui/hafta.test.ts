@@ -20,7 +20,7 @@ const once = R.gunListe(ob, 7);
         status: 'ok',
         data: {
           on: true,
-          today: R.gunStr(new Date()),
+          today: R.dayStr(new Date()),
           days: {
             [bu[0]]: { Code: 7200, Steam: 3600, Gizli: 900 },
             [bu[1]]: { Code: 3600, msedge: 1800 },
@@ -81,7 +81,7 @@ pz.setDate(pz.getDate() + 6);
 pz.setHours(20, 30, 0, 0);
 delete R.S.haftaOzet;
 R.haftaBildir(pz);
-esit('first run: quiet, but remembered', [bildirim.length, R.S.haftaOzet], [0, R.gunStr(pz)]);
+esit('first run: quiet, but remembered', [bildirim.length, R.S.haftaOzet], [0, R.dayStr(pz)]);
 R.S.haftaOzet = 'eski';
 R.haftaBildir(pz);
 R.haftaBildir(pz);

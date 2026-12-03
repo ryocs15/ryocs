@@ -1,38 +1,38 @@
 // title bar: background and text colour match the top edge of the theme
-export function baslikRengi() {
-  window.ipc?.postMessage(document.documentElement.dataset.theme === 'dark' ? 'koyu' : 'acik');
+export function sendTitleColor() {
+  window.ipc?.postMessage(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 } // Windows menus and scrollbars follow the theme
-export const acilisT = performance.now();
+export const openedAt = performance.now();
 // Title bar: drag on empty space, double-click to maximize; buttons minimize / maximize / close to tray
-export const pencereKomut = (k: string) => window.ipc?.postMessage(k);
+export const windowCommand = (k: string) => window.ipc?.postMessage(k);
 // An open dialog (settings, details) makes the rest of the page unclickable; so the title bar keeps working,
 // events are caught at window level, from the mouse position
-export const basEl = document.getElementById('baslik')!,
-  icinde = (el: Element, e: MouseEvent) => {
+export const titleBar = document.getElementById('baslik')!,
+  inside = (el: Element, e: MouseEvent) => {
     const r = el.getBoundingClientRect();
     return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
   };
-export const basDugme = (e: MouseEvent) =>
-  [...basEl.querySelectorAll<HTMLElement>('[data-p]')].find((b) => icinde(b, e));
-export let basBasilan: HTMLElement | null = null;
+export const titleButton = (e: MouseEvent) =>
+  [...titleBar.querySelectorAll<HTMLElement>('[data-p]')].find((b) => inside(b, e));
+export let pressedTitleButton: HTMLElement | null = null;
 // Resizing from the edge (when not maximized): within 6 px of an edge the cursor changes and pressing lets Windows resize
-export let pencereBuyuk = true;
-export function pencereDurum(b: boolean) {
-  pencereBuyuk = b;
+export let windowMaximized = true;
+export function windowState(b: boolean) {
+  windowMaximized = b;
   const d = document.getElementById('pBuyut')!,
     t = b ? L('Restore down') : L('Maximize');
   d.title = d.ariaLabel = t;
   d.querySelector('path')!.setAttribute('d', b ? 'M3.5 4.5h5v5h-5zM5 3h4.5v4.5' : 'M3 3h6v6H3z');
 }
-export const kenarYon = (e: MouseEvent) => {
-  if (pencereBuyuk) return '';
+export const edgeDirection = (e: MouseEvent) => {
+  if (windowMaximized) return '';
   const k = 8,
     y =
       (e.clientY < k ? 'n' : e.clientY >= innerHeight - k ? 's' : '') +
       (e.clientX < k ? 'w' : e.clientX >= innerWidth - k ? 'e' : '');
   return y;
 };
-export const IMLEC: Record<string, string> = {
+export const CURSORS: Record<string, string> = {
   n: 'ns-resize',
   s: 'ns-resize',
   e: 'ew-resize',
@@ -47,48 +47,48 @@ export function initTitlebar() {
   addEventListener(
     'mousedown',
     (e) => {
-      if (e.button || !icinde(basEl, e) || kenarYon(e)) return;
+      if (e.button || !inside(titleBar, e) || edgeDirection(e)) return;
       e.preventDefault();
       e.stopPropagation(); // and the open dialog's "close on outside click" is not triggered either
-      basBasilan = basDugme(e) || null;
-      if (!basBasilan) pencereKomut(e.detail === 2 ? 'buyut' : 'surukle');
+      pressedTitleButton = titleButton(e) || null;
+      if (!pressedTitleButton) windowCommand(e.detail === 2 ? 'maximize' : 'drag');
     },
     true,
   );
   addEventListener(
     'mouseup',
     (e) => {
-      const b = basBasilan;
-      basBasilan = null;
-      if (b && basDugme(e) === b) {
+      const b = pressedTitleButton;
+      pressedTitleButton = null;
+      if (b && titleButton(e) === b) {
         e.stopPropagation();
-        pencereKomut(b.dataset.p!);
+        windowCommand(b.dataset.p!);
       }
     },
     true,
   );
-  basEl.addEventListener('click', (e) => {
+  titleBar.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-p]');
-    if (b && !e.detail) pencereKomut(b.dataset.p!);
+    if (b && !e.detail) windowCommand(b.dataset.p!);
   }); // by keyboard (Enter/Space)
   addEventListener(
     'mousemove',
     (e) => {
-      const y = kenarYon(e),
+      const y = edgeDirection(e),
         h = document.documentElement;
       h.classList.toggle('kenar', !!y);
-      if (y) h.style.setProperty('--imlec', IMLEC[y]);
+      if (y) h.style.setProperty('--imlec', CURSORS[y]);
     },
     { passive: true },
   );
   addEventListener(
     'mousedown',
     (e) => {
-      const y = !e.button && kenarYon(e);
+      const y = !e.button && edgeDirection(e);
       if (y) {
         e.preventDefault();
         e.stopPropagation();
-        pencereKomut('boyut:' + y);
+        windowCommand('resize:' + y);
       }
     },
     true,

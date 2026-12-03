@@ -11,7 +11,7 @@ const f0 = window.fetch;
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-const bugun = R.gunStr(new Date());
+const bugun = R.dayStr(new Date());
 R.S.ayar.rahatsiz = false;
 R.S.ayar.odakOto = false;
 // ended while closed: before the data loads nothing moves, then it is counted without a late notification

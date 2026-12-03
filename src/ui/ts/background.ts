@@ -1,5 +1,5 @@
 import { K } from './core';
-import { A, S } from './state';
+import { setting, S } from './state';
 // "Random" background: a new pattern at start and each time the window goes to the tray (so it never changes in sight),
 // never the one shown last (remembered across restarts)
 export const ARKALAR = [
@@ -32,5 +32,5 @@ export function arkaRastgele() {
 }
 export const arkaYenile = () => {
   arkaR = '';
-  if (S && A('arka') === 'rastgele') K.dataset.arka = arkaRastgele();
+  if (S && setting('arka') === 'rastgele') K.dataset.arka = arkaRastgele();
 };

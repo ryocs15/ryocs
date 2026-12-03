@@ -1,21 +1,21 @@
-import { $, AG_YOK, IKON, SVG, agYok, api, esc, tekrarB, tost } from './core';
-import { menu } from './menu';
+import { $, OFFLINE, ICONS, SVG, offlineHtml, api, esc, retryButton, toast } from './core';
+import { showMenu } from './menu';
 import { pencere } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
 import { HKAT } from './cardoptions';
 import { ekYaz } from './extras';
-import { A, S, kaydet } from './state';
-import { gecisOynat, satirCik, yeniSatirlar } from './tasks';
-import { oncesi } from './apps';
+import { setting, S, save } from './state';
+import { playTransition, rowsOut, markNewRows } from './tasks';
+import { timeAgo } from './apps';
 import { tasma } from './links';
 import { kartAcik } from './cards';
 import { setters } from './test';
 import type { MenuEntry, MenuItem } from './types';
-export const hGizli = (v: string) => (A('kartGizle')?.haber || []).includes('k' + v);
+export const hGizli = (v: string) => (setting('kartGizle')?.haber || []).includes('k' + v);
 export const haberK = () => {
-  const v0 = DIL === 'tr' ? 'gundem' : DIL + '_top',
-    k = A('haberKat') ?? v0;
+  const v0 = LANG === 'tr' ? 'gundem' : LANG + '_top',
+    k = setting('haberKat') ?? v0;
   return HKAT[k] && !hGizli(k) ? k : Object.keys(HKAT).find((v) => !hGizli(v)) || v0;
 };
 export const rssMi = (k: string) => k === 'sondakika' || /^(en|es|pl)_/.test(k),
@@ -199,27 +199,27 @@ export async function haber(zorla?: boolean) {
   } else if (!haberV[k])
     return ekYaz(
       '#haberler',
-      r.status === AG_YOK
-        ? agYok()
-        : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(' feed may have changed.</p>')}${tekrarB()}`,
+      r.status === OFFLINE
+        ? offlineHtml()
+        : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(' feed may have changed.</p>')}${retryButton()}`,
     );
   haberCiz();
 }
 // tr-TR lowercasing: İ→i, I→ı; "MAGAZİN" matches "magazin"
 export const trK = (s: unknown) => String(s).toLocaleLowerCase(LOC);
 export const hbKelime = () =>
-  trK(A('haberKelime') || '')
+  trK(setting('haberKelime') || '')
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean);
 export function haberCiz() {
   const k = haberK(),
     l = haberV[k],
-    gz = A('haberGizli') || [],
+    gz = setting('haberGizli') || [],
     kl = hbKelime();
   $('#hbAlt').textContent =
     hKaynak(k) +
-    (haberT[k] ? ' · ' + Lf('updated {0}', oncesi(haberT[k])) : '') +
+    (haberT[k] ? ' · ' + Lf('updated {0}', timeAgo(haberT[k])) : '') +
     (haberHata[k] && haberV[k] ? L(' · could not refresh') : '');
   if (!l) return;
   if (!hbGor[k]) {
@@ -242,7 +242,7 @@ export function haberCiz() {
         return (
           `<button class="hb${hbOkundu.includes(x.l) ? ' okundu' : ''}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(', '))}">` +
           (x.lg ? `<img class="hbLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : '') +
-          `<span><b>${gor.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + oncesi(t) : ''}</small></span>` +
+          `<span><b>${gor.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + timeAgo(t) : ''}</small></span>` +
           (x.g ? `<img class="hbGorsel" src="${esc(x.g)}" alt="" loading="lazy">` : '') +
           '</button>'
         );
@@ -252,7 +252,7 @@ export function haberCiz() {
         ? `<p class="m">${l.length}${L(' stories are all hidden by your sources or words.')}</p>`
         : L('<p class="m">No news in this category.</p>')),
   );
-  yeniSatirlar(
+  markNewRows(
     'haber:' + k,
     [...$('#haberler').querySelectorAll<HTMLElement>('[data-h]')].map((b): [HTMLElement, string] => [
       b,
@@ -265,7 +265,7 @@ export const hbKayitli = (x: { l: string }) => (S.haberKayit || []).some((y) => 
 export function haberMenu(x: number, y: number, h: News) {
   const ok = /^https?:\/\//i.test(h.l);
   if (!ok && !h.k && !S.haberKayit?.length) return; // nothing to offer: no empty menu
-  menu(
+  showMenu(
     x,
     y,
     (
@@ -277,8 +277,8 @@ export function haberMenu(x: number, y: number, h: News) {
                 S.haberKayit = hbKayitli(h)
                   ? S.haberKayit.filter((y) => y.l !== h.l)
                   : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...(S.haberKayit || [])].slice(0, 50);
-                kaydet();
-                tost(hbKayitli(h) ? L('Saved for later@done') : L('Removed from saved'));
+                save();
+                toast(hbKayitli(h) ? L('Saved for later@done') : L('Removed from saved'));
               },
             ]
           : 0,
@@ -287,8 +287,8 @@ export function haberMenu(x: number, y: number, h: News) {
               L('Copy link'),
               () =>
                 navigator.clipboard.writeText(h.l).then(
-                  () => tost(L('Link copied')),
-                  () => tost(L('Could not copy')),
+                  () => toast(L('Link copied')),
+                  () => toast(L('Could not copy')),
                 ),
             ]
           : 0,
@@ -314,11 +314,11 @@ export function kaynakOgeleri(h: News): MenuEntry[] {
 export function hbKayitPencere() {
   const l = S.haberKayit || [];
   const d = pencere(
-    `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(IKON.kapat)}</button></div>` +
+    `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       (l
         .map(
           (x, i) =>
-            `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? ' · ' : ''}${L('saved ')}${oncesi(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Remove')}</button></div></div>`,
+            `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? ' · ' : ''}${L('saved ')}${timeAgo(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Remove')}</button></div></div>`,
         )
         .join('') || `<p class="m">${L('Nothing saved. Right-click a story → Save for later.')}</p>`) +
       '</div>',
@@ -333,7 +333,7 @@ export function hbKayitPencere() {
     }
     if (s !== undefined) {
       S.haberKayit = l.filter((_, i) => i !== +s);
-      kaydet();
+      save();
       hbKayitPencere();
     }
   };
@@ -348,9 +348,9 @@ export function hbTumOkundu() {
   haberCiz();
 }
 export function hbKaynakGizle(k: string) {
-  const gz = A('haberGizli') || [],
+  const gz = setting('haberGizli') || [],
     l = haberV[haberK()] || [];
-  satirCik(
+  rowsOut(
     [...$('#haberler').querySelectorAll<HTMLElement>('[data-h]')].filter((b) => {
       const y = l[+b.dataset.h!];
       return y && hbGoster(y, gz)?.k === k;
@@ -359,18 +359,18 @@ export function hbKaynakGizle(k: string) {
   );
 }
 export function hbKaynakGizle2(k: string) {
-  S.ayar.haberGizli = [...new Set([...(A('haberGizli') || []), k])];
-  kaydet();
+  S.ayar.haberGizli = [...new Set([...(setting('haberGizli') || []), k])];
+  save();
   haberCiz();
-  tost(k + L(' news hidden'), L('Undo'), () => {
-    S.ayar.haberGizli = (A('haberGizli') || []).filter((x) => x !== k);
-    kaydet();
+  toast(k + L(' news hidden'), L('Undo'), () => {
+    S.ayar.haberGizli = (setting('haberGizli') || []).filter((x) => x !== k);
+    save();
     haberCiz();
   });
 }
 export const hbSatir = (b: HTMLElement | null) => {
   const y = b && haberV[haberK()]?.[+b.dataset.h!];
-  return y && hbGoster(y, A('haberGizli') || []);
+  return y && hbGoster(y, setting('haberGizli') || []);
 };
 // wiring, run once by main.ts at startup
 export function initNews() {
@@ -388,10 +388,10 @@ export function initNews() {
     const v = (e.target as HTMLElement).dataset.v;
     if (!v || !S || v === haberK()) return;
     S.ayar.haberKat = v;
-    kaydet();
+    save();
     $('#haberler').scrollTop = 0;
     haber();
-    gecisOynat('#haberler');
+    playTransition('#haberler');
   };
   $('#haberler').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-h]'),

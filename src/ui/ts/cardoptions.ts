@@ -1,4 +1,4 @@
-import { A } from './state';
+import { setting } from './state';
 // clock face styles: the clock card setting and menu (kept with KART_AYAR, which reads it while loading)
 export const SAAT_MOD: Record<string, string> = {
   sade: L('Plain'),
@@ -80,7 +80,7 @@ export const KART_AD: Record<string, string> = {
 };
 export const BOYUT = { kucuk: L('Small'), '': L('Medium'), buyuk: L('Large') };
 export const HKAT: Record<string, string> =
-  DIL === 'tr'
+  LANG === 'tr'
     ? {
         sondakika: L('Breaking news'),
         gundem: L('Headlines'),
@@ -89,7 +89,7 @@ export const HKAT: Record<string, string> =
         spor: L('Sport'),
         yasam: L('Life'),
       }
-    : DIL === 'es'
+    : LANG === 'es'
       ? {
           es_top: 'Portada',
           es_world: 'Internacional',
@@ -98,7 +98,7 @@ export const HKAT: Record<string, string> =
           es_science: 'Ciencia',
           es_sport: 'Deportes',
         } // El País RSS
-      : DIL === 'pl'
+      : LANG === 'pl'
         ? {
             pl_top: 'Najnowsze',
             pl_world: 'Świat',
@@ -154,18 +154,22 @@ export const OTO_TATIL =
     SE: 'swedish',
     JP: 'japanese',
     BR: 'brazilian',
-  }[BOLGE] || (DIL === 'tr' ? 'turkish' : 'usa');
+  }[REGION] || (LANG === 'tr' ? 'turkish' : 'usa');
 export const tatilId = () => {
-  const v = TATIL_YER[A('tatil') as string] ? (A('tatil') as string) : A('tatil') === 'yok' ? 'none' : OTO_TATIL;
+  const v = TATIL_YER[setting('tatil') as string]
+    ? (setting('tatil') as string)
+    : setting('tatil') === 'yok'
+      ? 'none'
+      : OTO_TATIL;
   return v === 'none'
     ? 'none'
-    : (({ turkish: 'tr', polish: 'pl', spain: 'es' } as Record<string, string>)[v] === DIL ? DIL + '.' : 'en.') +
+    : (({ turkish: 'tr', polish: 'pl', spain: 'es' } as Record<string, string>)[v] === LANG ? LANG + '.' : 'en.') +
         v +
         '#holiday@group.v.calendar.google.com';
 };
 // Currency card defaults come from the Windows country, not the language. shortcut: countries not listed here default to USD; the user can type any code.
 export const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
-export const TABAN0 = EURO.includes(BOLGE)
+export const TABAN0 = EURO.includes(REGION)
   ? 'EUR'
   : {
       TR: 'TRY',
@@ -214,10 +218,10 @@ export const TABAN0 = EURO.includes(BOLGE)
       PH: 'PHP',
       VN: 'VND',
       PK: 'PKR',
-    }[BOLGE] || 'USD';
-export const ONS0 = ['US', 'GB', 'CA', 'AU'].includes(BOLGE) ? 'ons' : 'gram';
+    }[REGION] || 'USD';
+export const ONS0 = ['US', 'GB', 'CA', 'AU'].includes(REGION) ? 'ons' : 'gram';
 export const kurTaban = () => {
-  const b = String(A('kurTaban') ?? '')
+  const b = String(setting('kurTaban') ?? '')
     .trim()
     .toUpperCase();
   return /^[A-Z]{3}$/.test(b) ? b : TABAN0;

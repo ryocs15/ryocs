@@ -1,5 +1,5 @@
 import { publish } from './publish';
-import { baslikRengi, initTitlebar, pencereDurum } from './titlebar';
+import { sendTitleColor, initTitlebar, windowState } from './titlebar';
 import { $, initCore } from './core';
 import { initMenu } from './menu';
 import { initDialog } from './dialog';
@@ -10,7 +10,7 @@ import { ileriAl, setUstSon } from './topbar';
 import { initCalendar, takvim } from './calendar';
 import { hava, initWeather } from './weather';
 import { konumDenetle } from './places';
-import { A, kaydetSimdi } from './state';
+import { setting, saveNow } from './state';
 import { initTasks } from './tasks';
 import { initNotes } from './notes';
 import { hatirlat } from './reminders';
@@ -44,13 +44,13 @@ import { setters } from './test';
 import * as all from './all';
 // Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published before the init
 // steps (the imported modules have already run), so a failing step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
-publish({ gizlendi, kapandi, pencereDurum, bagla, hepsi, kurulum, kaydetSimdi: () => kaydetSimdi() });
+publish({ gizlendi, kapandi, windowState, bagla, hepsi, kurulum, kaydetSimdi: () => saveNow() });
 // Translate the page's static text once; the title bar was done before it was painted (splash.ts). Dynamic text uses L().
-if (DIL !== 'en')
+if (LANG !== 'en')
   for (const e of document.body.children) if (!e.matches('#baslik, #acilis, script')) translateStatic(e);
 // the window is shown at once (on hidden start Rust does not show it): the user sees the splash screen in the first frame
-baslikRengi();
-window.ipc?.postMessage('hazir');
+sendTitleColor();
+window.ipc?.postMessage('ready');
 initTitlebar();
 initCore();
 initMenu();
@@ -101,7 +101,7 @@ setInterval(() => {
 }, 3e4);
 setInterval(sistem, 3000);
 setInterval(ekran, 6e4);
-setInterval(() => (!gizliMi() || A('mailBildir') !== false) && mail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
+setInterval(() => (!gizliMi() || setting('mailBildir') !== false) && mail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
 setInterval(pano, 2000);
 setInterval(kur, 18e5);
 setInterval(() => gizliMi() || (!spPos?.on && Date.now() - spIstekT < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s

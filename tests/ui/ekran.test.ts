@@ -4,8 +4,8 @@ const { esit, dogru, q, bek } = RT;
 const f0 = window.fetch,
   giden: any = [],
   bildirim: any = [];
-const bugun = R.gunStr(new Date()),
-  dun = R.gunStr(new Date(Date.now() - 864e5));
+const bugun = R.dayStr(new Date()),
+  dun = R.dayStr(new Date(Date.now() - 864e5));
 let gunler = {
   [bugun]: {
     'Microsoft Edge': 3 * 3600,
@@ -94,7 +94,7 @@ R.ekranSinirYaz('Microsoft Edge', 60);
 await bek(50);
 esit('new limit notifies again', bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, 2);
 R.ekranSinirYaz('Microsoft Edge', 0);
-esit('limit removed', [R.A('ekranSinir'), satir()[0]], [{}, 'Microsoft Edge3 sa']);
+esit('limit removed', [R.setting('ekranSinir'), satir()[0]], [{}, 'Microsoft Edge3 sa']);
 // 10 minutes before a limit: one early notification, not repeated
 R.ekranSinirYaz('Microsoft Edge', 185);
 await R.ekran();
@@ -110,19 +110,19 @@ R.ekranSinirYaz('Microsoft Edge', 0);
 const menuBas = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t).click();
 R.S.ayar.ekranGizli = ['A', 'B'];
 R.ekranCiz();
-R.menu(10, 10, R.ekranGizliOgeler());
+R.showMenu(10, 10, R.ekranGizliOgeler());
 menuBas('Göster: A');
-esit('one comes back', R.A('ekranGizli'), ['B']);
-R.menu(10, 10, R.ekranGizliOgeler());
+esit('one comes back', R.setting('ekranGizli'), ['B']);
+R.showMenu(10, 10, R.ekranGizliOgeler());
 menuBas('Hepsini göster');
-esit('all come back', R.A('ekranGizli'), undefined);
+esit('all come back', R.setting('ekranGizli'), undefined);
 
 // rename: the row shows the new name; two programs with the same name share one row and their time adds up
 R.ekranSinirYaz('Discord', 10);
 R.S.ayar.ekranGizli = ['A'];
 R.ekranAdYaz('Discord', 'Sohbet');
 esit('renamed row', satir()[2], 'Sohbet30 dk / 10 dk');
-esit('limit follows the new name', R.A('ekranSinir'), { Sohbet: 10 });
+esit('limit follows the new name', R.setting('ekranSinir'), { Sohbet: 10 });
 await R.ekran();
 await bek(50);
 dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.text.startsWith('Sohbet:')));
@@ -133,16 +133,16 @@ R.ekranSinirYaz('Sohbet', 10);
 await bek(50); // setting the limit again allows a new warning, under the new name
 esit('notification uses the new name', bildirim.at(-1).text.startsWith('Sohbet: bugünkü 10 dk'), true);
 R.ekranAdYaz('A', 'Gizli');
-esit('hidden follows the new name', R.A('ekranGizli'), ['Gizli']);
+esit('hidden follows the new name', R.setting('ekranGizli'), ['Gizli']);
 // back to the own names: both rows return, each keeps the limit
 R.ekranAdYaz('Sohbet', '');
 esit(
   'own names back',
-  [R.A('ekranAd'), satir().slice(1, 3)],
+  [R.setting('ekranAd'), satir().slice(1, 3)],
   [{ A: 'Gizli' }, ['Visual Studio Code2 sa 10 dk / 10 dk', 'Discord30 dk / 10 dk']],
 );
 R.ekranAdYaz('Gizli', '  ');
-esit('empty name goes back', [R.A('ekranAd'), R.A('ekranGizli')], [{}, ['A']]);
+esit('empty name goes back', [R.setting('ekranAd'), R.setting('ekranGizli')], [{}, ['A']]);
 delete R.S.ayar.ekranSinir;
 delete R.S.ayar.ekranGizli;
 R.ekranCiz();
@@ -207,14 +207,14 @@ q('#sor form').requestSubmit();
 await bek(60);
 esit(
   'set from the menu',
-  [R.A('ekranToplam'), kart.classList.contains('ekAsti'), sn().className],
+  [R.setting('ekranToplam'), kart.classList.contains('ekAsti'), sn().className],
   [450, false, 'ekSn yakin'],
 );
 q('#ekran').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Toplam sınırı kaldır').click();
 await bek(30);
-dogru('removed', R.A('ekranToplam') === undefined && !sn());
+dogru('removed', R.setting('ekranToplam') === undefined && !sn());
 
 // a broken answer does not break the card
 R.ekranCiz({ status: 'hata' });

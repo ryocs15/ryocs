@@ -1,13 +1,13 @@
 import type { Replies, Reply } from './types';
-import { $, api, esc, tost } from './core';
-import { menu } from './menu';
+import { $, api, esc, toast } from './core';
+import { showMenu } from './menu';
 import { kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
 import { ekYaz } from './extras';
-import { S, kaydet } from './state';
-import { ciz, satirCik, yeniSatirlar } from './tasks';
-import { notCiz } from './notes';
-import { oncesi } from './apps';
+import { S, save } from './state';
+import { drawTasks, rowsOut, markNewRows } from './tasks';
+import { drawNotes } from './notes';
+import { timeAgo } from './apps';
 import { kartAcik } from './cards';
 import { setters } from './test';
 // Clipboard history: the last 20 texts in memory (cleared when RYOCS closes; pinned ones are kept in pano.json), collected only while the card is open.
@@ -48,12 +48,12 @@ export function panoCiz(r: Reply<Replies['/api/clipboard']>) {
     panoL
       .map(
         ({ m, t, s }, i) =>
-          `<button class="pn${s ? ' sabit' : ''}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? '📌 ' : ''}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${oncesi(t)}</small>` : ''}</button>`,
+          `<button class="pn${s ? ' sabit' : ''}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? '📌 ' : ''}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ''}</button>`,
       )
       .join('') ||
       `<p class="m">${panoDurdu ? L('Paused: your copies are not being collected.') : L('Text you copy appears here. Cleared when RYOCS closes; what you pin stays.')}</p>`,
   );
-  yeniSatirlar(
+  markNewRows(
     'pano',
     [...$('#pano').querySelectorAll<HTMLElement>('[data-p]')].map((b): [HTMLElement, string | undefined] => [
       b,
@@ -67,10 +67,10 @@ export const panoIs = async (b: unknown) => {
 };
 export function panoMenu(x: number, y: number, m: string) {
   const o = panoL.find((x) => x.m === m);
-  menu(x, y, [
+  showMenu(x, y, [
     o ? [o.s ? L('Unpin') : L('Pin'), () => panoIs({ pin: { m, on: !o.s } })] : 0,
     o
-      ? [L('Delete'), () => satirCik([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ delete: m })), 'teh']
+      ? [L('Delete'), () => rowsOut([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ delete: m })), 'teh']
       : 0,
     null,
     L('Send to'),
@@ -78,9 +78,9 @@ export function panoMenu(x: number, y: number, m: string) {
       L('Add as task'),
       () => {
         S.todos.push({ t: m.split('\n')[0].slice(0, 300), d: false });
-        ciz();
-        kaydet();
-        tost(L('Added to tasks'));
+        drawTasks();
+        save();
+        toast(L('Added to tasks'));
       },
     ],
     [
@@ -89,9 +89,9 @@ export function panoMenu(x: number, y: number, m: string) {
         const n = S.notlar[S.aktifNot];
         n.metin += (n.metin && !n.metin.endsWith('\n') ? '\n' : '') + m;
         n.t = Date.now();
-        notCiz();
-        kaydet();
-        tost(`"${n.ad}" ${L('note updated')}`);
+        drawNotes();
+        save();
+        toast(`"${n.ad}" ${L('note updated')}`);
       },
     ],
     null,
@@ -105,8 +105,8 @@ export function initClipboard() {
       m = b && panoL[+b.dataset.p!]?.m;
     if (m)
       navigator.clipboard.writeText(m).then(
-        () => tost(L('Copied to clipboard')),
-        () => tost(L('Could not copy')),
+        () => toast(L('Copied to clipboard')),
+        () => toast(L('Could not copy')),
       );
   };
   $('#panoDur').onclick = () => {
