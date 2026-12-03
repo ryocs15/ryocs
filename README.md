@@ -190,6 +190,7 @@ cargo test --release
 npm run format:check
 node tests/next.test.ts
 node tests/stored.test.ts
+node tests/api.test.ts
 python tests/ui/run.py
 node tools/turkish.mjs
 ```

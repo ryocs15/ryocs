@@ -6,6 +6,7 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 **Fixes**
 - Weather in Polish and Spanish: a clear sky says "Bezchmurnie" and "Despejado" (it said the word for "delete").
+- A few rare error messages are now in Polish and Spanish too.
 
 **Developer**
 - Turkish UI texts moved from the code to `src/lang/tr.json`. Nothing changes on screen.
