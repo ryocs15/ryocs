@@ -34,15 +34,17 @@ Format version: `surum` (currently **1**). A save without `surum` is format 0 (v
 |---|---|---|
 | `surum` | number | Format version. |
 | `tema` | string | Theme: `""` (light), `"dark"`, another theme name, `"auto"` (follows Windows) or `"gunes"` (follows sunrise and sunset). |
-| `todos` | array | Tasks: `{t, d, due, p, tek, n, alt}`. `t` text · `d` done · `due` local time `YYYY-MM-DDTHH:MM` · `p` priority 1 or 2 · `tek` repeat: `gun`, `isgunu`, `hafta`, `ay` or `g:1,3,5` (weekdays, 0 = Sunday) · `n` reminder already shown · `alt` subtasks `[{t, d}]` (at most 30). |
+| `todos` | array | Tasks: `{t, d, due, p, tek, ayGun, n, alt}`. `t` text · `d` done · `due` local time `YYYY-MM-DDTHH:MM` · `p` priority 1 or 2 · `tek` repeat: `gun`, `isgunu`, `hafta`, `ay` or `g:1,3,5` (weekdays, 0 = Sunday) · `ayGun` the day of the month of a monthly task (so 31 January → 28 February → 31 March) · `n` reminder already shown · `alt` subtasks `[{t, d}]` (at most 30). |
 | `aliskanlik` | array | Habits: `{ad, g}`, `g` = `{"YYYY-MM-DD": 1}` for ticked days. |
 | `notlar`, `aktifNot` | array, number | Notes `{ad, metin, t}` (`t` last edit, ms) and the open note's index. Format 0 had a single `notes` string. |
 | `links` | array | Quick links `{a, u}` (name, address). |
 | `uygulamalar` | array | Apps and games `{ad, yol, simge, n, son}`: name, path or `steam://` link, icon (PNG data URL), times opened, last opened (ms). |
+| `alarmlar` | array | Alarms `{s, ad, tekrar, acik}`: time `HH:MM`, name, every day, on (missing: on; a one-time alarm turns itself off after it rings). |
+| `haberKayit` | array | Stories saved for later `{l, b, k, t}`: link, title, source, when saved (ms). Newest first, at most 50. |
 | `sayimlar` | array | Countdowns `{ad, t}` (`t` = `YYYY-MM-DD`). |
 | `odak`, `biten` | object | Per day (`YYYY-MM-DD`): finished focus rounds and completed tasks. Kept for 90 days. |
 | `odakLog` | array | Finished work rounds `{g, dk, ne}`: day, minutes, the "working on" note (if any). Kept for 90 days. |
-| `havaUyari`, `ozet` | string | Day of the last weather alert and of the last morning summary. |
+| `havaUyari`, `havaAksam`, `ozet`, `haftaOzet` | string | Day of the last weather alert, evening weather note, morning summary and weekly summary. |
 | `ayar` | object | Settings (below). |
 
 ### ayar (settings)
@@ -56,17 +58,21 @@ Missing keys mean the default.
 | `cam`, `anim`, `arka`, `vurgu`, `temaGunduz`, `temaGece` | Glass look, animations, background animation (`yok` none, missing = light, `kabarcik`, `serit`, `aurora`, `geometri`, `dalga`, `yildiz`, `bokeh`, `lav`, `kar`, `ates`), accent colour, day / night themes for the automatic switch. |
 | `uygBoyut`, `notYazi` | App icon size and note font size (`kucuk` / `""` / `buyuk`). |
 | `yerlesim` | Card columns `{sol, orta, sag}` (lists of card names). |
+| `kartYuk` | Card height: `icerik` = fit the content; missing = fill the free space. |
 | `kartBoy`, `kartMin`, `sutunEn`, `yanOran` | Card size weights, minimum heights (px), side column widths (px), side-by-side ratios. |
 | `kartKapali`, `kartBilinen`, `kartGizle` | Closed cards, cards the save already knows (a newer card starts closed), hidden parts per card. |
 | `yerYedek` | Saved layouts `[{ad, t, v}]`, at most 10. |
 | `saatModel`, `saniye`, `saat2`, `saatBicim` | Clock dial, second hand, second clock time zone (`""` = off), time format `h24` / `h12` (missing = the system's habit). |
-| `gorunum`, `etk`, `gizliTakvim`, `stil`, `haftaBasi`, `tatil` | Calendar view (`ay` / `hafta`), event notifications, hidden calendars, colour and icon per event type or event, first day of the week (`pzt` / `paz`), public holidays (country key such as `turkish`, `usa`, or `yok` = off). |
+| `gorunum`, `etk`, `etkDk`, `gizliTakvim`, `stil`, `haftaBasi`, `tatil` | Calendar view (`ay` / `hafta`), event notifications, minutes before the event (`5` / `10` / `15` / `30`, missing = 10), hidden calendars, colour and icon per event type or event, first day of the week (`pzt` / `paz`), public holidays (country key such as `turkish`, `usa`, or `yok` = off). |
 | `bitenGizle` | Hide completed tasks. |
-| `havaGun`, `havaUyari`, `sehirler`, `birim` | Weather: 3-day view, morning alert, extra cities `[{ad, bolge, lat, lon}]` (older saves: plain names), units `c` / `f` (missing = °F in the US). |
+| `havaGun`, `havaUyari`, `havaAksam`, `yerUlke`, `sehirler`, `birim` | Weather: 3-day view, morning alert, evening note about tomorrow (missing = on), the country last picked in the place lists, extra cities `[{ad, bolge, lat, lon}]` (older saves: plain names), units `c` / `f` (missing = °F in the US). |
 | `haberKat`, `haberKelime`, `haberGizli` | News category, hidden words, hidden sources. |
+| `kurAlarm`, `kurCevir` | Rate alerts by currency code `{"USD": {y, v, b, u}}`: `y` direction (`>` / `<`), `v` target, `b` home currency it was set in, `u` unit (gold and silver: `gram` / `ons`); removed after it fires. Converter open. |
+| `mailHesap`, `mailRenk`, `mailBildir`, `mailSayi` | Mail: the address shown (missing = all), colour per address, notification for new mail (missing = on), emails per account (5 to 50, missing = 15). |
+| `ekranGizli`, `ekranSinir`, `ekranToplam`, `ekranAd` | Screen time: hidden programs, daily limit per program (minutes), total daily limit (minutes), your own names for programs. |
 | `kurTaban`, `kurListe`, `kurTur`, `altinBirim`, `gumus`, `kurDegisim` | Currency card: home currency (ISO code; missing = from the Windows country, e.g. TRY in Turkey, EUR in Germany, else USD; TRY uses TCMB, any other ECB), codes to show (comma separated; missing = USD, EUR or the two of USD/EUR/GBP that are not home), rate type `''` selling / `al` buying / `ef` banknote (TRY only), gold unit `gram` / `ons` (missing = ounce in US, GB, CA, AU, else gram), silver row, change since the previous day (missing = on). Codes the central bank feed lacks (e.g. PLN) are cross rates from open.er-api.com. |
-| `calisma`, `mola`, `hedef`, `odakOto`, `rahatsiz`, `calismaAd`, `molaAd`, `odakNe` | Focus: work and break minutes, daily goal, auto start, do not disturb, own labels, "working on" note. |
-| `ozet`, `tepsiBilgi`, `tur` | Morning summary on/off, "running in the tray" notice already shown, first-run tips already shown. |
+| `calisma`, `mola`, `uzunMola`, `uzunAralik`, `hedef`, `odakOto`, `rahatsiz`, `calismaAd`, `molaAd`, `odakNe` | Focus: work and break minutes, long break minutes (missing = 15, 0 = off), a long break after this many rounds (missing = 4), daily goal, auto start, do not disturb, own labels, "working on" note. |
+| `ozet`, `haftaOzet`, `gelistirici`, `tepsiBilgi`, `tur` | Morning summary on/off, weekly summary (missing = on), developer tools shown, "running in the tray" notice already shown, first-run tips already shown. |
 | `kisayol` | Global show / hide shortcut: index in the list (0 Win+Ctrl+R, 1 Win+Alt+Y, 2 Ctrl+Alt+Shift+R, 3 Ctrl+Alt+Space) or `yok` = off. |
 
 ## Stored names and the names in the code

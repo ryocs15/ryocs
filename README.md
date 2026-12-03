@@ -6,7 +6,7 @@
 
 **Your day, on one calm screen.**
 
-A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, Spotify, Gmail, a focus timer and more, one click away in the tray.
+A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, Spotify, mail, a focus timer and more, one click away in the tray.
 
 [![Latest release](https://img.shields.io/github/v/release/ryocs15/ryocs?style=flat-square&color=6c8cff)](https://github.com/ryocs15/ryocs/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/ryocs15/ryocs/total?style=flat-square&color=6c8cff)](https://github.com/ryocs15/ryocs/releases)
@@ -37,7 +37,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 
 | Dark theme | Search everything |
 | --- | --- |
-| ![Dark theme with Gmail, calendar, news, currency, system and clipboard cards](docs/img/dark.png) | ![Search results grouped into commands, tasks, habits, notes and events](docs/img/search.png) |
+| ![Dark theme with mail, calendar, news, currency, system and clipboard cards](docs/img/dark.png) | ![Search results grouped into commands, tasks, habits, notes and events](docs/img/search.png) |
 | **Themes** | **Glass look** |
 | ![Appearance settings with light and dark themes](docs/img/settings.png) | ![The dashboard in the glass look](docs/img/glass.png) |
 | **Weather, made large** | **Screen time** |
@@ -58,7 +58,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 - **News**: BBC News in English, El País in Spanish, Polsat News in Polish, Bundle in Turkish, and breaking news from seven Turkish outlets in one list (the same story from several outlets is one row); a small dot marks what came since you last looked; keyword filter, hidden sources, save for later
 - **Spotify** now playing (podcasts too), controls, seeking, shuffle and repeat, moving playback to another device, up next, and a heart to add the song to your Liked Songs
 - **Focus timer** (pomodoro) with long breaks, skipping a round or adding 5 minutes (right-click), daily goal, streak, your own labels, a *what am I working on* note with a weekly breakdown, and *do not disturb* (notifications wait until the round ends)
-- **Gmail** the last 15 inbox messages (5 to 50 in the card settings), unread ones in bold, a notification for new mail; right-click to mark as read or unread, or to archive; extra Gmail accounts (Settings → Accounts → Add account) show together or one at a time
+- **Mail** (Gmail): the last 15 inbox messages (5 to 50 in the card settings), unread ones in bold, a notification for new mail; right-click to mark as read or unread, or to archive; extra Gmail accounts (Settings → Accounts → Add Gmail) show together or one at a time
 - **Currency and gold** with a converter and rate, gold and silver alerts, in your home currency (about 160 currencies; TCMB for TRY, ECB and world rates otherwise), **system** info (CPU with its last minute, memory, every drive, battery time left, uptime), **clipboard history** (pinned items are kept, encrypted; delete)
 - **Screen time**: how long you spent in each program today and on each of the last 7 days, a daily average, your own names for programs, hidden programs, a daily limit per program with a notification 10 minutes before and when it is passed, a total daily limit that turns the card orange and then red, and a **weekly summary** of focus, tasks, habits and screen time every Sunday evening (off until you open the card; measured on this PC only)
 - Quick search and command palette (Ctrl+F), app and game launcher, quick links with site icons, search in Settings
@@ -66,7 +66,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 - Drag cards to move them, drag the gaps between them to resize; cards fill the free space or fit their content; save and restore layouts
 - 16 themes, glass look, 11 animated backgrounds (lava lamp, snow, fireflies, aurora…) or a random one each time, PIN lock
 - Optional OneDrive sync between two computers, daily backups, JSON export/import
-- Update check: a notice with a download link when a new version is on GitHub (nothing is installed by itself)
+- Update check: a notice when a new version is on GitHub; click **Update** and RYOCS downloads the installer, checks it against the SHA-256 file of the release, installs it and starts again (nothing is installed until you click)
 
 </details>
 
@@ -120,15 +120,15 @@ It is free, it needs no credit card, and the key stays on your computer in `%APP
 8. Click **Choose the downloaded JSON file…** and pick the file from step 6. (Or copy the *Client ID* and *Client secret* by hand.) → **Save and connect**.
 9. Your browser opens. Choose your Google account.
 10. Google shows **"Google hasn't verified this app"**. This is normal: the "app" is the key you made yourself a minute ago. Click **Advanced** → **Go to RYOCS (unsafe)**.
-11. Tick all the boxes (calendar, and mail if you want the Gmail card) → **Continue**.
+11. Tick all the boxes (calendar, and mail if you want the mail card) → **Continue**.
 12. The page says **"Google Calendar connected"**. Close the tab and go back to RYOCS. Your calendar appears within a few seconds.
 
 **Good to know**
 
 - **Signed out after a week?** While the key is in *Testing* mode, Google asks you to sign in again every 7 days. To stop this, go to **Audience** → **Publish app** → **Confirm**. You do not need Google to review anything: you are the only user.
-- **Gmail card says "Update permission"?** You connected before the Gmail card existed, or before marking as read was added. Click **Update permission** on the card and allow mail access in the browser.
+- **Mail card says "Update permission"?** You connected before the mail card existed, or before marking as read was added. Click **Update permission** on the card and allow mail access in the browser.
 - **"Access blocked" or "Error 403: access_denied"?** Your address is not in the test users list. Repeat step 5.
-- **Gmail card says the API is turned off?** Repeat the Gmail part of step 3.
+- **Mail card says the API is turned off?** Repeat the Gmail part of step 3.
 - RYOCS reads your mail and can mark it read or unread and archive it. It cannot send or delete anything.
 - **More Gmail accounts:** add each one as a test user (step 5), then **Settings → Accounts → Add Gmail**. They are for mail only; the calendar stays with the main account. Right-click an account's button on the mail card to give it your own colour.
 
@@ -153,6 +153,10 @@ It is free, it needs no credit card, and the key stays on your computer in `%APP
 Start a song on any device (phone, PC, speaker) and it shows up on the Spotify card. Seeing what is playing works with a free account; **play, pause, skip and volume need Spotify Premium** (a Spotify rule).
 
 </details>
+
+### Outlook
+
+Outlook mail is in the app but hidden: Microsoft no longer lets a personal account register an app unless it has an Azure directory. If you do have one, register an app for work, school and personal accounts, as a public client with the redirect URI `http://localhost:8765/callback/microsoft`, *Allow public client flows* on and the Graph permission `Mail.ReadWrite`. Then close RYOCS from the tray, put the application ID into `%APPDATA%\RYOCS\config.json` as `"microsoft": {"client_id": "…"}` and start RYOCS: **Settings → Accounts** now shows **Add Outlook**.
 
 ### Disconnecting
 
