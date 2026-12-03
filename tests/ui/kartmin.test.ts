@@ -11,7 +11,7 @@ for (const ky of ['icerik', undefined])
     Object.assign(R.S.ayar, { yerlesim: yerl, kartMin: { takvim: m } });
     if (ky) R.S.ayar.kartYuk = ky;
     else delete R.S.ayar.kartYuk;
-    R.yerlesimUygula();
+    R.applyLayout();
     await bek(300);
     const a = q('[data-kart=takvim]').getBoundingClientRect(),
       b = q('[data-kart=notlar]').getBoundingClientRect();

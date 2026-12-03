@@ -3,19 +3,19 @@ import { kapat, pencere } from './dialog';
 import { setUstSon } from './topbar';
 import { aralik, evler, tAnahtar, tCache, takvimCiz, takvimler } from './calendar';
 import { setting, S, save } from './state';
-import { detay } from './eventdialog';
+import { eventDetails } from './eventdialog';
 import type { CalEvent, CalInfo, DialogEl, EventStyle } from './types';
-export const TUR: Record<string, string> = { dogum: '🎂', yildonumu: '💐', onemli: '⭐', tatil: '🎉' };
-export const tur = (e: CalEvent) =>
+export const KIND_ICONS: Record<string, string> = { dogum: '🎂', yildonumu: '💐', onemli: '⭐', tatil: '🎉' };
+export const eventKind = (e: CalEvent) =>
   e.extendedProperties?.private?.ryocs ||
   (e.eventType === 'birthday' || String(e._t).startsWith('addressbook#')
     ? 'dogum'
     : String(e._t).includes('#holiday')
       ? 'tatil'
       : '');
-export const tBilgi = (e: CalEvent): Partial<CalInfo> => takvimler.find((t) => t.id === e._t) || {};
+export const calendarInfo = (e: CalEvent): Partial<CalInfo> => takvimler.find((t) => t.id === e._t) || {};
 // the colour tells the event type (Google's calendar colours did not match the app palette)
-export const RENK: Record<string, string> = {
+export const KIND_COLORS: Record<string, string> = {
   onemli: '#e9a25b',
   tatil: '#e6c35c',
   dogum: '#e8b4b8',
@@ -23,24 +23,24 @@ export const RENK: Record<string, string> = {
   '': '#8fb996',
 };
 // Colour/icon chosen by the user: first the event's own (for repeating ones the whole series), then its type's
-export const evAnahtar = (e: CalEvent) => e.recurringEventId || e.id;
-export const stilAl = (e: CalEvent) => ({
-  ...setting('stil')?.tur?.[tur(e) || 'diger'],
-  ...setting('stil')?.ev?.[evAnahtar(e)],
+export const eventKey = (e: CalEvent) => e.recurringEventId || e.id;
+export const getStyle = (e: CalEvent) => ({
+  ...setting('stil')?.tur?.[eventKind(e) || 'diger'],
+  ...setting('stil')?.ev?.[eventKey(e)],
 });
-export const renk = (e: CalEvent) => stilAl(e).c || RENK[tur(e)] || RENK[''];
-export const simge = (e: CalEvent) => {
-  const s = stilAl(e);
-  return s.i !== undefined ? s.i : TUR[tur(e)] || '';
+export const eventColor = (e: CalEvent) => getStyle(e).c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
+export const eventIcon = (e: CalEvent) => {
+  const s = getStyle(e);
+  return s.i !== undefined ? s.i : KIND_ICONS[eventKind(e)] || '';
 };
-export const TUR_AD: Record<string, string> = {
+export const KIND_NAMES: Record<string, string> = {
   dogum: L('Birthdays'),
   yildonumu: L('Anniversaries'),
   onemli: L('Important dates'),
   tatil: L('Holidays'),
   diger: L('Other events'),
 };
-export const PALET = [
+export const PALETTE = [
   '#8fb996',
   '#79b4a9',
   '#8db5dd',
@@ -52,7 +52,7 @@ export const PALET = [
   '#c4a484',
   '#9aa1ab',
 ];
-export const SIMGE = [
+export const ICON_CHOICES = [
   '',
   '⭐',
   '🎂',
@@ -79,25 +79,25 @@ export const SIMGE = [
   '☀️',
 ];
 // Colour/icon picker: {c,i} | 'sifir' | null (cancel)
-export function stilSec(
-  baslik: string,
+export function pickStyle(
+  title: string,
   s: EventStyle,
-  ornek: { c: string; i: string; ad: string },
+  sample: { c: string; i: string; ad: string },
 ): Promise<EventStyle | 'sifir' | null> {
   let c = s.c,
     i = s.i;
   const d: DialogEl = pencere(
-    `<div class="ic"><div class="dh"><h1>${esc(baslik)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALET.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${SIMGE.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
+    `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
   );
-  const ciz = () => {
-    const r = c || ornek.c,
-      sm = i !== undefined ? i : ornek.i;
+  const draw = () => {
+    const r = c || sample.c,
+      icon = i !== undefined ? i : sample.i;
     d.querySelector<HTMLElement>('.onizle .dot')!.style.setProperty('--c', r);
-    d.querySelector('.onizle span:last-child')!.textContent = (sm ? sm + ' ' : '') + ornek.ad;
+    d.querySelector('.onizle span:last-child')!.textContent = (icon ? icon + ' ' : '') + sample.ad;
     for (const b of d.querySelectorAll<HTMLElement>('.renkB')) b.setAttribute('aria-pressed', b.dataset.c === r);
-    for (const b of d.querySelectorAll<HTMLElement>('.simB')) b.setAttribute('aria-pressed', b.dataset.i === sm);
+    for (const b of d.querySelectorAll<HTMLElement>('.simB')) b.setAttribute('aria-pressed', b.dataset.i === icon);
   };
-  ciz();
+  draw();
   d.querySelector<HTMLElement>('[data-tamam]')!.focus();
   d.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');
@@ -106,7 +106,7 @@ export function stilSec(
     else if (b.dataset.i !== undefined) i = b.dataset.i;
     else if (b.dataset.sifir !== undefined) return kapat(d, 'sifir');
     else if (b.dataset.tamam !== undefined) return kapat(d, 'ok');
-    ciz();
+    draw();
   };
   return new Promise<EventStyle | 'sifir' | null>(
     (t) =>
@@ -116,9 +116,9 @@ export function stilSec(
       }),
   );
 }
-export function stilYaz(alan: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') {
-  const st = (S.ayar.stil ??= {});
-  const o = (st[alan] ??= {});
+export function saveStyle(group: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') {
+  const styles = (S.ayar.stil ??= {});
+  const o = (styles[group] ??= {});
   if (v === 'sifir') delete o[k];
   else {
     o[k] = {};
@@ -130,25 +130,25 @@ export function stilYaz(alan: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') 
     c = tCache.get(tAnahtar(a.bas, a.son));
   if (c) takvimCiz(c.r, a.bas, a.son);
   setUstSon('');
-  if ($('#ayarlar').open) stilAyarCiz();
+  if ($('#ayarlar').open) drawStyleSettings();
 }
-export async function evStil(e: CalEvent) {
-  const ts = setting('stil')?.tur?.[tur(e) || 'diger'] || {};
-  const v = await stilSec(L('Color and icon'), setting('stil')?.ev?.[evAnahtar(e)] || {}, {
-    c: ts.c || RENK[tur(e)] || RENK[''],
-    i: ts.i ?? TUR[tur(e)] ?? '',
+export async function editEventStyle(e: CalEvent) {
+  const kindStyle = setting('stil')?.tur?.[eventKind(e) || 'diger'] || {};
+  const v = await pickStyle(L('Color and icon'), setting('stil')?.ev?.[eventKey(e)] || {}, {
+    c: kindStyle.c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''],
+    i: kindStyle.i ?? KIND_ICONS[eventKind(e)] ?? '',
     ad: e.summary || L('(untitled)'),
   });
-  if (v) stilYaz('ev', evAnahtar(e), v);
+  if (v) saveStyle('ev', eventKey(e), v);
   const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);
-  if (i >= 0) detay(i);
+  if (i >= 0) eventDetails(i);
 }
-export function stilAyarCiz() {
-  $('#aStil').innerHTML = Object.entries(TUR_AD)
-    .map(([t, ad]) => {
+export function drawStyleSettings() {
+  $('#aStil').innerHTML = Object.entries(KIND_NAMES)
+    .map(([t, name]) => {
       const s = setting('stil')?.tur?.[t] || {},
-        sm = s.i !== undefined ? s.i : TUR[t] || '';
-      return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || RENK[t === 'diger' ? '' : t]}"></span>${sm ? sm + ' ' : ''}${ad}</button>`;
+        icon = s.i !== undefined ? s.i : KIND_ICONS[t] || '';
+      return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || KIND_COLORS[t === 'diger' ? '' : t]}"></span>${icon ? icon + ' ' : ''}${name}</button>`;
     })
     .join('');
 }
@@ -157,11 +157,11 @@ export function initEventstyles() {
   $('#aStil').onclick = async (e) => {
     const t = (e.target as Element).closest<HTMLElement>('[data-t]')?.dataset.t;
     if (!t) return;
-    const v = await stilSec(TUR_AD[t], setting('stil')?.tur?.[t] || {}, {
-      c: RENK[t === 'diger' ? '' : t],
-      i: TUR[t] || '',
-      ad: TUR_AD[t],
+    const v = await pickStyle(KIND_NAMES[t], setting('stil')?.tur?.[t] || {}, {
+      c: KIND_COLORS[t === 'diger' ? '' : t],
+      i: KIND_ICONS[t] || '',
+      ad: KIND_NAMES[t],
     });
-    if (v) stilYaz('tur', t, v);
+    if (v) saveStyle('tur', t, v);
   };
 }

@@ -5,16 +5,16 @@ import { kilitle, kilitli, profilCiz } from './profile';
 import { tick } from './clock';
 import { ileriAl, setSonGuncel, setUstSon } from './topbar';
 import { setGorunum, takvim } from './calendar';
-import { hava } from './weather';
+import { loadWeather } from './weather';
 import { setting, S, save, saveNow, normal, setS } from './state';
 import { fromStored } from './stored';
 import { drawTasks } from './tasks';
 import { drawNotes } from './notes';
-import { hatirlat } from './reminders';
+import { remind } from './reminders';
 import { ozet } from './summary';
 import { drawApps } from './apps';
 import { linkCiz } from './links';
-import { ayarUygula } from './theme';
+import { applySettings } from './theme';
 import { ayarAc, ayarCiz, yedekAd } from './settings';
 import { veriDegistir } from './setup';
 import { O, odakCiz, odakGeri, odakIstat, sure } from './focus';
@@ -26,7 +26,7 @@ import { ekranAyar } from './screentime';
 import { panoAyar } from './clipboard';
 import { mail } from './mail';
 import { esitleBildir, setEsDurum } from './sync';
-import { yerlesimUygula } from './layout';
+import { applyLayout } from './layout';
 
 // data.json does not open (damaged, locked, or encrypted in another Windows account). Settings need the data, so the way out is offered here.
 export async function veriKurtar(m: string) {
@@ -68,13 +68,13 @@ export async function yukle() {
       takvim();
     }
     if (!odakGeri) O.kalan = sure('calisma'); // the work length is in the settings; a round restored from the last run keeps its time
-    yerlesimUygula();
+    applyLayout();
     drawTasks();
     drawNotes();
     linkCiz();
     drawApps();
-    ayarUygula();
-    hatirlat();
+    applySettings();
+    remind();
     odakCiz();
     odakIstat();
   }
@@ -137,7 +137,7 @@ export async function hepsi() {
   panoAyar();
   sistem();
   ekranAyar();
-  await Promise.all([hava(), takvim(true), spotify(), ileriAl(true), haber(true), kur(), mail()]);
+  await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), haber(true), kur(), mail()]);
   b.classList.remove('don');
   ozet();
   setSonGuncel(Date.now());

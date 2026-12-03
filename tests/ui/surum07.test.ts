@@ -58,7 +58,7 @@ R.set({
 });
 R.set({ ref: new Date(2030, 0, 1) });
 bildirim.length = 0;
-R.hatirlat();
+R.remind();
 await bek(50);
 dogru(
   'reminder from the 6-month list',
@@ -70,7 +70,7 @@ R.set({ ileri: [] });
 
 // 0.8.1 editing events: the duration is kept, all-day spans keep their length, a series changes its title only
 const ac = async (e: any, set: any) => {
-  const s = R.etkDuzenle(e);
+  const s = R.editEvent(e);
   await bek(150);
   for (const [k, v] of Object.entries(set)) q(`#sor [name=${k}]`).value = v;
   q('#sor form').requestSubmit();

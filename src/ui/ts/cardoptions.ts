@@ -61,7 +61,7 @@ export const SAAT2: Record<string, string> = {
 };
 // Card settings: each card has its own dialog (right-click empty space on the card, or Settings → Cards).
 // ayar: [key (S.ayar), name, type, options, default]; gizle: [id, name, selector] — a turned-off part is hidden (S.ayar.kartGizle[card]).
-// Those without a selector (note list, large cover) are turned off by ekSig not adding the class.
+// Those without a selector (note list, large cover) are turned off by fitExtra not adding the class.
 export const KART_AD: Record<string, string> = {
   saat: L('Clock'),
   takvim: L('Calendar'),

@@ -4,7 +4,7 @@ import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
-import { ekYaz, sureYaz } from './extras';
+import { setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
 import { playTransition } from './tasks';
 import { kartAcik } from './cards';
@@ -14,7 +14,7 @@ export let ekranV: { days: Record<string, Record<string, number>>; today: string
   ekranU: { g: string; p: string[]; o: string[]; tp?: boolean; to?: boolean } | null = null,
   ekranGun: string | null | undefined = null;
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
-export const ekranSure = (s: number) => (s > 0 && s < 60 ? '<' + sureYaz(6e4) : sureYaz(s * 1e3));
+export const ekranSure = (s: number) => (s > 0 && s < 60 ? '<' + durationText(6e4) : durationText(s * 1e3));
 // S.ayar.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
 export const ekranAdi = (p: string) => setting('ekranAd')?.[p] || p;
 export function ekranTopla(g: string) {
@@ -73,7 +73,7 @@ export async function ekran() {
 }
 export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
   if (r) {
-    if (r.status !== 'ok' || !r.data?.days) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
+    if (r.status !== 'ok' || !r.data?.days) return setHtml('#ekran', L('<p class="m">Could not read screen time.</p>'));
     ekranV = r.data;
   }
   if (!ekranV) return;
@@ -109,24 +109,24 @@ export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
   const once = gun.slice(0, 6).filter((g) => g.t > 0),
     ort = once.length ? once.reduce((t, g) => t + g.t, 0) / once.length : 0,
     fark = top - ort;
-  ekYaz(
+  setHtml(
     '#ekran',
     `<div class="ekTop${doldu && !ekranGun ? ' asti' : ''}"><b>${ekranSure(top)}</b><small>${ekranGun ? esc(sec.uzun) : L('today')}</small></div>` +
       (ts && !ekranGun
-        ? `<div class="ekSn ${durum}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * bt) / ts)}%"></i></div><small>${ekranSure(bt)} / ${sureYaz(ts * 1e3)}${doldu ? L(' · limit reached') : ''}</small></div>`
+        ? `<div class="ekSn ${durum}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * bt) / ts)}%"></i></div><small>${ekranSure(bt)} / ${durationText(ts * 1e3)}${doldu ? L(' · limit reached') : ''}</small></div>`
         : '') +
       (l.length
         ? l
             .slice(0, 6)
             .map(([p, s]) => {
               const dk = +sinir[p] > 0 ? +sinir[p] : 0;
-              return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${ekranSure(s)}${dk ? ' / ' + sureYaz(dk * 6e4) : ''}</small></div><div class="cizgi${dk && s >= dk * 60 ? ' dolu' : ''}"><i style="width:${(100 * s) / en}%"></i></div></div>`;
+              return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${ekranSure(s)}${dk ? ' / ' + durationText(dk * 6e4) : ''}</small></div><div class="cizgi${dk && s >= dk * 60 ? ' dolu' : ''}"><i style="width:${(100 * s) / en}%"></i></div></div>`;
             })
             .join('')
         : ekranGun
           ? L('<p class="m">Nothing measured that day.</p>')
           : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) +
-      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${gun.map((g) => `<button type="button" data-g="${g.g}" class="${g === sec ? 'bu' : ''}" aria-pressed="${g === sec}" style="height:${Math.max(6, (100 * g.t) / enG)}%" title="${g.ad}: ${sureYaz(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${sureYaz(g.t * 1e3)}"></button>`).join('')}</div>` +
+      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${gun.map((g) => `<button type="button" data-g="${g.g}" class="${g === sec ? 'bu' : ''}" aria-pressed="${g === sec}" style="height:${Math.max(6, (100 * g.t) / enG)}%" title="${g.ad}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
       (ort
         ? `<small class="ekOrt">${L('Daily avg. ') + ekranSure(ort)}${top && Math.abs(fark) >= 60 ? ' · ' + (fark > 0 ? Lf('{0} above average', ekranSure(fark)) : Lf('{0} below average', ekranSure(-fark))) : ''}</small>`
         : '') +
@@ -158,7 +158,7 @@ export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, n
     if (s >= dk * 60 && !ekranU!.p.includes(p)) {
       ekranU!.p.push(p);
       yeni = true;
-      notify(L('Screen time limit'), p + L(": today's ") + sureYaz(dk * 6e4) + L(' limit is reached.'));
+      notify(L('Screen time limit'), p + L(": today's ") + durationText(dk * 6e4) + L(' limit is reached.'));
     } else if (dk > 10 && s < dk * 60 && s >= (dk - 10) * 60 && !ekranU!.o.includes(p)) {
       ekranU!.o.push(p);
       yeni = true;
@@ -169,7 +169,10 @@ export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, n
   if (top && dk > 0) {
     if (top >= dk * 60 && !ekranU!.tp) {
       ekranU!.tp = yeni = true;
-      notify(L('Screen time limit'), Lf("Today's total {0} limit is reached. Time for a break?", sureYaz(dk * 6e4)));
+      notify(
+        L('Screen time limit'),
+        Lf("Today's total {0} limit is reached. Time for a break?", durationText(dk * 6e4)),
+      );
     } else if (dk > 10 && top < dk * 60 && top >= (dk - 10) * 60 && !ekranU!.to) {
       ekranU!.to = yeni = true;
       notify(L('Screen time limit'), L("10 min left of today's total limit."));

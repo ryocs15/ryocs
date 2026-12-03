@@ -2,7 +2,7 @@ import { $, OFFLINE, offlineHtml, api, notify, esc, dayStr, retryButton, toast }
 import { showMenu } from './menu';
 import { sor } from './dialog';
 import { ONS0, kurTaban, kurVarsListe } from './cardoptions';
-import { ekYaz } from './extras';
+import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { timeAgo } from './apps';
 import { kartAcik } from './cards';
@@ -203,7 +203,7 @@ export function kurCiz() {
   const B = kurTaban(),
     V = kurUygun(kurV) ? kurV : null;
   if (!V)
-    return ekYaz(
+    return setHtml(
       '#kur',
       kurHata === 'ag'
         ? offlineHtml()
@@ -215,7 +215,7 @@ export function kurCiz() {
     k = V.k;
   if (!tr && !(k[B] > 0)) {
     $('#kurAlt').textContent = '';
-    return ekYaz('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
+    return setHtml('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
   }
   const tur = tr ? setting('kurTur') || '' : '',
     gram = (setting('altinBirim') || ONS0) === 'gram',
@@ -269,7 +269,7 @@ export function kurCiz() {
   h += maden(V.ons, V.mDun?.ons, MADEN.XAU, 'XAU');
   if (setting('gumus')) h += maden(V.ag, V.mDun?.ag, MADEN.XAG, 'XAG');
   kurDeg = (c: string) => (c === 'XAU' ? metal(V.ons) : c === 'XAG' ? metal(V.ag) : deg(k, c));
-  ekYaz('#kur', h);
+  setHtml('#kur', h);
   kurCevCiz();
   // alerts only on rates fetched in the last hour: rates cached from days ago must not fire (and remove) an alert at startup
   if (Date.now() - V.t < 36e5)

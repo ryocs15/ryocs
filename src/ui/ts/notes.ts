@@ -2,7 +2,7 @@ import { $, ICONS, SVG, esc, toast } from './core';
 import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
-import { ekYaz } from './extras';
+import { setHtml } from './extras';
 import { S, searchText, save } from './state';
 import { playTransition } from './tasks';
 import { setAraPos } from './search';
@@ -38,7 +38,7 @@ export const drawNoteList: (() => string) & { ilk?: string } = () => (
 export function noteInfo() {
   const n = S.notlar[S.aktifNot],
     m = n.metin.trim();
-  ekYaz(
+  setHtml(
     '#notEk',
     m
       ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.metin.length}${Ln(' characters', n.metin.length, ' character')}${n.t ? ' · ' + timeAgo(n.t) + L(' edited') : ''}</p>`

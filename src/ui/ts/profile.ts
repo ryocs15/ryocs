@@ -1,7 +1,7 @@
 import { $, esc, toast } from './core';
 import { sor } from './dialog';
-import { havaV } from './weather';
-import { konumDenetle } from './places';
+import { weatherData } from './weather';
+import { checkPlace } from './places';
 import { setting, S, save } from './state';
 import { ayarAc } from './settings';
 import { esitleBildir } from './sync';
@@ -53,7 +53,7 @@ export function kilitle() {
       d.bitti?.('');
     }
   kilitli = true;
-  $('#kilitB').textContent = greetName(greeting(new Date(), havaV?.daily), setting('ad'));
+  $('#kilitB').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('ad'));
   $('#kilitHata').textContent = '';
   $('#kilitPin').value = '';
   $('#kilit').showModal();
@@ -130,7 +130,7 @@ export function initProfile() {
       kilitYanlis = 0;
       kilitli = false;
       $('#kilit').close();
-      konumDenetle();
+      checkPlace();
       if (setting('ad') === undefined) adSor();
       else {
         esitleBildir();

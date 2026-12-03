@@ -11,7 +11,7 @@ const f0 = window.fetch;
   return f0(p, a);
 };
 await bek(300);
-const kopya = () => JSON.parse(JSON.stringify(R.havaV)),
+const kopya = () => JSON.parse(JSON.stringify(R.weatherData)),
   saat = (h: any) => {
     const d = new Date();
     d.setMinutes(0, 0, 0);
@@ -20,11 +20,11 @@ const kopya = () => JSON.parse(JSON.stringify(R.havaV)),
   };
 // 48 hours from now: dry, then rain from +3 h
 const ciz = (w: any) => {
-  R.set({ havaV: w });
-  R.set({ havaSehir: '' });
-  R.set({ havaSec: null });
+  R.set({ weatherData: w });
+  R.set({ weatherCity: '' });
+  R.set({ weatherDay: null });
   R.S.ayar.havaGun = false;
-  R.havaCiz();
+  R.drawWeather();
 };
 const w = kopya();
 w.current.time = saat(0);
@@ -61,7 +61,7 @@ dogru('rain stops', /^Yağış \S+ civarı diniyor/.test(q('#hava .hvNot').textC
 {
   const pp = w.hourly.precipitation_probability,
     wc = w.hourly.weather_code,
-    i = w.hourly.time.findIndex((x: any) => x.slice(0, 13) >= R.yerSaat(w));
+    i = w.hourly.time.findIndex((x: any) => x.slice(0, 13) >= R.placeTime(w));
   w.current.precipitation = 0;
   w.hourly.precipitation_probability = pp.map((v: any, k: any) => (k === i ? 70 : 0));
   w.hourly.weather_code = wc.map((v: any, k: any) => (k === i ? 61 : 1));
@@ -80,14 +80,14 @@ w.hourly.precipitation_probability = w.hourly.precipitation_probability.map(() =
 ciz(w);
 esit('nothing to say: no line', q('#hava .hvNot'), null);
 // air quality and pollen (in the details block)
-const ek = R.havaEk(w);
+const ek = R.weatherExtra(w);
 dogru(
   'air quality',
   ek.includes('<small>Hava kalitesi</small><b>Makul</b>') && ek.includes('PM2.5 12 µg/m³ · polen: çimen (orta)'),
 );
 dogru('pollen shown when moderate', ek.includes('<small>Polen</small><b>orta</b>'));
-dogru('no data: no block', !R.havaEk({ ...w, air_quality: null }).includes('Hava kalitesi'));
-esit('index names', [R.aqiAd(10), R.aqiAd(55), R.aqiAd(120)], ['İyi', 'Orta', 'Aşırı kötü']);
+dogru('no data: no block', !R.weatherExtra({ ...w, air_quality: null }).includes('Hava kalitesi'));
+esit('index names', [R.aqiName(10), R.aqiName(55), R.aqiName(120)], ['İyi', 'Orta', 'Aşırı kötü']);
 // a day's hours: the 7-day row and the 3-day strip open it, the same day again closes it
 for (const x of document.querySelectorAll('dialog[open]')) x.close(); // the welcome dialog makes the page inert
 q('#hava').style.minHeight = '1100px';
@@ -134,10 +134,10 @@ q('#hava .saatlik.gunluk [data-g7="1"]').click();
 await bek(50);
 dogru('3-day strip opens a day', !!q('#hava .gunSaat'));
 esit('strip gone: focus on "3 days"', (document.activeElement as any)?.dataset.hg, '1');
-R.set({ havaSec: { k: 'baska', g: w.daily.time[1] } });
+R.set({ weatherDay: { k: 'baska', g: w.daily.time[1] } });
 ciz(w);
-R.set({ havaSec: { k: 'baska', g: w.daily.time[1] } });
-R.havaCiz();
+R.set({ weatherDay: { k: 'baska', g: w.daily.time[1] } });
+R.drawWeather();
 dogru('another city: dropped', !q('#hava .gunSaat'));
 // morning alert and evening note (the clock is moved for the test)
 const gh = Date.prototype.getHours,
@@ -154,18 +154,18 @@ u.daily.precipitation_probability_max[0] = 10;
 u.daily.temperature_2m_min[0] = 8;
 u.air_quality = { european_aqi: 70 };
 u.unit = 'c';
-R.set({ havaV: u });
+R.set({ weatherData: u });
 R.S.ayar.havaUyari = true;
 R.S.havaUyari = '';
 saatYap(8);
 notlar.length = 0;
-R.havaUyar();
+R.warnWeather();
 esit(
   'morning alert',
   notlar[0]?.text,
   'Bugün gök gürültülü fırtına, kuvvetli rüzgâr (72 km/sa), aşırı sıcak (en yüksek 36°), hava kalitesi kötü.',
 );
-R.havaUyar();
+R.warnWeather();
 esit('once a day', notlar.length, 1);
 u.daily.weather_code[1] = 61;
 u.daily.temperature_2m_max[1] = 14.4;
@@ -174,11 +174,11 @@ u.daily.precipitation_probability_max[1] = 70;
 R.S.ayar.havaAksam = true;
 R.S.havaAksam = '';
 saatYap(17);
-R.havaAksam();
+R.eveningWeather();
 esit('evening: not before 18', notlar.length, 1);
 saatYap(19);
-R.havaAksam();
-R.havaAksam();
+R.eveningWeather();
+R.eveningWeather();
 esit(
   'evening note once',
   [notlar.length, notlar[1]?.title, notlar[1]?.text],
@@ -186,7 +186,7 @@ esit(
 );
 R.S.havaAksam = '';
 R.S.ayar.havaAksam = false;
-R.havaAksam();
+R.eveningWeather();
 esit('evening note off', notlar.length, 2);
 Date.prototype.getHours = gh;
 

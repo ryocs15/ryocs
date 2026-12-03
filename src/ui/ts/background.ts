@@ -2,7 +2,7 @@ import { K } from './core';
 import { setting, S } from './state';
 // "Random" background: a new pattern at start and each time the window goes to the tray (so it never changes in sight),
 // never the one shown last (remembered across restarts)
-export const ARKALAR = [
+export const BACKGROUNDS = [
   'isik',
   'kabarcik',
   'serit',
@@ -15,22 +15,22 @@ export const ARKALAR = [
   'kar',
   'ates',
 ];
-export let arkaR = '';
-export function arkaRastgele() {
-  if (!arkaR) {
-    let son = '';
+export let randomBackground = '';
+export function pickBackground() {
+  if (!randomBackground) {
+    let last = '';
     try {
-      son = localStorage.arkaSon || '';
+      last = localStorage.arkaSon || '';
     } catch {}
-    const l = ARKALAR.filter((x) => x !== son);
-    arkaR = l[Math.floor(Math.random() * l.length)];
+    const l = BACKGROUNDS.filter((x) => x !== last);
+    randomBackground = l[Math.floor(Math.random() * l.length)];
     try {
-      localStorage.arkaSon = arkaR;
+      localStorage.arkaSon = randomBackground;
     } catch {}
   }
-  return arkaR;
+  return randomBackground;
 }
-export const arkaYenile = () => {
-  arkaR = '';
-  if (S && setting('arka') === 'rastgele') K.dataset.arka = arkaRastgele();
+export const refreshBackground = () => {
+  randomBackground = '';
+  if (S && setting('arka') === 'rastgele') K.dataset.arka = pickBackground();
 };

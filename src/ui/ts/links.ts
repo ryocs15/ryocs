@@ -4,7 +4,7 @@ import { sor } from './dialog';
 import { ayGit, gBagli, izgara, secili, setSecili } from './calendar';
 import { S, save } from './state';
 import { taskTab } from './tasks';
-import { formCiz, onemliEkle } from './eventdialog';
+import { drawEventForm, addSpecialDay } from './eventdialog';
 import { setters } from './test';
 import type { Link } from './types';
 
@@ -190,11 +190,11 @@ export function initLinks() {
           setSecili(new Date());
           secili!.setHours(0, 0, 0, 0);
           izgara();
-          formCiz();
+          drawEventForm();
           $('#etkAd')?.focus();
         },
       ],
-      [L('Add important date'), () => (gBagli ? onemliEkle() : toast(L('Connect Google Calendar first')))],
+      [L('Add important date'), () => (gBagli ? addSpecialDay() : toast(L('Connect Google Calendar first')))],
       [L('New note'), () => $('#nsek [data-n="+"]')!.click()],
       null,
       [L('Add quick link…'), () => linkDuzenle(-1)],

@@ -1,6 +1,6 @@
 import { api, esc } from './core';
 import { gizliMi } from './visibility';
-import { ekYaz, sureYaz } from './extras';
+import { setHtml, durationText } from './extras';
 import { S } from './state';
 import { kartAcik } from './cards';
 import { setters } from './test';
@@ -12,7 +12,7 @@ export async function sistem() {
   if (!S || !kartAcik('sistem') || gizliMi()) return;
   const r = await api('/api/system'),
     v = r.status === 'ok' && r.data;
-  if (!v) return ekYaz('#sistem', L('<p class="m">Could not read system info.</p>'));
+  if (!v) return setHtml('#sistem', L('<p class="m">Could not read system info.</p>'));
   if (Date.now() - cpuSonT > 1e4) cpuGecmis = [];
   cpuSonT = Date.now();
   if (typeof v.cpu === 'number') cpuGecmis = [...cpuGecmis, v.cpu].slice(-20);
@@ -25,8 +25,8 @@ export async function sistem() {
       ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuGecmis.map((c, i) => `${(i + 20 - cpuGecmis.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(' ')}"/></svg>`
       : '';
   const pil = v.battery,
-    kalan = pil?.remaining! > 0 ? ' · ' + sureYaz(pil!.remaining * 1e3) + L(' left') : '';
-  ekYaz(
+    kalan = pil?.remaining! > 0 ? ' · ' + durationText(pil!.remaining * 1e3) + L(' left') : '';
+  setHtml(
     '#sistem',
     (typeof v.cpu === 'number'
       ? cubuk(L('CPU'), v.cpu, pct(Math.round(v.cpu)), egri)
@@ -49,7 +49,7 @@ export async function sistem() {
         .join('') +
       (pil ? cubuk(L('Battery'), pil.percent, pct(pil.percent) + (pil.charging ? L(' · charging') : kalan)) : '') +
       (v.uptime > 0
-        ? `<small class="sisAcik">${L('Up for ')}${v.uptime < 864e2 ? sureYaz(v.uptime * 1e3) : Math.floor(v.uptime / 864e2) + L(' d ') + Math.floor((v.uptime % 864e2) / 3600) + L(' h')}</small>`
+        ? `<small class="sisAcik">${L('Up for ')}${v.uptime < 864e2 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 864e2) + L(' d ') + Math.floor((v.uptime % 864e2) / 3600) + L(' h')}</small>`
         : ''),
   );
 }

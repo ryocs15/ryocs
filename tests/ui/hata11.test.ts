@@ -3,14 +3,14 @@
 const { esit } = RT;
 const bu = R.dayStr(new Date());
 R.set({ ileri: [{ start: { date: bu }, end: { date: R.dayStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }] });
-R.takvimEk();
+R.drawCalendarExtra();
 esit(
   'only the day with an event',
   [...document.querySelectorAll('#takvimEk .yedi>div')].map((d) => d.textContent),
   ['BugünToplantı'],
 );
 R.set({ ileri: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });
-R.takvimEk();
+R.drawCalendarExtra();
 esit('empty week: no block', document.querySelector('#takvimEk')?.innerHTML, '');
 // Quick links show the site icon when one is known, otherwise the letter
 R.S.links = [

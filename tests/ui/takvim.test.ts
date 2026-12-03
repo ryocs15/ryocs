@@ -28,17 +28,17 @@ const e20 = {
 };
 R.set({ ileri: [e20] });
 R.S.ayar.etkDk = 10;
-R.hatirlat();
+R.remind();
 esit('10 min: not yet', bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').length, 0);
 R.S.ayar.etkDk = 30;
-R.hatirlat();
+R.remind();
 esit(
   '30 min: announced',
   bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').map((b: any) => b.text.split(' · ')[0]),
   ['Ders'],
 );
 R.S.ayar.etkDk = 99;
-esit('a bad value: 10', R.etkDk(), 10);
+esit('a bad value: 10', R.eventMinutes(), 10);
 // details: meeting link and place
 R.set({
   evler: [
@@ -59,7 +59,7 @@ R.set({
     },
   ],
 });
-R.detay(0);
+R.eventDetails(0);
 await bek(50);
 q('#eMeet').click();
 q('#eHarita').click();
@@ -67,7 +67,7 @@ esit('meeting and map opened', acilan, [
   'https://meet.google.com/abc-defg-hij',
   'https://www.google.com/maps/search/?api=1&query=K%C4%B1z%C4%B1lay%2C%20Ankara',
 ]);
-R.detay(1);
+R.eventDetails(1);
 await bek(50);
 esit('not https: no join button, no map without a place', [!!q('#eMeet'), !!q('#eHarita')], [false, false]);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
@@ -106,7 +106,7 @@ esit(
   R.S.ayar.gizliTakvim = [];
   R.takvimCiz(cizili, bas, son);
   RT.dogru('old permission: update offered', !!q('#olay .bilgi'));
-  R.detay(0);
+  R.eventDetails(0);
   RT.dogru('event: calendar name, no editing', q('#sor').textContent.includes('Okul') && !q('#sor #eDuz'));
   R.kapat(q('#sor'));
   R.takvimAyarCiz();

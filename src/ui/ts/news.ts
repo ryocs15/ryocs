@@ -4,7 +4,7 @@ import { pencere } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
 import { HKAT } from './cardoptions';
-import { ekYaz } from './extras';
+import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { playTransition, rowsOut, markNewRows } from './tasks';
 import { timeAgo } from './apps';
@@ -159,7 +159,7 @@ export async function haber(zorla?: boolean) {
       if (o) haberV[k] = o;
     } catch {}
   if (haberV[k]) haberCiz();
-  else ekYaz('#haberler', L('<p class="m yuk">Loading news…</p>'));
+  else setHtml('#haberler', L('<p class="m yuk">Loading news…</p>'));
   if (!zorla && Date.now() - (haberT[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
   $('#hYenile').classList.add('don');
   const r = await api('/api/news', { category: k });
@@ -197,7 +197,7 @@ export async function haber(zorla?: boolean) {
       localStorage.hbT = JSON.stringify(haberT);
     } catch {}
   } else if (!haberV[k])
-    return ekYaz(
+    return setHtml(
       '#haberler',
       r.status === OFFLINE
         ? offlineHtml()
@@ -228,7 +228,7 @@ export function haberCiz() {
   } // first time in this category: nothing is "new"
   const gor = new Set(hbGor[k]);
   if (!gizliMi()) hbBek[k] = new Set(l.map((x) => x.l));
-  ekYaz(
+  setHtml(
     '#haberler',
     l
       .map((y, i) => {

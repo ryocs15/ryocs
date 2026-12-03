@@ -2,7 +2,7 @@ import { $, COLORS, api, connectPrompt, notify, esc, toast } from './core';
 import { showMenu } from './menu';
 import { sor } from './dialog';
 import { kartAltMenu } from './clock';
-import { ekYaz } from './extras';
+import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { playTransition, markNewRows } from './tasks';
 import { timeAgo } from './apps';
@@ -130,7 +130,7 @@ export function mailCiz() {
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',
     ));
   if (mailHata && !mailV) return connectPrompt(el, { status: mailHata }, 'Google', 'google');
-  if (!mailV) return ekYaz('#mail', L('<p class="m yuk">Loading mail…</p>'));
+  if (!mailV) return setHtml('#mail', L('<p class="m yuk">Loading mail…</p>'));
   // account chips (only with more than one account): unread count each, "!" for one that needs reconnecting
   const cip =
     hl.length > 1
@@ -145,7 +145,7 @@ export function mailCiz() {
     ? `<div><p class="m">${esc(sec)}${hs.error === 'not_connected' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(hs.error).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L('Connect again')}</button></div>`
     : '';
   const l = mailV!.list.map((m, i): [MailItem, number] => [m, i]).filter(([m]) => !sec || m.account === sec);
-  ekYaz(
+  setHtml(
     '#mail',
     cip +
       (hata ||

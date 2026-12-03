@@ -173,7 +173,7 @@ q('#ayarlar [data-kapat]').click();
 await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing
 R.S.ayar.arka = '';
-R.ayarUygula();
+R.applySettings();
 R.gizlendi(true);
 esit('hidden: background paused', getComputedStyle(q('#arka i')).animationPlayState, 'paused');
 R.gizlendi(false);

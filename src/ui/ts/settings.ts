@@ -5,21 +5,21 @@ import { profilCiz } from './profile';
 import { SAAT2 } from './cardoptions';
 import { setUstSon } from './topbar';
 import { aralik, gizliT, tAnahtar, tCache, takvim, takvimCiz, takvimYenile, takvimler } from './calendar';
-import { listedenSec, sehirKaydet } from './places';
+import { pickPlace, saveCity } from './places';
 import { setting, S, save, saveNow } from './state';
-import { kareOlc, yerOlc } from './diagnostics';
+import { measureFrames, measureLayout } from './diagnostics';
 import { katla } from './search';
-import { ayarUygula, temaGecis, temaHedef } from './theme';
+import { applySettings, themeTransition, targetTheme } from './theme';
 import { kartListeCiz } from './cards';
 import { KUR, bagla, kurulum } from './setup';
 import { O, VARS, dk, odakCiz, odakIstat, setO, sure } from './focus';
-import { PALET, stilAyarCiz } from './eventstyles';
+import { PALETTE, drawStyleSettings } from './eventstyles';
 import { spotify } from './spotify';
 import { mailRenk } from './mail';
 import { yerListe } from './presets';
 import { esitleYaz } from './sync';
-import { boyutla, yerlesimUygula } from './layout';
-import { kaydirarak } from './drag';
+import { sizeCards, applyLayout } from './layout';
+import { withSlide } from './drag';
 import { adKaydet } from './load';
 import { gunYaz } from './update';
 export const HESAP: Record<string, string> = {
@@ -60,7 +60,7 @@ export async function ayarCiz() {
   $('#aRahatsiz').setAttribute('aria-checked', setting('rahatsiz') !== false);
   if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('ad') || '';
   profilCiz();
-  stilAyarCiz();
+  drawStyleSettings();
   $('#aSaat2').innerHTML = Object.entries(SAAT2)
     .map(([k, v]) => `<option value="${k}"${k === (setting('saat2') ?? '') ? ' selected' : ''}>${v}</option>`)
     .join('');
@@ -152,7 +152,7 @@ export const TEMEL = ['', 'dark'],
   temaL = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
 export function temaCiz() {
   const oto = ['auto', 'gunes'].includes(S.tema!),
-    simdi = temaHedef();
+    simdi = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
     `<button class="temaK" data-t="${v}" aria-pressed="${!oto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${oto && simdi === v ? L('<small> · now</small>') : ''}</span></button>`;
   $('#aTemaTemel').innerHTML = temaL((v) => TEMEL.includes(v))
@@ -190,18 +190,18 @@ export const dugmeSw = (id: string, fn: (on: boolean) => unknown) =>
 // Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
 export function vurguCiz() {
   const v = setting('vurgu') || '',
-    ozel = !!v && !PALET.includes(v);
+    ozel = !!v && !PALETTE.includes(v);
   $('#aVurgu').innerHTML =
     `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
-    PALET.map(
+    PALETTE.map(
       (c) =>
         `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,
     ).join('') +
-    `<label class="renkB ozel" style="--c:${ozel ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel ? v : PALET[0]}${L('" aria-label="Custom accent color"></label>')}`;
+    `<label class="renkB ozel" style="--c:${ozel ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
 }
 export const vurguSec = (c: string) => {
   S.ayar.vurgu = c;
-  ayarUygula();
+  applySettings();
   save();
   vurguCiz();
 };
@@ -273,7 +273,7 @@ export function initSettings() {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
     if (!b) return;
     S.tema = b.dataset.t;
-    temaGecis(...temaMerkez(b));
+    themeTransition(...temaMerkez(b));
     save();
     temaCiz();
   };
@@ -282,27 +282,27 @@ export function initSettings() {
     if (v === undefined) return;
     if (v) S.ayar.kartYuk = v;
     else delete S.ayar.kartYuk;
-    kaydirarak(boyutla);
+    withSlide(sizeCards);
     kartYukCiz();
     save();
   };
   $('#aOto').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
-    S.tema = v || temaHedef();
-    temaGecis(...temaMerkez(e.target as HTMLElement));
+    S.tema = v || targetTheme();
+    themeTransition(...temaMerkez(e.target as HTMLElement));
     save();
     temaCiz();
   };
   $('#aGunduz').onchange = (e) => {
     S.ayar.temaGunduz = (e.target as HTMLInputElement).value;
-    temaGecis(...temaMerkez(e.target as HTMLElement));
+    themeTransition(...temaMerkez(e.target as HTMLElement));
     save();
     temaCiz();
   };
   $('#aGece').onchange = (e) => {
     S.ayar.temaGece = (e.target as HTMLInputElement).value;
-    temaGecis(...temaMerkez(e.target as HTMLElement));
+    themeTransition(...temaMerkez(e.target as HTMLElement));
     save();
     temaCiz();
   };
@@ -310,7 +310,7 @@ export function initSettings() {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
     S.ayar.uygBoyut = v;
-    ayarUygula();
+    applySettings();
     save();
     for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
       b.setAttribute('aria-pressed', v === b.dataset.v);
@@ -324,7 +324,7 @@ export function initSettings() {
   };
   $('#aArka').onchange = (e) => {
     S.ayar.arka = (e.target as HTMLInputElement).value;
-    ayarUygula();
+    applySettings();
     save();
   };
   $('#aYerSifir').onclick = () => {
@@ -333,19 +333,19 @@ export function initSettings() {
     delete S.ayar.sutunEn;
     delete S.ayar.yanOran;
     delete S.ayar.kartMin;
-    kaydirarak(yerlesimUygula);
+    withSlide(applyLayout);
     save();
     toast(L('Cards are back in their default places and sizes'));
   };
   dugmeSw('#aAnim', (on) => {
     S.ayar.anim = on;
-    ayarUygula();
+    applySettings();
     save();
   });
   dugmeSw('#aCam', (on) => {
     S.ayar.cam = on;
     const k = $('#aCam').getBoundingClientRect();
-    temaGecis(k.left + k.width / 2, k.top + k.height / 2);
+    themeTransition(k.left + k.width / 2, k.top + k.height / 2);
     save();
     if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
@@ -360,11 +360,11 @@ export function initSettings() {
   });
   $('#aKare').onclick = () => {
     $('#ayarlar').close();
-    kareOlc();
+    measureFrames();
   };
   $('#aYerOlc').onclick = () => {
     $('#ayarlar').close();
-    yerOlc();
+    measureLayout();
   };
   dugmeSw('#aOzet', (on) => {
     S.ayar.ozet = on;
@@ -397,11 +397,11 @@ export function initSettings() {
     if (r.status !== 'ok' || r.data !== on) toast(L('Could not change the setting'));
   });
   $('#aAd').onchange = (e) => adKaydet((e.target as HTMLInputElement).value);
-  $('#aSehirL').onclick = () => listedenSec(false).then(ayarCiz);
+  $('#aSehirL').onclick = () => pickPlace(false).then(ayarCiz);
   $('#aSehir').onchange = (e) => {
     const sehir = (e.target as HTMLInputElement).value.trim();
     if (!sehir) return ayarCiz();
-    sehirKaydet(sehir);
+    saveCity(sehir);
   };
   $('#aHedef').onchange = (e) => {
     const n = Math.min(20, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || 4));

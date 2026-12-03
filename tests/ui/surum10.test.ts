@@ -3,12 +3,12 @@
 // 1.0: every background animation shows moving objects, new themes are offered, every settings category has its panel
 const { esit, dogru, q, bek } = RT;
 R.S.ayar.anim = true;
-R.ayarUygula();
+R.applySettings();
 const bos = [];
 for (const o of q('#aArka').options) {
   if (o.value === 'yok') continue;
   R.S.ayar.arka = o.value;
-  R.ayarUygula();
+  R.applySettings();
   await bek(30);
   const g = [...document.querySelectorAll('#arka i')].filter(
     (i) => getComputedStyle(i).display !== 'none' && getComputedStyle(i).animationName !== 'none',
@@ -17,7 +17,7 @@ for (const o of q('#aArka').options) {
 }
 esit('every background has animated objects', bos, []);
 R.S.ayar.arka = 'lav';
-R.ayarUygula();
+R.applySettings();
 await bek(30);
 dogru(
   'lava lamp: blobs start at the bottom and rise',

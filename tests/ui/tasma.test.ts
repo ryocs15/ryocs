@@ -44,7 +44,7 @@ await bek(800);
   g.style.width = '260px';
   document.querySelector('[data-kart=hava]').append(g);
   for (const v of [10, 30, 50, 70, 90, 120]) {
-    g.innerHTML = R.havaKalite({ european_aqi: v, pm2_5: 5 });
+    g.innerHTML = R.airQuality({ european_aqi: v, pm2_5: 5 });
     bak('air quality ' + v, g);
   }
   g.remove();

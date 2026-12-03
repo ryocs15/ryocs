@@ -2,13 +2,13 @@ import type { DateN } from './types';
 import { ICONS, SVG, api, notify, esc, dayStr, formatTime } from './core';
 import { pencere } from './dialog';
 import { ileriT } from './topbar';
-import { sureYaz } from './extras';
+import { durationText } from './extras';
 import { etkAd, evGun, evGunde, takvimDenendi } from './calendar';
-import { WMO, havaDenendi, havaV } from './weather';
+import { WMO, weatherTried, weatherData } from './weather';
 import { setting, S, save } from './state';
-import { ileriGor } from './reminders';
+import { upcomingVisible } from './reminders';
 import { kartAcik } from './cards';
-import { tur } from './eventstyles';
+import { eventKind } from './eventstyles';
 import { trK } from './news';
 import { ekranAdi, ekranSure } from './screentime';
 // Weekly summary, Monday to Sunday: focus, tasks, habits, screen time, each compared with the same days of the week before.
@@ -107,8 +107,8 @@ export async function haftaOzet(bas?: Date, tam = false) {
   if (r.odak)
     h += sat(
       L('Focus'),
-      `${r.odak.n}${Ln(' rounds', r.odak.n, ' round')}${r.odak.dk ? ' · ' + sureYaz(r.odak.dk * 6e4) : ''}`,
-      r.odak.en ? L('Most: ') + esc(r.odak.en[0]) + ' (' + sureYaz(r.odak.en[1] * 6e4) + ')' : '',
+      `${r.odak.n}${Ln(' rounds', r.odak.n, ' round')}${r.odak.dk ? ' · ' + durationText(r.odak.dk * 6e4) : ''}`,
+      r.odak.en ? L('Most: ') + esc(r.odak.en[0]) + ' (' + durationText(r.odak.en[1] * 6e4) + ')' : '',
       fark(r.odak.n, r.odak.n0, (x) => x + Ln(' rounds', x, ' round')),
     );
   if (r.gorev) h += sat(L('Tasks'), `${r.gorev.n}${L(' completed')}`, '', fark(r.gorev.n, r.gorev.n0));
@@ -124,7 +124,7 @@ export async function haftaOzet(bas?: Date, tam = false) {
       L('Screen time'),
       `${ekranSure(r.ekran.t)} · ${L('daily avg. ')}${ekranSure(r.ekran.ort)}`,
       r.ekran.ilk.map(esc).join(' · '),
-      fark(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => sureYaz(x * 6e4)),
+      fark(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4)),
     );
   const tarih = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   pencere(
@@ -138,7 +138,7 @@ export async function haftaOzet(bas?: Date, tam = false) {
 export function ozet() {
   const n = new Date(),
     g = dayStr(n);
-  if (!S || setting('ozet') === false || S.ozet === g || n.getHours() < 5 || !havaDenendi || !takvimDenendi) return;
+  if (!S || setting('ozet') === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !takvimDenendi) return;
   const gb = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g),
     gec = gb.filter((t) => new Date(t.due!) < n).length,
     p: string[] = [],
@@ -150,13 +150,13 @@ export function ozet() {
   );
   if (ileriT) {
     // the calendar answered in this session
-    const l = ileriGor(),
+    const l = upcomingVisible(),
       yarin = new Date(n);
     yarin.setDate(yarin.getDate() + 1);
     const bugunEv = l.filter((e) => evGunde(e, g)),
-      yarinEv = l.filter((e) => tur(e) && evGun(e) === dayStr(yarin)); // tomorrow: only those that start
-    const ozel = bugunEv.filter(tur),
-      olagan = bugunEv.filter((e) => !tur(e));
+      yarinEv = l.filter((e) => eventKind(e) && evGun(e) === dayStr(yarin)); // tomorrow: only those that start
+    const ozel = bugunEv.filter(eventKind),
+      olagan = bugunEv.filter((e) => !eventKind(e));
     const ilk = olagan
       .filter((e) => e.start.dateTime && new Date(e.start.dateTime) > n)
       .sort((a, b) => (new Date(a.start.dateTime!) as DateN) - (new Date(b.start.dateTime!) as DateN))[0];
@@ -169,17 +169,17 @@ export function ozet() {
     );
     if (yarinEv.length) p.push(L('Tomorrow: ') + yarinEv.map(etkAd).join(', '));
   }
-  if (havaV) {
-    const d = havaV.daily,
+  if (weatherData) {
+    const d = weatherData.daily,
       y = d.precipitation_probability_max?.[0] ?? 0;
     p.push(
       `${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°${y >= 40 ? L(', rain ') + pct(y) : ''}`,
     );
   }
   // one sentence: first event, weather, waiting tasks; missing parts are skipped
-  if (havaV?.current)
+  if (weatherData?.current)
     c.push(
-      `${L('weather')} ${trK(WMO[havaV.current.weather_code] || '')} ${Math.round(havaV.current.temperature_2m)}°`.replace(
+      `${L('weather')} ${trK(WMO[weatherData.current.weather_code] || '')} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
         '  ',
         ' ',
       ),

@@ -18,7 +18,7 @@ import {
 import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
-import { bar7, ekYaz } from './extras';
+import { weekBars, setHtml } from './extras';
 import { setting, S, searchText, matchesSearch, save } from './state';
 import { parseTask, nextTime } from './taskdates';
 import { drawHabits } from './habits';
@@ -66,9 +66,9 @@ export function drawTaskExtra() {
     h =
       `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
       `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'geciken' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
-      `${L('<div><h3>Completed in the last 7 days</h3>')}${bar7(S.biten, L('tasks'))}</div>`;
+      `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.biten, L('tasks'))}</div>`;
   }
-  ekYaz('#gorevEk', h);
+  setHtml('#gorevEk', h);
 }
 export function drawTaskList() {
   const now = new Date(),

@@ -3,7 +3,7 @@ import { $, api, esc, toast } from './core';
 import { showMenu } from './menu';
 import { kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
-import { ekYaz } from './extras';
+import { setHtml } from './extras';
 import { S, save } from './state';
 import { drawTasks, rowsOut, markNewRows } from './tasks';
 import { drawNotes } from './notes';
@@ -35,7 +35,7 @@ export async function pano() {
 }
 export function panoCiz(r: Reply<Replies['/api/clipboard']>) {
   if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== panoSurum))
-    return ekYaz('#pano', L('<p class="m">Could not read the clipboard.</p>'));
+    return setHtml('#pano', L('<p class="m">Could not read the clipboard.</p>'));
   if (Array.isArray(r.data.list)) {
     panoL = r.data.list
       .map((x: string | { m: string }) => (typeof x === 'string' ? { m: x } : x))
@@ -43,7 +43,7 @@ export function panoCiz(r: Reply<Replies['/api/clipboard']>) {
     panoSurum = r.data.version || 0;
   } else if (Date.now() - panoCizT < 6e4) return;
   panoCizT = Date.now();
-  ekYaz(
+  setHtml(
     '#pano',
     panoL
       .map(

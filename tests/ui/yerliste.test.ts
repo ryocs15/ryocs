@@ -43,7 +43,7 @@ const sec = (n: any, v: any) => {
 const secenek = (n: any) => [...q(`#sor2 [name=${n}]`).options].map((o) => o.textContent);
 
 // main city: Türkiye is the default, provinces sorted, districts after a province
-let p = R.listedenSec(false);
+let p = R.pickPlace(false);
 await bek(300);
 esit(
   'picker: Türkiye default',
@@ -61,7 +61,7 @@ esit('picker: main city saved', cfg?.place, KY);
 
 // the province alone is enough (no district chosen)
 cfg = null;
-p = R.listedenSec(false);
+p = R.pickPlace(false);
 await bek(300);
 sec('i', '323776');
 await bek(200);
@@ -70,7 +70,7 @@ await p;
 esit('picker: province alone', cfg?.place?.ad, 'Antalya');
 
 // a country without districts: the district row hides
-p = R.listedenSec(false);
+p = R.pickPlace(false);
 await bek(300);
 sec('u', 'DE');
 await bek(300);
@@ -86,7 +86,7 @@ esit('picker: cancel saves nothing, country remembered', [cfg?.place?.ad, R.sett
 // no network for the coordinates: nothing saved, a message
 cfg = null;
 idHata = true;
-p = R.listedenSec(false);
+p = R.pickPlace(false);
 await bek(300);
 sec('i', '304183');
 await bek(200);
@@ -98,14 +98,14 @@ idHata = false;
 
 // extra cities: added once, not the main city, up to 4
 R.S.ayar.sehirler = [];
-await R.ekSehirEkle(BD);
-await R.ekSehirEkle(BD);
+await R.addExtraCity(BD);
+await R.addExtraCity(BD);
 esit('extra city added once', R.S.ayar.sehirler, [{ ad: 'Bodrum', bolge: 'Muğla', lat: 37.04, lon: 27.43 }]);
 R.S.ayar.sehirler = [];
-await R.ekSehirEkle(KY); // the demo's main city is Köyceğiz, Muğla
+await R.addExtraCity(KY); // the demo's main city is Köyceğiz, Muğla
 esit('main city not added as extra', R.S.ayar.sehirler, []);
 R.S.ayar.sehirler = ['A', 'B', 'C', 'D'];
-await R.ekSehirEkle(BD);
+await R.addExtraCity(BD);
 esit('extra cities: up to 4', R.S.ayar.sehirler.length, 4);
 
 // the button in the weather card settings
@@ -131,7 +131,7 @@ esit(
   const y = R.sor('Bodrum: which one?', [], 'Choose', '', false, R.$('#sor2'));
   await bek(50);
   const once = q('#sor2').innerHTML;
-  const r = await Promise.race([R.listedenSec(false).then(() => 'bitti'), bek(300).then(() => 'bekliyor')]);
+  const r = await Promise.race([R.pickPlace(false).then(() => 'bitti'), bek(300).then(() => 'bekliyor')]);
   esit('picker: an open question is not replaced', [r, q('#sor2').innerHTML === once], ['bitti', true]);
   q('#sor2 [data-kapat]')?.click();
   await y;
@@ -144,7 +144,7 @@ esit(
     if (p === '/api/places?country=DE') await bek(300);
     return f1(p, a);
   };
-  const p = R.listedenSec(false);
+  const p = R.pickPlace(false);
   await bek(300);
   sec('u', 'DE');
   await bek(20);

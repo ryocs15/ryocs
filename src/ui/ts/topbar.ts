@@ -1,7 +1,7 @@
 import { $, is12h, api, esc, dayStr, saveCache, formatTime, time24, formatTimeStr } from './core';
 import { sayimSirali, sayimYazi } from './clock';
 import { SAAT2, tatilId } from './cardoptions';
-import { takvimEk, ustYer } from './extras';
+import { drawCalendarExtra, topPlace } from './extras';
 import {
   aralikYazi,
   etkAd,
@@ -16,7 +16,7 @@ import {
 } from './calendar';
 import { WMO } from './weather';
 import { setting, S } from './state';
-import { tur } from './eventstyles';
+import { eventKind } from './eventstyles';
 import { setters } from './test';
 import type { CalEvent, Countdown, DateN } from './types';
 
@@ -53,7 +53,7 @@ export async function ileriAl(zorla?: boolean) {
   ileriT = Date.now();
   ileri = r.data.items || [];
   saveCache();
-  takvimEk();
+  drawCalendarExtra();
 }
 export const dilimSaat = (tz: string, d: Date, mak?: boolean | number) =>
   d.toLocaleTimeString(mak ? 'en-GB' : LOC, {
@@ -86,15 +86,15 @@ export function ustCiz() {
       (kalanYazi(dk) || (evGun(s) === bugun ? formatTime(zaman(s)) : L('tomorrow ') + formatTime(zaman(s))));
     cipE = s;
   } else {
-    const y = ev.find((e) => tur(e) && evGun(e) === yarin);
+    const y = ev.find((e) => eventKind(e) && evGun(e) === yarin);
     if (y) {
       cip = L('Tomorrow: ') + etkAd(y);
       cipE = y;
     }
   }
   // summary of the day: today's timed events and special days, tasks due today, current weather
-  const hy = ustYer(),
-    bugunE = ev.filter((e) => evGunde(e, bugun) && (e.start.dateTime || tur(e))),
+  const hy = topPlace(),
+    bugunE = ev.filter((e) => evGunde(e, bugun) && (e.start.dateTime || eventKind(e))),
     gb = S ? S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= bugun).length : 0;
   const oz = [
     bugunE.length ? bugunE.length + (bugunE.length > 1 ? Ln(' events', bugunE.length, ' event') : L(' event')) : '',
@@ -110,11 +110,12 @@ export function ustCiz() {
     .join(' · ');
   // countdown: the nearest ⭐ important date (otherwise another special day); for an ongoing period, which day it is
   const g =
-    ev.find((e) => tur(e) === 'onemli' && gunleri(e).at(-1)! >= bugun) || ev.find((e) => tur(e) && evGun(e) > bugun);
+    ev.find((e) => eventKind(e) === 'onemli' && gunleri(e).at(-1)! >= bugun) ||
+    ev.find((e) => eventKind(e) && evGun(e) > bugun);
   let gs = '',
     gsB = g ? etkAd(g) + ' · ' + aralikYazi(g) : '';
   sayimTk = ev
-    .filter((e) => tur(e) && gunleri(e).at(-1)! >= bugun)
+    .filter((e) => eventKind(e) && gunleri(e).at(-1)! >= bugun)
     .slice(0, 6)
     .map((e) => ({ ad: etkAd(e), t: gunleri(e)[0] }));
   if (g) {

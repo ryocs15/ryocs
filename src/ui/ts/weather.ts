@@ -14,23 +14,23 @@ import {
   toast,
 } from './core';
 import { setUstSon, ustCiz } from './topbar';
-import { ekYaz, saatEk, yerSaat } from './extras';
+import { setHtml, drawClockExtra, placeTime } from './extras';
 import {
-  FAH,
-  birimQ,
-  havaC,
-  havaDiger,
-  havaGoster,
-  havaSehir,
-  havaYuk,
-  hizB,
-  sehirler,
-  setHavaSehir,
-  setHavaYuk,
-  yagisB,
-  yerAnahtar,
-  yerEtiket,
-  yerSorgu,
+  fahrenheit,
+  unitQuery,
+  weatherCache,
+  loadOtherWeather,
+  shownWeather,
+  weatherCity,
+  weatherLoading,
+  speedUnit,
+  extraCities,
+  setWeatherCity,
+  setWeatherLoading,
+  rainUnit,
+  placeKey,
+  placeLabel,
+  placeQuery,
 } from './places';
 import { setting, S, save } from './state';
 import { popNumber } from './tasks';
@@ -69,7 +69,7 @@ export const WMO: Record<number, string> = {
   99: L('Hail'),
 };
 // Weather icons (line): WMO code → kind
-export const HS = {
+export const SKY_ICONS = {
   ay: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
   ayBulut:
     '<path d="M10.6 3.6a4 4 0 0 0 .9 6.9 4 4 0 0 1-5.6-3.6 4 4 0 0 1 4.7-3.3z"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
@@ -86,8 +86,8 @@ export const HS = {
   sis: '<path d="M4 9h16M6 13h12M4 17h16"/>',
 };
 // gece: night (is_day 0): clear and partly cloudy get a moon. Older caches have no is_day: day icons as before.
-export const havaTur = (k: number, gece?: boolean) =>
-  gece && k <= 2
+export const weatherKind = (k: number, night?: boolean) =>
+  night && k <= 2
     ? k === 2
       ? 'ayBulut'
       : 'ay'
@@ -104,174 +104,174 @@ export const havaTur = (k: number, gece?: boolean) =>
               : (k >= 71 && k <= 77) || k === 85 || k === 86
                 ? 'kar'
                 : 'yagmur';
-export const havaIkon = (k: number, gece?: boolean) =>
-  `<svg class="hi-${havaTur(k, gece)}" viewBox="0 0 24 24" aria-hidden="true">${HS[havaTur(k, gece)]}</svg>`; // class: animates by kind on hover
-export let havaSon = '',
-  havaV: Weather | null = null,
-  havaDenendi = false;
-type HavaCizEx = typeof havaCiz & { k?: string; t?: number }; // havaCiz remembers the last city (k) and temperature (t) on itself
-export function havaCiz() {
-  if (!havaV) return;
-  const w = havaGoster(),
+export const weatherIcon = (k: number, night?: boolean) =>
+  `<svg class="hi-${weatherKind(k, night)}" viewBox="0 0 24 24" aria-hidden="true">${SKY_ICONS[weatherKind(k, night)]}</svg>`; // class: animates by kind on hover
+export let weatherLastHtml = '',
+  weatherData: Weather | null = null,
+  weatherTried = false;
+type DrawWeatherEx = typeof drawWeather & { k?: string; t?: number }; // drawWeather remembers the last city (k) and temperature (t) on itself
+export function drawWeather() {
+  if (!weatherData) return;
+  const w = shownWeather(),
     c = w.current,
     d = w.daily,
     s = w.hourly,
     T = (x: number) => Math.round(x) + '°',
-    gun = setting('havaGun');
-  const yagis = d.precipitation_probability_max?.[0] ?? 0;
-  // a day picked in the 7-day list or the 3-day strip (havaSec): its hours replace the strip; it is dropped by itself
+    threeDays = setting('havaGun');
+  const rainChance = d.precipitation_probability_max?.[0] ?? 0;
+  // a day picked in the 7-day list or the 3-day strip (weatherDay): its hours replace the strip; it is dropped by itself
   // when another city is shown or the day leaves the forecast. Index 0 (today) is the normal hourly strip.
-  const sec = havaSec?.k === havaSehir ? d.time.indexOf(havaSec.g) : -1;
-  const hucre = (k: number, et: string) => {
+  const selected = weatherDay?.k === weatherCity ? d.time.indexOf(weatherDay.g) : -1;
+  const cell = (k: number, label: string) => {
     const y = s.precipitation_probability[k] ?? 0;
-    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + pct(y) : ''}"><small>${et}</small>${havaIkon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? pct(y) : ' '}</small></div>`;
+    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + pct(y) : ''}"><small>${label}</small>${weatherIcon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? pct(y) : ' '}</small></div>`;
   };
-  const saatEt = (k: number) =>
+  const hourLabel = (k: number) =>
     is12h() ? (+s.time[k].slice(11, 13) % 12 || 12) + ampm(+s.time[k].slice(11, 13)) : s.time[k].slice(11, 13);
-  let serit = '';
-  const j = sec > 0 && s ? s.time.findIndex((t: string) => t.startsWith(d.time[sec])) : -1;
+  let strip = '';
+  const j = selected > 0 && s ? s.time.findIndex((t: string) => t.startsWith(d.time[selected])) : -1;
   if (j >= 0)
-    serit =
+    strip =
       '<div class="saatlik gunSaat">' +
       [0, 4, 8, 12, 16, 20]
         .filter((k) => s.time[j + k])
         .map((k) =>
-          hucre(
+          cell(
             j + k,
-            k ? saatEt(j + k) : new Date(d.time[sec] + 'T00:00').toLocaleDateString(LOC, { weekday: 'short' }),
+            k ? hourLabel(j + k) : new Date(d.time[selected] + 'T00:00').toLocaleDateString(LOC, { weekday: 'short' }),
           ),
         )
         .join('') +
       '</div>';
-  else if (gun)
-    serit =
+  else if (threeDays)
+    strip =
       '<div class="saatlik gunluk">' +
       [1, 2, 3]
         .map(
           (i) =>
-            `<div data-g7="${i}" role="button" tabindex="0" aria-pressed="false" title="${esc(WMO[d.weather_code[i]] || '')}${L(' · click for hours')}"><small>${new Date(d.time[i] + 'T00:00').toLocaleDateString(LOC, { weekday: 'short' })}</small>${havaIkon(d.weather_code[i])}<b>${T(d.temperature_2m_max[i])}</b> <small style="display:inline">${T(d.temperature_2m_min[i])}</small></div>`,
+            `<div data-g7="${i}" role="button" tabindex="0" aria-pressed="false" title="${esc(WMO[d.weather_code[i]] || '')}${L(' · click for hours')}"><small>${new Date(d.time[i] + 'T00:00').toLocaleDateString(LOC, { weekday: 'short' })}</small>${weatherIcon(d.weather_code[i])}<b>${T(d.temperature_2m_max[i])}</b> <small style="display:inline">${T(d.temperature_2m_min[i])}</small></div>`,
         )
         .join('') +
       '</div>';
   else {
-    const su = yerSaat(w),
-      bas = c.time.slice(0, 13) > su ? c.time.slice(0, 13) : su; // past hours are skipped when drawing from the cache
-    const i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= bas) : -1;
+    const nowText = placeTime(w),
+      startHour = c.time.slice(0, 13) > nowText ? c.time.slice(0, 13) : nowText; // past hours are skipped when drawing from the cache
+    const i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= startHour) : -1;
     if (i >= 0)
-      serit =
+      strip =
         '<div class="saatlik">' +
         [0, 2, 4, 6, 8, 10]
           .filter((k) => s.time[i + k])
-          .map((k) => hucre(i + k, k ? saatEt(i + k) : L('Now')))
+          .map((k) => cell(i + k, k ? hourLabel(i + k) : L('Now')))
           .join('') +
         '</div>';
   }
   // the title and the Hourly/3 days buttons stay in place (the sliding indicator flickered when redrawn); only the body changes
-  const sl = sehirler(),
-    anaY = { ad: havaV.city, bolge: havaV.region },
-    cip = sl.length
-      ? `<div class="hvSehir" role="group" aria-label="${L('City')}">${[null, ...sl]
+  const cities = extraCities(),
+    mainPlace = { ad: weatherData.city, bolge: weatherData.region },
+    chips = cities.length
+      ? `<div class="hvSehir" role="group" aria-label="${L('City')}">${[null, ...cities]
           .map((y) => {
-            const k = y ? yerAnahtar(y) : '';
-            return `<button data-hs="${esc(k)}" title="${esc(yerEtiket(y || anaY))}">${esc(y ? havaC[k]?.v?.city || y.ad : havaV!.city)}</button>`;
+            const k = y ? placeKey(y) : '';
+            return `<button data-hs="${esc(k)}" title="${esc(placeLabel(y || mainPlace))}">${esc(y ? weatherCache[k]?.v?.city || y.ad : weatherData!.city)}</button>`;
           })
           .join('')}</div>`
       : '';
-  const bas = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${cip}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
-  const not = havaNot(w);
-  const govde = `<div class="now">${havaIkon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${hizB(w)}${yagis >= 30 ? L(' · rain today ') + pct(yagis) : ''}${not ? `<br><span class="hvNot">${esc(not)}</span>` : ''}</span></div>`;
+  const startHour = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
+  const noteText = weatherNote(w);
+  const body = `<div class="now">${weatherIcon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${speedUnit(w)}${rainChance >= 30 ? L(' · rain today ') + pct(rainChance) : ''}${noteText ? `<br><span class="hvNot">${esc(noteText)}</span>` : ''}</span></div>`;
   const el = $('#hava');
-  if (havaSon !== bas || !el.querySelector('.havaGovde')) {
-    el.innerHTML = havaSon = bas;
-    havaSerit = '';
+  if (weatherLastHtml !== startHour || !el.querySelector('.havaGovde')) {
+    el.innerHTML = weatherLastHtml = startHour;
+    weatherStrip = '';
   }
   for (const b of el.querySelectorAll<HTMLElement>('[data-hg]'))
-    b.setAttribute('aria-pressed', j < 0 && !!b.dataset.hg === !!gun);
+    b.setAttribute('aria-pressed', j < 0 && !!b.dataset.hg === !!threeDays);
   for (const b of el.querySelectorAll<HTMLElement>('.hvSehir [data-hs]'))
-    b.setAttribute('aria-pressed', b.dataset.hs === havaSehir);
+    b.setAttribute('aria-pressed', b.dataset.hs === weatherCity);
   // another city: the whole body slides in once (no number pop, no separate strip fade on top of it)
-  const sira = ['', ...sl.map(yerAnahtar)],
-    gecis = (havaCiz as HavaCizEx).k !== undefined && (havaCiz as HavaCizEx).k !== havaSehir,
-    yon = Math.sign(sira.indexOf(havaSehir) - sira.indexOf((havaCiz as HavaCizEx).k as string)) || 1;
-  (havaCiz as HavaCizEx).k = havaSehir;
+  const order = ['', ...cities.map(placeKey)],
+    switching = (drawWeather as DrawWeatherEx).k !== undefined && (drawWeather as DrawWeatherEx).k !== weatherCity,
+    direction = Math.sign(order.indexOf(weatherCity) - order.indexOf((drawWeather as DrawWeatherEx).k as string)) || 1;
+  (drawWeather as DrawWeatherEx).k = weatherCity;
   // the region next to the name: a wrong town with the same name shows at a glance (Köyceğiz · Muğla, not Şırnak)
-  const ad = el.querySelector<HTMLElement>('.hvAd')!,
-    adY = String(w.city || ''),
-    bY = String(w.region || ''),
-    adT = [adY, bY].filter(Boolean).join(', ');
-  if (ad.title !== adT || ad.textContent !== adY + bY) {
-    ad.title = adT;
-    ad.innerHTML = esc(adY) + (bY ? `<small>${esc(bY)}</small>` : '');
+  const name = el.querySelector<HTMLElement>('.hvAd')!,
+    cityName = String(w.city || ''),
+    regionName = String(w.region || ''),
+    fullName = [cityName, regionName].filter(Boolean).join(', ');
+  if (name.title !== fullName || name.textContent !== cityName + regionName) {
+    name.title = fullName;
+    name.innerHTML = esc(cityName) + (regionName ? `<small>${esc(regionName)}</small>` : '');
   }
   const g = el.querySelector<HTMLElement>('.havaGovde')!;
-  if (g.dataset.now !== govde) {
-    g.dataset.now = govde;
+  if (g.dataset.now !== body) {
+    g.dataset.now = body;
     g.querySelector('.now')?.remove();
-    g.insertAdjacentHTML('afterbegin', govde);
+    g.insertAdjacentHTML('afterbegin', body);
     const t = Math.round(c.temperature_2m);
-    if (!gecis && (havaCiz as HavaCizEx).t !== undefined && (havaCiz as HavaCizEx).t !== t)
+    if (!switching && (drawWeather as DrawWeatherEx).t !== undefined && (drawWeather as DrawWeatherEx).t !== t)
       popNumber(g.querySelector('.now b'));
-    (havaCiz as HavaCizEx).t = t;
+    (drawWeather as DrawWeatherEx).t = t;
   }
-  if (serit !== havaSerit) {
+  if (strip !== weatherStrip) {
     // fade in softly when the strip changes
-    const eski = havaSerit;
-    havaSerit = serit;
+    const old = weatherStrip;
+    weatherStrip = strip;
     g.querySelector('.saatlik')?.remove();
-    g.insertAdjacentHTML('beforeend', serit);
-    if (eski && !gecis) g.querySelector('.saatlik')?.classList.add('degisti');
+    g.insertAdjacentHTML('beforeend', strip);
+    if (old && !switching) g.querySelector('.saatlik')?.classList.add('degisti');
   }
   // the clock card and the top line follow the shown city at once, fading in with the card (opacity only: nothing moves or jumps)
-  const ust = [$('#gunOzet'), $('#gunes'), $('#saatEk')],
-    once = ust.map((x) => x?.innerHTML);
-  ekYaz('#havaEk', havaEk(w));
-  saatEk();
-  if (gecis) {
+  const tops = [$('#gunOzet'), $('#gunes'), $('#saatEk')],
+    before = tops.map((x) => x?.innerHTML);
+  setHtml('#havaEk', weatherExtra(w));
+  drawClockExtra();
+  if (switching) {
     setUstSon('');
     ustCiz();
   }
-  if (gecis && K.dataset.anim !== 'off') {
-    for (const x of [ad, g, el.querySelector('#havaEk')])
+  if (switching && K.dataset.anim !== 'off') {
+    for (const x of [name, g, el.querySelector('#havaEk')])
       x?.animate(
         [
-          { opacity: 0, transform: `translateX(${yon * 14}px)` },
+          { opacity: 0, transform: `translateX(${direction * 14}px)` },
           { opacity: 1, transform: 'none' },
         ],
         { duration: 280, easing: 'cubic-bezier(.2,.7,.3,1)' },
       );
-    ust.forEach(
+    tops.forEach(
       (x, i) =>
         x &&
-        x.innerHTML !== once[i] &&
+        x.innerHTML !== before[i] &&
         x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }),
     );
   }
 }
 // One line under the current weather: when rain starts or stops (next 12 hours) and the difference from yesterday at this hour.
-export function havaNot(w: Weather) {
+export function weatherNote(w: Weather) {
   const c = w.current,
     s = w.hourly,
     p = [],
-    yag = (k: number) =>
-      (s.precipitation_probability[k] ?? 0) >= 50 && /yagmur|kar|firtina/.test(havaTur(s.weather_code[k]));
-  const i = s?.time ? s.time.findIndex((t: string) => t.slice(0, 13) >= yerSaat(w)) : -1;
+    rainy = (k: number) =>
+      (s.precipitation_probability[k] ?? 0) >= 50 && /yagmur|kar|firtina/.test(weatherKind(s.weather_code[k]));
+  const i = s?.time ? s.time.findIndex((t: string) => t.slice(0, 13) >= placeTime(w)) : -1;
   if (i >= 0) {
-    const simdi = c.precipitation > 0;
+    const now = c.precipitation > 0;
     // not raining yet but likely within this hour: "soon"; a stop is looked for from the next hour on
-    for (let k = simdi ? i + 1 : i; k < Math.min(s.time.length, i + 13); k++) {
-      if (simdi ? (s.precipitation_probability[k] ?? 0) < 30 : yag(k)) {
-        const sa = k === i ? null : formatTimeStr(s.time[k].slice(11, 16)),
-          kar = havaTur(s.weather_code[k]) === 'kar';
+    for (let k = now ? i + 1 : i; k < Math.min(s.time.length, i + 13); k++) {
+      if (now ? (s.precipitation_probability[k] ?? 0) < 30 : rainy(k)) {
+        const hourText = k === i ? null : formatTimeStr(s.time[k].slice(11, 16)),
+          snow = weatherKind(s.weather_code[k]) === 'kar';
         p.push(
-          simdi
-            ? Lf('Rain stops around {0}', sa)
-            : !sa
-              ? kar
+          now
+            ? Lf('Rain stops around {0}', hourText)
+            : !hourText
+              ? snow
                 ? L('Snow starting soon')
                 : L('Rain starting soon')
-              : kar
-                ? Lf('Snow starts around {0}', sa)
-                : Lf('Rain starts around {0}', sa),
+              : snow
+                ? Lf('Snow starts around {0}', hourText)
+                : Lf('Rain starts around {0}', hourText),
         );
         break;
       }
@@ -287,7 +287,7 @@ export function havaNot(w: Weather) {
   return p.join(' · ');
 }
 // European air quality index: 0–20 good … over 100 extremely poor
-export const aqiAd = (v: number) =>
+export const aqiName = (v: number) =>
   v <= 20
     ? L('Good')
     : v <= 40
@@ -299,7 +299,7 @@ export const aqiAd = (v: number) =>
           : v <= 100
             ? L('Very poor')
             : L('Extremely poor');
-export const POLEN: Record<string, string> = {
+export const POLLEN_NAMES: Record<string, string> = {
   alder_pollen: L('alder'),
   birch_pollen: L('birch'),
   grass_pollen: L('grass'),
@@ -309,32 +309,32 @@ export const POLEN: Record<string, string> = {
 };
 // the strongest pollen (grains/m³); null outside Europe or the season
 // shortcut: one rough scale for every plant (<10 low, <50 moderate, high); per-plant limits if users ask for more precision
-export function polen(k: Record<string, number> | null | undefined) {
-  const [a, v] = (Object.keys(POLEN)
+export function pollen(k: Record<string, number> | null | undefined) {
+  const [a, v] = (Object.keys(POLLEN_NAMES)
     .map((x): [string, number] => [x, k?.[x] as number])
     .filter(([, v]) => v >= 1)
     .sort((x, y) => y[1] - x[1])[0] || []) as [string, number];
-  return a ? { ad: POLEN[a], sev: v < 10 ? L('low') : v < 50 ? L('moderate') : L('high'), v } : null;
+  return a ? { ad: POLLEN_NAMES[a], sev: v < 10 ? L('low') : v < 50 ? L('moderate') : L('high'), v } : null;
 }
-export function havaKalite(k: Weather['air_quality']) {
+export function airQuality(k: Weather['air_quality']) {
   if (k?.european_aqi == null) return '';
-  const p = polen(k),
+  const p = pollen(k),
     t = `PM2.5 ${Math.round(k.pm2_5 ?? 0)} µg/m³` + (p ? L(' · pollen: ') + p.ad + ` (${p.sev})` : '');
-  const ad = aqiAd(k.european_aqi); // a long word (Polish "Umiarkowana") does not fit a 78 px tile: that tile takes two columns
+  const name = aqiName(k.european_aqi); // a long word (Polish "Umiarkowana") does not fit a 78 px tile: that tile takes two columns
   return (
-    `<span title="${esc(t)}"${ad.length > 9 ? ' style="grid-column:span 2"' : ''}><small>${L('Air quality')}</small><b>${ad}</b></span>` +
+    `<span title="${esc(t)}"${name.length > 9 ? ' style="grid-column:span 2"' : ''}><small>${L('Air quality')}</small><b>${name}</b></span>` +
     (p && p.v >= 10 ? `<span title="${esc(p.ad)}"><small>${L('Pollen')}</small><b>${esc(p.sev)}</b></span>` : '')
   );
 }
 // Weather extra (when the card is large): details, 24-hour curve, 7-day forecast. A block is skipped if an old cache lacks its fields.
-export function havaEk(w: Weather) {
+export function weatherExtra(w: Weather) {
   const c = w.current,
     d = w.daily,
     s = w.hourly,
     T = (x: number) => Math.round(x) + '°';
   let h = '';
   if (c.relative_humidity_2m != null) {
-    const yon = ((
+    const direction = ((
         {
           tr: ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'],
           pl: ['Pn', 'PnW', 'W', 'PdW', 'Pd', 'PdZ', 'Z', 'PnZ'],
@@ -347,10 +347,10 @@ export function havaEk(w: Weather) {
       (uv != null
         ? `${L('<span title="Today\'s maximum UV: ')}${uv < 3 ? L('low') : uv < 6 ? L('moderate') : uv < 8 ? L('high') : L('very high')}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>`
         : '') +
-      `${L('<span title="Wind from the ')}${yon}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${yon} ${Math.round(c.wind_speed_10m)}${L('</b></span><span><small>Rain</small><b>')}${c.precipitation}${yagisB(w)}</b></span>${havaKalite(w.air_quality)}</div>`;
+      `${L('<span title="Wind from the ')}${direction}${L('"><small>Wind</small><b><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(')}${c.wind_direction_10m + 180}deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>${direction} ${Math.round(c.wind_speed_10m)}${L('</b></span><span><small>Rain</small><b>')}${c.precipitation}${rainUnit(w)}</b></span>${airQuality(w.air_quality)}</div>`;
   }
-  const su = yerSaat(w),
-    i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= su) : -1;
+  const nowText = placeTime(w),
+    i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= nowText) : -1;
   if (i >= 0 && s.time.length >= i + 24) {
     const t = s.temperature_2m.slice(i, i + 24),
       p = s.precipitation_probability.slice(i, i + 24),
@@ -374,109 +374,110 @@ export function havaEk(w: Weather) {
     const mn = Math.min(...d.temperature_2m_min.slice(0, 7)),
       mx = Math.max(...d.temperature_2m_max.slice(0, 7)),
       r = mx - mn || 1;
-    const hRenk = (f: number) => `color-mix(in oklab,var(--tu) ${Math.round(f * 100)}%,var(--ma))`; // colour from the week's coldest (blue) to its warmest (orange)
+    const tempColor = (f: number) => `color-mix(in oklab,var(--tu) ${Math.round(f * 100)}%,var(--ma))`; // colour from the week's coldest (blue) to its warmest (orange)
     h +=
       L('<div class="hv7 kirp"><h3>7 days</h3>') +
       d.time
         .slice(0, 7)
         .map((g: string, k: number) => {
-          const ac = havaSec?.k === havaSehir && havaSec.g === g && k > 0;
-          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${ac}"${ac ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + pct(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${havaIkon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${hRenk((d.temperature_2m_min[k] - mn) / r)},${hRenk((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
+          const opened = weatherDay?.k === weatherCity && weatherDay.g === g && k > 0;
+          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${opened}"${opened ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + pct(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${weatherIcon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${tempColor((d.temperature_2m_min[k] - mn) / r)},${tempColor((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
         })
         .join('') +
       '</div>';
   }
   // other cities (when the card is large): click to switch
-  const l = ['', ...sehirler().map(yerAnahtar)]
-    .map((s) => [s, s ? havaC[s]?.v : havaV])
+  const l = ['', ...extraCities().map(placeKey)]
+    .map((s) => [s, s ? weatherCache[s]?.v : weatherData])
     .filter(([, v]) => v && v !== w) as [string, Weather][];
-  if (l.length > 0 && sehirler().length)
+  if (l.length > 0 && extraCities().length)
     h +=
       L('<div class="hvDiger"><h3>Other cities</h3>') +
       l
         .map(
           ([s, v]) =>
-            `<button data-hs="${esc(s)}">${havaIkon(v.current.weather_code, v.current.is_day === 0)}<span>${esc(v.city)}</span><small>${esc(WMO[v.current.weather_code] || '')}</small><b>${T(v.current.temperature_2m)}</b></button>`,
+            `<button data-hs="${esc(s)}">${weatherIcon(v.current.weather_code, v.current.is_day === 0)}<span>${esc(v.city)}</span><small>${esc(WMO[v.current.weather_code] || '')}</small><b>${T(v.current.temperature_2m)}</b></button>`,
         )
         .join('') +
       '</div>';
   return h;
 }
-export let havaSerit = '',
-  havaSec: { k: string; g: string } | null = null;
-export const setHavaSerit = (v: string) => {
-  havaSerit = v;
+export let weatherStrip = '',
+  weatherDay: { k: string; g: string } | null = null;
+export const setWeatherStrip = (v: string) => {
+  weatherStrip = v;
 }; // other modules assign through these (an imported binding is read-only)
-export let havaNo = 0;
-export async function hava() {
+export let weatherRequest = 0;
+export async function loadWeather() {
   // at startup the last forecast (if newer than 12 h) is drawn without waiting and updated when the network answers
-  if (!havaV) {
+  if (!weatherData) {
     const o = cachedWeather;
-    if (o && Date.now() - o.t < 432e5 && (o.v?.unit === 'f') === FAH()) {
-      havaV = o.v;
-      havaCiz();
+    if (o && Date.now() - o.t < 432e5 && (o.v?.unit === 'f') === fahrenheit()) {
+      weatherData = o.v;
+      drawWeather();
     }
   } // a cache in the other unit is not drawn
-  const n = ++havaNo,
-    r: Reply<Weather> = await api('/api/weather' + birimQ(1));
-  havaDenendi = true;
-  if (n !== havaNo) return; // a newer request was sent meanwhile (the city was just chosen): this answer may be for the old place
+  const n = ++weatherRequest,
+    r: Reply<Weather> = await api('/api/weather' + unitQuery(1));
+  weatherTried = true;
+  if (n !== weatherRequest) return; // a newer request was sent meanwhile (the city was just chosen): this answer may be for the old place
   if (r.status === 'ok') {
-    havaV = r.data;
+    weatherData = r.data;
     setCachedWeather({ t: Date.now(), v: r.data });
     saveCache();
     const d = r.data.daily;
     try {
       localStorage.gunes = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
     } catch {}
-    havaCiz();
-    return havaDiger();
+    drawWeather();
+    return loadOtherWeather();
   }
-  if (havaV) return; // network error: keep the last known forecast
+  if (weatherData) return; // network error: keep the last known forecast
   const h = `${L('<h2>Weather</h2>')}${r.status === OFFLINE ? offlineHtml() : `<p class="m">${esc(String(r.status).slice(0, 200))}</p>`}`;
-  havaSerit = '';
-  if (h !== havaSon) $('#hava').innerHTML = havaSon = h;
+  weatherStrip = '';
+  if (h !== weatherLastHtml) $('#hava').innerHTML = weatherLastHtml = h;
 }
 // wiring, run once by main.ts at startup
 export function initWeather() {
   $('#hava').onclick = async (e) => {
     const g7 = (e.target as Element).closest<HTMLElement>('[data-g7]'),
-      w = havaGoster();
+      w = shownWeather();
     if (g7 && w) {
       const g = w.daily.time[+g7.dataset.g7!],
-        yer = g7.closest('.hv7') ? '.hv7' : '.saatlik';
-      havaSec = +g7.dataset.g7! && !(havaSec?.k === havaSehir && havaSec.g === g) ? { k: havaSehir, g } : null;
-      havaCiz(); // the same day again: back to the normal strip
+        rowSelector = g7.closest('.hv7') ? '.hv7' : '.saatlik';
+      weatherDay =
+        +g7.dataset.g7! && !(weatherDay?.k === weatherCity && weatherDay.g === g) ? { k: weatherCity, g } : null;
+      drawWeather(); // the same day again: back to the normal strip
       // redrawn: keyboard focus stays on the row; the 3-day strip is replaced by the hours, so focus goes to "3 days" (which goes back)
       return (
-        $('#hava').querySelector<HTMLElement>(`${yer} [data-g7="${g7.dataset.g7}"]`) ||
+        $('#hava').querySelector<HTMLElement>(`${rowSelector} [data-g7="${g7.dataset.g7}"]`) ||
         $('#hava').querySelector<HTMLElement>('[data-hg="1"]')
       )?.focus();
     }
     const hs = (e.target as Element).closest<HTMLElement>('[data-hs]');
     if (hs) {
       const s = hs.dataset.hs;
-      if (s === havaSehir || havaYuk) return;
-      if (s && !havaC[s]) {
-        const y = sehirler().find((y) => yerAnahtar(y) === s);
+      if (s === weatherCity || weatherLoading) return;
+      if (s && !weatherCache[s]) {
+        const y = extraCities().find((y) => placeKey(y) === s);
         if (!y) return;
-        setHavaYuk(true);
+        setWeatherLoading(true);
         hs.classList.add('yuk');
-        const r: Reply<Weather> = await api('/api/weather?' + yerSorgu(y) + birimQ());
-        setHavaYuk(false);
+        const r: Reply<Weather> = await api('/api/weather?' + placeQuery(y) + unitQuery());
+        setWeatherLoading(false);
         hs.classList.remove('yuk');
         if (r.status !== 'ok') return toast(L('Could not load the weather: ') + y.ad);
-        havaC[s] = { t: Date.now(), v: r.data };
+        weatherCache[s] = { t: Date.now(), v: r.data };
       }
-      setHavaSehir(s as string);
-      return havaCiz();
+      setWeatherCity(s as string);
+      return drawWeather();
     }
     const v = (e.target as HTMLElement).dataset.hg;
     if (v === undefined || !S) return;
-    havaSec = null;
+    weatherDay = null;
     S.ayar.havaGun = !!v;
     save();
-    havaCiz();
+    drawWeather();
   };
   $('#hava').addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[data-g7]')) {
@@ -487,6 +488,6 @@ export function initWeather() {
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  havaSec: (v: typeof havaSec) => (havaSec = v),
-  havaV: (v: Weather | null) => (havaV = v),
+  weatherDay: (v: typeof weatherDay) => (weatherDay = v),
+  weatherData: (v: Weather | null) => (weatherData = v),
 });

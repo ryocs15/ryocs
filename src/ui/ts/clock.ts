@@ -19,18 +19,18 @@ import { pencere, sor } from './dialog';
 import { gizliMi } from './visibility';
 import { KART_AD, SAAT_MOD } from './cardoptions';
 import { sayimTk, setUstSon, ustCiz } from './topbar';
-import { saatEk, takvimEk } from './extras';
+import { drawClockExtra, drawCalendarExtra } from './extras';
 import { takvim } from './calendar';
-import { havaV } from './weather';
+import { weatherData } from './weather';
 import { setting, S, save } from './state';
 import { drawTasks } from './tasks';
 import { noteInfo } from './notes';
-import { temaGecis, temaHedef } from './theme';
+import { themeTransition, targetTheme } from './theme';
 import { kartAc, kartAyar } from './cards';
 import { KR, SY, krBaslat, krDurdur, odakCiz, odakIstat, sayacBaslat, serbestCiz, setSY, sySakla } from './focus';
 import { spIlerle } from './spotify';
 import { haberCiz } from './news';
-import { kartBoyDeg } from './layout';
+import { changeCardSize } from './layout';
 import { setters } from './test';
 import type { Alarm, Countdown, MenuEntry, MenuItem } from './types';
 
@@ -73,22 +73,22 @@ export function tick() {
       pad2(d.getSeconds()) +
       (is12h() ? ' ' + ampm(d.getHours()) : '') +
       '</small>';
-  metinYaz('#selam', greetName(greeting(d, havaV?.daily), setting('ad')));
+  metinYaz('#selam', greetName(greeting(d, weatherData?.daily), setting('ad')));
   spIlerle();
   ustCiz();
   // a new minute, not second 0: the 1 s timer drifts and is slowed down behind other windows, so second 0 is often skipped
   const yeniDk = Math.floor((d as unknown as number) / 6e4) !== sonDk;
   sonDk = Math.floor((d as unknown as number) / 6e4);
   if (yeniDk || !$('#saatEk')._h) {
-    saatEk();
-    takvimEk();
+    drawClockExtra();
+    drawCalendarExtra();
     alarmBilgi();
     if (S) {
       noteInfo();
       haberCiz();
     }
   } // once a minute: card extras, news times
-  if (yeniDk && S?.tema === 'gunes' && temaHedef() !== K.dataset.palet) temaGecis(); // theme switch at sunrise/sunset (applied on showing too, through tick)
+  if (yeniDk && S?.tema === 'gunes' && targetTheme() !== K.dataset.palet) themeTransition(); // theme switch at sunrise/sunset (applied on showing too, through tick)
 }
 export const metinYaz = (sec: string, t: string) => {
   const e = $(sec);
@@ -312,9 +312,9 @@ export function saatYuz() {
 // Shared "Card" section: settings, resize, close (empty-space menu inline, item menus as a submenu)
 export const kartMenuOgeleri = (k: string): MenuEntry[] => [
   [KART_AD[k] + L(' settings…'), () => kartAyar(k)],
-  [L('Enlarge card'), () => kartBoyDeg(k, 1.25)],
-  [L('Shrink card'), () => kartBoyDeg(k, 0.8)],
-  setting('kartBoy')?.[k] || setting('kartMin')?.[k] ? [L('Reset size'), () => kartBoyDeg(k, 0)] : 0,
+  [L('Enlarge card'), () => changeCardSize(k, 1.25)],
+  [L('Shrink card'), () => changeCardSize(k, 0.8)],
+  setting('kartBoy')?.[k] || setting('kartMin')?.[k] ? [L('Reset size'), () => changeCardSize(k, 0)] : 0,
   [L('Close card'), () => kartAc(k, false)],
 ];
 export const kartAltMenu = (k: string): MenuItem => [L('Card'), kartMenuOgeleri(k)];

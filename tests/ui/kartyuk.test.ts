@@ -5,7 +5,7 @@ const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 delete R.S.ayar.kartYuk;
 delete R.S.ayar.kartMin;
-R.boyutla();
+R.sizeCards();
 dogru(
   'default: something fills the space',
   [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('buyur')),
@@ -39,7 +39,7 @@ const h = q('[data-kart=haber]').getBoundingClientRect().height;
 dogru('list card capped at 50vh', h <= innerHeight / 2 + 1 && h > 100);
 // a size set by hand stays
 R.S.ayar.kartMin = { odak: 420 };
-R.boyutla();
+R.sizeCards();
 await bek(30);
 dogru('kartMin kept', q('[data-kart=odak]').getBoundingClientRect().height >= 419);
 // back to filling

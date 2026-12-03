@@ -43,7 +43,7 @@ esit(
 );
 const eski = R.S;
 R.set({ S: c });
-esit('0.4: city list read safely', R.sehirler(), [
+esit('0.4: city list read safely', R.extraCities(), [
   { ad: 'Ankara' },
   { ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 },
 ]);

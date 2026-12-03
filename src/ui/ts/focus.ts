@@ -2,7 +2,7 @@ import { $, ICONS, SVG, api, heldNotices, heldText, esc, dayStr, pad2, toast } f
 import { showMenu } from './menu';
 import { sor } from './dialog';
 import { sayimPencere } from './clock';
-import { bar7, ekYaz, sureYaz } from './extras';
+import { weekBars, setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
 import { popNumber } from './tasks';
 import { IK } from './spotify';
@@ -137,11 +137,11 @@ export function odakIstat() {
     if (S.odak[dayStr(d)]) seri++;
     else if (k) break;
   }
-  ekYaz(
+  setHtml(
     '#odakEk',
     `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${bug}${Ln(' rounds · ', bug, ' round · ')}${bug * dk('calisma')}${L(' min</b></span><span>')}${seri ? seri + Ln('-day streak', seri) : L('No streak')}</span></div>` +
       `<div class="cizgi"><i style="width:${Math.min(100, (bug / hd) * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${bug}/${hd}${bug >= hd ? ' ✓' : ''}</span></div></div>` +
-      `${L('<div><h3>Last 7 days</h3>')}${bar7(S.odak, L('rounds'))}</div>` +
+      `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.odak, L('rounds'))}</div>` +
       odakNeEk(),
   );
 }
@@ -159,7 +159,7 @@ export function odakNeEk() {
       .slice(0, 4),
     en = l[0]?.[1] || 1;
   return l.length
-    ? `<div class="odNe"><h3>${L('This week by task')}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${sureYaz(v * 6e4)}</small><i style="width:${(v / en) * 100}%"></i></div>`).join('')}</div>`
+    ? `<div class="odNe"><h3>${L('This week by task')}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${(v / en) * 100}%"></i></div>`).join('')}</div>`
     : '';
 }
 // Free timer ("10 min tea"): a single timer independent of focus. The end time is in localStorage: it continues after a restart.
@@ -201,7 +201,7 @@ export function serbestCiz() {
   const dur = SY?.dur! > 0,
     ip = L('Cancel timer'),
     da = dur ? L('Resume@timer') : L('Pause');
-  ekYaz(
+  setHtml(
     '#serbest',
     SY
       ? `<span>${esc(SY.ad)} · <b class="${dur ? 'durdu' : ''}" data-sy="d" role="button" tabindex="0" title="${da}" aria-label="${da}: ${sySure(syKalan())}">${sySure(syKalan())}</b></span><button class="mb" data-sy="x" aria-label="${ip}" title="${ip}">${SVG(ICONS.kapat)}</button>`
@@ -266,7 +266,7 @@ export function saatSayCiz() {
     ip = L('Stop');
   const p = (ad: string, cls: string, sure: string, durdu: boolean, veri: string) =>
     `<span class="ssOge ${cls}"><b class="${durdu ? 'durdu' : ''}" data-ss="${veri}" role="button" tabindex="0" title="${durdu ? L('Resume@timer') : L('Pause')}">${ad}${sure}</b><button class="mb" data-ss="${veri}x" aria-label="${ip}" title="${ip}">${SVG(ICONS.kapat)}</button></span>`;
-  ekYaz(
+  setHtml(
     '#saatSay',
     (SY ? p('⏳ ' + esc(SY.ad) + ' · ', 'sy', sySure(syKalan()), SY.dur! > 0, 'sy') : '') +
       (KR ? p('⏱ ', 'kr', sySure(kr), !KR.bas, 'kr') : ''),

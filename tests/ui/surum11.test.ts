@@ -116,12 +116,12 @@ const { esit, dogru } = RT;
   R.set({
     ileri: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(5 * 6e4) }, end: { dateTime: t(36e5) } }],
   });
-  R.hatirlat();
-  R.hatirlat();
+  R.remind();
+  R.remind();
   R.set({
     ileri: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(8 * 6e4) }, end: { dateTime: t(36e5) } }],
   });
-  R.hatirlat();
+  R.remind();
   (window as any).fetch = f;
   esit('once per start time', once.length, 2);
 }
@@ -143,12 +143,12 @@ dogru('retry on rates error', R.$('#kur button[onclick="hepsi()"]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)
 {
   const el = [...document.querySelectorAll('main [data-kart] button')].find((b) => b.offsetParent && !b.disabled);
-  const k = R.kartAd(el.closest('[data-kart]'));
+  const k = R.cardName(el.closest('[data-kart]'));
   el.focus();
   dogru('focused', document.activeElement === el);
-  const once = R.kb(k);
+  const once = R.sizeWeight(k);
   dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, shiftKey: true }));
-  esit('keyboard resize', +(R.kb(k) - once).toFixed(2), 0.25);
+  esit('keyboard resize', +(R.sizeWeight(k) - once).toFixed(2), 0.25);
 }
 // OneDrive: the password button only with sync on; the state text says whether the copy is encrypted
 R.esitleYaz({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD', password: false } });
@@ -229,7 +229,7 @@ dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
     [gonder?.hava?.v?.latitude, gonder?.sp?.veri?.item?.id, gonder?.ad],
     [36.9, 't1', 'Deneme'],
   );
-  await R.hava(true);
+  await R.loadWeather(true);
   esit(
     'plain storage: only sunrise/sunset',
     [localStorage.hava, Object.keys(JSON.parse(localStorage.gunes || '{}'))],

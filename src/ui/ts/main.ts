@@ -8,12 +8,12 @@ import { initClock, tick } from './clock';
 import { gizlendi, gizliMi, initVisibility, kapandi } from './visibility';
 import { ileriAl, setUstSon } from './topbar';
 import { initCalendar, takvim } from './calendar';
-import { hava, initWeather } from './weather';
-import { konumDenetle } from './places';
+import { loadWeather, initWeather } from './weather';
+import { checkPlace } from './places';
 import { setting, saveNow } from './state';
 import { initTasks } from './tasks';
 import { initNotes } from './notes';
-import { hatirlat } from './reminders';
+import { remind } from './reminders';
 import { initSearch } from './search';
 import { initApps } from './apps';
 import { initLinks } from './links';
@@ -91,7 +91,7 @@ setInterval(tick, 1000);
 setInterval(gunDenetle, 36e5);
 yukle()
   .then(() => {
-    konumDenetle();
+    checkPlace();
     return hepsi();
   })
   .then(gunDenetle); // the city question must not wait for (or be lost with) a slow or failing card
@@ -105,14 +105,14 @@ setInterval(() => (!gizliMi() || setting('mailBildir') !== false) && mail(), 6e4
 setInterval(pano, 2000);
 setInterval(kur, 18e5);
 setInterval(() => gizliMi() || (!spPos?.on && Date.now() - spIstekT < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s
-setInterval(hava, 9e5);
+setInterval(loadWeather, 9e5);
 setInterval(() => gizliMi() || haber(), 18e4);
 setInterval(() => {
   takvim(true);
   ileriAl();
 }, 6e5);
 addEventListener('offline', () => setUstSon(''));
-setInterval(hatirlat, 15e3);
+setInterval(remind, 15e3);
 // Test build only (the shipped build drops this label): R reads every module live, R.set rebinds what tests replace, R.lastMenu is the menu last shown.
 TEST: {
   window.R = Object.assign(Object.create(all), {

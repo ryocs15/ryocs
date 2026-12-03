@@ -2,7 +2,7 @@ import { $, OFFLINE, api, connectPrompt, esc, pad2, saveCache, setCachedTrack, c
 import { showMenu } from './menu';
 import { grup, kartAltMenu } from './clock';
 import { gizliMi } from './visibility';
-import { ekYaz } from './extras';
+import { setHtml } from './extras';
 import { S } from './state';
 import { kartAcik } from './cards';
 import { setters } from './test';
@@ -51,7 +51,7 @@ export function spCiz(r: Reply, hata?: boolean | string) {
     spPos = null;
     $('#ses').hidden = true;
     spSiraId = null;
-    ekYaz('#spEk', '');
+    setHtml('#spEk', '');
     return;
   }
   // a podcast episode has the show instead of an album and artists
@@ -113,7 +113,7 @@ export async function spSira() {
         '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="bagla(\'spotify\')">Reconnect</button></p>',
       );
   }
-  ekYaz('#spEk', h);
+  setHtml('#spEk', h);
 }
 export const spIlerleAn = () => ({
   ...spPos!,

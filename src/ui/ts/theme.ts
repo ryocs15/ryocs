@@ -1,31 +1,31 @@
 import { sendTitleColor } from './titlebar';
 import { K, dayStr } from './core';
 import { saatYuz } from './clock';
-import { havaV } from './weather';
+import { weatherData } from './weather';
 import { setting, S } from './state';
-import { arkaRastgele } from './background';
+import { pickBackground } from './background';
 import { kartAyarUygula } from './cards';
 import { setters } from './test';
 
 // Ayarlar
 // S.tema: one of THEMES (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
-export const geceMi = () => {
+export const isNight = () => {
   const n = new Date(),
-    d = havaV?.daily;
+    d = weatherData?.daily;
   if (d?.sunrise?.[0] && dayStr(new Date(d.sunrise[0])) === dayStr(n))
     return n < new Date(d.sunrise[0]) || n >= new Date(d.sunset![0]);
   const s = n.getHours();
   return s < 7 || s >= 19;
 }; // without weather data, day is 07–19
-export function temaHedef() {
+export function targetTheme() {
   const t = S?.tema || '';
   if (t !== 'auto' && t !== 'gunes') return THEMES[t] ? t : '';
-  const gece = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : geceMi(),
-    v = gece ? (setting('temaGece') ?? 'dark') : (setting('temaGunduz') ?? '');
-  return THEMES[v] ? v : gece ? 'dark' : '';
+  const night = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : isNight(),
+    v = night ? (setting('temaGece') ?? 'dark') : (setting('temaGunduz') ?? '');
+  return THEMES[v] ? v : night ? 'dark' : '';
 }
 // Primary button text: whether white or dark reads better on the accent (custom colours included)
-export function yaziRengi() {
+export function accentTextColor() {
   const h = getComputedStyle(K).getPropertyValue('--ye').trim(),
     m = /^#?([\da-f]{6})$/i.exec(h);
   if (!m) return K.style.removeProperty('--yeYazi');
@@ -38,21 +38,21 @@ export function yaziRengi() {
     1.05 / (L + 0.05) >= 4.5 ? '#fff' : `color-mix(in srgb,${h},#000 ${L > 0.35 ? 72 : 85}%)`,
   );
 }
-export function ayarUygula() {
-  const T = temaHedef(),
-    koyu = !!THEMES[T].k;
-  K.dataset.theme = koyu ? 'dark' : '';
+export function applySettings() {
+  const T = targetTheme(),
+    dark = !!THEMES[T].k;
+  K.dataset.theme = dark ? 'dark' : '';
   K.dataset.palet = T;
   K.dataset.anim = (setting('anim') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
   K.dataset.skin = setting('cam') ? 'cam' : '';
   K.dataset.uyg = setting('uygBoyut') || '';
-  K.dataset.arka = setting('arka') === 'rastgele' ? arkaRastgele() : setting('arka') || 'isik';
+  K.dataset.arka = setting('arka') === 'rastgele' ? pickBackground() : setting('arka') || 'isik';
   if (setting('vurgu')) K.style.setProperty('--ye', setting('vurgu')!);
   else K.style.removeProperty('--ye');
-  yaziRengi();
+  accentTextColor();
   kartAyarUygula();
   try {
-    localStorage.tema = koyu ? 'dark' : 'light';
+    localStorage.tema = dark ? 'dark' : 'light';
     localStorage.palet = T;
     localStorage.anim = K.dataset.anim;
     localStorage.skin = K.dataset.skin;
@@ -61,15 +61,15 @@ export function ayarUygula() {
   sendTitleColor(); // the window's title bar follows the theme too
 }
 // Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
-export function temaGecis(x = innerWidth / 2, y = innerHeight / 2) {
-  const gor = () => K.dataset.theme + '|' + K.dataset.skin + '|' + K.dataset.palet,
-    once = gor();
-  if (!document.startViewTransition || K.dataset.anim === 'off') return ayarUygula();
+export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
+  const look = () => K.dataset.theme + '|' + K.dataset.skin + '|' + K.dataset.palet,
+    before = look();
+  if (!document.startViewTransition || K.dataset.anim === 'off') return applySettings();
   K.classList.add('temaGec');
-  const t = document.startViewTransition(ayarUygula);
+  const t = document.startViewTransition(applySettings);
   t.ready
     .then(() => {
-      if (once === gor()) return; // the look did not change (e.g. System = Light)
+      if (before === look()) return; // the look did not change (e.g. System = Light)
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
       K.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
@@ -81,10 +81,10 @@ export function temaGecis(x = innerWidth / 2, y = innerHeight / 2) {
 }
 // wiring, run once by main.ts at startup
 export function initTheme() {
-  matchMedia('(prefers-color-scheme: dark)').onchange = () => S && temaGecis();
+  matchMedia('(prefers-color-scheme: dark)').onchange = () => S && themeTransition();
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
   // @ts-expect-error -- test-only rebinding of a function declaration
-  temaGecis: (v: typeof temaGecis) => (temaGecis = v),
+  themeTransition: (v: typeof themeTransition) => (themeTransition = v),
 });

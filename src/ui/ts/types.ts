@@ -375,7 +375,7 @@ export interface MenuEl extends HTMLElement {
 }
 export interface ExtraEl extends HTMLElement {
   _h?: string;
-} // the last text written by ekYaz()
+} // the last text written by setHtml()
 export interface DialogEl extends HTMLDialogElement {
   bitti?: ((v: string) => void) | null;
   yokla?: ReturnType<typeof setInterval>;

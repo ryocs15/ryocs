@@ -2,11 +2,11 @@ import type { DateN, ExtraEl, Weather } from './types';
 import { $, K, esc, dayStr, pad2, formatTime, formatTimeStr } from './core';
 import { ileri } from './topbar';
 import { etkAd, evGunde, gizliT, zaman } from './calendar';
-import { havaGoster } from './places';
+import { shownWeather } from './places';
 import { filterApps } from './apps';
 import { kartGizli } from './cards';
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
-export function ekSig(k: HTMLElement) {
+export function fitExtra(k: HTMLElement) {
   // if turned off in the card settings, the wide note list / large cover layout is not used
   k.classList.toggle('genis', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && kartGizli(k, 'liste')));
   k.classList.toggle('uzun', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && kartGizli(k, 'kapak')));
@@ -14,48 +14,48 @@ export function ekSig(k: HTMLElement) {
     $('#uygAra').value = '';
     filterApps();
   } // when search is hidden, no filter should remain
-  const ek = k.querySelector<ExtraEl & { _n?: number }>(':scope>.ek');
-  if (!ek) return;
+  const extra = k.querySelector<ExtraEl & { _n?: number }>(':scope>.ek');
+  if (!extra) return;
   // the extra only uses truly empty space: while measuring, the scrolling list/form takes as much as its content, the extra gets the rest
-  const ls = ([...k.children] as HTMLElement[]).filter(
-    (c) => c !== ek && /auto|scroll/.test(getComputedStyle(c).overflowY),
+  const lists = ([...k.children] as HTMLElement[]).filter(
+    (c) => c !== extra && /auto|scroll/.test(getComputedStyle(c).overflowY),
   );
-  const st = ls.map((c) => c.scrollTop); // measuring with flex:none removes the overflow and would reset a scrolled list to the top
-  ls.forEach((c) => (c.style.flex = 'none'));
-  ek.style.flex = '';
-  for (const c of ek.querySelectorAll<HTMLElement>(':scope>*,.kirp>*')) c.hidden = false;
-  const ust = ek.getBoundingClientRect().top,
-    alt = ek.getBoundingClientRect().bottom + 0.5;
+  const st = lists.map((c) => c.scrollTop); // measuring with flex:none removes the overflow and would reset a scrolled list to the top
+  lists.forEach((c) => (c.style.flex = 'none'));
+  extra.style.flex = '';
+  for (const c of extra.querySelectorAll<HTMLElement>(':scope>*,.kirp>*')) c.hidden = false;
+  const topEdge = extra.getBoundingClientRect().top,
+    bottomEdge = extra.getBoundingClientRect().bottom + 0.5;
   let n = 0,
-    son = ust;
+    contentEnd = topEdge;
   // a block that does not fit is hidden and the next (maybe smaller) one is tried, so no large empty space is left;
   // a .kirp block (7-day forecast) first drops rows from its end; with fewer than 3 rows left it is hidden as a whole
-  for (const c of ek.children as HTMLCollectionOf<HTMLElement>) {
+  for (const c of extra.children as HTMLCollectionOf<HTMLElement>) {
     if (!c.offsetHeight) continue;
     let b = c.getBoundingClientRect().bottom;
-    if (b > alt && c.classList.contains('kirp')) {
-      const sat = ([...c.children] as HTMLElement[]).filter((x) => x.tagName === 'DIV');
-      while (sat.length > 3 && b > alt) {
-        sat.pop()!.hidden = true;
+    if (b > bottomEdge && c.classList.contains('kirp')) {
+      const rows = ([...c.children] as HTMLElement[]).filter((x) => x.tagName === 'DIV');
+      while (rows.length > 3 && b > bottomEdge) {
+        rows.pop()!.hidden = true;
         b = c.getBoundingClientRect().bottom;
       }
-      if (b > alt) for (const x of c.children as HTMLCollectionOf<HTMLElement>) x.hidden = false;
+      if (b > bottomEdge) for (const x of c.children as HTMLCollectionOf<HTMLElement>) x.hidden = false;
     }
-    if (b > alt) c.hidden = true;
+    if (b > bottomEdge) c.hidden = true;
     else {
       n++;
-      son = b;
+      contentEnd = b;
     }
   }
-  const lsH = ls.reduce((t, c) => t + c.offsetHeight, 0);
-  ls.forEach((c, i) => {
+  const listsHeight = lists.reduce((t, c) => t + c.offsetHeight, 0);
+  lists.forEach((c, i) => {
     c.style.flex = '';
     c.scrollTop = st[i];
   });
   // newly shown blocks appear in turn; their bars fill (does not replay when the same number of blocks is rewritten)
-  const gor = ([...ek.children] as HTMLElement[]).filter((c) => !c.hidden && c.offsetHeight);
+  const visible = ([...extra.children] as HTMLElement[]).filter((c) => !c.hidden && c.offsetHeight);
   if (K.dataset.anim !== 'off')
-    gor.slice(ek._n || 0).forEach((c, i) => {
+    visible.slice(extra._n || 0).forEach((c, i) => {
       const o = { duration: 420, delay: i * 90, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' as const };
       c.animate(
         [
@@ -70,53 +70,53 @@ export function ekSig(k: HTMLElement) {
         if (!b.closest('.gIsik'))
           b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { ...o, duration: 700, delay: o.delay + 120 });
     });
-  ek._n = gor.length;
+  extra._n = visible.length;
   // on a card with a list the extra takes only as much as the fitting blocks (+5: focus ring of the button below). Grow ratio instead of fixed px:
   // with a basis of 0 the card's minimum size does not grow; when the card shrinks later (another card opened) it is measured again
-  if (!n) ek.style.flex = '0 0 0px';
-  else if (ls.length) {
-    const ger = Math.ceil(Math.min(son - ust + 5, alt - ust)),
-      bos = alt - ust + lsH;
-    ek.style.flex = `${ger} 1 0px`;
-    ls.forEach((c) => (c.style.flex = `${Math.max(0, bos - ger) / ls.length} 1 0px`));
+  if (!n) extra.style.flex = '0 0 0px';
+  else if (lists.length) {
+    const needed = Math.ceil(Math.min(contentEnd - topEdge + 5, bottomEdge - topEdge)),
+      room = bottomEdge - topEdge + listsHeight;
+    extra.style.flex = `${needed} 1 0px`;
+    lists.forEach((c) => (c.style.flex = `${Math.max(0, room - needed) / lists.length} 1 0px`));
   }
 }
-export function ekTazele(sec: string) {
-  const k = $(sec)?.closest<HTMLElement>('[data-kart]');
-  if (k) ekSig(k);
+export function refreshExtra(selector: string) {
+  const k = $(selector)?.closest<HTMLElement>('[data-kart]');
+  if (k) fitExtra(k);
 }
-export function ekYaz(sec: string, h: string) {
-  const e = $<ExtraEl>(sec);
+export function setHtml(selector: string, h: string) {
+  const e = $<ExtraEl>(selector);
   if (e && e._h !== h) {
     e._h = h;
     e.innerHTML = h;
-    ekTazele(sec);
+    refreshExtra(selector);
   }
 }
-export const haftaNo = (d: Date) => {
+export const weekNumber = (d: Date) => {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())),
     g = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - g);
   return Math.ceil((((t as DateN) - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
 };
-export const sureYaz = (ms: number) => {
+export const durationText = (ms: number) => {
   const m = Math.round(ms / 6e4);
   return m < 60 ? m + L(' min') : Math.floor(m / 60) + L(' h') + (m % 60 ? ' ' + (m % 60) + L(' min') : '');
 };
 // Bar chart of the last 7 days; o: {day: count}
-export function bar7(o: Record<string, number>, ad: string) {
+export function weekBars(o: Record<string, number>, name: string) {
   const g = [...Array(7)].map((_, k): [Date, number] => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + k);
       return [d, o[dayStr(d)] || 0];
     }),
-    en = Math.max(1, ...g.map((x) => x[1]));
+    max = Math.max(1, ...g.map((x) => x[1]));
   return (
-    `${L('<div class="bar7" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')} ${ad}">` +
+    `${L('<div class="bar7" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')} ${name}">` +
     g
       .map(
         ([d, n]) =>
-          `<span title="${d.toLocaleDateString(LOC, { weekday: 'long' })}: ${n} ${ad}"><b>${n || ''}</b><i style="height:${Math.max(3, (n / en) * 52)}px"></i>${d.toLocaleDateString(LOC, { weekday: 'narrow' })}</span>`,
+          `<span title="${d.toLocaleDateString(LOC, { weekday: 'long' })}: ${n} ${name}"><b>${n || ''}</b><i style="height:${Math.max(3, (n / max) * 52)}px"></i>${d.toLocaleDateString(LOC, { weekday: 'narrow' })}</span>`,
       )
       .join('') +
     '</div>'
@@ -125,52 +125,52 @@ export function bar7(o: Record<string, number>, ad: string) {
 // Clock extra: daylight bar and long date
 // Forecast times ("2026-11-21T07:12") are on the place's own clock: with the offset they become real moments, so another
 // city's daylight is right too. An older cache without the offset: our own clock, as before.
-export const yerAn = (w: Weather, t: string) =>
+export const placeInstant = (w: Weather, t: string) =>
   (w.utc_offset_seconds != null ? new Date(Date.parse(t + 'Z') - w.utc_offset_seconds * 1e3) : new Date(t)) as DateN;
-export const yerSaat = (w: Weather) => {
+export const placeTime = (w: Weather) => {
   const n = new Date();
   return w.utc_offset_seconds != null
     ? new Date(+n + w.utc_offset_seconds * 1e3).toISOString().slice(0, 13)
     : dayStr(n) + 'T' + pad2(n.getHours());
 }; // "2026-11-21T14" on the place's clock
-export const yerBugun = (w: Weather) => yerSaat(w).slice(0, 10);
+export const placeToday = (w: Weather) => placeTime(w).slice(0, 10);
 // the city the weather card shows, with its name (the main city's too, so every city looks the same)
-export const ustYer = () => {
-  const w = havaGoster();
+export const topPlace = () => {
+  const w = shownWeather();
   return { w, ad: String(w?.city || '') };
 };
-export function saatEk() {
+export function drawClockExtra() {
   const n = new Date() as DateN,
-    { w, ad } = ustYer(),
+    { w, ad: name } = topPlace(),
     d = w?.daily;
   let h = '';
-  const gd = (d?.sunrise?.[0] && yerAn(w, d.sunrise[0])) as DateN,
-    gb = (d?.sunset?.[0] && yerAn(w, d.sunset[0])) as DateN;
-  if (gd && d.sunrise![0].slice(0, 10) === yerBugun(w)) {
-    const p = Math.min(1, Math.max(0, (n - gd) / (gb - gd))),
-      ys = (d.sunrise![1] && yerAn(w, d.sunrise![1])) as DateN;
-    const yazi =
-      n < gd
-        ? L('Sunrise in ') + sureYaz(gd - n)
-        : n < gb
-          ? L('Sunset in ') + sureYaz(gb - n)
-          : ys > n
-            ? L('Sunrise in ') + sureYaz(ys - n)
+  const sunrise = (d?.sunrise?.[0] && placeInstant(w, d.sunrise[0])) as DateN,
+    sunset = (d?.sunset?.[0] && placeInstant(w, d.sunset[0])) as DateN;
+  if (sunrise && d.sunrise![0].slice(0, 10) === placeToday(w)) {
+    const p = Math.min(1, Math.max(0, (n - sunrise) / (sunset - sunrise))),
+      nextSunrise = (d.sunrise![1] && placeInstant(w, d.sunrise![1])) as DateN;
+    const text =
+      n < sunrise
+        ? L('Sunrise in ') + durationText(sunrise - n)
+        : n < sunset
+          ? L('Sunset in ') + durationText(sunset - n)
+          : nextSunrise > n
+            ? L('Sunrise in ') + durationText(nextSunrise - n)
             : L('The sun has set');
-    h += `${L('<div class="gIsik"><h3>Daylight · ')}${ad ? esc(ad) + ' · ' : ''}${sureYaz(gb - gd)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${formatTimeStr(d.sunrise![0].slice(11, 16))}</span><span>${yazi}</span><span>${formatTimeStr(d.sunset![0].slice(11, 16))}</span></div></div>`;
+    h += `${L('<div class="gIsik"><h3>Daylight · ')}${name ? esc(name) + ' · ' : ''}${durationText(sunset - sunrise)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${formatTimeStr(d.sunrise![0].slice(11, 16))}</span><span>${text}</span><span>${formatTimeStr(d.sunset![0].slice(11, 16))}</span></div></div>`;
   }
-  const y0 = new Date(n.getFullYear(), 0, 1) as DateN,
-    yg = Math.round(((new Date(n.getFullYear(), n.getMonth(), n.getDate()) as DateN) - y0) / 864e5) + 1,
-    yt = Math.round(((new Date(n.getFullYear() + 1, 0, 1) as DateN) - y0) / 864e5),
-    yp = Math.floor(((n - y0) / (yt * 864e5)) * 100);
-  h += `<div class="gTarih"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('Week {0} · day {1} of the year · ', haftaNo(n), yg)}${yt - yg}${Ln(' days left</small><div class="cizgi"><i style="width:', yt - yg, ' day left</small><div class="cizgi"><i style="width:')}${yp}${L('%"></i></div><div class="ekSat"><span>Year</span><span>')}${yp}${L('% complete</span></div></div>')}`;
-  ekYaz('#saatEk', h);
+  const yearStart = new Date(n.getFullYear(), 0, 1) as DateN,
+    dayOfYear = Math.round(((new Date(n.getFullYear(), n.getMonth(), n.getDate()) as DateN) - yearStart) / 864e5) + 1,
+    daysInYear = Math.round(((new Date(n.getFullYear() + 1, 0, 1) as DateN) - yearStart) / 864e5),
+    yearPct = Math.floor(((n - yearStart) / (daysInYear * 864e5)) * 100);
+  h += `<div class="gTarih"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('Week {0} · day {1} of the year · ', weekNumber(n), dayOfYear)}${daysInYear - dayOfYear}${Ln(' days left</small><div class="cizgi"><i style="width:', daysInYear - dayOfYear, ' day left</small><div class="cizgi"><i style="width:')}${yearPct}${L('%"></i></div><div class="ekSat"><span>Year</span><span>')}${yearPct}${L('% complete</span></div></div>')}`;
+  setHtml('#saatEk', h);
 }
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
-export function takvimEk() {
+export function drawCalendarExtra() {
   let h = '';
   if (ileri.length) {
-    const gizli = gizliT(),
+    const hidden = gizliT(),
       b = new Date();
     b.setHours(0, 0, 0, 0);
     const g = [...Array(7)]
@@ -178,16 +178,16 @@ export function takvimEk() {
         const d = new Date(b);
         d.setDate(d.getDate() + k);
         const t = dayStr(d),
-          ev = ileri
-            .filter((e) => e.start && !gizli.includes(e._t) && evGunde(e, t))
+          events = ileri
+            .filter((e) => e.start && !hidden.includes(e._t) && evGunde(e, t))
             .sort((x, y) => zaman(x) - zaman(y));
-        const y = ev.map((e) => (e.start.dateTime ? formatTime(zaman(e)) + ' ' : '') + etkAd(e)).join(' · ');
-        return ev.length
+        const y = events.map((e) => (e.start.dateTime ? formatTime(zaman(e)) + ' ' : '') + etkAd(e)).join(' · ');
+        return events.length
           ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</b><span title="${esc(y)}">${esc(y)}</span></div>`
           : '';
       })
       .join(''); // empty days are left out: a column of dashes takes space and says nothing
     if (g) h = L('<div class="yedi"><h3>Next 7 days</h3>') + g + '</div>';
   }
-  ekYaz('#takvimEk', h);
+  setHtml('#takvimEk', h);
 }

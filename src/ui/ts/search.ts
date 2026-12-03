@@ -17,13 +17,13 @@ import { setting, S, searchText, save } from './state';
 import { drawTasks, revealTask, taskTab } from './tasks';
 import { drawNotes, selectNote } from './notes';
 import { haftaOzet } from './summary';
-import { kareOlc, yerOlc } from './diagnostics';
+import { measureFrames, measureLayout } from './diagnostics';
 import { letterColor, openApp, addApps } from './apps';
 import { linkAc } from './links';
-import { temaGecis } from './theme';
+import { themeTransition } from './theme';
 import { ayarAc } from './settings';
 import { O } from './focus';
-import { formCiz, onemliEkle } from './eventdialog';
+import { drawEventForm, addSpecialDay } from './eventdialog';
 import { yaziKaydir } from './marquee';
 import { hepsi } from './load';
 
@@ -119,7 +119,7 @@ export function komutlar(): [string, string, () => unknown][] {
               setSecili(new Date());
               secili!.setHours(0, 0, 0, 0);
               izgara();
-              formCiz();
+              drawEventForm();
               $('#etkAd')?.focus();
             })
           : toast(L('Connect Google Calendar first')),
@@ -127,7 +127,7 @@ export function komutlar(): [string, string, () => unknown][] {
     [
       L('Add important date'),
       L('birthday anniversary'),
-      () => (gBagli ? onemliEkle() : toast(L('Connect Google Calendar first'))),
+      () => (gBagli ? addSpecialDay() : toast(L('Connect Google Calendar first'))),
     ],
     [L('Add app'), L('game shortcut'), () => addApps()],
     [L('Go to today'), L('calendar today'), () => ayGit(0)],
@@ -137,7 +137,7 @@ export function komutlar(): [string, string, () => unknown][] {
       () => {
         S.tema = koyu ? '' : 'dark';
         const k = $('#ara').getBoundingClientRect();
-        temaGecis(k.left + k.width / 2, k.top + k.height / 2);
+        themeTransition(k.left + k.width / 2, k.top + k.height / 2);
         save();
       },
     ],
@@ -146,7 +146,7 @@ export function komutlar(): [string, string, () => unknown][] {
       L('glass theme skin'),
       () => {
         S.ayar.cam = !setting('cam');
-        temaGecis();
+        themeTransition();
         save();
       },
     ],
@@ -154,8 +154,8 @@ export function komutlar(): [string, string, () => unknown][] {
     [L('Weekly summary'), L('summary week report stats'), () => haftaOzet()],
     ...((setting('gelistirici')
       ? [
-          [L('Measure the frame rate'), L('fps animation stutter developer'), () => kareOlc()],
-          [L('Check the layout'), L('card overlap developer'), () => yerOlc()],
+          [L('Measure the frame rate'), L('fps animation stutter developer'), () => measureFrames()],
+          [L('Check the layout'), L('card overlap developer'), () => measureLayout()],
         ]
       : []) as [string, string, () => unknown][]),
     [L('Settings'), L('settings options'), () => ayarAc()],

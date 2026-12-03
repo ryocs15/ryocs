@@ -52,16 +52,16 @@ await bek(300);
 const adY = () => [q('.hvAd').firstChild?.textContent, q('.hvAd small')?.textContent ?? null, q('.hvAd').title];
 esit('title: city and region', adY(), ['Köyceğiz', 'Muğla', 'Köyceğiz, Muğla']);
 {
-  const b0 = R.havaV.region;
-  R.havaV.region = '';
-  R.havaCiz();
+  const b0 = R.weatherData.region;
+  R.weatherData.region = '';
+  R.drawWeather();
   esit('title: no region', adY(), ['Köyceğiz', null, 'Köyceğiz']);
-  R.havaV.region = b0;
-  R.havaCiz();
+  R.weatherData.region = b0;
+  R.drawWeather();
 }
 
 // two places share a name: the picker asks (in its own dialog)
-const is = R.sehirlerKaydet('Yeşilova, Ankara, Yokyer');
+const is = R.saveCities('Yeşilova, Ankara, Yokyer');
 await bek(400);
 esit(
   'picker: question',
@@ -82,25 +82,25 @@ esit(
   [...document.querySelectorAll('#hava .hvSehir button')].map((b) => b.textContent),
   ['Köyceğiz', 'Yeşilova', 'Ankara'],
 );
-const alan = R.sehirler().map(R.yerEtiket).join(', ');
+const alan = R.extraCities().map(R.placeLabel).join(', ');
 esit('settings field shows regions', alan, 'Yeşilova (Tufanbeyli / Adana), Ankara');
 
 // saving the same text again asks nothing; "Name (region)" narrows without a question
 istek.length = 0;
 const once = JSON.stringify(R.S.ayar.sehirler);
-await R.sehirlerKaydet(alan);
+await R.saveCities(alan);
 esit(
   'unchanged entries: no new search',
   [istek.filter((x: any) => x.includes('sehir_ara')).length, JSON.stringify(R.S.ayar.sehirler) === once],
   [0, true],
 );
-await R.sehirlerKaydet('Yeşilova (Burdur)');
+await R.saveCities('Yeşilova (Burdur)');
 esit(
   'region hint narrows',
   [R.S.ayar.sehirler, q('#sor2').open],
   [[{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }], false],
 );
-await R.sehirlerKaydet('köyceğiz, YEŞİLOVA (burdur), Yeşilova (Burdur)');
+await R.saveCities('köyceğiz, YEŞİLOVA (burdur), Yeşilova (Burdur)');
 esit(
   'main city and duplicates skipped',
   R.S.ayar.sehirler.map((y: any) => y.bolge),
@@ -109,7 +109,7 @@ esit(
 
 // older saves keep a plain name
 R.S.ayar.sehirler = ['Ankara'];
-await R.havaDiger(true);
+await R.loadOtherWeather(true);
 esit(
   'older save: name string still works',
   [...document.querySelectorAll('#hava .hvSehir button')].map((b) => b.textContent),
@@ -117,7 +117,7 @@ esit(
 );
 
 // main city through the picker
-const m = R.sehirKaydet('Yeşilova');
+const m = R.saveCity('Yeşilova');
 await bek(400);
 q('#sor2 select').value = '0';
 q('#sor2 form').requestSubmit();
@@ -126,11 +126,11 @@ esit('main city saved with its place', cfg, { place: Y[0] });
 
 // switching cities: the card is not rebuilt, one slide-in, no number pop
 R.S.ayar.anim = true;
-R.ayarUygula();
+R.applySettings();
 R.S.ayar.sehirler = [{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }];
-R.set({ havaC: {} });
-R.set({ havaSehir: '' });
-await R.havaDiger(true);
+R.set({ weatherCache: {} });
+R.set({ weatherCity: '' });
+await R.loadOtherWeather(true);
 await bek(900);
 const el = q('#hava'),
   h2 = el.querySelector('h2'),
@@ -172,7 +172,7 @@ esit('switch: no number pop', pop, 0);
 dogru('switch: top line follows', q('#gunOzet').textContent.includes('Yeşilova 38°'));
 dogru(
   'switch: sunrise follows',
-  !R.havaC['37.5,29.75'].v.daily?.sunrise?.[0] || q('#gunes span').title.endsWith(' · Yeşilova'),
+  !R.weatherCache['37.5,29.75'].v.daily?.sunrise?.[0] || q('#gunes span').title.endsWith(' · Yeşilova'),
 );
 const n0 = q('#gunOzet').getAnimations().length; // headless: the timeline may not advance, so earlier fades can still be listed
 el.querySelector('.hvSehir [data-hs=""]').click();
@@ -197,14 +197,17 @@ dogru('next ticks: no new fade', q('#gunOzet').getAnimations().length <= n1); //
 // forecast times are the place's own clock
 esit(
   'place time → moment',
-  [R.yerAn({ utc_offset_seconds: 3600 }, '2026-11-21T08:00').toISOString(), +R.yerAn({}, '2026-11-21T08:00')],
+  [
+    R.placeInstant({ utc_offset_seconds: 3600 }, '2026-11-21T08:00').toISOString(),
+    +R.placeInstant({}, '2026-11-21T08:00'),
+  ],
   ['2026-11-21T07:00:00.000Z', +new Date('2026-11-21T08:00')],
 );
 
 // a city not loaded yet: only it is fetched, its button shows loading, extra clicks are ignored
 R.S.ayar.sehirler.push({ ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 });
-delete R.havaC['38.2,36.2'];
-R.havaCiz();
+delete R.weatherCache['38.2,36.2'];
+R.drawWeather();
 istek.length = 0;
 const c2 = el.querySelector('[data-hs="38.2,36.2"]');
 c2.click();
@@ -212,7 +215,7 @@ await bek(40);
 dogru('loading state', c2.classList.contains('yuk'));
 c2.click();
 await bek(400);
-esit('after loading', [R.havaSehir, c2.classList.contains('yuk'), istek.length], ['38.2,36.2', false, 1]);
+esit('after loading', [R.weatherCity, c2.classList.contains('yuk'), istek.length], ['38.2,36.2', false, 1]);
 
 // the picker opens above the card settings, which stay open
 R.kartAyar('hava');
@@ -234,11 +237,17 @@ esit(
 // 1.1.6: night icons, another time zone's hours, "rain today" wording
 esit(
   'night: moon for clear and partly cloudy, older data: sun',
-  [R.havaTur(0, true), R.havaTur(2, true), R.havaTur(3, true), R.havaTur(0, false), R.havaTur(0, undefined)],
+  [
+    R.weatherKind(0, true),
+    R.weatherKind(2, true),
+    R.weatherKind(3, true),
+    R.weatherKind(0, false),
+    R.weatherKind(0, undefined),
+  ],
   ['ay', 'ayBulut', 'bulut', 'gunes', 'gunes'],
 );
 {
-  const w = JSON.parse(JSON.stringify(R.havaV)),
+  const w = JSON.parse(JSON.stringify(R.weatherData)),
     n = new Date(),
     saat = (x: any) => new Date(+n + x * 1e3).toISOString().slice(0, 13);
   w.utc_offset_seconds = -5 * 3600;
@@ -256,11 +265,11 @@ esit(
     is_day: Array(30).fill(0),
   };
   w.daily.precipitation_probability_max[0] = 70;
-  R.havaC['ny'] = { t: Date.now(), v: w };
+  R.weatherCache['ny'] = { t: Date.now(), v: w };
   R.S.ayar.sehirler = [{ ad: 'New York', lat: 40.7, lon: -74 }];
-  R.set({ havaSehir: 'ny' });
+  R.set({ weatherCity: 'ny' });
   R.S.ayar.havaGun = false;
-  R.havaCiz();
+  R.drawWeather();
   await bek(50);
   const ilk = q('#hava .saatlik div:nth-child(2) small').textContent;
   esit(
@@ -272,8 +281,8 @@ esit(
   );
   dogru('night hours: moon icons', !!q('#hava .saatlik svg.hi-ay'));
   dogru('rain wording: today', q('#hava .now .m').textContent.includes('rain today 70'));
-  R.set({ havaSehir: '' });
-  R.havaCiz();
+  R.set({ weatherCity: '' });
+  R.drawWeather();
 }
 
 // 1.1.14: a city saved by name only (Köyceğiz: Şırnak's came first) is asked once; a saved place is not
@@ -289,7 +298,7 @@ esit(
       : p === '/api/config' && !a?.method
         ? { json: async () => ({ status: 'ok', data: g }) }
         : f1(p, a);
-  const k = R.konumDenetle();
+  const k = R.checkPlace();
   await bek(400);
   esit('name-only city: picker asks', q('#sor2 h1')?.textContent, 'Yeşilova: which one?');
   q('#sor2 select').value = '0';
@@ -310,12 +319,12 @@ esit(
   g = { city: 'Yeşilova', located: true };
   cfg = null;
   log.length = 0;
-  await R.konumDenetle();
+  await R.checkPlace();
   esit('saved place: nothing asked', [cfg, q('#sor2').open], [null, false]);
   esit('saved place: nothing logged', log, []);
   log.length = 0;
   R.set({ kilitli: true });
-  await R.konumDenetle();
+  await R.checkPlace();
   R.set({ kilitli: false });
   esit('locked: nothing logged', log, []);
   (window as any).fetch = f1;
@@ -323,12 +332,12 @@ esit(
 
 // the sun theme changes in the first tick of a new minute, even when second 0 was skipped
 {
-  const tg = R.temaGecis,
+  const tg = R.themeTransition,
     t0 = R.S.tema;
   let n = 0;
-  R.set({ temaGecis: () => n++ });
+  R.set({ themeTransition: () => n++ });
   R.S.tema = 'gunes';
-  const hedef = R.temaHedef(),
+  const hedef = R.targetTheme(),
     p0 = R.K.dataset.palet;
   R.K.dataset.palet = hedef + 'x';
   R.set({ sonDk: Math.floor(Date.now() / 6e4) - 1 });
@@ -336,7 +345,7 @@ esit(
   esit('sun theme: switched on a new minute', n, 1);
   R.tick();
   esit('sun theme: once a minute', n, 1);
-  R.set({ temaGecis: tg });
+  R.set({ themeTransition: tg });
   R.S.tema = t0;
   R.K.dataset.palet = p0;
 }
@@ -350,7 +359,7 @@ esit(
     return f1(p, a);
   };
   R.set({ kilitli: true });
-  await R.konumDenetle();
+  await R.checkPlace();
   R.set({ kilitli: false });
   (window as any).fetch = f1;
   esit('locked: city not asked', [n, q('#sor2').open], [0, false]);
@@ -359,7 +368,7 @@ esit(
 // an older weather answer that lands late does not replace the newer one (the city was just chosen)
 {
   const f1 = window.fetch,
-    v0 = R.havaV;
+    v0 = R.weatherData;
   let n = 0;
   (window as any).fetch = async (p: any, a: any) => {
     if (p.split('?')[0] !== '/api/weather') return f1(p, a);
@@ -370,14 +379,14 @@ esit(
     r.data.city = i ? 'Yeni' : 'Eski';
     return { json: async () => r };
   };
-  const a1 = R.hava(),
-    a2 = R.hava();
+  const a1 = R.loadWeather(),
+    a2 = R.loadWeather();
   await a1;
   await a2;
-  esit('late old answer ignored', R.havaV.city, 'Yeni');
+  esit('late old answer ignored', R.weatherData.city, 'Yeni');
   (window as any).fetch = f1;
-  R.set({ havaV: v0 });
-  R.havaCiz();
+  R.set({ weatherData: v0 });
+  R.drawWeather();
 }
 
 // first run: the welcome dialog comes, so the city is not asked on top of it (the default city is picked by the sort)
@@ -390,7 +399,7 @@ esit(
     return f1(p, a);
   };
   delete R.S.ayar.ad;
-  await R.konumDenetle();
+  await R.checkPlace();
   if (ad0 !== undefined) R.S.ayar.ad = ad0;
   (window as any).fetch = f1;
   esit('first run: city not asked', [n, q('#sor2').open], [0, false]);

@@ -2,12 +2,12 @@ import { $, DAYS_SHORT, ICONS, SVG, api, connectPrompt, esc, dayStr, saveCache, 
 import { alarmPencere } from './clock';
 import { tatilId } from './cardoptions';
 import { ileriAl } from './topbar';
-import { haftaNo, takvimEk } from './extras';
+import { weekNumber, drawCalendarExtra } from './extras';
 import { setting, S, save } from './state';
 import { takvimAyarCiz } from './settings';
 import { kartAcik } from './cards';
-import { renk, simge, tBilgi, tur } from './eventstyles';
-import { detay, formCiz } from './eventdialog';
+import { eventColor, eventIcon, calendarInfo, eventKind } from './eventstyles';
+import { eventDetails, drawEventForm } from './eventdialog';
 import { setters } from './test';
 import type { CalData, CalEvent, CalInfo, DateN, Reply } from './types';
 // Opens the event's month in the calendar and shows its details
@@ -17,7 +17,7 @@ export async function etkinlikAc(e: CalEvent) {
   secili = null;
   await takvim();
   const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);
-  if (i >= 0) detay(i);
+  if (i >= 0) eventDetails(i);
 }
 
 // Calendar (month / week view)
@@ -109,10 +109,10 @@ export const gizliT = (): string[] => {
 };
 // Icon + title; age / anniversary year for birthdays and anniversaries added in RYOCS
 export function etkAd(e: CalEvent) {
-  const t = tur(e),
+  const t = eventKind(e),
     y = +(e.extendedProperties?.private?.yil as string),
     yil = zaman(e).getFullYear();
-  const sm = simge(e);
+  const sm = eventIcon(e);
   let s = (sm ? sm + ' ' : '') + (e.summary || L('(untitled)'));
   if (y && y < yil)
     s +=
@@ -175,7 +175,7 @@ export function izgara() {
             .map((e, i) =>
               !evGunde(e, t)
                 ? ''
-                : `<button class="ec" data-e="${i}" style="--c:${esc(renk(e))}" title="${esc(etkAd(e))}">${e.start.dateTime ? formatTime(zaman(e)) + ' ' : ''}${esc(etkAd(e))}</button>`,
+                : `<button class="ec" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(etkAd(e))}">${e.start.dateTime ? formatTime(zaman(e)) + ' ' : ''}${esc(etkAd(e))}</button>`,
             )
             .join('') +
           '</div>'
@@ -204,7 +204,7 @@ export function izgara() {
       bant = ev.find(([e]) => gunleri(e).length > 1)?.[0];
     const nk = tekler.length
       ? '<span class="nk">' +
-        [...new Set(tekler.map(([e]) => renk(e)))]
+        [...new Set(tekler.map(([e]) => eventColor(e)))]
           .slice(0, 3)
           .map((c) => `<span style="--c:${c}"></span>`)
           .join('') +
@@ -218,7 +218,7 @@ export function izgara() {
         bb = g[0] === t,
         bs = g.at(-1) === t;
       sinif += 'bant ' + (bb ? 'bb ' : '') + (bs ? 'bs ' : '') + (sut === 0 ? 'sb ' : '') + (sut === 6 ? 'ss' : '');
-      stil = ` style="--bc:${renk(bant)}"`;
+      stil = ` style="--bc:${eventColor(bant)}"`;
       if (!tekler.length && (bb || bs) && g.length > 1) {
         sinif += ' et';
         etiket = bb ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
@@ -227,7 +227,7 @@ export function izgara() {
     // on a wide card: week number at the start of a row, the first event's name in the cell (shown via CSS)
     const hf =
         sut === 0 || k === 1
-          ? ` data-hf="${haftaNo(new Date(y, m, k + ((sut === 0 && !HB()) as unknown as number)))}"`
+          ? ` data-hf="${weekNumber(new Date(y, m, k + ((sut === 0 && !HB()) as unknown as number)))}"`
           : '',
       ad =
         tekler[0] && !etiket
@@ -331,15 +331,15 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
     (liste
       .map(
         ([e, i]) =>
-          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(renk(e))}"></span><span title="${esc(etkAd(e))}${tBilgi(e).name ? ' · ' + esc(tBilgi(e).name) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + formatTime(zaman(e)) : '')}</small></div>`,
+          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(etkAd(e))}${calendarInfo(e).name ? ' · ' + esc(calendarInfo(e).name) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + formatTime(zaman(e)) : '')}</small></div>`,
       )
       .join('') ||
       '<p class="m">' +
         (gorunum === 'ay' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
         '</p>');
-  formCiz();
+  drawEventForm();
   $('#etk')!.insertAdjacentHTML('afterend', '<div id="takvimEk"></div>');
-  takvimEk(); // the 7 days sit right below the form: they do not disappear when the form opens; if space is short the list scrolls
+  drawCalendarExtra(); // the 7 days sit right below the form: they do not disappear when the form opens; if space is short the list scrolls
   if ($('#ayarlar').open) takvimAyarCiz();
 }
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
@@ -381,11 +381,11 @@ export function initCalendar() {
   $('#grid').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t],[data-e]');
     if (!b) return;
-    if (b.dataset.e !== undefined) return detay(+b.dataset.e);
+    if (b.dataset.e !== undefined) return eventDetails(+b.dataset.e);
     if (!gBagli) return toast(L('Connect Google Calendar first to add events'));
     secili = new Date(b.dataset.t + 'T00:00');
     izgara();
-    formCiz();
+    drawEventForm();
     $('#etkAd')!.focus();
   };
   $('#geri').onclick = () => ayGit(-1);

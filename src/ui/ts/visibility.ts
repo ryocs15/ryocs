@@ -3,10 +3,10 @@ import { kapat } from './dialog';
 import { kilitle } from './profile';
 import { setSonDk, tick } from './clock';
 import { setUstSon } from './topbar';
-import { saatEk, takvimEk } from './extras';
+import { drawClockExtra, drawCalendarExtra } from './extras';
 import { setting, S, saveNow } from './state';
 import { noteInfo } from './notes';
-import { arkaYenile } from './background';
+import { refreshBackground } from './background';
 import { spotify } from './spotify';
 import { haber, haberCiz, haberK, hbIsle } from './news';
 import { sistem } from './system';
@@ -39,7 +39,7 @@ export const bostaDenetle = () => {
 };
 export function gizlendi(g: boolean) {
   gorunmez = g;
-  if (g) arkaYenile();
+  if (g) refreshBackground();
   if (!g) {
     sonGirdi = Date.now();
     bosta = false;
@@ -49,8 +49,8 @@ export function gizlendi(g: boolean) {
     setUstSon('');
     setSonDk(-1);
     tick();
-    saatEk();
-    takvimEk();
+    drawClockExtra();
+    drawCalendarExtra();
     noteInfo();
     hbIsle(haberK());
     haberCiz();
@@ -65,7 +65,7 @@ export function gizlendi(g: boolean) {
 export function kapandi() {
   gorunmez = true;
   uykuYaz();
-  arkaYenile();
+  refreshBackground();
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) kapat(d);
   if (S && !setting('tepsiBilgi')) {
     S.ayar.tepsiBilgi = true;

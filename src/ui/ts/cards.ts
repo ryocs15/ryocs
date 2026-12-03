@@ -4,14 +4,14 @@ import { pencere } from './dialog';
 import { saatYuz, tick } from './clock';
 import { KART_AD, KART_AYAR, type CardSetting } from './cardoptions';
 import { setUstSon, ustCiz } from './topbar';
-import { ekSig } from './extras';
+import { fitExtra } from './extras';
 import { setGorunum, setSecili, takvim, takvimYenile } from './calendar';
-import { hava, havaCiz, havaV, setHavaSerit } from './weather';
-import { listedenSec, sehirKaydet, sehirler, sehirlerKaydet, setHavaC, yerEtiket } from './places';
+import { loadWeather, drawWeather, weatherData, setWeatherStrip } from './weather';
+import { pickPlace, saveCity, extraCities, saveCities, setWeatherCache, placeLabel } from './places';
 import { setting, S, save } from './state';
 import { drawTasks } from './tasks';
 import { filterApps } from './apps';
-import { ayarUygula } from './theme';
+import { applySettings } from './theme';
 import { O, odakCiz, odakIstat, setO, sure, uzunDk } from './focus';
 import { spotify } from './spotify';
 import { haber, haberCiz } from './news';
@@ -20,8 +20,8 @@ import { sistem } from './system';
 import { ekranAyar } from './screentime';
 import { panoAyar } from './clipboard';
 import { mail } from './mail';
-import { boyutla } from './layout';
-import { kaydirarak } from './drag';
+import { sizeCards } from './layout';
+import { withSlide } from './drag';
 export const kartGizli = (el: HTMLElement, id: string) => (el.dataset.gizle || '').split(' ').includes(id);
 export function kartAyarUygula() {
   for (const el of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
@@ -36,9 +36,9 @@ export function kartAc(k: string, on: boolean) {
   on ? l.delete(k) : l.add(k);
   S.ayar.kartKapali = [...l];
   save();
-  kaydirarak(() => {
+  withSlide(() => {
     kartAyarUygula();
-    boyutla();
+    sizeCards();
   });
   if (on && k === 'haber') haber(true);
   if (on && k === 'spotify') spotify();
@@ -66,8 +66,8 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
     setUstSon('');
     tick();
     drawTasks();
-    setHavaSerit('');
-    havaCiz();
+    setWeatherStrip('');
+    drawWeather();
     $('#grid').dataset.ay = '';
     takvim();
   },
@@ -77,10 +77,10 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
     takvim();
   },
   birim: () => {
-    setHavaC({});
+    setWeatherCache({});
     setCachedWeather(null);
     saveCache();
-    hava();
+    loadWeather();
   },
   tatil: () => takvimYenile(),
   saatModel: () => {
@@ -97,10 +97,10 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
     setSecili(null);
     takvim();
   },
-  uygBoyut: () => ayarUygula(),
+  uygBoyut: () => applySettings(),
   bitenGizle: () => drawTasks(),
   notYazi: () => kartAyarUygula(),
-  havaGun: () => havaCiz(),
+  havaGun: () => drawWeather(),
   hedef: () => odakIstat(),
   haberKat: () => {
     $('#haberler').scrollTop = 0;
@@ -137,11 +137,11 @@ export function kartAyar(k: string) {
     gz = setting('kartGizle')?.[k] || [],
     deger = (key: string, vars: unknown): unknown =>
       key === 'sehir'
-        ? havaV
-          ? yerEtiket({ ad: havaV.city, bolge: havaV.region })
+        ? weatherData
+          ? placeLabel({ ad: weatherData.city, bolge: weatherData.region })
           : ''
         : key === 'sehirler'
-          ? sehirler().map(yerEtiket).join(', ')
+          ? extraCities().map(placeLabel).join(', ')
           : (setting(key as keyof Settings) ?? vars);
   const sat = ([key, ad, tur, sec, vars]: CardSetting) => {
     const v = deger(key, vars),
@@ -184,14 +184,14 @@ export function kartAyar(k: string) {
       (S.ayar as Record<string, unknown>)[key] = v;
       save();
       KART_SONRA[key]?.(v);
-      ekSig(kart!);
+      fitExtra(kart!);
     };
   d.onclick = (e) => {
     const ls = (e.target as Element).closest<HTMLElement>('[data-liste]');
     if (ls) {
       const key = ls.dataset.liste,
         x = d.querySelector<HTMLInputElement>(`input[data-a="${key}"]`)!;
-      return listedenSec(key === 'sehirler').then(() => {
+      return pickPlace(key === 'sehirler').then(() => {
         x.value = deger(key!, '') as string;
       });
     }
@@ -216,7 +216,7 @@ export function kartAyar(k: string) {
         filterApps();
       }
       if (k === 'haber') haber();
-      ekSig(kart!);
+      fitExtra(kart!);
       return;
     }
     if (b.classList.contains('sw')) {
@@ -232,7 +232,7 @@ export function kartAyar(k: string) {
       key = x.dataset.a;
     if (!key) return;
     if (key === 'sehir' || key === 'sehirler')
-      return (key === 'sehir' ? sehirKaydet(x.value.trim()) : sehirlerKaydet(x.value)).then(() => {
+      return (key === 'sehir' ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
         x.value = deger(key, '') as string;
       });
     if (x.type === 'number') {

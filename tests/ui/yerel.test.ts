@@ -66,7 +66,7 @@ delete R.S.ayar.haftaBasi;
 
 // units: °F, mph, inch in en-US; the request asks for them and the labels follow the data
 istek.length = 0;
-await R.hava();
+await R.loadWeather();
 dogru(
   'weather asked in °F',
   istek.some((x: any) => x.startsWith('/api/weather?unit=f ')),
@@ -75,7 +75,7 @@ dogru('mph shown', q('#hava .now').textContent.includes('6 mph'));
 dogru('inch shown', q('#havaEk')?.textContent.includes('0.01 in') ?? true);
 R.S.ayar.birim = 'c';
 istek.length = 0;
-await R.hava();
+await R.loadWeather();
 dogru(
   'metric when chosen',
   istek.some((x: any) => x.startsWith('/api/weather ')) && q('#hava .now').textContent.includes('km/h'),
