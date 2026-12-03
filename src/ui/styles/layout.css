@@ -76,7 +76,7 @@ main {
 :root[data-kart-yuk='icerik'] #not {
   min-height: 12em;
 }
-/* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; ekSig hides a block that does not fit */
+/* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; fitExtra hides a block that does not fit */
 .ek {
   flex: 1 1 0;
   min-height: 0;

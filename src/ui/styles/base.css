@@ -126,7 +126,7 @@
   --ma: #8db5dd;
   color-scheme: dark;
 }
-/* Themes: the rules are generated from the TEMALAR table in <head>. --yeT: the theme's suggested accent, --pk: the colour background patterns
+/* Themes: the rules are generated from the THEMES table in <head>. --yeT: the theme's suggested accent, --pk: the colour background patterns
    lean towards (r g b), --cz: background in the glass look */
 :root {
   --yeT: #8fb996;
