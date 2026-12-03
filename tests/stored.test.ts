@@ -154,6 +154,24 @@ assert.deepStrictEqual(Object.keys(cachePage), ['upcoming', 'calendarReplies', '
 same(cachePage.weather.v, { city: 'Muğla', region: '', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 }, current: { time: 't', temperature_2m: 1 } }, 'cached weather');
 for (const v of [null, {}, { sp: null, tCache: null, hava: 3 }, { tCache: [null, ['k'], 5, ['k', null]] }]) same(cacheToStored(cacheFromStored(v)), v, 'onbellek.json: odd content');
 
+// two names swapped in SHAPE undo each other on save: the pairs must be those of docs/DATA.md
+const data = fs.readFileSync(__dirname + '/../docs/DATA.md', 'utf8'), pairsOf = (row:any) => [...row.matchAll(/`(\w+)` = `(\w+)`/g)].map((m:any) => [m[1], m[2]]);
+const rowOf = (label:any) => { const r = data.split(/\r?\n/).filter((x:any) => x.startsWith('| ' + label) && x.includes('` = `')); assert.strictEqual(r.length, 1, 'DATA.md: ' + label); return r[0].slice(r[0].indexOf('|', 2)); };
+const at = (path:any, v:any) => path.split('.').filter(Boolean).reduceRight((x:any, k:any) => (k === '0' ? [x] : { [k]: x }), v);
+const leaf = (v:any):any => { const k = Object.keys(v); return k.length === 1 && v[k[0]] && typeof v[k[0]] === 'object' ? leaf(v[k[0]]) : v; };
+const PLACES:any = { 'top level': '', '`ayar` (': 'ayar', '`pin`': 'ayar.pin', '`yerlesim`': 'ayar.yerlesim', '`stil`': 'ayar.stil', 'a task': 'todos.0', 'a subtask': 'todos.0.alt.0', 'a note': 'notlar.0', 'a quick link': 'links.0', 'an app': 'uygulamalar.0', 'a habit': 'aliskanlik.0', 'an alarm': 'alarmlar.0', 'a countdown': 'sayimlar.0', 'a finished round': 'odakLog.0', 'a saved story': 'haberKayit.0', 'a saved layout': 'ayar.yerYedek.0', 'an event style': 'ayar.stil.tur.x', 'a currency alert': 'ayar.kurAlarm.USD', 'a place': 'ayar.sehirler.0' };
+for (const label in PLACES) {
+  const pairs = pairsOf(rowOf(label));
+  assert(pairs.length, label);
+  // numbers: a word that has a translation would change
+  assert.deepStrictEqual(leaf(fromStored(at(PLACES[label], Object.fromEntries(pairs.map(([s]:any, i:any) => [s, i]))))), Object.fromEntries(pairs.map(([, en]:any, i:any) => [en, i])), 'DATA.md and SHAPE: ' + label);
+}
+for (const f of ['tek', 'gorunum', 'haftaBasi', 'tatil', 'uygBoyut', 'kartYuk', 'kurTur', 'altinBirim', 'kisayol', 'arka', 'saatModel', 'tema']) {
+  const row = data.split(/\r?\n/).filter((x:any) => x.startsWith('| `' + f + '`') && x.includes('` = `'));
+  const words = pairsOf(row[row.length - 1].slice(row[row.length - 1].indexOf('|', 2)));
+  for (const [s, en] of words) assert.strictEqual(Object.values(leaf(fromStored(at(f === 'tema' ? '' : f === 'tek' ? 'todos.0' : 'ayar', { [f]: s }))))[0], en, 'DATA.md and SHAPE: ' + f);
+}
+
 // the page loads and saves only through the translation
 const calls = Object.entries(code).flatMap(([f, c]:any) => c.split('\n').filter((l:any) => l.includes('/api/state')).map((l:any) => f + ' ' + l.trim()));
 assert(/api\(\s*"\/api\/cache",\s*cacheToStored\(/.test(code['core.ts']) && code['core.ts'].includes('o = cacheFromStored(o)'), 'core.ts: the cache');
