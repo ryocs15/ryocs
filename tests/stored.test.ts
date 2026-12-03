@@ -56,6 +56,8 @@ const cut = (start:any) => { const i = all.indexOf(start); assert(i >= 0, start)
 class FixedDate extends Date { static now() { return new Date(2026, 11, 2, 12).getTime(); } }
 const normal = new Function('Date', "const L=en=>en,pad2=n=>String(n).padStart(2,'0');" + cut('const dayStr =') + cut('const DATA_VERSION =') + cut('function normal(') + ';return normal')(FixedDate);
 const dir = __dirname + '/fixtures/', read = (f:any) => JSON.parse(fs.readFileSync(dir + f, 'utf8'));
+// normal() of the released 1.2.5, with the same date
+const normal125 = new Function('Date', fs.readFileSync(dir + 'v1.2.5/normal.js', 'utf8'))(FixedDate);
 const keyCount = (v:any):number => v && typeof v === 'object' ? Object.entries(v).reduce((n, [, x]) => n + 1 + keyCount(x), 0) : 0;
 for (const f of fs.readdirSync(dir).filter((f:any) => f.endsWith('.json'))) {
   same(toStored(fromStored(read(f))), read(f), f + ': load then save');
@@ -63,6 +65,7 @@ for (const f of fs.readdirSync(dir).filter((f:any) => f.endsWith('.json'))) {
   same(toStored(n), read('normal/' + f), f + ': normal()');
   assert.strictEqual(keyCount(toStored(n)), keyCount(n), f + ': two names of the page are saved under one stored name');
   same(n, kept, f + ': save changed the state');
+  same(normal125(toStored(n)), normal125(read(f)), f + ': version 1.2.5 opens what this version saves as it opens the old file');
 }
 
 // after loading, the full example has exactly the fields of types.ts, at every level: a name changed in only one of SHAPE and types.ts shows here

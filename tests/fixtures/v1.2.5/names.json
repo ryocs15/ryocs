@@ -1,0 +1,369 @@
+{
+ "surum": 0,
+ "todos": {
+  "[]": {
+   "t": 0,
+   "d": 0,
+   "due": 0,
+   "p": 0,
+   "tek": [
+    "gun",
+    "isgunu",
+    "hafta",
+    "ay",
+    "g:"
+   ],
+   "ayGun": 0,
+   "n": 0,
+   "alt": {
+    "[]": {
+     "t": 0,
+     "d": 0
+    }
+   }
+  }
+ },
+ "notlar": {
+  "[]": {
+   "ad": 0,
+   "metin": 0,
+   "t": 0
+  }
+ },
+ "aktifNot": 0,
+ "links": {
+  "[]": {
+   "a": 0,
+   "u": 0
+  }
+ },
+ "uygulamalar": {
+  "[]": {
+   "ad": 0,
+   "yol": 0,
+   "simge": 0,
+   "n": 0,
+   "son": 0
+  }
+ },
+ "aliskanlik": {
+  "[]": {
+   "ad": 0,
+   "g": 0
+  }
+ },
+ "haberKayit": {
+  "[]": {
+   "l": 0,
+   "b": 0,
+   "k": 0,
+   "t": 0
+  }
+ },
+ "ayar": {
+  "ad": 0,
+  "foto": 0,
+  "pin": {
+   "tuz": 0,
+   "oz": 0
+  },
+  "dil": 0,
+  "tur": 0,
+  "saatBicim": [
+   "",
+   "h24",
+   "h12"
+  ],
+  "saat2": 0,
+  "saatModel": [
+   "sade",
+   "cizgi",
+   "nokta",
+   "rakam",
+   "klasik",
+   "dort",
+   "romen",
+   "romenDort",
+   "minimal",
+   "dijital",
+   "krom",
+   "gece",
+   "ahsap",
+   "cicek",
+   "istasyon",
+   "cam",
+   "gumus"
+  ],
+  "saniye": 0,
+  "temaGunduz": [
+   "",
+   "dark",
+   "kum",
+   "buz",
+   "adacayi",
+   "lavanta",
+   "gul",
+   "nane",
+   "seftali",
+   "kontrast",
+   "gece",
+   "orman",
+   "kahve",
+   "grafit",
+   "okyanus",
+   "erik"
+  ],
+  "temaGece": [
+   "",
+   "dark",
+   "kum",
+   "buz",
+   "adacayi",
+   "lavanta",
+   "gul",
+   "nane",
+   "seftali",
+   "kontrast",
+   "gece",
+   "orman",
+   "kahve",
+   "grafit",
+   "okyanus",
+   "erik"
+  ],
+  "vurgu": 0,
+  "arka": [
+   "",
+   "yok",
+   "isik",
+   "kabarcik",
+   "serit",
+   "aurora",
+   "geometri",
+   "dalga",
+   "yildiz",
+   "bokeh",
+   "lav",
+   "kar",
+   "ates",
+   "rastgele"
+  ],
+  "cam": 0,
+  "anim": 0,
+  "gorunum": [
+   "ay",
+   "hafta"
+  ],
+  "kartKapali": 0,
+  "kartBilinen": 0,
+  "kartGizle": 0,
+  "kartYuk": [
+   "icerik"
+  ],
+  "kartBoy": 0,
+  "kartMin": 0,
+  "sutunEn": {
+   "sol": 0,
+   "sag": 0
+  },
+  "yanOran": 0,
+  "yerlesim": {
+   "sol": 0,
+   "orta": 0,
+   "sag": 0
+  },
+  "yerYedek": {
+   "[]": {
+    "ad": 0,
+    "t": 0,
+    "v": {
+     "yerlesim": {
+      "sol": 0,
+      "orta": 0,
+      "sag": 0
+     },
+     "kartBoy": 0,
+     "sutunEn": {
+      "sol": 0,
+      "sag": 0
+     },
+     "yanOran": 0,
+     "kartMin": 0,
+     "kartKapali": 0,
+     "kartGizle": 0
+    }
+   }
+  },
+  "uygBoyut": [
+   "",
+   "kucuk",
+   "buyuk"
+  ],
+  "sehirler": {
+   "[]": {
+    "ad": 0,
+    "bolge": 0,
+    "lat": 0,
+    "lon": 0
+   }
+  },
+  "yerUlke": 0,
+  "birim": [
+   "",
+   "c",
+   "f"
+  ],
+  "havaGun": 0,
+  "haftaBasi": [
+   "",
+   "pzt",
+   "paz"
+  ],
+  "tatil": [
+   "",
+   "yok",
+   "turkish",
+   "usa",
+   "uk",
+   "canadian",
+   "australian",
+   "irish",
+   "new_zealand",
+   "indian",
+   "german",
+   "french",
+   "spain",
+   "italian",
+   "dutch",
+   "polish",
+   "swedish",
+   "japanese",
+   "brazilian"
+  ],
+  "gizliTakvim": 0,
+  "etk": 0,
+  "etkDk": 0,
+  "havaUyari": 0,
+  "havaAksam": 0,
+  "ozet": 0,
+  "haftaOzet": 0,
+  "rahatsiz": 0,
+  "stil": {
+   "tur": {
+    "*": {
+     "c": 0,
+     "i": 0,
+     "ad": 0
+    }
+   },
+   "ev": {
+    "*": {
+     "c": 0,
+     "i": 0,
+     "ad": 0
+    }
+   }
+  },
+  "mailHesap": 0,
+  "mailRenk": 0,
+  "mailBildir": 0,
+  "mailSayi": 0,
+  "ekranGizli": 0,
+  "ekranToplam": 0,
+  "ekranSinir": 0,
+  "ekranAd": 0,
+  "kurAlarm": {
+   "*": {
+    "y": 0,
+    "v": 0,
+    "b": 0,
+    "u": [
+     "gram",
+     "ons"
+    ]
+   }
+  },
+  "kurCevir": 0,
+  "kurListe": 0,
+  "kurTaban": 0,
+  "kurTur": [
+   "",
+   "al",
+   "ef"
+  ],
+  "kurDegisim": 0,
+  "altinBirim": [
+   "gram",
+   "ons"
+  ],
+  "gumus": 0,
+  "haberGizli": 0,
+  "haberKat": 0,
+  "haberKelime": 0,
+  "bitenGizle": 0,
+  "odakNe": 0,
+  "calisma": 0,
+  "mola": 0,
+  "calismaAd": 0,
+  "molaAd": 0,
+  "odakOto": 0,
+  "uzunMola": 0,
+  "uzunAralik": 0,
+  "hedef": 0,
+  "notYazi": [
+   "",
+   "kucuk",
+   "buyuk"
+  ],
+  "gelistirici": 0,
+  "kisayol": 0,
+  "tepsiBilgi": 0
+ },
+ "odak": 0,
+ "biten": 0,
+ "odakLog": {
+  "[]": {
+   "g": 0,
+   "dk": 0,
+   "ne": 0
+  }
+ },
+ "alarmlar": {
+  "[]": {
+   "s": 0,
+   "ad": 0,
+   "tekrar": 0,
+   "acik": 0
+  }
+ },
+ "sayimlar": {
+  "[]": {
+   "ad": 0,
+   "t": 0
+  }
+ },
+ "tema": [
+  "",
+  "dark",
+  "kum",
+  "buz",
+  "adacayi",
+  "lavanta",
+  "gul",
+  "nane",
+  "seftali",
+  "kontrast",
+  "gece",
+  "orman",
+  "kahve",
+  "grafit",
+  "okyanus",
+  "erik",
+  "auto",
+  "gunes"
+ ],
+ "ozet": 0,
+ "haftaOzet": 0,
+ "havaUyari": 0,
+ "havaAksam": 0
+}

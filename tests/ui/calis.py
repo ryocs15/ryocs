@@ -83,6 +83,8 @@ def sayfa(test, dil):
     s = s.replace('__DICT__', js(soz), 1)
     st, hv, ev, ks, hb = demo()
     fix = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(KOK, 'tests', 'fixtures', '*.json'))}
+    eski = os.path.join(KOK, 'tests', 'fixtures', 'v1.2.5')  # what the released 1.2.5 knows: names of data.json and its normal()
+    fix['v1.2.5'] = {'names': json.load(open(os.path.join(eski, 'names.json'), encoding='utf-8')), 'normal': open(os.path.join(eski, 'normal.js'), encoding='utf-8').read()}
     on = ("<script>window.HATA=[];addEventListener('error',e=>HATA.push(e.message+' @'+e.lineno));"
           f"try{{localStorage.dil='{dil}'}}catch{{}}"
           "window.fetch=async p=>({json:async()=>p==='/api/state'?{status:'ok',data:%s}:p.split('?')[0]==='/api/weather'?{status:'ok',data:%s}:p.startsWith('/api/calendar')?{status:'ok',data:{items:%s,calendars:[{id:'primary',name:'Ana',color:'#8fb996',writable:true}]}}:p==='/api/apps/desktop'?{status:'ok',data:%s}:p==='/api/apps/icons'?{status:'ok',data:{}}:p==='/api/news'?{status:'ok',data:%s}:p==='/api/apps/open'?{status:'ok'}:{status:'no_credentials'}});"
