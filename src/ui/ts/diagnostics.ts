@@ -40,7 +40,7 @@ export async function measureFrames() {
     ).getBattery?.();
     if (p) battery = ` · ${L('battery')} ${Math.round(p.level * 100)}%${p.charging ? L(' (charging)') : ''}`;
   } catch {}
-  const m = `${a.fps} fps (${L('longest frame')} ${a.long} ms) · ${L('background hidden')}: ${b.fps} fps (${b.long} ms) · ${L('glass')}: ${setting('cam') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.arka || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
+  const m = `${a.fps} fps (${L('longest frame')} ${a.long} ms) · ${L('background hidden')}: ${b.fps} fps (${b.long} ms) · ${L('glass')}: ${setting('glass') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.arka || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
   api('/api/log', { message: 'frames: ' + m });
   openWindow(
     `<div class="ic"><div class="dh"><h1>${L('Frame rate')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,
@@ -81,7 +81,7 @@ export function measureLayout() {
   );
 }
 export function notifyWeek(n = new Date()) {
-  if (!S || setting('haftaOzet') === false) return;
+  if (!S || setting('weekSummary') === false) return;
   let end: Date = mondayOf(n);
   end.setDate(end.getDate() + 6);
   end.setHours(20, 0, 0, 0); // this week's Sunday 20:00

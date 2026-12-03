@@ -74,15 +74,16 @@ export function normal(v: any): State {
   const s = +o.version || 0;
   if (s < 1) {
     // the second clock used to default to Warsaw: existing saves keep it, new installs start with it off
-    if (n.settings.saat2 === undefined && Object.keys(n.settings).length) n.settings.saat2 = 'Europe/Warsaw';
+    if (n.settings.secondClock === undefined && Object.keys(n.settings).length)
+      n.settings.secondClock = 'Europe/Warsaw';
   }
   n.version = Math.max(s, DATA_VERSION); // a save from a newer RYOCS keeps its number
   // a new card unknown to an old save is marked "closed" once; if the user opens it, it stays open
-  const knownCards = listOrEmpty(n.settings.kartBilinen),
+  const knownCards = listOrEmpty(n.settings.knownCards),
     newCards = ['kur', 'sistem', 'pano', 'mail', 'ekran'].filter((k) => !knownCards.includes(k));
   if (newCards.length) {
-    n.settings.kartKapali = [...new Set([...listOrEmpty(n.settings.kartKapali), ...newCards])];
-    n.settings.kartBilinen = [...knownCards, ...newCards];
+    n.settings.closedCards = [...new Set([...listOrEmpty(n.settings.closedCards), ...newCards])];
+    n.settings.knownCards = [...knownCards, ...newCards];
   }
   n.activeNote = Math.min(Math.max(0, +o.activeNote || 0), n.noteList.length - 1);
   const oldest = dayStr(new Date(Date.now() - 90 * 864e5));

@@ -34,9 +34,9 @@ let gunler = {
 try {
   localStorage.removeItem('ekranUyar');
 } catch {}
-delete R.S.settings.ekranSinir;
-delete R.S.settings.ekranGizli;
-delete R.S.settings.ekranToplam;
+delete R.S.settings.programLimits;
+delete R.S.settings.hiddenPrograms;
+delete R.S.settings.screenTimeLimit;
 dogru('closed by default for an older save', !R.cardOpen('ekran'));
 R.setCardOpen('ekran', true);
 await bek(200);
@@ -74,10 +74,10 @@ q(`#ekran [data-g="${dun}"]`).click();
 esit('back to today', [q('#ekran .ekTop small').textContent, satir().length], ['bugün', 6]);
 
 // hide a program: it leaves the list and the total
-R.S.settings.ekranGizli = ['Microsoft Edge'];
+R.S.settings.hiddenPrograms = ['Microsoft Edge'];
 R.drawScreenTime();
 esit('hidden program', [satir()[0], q('#ekran .ekTop b').textContent], ['Visual Studio Code2 sa 10 dk', '2 sa 41 dk']);
-delete R.S.settings.ekranGizli;
+delete R.S.settings.hiddenPrograms;
 
 // daily limit: passed → warning colour and one notification; the next poll does not repeat it
 R.saveAppLimit('Microsoft Edge', 120);
@@ -94,7 +94,7 @@ R.saveAppLimit('Microsoft Edge', 60);
 await bek(50);
 esit('new limit notifies again', bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, 2);
 R.saveAppLimit('Microsoft Edge', 0);
-esit('limit removed', [R.setting('ekranSinir'), satir()[0]], [{}, 'Microsoft Edge3 sa']);
+esit('limit removed', [R.setting('programLimits'), satir()[0]], [{}, 'Microsoft Edge3 sa']);
 // 10 minutes before a limit: one early notification, not repeated
 R.saveAppLimit('Microsoft Edge', 185);
 await R.pollScreenTime();
@@ -108,21 +108,21 @@ R.saveAppLimit('Microsoft Edge', 0);
 
 // hidden programs come back one by one, or all at once
 const menuBas = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t).click();
-R.S.settings.ekranGizli = ['A', 'B'];
+R.S.settings.hiddenPrograms = ['A', 'B'];
 R.drawScreenTime();
 R.showMenu(10, 10, R.hiddenAppItems());
 menuBas('Göster: A');
-esit('one comes back', R.setting('ekranGizli'), ['B']);
+esit('one comes back', R.setting('hiddenPrograms'), ['B']);
 R.showMenu(10, 10, R.hiddenAppItems());
 menuBas('Hepsini göster');
-esit('all come back', R.setting('ekranGizli'), undefined);
+esit('all come back', R.setting('hiddenPrograms'), undefined);
 
 // rename: the row shows the new name; two programs with the same name share one row and their time adds up
 R.saveAppLimit('Discord', 10);
-R.S.settings.ekranGizli = ['A'];
+R.S.settings.hiddenPrograms = ['A'];
 R.renameApp('Discord', 'Sohbet');
 esit('renamed row', satir()[2], 'Sohbet30 dk / 10 dk');
-esit('limit follows the new name', R.setting('ekranSinir'), { Sohbet: 10 });
+esit('limit follows the new name', R.setting('programLimits'), { Sohbet: 10 });
 await R.pollScreenTime();
 await bek(50);
 dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.text.startsWith('Sohbet:')));
@@ -133,18 +133,18 @@ R.saveAppLimit('Sohbet', 10);
 await bek(50); // setting the limit again allows a new warning, under the new name
 esit('notification uses the new name', bildirim.at(-1).text.startsWith('Sohbet: bugünkü 10 dk'), true);
 R.renameApp('A', 'Gizli');
-esit('hidden follows the new name', R.setting('ekranGizli'), ['Gizli']);
+esit('hidden follows the new name', R.setting('hiddenPrograms'), ['Gizli']);
 // back to the own names: both rows return, each keeps the limit
 R.renameApp('Sohbet', '');
 esit(
   'own names back',
-  [R.setting('ekranAd'), satir().slice(1, 3)],
+  [R.setting('programNames'), satir().slice(1, 3)],
   [{ A: 'Gizli' }, ['Visual Studio Code2 sa 10 dk / 10 dk', 'Discord30 dk / 10 dk']],
 );
 R.renameApp('Gizli', '  ');
-esit('empty name goes back', [R.setting('ekranAd'), R.setting('ekranGizli')], [{}, ['A']]);
-delete R.S.settings.ekranSinir;
-delete R.S.settings.ekranGizli;
+esit('empty name goes back', [R.setting('programNames'), R.setting('hiddenPrograms')], [{}, ['A']]);
+delete R.S.settings.programLimits;
+delete R.S.settings.hiddenPrograms;
 R.drawScreenTime();
 
 // total daily limit (today 5 sa 41 dk): a bar under the total, orange near the limit, red and a red card edge once passed,
@@ -207,14 +207,14 @@ q('#sor form').requestSubmit();
 await bek(60);
 esit(
   'set from the menu',
-  [R.setting('ekranToplam'), kart.classList.contains('ekAsti'), sn().className],
+  [R.setting('screenTimeLimit'), kart.classList.contains('ekAsti'), sn().className],
   [450, false, 'ekSn yakin'],
 );
 q('#ekran').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Toplam sınırı kaldır').click();
 await bek(30);
-dogru('removed', R.setting('ekranToplam') === undefined && !sn());
+dogru('removed', R.setting('screenTimeLimit') === undefined && !sn());
 
 // a broken answer does not break the card
 R.drawScreenTime({ status: 'hata' });

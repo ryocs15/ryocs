@@ -57,13 +57,13 @@ export async function loadData() {
     recoverData(r.status); // S stays null: do not overwrite data that failed to load
   else {
     setS(normal(fromStored(r.data)));
-    if (cachedName !== (setting('ad') || '')) {
-      setCachedName(setting('ad') || '');
+    if (cachedName !== (setting('name') || '')) {
+      setCachedName(setting('name') || '');
       saveCache();
     }
     drawProfile();
     if (setting('pin')) lockScreen();
-    if (setting('gorunum') === 'hafta') {
+    if (setting('calendarView') === 'hafta') {
       setCalendarView('hafta');
       loadCalendar();
     }
@@ -84,7 +84,7 @@ export async function loadData() {
       K.classList.add('hazir');
       $('#acilis')!.classList.add('bitti');
       setTimeout(() => $('#acilis')!.remove(), 600);
-      if (S && setting('ad') === undefined && !locked) askName();
+      if (S && setting('name') === undefined && !locked) askName();
       else if (S && !locked) {
         notifySync();
         showTour();
@@ -97,17 +97,17 @@ export function saveName(a: string | null | undefined) {
   a = String(a || '')
     .trim()
     .slice(0, 40);
-  S.settings.ad = a;
+  S.settings.name = a;
   setCachedName(a);
   saveCache();
   save();
   tick();
   drawProfile();
 }
-// A few tips, once (S.settings.tur); people updating from an older version see them once too
+// A few tips, once (S.settings.tipsShown); people updating from an older version see them once too
 export function showTour() {
-  if (!S || setting('tur') || locked || $('#sor').open) return;
-  S.settings.tur = 1;
+  if (!S || setting('tipsShown') || locked || $('#sor').open) return;
+  S.settings.tipsShown = 1;
   save();
   openWindow(
     `<div class="ic"><h1>${L('A few tips')}</h1><ul class="tur">${[

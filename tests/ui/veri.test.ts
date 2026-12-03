@@ -7,10 +7,10 @@ esit('format number', R.DATA_VERSION, 1);
 // 0.2: a single note string, no cards list, old focus days
 const a = R.normal(R.fromStored(RT.FIX['data-0.2']));
 esit('0.2: note migrated', [a.noteList, 'notes' in a], [[{ ad: 'Note', metin: 'single old note\n- [ ] item' }], false]);
-esit('0.2: second clock kept as before', a.settings.saat2, 'Europe/Warsaw');
+esit('0.2: second clock kept as before', a.settings.secondClock, 'Europe/Warsaw');
 esit(
   '0.2: later cards start closed',
-  [a.settings.kartKapali, a.settings.kartBilinen],
+  [a.settings.closedCards, a.settings.knownCards],
   [
     ['kur', 'sistem', 'pano', 'mail', 'ekran'],
     ['kur', 'sistem', 'pano', 'mail', 'ekran'],
@@ -22,23 +22,23 @@ esit('0.2: defaults', [a.apps, a.habits, a.activeNote, a.version, a.todos.length
 // 0.3: several notes, a card added later (mail), an unknown field
 const b = R.normal(R.fromStored(RT.FIX['data-0.3']));
 esit('0.3: note index clamped', b.activeNote, 1);
-esit('0.3: second clock off stays off', b.settings.saat2, '');
+esit('0.3: second clock off stays off', b.settings.secondClock, '');
 esit(
   '0.3: only the new card closes',
-  [b.settings.kartKapali, b.settings.kartBilinen],
+  [b.settings.closedCards, b.settings.knownCards],
   [
     ['pano', 'mail', 'ekran'],
     ['kur', 'sistem', 'pano', 'mail', 'ekran'],
   ],
 );
 esit('0.3: unknown fields kept', b.gelecekAlan, 'kept as is');
-esit('0.3: layout untouched', b.settings.yerlesim.orta, ['gorevler', 'notlar']);
+esit('0.3: layout untouched', b.settings.layout.orta, ['gorevler', 'notlar']);
 
 // 0.4: extra weather cities as names and as places, plus broken entries
 const c = R.normal(R.fromStored(RT.FIX['data-0.4']));
 esit(
   '0.4: nothing reopened, only the screen time card closes',
-  [c.settings.kartKapali, c.settings.saat2],
+  [c.settings.closedCards, c.settings.secondClock],
   [['ekran'], 'Asia/Tokyo'],
 );
 const eski = R.S;
@@ -53,7 +53,7 @@ R.set({ S: eski });
 const d = R.normal({});
 esit(
   'fresh install: second clock off, format set',
-  [d.settings.saat2, d.version, d.noteList.length],
+  [d.settings.secondClock, d.version, d.noteList.length],
   [undefined, 1, 1],
 );
 esit('newer save keeps its number', R.normal(R.fromStored({ surum: 7, ayar: { x: 1 } })).version, 7);

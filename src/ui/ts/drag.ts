@@ -61,7 +61,7 @@ export const endCardDrag = (e?: PointerEvent) => {
     k.style.cssText = '';
     sizeCards();
   });
-  S.settings.yerlesim = Object.fromEntries(
+  S.settings.layout = Object.fromEntries(
     Object.entries(COLUMNS).map(([n, sel]) => [
       n,
       ([...$(sel)!.children] as HTMLElement[]).map((x) => x.dataset.kart).filter(Boolean) as string[],

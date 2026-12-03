@@ -30,9 +30,9 @@ R.set({ seenNews: {} });
 try {
   localStorage.removeItem('hbGorulen');
 } catch {}
-R.S.settings.haberKat = 'sondakika';
-R.S.settings.haberGizli = [];
-R.S.settings.haberKelime = '';
+R.S.settings.newsCategory = 'sondakika';
+R.S.settings.hiddenSources = [];
+R.S.settings.hiddenWords = '';
 R.setCardOpen('haber', true);
 await bek(50);
 await R.loadNews(true);
@@ -91,10 +91,10 @@ dogru(
   [...q('#menu').querySelectorAll('button')].some((b) => b.textContent === 'Kaynakta aç: Sabah'),
 );
 q('#menu').hidePopover();
-R.S.settings.haberGizli = ['TRT Haber'];
+R.S.settings.hiddenSources = ['TRT Haber'];
 R.drawNews();
 esit('hidden outlet: next one shows', deprem().querySelector('small').textContent.split(' · ')[0], 'Sabah');
-R.S.settings.haberGizli = [];
+R.S.settings.hiddenSources = [];
 
 // different stories are not merged; all feeds failing shows the error, the last list stays
 esit(
@@ -121,4 +121,4 @@ dogru(
   q('#haberler').querySelectorAll('.hb').length >= 4 && q('#hbAlt').textContent.includes('yenilenemedi'),
 );
 (window as any).fetch = f0;
-R.S.settings.haberKat = 'gundem';
+R.S.settings.newsCategory = 'gundem';

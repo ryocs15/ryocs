@@ -109,7 +109,7 @@ setInterval(() => {
 }, 3e4);
 setInterval(drawSystem, 3000);
 setInterval(pollScreenTime, 6e4);
-setInterval(() => (!isHidden() || setting('mailBildir') !== false) && loadMail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
+setInterval(() => (!isHidden() || setting('mailNotices') !== false) && loadMail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
 setInterval(pollClipboard, 2000);
 setInterval(loadRates, 18e5);
 setInterval(() => isHidden() || (!spPos?.on && Date.now() - spAskedAt < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s

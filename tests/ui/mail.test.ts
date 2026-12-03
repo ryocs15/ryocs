@@ -25,7 +25,7 @@ const f0 = window.fetch;
 };
 
 // a card added after a save existed starts closed
-esit('new card starts closed', [R.cardOpen('mail'), R.S.settings.kartBilinen?.includes('mail')], [false, true]);
+esit('new card starts closed', [R.cardOpen('mail'), R.S.settings.knownCards?.includes('mail')], [false, true]);
 R.setCardOpen('mail', true);
 await bek(100);
 dogru('missing permission', q('#mail').textContent.startsWith('Update the Google permission for Gmail'));
@@ -154,17 +154,17 @@ esit('empty inbox', [q('#mail').textContent, q('#mailSay').textContent], ['The i
 R.drawPresets();
 esit('no backups yet', [q('#aYerSec').textContent, q('#aYerYukle').disabled], ['No saved layouts', true]);
 R.set({ askForm: async () => ['Çalışma düzeni'] });
-R.S.settings.kartBoy = { takvim: 2 };
-R.S.settings.yerlesim = { sol: ['saat'], orta: ['takvim'], sag: ['hava'] };
+R.S.settings.cardWeights = { takvim: 2 };
+R.S.settings.layout = { sol: ['saat'], orta: ['takvim'], sag: ['hava'] };
 await q('#aYerKaydet').onclick();
 esit(
   'backup saved',
-  R.S.settings.yerYedek.map((y: any) => [y.ad, Object.keys(y.v)]),
-  [['Çalışma düzeni', ['yerlesim', 'kartBoy', 'kartKapali']]],
+  R.S.settings.layoutBackups.map((y: any) => [y.ad, Object.keys(y.v)]),
+  [['Çalışma düzeni', ['layout', 'cardWeights', 'closedCards']]],
 );
-R.S.settings.kartBoy = { takvim: 0.5 };
-R.S.settings.yerlesim = { sol: ['hava'], orta: ['saat'], sag: ['takvim'] };
-R.S.settings.yanOran = { 'a|b': 0.6 };
+R.S.settings.cardWeights = { takvim: 0.5 };
+R.S.settings.layout = { sol: ['hava'], orta: ['saat'], sag: ['takvim'] };
+R.S.settings.sideRatios = { 'a|b': 0.6 };
 q('#aYerSec').value = '0';
 q('#aYerYukle').onclick();
 await bek(100);
@@ -179,5 +179,5 @@ esit(
   ],
 );
 esit('previous layout kept', durum?.ayar.yerYedek[0].v.yanOran, { 'a|b': 0.6 });
-R.S.settings.yerYedek = [{ ad: 'bozuk' }, null, { ad: 'iyi', t: 1, v: {} }];
+R.S.settings.layoutBackups = [{ ad: 'bozuk' }, null, { ad: 'iyi', t: 1, v: {} }];
 esit('broken backups are skipped', R.drawPresets().length, 1);

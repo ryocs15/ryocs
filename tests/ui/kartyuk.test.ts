@@ -3,8 +3,8 @@
 // a size set by hand still counts, the default (old saves) fills the space
 const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-delete R.S.settings.kartYuk;
-delete R.S.settings.kartMin;
+delete R.S.settings.cardHeight;
+delete R.S.settings.cardMinHeights;
 R.sizeCards();
 dogru(
   'default: something fills the space',
@@ -14,7 +14,7 @@ R.openSettings();
 await bek(80);
 q('#aKartYuk [data-v="icerik"]').click();
 await bek(80);
-esit('saved', R.S.settings.kartYuk, 'icerik');
+esit('saved', R.S.settings.cardHeight, 'icerik');
 dogru('switch shows it', q('#aKartYuk [data-v="icerik"]').getAttribute('aria-pressed') === 'true');
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit(
@@ -43,18 +43,18 @@ await bek(80);
 const h = q('[data-kart=haber]').getBoundingClientRect().height;
 dogru('list card capped at 50vh', h <= innerHeight / 2 + 1 && h > 100);
 // a size set by hand stays
-R.S.settings.kartMin = { odak: 420 };
+R.S.settings.cardMinHeights = { odak: 420 };
 R.sizeCards();
 await bek(30);
 dogru('kartMin kept', q('[data-kart=odak]').getBoundingClientRect().height >= 419);
 // back to filling
-delete R.S.settings.kartMin;
+delete R.S.settings.cardMinHeights;
 R.openSettings();
 await bek(80);
 q('#aKartYuk [data-v=""]').click();
 await bek(80);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-esit('default again', [R.S.settings.kartYuk, R.K.dataset.kartYuk], [undefined, '']);
+esit('default again', [R.S.settings.cardHeight, R.K.dataset.kartYuk], [undefined, '']);
 dogru(
   'fills again',
   [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('buyur')),

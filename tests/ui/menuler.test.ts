@@ -33,9 +33,9 @@ dogru(
 o = bos('ekran');
 esit('screen empty: headers', bas(o), [L('Card'), L('Screen time')]);
 dogru('screen empty: delete data kept', duz(o).includes('Delete measured data…'));
-R.S.settings.ekranGizli = ['a.exe'];
+R.S.settings.hiddenPrograms = ['a.exe'];
 o = bos('ekran');
-delete R.S.settings.ekranGizli;
+delete R.S.settings.hiddenPrograms;
 dogru(
   'screen empty: hidden programs submenu',
   o.some((t) => Array.isArray(t?.[1]) && t[0].startsWith('Hidden programs')),
@@ -199,14 +199,14 @@ sonKart('mail', o, 'mail');
 R.mailMenu(1, 1, { unread: false, id: '1', e: 'a' });
 hep('mail read', R.lastMenu(), ['Mark as unread']);
 // screen time
-const es = R.S.settings.ekranSinir,
-  ea = R.S.settings.ekranAd;
+const es = R.S.settings.programLimits,
+  ea = R.S.settings.programNames;
 R.screenTimeMenu(1, 1, 'a.exe');
 o = R.lastMenu();
 hep('screen no limit', o, ['Set a daily limit…', 'Rename…', 'Hide from the list']);
 dogru('screen no limit: List header, no Limit header', bas(o).includes(L('List')) && !bas(o).includes(L('Limit')));
-R.S.settings.ekranSinir = { 'a.exe': 30 };
-R.S.settings.ekranAd = { 'A': 'a.exe' };
+R.S.settings.programLimits = { 'a.exe': 30 };
+R.S.settings.programNames = { 'A': 'a.exe' };
 R.screenTimeMenu(1, 1, 'a.exe');
 o = R.lastMenu();
 hep('screen with limit and renamed', o, [
@@ -218,8 +218,8 @@ hep('screen with limit and renamed', o, [
 ]);
 dogru('screen: Limit and List headers', bas(o).includes(L('Limit')) && bas(o).includes(L('List')));
 sonKart('screen', o, 'ekran');
-R.S.settings.ekranSinir = es;
-R.S.settings.ekranAd = ea;
+R.S.settings.programLimits = es;
+R.S.settings.programNames = ea;
 // plus menu
 document.querySelector('#linkler [data-l="+"]')?.click();
 o = R.lastMenu();

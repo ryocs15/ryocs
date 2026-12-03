@@ -10,7 +10,8 @@ import { setters } from './test';
 
 // Focus timer; the end time is stored, so timers slowed down in the background do not drift
 export const FOCUS_DEFAULTS = { calisma: 25, mola: 5 },
-  focusMinutes = (m: 'calisma' | 'mola') => setting(m) || FOCUS_DEFAULTS[m],
+  focusMinutes = (m: 'calisma' | 'mola') =>
+    setting(m === 'calisma' ? 'workMinutes' : 'breakMinutes') || FOCUS_DEFAULTS[m],
   focusSeconds = (m: 'calisma' | 'mola') => focusMinutes(m) * 60;
 export interface FocusRound {
   mod: 'calisma' | 'mola';
@@ -25,10 +26,10 @@ export const setFocusRound = (v: FocusRound) => {
 }; // other modules assign through these (an imported binding is read-only)
 // Long break: after every N-th work round of the day (card settings; 0 minutes turns it off)
 export const longBreakMinutes = () => {
-    const v = setting('uzunMola');
+    const v = setting('longBreak');
     return typeof v === 'number' ? v : 15;
   },
-  longBreakEvery = () => setting('uzunAralik') || 4;
+  longBreakEvery = () => setting('longBreakEvery') || 4;
 export const roundSeconds = () =>
   focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod as 'calisma' | 'mola'); // length of the current round
 // the next round after the current one ends or is skipped; a finished work round counts toward the long break
@@ -41,18 +42,18 @@ export function nextRound(counted: boolean): FocusRound {
     : { mod: 'mola', kalan: focusSeconds('mola'), bitis: 0 };
 }
 export function focusSilent() {
-  return setting('rahatsiz') !== false && focusRound.mod === 'calisma' && focusRound.bitis > Date.now();
+  return setting('doNotDisturb') !== false && focusRound.mod === 'calisma' && focusRound.bitis > Date.now();
 }
 // mode names: the user's own (card settings) or Work / Break
 export const modeName = (m: string, isLong?: boolean | number) =>
   isLong
     ? L('Long break')
-    : String(setting(m === 'calisma' ? 'calismaAd' : 'molaAd') || '')
+    : String(setting(m === 'calisma' ? 'workLabel' : 'breakLabel') || '')
         .trim()
         .slice(0, 20) || (m === 'calisma' ? L('Work') : L('Break'));
 // notification when a round ends, with the "what I'm working on" text
 export const focusText = (nextMode: string, isLong?: boolean | number) => {
-  const what = setting('odakNe') ? ` (${setting('odakNe')})` : '';
+  const what = setting('focusTask') ? ` (${setting('focusTask')})` : '';
   return nextMode === 'mola'
     ? `${modeName('calisma')}${L(' done')}${what}. ${modeName('mola', isLong)}: ${isLong ? longBreakMinutes() : focusMinutes('mola')}${L(' min.')}`
     : `${modeName('mola')}${L(' over. Next: ')}${modeName('calisma')}${what}.`;
@@ -68,8 +69,8 @@ export function drawFocus() {
         const g = dayStr(new Date(focusRound.bitis));
         S.focusDays[g] = (S.focusDays[g] || 0) + 1;
         (S.focusLog ??= []).push(
-          setting('odakNe')
-            ? { g, dk: focusMinutes('calisma'), ne: setting('odakNe') }
+          setting('focusTask')
+            ? { g, dk: focusMinutes('calisma'), ne: setting('focusTask') }
             : { g, dk: focusMinutes('calisma') },
         );
         save();
@@ -87,7 +88,7 @@ export function drawFocus() {
           text: focusText(y.mod, y.uzun),
           text2: n ? `${L('During focus ')}${n}${Ln(' notifications: ', n, ' notification: ')}` + heldText() : '',
         });
-      focusRound = { ...y, bitis: setting('odakOto') && fresh ? Date.now() + y.kalan * 1000 : 0 }; // card setting: the next round starts by itself (not after RYOCS was closed for a while)
+      focusRound = { ...y, bitis: setting('focusAuto') && fresh ? Date.now() + y.kalan * 1000 : 0 }; // card setting: the next round starts by itself (not after RYOCS was closed for a while)
     }
   }
   if (heldNotices.length && !focusSilent()) {
@@ -136,7 +137,7 @@ export function drawFocusStats() {
   (drawFocusStats as FocusStatsEx).last = g[6][1];
   // extra (on a tall card): today, streak, daily goal, the large 7-day chart
   const todayRounds = g[6][1],
-    goal = setting('hedef') || 4;
+    goal = setting('dailyGoal') || 4;
   let streak = 0;
   for (let d = new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
     if (S.focusDays[dayStr(d)]) streak++;
@@ -306,7 +307,7 @@ export function focusMenu(x: number, y: number) {
 // "What are you working on?": stays until changed (several rounds on the same thing are common)
 export function drawFocusNote() {
   const b = $('#odakNe'),
-    t = setting('odakNe') || '',
+    t = setting('focusTask') || '',
     y = t || L('+ What are you working on?');
   if (b.textContent !== y) {
     b.textContent = y;
@@ -376,7 +377,7 @@ export function initFocus() {
       [
         {
           label: L('What are you working on?'),
-          v: setting('odakNe') || '',
+          v: setting('focusTask') || '',
           hint: L('e.g. Math homework'),
         },
       ],
@@ -384,8 +385,8 @@ export function initFocus() {
       L('Shows on the card and in the notification when a round ends. Leave it empty to remove it.'),
     );
     if (!v) return;
-    if (v[0]) S.settings.odakNe = v[0].slice(0, 60);
-    else delete S.settings.odakNe;
+    if (v[0]) S.settings.focusTask = v[0].slice(0, 60);
+    else delete S.settings.focusTask;
     save();
     drawFocusNote();
   };

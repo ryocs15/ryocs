@@ -16,8 +16,8 @@ const f0 = window.fetch;
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.S.settings.rahatsiz = false;
-R.S.settings.etk = true;
+R.S.settings.doNotDisturb = false;
+R.S.settings.eventNotices = true;
 await bek(300);
 // reminder lead time: an event in 20 minutes waits with 10, is announced with 30
 const e20 = {
@@ -27,17 +27,17 @@ const e20 = {
   _t: 'primary',
 };
 R.set({ upcoming: [e20] });
-R.S.settings.etkDk = 10;
+R.S.settings.eventNoticeMinutes = 10;
 R.remind();
 esit('10 min: not yet', bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').length, 0);
-R.S.settings.etkDk = 30;
+R.S.settings.eventNoticeMinutes = 30;
 R.remind();
 esit(
   '30 min: announced',
   bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').map((b: any) => b.text.split(' · ')[0]),
   ['Ders'],
 );
-R.S.settings.etkDk = 99;
+R.S.settings.eventNoticeMinutes = 99;
 esit('a bad value: 10', R.eventMinutes(), 10);
 // details: meeting link and place
 R.set({
@@ -103,7 +103,7 @@ esit(
         errors: [],
       },
     };
-  R.S.settings.gizliTakvim = [];
+  R.S.settings.hiddenCalendars = [];
   R.drawCalendar(cizili, bas, son);
   RT.dogru('old permission: update offered', !!q('#olay .bilgi'));
   R.eventDetails(0);
@@ -114,5 +114,5 @@ esit(
     'settings: name and colour',
     q('#aTk').textContent.includes('Okul') && q('#aTk').innerHTML.includes('#123456'),
   );
-  delete R.S.settings.gizliTakvim;
+  delete R.S.settings.hiddenCalendars;
 }

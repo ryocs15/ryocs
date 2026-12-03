@@ -123,7 +123,7 @@ export const offsetIso = (d: Date) => {
     a = Math.abs(o);
   return dayStr(d) + 'T' + time24(d) + ':00' + (o < 0 ? '-' : '+') + pad2((a / 60) | 0) + ':' + pad2(a % 60);
 }; // RFC 3339 with the local offset
-// Shown times: 24 or 12 hours (S.settings.saatBicim 'h24' | 'h12'; missing: the locale's habit, e.g. 12 h for en-US)
+// Shown times: 24 or 12 hours (S.settings.timeFormat 'h24' | 'h12'; missing: the locale's habit, e.g. 12 h for en-US)
 export const AUTO12 = (() => {
   try {
     return /^h1[12]$/.test(new Intl.DateTimeFormat(LOC, { hour: 'numeric' }).resolvedOptions().hourCycle!);
@@ -132,7 +132,7 @@ export const AUTO12 = (() => {
   }
 })();
 export const is12h = () => {
-  const b = setting('saatBicim');
+  const b = setting('timeFormat');
   return b === 'h12' || (!b && AUTO12);
 };
 export const ampm = (h: number) => (h < 12 ? L('AM') : L('PM'));

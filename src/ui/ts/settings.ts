@@ -58,32 +58,32 @@ export const backupName = (a: string) =>
 export async function drawSettings() {
   drawThemes();
   $('#aAnim').setAttribute('aria-checked', K.dataset.anim !== 'off');
-  $('#aCam').setAttribute('aria-checked', !!setting('cam'));
+  $('#aCam').setAttribute('aria-checked', !!setting('glass'));
   for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (setting('uygBoyut') || '') === b.dataset.v);
-  $('#aArka').value = setting('arka') || '';
+    b.setAttribute('aria-pressed', (setting('appSize') || '') === b.dataset.v);
+  $('#aArka').value = setting('background') || '';
   drawAccents();
   drawCardHeight();
   drawCardList();
   drawPresets();
-  $('#aDil').value = setting('dil') || '';
-  $('#aEtk').setAttribute('aria-checked', setting('etk') !== false);
-  $('#aGelis').setAttribute('aria-checked', !!setting('gelistirici'));
-  $('#aGelisAlan').hidden = !setting('gelistirici');
-  $('#aOzet').setAttribute('aria-checked', setting('ozet') !== false);
-  $('#aHaftaOzet').setAttribute('aria-checked', setting('haftaOzet') !== false);
-  $('#aHavaUy').setAttribute('aria-checked', setting('havaUyari') !== false);
-  $('#aHavaAksam').setAttribute('aria-checked', setting('havaAksam') !== false);
-  $('#aRahatsiz').setAttribute('aria-checked', setting('rahatsiz') !== false);
-  if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('ad') || '';
+  $('#aDil').value = setting('language') || '';
+  $('#aEtk').setAttribute('aria-checked', setting('eventNotices') !== false);
+  $('#aGelis').setAttribute('aria-checked', !!setting('developer'));
+  $('#aGelisAlan').hidden = !setting('developer');
+  $('#aOzet').setAttribute('aria-checked', setting('morningSummary') !== false);
+  $('#aHaftaOzet').setAttribute('aria-checked', setting('weekSummary') !== false);
+  $('#aHavaUy').setAttribute('aria-checked', setting('weatherAlert') !== false);
+  $('#aHavaAksam').setAttribute('aria-checked', setting('eveningWeather') !== false);
+  $('#aRahatsiz').setAttribute('aria-checked', setting('doNotDisturb') !== false);
+  if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('name') || '';
   drawProfile();
   drawStyleSettings();
   $('#aSaat2').innerHTML = Object.entries(SECOND_CLOCKS)
-    .map(([k, v]) => `<option value="${k}"${k === (setting('saat2') ?? '') ? ' selected' : ''}>${v}</option>`)
+    .map(([k, v]) => `<option value="${k}"${k === (setting('secondClock') ?? '') ? ' selected' : ''}>${v}</option>`)
     .join('');
   $('#aCal').value = focusMinutes('calisma') as unknown as string;
   $('#aMola').value = focusMinutes('mola') as unknown as string;
-  $('#aHedef').value = (setting('hedef') || 4) as unknown as string;
+  $('#aHedef').value = (setting('dailyGoal') || 4) as unknown as string;
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
   if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
   if (y.status === 'ok') {
@@ -102,7 +102,7 @@ export async function drawSettings() {
   $('#aKbd').value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : 'yok';
   $('#aKisa').textContent = c.data.shortcut
     ? L('anywhere')
-    : setting('kisayol') === 'yok'
+    : setting('shortcut') === 'yok'
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.data.version;
@@ -187,8 +187,8 @@ export function drawThemes() {
   for (const b of $('#aOto').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (auto ? S.theme : '') === b.dataset.v);
   $('#aTemaCift').hidden = !auto;
-  $('#aGunduz').value = setting('temaGunduz') ?? '';
-  $('#aGece').value = setting('temaGece') ?? 'dark';
+  $('#aGunduz').value = setting('dayTheme') ?? '';
+  $('#aGece').value = setting('nightTheme') ?? 'dark';
 }
 export const themeFrom = (el: HTMLElement) => {
   const k = el.getBoundingClientRect();
@@ -196,7 +196,7 @@ export const themeFrom = (el: HTMLElement) => {
 }; // the reveal starts from the chosen tile
 export const drawCardHeight = () => {
   for (const b of $('#aKartYuk').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (setting('kartYuk') === 'icerik' ? 'icerik' : '') === b.dataset.v);
+    b.setAttribute('aria-pressed', (setting('cardHeight') === 'icerik' ? 'icerik' : '') === b.dataset.v);
 };
 export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
   ($(id)!.onclick = (e) => {
@@ -206,7 +206,7 @@ export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
   });
 // Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
 export function drawAccents() {
-  const v = setting('vurgu') || '',
+  const v = setting('accent') || '',
     custom = !!v && !PALETTE.includes(v);
   $('#aVurgu').innerHTML =
     `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
@@ -217,7 +217,7 @@ export function drawAccents() {
     `<label class="renkB ozel" style="--c:${custom ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
 }
 export const pickAccent = (c: string) => {
-  S.settings.vurgu = c;
+  S.settings.accent = c;
   applySettings();
   save();
   drawAccents();
@@ -229,7 +229,7 @@ export function initSettings() {
     if (!id) return;
     const g = hiddenCalendars().filter((x) => x !== id);
     if ((e.target as HTMLElement).getAttribute('aria-checked') === 'true') g.push(id);
-    S.settings.gizliTakvim = g;
+    S.settings.hiddenCalendars = g;
     (e.target as HTMLElement).setAttribute('aria-checked', !g.includes(id));
     save();
     const a = viewRange(),
@@ -297,8 +297,8 @@ export function initSettings() {
   $('#aKartYuk').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
-    if (v) S.settings.kartYuk = v;
-    else delete S.settings.kartYuk;
+    if (v) S.settings.cardHeight = v;
+    else delete S.settings.cardHeight;
     withSlide(sizeCards);
     drawCardHeight();
     save();
@@ -312,13 +312,13 @@ export function initSettings() {
     drawThemes();
   };
   $('#aGunduz').onchange = (e) => {
-    S.settings.temaGunduz = (e.target as HTMLInputElement).value;
+    S.settings.dayTheme = (e.target as HTMLInputElement).value;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
   $('#aGece').onchange = (e) => {
-    S.settings.temaGece = (e.target as HTMLInputElement).value;
+    S.settings.nightTheme = (e.target as HTMLInputElement).value;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
@@ -326,7 +326,7 @@ export function initSettings() {
   $('#aUyg').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
-    S.settings.uygBoyut = v;
+    S.settings.appSize = v;
     applySettings();
     save();
     for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
@@ -340,38 +340,38 @@ export function initSettings() {
     if ((e.target as HTMLInputElement).type === 'color') pickAccent((e.target as HTMLInputElement).value);
   };
   $('#aArka').onchange = (e) => {
-    S.settings.arka = (e.target as HTMLInputElement).value;
+    S.settings.background = (e.target as HTMLInputElement).value;
     applySettings();
     save();
   };
   $('#aYerSifir').onclick = () => {
-    delete S.settings.yerlesim;
-    delete S.settings.kartBoy;
-    delete S.settings.sutunEn;
-    delete S.settings.yanOran;
-    delete S.settings.kartMin;
+    delete S.settings.layout;
+    delete S.settings.cardWeights;
+    delete S.settings.columnWidths;
+    delete S.settings.sideRatios;
+    delete S.settings.cardMinHeights;
     withSlide(applyLayout);
     save();
     toast(L('Cards are back in their default places and sizes'));
   };
   wireSwitch('#aAnim', (on) => {
-    S.settings.anim = on;
+    S.settings.animations = on;
     applySettings();
     save();
   });
   wireSwitch('#aCam', (on) => {
-    S.settings.cam = on;
+    S.settings.glass = on;
     const k = $('#aCam').getBoundingClientRect();
     themeTransition(k.left + k.width / 2, k.top + k.height / 2);
     save();
     if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
   wireSwitch('#aEtk', (on) => {
-    S.settings.etk = on;
+    S.settings.eventNotices = on;
     save();
   });
   wireSwitch('#aGelis', (on) => {
-    S.settings.gelistirici = on;
+    S.settings.developer = on;
     $('#aGelisAlan').hidden = !on;
     save();
   });
@@ -384,27 +384,27 @@ export function initSettings() {
     measureLayout();
   };
   wireSwitch('#aOzet', (on) => {
-    S.settings.ozet = on;
+    S.settings.morningSummary = on;
     save();
   });
   wireSwitch('#aHaftaOzet', (on) => {
-    S.settings.haftaOzet = on;
+    S.settings.weekSummary = on;
     save();
   });
   wireSwitch('#aHavaUy', (on) => {
-    S.settings.havaUyari = on;
+    S.settings.weatherAlert = on;
     save();
   });
   wireSwitch('#aHavaAksam', (on) => {
-    S.settings.havaAksam = on;
+    S.settings.eveningWeather = on;
     save();
   });
   wireSwitch('#aRahatsiz', (on) => {
-    S.settings.rahatsiz = on;
+    S.settings.doNotDisturb = on;
     save();
   });
   $('#aSaat2').onchange = (e) => {
-    S.settings.saat2 = (e.target as HTMLInputElement).value;
+    S.settings.secondClock = (e.target as HTMLInputElement).value;
     save();
     setTopbarLast('');
   };
@@ -422,14 +422,15 @@ export function initSettings() {
   };
   $('#aHedef').onchange = (e) => {
     const n = Math.min(20, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || 4));
-    (e.target as HTMLInputElement).value = (S.settings.hedef = n) as unknown as string;
+    (e.target as HTMLInputElement).value = (S.settings.dailyGoal = n) as unknown as string;
     save();
     drawFocusStats();
   };
   for (const k of ['calisma', 'mola'] as const)
     $(k === 'mola' ? '#aMola' : '#aCal').onchange = (e) => {
       const n = Math.min(180, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || FOCUS_DEFAULTS[k]));
-      (e.target as HTMLInputElement).value = (S.settings[k] = n) as unknown as string;
+      (e.target as HTMLInputElement).value = (S.settings[k === 'mola' ? 'breakMinutes' : 'workMinutes'] =
+        n) as unknown as string;
       if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 }); // a running timer is not disturbed; the new duration applies from the next round
       drawFocus();
       save();
@@ -462,7 +463,7 @@ export function initSettings() {
     try {
       v ? (localStorage.dil = v) : localStorage.removeItem('dil');
     } catch {}
-    v ? (S.settings.dil = v) : delete S.settings.dil;
+    v ? (S.settings.language = v) : delete S.settings.language;
     await saveNow();
     location.reload();
   }; // Rust tray and notifications read ayar.dil too

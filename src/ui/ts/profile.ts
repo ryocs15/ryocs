@@ -11,8 +11,8 @@ import type { DialogEl } from './types';
 // Profile: avatar (photo or initial) and PIN lock.
 // The PIN is stored only as a salted SHA-256 hash; this is a privacy lock, data.json is not encrypted.
 export function avatarHtml() {
-  const f = setting('foto'),
-    a = (setting('ad') || '').trim();
+  const f = setting('photo'),
+    a = (setting('name') || '').trim();
   return f
     ? `<img src="${esc(f)}" alt="">`
     : a
@@ -22,12 +22,12 @@ export function avatarHtml() {
 export function drawProfile() {
   const h = avatarHtml();
   $('#avatar').innerHTML = $('#aAvatar').innerHTML = $('#kilit .avatar')!.innerHTML = h;
-  $('#avatar').title = setting('ad') || L('Profile');
+  $('#avatar').title = setting('name') || L('Profile');
   const p = !!setting('pin');
   $('#aPinD').textContent = p ? L('on: the PIN is asked at startup and when restoring from the tray') : L('off');
   $('#aPin').textContent = p ? L('Change') : L('Set PIN');
   $('#aPinSil').hidden = !p;
-  $('#aFotoSil').hidden = !setting('foto');
+  $('#aFotoSil').hidden = !setting('photo');
 }
 export async function pinHash(pin: string, salt: string) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
@@ -53,7 +53,7 @@ export function lockScreen() {
       d.onDone?.('');
     }
   locked = true;
-  $('#kilitB').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('ad'));
+  $('#kilitB').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('name'));
   $('#kilitHata').textContent = '';
   $('#kilitPin').value = '';
   $('#kilit').showModal();
@@ -78,7 +78,7 @@ export function initProfile() {
         c = document.createElement('canvas');
       c.width = c.height = 128; // crop square, scale to 128 px: keep data.json small
       c.getContext('2d')!.drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
-      S.settings.foto = c.toDataURL('image/jpeg', 0.85);
+      S.settings.photo = c.toDataURL('image/jpeg', 0.85);
       save();
       drawProfile();
     } catch {
@@ -86,7 +86,7 @@ export function initProfile() {
     }
   };
   $('#aFotoSil').onclick = () => {
-    delete S.settings.foto;
+    delete S.settings.photo;
     save();
     drawProfile();
   };
@@ -131,7 +131,7 @@ export function initProfile() {
       locked = false;
       $('#kilit').close();
       checkPlace();
-      if (setting('ad') === undefined) askName();
+      if (setting('name') === undefined) askName();
       else {
         notifySync();
         showTour();

@@ -2,12 +2,12 @@
 // sure: 20000
 // 1.0: every background animation shows moving objects, new themes are offered, every settings category has its panel
 const { esit, dogru, q, bek } = RT;
-R.S.settings.anim = true;
+R.S.settings.animations = true;
 R.applySettings();
 const bos = [];
 for (const o of q('#aArka').options) {
   if (o.value === 'yok') continue;
-  R.S.settings.arka = o.value;
+  R.S.settings.background = o.value;
   R.applySettings();
   await bek(30);
   const g = [...document.querySelectorAll('#arka i')].filter(
@@ -16,7 +16,7 @@ for (const o of q('#aArka').options) {
   if (!g.length) bos.push(o.value || 'isik');
 }
 esit('every background has animated objects', bos, []);
-R.S.settings.arka = 'lav';
+R.S.settings.background = 'lav';
 R.applySettings();
 await bek(30);
 dogru(

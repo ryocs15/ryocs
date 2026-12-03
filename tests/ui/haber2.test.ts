@@ -17,8 +17,8 @@ R.newsByCategory[k] = [
   { b: 'İkinci haber', l: 'https://ornek.com/2', k: 'Kaynak B', t: '' },
 ];
 R.S.savedNews = [];
-R.S.settings.haberGizli = [];
-R.S.settings.haberKelime = '';
+R.S.settings.hiddenSources = [];
+R.S.settings.hiddenWords = '';
 R.drawNews();
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
 q('#haberler [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
@@ -68,14 +68,14 @@ esit(
   [true, true],
 );
 // filters hide everything: the message says so
-R.S.settings.haberKelime = 'haber';
+R.S.settings.hiddenWords = 'haber';
 R.drawNews();
 esit(
   'all filtered: explained',
   q('#haberler').textContent,
   '2 haberin hepsi gizlenen kaynaklara ya da kelimelere takıldı.',
 );
-R.S.settings.haberKelime = '';
+R.S.settings.hiddenWords = '';
 // damaged saved entries are dropped when the data is loaded
 esit(
   'damaged entries dropped',

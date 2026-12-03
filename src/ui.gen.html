@@ -6073,7 +6073,7 @@ const savedSun = () => {
   var draggedTask = null;
   function taskVisible(t) {
     if (!matchesSearch(t.t) && !(searchText() && t.alt?.some((a) => matchesSearch(a.t)))) return false;
-    if (t.d && setting("bitenGizle") && !searchText()) return false;
+    if (t.d && setting("hideDone") && !searchText()) return false;
     if (taskFilter === "bugun") return !!t.due && t.due.slice(0, 10) === dayStr(/* @__PURE__ */ new Date());
     if (taskFilter === "geciken") return !t.d && !!t.due && new Date(t.due) < /* @__PURE__ */ new Date();
     return true;
@@ -6512,13 +6512,13 @@ const savedSun = () => {
     weatherLoading = v;
   };
   var fahrenheit = () => {
-    const b = setting("birim");
+    const b = setting("units");
     return b === "f" || !b && /-(US|LR|MM)$/i.test(LOC);
   };
   var unitQuery = (first) => fahrenheit() ? (first ? "?" : "&") + "unit=f" : "";
   var speedUnit = (w) => w.unit === "f" ? " mph" : L(" km/h");
   var rainUnit = (w) => w.unit === "f" ? " in" : " mm";
-  var extraCities = () => (Array.isArray(setting("sehirler")) ? setting("sehirler") : []).map((s) => typeof s === "string" ? { ad: s } : s).filter((y) => y && typeof y.ad === "string" && y.ad.trim()).slice(0, 4);
+  var extraCities = () => (Array.isArray(setting("cities")) ? setting("cities") : []).map((s) => typeof s === "string" ? { ad: s } : s).filter((y) => y && typeof y.ad === "string" && y.ad.trim()).slice(0, 4);
   var placeKey = (y) => y.lat != null ? y.lat + "," + y.lon : y.ad;
   var placeQuery = (y) => y.lat != null ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.ad)}&region=${encodeURIComponent(y.bolge || "")}` : "city=" + encodeURIComponent(y.ad);
   var placeLabel = (y) => y.ad + (y.bolge ? ` (${y.bolge.replaceAll(", ", " / ")})` : "");
@@ -6578,7 +6578,7 @@ const savedSun = () => {
         return k;
       }
     };
-    const sortByName = (l) => l.sort((a, b) => a.name.localeCompare(b.name, LOC)), savedCountry = setting("yerUlke") || "TR";
+    const sortByName = (l) => l.sort((a, b) => a.name.localeCompare(b.name, LOC)), savedCountry = setting("placeCountry") || "TR";
     const d = openWindow(
       `<form class="ic"><h1>${L("Pick from list")}</h1>` + [
         ["u", L("Country")],
@@ -6623,7 +6623,7 @@ const savedSun = () => {
       (c) => d.onDone = (v) => c(v === "ok" ? districtSel.value || provinceSel.value : null)
     );
     if (!id) return null;
-    S.settings.yerUlke = countrySel.value;
+    S.settings.placeCountry = countrySel.value;
     save();
     const r = await api("/api/places?id=" + encodeURIComponent(id));
     return r.status === "ok" ? r.data : { error: String(r.status) };
@@ -6639,8 +6639,8 @@ const savedSun = () => {
     if (k(y) === k({ ad: weatherData?.city || "", bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
       return toast(L("Already in the list: ") + placeLabel(y));
     if (l.length >= 4) return toast(L("Up to 4 cities can be added"));
-    S.settings.sehirler = [
-      ...Array.isArray(setting("sehirler")) ? setting("sehirler") : [],
+    S.settings.cities = [
+      ...Array.isArray(setting("cities")) ? setting("cities") : [],
       { ad: y.ad, bolge: y.bolge || "", lat: y.lat, lon: y.lon }
     ];
     save();
@@ -6649,7 +6649,7 @@ const savedSun = () => {
   var placeLog = (m) => api("/api/log", { message: "place: " + String(m).slice(0, 200) });
   async function checkPlace() {
     if (locked) return;
-    if (S && setting("ad") === void 0) return;
+    if (S && setting("name") === void 0) return;
     const c = await api("/api/config");
     if (c.status !== "ok") return placeLog("config error: " + c.status);
     if (c.data.located !== false) return;
@@ -6682,8 +6682,8 @@ const savedSun = () => {
         weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
       } else missing.push(t);
     }
-    if (ok.length) S.settings.sehirler = ok;
-    else delete S.settings.sehirler;
+    if (ok.length) S.settings.cities = ok;
+    else delete S.settings.cities;
     save();
     loadOtherWeather();
     if (missing.length) toast(L("Could not add: ") + missing.join(", "));
@@ -6789,7 +6789,7 @@ const savedSun = () => {
       k.style.cssText = "";
       sizeCards();
     });
-    S.settings.yerlesim = Object.fromEntries(
+    S.settings.layout = Object.fromEntries(
       Object.entries(COLUMNS).map(([n2, sel]) => [
         n2,
         [...$(sel).children].map((x) => x.dataset.kart).filter(Boolean)
@@ -6928,7 +6928,7 @@ const savedSun = () => {
   var WIDE = /* @__PURE__ */ new Set(["uygulamalar", "takvim"]);
   var cardName = (el) => el.classList.contains("tasinan") || el.hidden ? void 0 : el.dataset.kart || el.dataset.yer;
   function getLayout() {
-    const y = setting("yerlesim"), seen = /* @__PURE__ */ new Set(), o = { sol: [], orta: [], sag: [] };
+    const y = setting("layout"), seen = /* @__PURE__ */ new Set(), o = { sol: [], orta: [], sag: [] };
     if (y && typeof y === "object") {
       for (const k in o)
         for (const id of Array.isArray(y[k]) ? y[k] : [])
@@ -6945,29 +6945,29 @@ const savedSun = () => {
     for (const k in y) for (const id of y[k]) $(COLUMNS[k]).append($(`[data-kart="${id}"]`));
     sizeCards();
   }
-  var isGrowing = (k) => GROWING.has(k) || typeof setting("kartBoy")?.[k] === "number";
+  var isGrowing = (k) => GROWING.has(k) || typeof setting("cardWeights")?.[k] === "number";
   var sizeWeight = (k) => {
-    const v = setting("kartBoy")?.[k];
+    const v = setting("cardWeights")?.[k];
     return typeof v === "number" && v > 0 && isFinite(v) ? Math.min(8, Math.max(0.1, v)) : 1;
   };
   function applyColumns() {
-    const m = document.querySelector("main"), widths = setting("sutunEn"), px = (v) => typeof v === "number" && v >= 240 && v <= 420 ? Math.round(v) : 0;
+    const m = document.querySelector("main"), widths = setting("columnWidths"), px = (v) => typeof v === "number" && v >= 240 && v <= 420 ? Math.round(v) : 0;
     const left = px(widths?.sol), right = px(widths?.sag), defaults = innerWidth <= 1200 ? [276, 250] : [300, 310];
     m.style.gridTemplateColumns = (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 28 >= 400 ? `${left || defaults[0]}px minmax(0,1fr) ${right || defaults[1]}px` : "";
   }
   function changeCardSize(k, factor) {
-    const el = $(`[data-kart="${k}"]`), old = [setting("kartBoy")?.[k] ?? null, setting("kartMin")?.[k] ?? null], h0 = el.getBoundingClientRect().height;
+    const el = $(`[data-kart="${k}"]`), old = [setting("cardWeights")?.[k] ?? null, setting("cardMinHeights")?.[k] ?? null], h0 = el.getBoundingClientRect().height;
     withSlide(() => {
-      const mins = S.settings.kartMin ??= {};
+      const mins = S.settings.cardMinHeights ??= {};
       delete mins[k];
-      (S.settings.kartBoy ??= {})[k] = factor ? Math.min(8, Math.max(0.1, sizeWeight(k) * factor)) : 1;
-      if (!factor) delete S.settings.kartBoy[k];
+      (S.settings.cardWeights ??= {})[k] = factor ? Math.min(8, Math.max(0.1, sizeWeight(k) * factor)) : 1;
+      if (!factor) delete S.settings.cardWeights[k];
       sizeCards();
       if (factor && h0 * factor > el.getBoundingClientRect().height + 1) {
         mins[k] = Math.round(h0 * factor);
         sizeCards();
       }
-      if (!Object.keys(mins).length) delete S.settings.kartMin;
+      if (!Object.keys(mins).length) delete S.settings.cardMinHeights;
     });
     save();
     toast(
@@ -6975,8 +6975,8 @@ const savedSun = () => {
       L("Undo"),
       () => {
         const [b, m] = old;
-        b === null ? delete S.settings.kartBoy?.[k] : (S.settings.kartBoy ??= {})[k] = b;
-        m === null ? delete S.settings.kartMin?.[k] : (S.settings.kartMin ??= {})[k] = m;
+        b === null ? delete S.settings.cardWeights?.[k] : (S.settings.cardWeights ??= {})[k] = b;
+        m === null ? delete S.settings.cardMinHeights?.[k] : (S.settings.cardMinHeights ??= {})[k] = m;
         withSlide(sizeCards);
         save();
       }
@@ -6986,7 +6986,7 @@ const savedSun = () => {
   function applyMiddleRatio() {
     const W = $(COLUMNS.orta).clientWidth - 12, lo = Math.min(50, Math.max(30, Math.ceil(100 * 267 / W)));
     for (const s of sizeCards.pairs || []) {
-      const v = setting("yanOran")?.[pairName(s)], f = typeof v === "number" && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5, n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
+      const v = setting("sideRatios")?.[pairName(s)], f = typeof v === "number" && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5, n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
       Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: "7px" });
       Object.assign(s[1].style, { gridColumn: `span ${100 - n}`, marginLeft: "7px" });
     }
@@ -7017,7 +7017,7 @@ const savedSun = () => {
   };
   var validMin = (v) => typeof v === "number" && v >= 40 && v <= 4e3;
   function applyMin(b) {
-    const mins = S.settings.kartMin ??= {};
+    const mins = S.settings.cardMinHeights ??= {};
     for (const el2 of b.upper) {
       delete mins[cardName(el2)];
       el2.style.minHeight = "";
@@ -7030,7 +7030,7 @@ const savedSun = () => {
         e.style.minHeight = px + "px";
       }
     }
-    if (!Object.keys(mins).length) delete S.settings.kartMin;
+    if (!Object.keys(mins).length) delete S.settings.cardMinHeights;
   }
   var sizeDrag = null;
   function endSizeDrag(cancel) {
@@ -7039,27 +7039,27 @@ const savedSun = () => {
     sizeDrag = null;
     K.classList.remove("boyutlaniyor");
     const restore = () => {
-      oldWeights ? S.settings.kartBoy = oldWeights : delete S.settings.kartBoy;
-      oldWidths ? S.settings.sutunEn = oldWidths : delete S.settings.sutunEn;
-      oldRatios ? S.settings.yanOran = oldRatios : delete S.settings.yanOran;
-      oldMins ? S.settings.kartMin = oldMins : delete S.settings.kartMin;
+      oldWeights ? S.settings.cardWeights = oldWeights : delete S.settings.cardWeights;
+      oldWidths ? S.settings.columnWidths = oldWidths : delete S.settings.columnWidths;
+      oldRatios ? S.settings.sideRatios = oldRatios : delete S.settings.sideRatios;
+      oldMins ? S.settings.cardMinHeights = oldMins : delete S.settings.cardMinHeights;
       sizeCards();
       save();
     };
     if (cancel) return restore();
     sizeCards();
     if (JSON.stringify([
-      setting("kartBoy") || null,
-      setting("sutunEn") || null,
-      setting("yanOran") || null,
-      setting("kartMin") || null
+      setting("cardWeights") || null,
+      setting("columnWidths") || null,
+      setting("sideRatios") || null,
+      setting("cardMinHeights") || null
     ]) === b.before)
       return;
     save();
     toast(L("Size changed"), L("Undo"), restore);
   }
   function sizeCards() {
-    const byContent = setting("kartYuk") === "icerik";
+    const byContent = setting("cardHeight") === "icerik";
     K.dataset.kartYuk = byContent ? "icerik" : "";
     for (const k of ["sol", "sag"]) {
       const l2 = [...$(COLUMNS[k]).children].filter(cardName), anyGrowing2 = l2.some((e) => isGrowing(cardName(e)));
@@ -7070,7 +7070,7 @@ const savedSun = () => {
       });
     }
     for (const e of document.querySelectorAll("main [data-kart]")) {
-      const v = setting("kartMin")?.[e.dataset.kart];
+      const v = setting("cardMinHeights")?.[e.dataset.kart];
       e.style.minHeight = validMin(v) ? v + "px" : "";
     }
     const o = $(COLUMNS.orta), l = [...o.children].filter(cardName), rows = [];
@@ -7147,10 +7147,10 @@ const savedSun = () => {
           x: e.clientX,
           y: e.clientY,
           before: JSON.stringify([
-            setting("kartBoy") || null,
-            setting("sutunEn") || null,
-            setting("yanOran") || null,
-            setting("kartMin") || null
+            setting("cardWeights") || null,
+            setting("columnWidths") || null,
+            setting("sideRatios") || null,
+            setting("cardMinHeights") || null
           ]),
           raf: 0,
           ...b.pairs ? { aW: b.pairs[0].getBoundingClientRect().width, bW: b.pairs[1].getBoundingClientRect().width } : b.side ? { width: $(COLUMNS[b.side]).getBoundingClientRect().width - 12 } : { hU: heightOf(b.upper), hA: heightOf(b.lower), top: weightOf(b.upper) + weightOf(b.lower) }
@@ -7162,13 +7162,13 @@ const savedSun = () => {
       if (!sizeDrag || e.pointerId !== sizeDrag.id) return;
       const b = sizeDrag;
       if (b.pairs)
-        (S.settings.yanOran ??= {})[pairName(b.pairs)] = +Math.min(
+        (S.settings.sideRatios ??= {})[pairName(b.pairs)] = +Math.min(
           0.7,
           Math.max(0.3, (b.aW + e.clientX - b.x) / (b.aW + b.bW))
         ).toFixed(3);
       else if (b.side) {
         const m = document.querySelector("main"), otherWidth = $(COLUMNS[b.side === "sol" ? "sag" : "sol"]).getBoundingClientRect().width - 12;
-        (S.settings.sutunEn ??= {})[b.side] = Math.round(
+        (S.settings.columnWidths ??= {})[b.side] = Math.round(
           Math.max(
             240,
             Math.min(
@@ -7180,9 +7180,9 @@ const savedSun = () => {
         );
       } else {
         const f = Math.min(0.92, Math.max(0.08, (b.hU + e.clientY - b.y) / (b.hU + b.hA))), u = Math.min(8, Math.max(0.1, b.top * f)), a = Math.min(8, Math.max(0.1, b.top - u));
-        S.settings.kartBoy ??= {};
-        for (const el of b.upper) S.settings.kartBoy[cardName(el)] = +u.toFixed(3);
-        for (const el of b.lower) S.settings.kartBoy[cardName(el)] = +a.toFixed(3);
+        S.settings.cardWeights ??= {};
+        for (const el of b.upper) S.settings.cardWeights[cardName(el)] = +u.toFixed(3);
+        for (const el of b.lower) S.settings.cardWeights[cardName(el)] = +a.toFixed(3);
       }
       b.dy = e.clientY - b.y;
       b.raf ||= requestAnimationFrame(() => {
@@ -7200,14 +7200,14 @@ const savedSun = () => {
       e.preventDefault();
       const k = cardName(el), side = Object.keys(COLUMNS).find((x) => (x === "sol" || x === "sag") && el.parentElement === $(COLUMNS[x]));
       if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        (S.settings.kartBoy ??= {})[k] = +Math.min(
+        (S.settings.cardWeights ??= {})[k] = +Math.min(
           8,
           Math.max(0.1, sizeWeight(k) + (e.key === "ArrowUp" ? 0.25 : -0.25))
         ).toFixed(3);
-        delete S.settings.kartMin?.[k];
+        delete S.settings.cardMinHeights?.[k];
       } else if (side) {
         const width = $(COLUMNS[side]).getBoundingClientRect().width - 12, d = e.key === "ArrowRight" === (side === "sol") ? 20 : -20;
-        (S.settings.sutunEn ??= {})[side] = Math.round(Math.max(240, Math.min(420, width + d)));
+        (S.settings.columnWidths ??= {})[side] = Math.round(Math.max(240, Math.min(420, width + d)));
       } else return;
       sizeCards();
       save();
@@ -7251,7 +7251,7 @@ const savedSun = () => {
       if (p) battery = ` · ${L("battery")} ${Math.round(p.level * 100)}%${p.charging ? L(" (charging)") : ""}`;
     } catch {
     }
-    const m = `${a.fps} fps (${L("longest frame")} ${a.long} ms) · ${L("background hidden")}: ${b.fps} fps (${b.long} ms) · ${L("glass")}: ${setting("cam") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.arka || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
+    const m = `${a.fps} fps (${L("longest frame")} ${a.long} ms) · ${L("background hidden")}: ${b.fps} fps (${b.long} ms) · ${L("glass")}: ${setting("glass") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.arka || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
     api("/api/log", { message: "frames: " + m });
     openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
@@ -7286,7 +7286,7 @@ const savedSun = () => {
     );
   }
   function notifyWeek(n = /* @__PURE__ */ new Date()) {
-    if (!S || setting("haftaOzet") === false) return;
+    if (!S || setting("weekSummary") === false) return;
     let end = mondayOf(n);
     end.setDate(end.getDate() + 6);
     end.setHours(20, 0, 0, 0);
@@ -7304,7 +7304,7 @@ const savedSun = () => {
 
   // src/ui/ts/reminders.ts
   var notified = /* @__PURE__ */ new Set();
-  var eventMinutes = () => [5, 10, 15, 30].includes(+setting("etkDk")) ? +setting("etkDk") : 10;
+  var eventMinutes = () => [5, 10, 15, 30].includes(+setting("eventNoticeMinutes")) ? +setting("eventNoticeMinutes") : 10;
   var upcomingVisible = () => {
     const g = hiddenCalendars();
     return upcoming.filter((e) => e.start && !g.includes(e._t));
@@ -7323,7 +7323,7 @@ const savedSun = () => {
       drawTasks();
       save();
     }
-    if (setting("etk") !== false)
+    if (setting("eventNotices") !== false)
       for (const e of upcomingVisible()) {
         const b = new Date(e.start.dateTime), k = b - now;
         if (k > 0 && k <= eventMinutes() * 6e4 && !notified.has(e.id + e.start.dateTime)) {
@@ -7338,7 +7338,7 @@ const savedSun = () => {
   }
   function warnWeather() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n), d = weatherData?.daily;
-    if (!S || setting("havaUyari") === false || S.weatherAlertDay === g || n.getHours() < 5 || n.getHours() >= 12 || d?.time?.[0] !== g)
+    if (!S || setting("weatherAlert") === false || S.weatherAlertDay === g || n.getHours() < 5 || n.getHours() >= 12 || d?.time?.[0] !== g)
       return;
     const f = weatherData.unit === "f", y = d.precipitation_probability_max?.[0], mn = d.temperature_2m_min?.[0], mx = d.temperature_2m_max?.[0], gust = d.wind_gusts_10m_max?.[0], kind = weatherKind(d.weather_code?.[0]), aq = weatherData.air_quality?.european_aqi, u = [];
     if (kind === "firtina") u.push(L("thunderstorms"));
@@ -7354,7 +7354,7 @@ const savedSun = () => {
   }
   function eveningWeather() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n), d = weatherData?.daily;
-    if (!S || setting("havaAksam") === false || S.eveningWeatherDay === g || n.getHours() < 18 || d?.time?.[0] !== g || !d.time[1])
+    if (!S || setting("eveningWeather") === false || S.eveningWeatherDay === g || n.getHours() < 18 || d?.time?.[0] !== g || !d.time[1])
       return;
     const y = d.precipitation_probability_max?.[1] ?? 0;
     S.eveningWeatherDay = g;
@@ -7398,7 +7398,7 @@ const savedSun = () => {
   }
   var refreshBackground = () => {
     randomBackground = "";
-    if (S && setting("arka") === "rastgele") K.dataset.arka = pickBackground();
+    if (S && setting("background") === "rastgele") K.dataset.arka = pickBackground();
   };
 
   // src/ui/ts/theme.ts
@@ -7412,7 +7412,7 @@ const savedSun = () => {
   function targetTheme() {
     const t = S?.theme || "";
     if (t !== "auto" && t !== "gunes") return THEMES[t] ? t : "";
-    const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("temaGece") ?? "dark" : setting("temaGunduz") ?? "";
+    const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("nightTheme") ?? "dark" : setting("dayTheme") ?? "";
     return THEMES[v] ? v : night ? "dark" : "";
   }
   function accentTextColor() {
@@ -7428,11 +7428,11 @@ const savedSun = () => {
     const T = targetTheme(), dark = !!THEMES[T].k;
     K.dataset.theme = dark ? "dark" : "";
     K.dataset.palet = T;
-    K.dataset.anim = setting("anim") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
-    K.dataset.skin = setting("cam") ? "cam" : "";
-    K.dataset.uyg = setting("uygBoyut") || "";
-    K.dataset.arka = setting("arka") === "rastgele" ? pickBackground() : setting("arka") || "isik";
-    if (setting("vurgu")) K.style.setProperty("--ye", setting("vurgu"));
+    K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
+    K.dataset.skin = setting("glass") ? "cam" : "";
+    K.dataset.uyg = setting("appSize") || "";
+    K.dataset.arka = setting("background") === "rastgele" ? pickBackground() : setting("background") || "isik";
+    if (setting("accent")) K.style.setProperty("--ye", setting("accent"));
     else K.style.removeProperty("--ye");
     accentTextColor();
     applyCardSettings();
@@ -7479,8 +7479,8 @@ const savedSun = () => {
   };
   var eventKey = (e) => e.recurringEventId || e.id;
   var getStyle = (e) => ({
-    ...setting("stil")?.tur?.[eventKind(e) || "diger"],
-    ...setting("stil")?.ev?.[eventKey(e)]
+    ...setting("eventStyles")?.byKind?.[eventKind(e) || "diger"],
+    ...setting("eventStyles")?.byEvent?.[eventKey(e)]
   });
   var eventColor = (e) => getStyle(e).c || KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
   var eventIcon = (e) => {
@@ -7563,7 +7563,7 @@ const savedSun = () => {
     );
   }
   function saveStyle(group, k, v) {
-    const styles = S.settings.stil ??= {};
+    const styles = S.settings.eventStyles ??= {};
     const o = styles[group] ??= {};
     if (v === "sifir") delete o[k];
     else {
@@ -7578,19 +7578,19 @@ const savedSun = () => {
     if ($("#ayarlar").open) drawStyleSettings();
   }
   async function editEventStyle(e) {
-    const kindStyle = setting("stil")?.tur?.[eventKind(e) || "diger"] || {};
-    const v = await pickStyle(L("Color and icon"), setting("stil")?.ev?.[eventKey(e)] || {}, {
+    const kindStyle = setting("eventStyles")?.byKind?.[eventKind(e) || "diger"] || {};
+    const v = await pickStyle(L("Color and icon"), setting("eventStyles")?.byEvent?.[eventKey(e)] || {}, {
       c: kindStyle.c || KIND_COLORS[eventKind(e)] || KIND_COLORS[""],
       i: kindStyle.i ?? KIND_ICONS[eventKind(e)] ?? "",
       name: e.summary || L("(untitled)")
     });
-    if (v) saveStyle("ev", eventKey(e), v);
+    if (v) saveStyle("byEvent", eventKey(e), v);
     const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
     if (i >= 0) eventDetails(i);
   }
   function drawStyleSettings() {
     $("#aStil").innerHTML = Object.entries(KIND_NAMES).map(([t, name]) => {
-      const s = setting("stil")?.tur?.[t] || {}, icon = s.i !== void 0 ? s.i : KIND_ICONS[t] || "";
+      const s = setting("eventStyles")?.byKind?.[t] || {}, icon = s.i !== void 0 ? s.i : KIND_ICONS[t] || "";
       return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || KIND_COLORS[t === "diger" ? "" : t]}"></span>${icon ? icon + " " : ""}${name}</button>`;
     }).join("");
   }
@@ -7598,12 +7598,12 @@ const savedSun = () => {
     $("#aStil").onclick = async (e) => {
       const t = e.target.closest("[data-t]")?.dataset.t;
       if (!t) return;
-      const v = await pickStyle(KIND_NAMES[t], setting("stil")?.tur?.[t] || {}, {
+      const v = await pickStyle(KIND_NAMES[t], setting("eventStyles")?.byKind?.[t] || {}, {
         c: KIND_COLORS[t === "diger" ? "" : t],
         i: KIND_ICONS[t] || "",
         name: KIND_NAMES[t]
       });
-      if (v) saveStyle("tur", t, v);
+      if (v) saveStyle("byKind", t, v);
     };
   }
 
@@ -7966,9 +7966,9 @@ const savedSun = () => {
   }
 
   // src/ui/ts/news.ts
-  var categoryHidden = (v) => (setting("kartGizle")?.haber || []).includes("k" + v);
+  var categoryHidden = (v) => (setting("hiddenParts")?.haber || []).includes("k" + v);
   var newsCategory = () => {
-    const v0 = LANG === "tr" ? "gundem" : LANG + "_top", k = setting("haberKat") ?? v0;
+    const v0 = LANG === "tr" ? "gundem" : LANG + "_top", k = setting("newsCategory") ?? v0;
     return NEWS_CATEGORIES[k] && !categoryHidden(k) ? k : Object.keys(NEWS_CATEGORIES).find((v) => !categoryHidden(v)) || v0;
   };
   var isRss = (k) => k === "sondakika" || /^(en|es|pl)_/.test(k);
@@ -8115,9 +8115,9 @@ const savedSun = () => {
     drawNews();
   }
   var trLower = (s) => String(s).toLocaleLowerCase(LOC);
-  var mutedWords = () => trLower(setting("haberKelime") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  var mutedWords = () => trLower(setting("hiddenWords") || "").split(",").map((x) => x.trim()).filter(Boolean);
   function drawNews() {
-    const k = newsCategory(), l = newsByCategory[k], hidden = setting("haberGizli") || [], words = mutedWords();
+    const k = newsCategory(), l = newsByCategory[k], hidden = setting("hiddenSources") || [], words = mutedWords();
     $("#hbAlt").textContent = newsSource(k) + (newsTime[k] ? " · " + Lf("updated {0}", timeAgo(newsTime[k])) : "") + (newsError[k] && newsByCategory[k] ? L(" · could not refresh") : "");
     if (!l) return;
     if (!seenNews[k]) {
@@ -8215,7 +8215,7 @@ const savedSun = () => {
     drawNews();
   }
   function hideSource(k) {
-    const hidden = setting("haberGizli") || [], l = newsByCategory[newsCategory()] || [];
+    const hidden = setting("hiddenSources") || [], l = newsByCategory[newsCategory()] || [];
     rowsOut(
       [...$("#haberler").querySelectorAll("[data-h]")].filter((b) => {
         const y = l[+b.dataset.h];
@@ -8225,18 +8225,18 @@ const savedSun = () => {
     );
   }
   function confirmHideSource(k) {
-    S.settings.haberGizli = [.../* @__PURE__ */ new Set([...setting("haberGizli") || [], k])];
+    S.settings.hiddenSources = [.../* @__PURE__ */ new Set([...setting("hiddenSources") || [], k])];
     save();
     drawNews();
     toast(k + L(" news hidden"), L("Undo"), () => {
-      S.settings.haberGizli = (setting("haberGizli") || []).filter((x) => x !== k);
+      S.settings.hiddenSources = (setting("hiddenSources") || []).filter((x) => x !== k);
       save();
       drawNews();
     });
   }
   var newsOfRow = (b) => {
     const y = b && newsByCategory[newsCategory()]?.[+b.dataset.h];
-    return y && showNewsItem(y, setting("haberGizli") || []);
+    return y && showNewsItem(y, setting("hiddenSources") || []);
   };
   function initNews() {
     $("#hKat").innerHTML = Object.entries(NEWS_CATEGORIES).map(([v, name]) => `<button data-v="${v}">${name}</button>`).join("");
@@ -8248,7 +8248,7 @@ const savedSun = () => {
     $("#hKat").onclick = (e) => {
       const v = e.target.dataset.v;
       if (!v || !S || v === newsCategory()) return;
-      S.settings.haberKat = v;
+      S.settings.newsCategory = v;
       save();
       $("#haberler").scrollTop = 0;
       loadNews();
@@ -8431,6 +8431,85 @@ const savedSun = () => {
       })
     );
   }
+  var LAYOUT = {
+    yerlesim: ["layout"],
+    kartBoy: ["cardWeights"],
+    sutunEn: ["columnWidths"],
+    yanOran: ["sideRatios"],
+    kartMin: ["cardMinHeights"],
+    kartKapali: ["closedCards"],
+    kartGizle: ["hiddenParts"]
+  };
+  var SETTINGS = objectOf({
+    ...LAYOUT,
+    ad: ["name"],
+    foto: ["photo"],
+    dil: ["language"],
+    tur: ["tipsShown"],
+    saatBicim: ["timeFormat"],
+    saat2: ["secondClock"],
+    saatModel: ["clockStyle"],
+    saniye: ["secondHand"],
+    temaGunduz: ["dayTheme"],
+    temaGece: ["nightTheme"],
+    vurgu: ["accent"],
+    arka: ["background"],
+    cam: ["glass"],
+    anim: ["animations"],
+    gorunum: ["calendarView"],
+    kartBilinen: ["knownCards"],
+    kartYuk: ["cardHeight"],
+    yerYedek: ["layoutBackups", listOf(objectOf({ v: ["v", objectOf(LAYOUT)] }))],
+    uygBoyut: ["appSize"],
+    sehirler: ["cities"],
+    yerUlke: ["placeCountry"],
+    birim: ["units"],
+    havaGun: ["threeDayWeather"],
+    haftaBasi: ["weekStart"],
+    tatil: ["holidays"],
+    gizliTakvim: ["hiddenCalendars"],
+    etk: ["eventNotices"],
+    etkDk: ["eventNoticeMinutes"],
+    havaUyari: ["weatherAlert"],
+    havaAksam: ["eveningWeather"],
+    ozet: ["morningSummary"],
+    haftaOzet: ["weekSummary"],
+    rahatsiz: ["doNotDisturb"],
+    stil: ["eventStyles", objectOf({ tur: ["byKind"], ev: ["byEvent"] })],
+    mailHesap: ["mailAccount"],
+    mailRenk: ["mailColors"],
+    mailBildir: ["mailNotices"],
+    mailSayi: ["mailCount"],
+    ekranGizli: ["hiddenPrograms"],
+    ekranToplam: ["screenTimeLimit"],
+    ekranSinir: ["programLimits"],
+    ekranAd: ["programNames"],
+    kurAlarm: ["rateAlarms"],
+    kurCevir: ["converterOpen"],
+    kurListe: ["currencies"],
+    kurTaban: ["homeCurrency"],
+    kurTur: ["rateType"],
+    kurDegisim: ["rateChange"],
+    altinBirim: ["goldUnit"],
+    gumus: ["silverRow"],
+    haberGizli: ["hiddenSources"],
+    haberKat: ["newsCategory"],
+    haberKelime: ["hiddenWords"],
+    bitenGizle: ["hideDone"],
+    odakNe: ["focusTask"],
+    calisma: ["workMinutes"],
+    mola: ["breakMinutes"],
+    calismaAd: ["workLabel"],
+    molaAd: ["breakLabel"],
+    odakOto: ["focusAuto"],
+    uzunMola: ["longBreak"],
+    uzunAralik: ["longBreakEvery"],
+    hedef: ["dailyGoal"],
+    notYazi: ["noteSize"],
+    gelistirici: ["developer"],
+    kisayol: ["shortcut"],
+    tepsiBilgi: ["trayNoticeShown"]
+  });
   var SHAPE = objectOf({
     surum: ["version"],
     notlar: ["noteList"],
@@ -8438,7 +8517,7 @@ const savedSun = () => {
     uygulamalar: ["apps"],
     aliskanlik: ["habits"],
     haberKayit: ["savedNews"],
-    ayar: ["settings"],
+    ayar: ["settings", SETTINGS],
     odak: ["focusDays"],
     biten: ["doneDays"],
     odakLog: ["focusLog"],
@@ -8717,14 +8796,14 @@ const savedSun = () => {
       ))
         return;
       await api("/api/mail/remove", { email: s });
-      if (setting("mailHesap") === s) delete S.settings.mailHesap;
+      if (setting("mailAccount") === s) delete S.settings.mailAccount;
       drawSettings();
       loadMail(true);
     };
     $("#aKbd").onchange = async (e) => {
       const v = e.target.value, r = await api("/api/shortcut", { i: v === "yok" ? null : +v });
       if (r.status === "ok") {
-        S.settings.kisayol = v === "yok" ? "yok" : +v;
+        S.settings.shortcut = v === "yok" ? "yok" : +v;
         save();
         toast(v === "yok" ? L("Shortcut turned off") : L("Shortcut: ") + r.data);
       } else toast(String(r.status).slice(0, 120));
@@ -8778,13 +8857,13 @@ const savedSun = () => {
 
   // src/ui/ts/presets.ts
   var LAYOUT_KEYS = [
-    "yerlesim",
-    "kartBoy",
-    "sutunEn",
-    "yanOran",
-    "kartMin",
-    "kartKapali",
-    "kartGizle"
+    "layout",
+    "cardWeights",
+    "columnWidths",
+    "sideRatios",
+    "cardMinHeights",
+    "closedCards",
+    "hiddenParts"
   ];
   var currentLayout = () => JSON.parse(
     JSON.stringify(
@@ -8792,7 +8871,7 @@ const savedSun = () => {
     )
   );
   function drawPresets() {
-    const l = (Array.isArray(setting("yerYedek")) ? setting("yerYedek") : []).filter(
+    const l = (Array.isArray(setting("layoutBackups")) ? setting("layoutBackups") : []).filter(
       (y) => y && typeof y.ad === "string" && y.v && typeof y.v === "object"
     );
     $("#aYerSec").innerHTML = l.map((y, i) => `<option value="${i}">${esc(y.ad)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join("") || L('<option value="">No saved layouts</option>');
@@ -8809,7 +8888,7 @@ const savedSun = () => {
       );
       const name = a?.[0]?.trim().slice(0, 40);
       if (!name) return;
-      S.settings.yerYedek = [
+      S.settings.layoutBackups = [
         { ad: name, t: Date.now(), v: currentLayout() },
         ...drawPresets().filter((y) => y.ad !== name)
       ].slice(0, 10);
@@ -8823,14 +8902,14 @@ const savedSun = () => {
       const before = { ad: L("Previous layout (automatic)"), t: Date.now(), v: currentLayout() };
       for (const k of LAYOUT_KEYS)
         y.v[k] === void 0 ? delete S.settings[k] : S.settings[k] = JSON.parse(JSON.stringify(y.v[k]));
-      S.settings.yerYedek = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
+      S.settings.layoutBackups = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
       await saveNow();
       location.reload();
     };
     $("#aYerSilB").onclick = () => {
       const l = drawPresets(), i = +$("#aYerSec").value;
       if (!l[i]) return;
-      S.settings.yerYedek = l.filter((_, j) => j !== i);
+      S.settings.layoutBackups = l.filter((_, j) => j !== i);
       save();
       drawPresets();
       toast(L("Backup deleted"));
@@ -8971,7 +9050,7 @@ const savedSun = () => {
   var rateCodes = () => {
     const b = homeCurrency(), l = [
       ...new Set(
-        String(setting("kurListe") ?? "").toUpperCase().split(/[^A-Z]+/).filter((x) => x.length === 3 && x !== b)
+        String(setting("currencies") ?? "").toUpperCase().split(/[^A-Z]+/).filter((x) => x.length === 3 && x !== b)
       )
     ].slice(0, 10);
     return l.length ? l : defaultCodes(b);
@@ -8982,7 +9061,7 @@ const savedSun = () => {
     if (!force && ratesUsable(rates) && Date.now() - rates.t < 18e5) return;
     const b = homeCurrency(), last = ratesUsable(rates) ? rates : null, cross = !last || [...rateCodes(), ...homeIsTRY() ? [] : [b]].some((c) => !last.k[c] || last.w?.includes(c));
     const r = await api(
-      (homeIsTRY() ? "/api/rates" : "/api/rates/ecb") + `?silver=${setting("gumus") ? 1 : 0}&world=${cross ? 1 : 0}`
+      (homeIsTRY() ? "/api/rates" : "/api/rates/ecb") + `?silver=${setting("silverRow") ? 1 : 0}&world=${cross ? 1 : 0}`
     ), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? parseTcmb(x.tcmb, x.gold, x.silver, x.world) : typeof x.ecb === "string" ? parseEcb(x.ecb, x.gold, x.silver, x.world) : null;
     ratesError = !v && (r.status === OFFLINE ? "ag" : true);
     if (v) {
@@ -9001,17 +9080,17 @@ const savedSun = () => {
   }
   var rateOf = () => 0;
   var METALS = { XAU: L("Gold"), XAG: L("Silver") };
-  var goldUnit = () => (setting("altinBirim") || DEFAULT_GOLD_UNIT) === "gram" ? "gram" : "ons";
+  var goldUnit = () => (setting("goldUnit") || DEFAULT_GOLD_UNIT) === "gram" ? "gram" : "ons";
   var rateAlarms = () => Object.fromEntries(
-    Object.entries(setting("kurAlarm") || {}).filter(
+    Object.entries(setting("rateAlarms") || {}).filter(
       ([c, a]) => (a?.y === "<" || a?.y === ">") && typeof a.v === "number" && a.v > 0 && a.b === homeCurrency() && (!METALS[c] || a.u === goldUnit())
     )
   );
   var usdRate = (V) => !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[homeCurrency()] > 0 && V.k.USD > 0 ? V.k[homeCurrency()] / V.k.USD : 0;
   var deleteRateAlarm = (c) => {
-    const a = { ...setting("kurAlarm") };
+    const a = { ...setting("rateAlarms") };
     delete a[c];
-    S.settings.kurAlarm = a;
+    S.settings.rateAlarms = a;
     save();
   };
   async function editRateAlarm(c) {
@@ -9033,8 +9112,8 @@ const savedSun = () => {
     const h = +v[0].replace(/\s/g, "").replace(",", ".");
     if (!(h > 0)) return toast(L("Enter a valid number"));
     if (h === current) return toast(L("The target must differ from the current rate"));
-    S.settings.kurAlarm = {
-      ...setting("kurAlarm"),
+    S.settings.rateAlarms = {
+      ...setting("rateAlarms"),
       [c]: { y: h >= current ? ">" : "<", v: h, b: homeCurrency(), ...METALS[c] ? { u: goldUnit() } : {} }
     };
     save();
@@ -9067,7 +9146,7 @@ const savedSun = () => {
       $("#kurAlt").textContent = "";
       return setHtml("#kur", `<p class="m">${L("Home currency not found: ")}${esc(B)}</p>`);
     }
-    const rateKind = fromTcmb ? setting("kurTur") || "" : "", perGram = (setting("altinBirim") || DEFAULT_GOLD_UNIT) === "gram", name = new Intl.DisplayNames([LOC], { type: "currency" }), missing = [];
+    const rateKind = fromTcmb ? setting("rateType") || "" : "", perGram = (setting("goldUnit") || DEFAULT_GOLD_UNIT) === "gram", name = new Intl.DisplayNames([LOC], { type: "currency" }), missing = [];
     const valueOf = (k2, c) => !k2?.[c] ? 0 : fromTcmb ? rateKind === "al" ? k2[c].a : rateKind === "ef" ? k2[c].e : k2[c].s : k2[B] > 0 ? k2[B] / k2[c] : 0;
     const money = (x) => {
       const f = x < 0.1 ? 6 : x < 10 ? 4 : 2;
@@ -9080,7 +9159,7 @@ const savedSun = () => {
     };
     const diff = (c, v) => {
       const o = valueOf(V.dun, c);
-      if (setting("kurDegisim") === false || !o || !v) return "";
+      if (setting("rateChange") === false || !o || !v) return "";
       const p = (v - o) / o * 100;
       return ` <small class="kurD" title="${L("since the previous day")}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
     };
@@ -9100,7 +9179,7 @@ const savedSun = () => {
     const usd = usdRate(V), metal = (o, u = usd) => o > 0 && u > 0 ? o * u / (perGram ? 31.1035 : 1) : 0;
     const metalDiff = (o, prevOunce) => {
       const v = metal(o), e = V.mDun?.b === B ? metal(prevOunce, V.mDun.usd) : 0;
-      if (setting("kurDegisim") === false || !v || !e) return "";
+      if (setting("rateChange") === false || !v || !e) return "";
       const p = (v - e) / e * 100;
       return ` <small class="kurD" title="${L("since the previous day")}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
     };
@@ -9113,7 +9192,7 @@ const savedSun = () => {
       c
     );
     h += metalRow(V.ons, V.mDun?.ons, METALS.XAU, "XAU");
-    if (setting("gumus")) h += metalRow(V.ag, V.mDun?.ag, METALS.XAG, "XAG");
+    if (setting("silverRow")) h += metalRow(V.ag, V.mDun?.ag, METALS.XAG, "XAG");
     rateOf = (c) => c === "XAU" ? metal(V.ons) : c === "XAG" ? metal(V.ag) : valueOf(k, c);
     setHtml("#kur", h);
     drawConverter();
@@ -9135,7 +9214,7 @@ const savedSun = () => {
   var convertDirection = 0;
   function drawConverter() {
     const el = $("#kurCev"), B = homeCurrency(), codes = rateCodes().filter((c2) => rateOf(c2) > 0);
-    const open = setting("kurCevir") === true, b = $("#kurCevB");
+    const open = setting("converterOpen") === true, b = $("#kurCevB");
     b.setAttribute("aria-pressed", open);
     b.title = b.ariaLabel = open ? L("Close the converter") : L("Converter");
     el.hidden = !open || !codes.length;
@@ -9168,10 +9247,10 @@ const savedSun = () => {
     $("#kurCev").oninput = $("#kurCev").onchange = () => drawConverter();
     $("#kurCevB").onclick = () => {
       if (!S) return;
-      S.settings.kurCevir = setting("kurCevir") !== true;
+      S.settings.converterOpen = setting("converterOpen") !== true;
       save();
       drawConverter();
-      if (S.settings.kurCevir) $("#kurCev input")?.focus();
+      if (S.settings.converterOpen) $("#kurCev input")?.focus();
     };
     $("#kurCev").onclick = (e) => {
       if (e.target.closest("[data-yon]")) {
@@ -9186,7 +9265,7 @@ const savedSun = () => {
   var screenWarned = null;
   var screenDay = null;
   var screenDuration = (s) => s > 0 && s < 60 ? "<" + durationText(6e4) : durationText(s * 1e3);
-  var appDisplayName = (p) => setting("ekranAd")?.[p] || p;
+  var appDisplayName = (p) => setting("programNames")?.[p] || p;
   function sumDay(g) {
     const o = {};
     for (const [p, s] of Object.entries(screenData.days[g] || {}))
@@ -9195,7 +9274,7 @@ const savedSun = () => {
   }
   function renameApp(p, newName) {
     newName = String(newName || "").trim().slice(0, 60);
-    const names2 = { ...setting("ekranAd") }, measured = [
+    const names2 = { ...setting("programNames") }, measured = [
       ...new Set(
         Object.values(screenData?.days || {}).flatMap(Object.keys).concat(p)
       )
@@ -9203,12 +9282,12 @@ const savedSun = () => {
     for (const k of measured)
       if (!newName || newName === k) delete names2[k];
       else names2[k] = newName;
-    const newNames = [...new Set(measured.map((k) => names2[k] || k))].filter((n) => n !== p), limits = { ...setting("ekranSinir") }, hidden = setting("ekranGizli") || [];
+    const newNames = [...new Set(measured.map((k) => names2[k] || k))].filter((n) => n !== p), limits = { ...setting("programLimits") }, hidden = setting("hiddenPrograms") || [];
     if (newNames.length) {
       if (limits[p]) for (const n of newNames) limits[n] ??= limits[p];
       delete limits[p];
-      S.settings.ekranSinir = limits;
-      if (hidden.includes(p)) S.settings.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
+      S.settings.programLimits = limits;
+      if (hidden.includes(p)) S.settings.hiddenPrograms = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
       if (screenWarned) {
         for (const k of ["p", "o"])
           if (screenWarned[k]?.includes(p))
@@ -9219,7 +9298,7 @@ const savedSun = () => {
         }
       }
     }
-    S.settings.ekranAd = names2;
+    S.settings.programNames = names2;
     save();
     drawScreenTime();
   }
@@ -9227,7 +9306,7 @@ const savedSun = () => {
     drawScreenTime(await api("/api/screentime", { on: !!S && cardOpen("ekran"), ...erase ? { delete: true } : {} }));
   }
   async function pollScreenTime() {
-    if (S && cardOpen("ekran") && (!isHidden() || +setting("ekranToplam") > 0 || Object.keys(setting("ekranSinir") || {}).length))
+    if (S && cardOpen("ekran") && (!isHidden() || +setting("screenTimeLimit") > 0 || Object.keys(setting("programLimits") || {}).length))
       drawScreenTime(await api("/api/screentime", {}));
   }
   function drawScreenTime(r) {
@@ -9236,7 +9315,7 @@ const savedSun = () => {
       screenData = r.data;
     }
     if (!screenData) return;
-    const hidden = Array.isArray(setting("ekranGizli")) ? setting("ekranGizli") : [], limits = setting("ekranSinir") || {}, countOf = (g) => Object.entries(sumDay(g)).filter(([p, s]) => !hidden.includes(p) && s > 0);
+    const hidden = Array.isArray(setting("hiddenPrograms")) ? setting("hiddenPrograms") : [], limits = setting("programLimits") || {}, countOf = (g) => Object.entries(sumDay(g)).filter(([p, s]) => !hidden.includes(p) && s > 0);
     const week = [...Array(7)].map((_, i) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + i);
@@ -9248,7 +9327,7 @@ const savedSun = () => {
         t: countOf(g).reduce((t, x) => t + x[1], 0)
       };
     }), maxDay = Math.max(...week.map((g) => g.t), 1);
-    const totalLimit = +setting("ekranToplam") > 0 ? +setting("ekranToplam") * 60 : 0, todayTotal = week[6].t, state = !totalLimit ? "" : todayTotal >= totalLimit * 0.9 ? "asti" : todayTotal >= totalLimit * 0.75 ? "yakin" : "", reached = totalLimit && todayTotal >= totalLimit;
+    const totalLimit = +setting("screenTimeLimit") > 0 ? +setting("screenTimeLimit") * 60 : 0, todayTotal = week[6].t, state = !totalLimit ? "" : todayTotal >= totalLimit * 0.9 ? "asti" : todayTotal >= totalLimit * 0.75 ? "yakin" : "", reached = totalLimit && todayTotal >= totalLimit;
     warnScreenTime(sumDay(screenData.today), limits, totalLimit && todayTotal);
     $("[data-kart=ekran]").classList.toggle("ekAsti", !!reached);
     const shown = week.find((x) => x.g === screenDay) || week[6];
@@ -9294,7 +9373,7 @@ const savedSun = () => {
         notify(L("Screen time limit"), p + L(": 10 min left of today's limit."));
       }
     }
-    const min = +setting("ekranToplam");
+    const min = +setting("screenTimeLimit");
     if (total && min > 0) {
       if (total >= min * 60 && !screenWarned.tp) {
         screenWarned.tp = changed = true;
@@ -9314,15 +9393,15 @@ const savedSun = () => {
       }
   }
   function saveTotalLimit(min) {
-    if (min === (+setting("ekranToplam") || 0)) return;
-    if (min) S.settings.ekranToplam = min;
-    else delete S.settings.ekranToplam;
+    if (min === (+setting("screenTimeLimit") || 0)) return;
+    if (min) S.settings.screenTimeLimit = min;
+    else delete S.settings.screenTimeLimit;
     if (screenWarned) screenWarned.tp = screenWarned.to = false;
     save();
     drawScreenTime();
   }
   async function askTotalLimit() {
-    const min = +setting("ekranToplam") || 360, v = await askForm(L("Daily total screen time limit"), [
+    const min = +setting("screenTimeLimit") || 360, v = await askForm(L("Daily total screen time limit"), [
       { label: L("Hours"), type: "number", v: Math.floor(min / 60) },
       { label: L("Minutes"), type: "number", v: min % 60 }
     ]);
@@ -9331,10 +9410,10 @@ const savedSun = () => {
     if (m > 0) saveTotalLimit(Math.min(1440, m));
   }
   function saveAppLimit(p, min) {
-    const o = { ...setting("ekranSinir") };
+    const o = { ...setting("programLimits") };
     if (min) o[p] = min;
     else delete o[p];
-    S.settings.ekranSinir = o;
+    S.settings.programLimits = o;
     if (screenWarned) {
       screenWarned.p = screenWarned.p.filter((x) => x !== p);
       screenWarned.o = (screenWarned.o || []).filter((x) => x !== p);
@@ -9343,9 +9422,9 @@ const savedSun = () => {
     drawScreenTime();
   }
   function hiddenAppItems() {
-    const hidden = setting("ekranGizli") || [], write = (l) => {
-      if (l.length) S.settings.ekranGizli = l;
-      else delete S.settings.ekranGizli;
+    const hidden = setting("hiddenPrograms") || [], write = (l) => {
+      if (l.length) S.settings.hiddenPrograms = l;
+      else delete S.settings.hiddenPrograms;
       save();
       drawScreenTime();
     };
@@ -9356,7 +9435,7 @@ const savedSun = () => {
     ];
   }
   function screenTimeMenu(x, y, p) {
-    const s = setting("ekranSinir") || {};
+    const s = setting("programLimits") || {};
     showMenu(x, y, [
       ...menuGroup(
         L("Limit"),
@@ -9380,11 +9459,11 @@ const savedSun = () => {
             if (v) renameApp(p, v[0]);
           }
         ],
-        Object.values(setting("ekranAd") || {}).includes(p) && [L("Back to its own name"), () => renameApp(p, "")],
+        Object.values(setting("programNames") || {}).includes(p) && [L("Back to its own name"), () => renameApp(p, "")],
         [
           L("Hide from the list"),
           () => {
-            S.settings.ekranGizli = [...setting("ekranGizli") || [], p];
+            S.settings.hiddenPrograms = [...setting("hiddenPrograms") || [], p];
             save();
             drawScreenTime();
           }
@@ -9417,13 +9496,13 @@ const savedSun = () => {
       recoverData(r.status);
     else {
       setS(normal(fromStored(r.data)));
-      if (cachedName !== (setting("ad") || "")) {
-        setCachedName(setting("ad") || "");
+      if (cachedName !== (setting("name") || "")) {
+        setCachedName(setting("name") || "");
         saveCache();
       }
       drawProfile();
       if (setting("pin")) lockScreen();
-      if (setting("gorunum") === "hafta") {
+      if (setting("calendarView") === "hafta") {
         setCalendarView("hafta");
         loadCalendar();
       }
@@ -9443,7 +9522,7 @@ const savedSun = () => {
         K.classList.add("hazir");
         $("#acilis").classList.add("bitti");
         setTimeout(() => $("#acilis").remove(), 600);
-        if (S && setting("ad") === void 0 && !locked) askName();
+        if (S && setting("name") === void 0 && !locked) askName();
         else if (S && !locked) {
           notifySync();
           showTour();
@@ -9454,7 +9533,7 @@ const savedSun = () => {
   }
   function saveName(a) {
     a = String(a || "").trim().slice(0, 40);
-    S.settings.ad = a;
+    S.settings.name = a;
     setCachedName(a);
     saveCache();
     save();
@@ -9462,8 +9541,8 @@ const savedSun = () => {
     drawProfile();
   }
   function showTour() {
-    if (!S || setting("tur") || locked || $("#sor").open) return;
-    S.settings.tur = 1;
+    if (!S || setting("tipsShown") || locked || $("#sor").open) return;
+    S.settings.tipsShown = 1;
     save();
     openWindow(
       `<div class="ic"><h1>${L("A few tips")}</h1><ul class="tur">${[
@@ -9602,30 +9681,30 @@ const savedSun = () => {
   async function drawSettings() {
     drawThemes();
     $("#aAnim").setAttribute("aria-checked", K.dataset.anim !== "off");
-    $("#aCam").setAttribute("aria-checked", !!setting("cam"));
+    $("#aCam").setAttribute("aria-checked", !!setting("glass"));
     for (const b2 of $("#aUyg").children)
-      b2.setAttribute("aria-pressed", (setting("uygBoyut") || "") === b2.dataset.v);
-    $("#aArka").value = setting("arka") || "";
+      b2.setAttribute("aria-pressed", (setting("appSize") || "") === b2.dataset.v);
+    $("#aArka").value = setting("background") || "";
     drawAccents();
     drawCardHeight();
     drawCardList();
     drawPresets();
-    $("#aDil").value = setting("dil") || "";
-    $("#aEtk").setAttribute("aria-checked", setting("etk") !== false);
-    $("#aGelis").setAttribute("aria-checked", !!setting("gelistirici"));
-    $("#aGelisAlan").hidden = !setting("gelistirici");
-    $("#aOzet").setAttribute("aria-checked", setting("ozet") !== false);
-    $("#aHaftaOzet").setAttribute("aria-checked", setting("haftaOzet") !== false);
-    $("#aHavaUy").setAttribute("aria-checked", setting("havaUyari") !== false);
-    $("#aHavaAksam").setAttribute("aria-checked", setting("havaAksam") !== false);
-    $("#aRahatsiz").setAttribute("aria-checked", setting("rahatsiz") !== false);
-    if (document.activeElement !== $("#aAd")) $("#aAd").value = setting("ad") || "";
+    $("#aDil").value = setting("language") || "";
+    $("#aEtk").setAttribute("aria-checked", setting("eventNotices") !== false);
+    $("#aGelis").setAttribute("aria-checked", !!setting("developer"));
+    $("#aGelisAlan").hidden = !setting("developer");
+    $("#aOzet").setAttribute("aria-checked", setting("morningSummary") !== false);
+    $("#aHaftaOzet").setAttribute("aria-checked", setting("weekSummary") !== false);
+    $("#aHavaUy").setAttribute("aria-checked", setting("weatherAlert") !== false);
+    $("#aHavaAksam").setAttribute("aria-checked", setting("eveningWeather") !== false);
+    $("#aRahatsiz").setAttribute("aria-checked", setting("doNotDisturb") !== false);
+    if (document.activeElement !== $("#aAd")) $("#aAd").value = setting("name") || "";
     drawProfile();
     drawStyleSettings();
-    $("#aSaat2").innerHTML = Object.entries(SECOND_CLOCKS).map(([k, v]) => `<option value="${k}"${k === (setting("saat2") ?? "") ? " selected" : ""}>${v}</option>`).join("");
+    $("#aSaat2").innerHTML = Object.entries(SECOND_CLOCKS).map(([k, v]) => `<option value="${k}"${k === (setting("secondClock") ?? "") ? " selected" : ""}>${v}</option>`).join("");
     $("#aCal").value = focusMinutes("calisma");
     $("#aMola").value = focusMinutes("mola");
-    $("#aHedef").value = setting("hedef") || 4;
+    $("#aHedef").value = setting("dailyGoal") || 4;
     const [c, b, y] = await Promise.all([api("/api/config"), api("/api/autostart"), api("/api/backups/list")]);
     if (b.status === "ok") $("#aBaslat").setAttribute("aria-checked", b.data);
     if (y.status === "ok") {
@@ -9638,7 +9717,7 @@ const savedSun = () => {
     const shortcuts = c.data.shortcuts || [];
     $("#aKbd").innerHTML = shortcuts.map((k, i) => `<option value="${i}">${k}</option>`).join("") + `<option value="yok">${L("Off")}</option>`;
     $("#aKbd").value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : "yok";
-    $("#aKisa").textContent = c.data.shortcut ? L("anywhere") : setting("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
+    $("#aKisa").textContent = c.data.shortcut ? L("anywhere") : setting("shortcut") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
     $("#surum").textContent = "RYOCS " + c.data.version;
     showUpdate();
     const accounts = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
@@ -9701,8 +9780,8 @@ const savedSun = () => {
     for (const b of $("#aOto").children)
       b.setAttribute("aria-pressed", (auto ? S.theme : "") === b.dataset.v);
     $("#aTemaCift").hidden = !auto;
-    $("#aGunduz").value = setting("temaGunduz") ?? "";
-    $("#aGece").value = setting("temaGece") ?? "dark";
+    $("#aGunduz").value = setting("dayTheme") ?? "";
+    $("#aGece").value = setting("nightTheme") ?? "dark";
   }
   var themeFrom = (el) => {
     const k = el.getBoundingClientRect();
@@ -9710,7 +9789,7 @@ const savedSun = () => {
   };
   var drawCardHeight = () => {
     for (const b of $("#aKartYuk").children)
-      b.setAttribute("aria-pressed", (setting("kartYuk") === "icerik" ? "icerik" : "") === b.dataset.v);
+      b.setAttribute("aria-pressed", (setting("cardHeight") === "icerik" ? "icerik" : "") === b.dataset.v);
   };
   var wireSwitch = (id, fn) => $(id).onclick = (e) => {
     const on = e.currentTarget.getAttribute("aria-checked") !== "true";
@@ -9718,13 +9797,13 @@ const savedSun = () => {
     fn(on);
   };
   function drawAccents() {
-    const v = setting("vurgu") || "", custom = !!v && !PALETTE.includes(v);
+    const v = setting("accent") || "", custom = !!v && !PALETTE.includes(v);
     $("#aVurgu").innerHTML = `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` + PALETTE.map(
       (c) => `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`
     ).join("") + `<label class="renkB ozel" style="--c:${custom ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
   }
   var pickAccent = (c) => {
-    S.settings.vurgu = c;
+    S.settings.accent = c;
     applySettings();
     save();
     drawAccents();
@@ -9735,7 +9814,7 @@ const savedSun = () => {
       if (!id) return;
       const g = hiddenCalendars().filter((x) => x !== id);
       if (e.target.getAttribute("aria-checked") === "true") g.push(id);
-      S.settings.gizliTakvim = g;
+      S.settings.hiddenCalendars = g;
       e.target.setAttribute("aria-checked", !g.includes(id));
       save();
       const a = viewRange(), c = calendarCache.get(rangeKey(a.start, a.end));
@@ -9796,8 +9875,8 @@ const savedSun = () => {
     $("#aKartYuk").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
-      if (v) S.settings.kartYuk = v;
-      else delete S.settings.kartYuk;
+      if (v) S.settings.cardHeight = v;
+      else delete S.settings.cardHeight;
       withSlide(sizeCards);
       drawCardHeight();
       save();
@@ -9811,13 +9890,13 @@ const savedSun = () => {
       drawThemes();
     };
     $("#aGunduz").onchange = (e) => {
-      S.settings.temaGunduz = e.target.value;
+      S.settings.dayTheme = e.target.value;
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
     };
     $("#aGece").onchange = (e) => {
-      S.settings.temaGece = e.target.value;
+      S.settings.nightTheme = e.target.value;
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
@@ -9825,7 +9904,7 @@ const savedSun = () => {
     $("#aUyg").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
-      S.settings.uygBoyut = v;
+      S.settings.appSize = v;
       applySettings();
       save();
       for (const b of $("#aUyg").children)
@@ -9839,38 +9918,38 @@ const savedSun = () => {
       if (e.target.type === "color") pickAccent(e.target.value);
     };
     $("#aArka").onchange = (e) => {
-      S.settings.arka = e.target.value;
+      S.settings.background = e.target.value;
       applySettings();
       save();
     };
     $("#aYerSifir").onclick = () => {
-      delete S.settings.yerlesim;
-      delete S.settings.kartBoy;
-      delete S.settings.sutunEn;
-      delete S.settings.yanOran;
-      delete S.settings.kartMin;
+      delete S.settings.layout;
+      delete S.settings.cardWeights;
+      delete S.settings.columnWidths;
+      delete S.settings.sideRatios;
+      delete S.settings.cardMinHeights;
       withSlide(applyLayout);
       save();
       toast(L("Cards are back in their default places and sizes"));
     };
     wireSwitch("#aAnim", (on) => {
-      S.settings.anim = on;
+      S.settings.animations = on;
       applySettings();
       save();
     });
     wireSwitch("#aCam", (on) => {
-      S.settings.cam = on;
+      S.settings.glass = on;
       const k = $("#aCam").getBoundingClientRect();
       themeTransition(k.left + k.width / 2, k.top + k.height / 2);
       save();
       if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
     });
     wireSwitch("#aEtk", (on) => {
-      S.settings.etk = on;
+      S.settings.eventNotices = on;
       save();
     });
     wireSwitch("#aGelis", (on) => {
-      S.settings.gelistirici = on;
+      S.settings.developer = on;
       $("#aGelisAlan").hidden = !on;
       save();
     });
@@ -9883,27 +9962,27 @@ const savedSun = () => {
       measureLayout();
     };
     wireSwitch("#aOzet", (on) => {
-      S.settings.ozet = on;
+      S.settings.morningSummary = on;
       save();
     });
     wireSwitch("#aHaftaOzet", (on) => {
-      S.settings.haftaOzet = on;
+      S.settings.weekSummary = on;
       save();
     });
     wireSwitch("#aHavaUy", (on) => {
-      S.settings.havaUyari = on;
+      S.settings.weatherAlert = on;
       save();
     });
     wireSwitch("#aHavaAksam", (on) => {
-      S.settings.havaAksam = on;
+      S.settings.eveningWeather = on;
       save();
     });
     wireSwitch("#aRahatsiz", (on) => {
-      S.settings.rahatsiz = on;
+      S.settings.doNotDisturb = on;
       save();
     });
     $("#aSaat2").onchange = (e) => {
-      S.settings.saat2 = e.target.value;
+      S.settings.secondClock = e.target.value;
       save();
       setTopbarLast("");
     };
@@ -9921,14 +10000,14 @@ const savedSun = () => {
     };
     $("#aHedef").onchange = (e) => {
       const n = Math.min(20, Math.max(1, Math.round(+e.target.value) || 4));
-      e.target.value = S.settings.hedef = n;
+      e.target.value = S.settings.dailyGoal = n;
       save();
       drawFocusStats();
     };
     for (const k of ["calisma", "mola"])
       $(k === "mola" ? "#aMola" : "#aCal").onchange = (e) => {
         const n = Math.min(180, Math.max(1, Math.round(+e.target.value) || FOCUS_DEFAULTS[k]));
-        e.target.value = S.settings[k] = n;
+        e.target.value = S.settings[k === "mola" ? "breakMinutes" : "workMinutes"] = n;
         if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
         drawFocus();
         save();
@@ -9960,7 +10039,7 @@ const savedSun = () => {
         v ? localStorage.dil = v : localStorage.removeItem("dil");
       } catch {
       }
-      v ? S.settings.dil = v : delete S.settings.dil;
+      v ? S.settings.language = v : delete S.settings.language;
       await saveNow();
       location.reload();
     };
@@ -9975,7 +10054,7 @@ const savedSun = () => {
   async function loadMail(force) {
     if (!S || !cardOpen("mail")) return;
     if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
-    const r = await api("/api/mail?n=" + (setting("mailSayi") || 15));
+    const r = await api("/api/mail?n=" + (setting("mailCount") || 15));
     mailTime = Date.now();
     if (r.status === "ok" && Array.isArray(r.data?.list)) {
       mailData = r.data;
@@ -10000,7 +10079,7 @@ const savedSun = () => {
     const y = seenMails ? l.filter((m) => m.unread && !seenMails.has(m.id) && seenAccounts.has(m.account || "")) : [];
     for (const m of l) seenAccounts.add(m.account || "");
     seenMails = new Set([...l.map((m) => m.id), ...seenMails || []].slice(0, 300));
-    if (!y.length || setting("mailBildir") === false) return;
+    if (!y.length || setting("mailNotices") === false) return;
     const many = (mailData?.accounts?.length || 0) > 1, accounts = [...new Set(y.map((m) => m.account))], oneAccount = many && accounts.length === 1 ? " · " + accounts[0] : "";
     notify(
       (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + oneAccount,
@@ -10011,11 +10090,11 @@ const savedSun = () => {
   }
   var mailAccounts = () => mailData?.accounts || [];
   var selectedAccount = () => {
-    const h = setting("mailHesap") || "";
+    const h = setting("mailAccount") || "";
     return mailAccounts().some((x) => x.email === h) ? h : "";
   };
   var mailColor = (e) => {
-    const r = setting("mailRenk")?.[e];
+    const r = setting("mailColors")?.[e];
     return /^#[0-9a-f]{6}$/i.test(r || "") ? r : COLORS[Math.max(
       0,
       mailAccounts().findIndex((x) => x.email === e)
@@ -10024,16 +10103,16 @@ const savedSun = () => {
   async function pickMailColor(e) {
     const v = await askForm(L("Account colour"), [{ label: e, type: "color", v: mailColor(e) }], L("Save"));
     if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-    S.settings.mailRenk = { ...setting("mailRenk"), [e]: v[0].toLowerCase() };
+    S.settings.mailColors = { ...setting("mailColors"), [e]: v[0].toLowerCase() };
     save();
     drawMail();
     if ($("#ayarlar").open) drawSettings();
   }
   function resetMailColor(e) {
-    const o = { ...setting("mailRenk") };
+    const o = { ...setting("mailColors") };
     delete o[e];
-    if (Object.keys(o).length) S.settings.mailRenk = o;
-    else delete S.settings.mailRenk;
+    if (Object.keys(o).length) S.settings.mailColors = o;
+    else delete S.settings.mailColors;
     save();
     drawMail();
     if ($("#ayarlar").open) drawSettings();
@@ -10041,7 +10120,7 @@ const savedSun = () => {
   function mailAccountMenu(x, y, e) {
     showMenu(x, y, [
       [L("Change its colour…"), () => pickMailColor(e)],
-      setting("mailRenk")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
+      setting("mailColors")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
     ]);
   }
   var mailPreview = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
@@ -10156,8 +10235,8 @@ const savedSun = () => {
     $("#mail").onclick = (e) => {
       const h = e.target.closest("[data-mh]");
       if (h) {
-        if (h.dataset.mh) S.settings.mailHesap = h.dataset.mh;
-        else delete S.settings.mailHesap;
+        if (h.dataset.mh) S.settings.mailAccount = h.dataset.mh;
+        else delete S.settings.mailAccount;
         save();
         drawMail();
         return playTransition("#mail .hb");
@@ -10219,8 +10298,8 @@ const savedSun = () => {
     updateSleep();
     refreshBackground();
     for (const d of document.querySelectorAll("dialog[open]")) closeDialog(d);
-    if (S && !setting("tepsiBilgi")) {
-      S.settings.tepsiBilgi = true;
+    if (S && !setting("trayNoticeShown")) {
+      S.settings.trayNoticeShown = true;
       api("/api/config").then(
         (c) => notify(
           L("RYOCS is running in the background"),
@@ -10489,7 +10568,7 @@ const savedSun = () => {
 
   // src/ui/ts/focus.ts
   var FOCUS_DEFAULTS = { calisma: 25, mola: 5 };
-  var focusMinutes = (m) => setting(m) || FOCUS_DEFAULTS[m];
+  var focusMinutes = (m) => setting(m === "calisma" ? "workMinutes" : "breakMinutes") || FOCUS_DEFAULTS[m];
   var focusSeconds = (m) => focusMinutes(m) * 60;
   var focusRound;
   var focusRestored = false;
@@ -10497,10 +10576,10 @@ const savedSun = () => {
     focusRound = v;
   };
   var longBreakMinutes = () => {
-    const v = setting("uzunMola");
+    const v = setting("longBreak");
     return typeof v === "number" ? v : 15;
   };
-  var longBreakEvery = () => setting("uzunAralik") || 4;
+  var longBreakEvery = () => setting("longBreakEvery") || 4;
   var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
   function nextRound(counted) {
     if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
@@ -10508,11 +10587,11 @@ const savedSun = () => {
     return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
   }
   function focusSilent() {
-    return setting("rahatsiz") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
+    return setting("doNotDisturb") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
   }
-  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "calismaAd" : "molaAd") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
+  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "workLabel" : "breakLabel") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
   var focusText = (nextMode, isLong) => {
-    const what = setting("odakNe") ? ` (${setting("odakNe")})` : "";
+    const what = setting("focusTask") ? ` (${setting("focusTask")})` : "";
     return nextMode === "mola" ? `${modeName("calisma")}${L(" done")}${what}. ${modeName("mola", isLong)}: ${isLong ? longBreakMinutes() : focusMinutes("mola")}${L(" min.")}` : `${modeName("mola")}${L(" over. Next: ")}${modeName("calisma")}${what}.`;
   };
   function drawFocus() {
@@ -10523,7 +10602,7 @@ const savedSun = () => {
           const g = dayStr(new Date(focusRound.bitis));
           S.focusDays[g] = (S.focusDays[g] || 0) + 1;
           (S.focusLog ??= []).push(
-            setting("odakNe") ? { g, dk: focusMinutes("calisma"), ne: setting("odakNe") } : { g, dk: focusMinutes("calisma") }
+            setting("focusTask") ? { g, dk: focusMinutes("calisma"), ne: setting("focusTask") } : { g, dk: focusMinutes("calisma") }
           );
           save();
           drawFocusStats();
@@ -10538,7 +10617,7 @@ const savedSun = () => {
             text: focusText(y.mod, y.uzun),
             text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + heldText() : ""
           });
-        focusRound = { ...y, bitis: setting("odakOto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
+        focusRound = { ...y, bitis: setting("focusAuto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
       }
     }
     if (heldNotices.length && !focusSilent()) {
@@ -10581,7 +10660,7 @@ const savedSun = () => {
     if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
       popNumber($("#odakIst"));
     drawFocusStats.last = g[6][1];
-    const todayRounds = g[6][1], goal = setting("hedef") || 4;
+    const todayRounds = g[6][1], goal = setting("dailyGoal") || 4;
     let streak2 = 0;
     for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
       if (S.focusDays[dayStr(d)]) streak2++;
@@ -10728,7 +10807,7 @@ const savedSun = () => {
     ]);
   }
   function drawFocusNote() {
-    const b = $("#odakNe"), t = setting("odakNe") || "", y = t || L("+ What are you working on?");
+    const b = $("#odakNe"), t = setting("focusTask") || "", y = t || L("+ What are you working on?");
     if (b.textContent !== y) {
       b.textContent = y;
       b.classList.toggle("bos", !t);
@@ -10795,7 +10874,7 @@ const savedSun = () => {
         [
           {
             label: L("What are you working on?"),
-            v: setting("odakNe") || "",
+            v: setting("focusTask") || "",
             hint: L("e.g. Math homework")
           }
         ],
@@ -10803,8 +10882,8 @@ const savedSun = () => {
         L("Shows on the card and in the notification when a round ends. Leave it empty to remove it.")
       );
       if (!v) return;
-      if (v[0]) S.settings.odakNe = v[0].slice(0, 60);
-      else delete S.settings.odakNe;
+      if (v[0]) S.settings.focusTask = v[0].slice(0, 60);
+      else delete S.settings.focusTask;
       save();
       drawFocusNote();
     };
@@ -10814,16 +10893,16 @@ const savedSun = () => {
   var partHidden = (el, id) => (el.dataset.gizle || "").split(" ").includes(id);
   function applyCardSettings() {
     for (const el of document.querySelectorAll("main [data-kart]")) {
-      el.dataset.gizle = (setting("kartGizle")?.[el.dataset.kart] || []).join(" ");
-      if (el.dataset.kart === "notlar") el.dataset.yazi = setting("notYazi") || "";
-      el.hidden = (setting("kartKapali") || []).includes(el.dataset.kart);
+      el.dataset.gizle = (setting("hiddenParts")?.[el.dataset.kart] || []).join(" ");
+      if (el.dataset.kart === "notlar") el.dataset.yazi = setting("noteSize") || "";
+      el.hidden = (setting("closedCards") || []).includes(el.dataset.kart);
     }
   }
-  var cardOpen = (k) => !(setting("kartKapali") || []).includes(k);
+  var cardOpen = (k) => !(setting("closedCards") || []).includes(k);
   function setCardOpen(k, on) {
-    const l = new Set(setting("kartKapali") || []);
+    const l = new Set(setting("closedCards") || []);
     on ? l.delete(k) : l.add(k);
-    S.settings.kartKapali = [...l];
+    S.settings.closedCards = [...l];
     save();
     withSlide(() => {
       applyCardSettings();
@@ -10845,7 +10924,7 @@ const savedSun = () => {
     ).join("");
   }
   var AFTER_CHANGE = {
-    saatBicim: () => {
+    timeFormat: () => {
       setTopbarLast("");
       tick();
       drawTasks();
@@ -10854,62 +10933,62 @@ const savedSun = () => {
       $("#grid").dataset.ay = "";
       loadCalendar();
     },
-    haftaBasi: () => {
+    weekStart: () => {
       setSelectedDate(null);
       $("#grid").dataset.ay = "";
       loadCalendar();
     },
-    birim: () => {
+    units: () => {
       setWeatherCache({});
       setCachedWeather(null);
       saveCache();
       loadWeather();
     },
-    tatil: () => reloadCalendar(),
-    saatModel: () => {
+    holidays: () => reloadCalendar(),
+    clockStyle: () => {
       drawDial();
       tick();
     },
-    saniye: () => drawDial(),
-    saat2: () => {
+    secondHand: () => drawDial(),
+    secondClock: () => {
       setTopbarLast("");
       drawTopbar();
     },
-    gorunum: (v) => {
+    calendarView: (v) => {
       setCalendarView(v);
       setSelectedDate(null);
       loadCalendar();
     },
-    uygBoyut: () => applySettings(),
-    bitenGizle: () => drawTasks(),
-    notYazi: () => applyCardSettings(),
-    havaGun: () => drawWeather(),
-    hedef: () => drawFocusStats(),
-    haberKat: () => {
+    appSize: () => applySettings(),
+    hideDone: () => drawTasks(),
+    noteSize: () => applyCardSettings(),
+    threeDayWeather: () => drawWeather(),
+    dailyGoal: () => drawFocusStats(),
+    newsCategory: () => {
       $("#haberler").scrollTop = 0;
       loadNews();
     },
-    haberKelime: () => drawNews(),
-    mailSayi: () => loadMail(true),
-    kurTaban: () => loadRates(true),
-    kurListe: () => {
+    hiddenWords: () => drawNews(),
+    mailCount: () => loadMail(true),
+    homeCurrency: () => loadRates(true),
+    currencies: () => {
       drawRates();
       if (rateCodes().some((c) => rates && !rates.k[c])) loadRates(true);
     },
-    kurTur: () => drawRates(),
-    altinBirim: () => drawRates(),
-    gumus: (v) => v ? loadRates(true) : drawRates(),
-    kurDegisim: () => drawRates(),
-    calisma: () => {
+    rateType: () => drawRates(),
+    goldUnit: () => drawRates(),
+    silverRow: (v) => v ? loadRates(true) : drawRates(),
+    rateChange: () => drawRates(),
+    workMinutes: () => {
       if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
       drawFocus();
     },
-    mola: () => {
+    breakMinutes: () => {
       if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
       drawFocus();
     },
     // a long break waiting to start takes the new length; 0 turns it into a normal break
-    uzunMola: () => {
+    longBreak: () => {
       if (!focusRound.bitis && focusRound.uzun)
         setFocusRound(
           longBreakMinutes() > 0 ? { ...focusRound, kalan: longBreakMinutes() * 60 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 }
@@ -10918,10 +10997,10 @@ const savedSun = () => {
     }
   };
   function cardSettings(k) {
-    const a = CARD_OPTIONS[k], hidden = setting("kartGizle")?.[k] || [], valueFor = (key, fallback) => key === "sehir" ? weatherData ? placeLabel({ ad: weatherData.city, bolge: weatherData.region }) : "" : key === "sehirler" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
+    const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ ad: weatherData.city, bolge: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
     const settingRow = ([key, name, kind, choices, fallback]) => {
       const v = valueFor(key, fallback), s = v === true ? "gun" : v === false ? "" : String(v);
-      return `<div class="ar"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "sec" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "sehir" || key === "sehirler" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
+      return `<div class="ar"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "sec" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
     };
     const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.settings.map(settingRow).join("") + (a.parts.length ? L("<h3>Show on card</h3>") : "") + a.parts.map(
@@ -10938,7 +11017,7 @@ const savedSun = () => {
       const listButton = e.target.closest("[data-liste]");
       if (listButton) {
         const key = listButton.dataset.liste, x = d.querySelector(`input[data-a="${key}"]`);
-        return pickPlace(key === "sehirler").then(() => {
+        return pickPlace(key === "cities").then(() => {
           x.value = valueFor(key, "");
         });
       }
@@ -10951,10 +11030,10 @@ const savedSun = () => {
       const b = e.target.closest("[data-g],[data-a]");
       if (!b || b.tagName === "INPUT" || b.tagName === "SELECT") return;
       if (b.dataset.g) {
-        const on = b.getAttribute("aria-checked") !== "true", l = new Set(setting("kartGizle")?.[k] || []);
+        const on = b.getAttribute("aria-checked") !== "true", l = new Set(setting("hiddenParts")?.[k] || []);
         b.setAttribute("aria-checked", on);
         on ? l.delete(b.dataset.g) : l.add(b.dataset.g);
-        (S.settings.kartGizle ??= {})[k] = [...l];
+        (S.settings.hiddenParts ??= {})[k] = [...l];
         save();
         applyCardSettings();
         if (k === "uygulamalar" && !on) {
@@ -10971,13 +11050,13 @@ const savedSun = () => {
         return write(b.dataset.a, on);
       }
       for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x === b);
-      write(b.dataset.a, b.dataset.a === "havaGun" ? b.dataset.v === "gun" : b.dataset.v);
+      write(b.dataset.a, b.dataset.a === "threeDayWeather" ? b.dataset.v === "gun" : b.dataset.v);
     };
     d.onchange = (e) => {
       const x = e.target, key = x.dataset.a;
       if (!key) return;
-      if (key === "sehir" || key === "sehirler")
-        return (key === "sehir" ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
+      if (key === "city" || key === "cities")
+        return (key === "city" ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
           x.value = valueFor(key, "");
         });
       if (x.type === "number") {
@@ -11035,7 +11114,7 @@ const savedSun = () => {
       if (S.habits.length) r.habits = S.habits.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
     }
     if (cardOpen("ekran")) {
-      const v = await api("/api/screentime", {}), hidden = setting("ekranGizli") || [];
+      const v = await api("/api/screentime", {}), hidden = setting("hiddenPrograms") || [];
       if (v.status === "ok" && v.data?.days) {
         const sumApps = (g) => {
           const p2 = {};
@@ -11101,7 +11180,7 @@ const savedSun = () => {
   }
   function showSummary() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n);
-    if (!S || setting("ozet") === false || S.summaryDay === g || n.getHours() < 5 || !weatherTried || !calendarTried)
+    if (!S || setting("morningSummary") === false || S.summaryDay === g || n.getHours() < 5 || !weatherTried || !calendarTried)
       return;
     const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g), lateCount = dueTasks.filter((t) => new Date(t.due) < n).length, p = [], c = [];
     p.push(
@@ -11137,7 +11216,7 @@ const savedSun = () => {
     if (openTasks) c.push(openTasks + Ln(" tasks waiting", openTasks, " task waiting"));
     const sentence = c.join(", ");
     notify(
-      n.getHours() < 12 ? greetName(L("Good morning"), setting("ad")) : L("Today's summary"),
+      n.getHours() < 12 ? greetName(L("Good morning"), setting("name")) : L("Today's summary"),
       p.join(" · "),
       sentence && sentence[0].toLocaleUpperCase(LOC) + sentence.slice(1) + "."
     );
@@ -11286,17 +11365,17 @@ const savedSun = () => {
         }
       ],
       [
-        setting("cam") ? L("Turn off glass look") : L("Turn on glass look"),
+        setting("glass") ? L("Turn off glass look") : L("Turn on glass look"),
         L("glass theme skin"),
         () => {
-          S.settings.cam = !setting("cam");
+          S.settings.glass = !setting("glass");
           themeTransition();
           save();
         }
       ],
       [focusRound.bitis ? L("Pause focus") : L("Start focus"), L("pomodoro focus timer"), () => $("#obas").click()],
       [L("Weekly summary"), L("summary week report stats"), () => showWeek()],
-      ...setting("gelistirici") ? [
+      ...setting("developer") ? [
         [L("Measure the frame rate"), L("fps animation stutter developer"), () => measureFrames()],
         [L("Check the layout"), L("card overlap developer"), () => measureLayout()]
       ] : [],
@@ -11575,13 +11654,14 @@ const savedSun = () => {
     delete n.notes;
     const s = +o.version || 0;
     if (s < 1) {
-      if (n.settings.saat2 === void 0 && Object.keys(n.settings).length) n.settings.saat2 = "Europe/Warsaw";
+      if (n.settings.secondClock === void 0 && Object.keys(n.settings).length)
+        n.settings.secondClock = "Europe/Warsaw";
     }
     n.version = Math.max(s, DATA_VERSION);
-    const knownCards = listOrEmpty(n.settings.kartBilinen), newCards = ["kur", "sistem", "pano", "mail", "ekran"].filter((k) => !knownCards.includes(k));
+    const knownCards = listOrEmpty(n.settings.knownCards), newCards = ["kur", "sistem", "pano", "mail", "ekran"].filter((k) => !knownCards.includes(k));
     if (newCards.length) {
-      n.settings.kartKapali = [.../* @__PURE__ */ new Set([...listOrEmpty(n.settings.kartKapali), ...newCards])];
-      n.settings.kartBilinen = [...knownCards, ...newCards];
+      n.settings.closedCards = [.../* @__PURE__ */ new Set([...listOrEmpty(n.settings.closedCards), ...newCards])];
+      n.settings.knownCards = [...knownCards, ...newCards];
     }
     n.activeNote = Math.min(Math.max(0, +o.activeNote || 0), n.noteList.length - 1);
     const oldest = dayStr(new Date(Date.now() - 90 * 864e5));
@@ -11734,7 +11814,7 @@ const savedSun = () => {
     BR: "brazilian"
   }[REGION] || (LANG === "tr" ? "turkish" : "usa");
   var holidayId = () => {
-    const v = HOLIDAY_PLACES[setting("tatil")] ? setting("tatil") : setting("tatil") === "yok" ? "none" : AUTO_HOLIDAY;
+    const v = HOLIDAY_PLACES[setting("holidays")] ? setting("holidays") : setting("holidays") === "yok" ? "none" : AUTO_HOLIDAY;
     return v === "none" ? "none" : ({ turkish: "tr", polish: "pl", spain: "es" }[v] === LANG ? LANG + "." : "en.") + v + "#holiday@group.v.calendar.google.com";
   };
   var EURO_COUNTRIES = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ");
@@ -11788,17 +11868,17 @@ const savedSun = () => {
   }[REGION] || "USD";
   var DEFAULT_GOLD_UNIT = ["US", "GB", "CA", "AU"].includes(REGION) ? "ons" : "gram";
   var homeCurrency = () => {
-    const b = String(setting("kurTaban") ?? "").trim().toUpperCase();
+    const b = String(setting("homeCurrency") ?? "").trim().toUpperCase();
     return /^[A-Z]{3}$/.test(b) ? b : DEFAULT_HOME;
   };
   var defaultCodes = (b) => b === "TRY" ? ["USD", "EUR"] : ["USD", "EUR", "GBP"].filter((c) => c !== b).slice(0, 2);
   var CARD_OPTIONS = {
     saat: {
       settings: [
-        ["saatModel", L("Clock style"), "sec", CLOCK_MODELS, "sade"],
-        ["saatBicim", L("Time format"), "seg", { "": L("Auto"), h24: L("24 h"), h12: L("12 h") }, ""],
-        ["saniye", L("Second hand"), "sw", 0, true],
-        ["saat2", L("Second clock"), "sec", SECOND_CLOCKS, ""]
+        ["clockStyle", L("Clock style"), "sec", CLOCK_MODELS, "sade"],
+        ["timeFormat", L("Time format"), "seg", { "": L("Auto"), h24: L("24 h"), h12: L("12 h") }, ""],
+        ["secondHand", L("Second hand"), "sw", 0, true],
+        ["secondClock", L("Second clock"), "sec", SECOND_CLOCKS, ""]
       ],
       parts: [
         ["alt", L("Countdown and sun times"), ".saatalt"],
@@ -11807,11 +11887,11 @@ const savedSun = () => {
     },
     takvim: {
       settings: [
-        ["haftaBasi", L("Week starts on"), "seg", { "": L("Auto"), pzt: L("Monday"), paz: L("Sunday") }, ""],
-        ["tatil", L("Public holidays"), "sec", { "": L("Auto"), yok: L("Off@holidays"), ...HOLIDAY_PLACES }, ""],
-        ["gorunum", L("Opening view"), "seg", { ay: L("Month"), hafta: L("Week") }, "ay"],
-        ["etk", L("Notify before events"), "sw", 0, true],
-        ["etkDk", L("How many minutes before"), "seg", { 5: "5", 10: "10", 15: "15", 30: "30" }, "10"]
+        ["weekStart", L("Week starts on"), "seg", { "": L("Auto"), pzt: L("Monday"), paz: L("Sunday") }, ""],
+        ["holidays", L("Public holidays"), "sec", { "": L("Auto"), yok: L("Off@holidays"), ...HOLIDAY_PLACES }, ""],
+        ["calendarView", L("Opening view"), "seg", { ay: L("Month"), hafta: L("Week") }, "ay"],
+        ["eventNotices", L("Notify before events"), "sw", 0, true],
+        ["eventNoticeMinutes", L("How many minutes before"), "seg", { 5: "5", 10: "10", 15: "15", 30: "30" }, "10"]
       ],
       parts: [
         ["yedi", L("Next 7 days"), "#takvimEk"],
@@ -11820,7 +11900,7 @@ const savedSun = () => {
       ]
     },
     uygulamalar: {
-      settings: [["uygBoyut", L("Icon size"), "seg", SIZES, ""]],
+      settings: [["appSize", L("Icon size"), "seg", SIZES, ""]],
       parts: [
         ["ara", L("Search box (when the card is large)"), "#uygAra"],
         ["son", L("Recently opened"), ".uygBol>div:first-child"],
@@ -11828,11 +11908,11 @@ const savedSun = () => {
       ]
     },
     gorevler: {
-      settings: [["bitenGizle", L("Hide completed tasks"), "sw", 0, false]],
+      settings: [["hideDone", L("Hide completed tasks"), "sw", 0, false]],
       parts: [["ek", L("Progress ring and 7-day chart (when the card is large)"), "#gorevEk"]]
     },
     notlar: {
-      settings: [["notYazi", L("Font size"), "seg", SIZES, ""]],
+      settings: [["noteSize", L("Font size"), "seg", SIZES, ""]],
       parts: [
         ["liste", L("Note list on wide card"), null],
         ["ek", L("Word and character count"), "#notEk"]
@@ -11840,12 +11920,12 @@ const savedSun = () => {
     },
     hava: {
       settings: [
-        ["sehir", L("Main city"), "metin", 0, ""],
-        ["birim", L("Units"), "seg", { "": L("Auto"), c: "°C · km/h", f: "°F · mph" }, ""],
-        ["sehirler", L("Other cities (comma separated, up to 4)"), "metin", 0, ""],
-        ["havaGun", L("Default forecast"), "seg", { "": L("Hourly"), gun: L("3 days") }, ""],
-        ["havaUyari", L("Morning weather alert"), "sw", 0, true],
-        ["havaAksam", L("Tomorrow's weather in the evening"), "sw", 0, true]
+        ["city", L("Main city"), "metin", 0, ""],
+        ["units", L("Units"), "seg", { "": L("Auto"), c: "°C · km/h", f: "°F · mph" }, ""],
+        ["cities", L("Other cities (comma separated, up to 4)"), "metin", 0, ""],
+        ["threeDayWeather", L("Default forecast"), "seg", { "": L("Hourly"), gun: L("3 days") }, ""],
+        ["weatherAlert", L("Morning weather alert"), "sw", 0, true],
+        ["eveningWeather", L("Tomorrow's weather in the evening"), "sw", 0, true]
       ],
       // no numeric keys: they would move to the front of the object
       parts: [
@@ -11857,8 +11937,8 @@ const savedSun = () => {
     },
     haber: {
       settings: [
-        ["haberKat", L("Category"), "seg", NEWS_CATEGORIES, "gundem"],
-        ["haberKelime", L("Words to hide (comma separated)"), "metin", 0, ""]
+        ["newsCategory", L("Category"), "seg", NEWS_CATEGORIES, "gundem"],
+        ["hiddenWords", L("Words to hide (comma separated)"), "metin", 0, ""]
       ],
       parts: [
         ["kat", L("Category buttons"), "#hKat"],
@@ -11881,18 +11961,24 @@ const savedSun = () => {
     },
     kur: {
       settings: [
-        ["kurTaban", L("Home currency (ISO code, e.g. USD, EUR, PLN)"), "metin", 0, DEFAULT_HOME],
+        ["homeCurrency", L("Home currency (ISO code, e.g. USD, EUR, PLN)"), "metin", 0, DEFAULT_HOME],
         [
-          "kurListe",
+          "currencies",
           L("Currencies to show (ISO codes, comma separated; up to 10)"),
           "metin",
           0,
           defaultCodes(DEFAULT_HOME).join(", ")
         ],
-        ["kurTur", L("Rate type (TRY only, TCMB)"), "seg", { "": L("Selling"), al: L("Buying"), ef: L("Banknote") }, ""],
-        ["altinBirim", L("Gold and silver unit"), "seg", { gram: "Gram", ons: L("Ounce") }, DEFAULT_GOLD_UNIT],
-        ["gumus", L("Silver row"), "sw", 0, false],
-        ["kurDegisim", L("Change since the previous day"), "sw", 0, true]
+        [
+          "rateType",
+          L("Rate type (TRY only, TCMB)"),
+          "seg",
+          { "": L("Selling"), al: L("Buying"), ef: L("Banknote") },
+          ""
+        ],
+        ["goldUnit", L("Gold and silver unit"), "seg", { gram: "Gram", ons: L("Ounce") }, DEFAULT_GOLD_UNIT],
+        ["silverRow", L("Silver row"), "sw", 0, false],
+        ["rateChange", L("Change since the previous day"), "sw", 0, true]
       ],
       parts: [
         ["altin", L("Gold and silver rows"), ".kurAltin"],
@@ -11904,23 +11990,23 @@ const savedSun = () => {
     pano: { settings: [], parts: [] },
     mail: {
       settings: [
-        ["mailSayi", L("Emails per account (5–50)"), "sayi", [5, 50], 15],
-        ["mailBildir", L("Notify about new email"), "sw", 0, true]
+        ["mailCount", L("Emails per account (5–50)"), "sayi", [5, 50], 15],
+        ["mailNotices", L("Notify about new email"), "sw", 0, true]
       ],
       parts: []
     },
     odak: {
       settings: [
-        ["calisma", L("Work time (min)"), "sayi", [1, 180], 25],
-        ["mola", L("Break time (min)"), "sayi", [1, 180], 5],
-        ["uzunMola", L("Long break (min, 0: off)"), "sayi", [0, 60], 15],
-        ["uzunAralik", L("Long break every … rounds"), "sayi", [2, 10], 4],
-        ["hedef", L("Daily goal (rounds)"), "sayi", [1, 20], 4],
-        ["calismaAd", L("Work label (empty: “Work”)"), "metin", 0, ""],
-        ["molaAd", L("Break label (empty: “Break”)"), "metin", 0, ""],
-        ["odakOto", L("Start the next round automatically"), "sw", 0, false],
+        ["workMinutes", L("Work time (min)"), "sayi", [1, 180], 25],
+        ["breakMinutes", L("Break time (min)"), "sayi", [1, 180], 5],
+        ["longBreak", L("Long break (min, 0: off)"), "sayi", [0, 60], 15],
+        ["longBreakEvery", L("Long break every … rounds"), "sayi", [2, 10], 4],
+        ["dailyGoal", L("Daily goal (rounds)"), "sayi", [1, 20], 4],
+        ["workLabel", L("Work label (empty: “Work”)"), "metin", 0, ""],
+        ["breakLabel", L("Break label (empty: “Break”)"), "metin", 0, ""],
+        ["focusAuto", L("Start the next round automatically"), "sw", 0, false],
         [
-          "rahatsiz",
+          "doNotDisturb",
           L("Hold notifications while working, show them in one notification when the round ends"),
           "sw",
           0,
@@ -11955,7 +12041,7 @@ const savedSun = () => {
     }
   })();
   var weekStart = () => {
-    const v = setting("haftaBasi");
+    const v = setting("weekStart");
     return v === "paz" ? 0 : v === "pzt" ? 1 : AUTO_WEEK_START;
   };
   var weekdayNames = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + weekStart()) % 7]);
@@ -12003,7 +12089,7 @@ const savedSun = () => {
     calendarTried = v;
   };
   var hiddenCalendars = () => {
-    if (setting("gizliTakvim")) return setting("gizliTakvim");
+    if (setting("hiddenCalendars")) return setting("hiddenCalendars");
     const t = holidayId();
     return calendars.some((x) => x.id === t) ? calendars.filter((x) => x.id.includes("#holiday") && x.id !== t).map((x) => x.id) : [];
   };
@@ -12220,7 +12306,7 @@ const savedSun = () => {
       if (!v || v === calendarView) return;
       calendarView = v;
       if (S) {
-        S.settings.gorunum = v;
+        S.settings.calendarView = v;
         save();
       }
       const n = /* @__PURE__ */ new Date();
@@ -12417,7 +12503,7 @@ const savedSun = () => {
   var weatherTried = false;
   function drawWeather() {
     if (!weatherData) return;
-    const w = shownWeather(), c = w.current, d = w.daily, s = w.hourly, T = (x) => Math.round(x) + "°", threeDays = setting("havaGun");
+    const w = shownWeather(), c = w.current, d = w.daily, s = w.hourly, T = (x) => Math.round(x) + "°", threeDays = setting("threeDayWeather");
     const rainChance = d.precipitation_probability_max?.[0] ?? 0;
     const selected = weatherDay?.k === weatherCity ? d.time.indexOf(weatherDay.g) : -1;
     const cell = (k, label) => {
@@ -12644,7 +12730,7 @@ const savedSun = () => {
       const v = e.target.dataset.hg;
       if (v === void 0 || !S) return;
       weatherDay = null;
-      S.settings.havaGun = !!v;
+      S.settings.threeDayWeather = !!v;
       save();
       drawWeather();
     };
@@ -12658,18 +12744,18 @@ const savedSun = () => {
 
   // src/ui/ts/profile.ts
   function avatarHtml() {
-    const f = setting("foto"), a = (setting("ad") || "").trim();
+    const f = setting("photo"), a = (setting("name") || "").trim();
     return f ? `<img src="${esc(f)}" alt="">` : a ? esc(a[0].toLocaleUpperCase(LOC)) : '<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>';
   }
   function drawProfile() {
     const h = avatarHtml();
     $("#avatar").innerHTML = $("#aAvatar").innerHTML = $("#kilit .avatar").innerHTML = h;
-    $("#avatar").title = setting("ad") || L("Profile");
+    $("#avatar").title = setting("name") || L("Profile");
     const p = !!setting("pin");
     $("#aPinD").textContent = p ? L("on: the PIN is asked at startup and when restoring from the tray") : L("off");
     $("#aPin").textContent = p ? L("Change") : L("Set PIN");
     $("#aPinSil").hidden = !p;
-    $("#aFotoSil").hidden = !setting("foto");
+    $("#aFotoSil").hidden = !setting("photo");
   }
   async function pinHash(pin, salt) {
     const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
@@ -12694,7 +12780,7 @@ const savedSun = () => {
         d.onDone?.("");
       }
     locked = true;
-    $("#kilitB").textContent = greetName(greeting(/* @__PURE__ */ new Date(), weatherData?.daily), setting("ad"));
+    $("#kilitB").textContent = greetName(greeting(/* @__PURE__ */ new Date(), weatherData?.daily), setting("name"));
     $("#kilitHata").textContent = "";
     $("#kilitPin").value = "";
     $("#kilit").showModal();
@@ -12717,7 +12803,7 @@ const savedSun = () => {
         const b = await createImageBitmap(f), k = Math.min(b.width, b.height), c = document.createElement("canvas");
         c.width = c.height = 128;
         c.getContext("2d").drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
-        S.settings.foto = c.toDataURL("image/jpeg", 0.85);
+        S.settings.photo = c.toDataURL("image/jpeg", 0.85);
         save();
         drawProfile();
       } catch {
@@ -12725,7 +12811,7 @@ const savedSun = () => {
       }
     };
     $("#aFotoSil").onclick = () => {
-      delete S.settings.foto;
+      delete S.settings.photo;
       save();
       drawProfile();
     };
@@ -12770,7 +12856,7 @@ const savedSun = () => {
         locked = false;
         $("#kilit").close();
         checkPlace();
-        if (setting("ad") === void 0) askName();
+        if (setting("name") === void 0) askName();
         else {
           notifySync();
           showTour();
@@ -12886,7 +12972,7 @@ const savedSun = () => {
     setText("#saat", formatTime(d));
     if ($(".dial").dataset.m === "dijital")
       $("#dijital").innerHTML = (is12h() ? (d.getHours() % 12 || 12) + ":" + pad2(d.getMinutes()) : time24(d)) + "<small>" + pad2(d.getSeconds()) + (is12h() ? " " + ampm(d.getHours()) : "") + "</small>";
-    setText("#selam", greetName(greeting(d, weatherData?.daily), setting("ad")));
+    setText("#selam", greetName(greeting(d, weatherData?.daily), setting("name")));
     drawProgress();
     drawTopbar();
     const newMinute = Math.floor(d / 6e4) !== lastMinute;
@@ -13027,7 +13113,7 @@ const savedSun = () => {
     }[m];
   }
   function drawDial() {
-    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", point = (min, r) => [50 + r * Math.sin(min * Math.PI / 30), 50 - r * Math.cos(min * Math.PI / 30)].map((v) => v.toFixed(2));
+    const m = CLOCK_MODELS[setting("clockStyle")] ? setting("clockStyle") : "sade", point = (min, r) => [50 + r * Math.sin(min * Math.PI / 30), 50 - r * Math.cos(min * Math.PI / 30)].map((v) => v.toFixed(2));
     const text = (i, t, r = 37) => {
       const [x, y2] = point(i * 5, r);
       return `<text x="${x}" y="${y2}">${t}</text>`;
@@ -13063,13 +13149,13 @@ const savedSun = () => {
     const d = $(".dial");
     d.dataset.m = m;
     d.classList.toggle("w7", w7);
-    d.classList.toggle("saniyesiz", setting("saniye") === false);
+    d.classList.toggle("saniyesiz", setting("secondHand") === false);
   }
   var cardMenuItems = (k) => [
     [CARD_NAMES[k] + L(" settings…"), () => cardSettings(k)],
     [L("Enlarge card"), () => changeCardSize(k, 1.25)],
     [L("Shrink card"), () => changeCardSize(k, 0.8)],
-    setting("kartBoy")?.[k] || setting("kartMin")?.[k] ? [L("Reset size"), () => changeCardSize(k, 0)] : 0,
+    setting("cardWeights")?.[k] || setting("cardMinHeights")?.[k] ? [L("Reset size"), () => changeCardSize(k, 0)] : 0,
     [L("Close card"), () => setCardOpen(k, false)]
   ];
   var cardSubmenu = (k) => [L("Card"), cardMenuItems(k)];
@@ -13078,12 +13164,12 @@ const savedSun = () => {
     return o.length > 1 ? [null, b, ...o] : o.length ? [null, ...o] : [];
   };
   function clockMenu(x, y) {
-    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", pick = (k, v) => () => {
+    const m = CLOCK_MODELS[setting("clockStyle")] ? setting("clockStyle") : "sade", pick = (k, v) => () => {
       S.settings[k] = v;
       drawDial();
       tick();
       save();
-    }, modelItem = ([k, name]) => [name, pick("saatModel", k), k === m ? "sec" : ""], models = Object.entries(CLOCK_MODELS);
+    }, modelItem = ([k, name]) => [name, pick("clockStyle", k), k === m ? "sec" : ""], models = Object.entries(CLOCK_MODELS);
     showMenu(x, y, [
       L("View"),
       [
@@ -13096,8 +13182,8 @@ const savedSun = () => {
         ]
       ],
       [
-        setting("saniye") === false ? L("Show second hand") : L("Hide second hand"),
-        pick("saniye", setting("saniye") === false)
+        setting("secondHand") === false ? L("Show second hand") : L("Hide second hand"),
+        pick("secondHand", setting("secondHand") === false)
       ],
       L("Tools"),
       [L("Alarms…"), alarmWindow],
@@ -13247,7 +13333,7 @@ const savedSun = () => {
       special = `<b>${countdownText(nextCountdown.t, today)}</b> · ${esc(nextCountdown.ad)}`;
       specialTitle = nextCountdown.ad + " · " + (/* @__PURE__ */ new Date(nextCountdown.t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
     }
-    let tz = setting("saat2") ?? "", name = SECOND_CLOCKS[tz];
+    let tz = setting("secondClock") ?? "", name = SECOND_CLOCKS[tz];
     if (tz && timeInZone(tz, n, 1) === time24(n)) {
       tz = LANG === "tr" && tz !== "Europe/Istanbul" ? "Europe/Istanbul" : "";
       name = L("Turkey");
@@ -13390,7 +13476,7 @@ const savedSun = () => {
     }
   })();
   var is12h = () => {
-    const b = setting("saatBicim");
+    const b = setting("timeFormat");
     return b === "h12" || !b && AUTO12;
   };
   var ampm = (h) => h < 12 ? L("AM") : L("PM");
@@ -13528,10 +13614,10 @@ const savedSun = () => {
             ...cardMenuItems(k2),
             ...k2 === "haber" ? [
               L("News"),
-              setting("haberGizli")?.length ? [
-                L("Show hidden sources (") + setting("haberGizli").length + ")",
+              setting("hiddenSources")?.length ? [
+                L("Show hidden sources (") + setting("hiddenSources").length + ")",
                 () => {
-                  delete S.settings.haberGizli;
+                  delete S.settings.hiddenSources;
                   save();
                   drawNews();
                 }
@@ -13542,11 +13628,11 @@ const savedSun = () => {
             ...k2 === "ekran" ? [
               L("Screen time"),
               [
-                +setting("ekranToplam") > 0 ? L("Change daily total limit…") : L("Daily total limit…"),
+                +setting("screenTimeLimit") > 0 ? L("Change daily total limit…") : L("Daily total limit…"),
                 askTotalLimit
               ],
-              +setting("ekranToplam") > 0 ? [L("Remove total limit"), () => saveTotalLimit(0)] : 0,
-              setting("ekranGizli")?.length ? [L("Hidden programs (") + setting("ekranGizli").length + ")", hiddenAppItems()] : 0,
+              +setting("screenTimeLimit") > 0 ? [L("Remove total limit"), () => saveTotalLimit(0)] : 0,
+              setting("hiddenPrograms")?.length ? [L("Hidden programs (") + setting("hiddenPrograms").length + ")", hiddenAppItems()] : 0,
               [
                 L("Delete measured data…"),
                 async () => {
@@ -13640,7 +13726,7 @@ const savedSun = () => {
   }, 3e4);
   setInterval(drawSystem, 3e3);
   setInterval(pollScreenTime, 6e4);
-  setInterval(() => (!isHidden() || setting("mailBildir") !== false) && loadMail(), 6e4);
+  setInterval(() => (!isHidden() || setting("mailNotices") !== false) && loadMail(), 6e4);
   setInterval(pollClipboard, 2e3);
   setInterval(loadRates, 18e5);
   setInterval(() => isHidden() || !spPos?.on && Date.now() - spAskedAt < 14e3 || spotify(), 5e3);

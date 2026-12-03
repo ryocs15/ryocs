@@ -41,7 +41,7 @@ R.set({ alarmsCheckedTo: +an(7, 29) });
 R.checkAlarms(an(7, 30));
 esit('daily alarm rings, stays on', [bild.at(-1)?.text, R.S.alarms[0].acik], ['Kalk', true]);
 // do-not-disturb during focus does not hold an alarm
-R.S.settings.rahatsiz = true;
+R.S.settings.doNotDisturb = true;
 R.set({ focusRound: { mod: 'calisma', kalan: 600, bitis: Date.now() + 6e5 } });
 bild.length = 0;
 R.set({ alarmsCheckedTo: +an(7, 29) });

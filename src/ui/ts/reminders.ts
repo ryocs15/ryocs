@@ -11,7 +11,8 @@ import { notifyWeek } from './diagnostics';
 
 // Reminders: one Windows notification for due tasks and (if enabled) events starting within 10 minutes
 export const notified = new Set();
-export const eventMinutes = () => ([5, 10, 15, 30].includes(+setting('etkDk')!) ? +setting('etkDk')! : 10); // reminder lead time (card setting)
+export const eventMinutes = () =>
+  [5, 10, 15, 30].includes(+setting('eventNoticeMinutes')!) ? +setting('eventNoticeMinutes')! : 10; // reminder lead time (card setting)
 // events of the next 6 months (upcoming) without hidden calendars: reminders and the summary use these, whatever month the calendar shows
 export const upcomingVisible = () => {
   const g = hiddenCalendars();
@@ -31,7 +32,7 @@ export function remind() {
     drawTasks();
     save();
   }
-  if (setting('etk') !== false)
+  if (setting('eventNotices') !== false)
     for (const e of upcomingVisible()) {
       const b = new Date(e.start.dateTime!) as DateN,
         k = b - (now as DateN);
@@ -53,7 +54,7 @@ export function warnWeather() {
     d = weatherData?.daily;
   if (
     !S ||
-    setting('havaUyari') === false ||
+    setting('weatherAlert') === false ||
     S.weatherAlertDay === g ||
     n.getHours() < 5 ||
     n.getHours() >= 12 ||
@@ -86,7 +87,7 @@ export function eveningWeather() {
     d = weatherData?.daily;
   if (
     !S ||
-    setting('havaAksam') === false ||
+    setting('eveningWeather') === false ||
     S.eveningWeatherDay === g ||
     n.getHours() < 18 ||
     d?.time?.[0] !== g ||

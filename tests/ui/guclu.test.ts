@@ -14,36 +14,36 @@ const giden = [],
   return f0(p, a);
 };
 R.focusRound.mod = '';
-R.S.settings.kurListe = 'USD, EUR';
-R.S.settings.kurTur = '';
-delete R.S.settings.kurAlarm;
+R.S.settings.currencies = 'USD, EUR';
+R.S.settings.rateType = '';
+delete R.S.settings.rateAlarms;
 R.set({ rates: R.parseTcmb(xml('40.00'), 3000, null) });
 R.set({ ratesError: false });
 R.drawRates();
 dogru('rows carry their code', !!q('#kur [data-c="USD"]') && !!q('#kur [data-c="EUR"]'));
-R.S.settings.kurAlarm = { USD: { y: '>', v: 41, b: 'TRY' } };
+R.S.settings.rateAlarms = { USD: { y: '>', v: 41, b: 'TRY' } };
 R.drawRates();
 dogru('bell on the row with an alert', !!q('#kur [data-c="USD"] .kurA') && !q('#kur [data-c="EUR"] .kurA'));
 esit('not crossed: no notification', giden.length, 0);
 R.set({ rates: R.parseTcmb(xml('41.20'), 3000, null) });
 R.drawRates();
 esit('crossed: one notification', giden.length, 1);
-dogru('alert removed after firing', !R.setting('kurAlarm').USD && !q('#kur .kurA'));
+dogru('alert removed after firing', !R.setting('rateAlarms').USD && !q('#kur .kurA'));
 R.drawRates();
 esit('fires only once', giden.length, 1);
-R.S.settings.kurAlarm = { EUR: { y: '<', v: 45, b: 'TRY' } };
+R.S.settings.rateAlarms = { EUR: { y: '<', v: 45, b: 'TRY' } };
 R.drawRates();
 esit('below target not reached', giden.length, 1);
 esit('current rate for the dialog', R.rateOf('USD'), 41.2);
 // an alert set in another home currency does not fire and is kept
-R.S.settings.kurAlarm = { USD: { y: '<', v: 50, b: 'EUR' } };
+R.S.settings.rateAlarms = { USD: { y: '<', v: 50, b: 'EUR' } };
 R.drawRates();
 dogru(
   'other home currency: no bell, no notification, kept',
-  !q('#kur .kurA') && giden.length === 1 && !!R.setting('kurAlarm').USD,
+  !q('#kur .kurA') && giden.length === 1 && !!R.setting('rateAlarms').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
-R.S.settings.kurAlarm = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
+R.S.settings.rateAlarms = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
 R.drawRates();
 dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b'));
 // replacing all data: no autosave during the request; on failure the data stays
@@ -168,15 +168,15 @@ dogru(
 );
 q('#aHavaUy').click();
 q('#aRahatsiz').click();
-esit('switches write the card keys', [R.setting('havaUyari'), R.setting('rahatsiz')], [false, false]);
+esit('switches write the card keys', [R.setting('weatherAlert'), R.setting('doNotDisturb')], [false, false]);
 q('#aHavaUy').click();
 q('#aRahatsiz').click();
-esit('and back', [R.setting('havaUyari'), R.setting('rahatsiz')], [true, true]);
+esit('and back', [R.setting('weatherAlert'), R.setting('doNotDisturb')], [true, true]);
 dogru('PIN and encryption under privacy', q('#aPin').closest('.ayBol').dataset.b === 'gizlilik');
 q('#ayarlar [data-kapat]').click();
 await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing
-R.S.settings.arka = '';
+R.S.settings.background = '';
 R.applySettings();
 R.hiddenChanged(true);
 esit('hidden: background paused', getComputedStyle(q('#arka i')).animationPlayState, 'paused');

@@ -25,8 +25,8 @@ export const KIND_COLORS: Record<string, string> = {
 // Colour/icon chosen by the user: first the event's own (for repeating ones the whole series), then its type's
 export const eventKey = (e: CalEvent) => e.recurringEventId || e.id;
 export const getStyle = (e: CalEvent) => ({
-  ...setting('stil')?.tur?.[eventKind(e) || 'diger'],
-  ...setting('stil')?.ev?.[eventKey(e)],
+  ...setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'],
+  ...setting('eventStyles')?.byEvent?.[eventKey(e)],
 });
 export const eventColor = (e: CalEvent) => getStyle(e).c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
 export const eventIcon = (e: CalEvent) => {
@@ -116,8 +116,8 @@ export function pickStyle(
       }),
   );
 }
-export function saveStyle(group: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') {
-  const styles = (S.settings.stil ??= {});
+export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle | 'sifir') {
+  const styles = (S.settings.eventStyles ??= {});
   const o = (styles[group] ??= {});
   if (v === 'sifir') delete o[k];
   else {
@@ -133,20 +133,20 @@ export function saveStyle(group: 'tur' | 'ev', k: string, v: EventStyle | 'sifir
   if ($('#ayarlar').open) drawStyleSettings();
 }
 export async function editEventStyle(e: CalEvent) {
-  const kindStyle = setting('stil')?.tur?.[eventKind(e) || 'diger'] || {};
-  const v = await pickStyle(L('Color and icon'), setting('stil')?.ev?.[eventKey(e)] || {}, {
+  const kindStyle = setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'] || {};
+  const v = await pickStyle(L('Color and icon'), setting('eventStyles')?.byEvent?.[eventKey(e)] || {}, {
     c: kindStyle.c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''],
     i: kindStyle.i ?? KIND_ICONS[eventKind(e)] ?? '',
     name: e.summary || L('(untitled)'),
   });
-  if (v) saveStyle('ev', eventKey(e), v);
+  if (v) saveStyle('byEvent', eventKey(e), v);
   const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
   if (i >= 0) eventDetails(i);
 }
 export function drawStyleSettings() {
   $('#aStil').innerHTML = Object.entries(KIND_NAMES)
     .map(([t, name]) => {
-      const s = setting('stil')?.tur?.[t] || {},
+      const s = setting('eventStyles')?.byKind?.[t] || {},
         icon = s.i !== undefined ? s.i : KIND_ICONS[t] || '';
       return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || KIND_COLORS[t === 'diger' ? '' : t]}"></span>${icon ? icon + ' ' : ''}${name}</button>`;
     })
@@ -157,11 +157,11 @@ export function initEventstyles() {
   $('#aStil').onclick = async (e) => {
     const t = (e.target as Element).closest<HTMLElement>('[data-t]')?.dataset.t;
     if (!t) return;
-    const v = await pickStyle(KIND_NAMES[t], setting('stil')?.tur?.[t] || {}, {
+    const v = await pickStyle(KIND_NAMES[t], setting('eventStyles')?.byKind?.[t] || {}, {
       c: KIND_COLORS[t === 'diger' ? '' : t],
       i: KIND_ICONS[t] || '',
       name: KIND_NAMES[t],
     });
-    if (v) saveStyle('tur', t, v);
+    if (v) saveStyle('byKind', t, v);
   };
 }

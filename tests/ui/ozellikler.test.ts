@@ -25,15 +25,15 @@ for (const z of Object.keys(R.SECOND_CLOCKS))
       bilinmeyen.push(z);
     }
 esit('second clock: all zones known', bilinmeyen, []);
-R.S.settings.saat2 = 'Asia/Tokyo';
+R.S.settings.secondClock = 'Asia/Tokyo';
 R.set({ topbarLast: '' });
 R.drawTopbar();
 dogru('second clock shows Tokyo', q('#saat2').textContent.startsWith('Tokyo '));
 
 // focus: own labels and the "working on" note
 esit('focus: default label', q('#mod').textContent, 'Work');
-R.S.settings.calismaAd = 'Study';
-R.S.settings.molaAd = 'Tea';
+R.S.settings.workLabel = 'Study';
+R.S.settings.breakLabel = 'Tea';
 R.drawFocus();
 esit('focus: own label', q('#mod').textContent, 'Study');
 esit(
@@ -41,7 +41,7 @@ esit(
   [q('#odakNe').textContent, q('#odakNe').classList.contains('bos')],
   ['+ What are you working on?', true],
 );
-R.S.settings.odakNe = 'Math homework';
+R.S.settings.focusTask = 'Math homework';
 R.drawFocus();
 esit('focus: note shown', [q('#odakNe').textContent, q('#odakNe').classList.contains('bos')], ['Math homework', false]);
 esit(
@@ -49,7 +49,7 @@ esit(
   [R.focusText('mola'), R.focusText('calisma')],
   ['Study done (Math homework). Tea: 5 min.', 'Tea over. Next: Study (Math homework).'],
 );
-R.S.settings.calismaAd = '   ';
+R.S.settings.workLabel = '   ';
 R.drawFocus();
 esit('focus: blank label falls back', q('#mod').textContent, 'Work');
 

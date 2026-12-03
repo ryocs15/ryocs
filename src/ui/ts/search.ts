@@ -143,17 +143,17 @@ export function commands(): [string, string, () => unknown][] {
       },
     ],
     [
-      setting('cam') ? L('Turn off glass look') : L('Turn on glass look'),
+      setting('glass') ? L('Turn off glass look') : L('Turn on glass look'),
       L('glass theme skin'),
       () => {
-        S.settings.cam = !setting('cam');
+        S.settings.glass = !setting('glass');
         themeTransition();
         save();
       },
     ],
     [focusRound.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#obas').click()],
     [L('Weekly summary'), L('summary week report stats'), () => showWeek()],
-    ...((setting('gelistirici')
+    ...((setting('developer')
       ? [
           [L('Measure the frame rate'), L('fps animation stutter developer'), () => measureFrames()],
           [L('Check the layout'), L('card overlap developer'), () => measureLayout()],

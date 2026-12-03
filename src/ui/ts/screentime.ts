@@ -9,14 +9,14 @@ import { setting, S, save } from './state';
 import { playTransition } from './tasks';
 import { cardOpen } from './cards';
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
-// in the tray too while a daily limit is set. S.settings.ekranGizli: programs left out; S.settings.ekranSinir: {program: daily minutes}
+// in the tray too while a daily limit is set. S.settings.hiddenPrograms: programs left out; S.settings.programLimits: {program: daily minutes}
 export let screenData: { days: Record<string, Record<string, number>>; today: string } | null = null,
   screenWarned: { g: string; p: string[]; o: string[]; tp?: boolean; to?: boolean } | null = null,
   screenDay: string | null | undefined = null;
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
 export const screenDuration = (s: number) => (s > 0 && s < 60 ? '<' + durationText(6e4) : durationText(s * 1e3));
-// S.settings.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
-export const appDisplayName = (p: string) => setting('ekranAd')?.[p] || p;
+// S.settings.programNames: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
+export const appDisplayName = (p: string) => setting('programNames')?.[p] || p;
 export function sumDay(g: string) {
   const o: Record<string, number> = {};
   for (const [p, s] of Object.entries(screenData!.days[g] || {}))
@@ -28,7 +28,7 @@ export function renameApp(p: string, newName: string) {
   newName = String(newName || '')
     .trim()
     .slice(0, 60);
-  const names = { ...setting('ekranAd') },
+  const names = { ...setting('programNames') },
     measured = [
       ...new Set(
         Object.values(screenData?.days || {})
@@ -41,13 +41,13 @@ export function renameApp(p: string, newName: string) {
     else names[k] = newName;
   // the hide and the limit follow the row to its new name(s)
   const newNames = [...new Set(measured.map((k) => names[k] || k))].filter((n) => n !== p),
-    limits = { ...setting('ekranSinir') },
-    hidden = setting('ekranGizli') || [];
+    limits = { ...setting('programLimits') },
+    hidden = setting('hiddenPrograms') || [];
   if (newNames.length) {
     if (limits[p]) for (const n of newNames) limits[n] ??= limits[p];
     delete limits[p];
-    S.settings.ekranSinir = limits;
-    if (hidden.includes(p)) S.settings.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
+    S.settings.programLimits = limits;
+    if (hidden.includes(p)) S.settings.hiddenPrograms = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
     // today's notifications follow too: a renamed program does not warn a second time
     if (screenWarned) {
       for (const k of ['p', 'o'] as const)
@@ -58,7 +58,7 @@ export function renameApp(p: string, newName: string) {
       } catch {}
     }
   }
-  S.settings.ekranAd = names;
+  S.settings.programNames = names;
   save();
   drawScreenTime();
 }
@@ -69,7 +69,7 @@ export async function pollScreenTime() {
   if (
     S &&
     cardOpen('ekran') &&
-    (!isHidden() || +setting('ekranToplam')! > 0 || Object.keys(setting('ekranSinir') || {}).length)
+    (!isHidden() || +setting('screenTimeLimit')! > 0 || Object.keys(setting('programLimits') || {}).length)
   )
     drawScreenTime(await api('/api/screentime', {}));
 }
@@ -79,8 +79,8 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
     screenData = r.data;
   }
   if (!screenData) return;
-  const hidden = Array.isArray(setting('ekranGizli')) ? setting('ekranGizli') : [],
-    limits = setting('ekranSinir') || {},
+  const hidden = Array.isArray(setting('hiddenPrograms')) ? setting('hiddenPrograms') : [],
+    limits = setting('programLimits') || {},
     countOf = (g: string) => Object.entries(sumDay(g)).filter(([p, s]) => !hidden!.includes(p) && s > 0);
   const week = [...Array(7)].map((_, i) => {
       const d = new Date();
@@ -95,7 +95,7 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
     }),
     maxDay = Math.max(...week.map((g) => g.t), 1);
   // total daily limit (minutes): orange from 75%, red from 90%, a red card edge once passed; counts what the card counts, so hidden programs stay out of it
-  const totalLimit = +setting('ekranToplam')! > 0 ? +setting('ekranToplam')! * 60 : 0,
+  const totalLimit = +setting('screenTimeLimit')! > 0 ? +setting('screenTimeLimit')! * 60 : 0,
     todayTotal = week[6].t,
     state = !totalLimit ? '' : todayTotal >= totalLimit * 0.9 ? 'asti' : todayTotal >= totalLimit * 0.75 ? 'yakin' : '',
     reached = totalLimit && todayTotal >= totalLimit;
@@ -167,7 +167,7 @@ export function warnScreenTime(today: Record<string, number>, limits: Record<str
       notify(L('Screen time limit'), p + L(": 10 min left of today's limit."));
     }
   }
-  const min = +setting('ekranToplam')!;
+  const min = +setting('screenTimeLimit')!;
   if (total && min > 0) {
     if (total >= min * 60 && !screenWarned!.tp) {
       screenWarned!.tp = changed = true;
@@ -187,15 +187,15 @@ export function warnScreenTime(today: Record<string, number>, limits: Record<str
 }
 // total daily limit in minutes, 0 removes it; a changed limit may warn again today
 export function saveTotalLimit(min: number) {
-  if (min === (+setting('ekranToplam')! || 0)) return;
-  if (min) S.settings.ekranToplam = min;
-  else delete S.settings.ekranToplam;
+  if (min === (+setting('screenTimeLimit')! || 0)) return;
+  if (min) S.settings.screenTimeLimit = min;
+  else delete S.settings.screenTimeLimit;
   if (screenWarned) screenWarned.tp = screenWarned.to = false;
   save();
   drawScreenTime();
 }
 export async function askTotalLimit() {
-  const min = +setting('ekranToplam')! || 360,
+  const min = +setting('screenTimeLimit')! || 360,
     v = await askForm(L('Daily total screen time limit'), [
       { label: L('Hours'), type: 'number', v: Math.floor(min / 60) },
       { label: L('Minutes'), type: 'number', v: min % 60 },
@@ -205,10 +205,10 @@ export async function askTotalLimit() {
   if (m > 0) saveTotalLimit(Math.min(1440, m));
 }
 export function saveAppLimit(p: string, min: number) {
-  const o = { ...setting('ekranSinir') };
+  const o = { ...setting('programLimits') };
   if (min) o[p] = min;
   else delete o[p];
-  S.settings.ekranSinir = o;
+  S.settings.programLimits = o;
   if (screenWarned) {
     screenWarned.p = screenWarned.p.filter((x) => x !== p);
     screenWarned.o = (screenWarned.o || []).filter((x) => x !== p);
@@ -218,10 +218,10 @@ export function saveAppLimit(p: string, min: number) {
 }
 // hidden programs: bring one back, or all
 export function hiddenAppItems() {
-  const hidden = setting('ekranGizli') || [],
+  const hidden = setting('hiddenPrograms') || [],
     write = (l: string[]) => {
-      if (l.length) S.settings.ekranGizli = l;
-      else delete S.settings.ekranGizli;
+      if (l.length) S.settings.hiddenPrograms = l;
+      else delete S.settings.hiddenPrograms;
       save();
       drawScreenTime();
     };
@@ -232,7 +232,7 @@ export function hiddenAppItems() {
   ];
 }
 export function screenTimeMenu(x: number, y: number, p: string) {
-  const s = setting('ekranSinir') || {};
+  const s = setting('programLimits') || {};
   showMenu(x, y, [
     ...menuGroup(
       L('Limit'),
@@ -257,11 +257,11 @@ export function screenTimeMenu(x: number, y: number, p: string) {
           if (v) renameApp(p, v[0]);
         },
       ],
-      Object.values(setting('ekranAd') || {}).includes(p) && [L('Back to its own name'), () => renameApp(p, '')],
+      Object.values(setting('programNames') || {}).includes(p) && [L('Back to its own name'), () => renameApp(p, '')],
       [
         L('Hide from the list'),
         () => {
-          S.settings.ekranGizli = [...(setting('ekranGizli') || []), p];
+          S.settings.hiddenPrograms = [...(setting('hiddenPrograms') || []), p];
           save();
           drawScreenTime();
         },

@@ -57,7 +57,7 @@ export async function loadWeek(start: Date | number | string, n: number) {
   }
   if (cardOpen('ekran')) {
     const v = await api('/api/screentime', {}),
-      hidden = setting('ekranGizli') || [];
+      hidden = setting('hiddenPrograms') || [];
     if (v.status === 'ok' && v.data?.days) {
       const sumApps = (g: string[]) => {
         const p: Record<string, number> = {};
@@ -138,7 +138,14 @@ export async function showWeek(start?: Date, full = false) {
 export function showSummary() {
   const n = new Date(),
     g = dayStr(n);
-  if (!S || setting('ozet') === false || S.summaryDay === g || n.getHours() < 5 || !weatherTried || !calendarTried)
+  if (
+    !S ||
+    setting('morningSummary') === false ||
+    S.summaryDay === g ||
+    n.getHours() < 5 ||
+    !weatherTried ||
+    !calendarTried
+  )
     return;
   const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g),
     lateCount = dueTasks.filter((t) => new Date(t.due!) < n).length,
@@ -189,7 +196,7 @@ export function showSummary() {
   if (openTasks) c.push(openTasks + Ln(' tasks waiting', openTasks, ' task waiting'));
   const sentence = c.join(', ');
   notify(
-    n.getHours() < 12 ? greetName(L('Good morning'), setting('ad')) : L("Today's summary"),
+    n.getHours() < 12 ? greetName(L('Good morning'), setting('name')) : L("Today's summary"),
     p.join(' · '),
     sentence && sentence[0].toLocaleUpperCase(LOC) + sentence.slice(1) + '.',
   );

@@ -16,7 +16,7 @@ export const WIDE = new Set(['uygulamalar', 'takvim']); // a row of its own in t
 export const cardName = (el: HTMLElement): string =>
   (el.classList.contains('tasinan') || el.hidden ? undefined : el.dataset.kart || el.dataset.yer) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
 export function getLayout() {
-  const y = setting('yerlesim'),
+  const y = setting('layout'),
     seen = new Set<string>(),
     o: Record<string, string[]> = { sol: [], orta: [], sag: [] };
   if (y && typeof y === 'object')
@@ -34,16 +34,16 @@ export function applyLayout() {
   for (const k in y) for (const id of y[k]) $(COLUMNS[k])!.append($(`[data-kart="${id}"]`)!);
   sizeCards();
 }
-// Card size: S.settings.kartBoy[card] is the share weight of a growing card (a ratio, not pixels; missing → 1, so old saves look the same),
-// S.settings.sutunEn={sol,sag} side column widths (px). Cards stay in the flow, so they cannot overlap.
-export const isGrowing = (k: string) => GROWING.has(k) || typeof setting('kartBoy')?.[k] === 'number'; // a card resized by hand also shares the remaining space
+// Card size: S.settings.cardWeights[card] is the share weight of a growing card (a ratio, not pixels; missing → 1, so old saves look the same),
+// S.settings.columnWidths={sol,sag} side column widths (px). Cards stay in the flow, so they cannot overlap.
+export const isGrowing = (k: string) => GROWING.has(k) || typeof setting('cardWeights')?.[k] === 'number'; // a card resized by hand also shares the remaining space
 export const sizeWeight = (k: string) => {
-  const v = setting('kartBoy')?.[k];
+  const v = setting('cardWeights')?.[k];
   return typeof v === 'number' && v > 0 && isFinite(v) ? Math.min(8, Math.max(0.1, v)) : 1;
 };
 export function applyColumns() {
   const m = document.querySelector<HTMLElement>('main')!,
-    widths = setting('sutunEn'),
+    widths = setting('columnWidths'),
     px = (v: unknown) => (typeof v === 'number' && v >= 240 && v <= 420 ? Math.round(v) : 0);
   const left = px(widths?.sol),
     right = px(widths?.sag),
@@ -56,19 +56,19 @@ export function applyColumns() {
 }
 export function changeCardSize(k: string, factor: number) {
   const el = $(`[data-kart="${k}"]`)!,
-    old = [setting('kartBoy')?.[k] ?? null, setting('kartMin')?.[k] ?? null],
+    old = [setting('cardWeights')?.[k] ?? null, setting('cardMinHeights')?.[k] ?? null],
     h0 = el.getBoundingClientRect().height;
   withSlide(() => {
-    const mins = (S.settings.kartMin ??= {});
+    const mins = (S.settings.cardMinHeights ??= {});
     delete mins[k];
-    (S.settings.kartBoy ??= {})[k] = factor ? Math.min(8, Math.max(0.1, sizeWeight(k) * factor)) : 1;
-    if (!factor) delete S.settings.kartBoy![k];
+    (S.settings.cardWeights ??= {})[k] = factor ? Math.min(8, Math.max(0.1, sizeWeight(k) * factor)) : 1;
+    if (!factor) delete S.settings.cardWeights![k];
     sizeCards();
     if (factor && h0 * factor > el.getBoundingClientRect().height + 1) {
       mins[k] = Math.round(h0 * factor);
       sizeCards();
     } // no free space: grow with a minimum height
-    if (!Object.keys(mins).length) delete S.settings.kartMin;
+    if (!Object.keys(mins).length) delete S.settings.cardMinHeights;
   });
   save();
   toast(
@@ -76,20 +76,20 @@ export function changeCardSize(k: string, factor: number) {
     L('Undo'),
     () => {
       const [b, m] = old;
-      b === null ? delete S.settings.kartBoy?.[k] : ((S.settings.kartBoy ??= {})[k] = b);
-      m === null ? delete S.settings.kartMin?.[k] : ((S.settings.kartMin ??= {})[k] = m);
+      b === null ? delete S.settings.cardWeights?.[k] : ((S.settings.cardWeights ??= {})[k] = b);
+      m === null ? delete S.settings.cardMinHeights?.[k] : ((S.settings.cardMinHeights ??= {})[k] = m);
       withSlide(sizeCards);
       save();
     },
   );
 }
-// Two cards side by side in the middle column: S.settings.yanOran["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
+// Two cards side by side in the middle column: S.settings.sideRatios["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
 export const pairName = (s: HTMLElement[]) => s.map(cardName).join('|');
 export function applyMiddleRatio() {
   const W = $(COLUMNS.orta)!.clientWidth - 12,
     lo = Math.min(50, Math.max(30, Math.ceil((100 * 267) / W)));
   for (const s of (sizeCards as SizeCardsEx).pairs || []) {
-    const v = setting('yanOran')?.[pairName(s)],
+    const v = setting('sideRatios')?.[pairName(s)],
       f = typeof v === 'number' && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5,
       n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
     Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: '7px' });
@@ -145,10 +145,10 @@ export const contentHeight = (el: HTMLElement) => {
   );
 }; // padding is not divided by weight
 // If there is no free space to share (the column overflows or the card below is at its minimum), the weight does nothing:
-// the upper card then grows with S.settings.kartMin[card] (px, minimum height) and the column scrolls. When shrinking, this record is undone first.
+// the upper card then grows with S.settings.cardMinHeights[card] (px, minimum height) and the column scrolls. When shrinking, this record is undone first.
 export const validMin = (v: unknown): v is number => typeof v === 'number' && v >= 40 && v <= 4000;
 export function applyMin(b: SizeDrag) {
-  const mins = (S.settings.kartMin ??= {});
+  const mins = (S.settings.cardMinHeights ??= {});
   for (const el of b.upper!) {
     delete mins[cardName(el)];
     el.style.minHeight = '';
@@ -162,7 +162,7 @@ export function applyMin(b: SizeDrag) {
       e.style.minHeight = px + 'px';
     }
   }
-  if (!Object.keys(mins).length) delete S.settings.kartMin;
+  if (!Object.keys(mins).length) delete S.settings.cardMinHeights;
 }
 export type SizeDrag = Gap & {
   id: number;
@@ -186,10 +186,10 @@ export function endSizeDrag(cancel?: boolean) {
   sizeDrag = null;
   K.classList.remove('boyutlaniyor');
   const restore = () => {
-    oldWeights ? (S.settings.kartBoy = oldWeights) : delete S.settings.kartBoy;
-    oldWidths ? (S.settings.sutunEn = oldWidths) : delete S.settings.sutunEn;
-    oldRatios ? (S.settings.yanOran = oldRatios) : delete S.settings.yanOran;
-    oldMins ? (S.settings.kartMin = oldMins) : delete S.settings.kartMin;
+    oldWeights ? (S.settings.cardWeights = oldWeights) : delete S.settings.cardWeights;
+    oldWidths ? (S.settings.columnWidths = oldWidths) : delete S.settings.columnWidths;
+    oldRatios ? (S.settings.sideRatios = oldRatios) : delete S.settings.sideRatios;
+    oldMins ? (S.settings.cardMinHeights = oldMins) : delete S.settings.cardMinHeights;
     sizeCards();
     save();
   };
@@ -197,10 +197,10 @@ export function endSizeDrag(cancel?: boolean) {
   sizeCards();
   if (
     JSON.stringify([
-      setting('kartBoy') || null,
-      setting('sutunEn') || null,
-      setting('yanOran') || null,
-      setting('kartMin') || null,
+      setting('cardWeights') || null,
+      setting('columnWidths') || null,
+      setting('sideRatios') || null,
+      setting('cardMinHeights') || null,
     ]) === b.before
   )
     return;
@@ -209,8 +209,8 @@ export function endSizeDrag(cancel?: boolean) {
 }
 type SizeCardsEx = typeof sizeCards & { pairs?: HTMLElement[][]; narrow?: boolean }; // sizeCards remembers the side-by-side pairs and the narrow state on itself
 export function sizeCards() {
-  // "Fit content" (S.settings.kartYuk='icerik'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (kartMin) still count.
-  const byContent = setting('kartYuk') === 'icerik';
+  // "Fit content" (S.settings.cardHeight='icerik'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (cardMinHeights) still count.
+  const byContent = setting('cardHeight') === 'icerik';
   K.dataset.kartYuk = byContent ? 'icerik' : '';
   for (const k of ['sol', 'sag']) {
     const l = ([...$(COLUMNS[k])!.children] as HTMLElement[]).filter(cardName),
@@ -222,7 +222,7 @@ export function sizeCards() {
     });
   }
   for (const e of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
-    const v = setting('kartMin')?.[e.dataset.kart!];
+    const v = setting('cardMinHeights')?.[e.dataset.kart!];
     e.style.minHeight = validMin(v) ? v + 'px' : '';
   }
   const o = $(COLUMNS.orta)!,
@@ -252,7 +252,7 @@ export function sizeCards() {
   }
   closeHalf();
   const anyGrowing = !byContent && rows.some((s) => s.some((e) => isGrowing(cardName(e))));
-  // max-content, not auto: when the column overflows, auto rows stay at a card's hand-set minimum (kartMin) below its content and the next card overlaps it
+  // max-content, not auto: when the column overflows, auto rows stay at a card's hand-set minimum (cardMinHeights) below its content and the next card overlaps it
   if (byContent) {
     o.style.gridTemplateRows = rows.map(() => 'max-content').join(' ');
     (sizeCards as SizeCardsEx).pairs = rows.filter((s) => s.length === 2);
@@ -317,10 +317,10 @@ export function initLayout() {
         x: e.clientX,
         y: e.clientY,
         before: JSON.stringify([
-          setting('kartBoy') || null,
-          setting('sutunEn') || null,
-          setting('yanOran') || null,
-          setting('kartMin') || null,
+          setting('cardWeights') || null,
+          setting('columnWidths') || null,
+          setting('sideRatios') || null,
+          setting('cardMinHeights') || null,
         ]),
         raf: 0,
         ...(b.pairs
@@ -336,14 +336,14 @@ export function initLayout() {
     if (!sizeDrag || e.pointerId !== sizeDrag.id) return;
     const b = sizeDrag as SizeDrag;
     if (b.pairs)
-      (S.settings.yanOran ??= {})[pairName(b.pairs)] = +Math.min(
+      (S.settings.sideRatios ??= {})[pairName(b.pairs)] = +Math.min(
         0.7,
         Math.max(0.3, (b.aW! + e.clientX - b.x) / (b.aW! + b.bW!)),
       ).toFixed(3);
     else if (b.side) {
       const m = document.querySelector<HTMLElement>('main')!,
         otherWidth = $(COLUMNS[b.side === 'sol' ? 'sag' : 'sol'])!.getBoundingClientRect().width - 12;
-      (S.settings.sutunEn ??= {})[b.side as 'sol' | 'sag'] = Math.round(
+      (S.settings.columnWidths ??= {})[b.side as 'sol' | 'sag'] = Math.round(
         Math.max(
           240,
           Math.min(
@@ -357,9 +357,9 @@ export function initLayout() {
       const f = Math.min(0.92, Math.max(0.08, (b.hU! + e.clientY - b.y) / (b.hU! + b.hA!))),
         u = Math.min(8, Math.max(0.1, b.top! * f)),
         a = Math.min(8, Math.max(0.1, b.top! - u));
-      S.settings.kartBoy ??= {};
-      for (const el of b.upper!) S.settings.kartBoy[cardName(el)] = +u.toFixed(3);
-      for (const el of b.lower!) S.settings.kartBoy[cardName(el)] = +a.toFixed(3);
+      S.settings.cardWeights ??= {};
+      for (const el of b.upper!) S.settings.cardWeights[cardName(el)] = +u.toFixed(3);
+      for (const el of b.lower!) S.settings.cardWeights[cardName(el)] = +a.toFixed(3);
     }
     b.dy = e.clientY - b.y;
     b.raf ||= requestAnimationFrame(() => {
@@ -379,15 +379,15 @@ export function initLayout() {
     const k = cardName(el),
       side = Object.keys(COLUMNS).find((x) => (x === 'sol' || x === 'sag') && el.parentElement === $(COLUMNS[x]));
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      (S.settings.kartBoy ??= {})[k] = +Math.min(
+      (S.settings.cardWeights ??= {})[k] = +Math.min(
         8,
         Math.max(0.1, sizeWeight(k) + (e.key === 'ArrowUp' ? 0.25 : -0.25)),
       ).toFixed(3);
-      delete S.settings.kartMin?.[k];
+      delete S.settings.cardMinHeights?.[k];
     } else if (side) {
       const width = $(COLUMNS[side])!.getBoundingClientRect().width - 12,
         d = (e.key === 'ArrowRight') === (side === 'sol') ? 20 : -20;
-      (S.settings.sutunEn ??= {})[side as 'sol' | 'sag'] = Math.round(Math.max(240, Math.min(420, width + d)));
+      (S.settings.columnWidths ??= {})[side as 'sol' | 'sag'] = Math.round(Math.max(240, Math.min(420, width + d)));
     } else return;
     sizeCards();
     save();

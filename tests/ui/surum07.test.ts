@@ -130,7 +130,7 @@ esit('series: title only, series id', g, { calendar: 'primary', id: 'e3', summar
 
 // 0.8.2 focus history by "working on" text
 R.S.focusLog = [];
-R.S.settings.odakNe = 'Thesis';
+R.S.settings.focusTask = 'Thesis';
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 esit(
@@ -151,12 +151,12 @@ R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0
 
 // 0.8.4 tips once
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-delete R.S.settings.tur;
+delete R.S.settings.tipsShown;
 R.showTour();
 await bek(100);
 esit(
   'tips shown',
-  [q('#sor h1')?.textContent, q('#sor').querySelectorAll('.tur li').length, R.S.settings.tur],
+  [q('#sor h1')?.textContent, q('#sor').querySelectorAll('.tur li').length, R.S.settings.tipsShown],
   ['A few tips', 4, 1],
 );
 q('#sor [data-kapat]').click();
@@ -208,8 +208,8 @@ esit(
 q('#aKbd').value = '3';
 q('#aKbd').dispatchEvent(new Event('change'));
 await bek(100);
-esit('shortcut changed', [kisayol.at(-1), R.S.settings.kisayol], [{ i: 3 }, 3]);
+esit('shortcut changed', [kisayol.at(-1), R.S.settings.shortcut], [{ i: 3 }, 3]);
 q('#aKbd').value = 'yok';
 q('#aKbd').dispatchEvent(new Event('change'));
 await bek(100);
-esit('shortcut off', [kisayol.at(-1), R.S.settings.kisayol], [{ i: null }, 'yok']);
+esit('shortcut off', [kisayol.at(-1), R.S.settings.shortcut], [{ i: null }, 'yok']);

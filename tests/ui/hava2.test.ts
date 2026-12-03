@@ -23,7 +23,7 @@ const ciz = (w: any) => {
   R.set({ weatherData: w });
   R.set({ weatherCity: '' });
   R.set({ weatherDay: null });
-  R.S.settings.havaGun = false;
+  R.S.settings.threeDayWeather = false;
   R.drawWeather();
 };
 const w = kopya();
@@ -155,7 +155,7 @@ u.daily.temperature_2m_min[0] = 8;
 u.air_quality = { european_aqi: 70 };
 u.unit = 'c';
 R.set({ weatherData: u });
-R.S.settings.havaUyari = true;
+R.S.settings.weatherAlert = true;
 R.S.weatherAlertDay = '';
 saatYap(8);
 notlar.length = 0;
@@ -171,7 +171,7 @@ u.daily.weather_code[1] = 61;
 u.daily.temperature_2m_max[1] = 14.4;
 u.daily.temperature_2m_min[1] = 7.6;
 u.daily.precipitation_probability_max[1] = 70;
-R.S.settings.havaAksam = true;
+R.S.settings.eveningWeather = true;
 R.S.eveningWeatherDay = '';
 saatYap(17);
 R.eveningWeather();
@@ -185,7 +185,7 @@ esit(
   [2, 'Yarın · ' + u.city, 'Hafif yağmur, 14° / 8°, yağış %70.'],
 );
 R.S.eveningWeatherDay = '';
-R.S.settings.havaAksam = false;
+R.S.settings.eveningWeather = false;
 R.eveningWeather();
 esit('evening note off', notlar.length, 2);
 Date.prototype.getHours = gh;

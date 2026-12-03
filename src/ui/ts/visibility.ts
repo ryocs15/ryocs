@@ -67,8 +67,8 @@ export function windowClosed() {
   updateSleep();
   refreshBackground();
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) closeDialog(d);
-  if (S && !setting('tepsiBilgi')) {
-    S.settings.tepsiBilgi = true;
+  if (S && !setting('trayNoticeShown')) {
+    S.settings.trayNoticeShown = true;
     api('/api/config').then((c) =>
       notify(
         L('RYOCS is running in the background'),

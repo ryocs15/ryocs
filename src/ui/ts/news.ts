@@ -12,10 +12,10 @@ import { markOverflow } from './links';
 import { cardOpen } from './cards';
 import { setters } from './test';
 import type { MenuEntry, MenuItem } from './types';
-export const categoryHidden = (v: string) => (setting('kartGizle')?.haber || []).includes('k' + v);
+export const categoryHidden = (v: string) => (setting('hiddenParts')?.haber || []).includes('k' + v);
 export const newsCategory = () => {
   const v0 = LANG === 'tr' ? 'gundem' : LANG + '_top',
-    k = setting('haberKat') ?? v0;
+    k = setting('newsCategory') ?? v0;
   return NEWS_CATEGORIES[k] && !categoryHidden(k)
     ? k
     : Object.keys(NEWS_CATEGORIES).find((v) => !categoryHidden(v)) || v0;
@@ -210,14 +210,14 @@ export async function loadNews(force?: boolean) {
 // tr-TR lowercasing: İ→i, I→ı; "MAGAZİN" matches "magazin"
 export const trLower = (s: unknown) => String(s).toLocaleLowerCase(LOC);
 export const mutedWords = () =>
-  trLower(setting('haberKelime') || '')
+  trLower(setting('hiddenWords') || '')
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean);
 export function drawNews() {
   const k = newsCategory(),
     l = newsByCategory[k],
-    hidden = setting('haberGizli') || [],
+    hidden = setting('hiddenSources') || [],
     words = mutedWords();
   $('#hbAlt').textContent =
     newsSource(k) +
@@ -350,7 +350,7 @@ export function markAllRead() {
   drawNews();
 }
 export function hideSource(k: string) {
-  const hidden = setting('haberGizli') || [],
+  const hidden = setting('hiddenSources') || [],
     l = newsByCategory[newsCategory()] || [];
   rowsOut(
     [...$('#haberler').querySelectorAll<HTMLElement>('[data-h]')].filter((b) => {
@@ -361,18 +361,18 @@ export function hideSource(k: string) {
   );
 }
 export function confirmHideSource(k: string) {
-  S.settings.haberGizli = [...new Set([...(setting('haberGizli') || []), k])];
+  S.settings.hiddenSources = [...new Set([...(setting('hiddenSources') || []), k])];
   save();
   drawNews();
   toast(k + L(' news hidden'), L('Undo'), () => {
-    S.settings.haberGizli = (setting('haberGizli') || []).filter((x) => x !== k);
+    S.settings.hiddenSources = (setting('hiddenSources') || []).filter((x) => x !== k);
     save();
     drawNews();
   });
 }
 export const newsOfRow = (b: HTMLElement | null) => {
   const y = b && newsByCategory[newsCategory()]?.[+b.dataset.h!];
-  return y && showNewsItem(y, setting('haberGizli') || []);
+  return y && showNewsItem(y, setting('hiddenSources') || []);
 };
 // wiring, run once by main.ts at startup
 export function initNews() {
@@ -389,7 +389,7 @@ export function initNews() {
   $('#hKat').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (!v || !S || v === newsCategory()) return;
-    S.settings.haberKat = v;
+    S.settings.newsCategory = v;
     save();
     $('#haberler').scrollTop = 0;
     loadNews();

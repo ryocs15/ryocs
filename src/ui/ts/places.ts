@@ -6,7 +6,7 @@ import { setting, S, save } from './state';
 import { fold } from './search';
 import { setters } from './test';
 import type { DialogEl, GeoItem, Place, Reply, Weather } from './types';
-// Extra weather cities (S.settings.sehirler, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
+// Extra weather cities (S.settings.cities, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
 // alerts and the greeting use the main city (weatherData); the clock card and the top line follow the shown city (topPlace). weatherCity / weatherCache are keyed by placeKey.
 export let weatherCity = '',
   weatherCache: Record<string, { t: number; v: Weather }> = {},
@@ -20,16 +20,16 @@ export const setWeatherCity = (v: string) => {
   setWeatherLoading = (v: boolean) => {
     weatherLoading = v;
   }; // other modules assign through these (an imported binding is read-only)
-// Units: S.settings.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.unit from the server).
+// Units: S.settings.units 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.unit from the server).
 export const fahrenheit = () => {
-  const b = setting('birim');
+  const b = setting('units');
   return b === 'f' || (!b && /-(US|LR|MM)$/i.test(LOC));
 };
 export const unitQuery = (first?: boolean | number) => (fahrenheit() ? (first ? '?' : '&') + 'unit=f' : '');
 export const speedUnit = (w: { unit?: string }) => (w.unit === 'f' ? ' mph' : L(' km/h')),
   rainUnit = (w: { unit?: string }) => (w.unit === 'f' ? ' in' : ' mm');
 export const extraCities = () =>
-  (Array.isArray(setting('sehirler')) ? (setting('sehirler') as (Place | string)[]) : [])
+  (Array.isArray(setting('cities')) ? (setting('cities') as (Place | string)[]) : [])
     .map((s) => (typeof s === 'string' ? { ad: s } : s))
     .filter((y) => y && typeof y.ad === 'string' && y.ad.trim())
     .slice(0, 4);
@@ -108,7 +108,7 @@ export async function pickFromLists() {
       }
     };
   const sortByName = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.name.localeCompare(b.name, LOC)),
-    savedCountry = setting('yerUlke') || 'TR';
+    savedCountry = setting('placeCountry') || 'TR';
   const d: DialogEl = openWindow(
     `<form class="ic"><h1>${L('Pick from list')}</h1>` +
       [
@@ -168,7 +168,7 @@ export async function pickFromLists() {
     (c) => (d.onDone = (v) => c(v === 'ok' ? districtSel.value || provinceSel.value : null)),
   );
   if (!id) return null;
-  S.settings.yerUlke = countrySel.value;
+  S.settings.placeCountry = countrySel.value;
   save();
   const r = await api('/api/places?id=' + encodeURIComponent(id));
   return r.status === 'ok' ? r.data : { error: String(r.status) };
@@ -186,8 +186,8 @@ export async function addExtraCity(y: Place) {
   if (k(y) === k({ ad: weatherData?.city || '', bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
     return toast(L('Already in the list: ') + placeLabel(y));
   if (l.length >= 4) return toast(L('Up to 4 cities can be added'));
-  S.settings.sehirler = [
-    ...(Array.isArray(setting('sehirler')) ? (setting('sehirler') as (Place | string)[]) : []),
+  S.settings.cities = [
+    ...(Array.isArray(setting('cities')) ? (setting('cities') as (Place | string)[]) : []),
     { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon },
   ];
   save();
@@ -199,7 +199,7 @@ export async function addExtraCity(y: Place) {
 export const placeLog = (m: unknown) => api('/api/log', { message: 'place: ' + String(m).slice(0, 200) });
 export async function checkPlace() {
   if (locked) return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
-  if (S && setting('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
+  if (S && setting('name') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c = await api('/api/config');
   if (c.status !== 'ok') return placeLog('config error: ' + c.status);
   if (c.data.located !== false) return;
@@ -239,8 +239,8 @@ export async function saveCities(v: any) {
       weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
     } else missing.push(t);
   }
-  if (ok.length) S.settings.sehirler = ok;
-  else delete S.settings.sehirler;
+  if (ok.length) S.settings.cities = ok;
+  else delete S.settings.cities;
   save();
   loadOtherWeather();
   if (missing.length) toast(L('Could not add: ') + missing.join(', '));

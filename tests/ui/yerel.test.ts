@@ -26,19 +26,19 @@ esit(
   [R.AUTO12, R.formatTime(d), R.formatTimeStr('07:30'), R.time24(d)],
   [true, '6:05 PM', '7:30 AM', '18:05'],
 );
-R.S.settings.saatBicim = 'h24';
+R.S.settings.timeFormat = 'h24';
 esit('24 h when chosen', [R.formatTime(d), R.formatTimeStr('07:30')], ['18:05', '07:30']);
-R.S.settings.saatBicim = 'h12';
+R.S.settings.timeFormat = 'h12';
 esit('12 h when chosen', R.formatTime(new Date(2026, 0, 1, 0, 7)), '12:07 AM');
 esit('second clock follows the format', R.timeInZone('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '03:04 PM');
-R.S.settings.saatBicim = 'h24';
+R.S.settings.timeFormat = 'h24';
 esit('second clock in 24 h', R.timeInZone('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '15:04');
-delete R.S.settings.saatBicim;
+delete R.S.settings.timeFormat;
 esit('datetime-local stays 24 h', R.localIso(d), '2026-11-04T18:05');
 // the second clock is not shown twice when it is the computer's own zone
 const yerelTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 if (R.SECOND_CLOCKS[yerelTz] !== undefined) {
-  R.S.settings.saat2 = yerelTz;
+  R.S.settings.secondClock = yerelTz;
   R.set({ topbarLast: '' });
   R.drawTopbar();
   dogru(
@@ -54,18 +54,18 @@ R.set({ viewDate: new Date(2026, 10, 1) });
 R.set({ calendarView: 'ay' });
 R.drawGrid();
 esit('Sunday first in en-US', [R.AUTO_WEEK_START, ilk()[0], ilk()[6], bosluk()], [0, 'Sun', 'Sat', 0]);
-R.S.settings.haftaBasi = 'pzt';
+R.S.settings.weekStart = 'pzt';
 R.drawGrid();
 esit('Monday first when chosen', [ilk()[0], bosluk()], ['Mon', 6]);
 R.set({ calendarView: 'hafta' });
 R.set({ viewDate: new Date(2026, 10, 4) });
 esit('week view starts on Monday', R.dayStr(R.viewRange().start), '2026-11-02');
-R.S.settings.haftaBasi = 'paz';
+R.S.settings.weekStart = 'paz';
 esit('week view starts on Sunday', R.dayStr(R.viewRange().start), '2026-11-01');
 R.set({ calendarView: 'ay' });
 R.set({ viewDate: new Date() });
 R.viewDate.setHours(0, 0, 0, 0);
-delete R.S.settings.haftaBasi;
+delete R.S.settings.weekStart;
 
 // units: °F, mph, inch in en-US; the request asks for them and the labels follow the data
 istek.length = 0;
@@ -76,20 +76,20 @@ dogru(
 );
 dogru('mph shown', q('#hava .now').textContent.includes('6 mph'));
 dogru('inch shown', q('#havaEk')?.textContent.includes('0.01 in') ?? true);
-R.S.settings.birim = 'c';
+R.S.settings.units = 'c';
 istek.length = 0;
 await R.loadWeather();
 dogru(
   'metric when chosen',
   istek.some((x: any) => x.startsWith('/api/weather ')) && q('#hava .now').textContent.includes('km/h'),
 );
-delete R.S.settings.birim;
+delete R.S.settings.units;
 
 // public holidays: by region, a chosen country, or off
 esit('holidays by region', R.holidayId(), 'en.usa#holiday@group.v.calendar.google.com');
-R.S.settings.tatil = 'turkish';
+R.S.settings.holidays = 'turkish';
 esit('chosen country', R.holidayId(), 'en.turkish#holiday@group.v.calendar.google.com');
-R.S.settings.tatil = 'yok';
+R.S.settings.holidays = 'yok';
 esit('off', R.holidayId(), 'none');
 istek.length = 0;
 await R.fetchCalendar(new Date(2026, 10, 1), new Date(2026, 11, 1), true);
@@ -97,20 +97,20 @@ dogru(
   'calendar request carries the choice',
   istek.some((x: any) => x.includes('"holidays":"none"')),
 );
-R.S.settings.tatil = 'bilinmeyen';
+R.S.settings.holidays = 'bilinmeyen';
 esit('unknown value falls back', R.holidayId(), 'en.usa#holiday@group.v.calendar.google.com');
-delete R.S.settings.tatil;
+delete R.S.settings.holidays;
 
 // the new settings exist in the card dialogs
 R.cardSettings('saat');
 await bek(100);
-dogru('clock: time format setting', !!q('#sor [data-a="saatBicim"]'));
+dogru('clock: time format setting', !!q('#sor [data-a="timeFormat"]'));
 R.cardSettings('takvim');
 await bek(100);
 dogru(
   'calendar: week start and holidays',
-  !!q('#sor [data-a="haftaBasi"]') && q('#sor select[data-a="tatil"]')?.options.length === 19,
+  !!q('#sor [data-a="weekStart"]') && q('#sor select[data-a="holidays"]')?.options.length === 19,
 );
 R.cardSettings('hava');
 await bek(100);
-dogru('weather: units', !!q('#sor [data-a="birim"]'));
+dogru('weather: units', !!q('#sor [data-a="units"]'));

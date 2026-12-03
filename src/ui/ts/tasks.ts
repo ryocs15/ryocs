@@ -34,7 +34,7 @@ export let taskTab = 'gorev',
   draggedTask: number | null = null;
 export function taskVisible(t: Todo) {
   if (!matchesSearch(t.t) && !(searchText() && t.alt?.some((a) => matchesSearch(a.t)))) return false; // search finds a task by its subtasks too
-  if (t.d && setting('bitenGizle') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
+  if (t.d && setting('hideDone') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
   if (taskFilter === 'bugun') return !!t.due && t.due.slice(0, 10) === dayStr(new Date());
   if (taskFilter === 'geciken') return !t.d && !!t.due && new Date(t.due) < new Date();
   return true;

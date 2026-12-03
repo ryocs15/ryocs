@@ -90,11 +90,11 @@ export function initContextmenu() {
           ...((k === 'haber'
             ? [
                 L('News'),
-                setting('haberGizli')?.length
+                setting('hiddenSources')?.length
                   ? [
-                      L('Show hidden sources (') + setting('haberGizli')!.length + ')',
+                      L('Show hidden sources (') + setting('hiddenSources')!.length + ')',
                       () => {
-                        delete S.settings.haberGizli;
+                        delete S.settings.hiddenSources;
                         save();
                         drawNews();
                       },
@@ -108,12 +108,12 @@ export function initContextmenu() {
             ? [
                 L('Screen time'),
                 [
-                  +setting('ekranToplam')! > 0 ? L('Change daily total limit…') : L('Daily total limit…'),
+                  +setting('screenTimeLimit')! > 0 ? L('Change daily total limit…') : L('Daily total limit…'),
                   askTotalLimit,
                 ],
-                +setting('ekranToplam')! > 0 ? [L('Remove total limit'), () => saveTotalLimit(0)] : 0,
-                setting('ekranGizli')?.length
-                  ? [L('Hidden programs (') + setting('ekranGizli')!.length + ')', hiddenAppItems()]
+                +setting('screenTimeLimit')! > 0 ? [L('Remove total limit'), () => saveTotalLimit(0)] : 0,
+                setting('hiddenPrograms')?.length
+                  ? [L('Hidden programs (') + setting('hiddenPrograms')!.length + ')', hiddenAppItems()]
                   : 0,
                 [
                   L('Delete measured data…'),

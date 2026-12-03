@@ -1,4 +1,5 @@
 import { setting } from './state';
+import type { Settings } from './types';
 // clock face styles: the clock card setting and menu (kept with CARD_OPTIONS, which reads it while loading)
 export const CLOCK_MODELS: Record<string, string> = {
   sade: L('Plain'),
@@ -60,7 +61,7 @@ export const SECOND_CLOCKS: Record<string, string> = {
   'Pacific/Auckland': 'Auckland',
 };
 // Card settings: each card has its own dialog (right-click empty space on the card, or Settings → Cards).
-// ayar: [key (S.settings), name, type, options, default]; gizle: [id, name, selector] — a turned-off part is hidden (S.settings.kartGizle[card]).
+// settings: [key (S.settings), name, type, options, default]; parts: [id, name, selector] — a turned-off part is hidden (S.settings.hiddenParts[card]).
 // Those without a selector (note list, large cover) are turned off by fitExtra not adding the class.
 export const CARD_NAMES: Record<string, string> = {
   saat: L('Clock'),
@@ -115,7 +116,7 @@ export const NEWS_CATEGORIES: Record<string, string> =
             en_science: 'Science',
             en_sport: 'Sport',
           }; // English: BBC News RSS // sondakika: TRT Haber RSS, the others Bundle (same as the Rust allow list)
-// Public holidays: Google's holiday calendar of a country (S.settings.tatil: a key below or 'yok'; missing: by the system's region)
+// Public holidays: Google's holiday calendar of a country (S.settings.holidays: a key below or 'yok'; missing: by the system's region)
 export const HOLIDAY_PLACES: Record<string, string> = {
   turkish: L('Turkey'),
   usa: L('United States'),
@@ -156,9 +157,9 @@ export const AUTO_HOLIDAY =
     BR: 'brazilian',
   }[REGION] || (LANG === 'tr' ? 'turkish' : 'usa');
 export const holidayId = () => {
-  const v = HOLIDAY_PLACES[setting('tatil') as string]
-    ? (setting('tatil') as string)
-    : setting('tatil') === 'yok'
+  const v = HOLIDAY_PLACES[setting('holidays') as string]
+    ? (setting('holidays') as string)
+    : setting('holidays') === 'yok'
       ? 'none'
       : AUTO_HOLIDAY;
   return v === 'none'
@@ -221,21 +222,22 @@ export const DEFAULT_HOME = EURO_COUNTRIES.includes(REGION)
     }[REGION] || 'USD';
 export const DEFAULT_GOLD_UNIT = ['US', 'GB', 'CA', 'AU'].includes(REGION) ? 'ons' : 'gram';
 export const homeCurrency = () => {
-  const b = String(setting('kurTaban') ?? '')
+  const b = String(setting('homeCurrency') ?? '')
     .trim()
     .toUpperCase();
   return /^[A-Z]{3}$/.test(b) ? b : DEFAULT_HOME;
 };
 export const defaultCodes = (b: string) =>
   b === 'TRY' ? ['USD', 'EUR'] : ['USD', 'EUR', 'GBP'].filter((c) => c !== b).slice(0, 2);
-export type CardSetting = [key: string, label: string, kind: string, options?: any, def?: any]; // why: options are a value map, a number range or unused, by kind
+export type CardKey = keyof Settings | 'city'; // 'city' is kept by the server (config.json), not in the settings
+export type CardSetting = [key: CardKey, label: string, kind: string, options?: any, def?: any]; // why: options are a value map, a number range or unused, by kind
 export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [string, string, (string | null)?][] }> = {
   saat: {
     settings: [
-      ['saatModel', L('Clock style'), 'sec', CLOCK_MODELS, 'sade'],
-      ['saatBicim', L('Time format'), 'seg', { '': L('Auto'), h24: L('24 h'), h12: L('12 h') }, ''],
-      ['saniye', L('Second hand'), 'sw', 0, true],
-      ['saat2', L('Second clock'), 'sec', SECOND_CLOCKS, ''],
+      ['clockStyle', L('Clock style'), 'sec', CLOCK_MODELS, 'sade'],
+      ['timeFormat', L('Time format'), 'seg', { '': L('Auto'), h24: L('24 h'), h12: L('12 h') }, ''],
+      ['secondHand', L('Second hand'), 'sw', 0, true],
+      ['secondClock', L('Second clock'), 'sec', SECOND_CLOCKS, ''],
     ],
     parts: [
       ['alt', L('Countdown and sun times'), '.saatalt'],
@@ -244,11 +246,11 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   takvim: {
     settings: [
-      ['haftaBasi', L('Week starts on'), 'seg', { '': L('Auto'), pzt: L('Monday'), paz: L('Sunday') }, ''],
-      ['tatil', L('Public holidays'), 'sec', { '': L('Auto'), yok: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
-      ['gorunum', L('Opening view'), 'seg', { ay: L('Month'), hafta: L('Week') }, 'ay'],
-      ['etk', L('Notify before events'), 'sw', 0, true],
-      ['etkDk', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
+      ['weekStart', L('Week starts on'), 'seg', { '': L('Auto'), pzt: L('Monday'), paz: L('Sunday') }, ''],
+      ['holidays', L('Public holidays'), 'sec', { '': L('Auto'), yok: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
+      ['calendarView', L('Opening view'), 'seg', { ay: L('Month'), hafta: L('Week') }, 'ay'],
+      ['eventNotices', L('Notify before events'), 'sw', 0, true],
+      ['eventNoticeMinutes', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
     ],
     parts: [
       ['yedi', L('Next 7 days'), '#takvimEk'],
@@ -257,7 +259,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
   },
   uygulamalar: {
-    settings: [['uygBoyut', L('Icon size'), 'seg', SIZES, '']],
+    settings: [['appSize', L('Icon size'), 'seg', SIZES, '']],
     parts: [
       ['ara', L('Search box (when the card is large)'), '#uygAra'],
       ['son', L('Recently opened'), '.uygBol>div:first-child'],
@@ -265,11 +267,11 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
   },
   gorevler: {
-    settings: [['bitenGizle', L('Hide completed tasks'), 'sw', 0, false]],
+    settings: [['hideDone', L('Hide completed tasks'), 'sw', 0, false]],
     parts: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#gorevEk']],
   },
   notlar: {
-    settings: [['notYazi', L('Font size'), 'seg', SIZES, '']],
+    settings: [['noteSize', L('Font size'), 'seg', SIZES, '']],
     parts: [
       ['liste', L('Note list on wide card'), null],
       ['ek', L('Word and character count'), '#notEk'],
@@ -277,12 +279,12 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   hava: {
     settings: [
-      ['sehir', L('Main city'), 'metin', 0, ''],
-      ['birim', L('Units'), 'seg', { '': L('Auto'), c: '°C · km/h', f: '°F · mph' }, ''],
-      ['sehirler', L('Other cities (comma separated, up to 4)'), 'metin', 0, ''],
-      ['havaGun', L('Default forecast'), 'seg', { '': L('Hourly'), gun: L('3 days') }, ''],
-      ['havaUyari', L('Morning weather alert'), 'sw', 0, true],
-      ['havaAksam', L("Tomorrow's weather in the evening"), 'sw', 0, true],
+      ['city', L('Main city'), 'metin', 0, ''],
+      ['units', L('Units'), 'seg', { '': L('Auto'), c: '°C · km/h', f: '°F · mph' }, ''],
+      ['cities', L('Other cities (comma separated, up to 4)'), 'metin', 0, ''],
+      ['threeDayWeather', L('Default forecast'), 'seg', { '': L('Hourly'), gun: L('3 days') }, ''],
+      ['weatherAlert', L('Morning weather alert'), 'sw', 0, true],
+      ['eveningWeather', L("Tomorrow's weather in the evening"), 'sw', 0, true],
     ], // no numeric keys: they would move to the front of the object
     parts: [
       ['det', L('Humidity, pressure, UV, wind (when the card is large)'), '.hvDet'],
@@ -293,8 +295,8 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   haber: {
     settings: [
-      ['haberKat', L('Category'), 'seg', NEWS_CATEGORIES, 'gundem'],
-      ['haberKelime', L('Words to hide (comma separated)'), 'metin', 0, ''],
+      ['newsCategory', L('Category'), 'seg', NEWS_CATEGORIES, 'gundem'],
+      ['hiddenWords', L('Words to hide (comma separated)'), 'metin', 0, ''],
     ],
     parts: [
       ['kat', L('Category buttons'), '#hKat'],
@@ -317,18 +319,24 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   kur: {
     settings: [
-      ['kurTaban', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'metin', 0, DEFAULT_HOME],
+      ['homeCurrency', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'metin', 0, DEFAULT_HOME],
       [
-        'kurListe',
+        'currencies',
         L('Currencies to show (ISO codes, comma separated; up to 10)'),
         'metin',
         0,
         defaultCodes(DEFAULT_HOME).join(', '),
       ],
-      ['kurTur', L('Rate type (TRY only, TCMB)'), 'seg', { '': L('Selling'), al: L('Buying'), ef: L('Banknote') }, ''],
-      ['altinBirim', L('Gold and silver unit'), 'seg', { gram: 'Gram', ons: L('Ounce') }, DEFAULT_GOLD_UNIT],
-      ['gumus', L('Silver row'), 'sw', 0, false],
-      ['kurDegisim', L('Change since the previous day'), 'sw', 0, true],
+      [
+        'rateType',
+        L('Rate type (TRY only, TCMB)'),
+        'seg',
+        { '': L('Selling'), al: L('Buying'), ef: L('Banknote') },
+        '',
+      ],
+      ['goldUnit', L('Gold and silver unit'), 'seg', { gram: 'Gram', ons: L('Ounce') }, DEFAULT_GOLD_UNIT],
+      ['silverRow', L('Silver row'), 'sw', 0, false],
+      ['rateChange', L('Change since the previous day'), 'sw', 0, true],
     ],
     parts: [
       ['altin', L('Gold and silver rows'), '.kurAltin'],
@@ -340,23 +348,23 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   pano: { settings: [], parts: [] },
   mail: {
     settings: [
-      ['mailSayi', L('Emails per account (5–50)'), 'sayi', [5, 50], 15],
-      ['mailBildir', L('Notify about new email'), 'sw', 0, true],
+      ['mailCount', L('Emails per account (5–50)'), 'sayi', [5, 50], 15],
+      ['mailNotices', L('Notify about new email'), 'sw', 0, true],
     ],
     parts: [],
   },
   odak: {
     settings: [
-      ['calisma', L('Work time (min)'), 'sayi', [1, 180], 25],
-      ['mola', L('Break time (min)'), 'sayi', [1, 180], 5],
-      ['uzunMola', L('Long break (min, 0: off)'), 'sayi', [0, 60], 15],
-      ['uzunAralik', L('Long break every … rounds'), 'sayi', [2, 10], 4],
-      ['hedef', L('Daily goal (rounds)'), 'sayi', [1, 20], 4],
-      ['calismaAd', L('Work label (empty: “Work”)'), 'metin', 0, ''],
-      ['molaAd', L('Break label (empty: “Break”)'), 'metin', 0, ''],
-      ['odakOto', L('Start the next round automatically'), 'sw', 0, false],
+      ['workMinutes', L('Work time (min)'), 'sayi', [1, 180], 25],
+      ['breakMinutes', L('Break time (min)'), 'sayi', [1, 180], 5],
+      ['longBreak', L('Long break (min, 0: off)'), 'sayi', [0, 60], 15],
+      ['longBreakEvery', L('Long break every … rounds'), 'sayi', [2, 10], 4],
+      ['dailyGoal', L('Daily goal (rounds)'), 'sayi', [1, 20], 4],
+      ['workLabel', L('Work label (empty: “Work”)'), 'metin', 0, ''],
+      ['breakLabel', L('Break label (empty: “Break”)'), 'metin', 0, ''],
+      ['focusAuto', L('Start the next round automatically'), 'sw', 0, false],
       [
-        'rahatsiz',
+        'doNotDisturb',
         L('Hold notifications while working, show them in one notification when the round ends'),
         'sw',
         0,

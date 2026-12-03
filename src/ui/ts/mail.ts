@@ -21,7 +21,7 @@ export const readMails = new Set<string>(),
 export async function loadMail(force?: boolean) {
   if (!S || !cardOpen('mail')) return;
   if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
-  const r: Reply<MailData> = await api('/api/mail?n=' + (setting('mailSayi') || 15));
+  const r: Reply<MailData> = await api('/api/mail?n=' + (setting('mailCount') || 15));
   mailTime = Date.now();
   if (r.status === 'ok' && Array.isArray(r.data?.list)) {
     mailData = r.data;
@@ -49,7 +49,7 @@ export function notifyNewMail(l: MailItem[]) {
   const y = seenMails ? l.filter((m) => m.unread && !seenMails!.has(m.id) && seenAccounts.has(m.account || '')) : [];
   for (const m of l) seenAccounts.add(m.account || '');
   seenMails = new Set([...l.map((m) => m.id), ...(seenMails || [])].slice(0, 300));
-  if (!y.length || setting('mailBildir') === false) return;
+  if (!y.length || setting('mailNotices') === false) return;
   // with several accounts the notification says which one (all the same: in the title, mixed: on each line)
   const many = (mailData?.accounts?.length || 0) > 1,
     accounts = [...new Set(y.map((m) => m.account))],
@@ -68,15 +68,15 @@ export function notifyNewMail(l: MailItem[]) {
       .join('\n'),
   );
 }
-// Several accounts: S.settings.mailHesap = the address shown ('' or unknown: all, newest first, a colour dot per account)
+// Several accounts: S.settings.mailAccount = the address shown ('' or unknown: all, newest first, a colour dot per account)
 export const mailAccounts = () => mailData?.accounts || [];
 export const selectedAccount = () => {
-  const h = setting('mailHesap') || '';
+  const h = setting('mailAccount') || '';
   return mailAccounts().some((x) => x.email === h) ? h : '';
 };
-// colour of an account: the one chosen (S.settings.mailRenk {address: #rrggbb}, checked: it goes into a style), else by its place
+// colour of an account: the one chosen (S.settings.mailColors {address: #rrggbb}, checked: it goes into a style), else by its place
 export const mailColor = (e: string) => {
-  const r = setting('mailRenk')?.[e];
+  const r = setting('mailColors')?.[e];
   return /^#[0-9a-f]{6}$/i.test(r || '')
     ? r
     : COLORS[
@@ -89,16 +89,16 @@ export const mailColor = (e: string) => {
 export async function pickMailColor(e: string) {
   const v = await askForm(L('Account colour'), [{ label: e, type: 'color', v: mailColor(e) }], L('Save'));
   if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-  S.settings.mailRenk = { ...setting('mailRenk'), [e]: v[0].toLowerCase() };
+  S.settings.mailColors = { ...setting('mailColors'), [e]: v[0].toLowerCase() };
   save();
   drawMail();
   if ($('#ayarlar').open) drawSettings();
 }
 export function resetMailColor(e: string) {
-  const o = { ...setting('mailRenk') };
+  const o = { ...setting('mailColors') };
   delete o[e];
-  if (Object.keys(o).length) S.settings.mailRenk = o;
-  else delete S.settings.mailRenk;
+  if (Object.keys(o).length) S.settings.mailColors = o;
+  else delete S.settings.mailColors;
   save();
   drawMail();
   if ($('#ayarlar').open) drawSettings();
@@ -106,7 +106,7 @@ export function resetMailColor(e: string) {
 export function mailAccountMenu(x: number, y: number, e: string) {
   showMenu(x, y, [
     [L('Change its colour…'), () => pickMailColor(e)],
-    setting('mailRenk')?.[e] ? [L('Default colour'), () => resetMailColor(e)] : 0,
+    setting('mailColors')?.[e] ? [L('Default colour'), () => resetMailColor(e)] : 0,
   ]);
 }
 // Gmail's preview text comes HTML-escaped (&#39; …): turned into plain text (DOMParser runs no scripts)
@@ -252,8 +252,8 @@ export function initMail() {
   $('#mail').onclick = (e) => {
     const h = (e.target as Element).closest<HTMLElement>('[data-mh]');
     if (h) {
-      if (h.dataset.mh) S.settings.mailHesap = h.dataset.mh;
-      else delete S.settings.mailHesap;
+      if (h.dataset.mh) S.settings.mailAccount = h.dataset.mh;
+      else delete S.settings.mailAccount;
       save();
       drawMail();
       return playTransition('#mail .hb');

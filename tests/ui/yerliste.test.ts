@@ -81,7 +81,11 @@ esit(
 );
 q('#sor2 [data-kapat]').click();
 await p;
-esit('picker: cancel saves nothing, country remembered', [cfg?.place?.ad, R.setting('yerUlke')], ['Antalya', 'TR']);
+esit(
+  'picker: cancel saves nothing, country remembered',
+  [cfg?.place?.ad, R.setting('placeCountry')],
+  ['Antalya', 'TR'],
+);
 
 // no network for the coordinates: nothing saved, a message
 cfg = null;
@@ -97,23 +101,23 @@ esit('picker: no network', [cfg, q('#tost span')?.textContent], [null, 'Could no
 idHata = false;
 
 // extra cities: added once, not the main city, up to 4
-R.S.settings.sehirler = [];
+R.S.settings.cities = [];
 await R.addExtraCity(BD);
 await R.addExtraCity(BD);
-esit('extra city added once', R.S.settings.sehirler, [{ ad: 'Bodrum', bolge: 'Muğla', lat: 37.04, lon: 27.43 }]);
-R.S.settings.sehirler = [];
+esit('extra city added once', R.S.settings.cities, [{ ad: 'Bodrum', bolge: 'Muğla', lat: 37.04, lon: 27.43 }]);
+R.S.settings.cities = [];
 await R.addExtraCity(KY); // the demo's main city is Köyceğiz, Muğla
-esit('main city not added as extra', R.S.settings.sehirler, []);
-R.S.settings.sehirler = ['A', 'B', 'C', 'D'];
+esit('main city not added as extra', R.S.settings.cities, []);
+R.S.settings.cities = ['A', 'B', 'C', 'D'];
 await R.addExtraCity(BD);
-esit('extra cities: up to 4', R.S.settings.sehirler.length, 4);
+esit('extra cities: up to 4', R.S.settings.cities.length, 4);
 
 // the button in the weather card settings
-R.S.settings.sehirler = [];
+R.S.settings.cities = [];
 R.cardSettings('hava');
 await bek(300);
-dogru('card settings: list buttons', !!q('#sor [data-liste="sehir"]') && !!q('#sor [data-liste="sehirler"]'));
-q('#sor [data-liste="sehirler"]').click();
+dogru('card settings: list buttons', !!q('#sor [data-liste="city"]') && !!q('#sor [data-liste="cities"]'));
+q('#sor [data-liste="cities"]').click();
 await bek(300);
 sec('i', '304183');
 await bek(200);
@@ -122,7 +126,7 @@ q('#sor2 form').requestSubmit();
 await bek(500);
 esit(
   'card settings: extra city from the list',
-  [R.S.settings.sehirler.map((y: any) => y.ad), q('#sor [data-a="sehirler"]').value],
+  [R.S.settings.cities.map((y: any) => y.ad), q('#sor [data-a="cities"]').value],
   [['Bodrum'], 'Bodrum (Muğla)'],
 );
 

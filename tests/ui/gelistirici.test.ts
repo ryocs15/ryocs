@@ -6,7 +6,7 @@ R.drawSettings();
 dogru('off by default: tools hidden', q('#aGelisAlan').hidden);
 dogru('off by default: no diagnostic commands', !ara().includes('Kare hızını ölç'));
 q('#aGelis').click();
-esit('switch saved', R.S.settings.gelistirici, true);
+esit('switch saved', R.S.settings.developer, true);
 dogru('on: tools shown', !q('#aGelisAlan').hidden);
 dogru('on: commands in Ctrl+F', ara().includes('Kare hızını ölç') && ara().includes('Yerleşimi denetle'));
 q('#aGelis').click();

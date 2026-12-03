@@ -1,8 +1,7 @@
-import type { Settings } from './types';
 import { $, ICONS, SVG, esc, saveCache, setCachedWeather, toast } from './core';
 import { openWindow } from './dialog';
 import { drawDial, tick } from './clock';
-import { CARD_NAMES, CARD_OPTIONS, type CardSetting } from './cardoptions';
+import { CARD_NAMES, CARD_OPTIONS, type CardKey, type CardSetting } from './cardoptions';
 import { setTopbarLast, drawTopbar } from './topbar';
 import { fitExtra } from './extras';
 import { setCalendarView, setSelectedDate, loadCalendar, reloadCalendar } from './calendar';
@@ -25,16 +24,16 @@ import { withSlide } from './drag';
 export const partHidden = (el: HTMLElement, id: string) => (el.dataset.gizle || '').split(' ').includes(id);
 export function applyCardSettings() {
   for (const el of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
-    el.dataset.gizle = (setting('kartGizle')?.[el.dataset.kart!] || []).join(' ');
-    if (el.dataset.kart === 'notlar') el.dataset.yazi = setting('notYazi') || '';
-    el.hidden = (setting('kartKapali') || []).includes(el.dataset.kart!);
+    el.dataset.gizle = (setting('hiddenParts')?.[el.dataset.kart!] || []).join(' ');
+    if (el.dataset.kart === 'notlar') el.dataset.yazi = setting('noteSize') || '';
+    el.hidden = (setting('closedCards') || []).includes(el.dataset.kart!);
   }
 } // a closed card keeps its place in the layout and returns there when opened
-export const cardOpen = (k: string) => !(setting('kartKapali') || []).includes(k);
+export const cardOpen = (k: string) => !(setting('closedCards') || []).includes(k);
 export function setCardOpen(k: string, on: boolean) {
-  const l = new Set(setting('kartKapali') || []);
+  const l = new Set(setting('closedCards') || []);
   on ? l.delete(k) : l.add(k);
-  S.settings.kartKapali = [...l];
+  S.settings.closedCards = [...l];
   save();
   withSlide(() => {
     applyCardSettings();
@@ -61,8 +60,8 @@ export function drawCardList() {
 }
 // the card updates itself when a value changes
 // why any: each setting passes its own kind of value
-export const AFTER_CHANGE: Record<string, (v: any) => void> = {
-  saatBicim: () => {
+export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
+  timeFormat: () => {
     setTopbarLast('');
     tick();
     drawTasks();
@@ -71,62 +70,62 @@ export const AFTER_CHANGE: Record<string, (v: any) => void> = {
     $('#grid').dataset.ay = '';
     loadCalendar();
   },
-  haftaBasi: () => {
+  weekStart: () => {
     setSelectedDate(null);
     $('#grid').dataset.ay = '';
     loadCalendar();
   },
-  birim: () => {
+  units: () => {
     setWeatherCache({});
     setCachedWeather(null);
     saveCache();
     loadWeather();
   },
-  tatil: () => reloadCalendar(),
-  saatModel: () => {
+  holidays: () => reloadCalendar(),
+  clockStyle: () => {
     drawDial();
     tick();
   },
-  saniye: () => drawDial(),
-  saat2: () => {
+  secondHand: () => drawDial(),
+  secondClock: () => {
     setTopbarLast('');
     drawTopbar();
   },
-  gorunum: (v) => {
+  calendarView: (v) => {
     setCalendarView(v);
     setSelectedDate(null);
     loadCalendar();
   },
-  uygBoyut: () => applySettings(),
-  bitenGizle: () => drawTasks(),
-  notYazi: () => applyCardSettings(),
-  havaGun: () => drawWeather(),
-  hedef: () => drawFocusStats(),
-  haberKat: () => {
+  appSize: () => applySettings(),
+  hideDone: () => drawTasks(),
+  noteSize: () => applyCardSettings(),
+  threeDayWeather: () => drawWeather(),
+  dailyGoal: () => drawFocusStats(),
+  newsCategory: () => {
     $('#haberler').scrollTop = 0;
     loadNews();
   },
-  haberKelime: () => drawNews(),
-  mailSayi: () => loadMail(true),
-  kurTaban: () => loadRates(true),
-  kurListe: () => {
+  hiddenWords: () => drawNews(),
+  mailCount: () => loadMail(true),
+  homeCurrency: () => loadRates(true),
+  currencies: () => {
     drawRates();
     if (rateCodes().some((c) => rates && !rates.k[c])) loadRates(true);
   },
-  kurTur: () => drawRates(),
-  altinBirim: () => drawRates(),
-  gumus: (v) => (v ? loadRates(true) : drawRates()),
-  kurDegisim: () => drawRates(),
-  calisma: () => {
+  rateType: () => drawRates(),
+  goldUnit: () => drawRates(),
+  silverRow: (v) => (v ? loadRates(true) : drawRates()),
+  rateChange: () => drawRates(),
+  workMinutes: () => {
     if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 });
     drawFocus();
   },
-  mola: () => {
+  breakMinutes: () => {
     if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 });
     drawFocus();
   },
   // a long break waiting to start takes the new length; 0 turns it into a normal break
-  uzunMola: () => {
+  longBreak: () => {
     if (!focusRound.bitis && focusRound.uzun)
       setFocusRound(
         longBreakMinutes() > 0
@@ -138,19 +137,19 @@ export const AFTER_CHANGE: Record<string, (v: any) => void> = {
 };
 export function cardSettings(k: string) {
   const a = CARD_OPTIONS[k],
-    hidden = setting('kartGizle')?.[k] || [],
-    valueFor = (key: string, fallback: unknown): unknown =>
-      key === 'sehir'
+    hidden = setting('hiddenParts')?.[k] || [],
+    valueFor = (key: CardKey, fallback: unknown): unknown =>
+      key === 'city'
         ? weatherData
           ? placeLabel({ ad: weatherData.city, bolge: weatherData.region })
           : ''
-        : key === 'sehirler'
+        : key === 'cities'
           ? extraCities().map(placeLabel).join(', ')
-          : (setting(key as keyof Settings) ?? fallback);
+          : (setting(key) ?? fallback);
   const settingRow = ([key, name, kind, choices, fallback]: CardSetting) => {
     const v = valueFor(key, fallback),
       s = v === true ? 'gun' : v === false ? '' : String(v);
-    /* single logical seg: havaGun */ return (
+    /* single logical seg: threeDayWeather */ return (
       `<div class="ar"><span>${name}</span>` +
       (kind === 'sw'
         ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>`
@@ -164,7 +163,7 @@ export function cardSettings(k: string) {
                 .join('')}</div>`
             : kind === 'sayi'
               ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">`
-              : key === 'sehir' || key === 'sehirler'
+              : key === 'city' || key === 'cities'
                 ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L('Pick from list')}</button></div>`
                 : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) +
       '</div>'
@@ -184,8 +183,8 @@ export function cardSettings(k: string) {
       L('<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>'),
   );
   const card = $(`main [data-kart="${k}"]`),
-    write = (key: string, v: unknown) => {
-      (S.settings as Record<string, unknown>)[key] = v;
+    write = (key: CardKey, v: unknown) => {
+      (S.settings as Record<CardKey, unknown>)[key] = v;
       save();
       AFTER_CHANGE[key]?.(v);
       fitExtra(card!);
@@ -193,10 +192,10 @@ export function cardSettings(k: string) {
   d.onclick = (e) => {
     const listButton = (e.target as Element).closest<HTMLElement>('[data-liste]');
     if (listButton) {
-      const key = listButton.dataset.liste,
+      const key = listButton.dataset.liste as CardKey,
         x = d.querySelector<HTMLInputElement>(`input[data-a="${key}"]`)!;
-      return pickPlace(key === 'sehirler').then(() => {
-        x.value = valueFor(key!, '') as string;
+      return pickPlace(key === 'cities').then(() => {
+        x.value = valueFor(key, '') as string;
       });
     }
     const cardSwitch = (e.target as Element).closest<HTMLElement>('[data-kg]');
@@ -209,10 +208,10 @@ export function cardSettings(k: string) {
     if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
     if (b.dataset.g) {
       const on = b.getAttribute('aria-checked') !== 'true',
-        l = new Set(setting('kartGizle')?.[k] || []);
+        l = new Set(setting('hiddenParts')?.[k] || []);
       b.setAttribute('aria-checked', on);
       on ? l.delete(b.dataset.g) : l.add(b.dataset.g);
-      (S.settings.kartGizle ??= {})[k] = [...l];
+      (S.settings.hiddenParts ??= {})[k] = [...l];
       save();
       applyCardSettings();
       if (k === 'uygulamalar' && !on) {
@@ -226,17 +225,17 @@ export function cardSettings(k: string) {
     if (b.classList.contains('sw')) {
       const on = b.getAttribute('aria-checked') !== 'true';
       b.setAttribute('aria-checked', on);
-      return write(b.dataset.a!, on);
+      return write(b.dataset.a as CardKey, on);
     }
     for (const x of b.parentElement!.children) x.setAttribute('aria-pressed', x === b); // seg
-    write(b.dataset.a!, b.dataset.a === 'havaGun' ? b.dataset.v === 'gun' : b.dataset.v);
+    write(b.dataset.a as CardKey, b.dataset.a === 'threeDayWeather' ? b.dataset.v === 'gun' : b.dataset.v);
   };
   d.onchange = (e) => {
     const x = e.target as HTMLInputElement,
-      key = x.dataset.a;
+      key = x.dataset.a as CardKey | undefined;
     if (!key) return;
-    if (key === 'sehir' || key === 'sehirler')
-      return (key === 'sehir' ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
+    if (key === 'city' || key === 'cities')
+      return (key === 'city' ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
         x.value = valueFor(key, '') as string;
       });
     if (x.type === 'number') {

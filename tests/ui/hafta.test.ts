@@ -43,8 +43,8 @@ R.S.habits = [
   { ad: 'Spor', g: { [bu[0]]: 1, [bu[2]]: 1 } },
   { ad: 'Okuma', g: Object.fromEntries(bu.map((g: any) => [g, 1])) },
 ];
-R.S.settings.ekranAd = { msedge: 'Edge' };
-R.S.settings.ekranGizli = ['Gizli'];
+R.S.settings.programNames = { msedge: 'Edge' };
+R.S.settings.hiddenPrograms = ['Gizli'];
 for (const k of ['odak', 'gorevler', 'ekran']) R.setCardOpen(k, true);
 await bek(100);
 await R.showWeek(bas, true);
@@ -94,11 +94,11 @@ R.notifyWeek(sali);
 await bek(30);
 esit('too late: none', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
 R.S.weekSummaryDay = 'eski';
-R.S.settings.haftaOzet = false;
+R.S.settings.weekSummary = false;
 R.notifyWeek(pz);
 await bek(30);
 esit('turned off: none', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
-delete R.S.settings.haftaOzet;
+delete R.S.settings.weekSummary;
 dogru(
   'in the command palette',
   R.findAll('özet').some((g: any) => g[1].some((x: any) => x.title.replace(/<[^>]+>/g, '') === 'Haftalık özet')),

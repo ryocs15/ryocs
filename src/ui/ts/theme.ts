@@ -21,7 +21,7 @@ export function targetTheme() {
   const t = S?.theme || '';
   if (t !== 'auto' && t !== 'gunes') return THEMES[t] ? t : '';
   const night = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : isNight(),
-    v = night ? (setting('temaGece') ?? 'dark') : (setting('temaGunduz') ?? '');
+    v = night ? (setting('nightTheme') ?? 'dark') : (setting('dayTheme') ?? '');
   return THEMES[v] ? v : night ? 'dark' : '';
 }
 // Primary button text: whether white or dark reads better on the accent (custom colours included)
@@ -43,11 +43,11 @@ export function applySettings() {
     dark = !!THEMES[T].k;
   K.dataset.theme = dark ? 'dark' : '';
   K.dataset.palet = T;
-  K.dataset.anim = (setting('anim') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
-  K.dataset.skin = setting('cam') ? 'cam' : '';
-  K.dataset.uyg = setting('uygBoyut') || '';
-  K.dataset.arka = setting('arka') === 'rastgele' ? pickBackground() : setting('arka') || 'isik';
-  if (setting('vurgu')) K.style.setProperty('--ye', setting('vurgu')!);
+  K.dataset.anim = (setting('animations') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
+  K.dataset.skin = setting('glass') ? 'cam' : '';
+  K.dataset.uyg = setting('appSize') || '';
+  K.dataset.arka = setting('background') === 'rastgele' ? pickBackground() : setting('background') || 'isik';
+  if (setting('accent')) K.style.setProperty('--ye', setting('accent')!);
   else K.style.removeProperty('--ye');
   accentTextColor();
   applyCardSettings();

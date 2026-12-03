@@ -19,7 +19,7 @@ const f0 = window.fetch;
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.S.settings.rahatsiz = false;
+R.S.settings.doNotDisturb = false;
 R.setCardOpen('mail', true);
 await bek(100);
 const liste = () => [
@@ -97,7 +97,7 @@ await R.loadMail(true);
 esit('new mail notified', [bild.length, bild[0]?.title, bild[0]?.text], [1, 'Yeni mail', 'Ayşe: Toplantı']);
 await R.loadMail(true);
 esit('the same mail again: no second notification', bild.length, 1);
-R.S.settings.mailBildir = false;
+R.S.settings.mailNotices = false;
 cevap = {
   status: 'ok',
   data: { unread: 3, list: [{ id: 'z', subject: 'X', from: 'x@y', thread: 'z', unread: true }, ...cevap.data.list] },

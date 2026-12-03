@@ -85,7 +85,7 @@ export const rateCodes = () => {
   const b = homeCurrency(),
     l = [
       ...new Set(
-        String(setting('kurListe') ?? '')
+        String(setting('currencies') ?? '')
           .toUpperCase()
           .split(/[^A-Z]+/)
           .filter((x) => x.length === 3 && x !== b),
@@ -102,7 +102,8 @@ export async function loadRates(force?: boolean) {
     last = ratesUsable(rates) ? rates : null,
     cross = !last || [...rateCodes(), ...(homeIsTRY() ? [] : [b])].some((c) => !last.k[c] || last.w?.includes(c));
   const r = await api(
-      (homeIsTRY() ? '/api/rates' : '/api/rates/ecb') + `?silver=${setting('gumus') ? 1 : 0}&world=${cross ? 1 : 0}`,
+      (homeIsTRY() ? '/api/rates' : '/api/rates/ecb') +
+        `?silver=${setting('silverRow') ? 1 : 0}&world=${cross ? 1 : 0}`,
     ),
     x = r.data || {},
     v =
@@ -130,14 +131,14 @@ export async function loadRates(force?: boolean) {
   }
   drawRates();
 }
-// Rate alert: S.settings.kurAlarm = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
+// Rate alert: S.settings.rateAlarms = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
 export let rateOf: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
 export const METALS: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
-  goldUnit = () => ((setting('altinBirim') || DEFAULT_GOLD_UNIT) === 'gram' ? 'gram' : 'ons');
+  goldUnit = () => ((setting('goldUnit') || DEFAULT_GOLD_UNIT) === 'gram' ? 'gram' : 'ons');
 export const rateAlarms = () =>
   Object.fromEntries(
-    Object.entries(setting('kurAlarm') || {}).filter(
+    Object.entries(setting('rateAlarms') || {}).filter(
       ([c, a]) =>
         (a?.y === '<' || a?.y === '>') &&
         typeof a.v === 'number' &&
@@ -150,9 +151,9 @@ export const rateAlarms = () =>
 export const usdRate = (V: Rates | null) =>
   !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[homeCurrency()] > 0 && V.k.USD > 0 ? V.k[homeCurrency()] / V.k.USD : 0;
 export const deleteRateAlarm = (c: string) => {
-  const a = { ...setting('kurAlarm') };
+  const a = { ...setting('rateAlarms') };
   delete a[c];
-  S.settings.kurAlarm = a;
+  S.settings.rateAlarms = a;
   save();
 };
 export async function editRateAlarm(c: string) {
@@ -179,8 +180,8 @@ export async function editRateAlarm(c: string) {
   const h = +v[0].replace(/\s/g, '').replace(',', '.');
   if (!(h > 0)) return toast(L('Enter a valid number'));
   if (h === current) return toast(L('The target must differ from the current rate'));
-  S.settings.kurAlarm = {
-    ...setting('kurAlarm'),
+  S.settings.rateAlarms = {
+    ...setting('rateAlarms'),
     [c]: { y: h >= current ? '>' : '<', v: h, b: homeCurrency(), ...(METALS[c] ? { u: goldUnit() } : {}) },
   };
   save();
@@ -221,8 +222,8 @@ export function drawRates() {
     $('#kurAlt').textContent = '';
     return setHtml('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
   }
-  const rateKind = fromTcmb ? setting('kurTur') || '' : '',
-    perGram = (setting('altinBirim') || DEFAULT_GOLD_UNIT) === 'gram',
+  const rateKind = fromTcmb ? setting('rateType') || '' : '',
+    perGram = (setting('goldUnit') || DEFAULT_GOLD_UNIT) === 'gram',
     name = new Intl.DisplayNames([LOC], { type: 'currency' }),
     missing = [];
   // value of one unit of code c in the home currency; 0 if missing
@@ -249,7 +250,7 @@ export function drawRates() {
   };
   const diff = (c: string, v: number) => {
     const o = valueOf(V.dun, c);
-    if (setting('kurDegisim') === false || !o || !v) return '';
+    if (setting('rateChange') === false || !o || !v) return '';
     const p = ((v - o) / o) * 100;
     return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
@@ -274,7 +275,7 @@ export function drawRates() {
   const metalDiff = (o: number | null, prevOunce: number | null | undefined) => {
     const v = metal(o),
       e = V.mDun?.b === B ? metal(prevOunce, V.mDun.usd) : 0; // another home currency since then: no comparison
-    if (setting('kurDegisim') === false || !v || !e) return '';
+    if (setting('rateChange') === false || !v || !e) return '';
     const p = ((v - e) / e) * 100;
     return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
@@ -288,7 +289,7 @@ export function drawRates() {
       c,
     );
   h += metalRow(V.ons, V.mDun?.ons, METALS.XAU, 'XAU');
-  if (setting('gumus')) h += metalRow(V.ag, V.mDun?.ag, METALS.XAG, 'XAG');
+  if (setting('silverRow')) h += metalRow(V.ag, V.mDun?.ag, METALS.XAG, 'XAG');
   rateOf = (c: string) => (c === 'XAU' ? metal(V.ons) : c === 'XAG' ? metal(V.ag) : valueOf(k, c));
   setHtml('#kur', h);
   drawConverter();
@@ -321,7 +322,7 @@ export function drawConverter() {
   const el = $('#kurCev'),
     B = homeCurrency(),
     codes = rateCodes().filter((c) => rateOf(c) > 0);
-  const open = setting('kurCevir') === true,
+  const open = setting('converterOpen') === true,
     b = $('#kurCevB');
   b.setAttribute('aria-pressed', open);
   b.title = b.ariaLabel = open ? L('Close the converter') : L('Converter');
@@ -364,10 +365,10 @@ export function initCurrency() {
   $('#kurCev').oninput = $('#kurCev').onchange = () => drawConverter();
   $('#kurCevB').onclick = () => {
     if (!S) return;
-    S.settings.kurCevir = setting('kurCevir') !== true;
+    S.settings.converterOpen = setting('converterOpen') !== true;
     save();
     drawConverter();
-    if (S.settings.kurCevir) $('#kurCev input')?.focus();
+    if (S.settings.converterOpen) $('#kurCev input')?.focus();
   };
   $('#kurCev').onclick = (e) => {
     if ((e.target as Element).closest<HTMLElement>('[data-yon]')) {

@@ -21,7 +21,7 @@ export async function openEvent(e: CalEvent) {
 }
 
 // Calendar (month / week view)
-// First day of the week: S.settings.haftaBasi 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
+// First day of the week: S.settings.weekStart 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
 export const AUTO_WEEK_START = (() => {
   try {
     const l = new Intl.Locale(LOC) as Intl.Locale & {
@@ -35,7 +35,7 @@ export const AUTO_WEEK_START = (() => {
   }
 })();
 export const weekStart = () => {
-  const v = setting('haftaBasi');
+  const v = setting('weekStart');
   return v === 'paz' ? 0 : v === 'pzt' ? 1 : AUTO_WEEK_START;
 };
 export const weekdayNames = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + weekStart()) % 7]); // column titles, in week order
@@ -101,7 +101,7 @@ export const setCalendarTried = (v: boolean) => {
 // Holiday calendar by language/region (Google's public holiday calendars); other holiday calendars are hidden unless the user picks
 
 export const hiddenCalendars = (): string[] => {
-  if (setting('gizliTakvim')) return setting('gizliTakvim') as string[];
+  if (setting('hiddenCalendars')) return setting('hiddenCalendars') as string[];
   const t = holidayId();
   return calendars.some((x) => x.id === t)
     ? calendars.filter((x) => x.id.includes('#holiday') && x.id !== t).map((x) => x.id)
@@ -411,7 +411,7 @@ export function initCalendar() {
     if (!v || v === calendarView) return;
     calendarView = v;
     if (S) {
-      S.settings.gorunum = v;
+      S.settings.calendarView = v;
       save();
     }
     const n = new Date();

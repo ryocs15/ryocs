@@ -117,7 +117,7 @@ export function drawWeather() {
     d = w.daily,
     s = w.hourly,
     T = (x: number) => Math.round(x) + '°',
-    threeDays = setting('havaGun');
+    threeDays = setting('threeDayWeather');
   const rainChance = d.precipitation_probability_max?.[0] ?? 0;
   // a day picked in the 7-day list or the 3-day strip (weatherDay): its hours replace the strip; it is dropped by itself
   // when another city is shown or the day leaves the forecast. Index 0 (today) is the normal hourly strip.
@@ -475,7 +475,7 @@ export function initWeather() {
     const v = (e.target as HTMLElement).dataset.hg;
     if (v === undefined || !S) return;
     weatherDay = null;
-    S.settings.havaGun = !!v;
+    S.settings.threeDayWeather = !!v;
     save();
     drawWeather();
   };

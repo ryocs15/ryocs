@@ -84,7 +84,7 @@ export function tick() {
       pad2(d.getSeconds()) +
       (is12h() ? ' ' + ampm(d.getHours()) : '') +
       '</small>';
-  setText('#selam', greetName(greeting(d, weatherData?.daily), setting('ad')));
+  setText('#selam', greetName(greeting(d, weatherData?.daily), setting('name')));
   drawProgress();
   drawTopbar();
   // a new minute, not second 0: the 1 s timer drifts and is slowed down behind other windows, so second 0 is often skipped
@@ -278,7 +278,7 @@ export function win7Dial(m: string) {
   }[m] as string;
 }
 export function drawDial() {
-  const m = CLOCK_MODELS[setting('saatModel') as string] ? (setting('saatModel') as string) : 'sade',
+  const m = CLOCK_MODELS[setting('clockStyle') as string] ? (setting('clockStyle') as string) : 'sade',
     point = (min: number, r: number) =>
       [50 + r * Math.sin((min * Math.PI) / 30), 50 - r * Math.cos((min * Math.PI) / 30)].map((v) => v.toFixed(2)); // dk: 0-59
   const text = (i: number, t: string | number, r = 37) => {
@@ -325,14 +325,14 @@ export function drawDial() {
   const d = $('.dial')!;
   d.dataset.m = m;
   d.classList.toggle('w7', w7);
-  d.classList.toggle('saniyesiz', setting('saniye') === false);
+  d.classList.toggle('saniyesiz', setting('secondHand') === false);
 }
 // Shared "Card" section: settings, resize, close (empty-space menu inline, item menus as a submenu)
 export const cardMenuItems = (k: string): MenuEntry[] => [
   [CARD_NAMES[k] + L(' settings…'), () => cardSettings(k)],
   [L('Enlarge card'), () => changeCardSize(k, 1.25)],
   [L('Shrink card'), () => changeCardSize(k, 0.8)],
-  setting('kartBoy')?.[k] || setting('kartMin')?.[k] ? [L('Reset size'), () => changeCardSize(k, 0)] : 0,
+  setting('cardWeights')?.[k] || setting('cardMinHeights')?.[k] ? [L('Reset size'), () => changeCardSize(k, 0)] : 0,
   [L('Close card'), () => setCardOpen(k, false)],
 ];
 export const cardSubmenu = (k: string): MenuItem => [L('Card'), cardMenuItems(k)];
@@ -342,14 +342,14 @@ export const menuGroup = (b: string, ...o: (MenuEntry | false | undefined | null
   return o.length > 1 ? [null, b, ...(o as MenuEntry[])] : o.length ? [null, ...(o as MenuEntry[])] : [];
 };
 export function clockMenu(x: number, y: number) {
-  const m = CLOCK_MODELS[setting('saatModel') as string] ? (setting('saatModel') as string) : 'sade',
-    pick = (k: string, v: string | boolean) => () => {
-      (S.settings as Record<string, unknown>)[k] = v;
+  const m = CLOCK_MODELS[setting('clockStyle') as string] ? (setting('clockStyle') as string) : 'sade',
+    pick = (k: 'clockStyle' | 'secondHand', v: string | boolean) => () => {
+      (S.settings as Record<typeof k, unknown>)[k] = v;
       drawDial();
       tick();
       save();
     },
-    modelItem = ([k, name]: [string, string]): MenuItem => [name, pick('saatModel', k), k === m ? 'sec' : ''],
+    modelItem = ([k, name]: [string, string]): MenuItem => [name, pick('clockStyle', k), k === m ? 'sec' : ''],
     models = Object.entries(CLOCK_MODELS);
   showMenu(x, y, [
     L('View'),
@@ -363,8 +363,8 @@ export function clockMenu(x: number, y: number) {
       ],
     ],
     [
-      setting('saniye') === false ? L('Show second hand') : L('Hide second hand'),
-      pick('saniye', setting('saniye') === false),
+      setting('secondHand') === false ? L('Show second hand') : L('Hide second hand'),
+      pick('secondHand', setting('secondHand') === false),
     ],
     L('Tools'),
     [L('Alarms…'), alarmWindow],

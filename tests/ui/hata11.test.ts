@@ -52,8 +52,8 @@ esit(
     return f(p, o);
   };
   R.setCardOpen('kur', true);
-  R.S.settings.kurTaban = 'TRY';
-  R.S.settings.gumus = true;
+  R.S.settings.homeCurrency = 'TRY';
+  R.S.settings.silverRow = true;
   {
     const f1 = window.fetch;
     (window as any).fetch = async (p: any, o: any) =>
@@ -79,21 +79,21 @@ esit(
     );
     (window as any).fetch = f1;
   }
-  R.S.settings.gumus = false;
-  R.S.settings.kurTaban = '';
+  R.S.settings.silverRow = false;
+  R.S.settings.homeCurrency = '';
   const xml =
     '<T Tarih="19.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency><Currency CurrencyCode="EUR"><Unit>1</Unit><ForexSelling>46</ForexSelling></Currency></T>';
   R.set({ rates: null });
   await R.loadRates(true); // nothing fetched yet: world rates too
   R.set({ rates: R.parseTcmb(xml, 3000, null, { PLN: 4 }) });
-  R.S.settings.kurListe = 'USD, EUR';
-  R.S.settings.gumus = false;
+  R.S.settings.currencies = 'USD, EUR';
+  R.S.settings.silverRow = false;
   await R.loadRates(true); // both in the TCMB feed
-  R.S.settings.kurListe = 'USD, BGN';
-  R.S.settings.gumus = true;
+  R.S.settings.currencies = 'USD, BGN';
+  R.S.settings.silverRow = true;
   await R.loadRates(true); // BGN is not in the feed (TCMB dropped it): world rates
-  R.S.settings.kurListe = 'PLN';
-  R.S.settings.gumus = false;
+  R.S.settings.currencies = 'PLN';
+  R.S.settings.silverRow = false;
   await R.loadRates(true);
   (window as any).fetch = f; // PLN came as a cross rate last time: still needed
   esit(
@@ -120,7 +120,7 @@ esit(
   const g = R.dayStr(new Date(Date.now() - 864e5)),
     once = R.S.focusDays[g] || 0;
   R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
-  R.S.settings.odakOto = true;
+  R.S.settings.focusAuto = true;
   R.drawFocus();
   esit(
     'round counted on the day it ended, next one not started',

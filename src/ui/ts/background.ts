@@ -32,5 +32,5 @@ export function pickBackground() {
 }
 export const refreshBackground = () => {
   randomBackground = '';
-  if (S && setting('arka') === 'rastgele') K.dataset.arka = pickBackground();
+  if (S && setting('background') === 'rastgele') K.dataset.arka = pickBackground();
 };

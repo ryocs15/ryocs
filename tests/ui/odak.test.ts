@@ -12,8 +12,8 @@ const f0 = window.fetch;
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 const bugun = R.dayStr(new Date());
-R.S.settings.rahatsiz = false;
-R.S.settings.odakOto = false;
+R.S.settings.doNotDisturb = false;
+R.S.settings.focusAuto = false;
 // ended while closed: before the data loads nothing moves, then it is counted without a late notification
 {
   const s0 = R.S;
@@ -28,8 +28,8 @@ R.S.settings.odakOto = false;
   esit('then counted, no late notification', [R.S.focusDays[bugun], R.focusRound.mod, bild.length], [1, 'mola', 0]);
 }
 // a fresh end notifies; the 4th round of the day gets the long break
-R.S.settings.uzunMola = 15;
-R.S.settings.uzunAralik = 4;
+R.S.settings.longBreak = 15;
+R.S.settings.longBreakEvery = 4;
 R.S.focusDays[bugun] = 3;
 bild.length = 0;
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
@@ -48,7 +48,7 @@ esit(
   [R.focusRound.mod, R.focusRound.uzun, R.focusRound.kalan],
   ['mola', undefined, R.focusSeconds('mola')],
 );
-R.S.settings.uzunMola = 0;
+R.S.settings.longBreak = 0;
 R.S.focusDays[bugun] = 7;
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
@@ -91,15 +91,15 @@ q('#menu').hidePopover();
 // a 0 in a number setting stays 0 (long break off)
 R.cardSettings('odak');
 await bek(300);
-const inp = q('#sor [data-a="uzunMola"]');
+const inp = q('#sor [data-a="longBreak"]');
 inp.value = '0';
 inp.dispatchEvent(new Event('change', { bubbles: true }));
 await bek(100);
-esit('0 is saved', R.S.settings.uzunMola, 0);
+esit('0 is saved', R.S.settings.longBreak, 0);
 inp.value = '';
 inp.dispatchEvent(new Event('change', { bubbles: true }));
 await bek(100);
-esit('empty: the value stays', R.S.settings.uzunMola, 0);
+esit('empty: the value stays', R.S.settings.longBreak, 0);
 
 // +5 on an idle timer: reset is offered
 R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
@@ -111,9 +111,9 @@ dogru('idle +5: reset offered', !!sec('Sıfırla'));
 q('#menu').hidePopover();
 // a waiting long break takes a new length; 0 makes it a normal break
 R.set({ focusRound: { mod: 'mola', uzun: 1, kalan: 900, bitis: 0 } });
-R.S.settings.uzunMola = 20;
-R.AFTER_CHANGE.uzunMola();
+R.S.settings.longBreak = 20;
+R.AFTER_CHANGE.longBreak();
 esit('waiting long break: new length', [R.focusRound.kalan, q('#sure').textContent], [1200, '20:00']);
-R.S.settings.uzunMola = 0;
-R.AFTER_CHANGE.uzunMola();
+R.S.settings.longBreak = 0;
+R.AFTER_CHANGE.longBreak();
 esit('0: normal break', [R.focusRound.uzun, R.focusRound.kalan], [undefined, R.focusSeconds('mola')]);

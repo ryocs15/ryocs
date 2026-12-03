@@ -148,7 +148,7 @@ export function drawTopbar() {
       new Date(nextCountdown.t + 'T00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
   }
   // second clock in our own zone is hidden; in Turkish it shows Turkey instead (for those living abroad)
-  let tz = setting('saat2') ?? '',
+  let tz = setting('secondClock') ?? '',
     name = SECOND_CLOCKS[tz];
   if (tz && timeInZone(tz, n, 1) === time24(n)) {
     tz = LANG === 'tr' && tz !== 'Europe/Istanbul' ? 'Europe/Istanbul' : '';
