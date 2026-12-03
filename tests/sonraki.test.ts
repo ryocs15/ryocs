@@ -13,28 +13,28 @@ const { nextTime, parseRepeatDays, repeatName, repeatDays } = kur('tr'), N = (t:
 const es = (due:any, tek:any, simdi:any, beklenen:any) => assert.strictEqual(nextTime(due, tek, N(simdi)), beklenen, `${due} ${tek} @${simdi}`);
 
 // daily, year rollover
-es('2026-12-31T09:00', 'gun', '2026-12-31T10:00', '2027-01-01T09:00');
+es('2026-12-31T09:00', 'day', '2026-12-31T10:00', '2027-01-01T09:00');
 // a task missed for a long time: the first repeat after now
-es('2026-11-01T09:00', 'gun', '2026-11-16T08:00', '2026-11-16T09:00');
-es('2026-11-01T09:00', 'gun', '2026-11-16T09:00', '2026-11-17T09:00');
+es('2026-11-01T09:00', 'day', '2026-11-16T08:00', '2026-11-16T09:00');
+es('2026-11-01T09:00', 'day', '2026-11-16T09:00', '2026-11-17T09:00');
 // weekdays: Friday → Monday (start of week)
-es('2026-11-13T18:30', 'isgunu', '2026-11-13T19:00', '2026-11-16T18:30');
+es('2026-11-13T18:30', 'workday', '2026-11-13T19:00', '2026-11-16T18:30');
 // weekly: year rollover
-es('2026-12-28T08:00', 'hafta', '2026-12-28T09:00', '2027-01-04T08:00');
+es('2026-12-28T08:00', 'week', '2026-12-28T09:00', '2027-01-04T08:00');
 // monthly: month end is clamped (31 Jan → 28 Feb; 29 in a leap year), year rollover
-es('2027-01-31T10:00', 'ay', '2027-01-31T11:00', '2027-02-28T10:00');
-es('2028-01-31T10:00', 'ay', '2028-01-31T11:00', '2028-02-29T10:00');
-es('2026-12-15T10:00', 'ay', '2026-12-15T11:00', '2027-01-15T10:00');
+es('2027-01-31T10:00', 'month', '2027-01-31T11:00', '2027-02-28T10:00');
+es('2028-01-31T10:00', 'month', '2028-01-31T11:00', '2028-02-29T10:00');
+es('2026-12-15T10:00', 'month', '2026-12-15T11:00', '2027-01-15T10:00');
 // specific days: Mon, Wed, Fri (16 Nov 2026 is a Monday)
 es('2026-11-16T07:00', 'g:1,3,5', '2026-11-16T08:00', '2026-11-18T07:00');
 es('2026-11-20T07:00', 'g:1,3,5', '2026-11-20T08:00', '2026-11-23T07:00'); // Friday → Monday
 es('2026-12-30T07:00', 'g:5', '2026-12-30T08:00', '2027-01-01T07:00');     // year rollover, 1 Jan 2027 is a Friday
 // monthly on the 31st: the task's own day comes back after a short month (it is passed as t.ayGun)
 { let d = '2027-01-31T10:00'; const yol = [];
-  for (let i = 0; i < 4; i++) { d = nextTime(d, 'ay', N(d), 31); yol.push(d.slice(0, 10)); }
+  for (let i = 0; i < 4; i++) { d = nextTime(d, 'month', N(d), 31); yol.push(d.slice(0, 10)); }
   assert.deepStrictEqual(yol, ['2027-02-28', '2027-03-31', '2027-04-30', '2027-05-31']); }
 // untimed task: tomorrow if today's 09:00 has passed
-es('', 'gun', '2026-11-16T12:00', '2026-11-17T09:00');
+es('', 'day', '2026-11-16T12:00', '2026-11-17T09:00');
 // parsing day names (Turkish case rules) and a broken rule
 assert.strictEqual(parseRepeatDays('Pzt, ÇAR cuma'), 'g:1,3,5');
 assert.strictEqual(parseRepeatDays('pazartesi; Pazar'), 'g:0,1');
@@ -42,7 +42,7 @@ assert.strictEqual(parseRepeatDays('xyz, pa'), '');
 assert.strictEqual(parseRepeatDays('Cumartesi, cum'), 'g:5,6');
 assert.strictEqual(repeatName('g:0,1,5'), 'Her Pzt, Cum, Paz');
 assert.strictEqual(repeatDays('g:9'), null);
-assert.strictEqual(repeatDays('hafta'), null);
+assert.strictEqual(repeatDays('week'), null);
 // English day names
 const en = kur('en');
 assert.strictEqual(en.parseRepeatDays('mon, Wed fri'), 'g:1,3,5');

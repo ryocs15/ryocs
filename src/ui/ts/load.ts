@@ -63,8 +63,8 @@ export async function loadData() {
     }
     drawProfile();
     if (setting('pin')) lockScreen();
-    if (setting('calendarView') === 'hafta') {
-      setCalendarView('hafta');
+    if (setting('calendarView') === 'week') {
+      setCalendarView('week');
       loadCalendar();
     }
     if (!focusRestored) focusRound.kalan = focusSeconds('calisma'); // the work length is in the settings; a round restored from the last run keeps its time

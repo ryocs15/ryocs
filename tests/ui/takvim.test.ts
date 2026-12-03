@@ -72,7 +72,7 @@ await bek(50);
 esit('not https: no join button, no map without a place', [!!q('#eMeet'), !!q('#eHarita')], [false, false]);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // arrow keys: next day, a week down, past the end of the month the next month opens
-R.set({ calendarView: 'ay' });
+R.set({ calendarView: 'month' });
 R.goMonth(0);
 await bek(300);
 const bugun = new Date(),

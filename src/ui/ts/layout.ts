@@ -209,9 +209,9 @@ export function endSizeDrag(cancel?: boolean) {
 }
 type SizeCardsEx = typeof sizeCards & { pairs?: HTMLElement[][]; narrow?: boolean }; // sizeCards remembers the side-by-side pairs and the narrow state on itself
 export function sizeCards() {
-  // "Fit content" (S.settings.cardHeight='icerik'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (cardMinHeights) still count.
-  const byContent = setting('cardHeight') === 'icerik';
-  K.dataset.kartYuk = byContent ? 'icerik' : '';
+  // "Fit content" (S.settings.cardHeight='content'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (cardMinHeights) still count.
+  const byContent = setting('cardHeight') === 'content';
+  K.dataset.kartYuk = byContent ? 'content' : '';
   for (const k of ['left', 'right']) {
     const l = ([...$(COLUMNS[k])!.children] as HTMLElement[]).filter(cardName),
       anyGrowing = l.some((e) => isGrowing(cardName(e)));

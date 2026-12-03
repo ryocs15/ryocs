@@ -21,7 +21,7 @@ export async function openEvent(e: CalEvent) {
 }
 
 // Calendar (month / week view)
-// First day of the week: S.settings.weekStart 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
+// First day of the week: S.settings.weekStart 'monday' | 'sunday'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
 export const AUTO_WEEK_START = (() => {
   try {
     const l = new Intl.Locale(LOC) as Intl.Locale & {
@@ -36,13 +36,13 @@ export const AUTO_WEEK_START = (() => {
 })();
 export const weekStart = () => {
   const v = setting('weekStart');
-  return v === 'paz' ? 0 : v === 'pzt' ? 1 : AUTO_WEEK_START;
+  return v === 'sunday' ? 0 : v === 'monday' ? 1 : AUTO_WEEK_START;
 };
 export const weekdayNames = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + weekStart()) % 7]); // column titles, in week order
 export const columnOf = (d: Date) => (d.getDay() - weekStart() + 7) % 7; // column of a day in a week row
 export let viewDate = new Date();
 viewDate.setHours(0, 0, 0, 0);
-export let calendarView = 'ay',
+export let calendarView = 'month',
   events: CalEvent[] = [],
   selectedDate: Date | null = null,
   googleConnected = false;
@@ -124,7 +124,7 @@ export function eventName(e: CalEvent) {
   return s;
 }
 export function viewRange(r = viewDate) {
-  if (calendarView === 'ay') {
+  if (calendarView === 'month') {
     const start = new Date(r.getFullYear(), r.getMonth(), 1);
     return {
       start,
@@ -149,7 +149,7 @@ export function viewRange(r = viewDate) {
   };
 }
 export const shiftDate = (r: Date, n: number) => {
-  if (calendarView === 'ay') {
+  if (calendarView === 'month') {
     r.setDate(1);
     r.setMonth(r.getMonth() + n);
   } else r.setDate(r.getDate() + 7 * n);
@@ -162,8 +162,8 @@ export function drawGrid() {
     g = $('#grid');
   for (const b of $('#gor').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === calendarView);
-  g.classList.toggle('hafta', calendarView === 'hafta');
-  if (calendarView === 'hafta') {
+  g.classList.toggle('hafta', calendarView === 'week');
+  if (calendarView === 'week') {
     g.innerHTML = weekdayNames()
       .map((dayName, k) => {
         const d = new Date(start);
@@ -340,7 +340,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
       )
       .join('') ||
       '<p class="m">' +
-        (calendarView === 'ay' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
+        (calendarView === 'month' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
         '</p>');
   drawEventForm();
   $('#etk')!.insertAdjacentHTML('afterend', '<div id="takvimEk"></div>');
@@ -415,7 +415,7 @@ export function initCalendar() {
       save();
     }
     const n = new Date();
-    if (v === 'hafta' && n.getFullYear() === viewDate.getFullYear() && n.getMonth() === viewDate.getMonth())
+    if (v === 'week' && n.getFullYear() === viewDate.getFullYear() && n.getMonth() === viewDate.getMonth())
       viewDate = new Date(n.setHours(0, 0, 0, 0)); // this month: show this week
     selectedDate = null;
     loadCalendar();

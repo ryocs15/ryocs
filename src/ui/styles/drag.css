@@ -109,12 +109,12 @@ html.tasiyor * {
   margin: -8px;
   align-content: start;
 }
-:root[data-uyg='kucuk'] #uyglar {
+:root[data-uyg='small'] #uyglar {
   --ub: 64px;
   --us: 26px;
   gap: 10px;
 }
-:root[data-uyg='buyuk'] #uyglar {
+:root[data-uyg='large'] #uyglar {
   --ub: 98px;
   --us: 42px;
   gap: 14px;

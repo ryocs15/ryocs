@@ -135,7 +135,7 @@ export async function loadRates(force?: boolean) {
 export let rateOf: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
 export const METALS: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
-  goldUnit = () => ((setting('goldUnit') || DEFAULT_GOLD_UNIT) === 'gram' ? 'gram' : 'ons');
+  goldUnit = () => ((setting('goldUnit') || DEFAULT_GOLD_UNIT) === 'gram' ? 'gram' : 'ounce');
 export const rateAlarms = () =>
   Object.fromEntries(
     Object.entries(setting('rateAlarms') || {}).filter(
@@ -231,9 +231,9 @@ export function drawRates() {
     !k?.[c]
       ? 0
       : fromTcmb
-        ? rateKind === 'al'
+        ? rateKind === 'buying'
           ? k[c].a
-          : rateKind === 'ef'
+          : rateKind === 'banknote'
             ? k[c].e
             : k[c].s
         : k[B] > 0
@@ -313,7 +313,11 @@ export function drawRates() {
   $('#kurAlt').textContent =
     (fromTcmb
       ? `TCMB ${V.tarih} ` +
-        (rateKind === 'al' ? L('buying rate') : rateKind === 'ef' ? L('banknote selling rate') : L('selling rate'))
+        (rateKind === 'buying'
+          ? L('buying rate')
+          : rateKind === 'banknote'
+            ? L('banknote selling rate')
+            : L('selling rate'))
       : `ECB ${V.tarih} ` + L('reference rate')) + ` · ${Lf('updated {0}', timeAgo(V.t))}${missingText}${notRefreshed}`;
 }
 // Converter (opened with ⇄ in the title, remembered): an amount in one of the shown currencies ⇄ the home currency (the card's rates)

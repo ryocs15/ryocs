@@ -157,10 +157,10 @@ export const PRIORITIES = [
 ];
 export const REPEATS: Record<string, string> = {
   '': L('No repeat'),
-  gun: L('Every day'),
-  isgunu: L('Every weekday'),
-  hafta: L('Every week'),
-  ay: L('Every month'),
+  day: L('Every day'),
+  workday: L('Every weekday'),
+  week: L('Every week'),
+  month: L('Every month'),
 };
 export const DAYS_SHORT = [L('Sun'), L('Mon'), L('Tue'), L('Wed'), L('Thu'), L('Fri'), L('Sat')]; // getDay order
 export const repeatDays = (repeat: string | undefined) =>

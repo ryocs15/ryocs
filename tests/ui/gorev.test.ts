@@ -50,7 +50,7 @@ R.S.todos = [
   { text: 'a', done: false },
   { text: 'b', done: true },
   { text: 'c', done: false },
-  { text: 'd', done: false, repeat: 'gun', due: '2030-01-01T09:00' },
+  { text: 'd', done: false, repeat: 'day', due: '2030-01-01T09:00' },
 ];
 const g = R.dayStr(new Date()),
   b0 = R.S.doneDays[g] || 0;

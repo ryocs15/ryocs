@@ -98,11 +98,11 @@ export async function drawSettings() {
   const shortcuts = c.data.shortcuts || [];
   $('#aKbd').innerHTML =
     shortcuts.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
-    `<option value="yok">${L('Off')}</option>`;
-  $('#aKbd').value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : 'yok';
+    `<option value="off">${L('Off')}</option>`;
+  $('#aKbd').value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : 'off';
   $('#aKisa').textContent = c.data.shortcut
     ? L('anywhere')
-    : setting('shortcut') === 'yok'
+    : setting('shortcut') === 'off'
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.data.version;
@@ -196,7 +196,7 @@ export const themeFrom = (el: HTMLElement) => {
 }; // the reveal starts from the chosen tile
 export const drawCardHeight = () => {
   for (const b of $('#aKartYuk').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (setting('cardHeight') === 'icerik' ? 'icerik' : '') === b.dataset.v);
+    b.setAttribute('aria-pressed', (setting('cardHeight') === 'content' ? 'content' : '') === b.dataset.v);
 };
 export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
   ($(id)!.onclick = (e) => {

@@ -8,7 +8,7 @@ R.set({ taskFilter: 'tumu' });
 R.$('#ara').value = '';
 R.S.todos = [
   { text: 'Taşınma' },
-  { text: 'Haftalık rapor', due: R.localIso(new Date(Date.now() + 36e5)), repeat: 'hafta' },
+  { text: 'Haftalık rapor', due: R.localIso(new Date(Date.now() + 36e5)), repeat: 'week' },
 ];
 R.drawTasks();
 const menuBas = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t).click();

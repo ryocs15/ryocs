@@ -79,7 +79,7 @@ export const CARD_NAMES: Record<string, string> = {
   pano: L('Clipboard history'),
   mail: 'Mail',
 };
-export const SIZES = { kucuk: L('Small'), '': L('Medium'), buyuk: L('Large') };
+export const SIZES = { small: L('Small'), '': L('Medium'), large: L('Large') };
 export const NEWS_CATEGORIES: Record<string, string> =
   LANG === 'tr'
     ? {
@@ -116,7 +116,7 @@ export const NEWS_CATEGORIES: Record<string, string> =
             en_science: 'Science',
             en_sport: 'Sport',
           }; // English: BBC News RSS // sondakika: TRT Haber RSS, the others Bundle (same as the Rust allow list)
-// Public holidays: Google's holiday calendar of a country (S.settings.holidays: a key below or 'yok'; missing: by the system's region)
+// Public holidays: Google's holiday calendar of a country (S.settings.holidays: a key below or 'off'; missing: by the system's region)
 export const HOLIDAY_PLACES: Record<string, string> = {
   turkish: L('Turkey'),
   usa: L('United States'),
@@ -159,7 +159,7 @@ export const AUTO_HOLIDAY =
 export const holidayId = () => {
   const v = HOLIDAY_PLACES[setting('holidays') as string]
     ? (setting('holidays') as string)
-    : setting('holidays') === 'yok'
+    : setting('holidays') === 'off'
       ? 'none'
       : AUTO_HOLIDAY;
   return v === 'none'
@@ -220,7 +220,7 @@ export const DEFAULT_HOME = EURO_COUNTRIES.includes(REGION)
       VN: 'VND',
       PK: 'PKR',
     }[REGION] || 'USD';
-export const DEFAULT_GOLD_UNIT = ['US', 'GB', 'CA', 'AU'].includes(REGION) ? 'ons' : 'gram';
+export const DEFAULT_GOLD_UNIT = ['US', 'GB', 'CA', 'AU'].includes(REGION) ? 'ounce' : 'gram';
 export const homeCurrency = () => {
   const b = String(setting('homeCurrency') ?? '')
     .trim()
@@ -246,9 +246,9 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   takvim: {
     settings: [
-      ['weekStart', L('Week starts on'), 'seg', { '': L('Auto'), pzt: L('Monday'), paz: L('Sunday') }, ''],
-      ['holidays', L('Public holidays'), 'sec', { '': L('Auto'), yok: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
-      ['calendarView', L('Opening view'), 'seg', { ay: L('Month'), hafta: L('Week') }, 'ay'],
+      ['weekStart', L('Week starts on'), 'seg', { '': L('Auto'), monday: L('Monday'), sunday: L('Sunday') }, ''],
+      ['holidays', L('Public holidays'), 'sec', { '': L('Auto'), off: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
+      ['calendarView', L('Opening view'), 'seg', { month: L('Month'), week: L('Week') }, 'month'],
       ['eventNotices', L('Notify before events'), 'sw', 0, true],
       ['eventNoticeMinutes', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
     ],
@@ -331,10 +331,10 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
         'rateType',
         L('Rate type (TRY only, TCMB)'),
         'seg',
-        { '': L('Selling'), al: L('Buying'), ef: L('Banknote') },
+        { '': L('Selling'), buying: L('Buying'), banknote: L('Banknote') },
         '',
       ],
-      ['goldUnit', L('Gold and silver unit'), 'seg', { gram: 'Gram', ons: L('Ounce') }, DEFAULT_GOLD_UNIT],
+      ['goldUnit', L('Gold and silver unit'), 'seg', { gram: 'Gram', ounce: L('Ounce') }, DEFAULT_GOLD_UNIT],
       ['silverRow', L('Silver row'), 'sw', 0, false],
       ['rateChange', L('Change since the previous day'), 'sw', 0, true],
     ],

@@ -53,7 +53,7 @@
       <section class="card panel" data-kart="takvim" aria-label="Calendar">
       <div class="head">
         <h1 id="ayad"></h1>
-        <div class="seg k" id="gor" role="group" aria-label="Calendar view"><button data-v="ay">Month</button><button data-v="hafta">Week</button></div>
+        <div class="seg k" id="gor" role="group" aria-label="Calendar view"><button data-v="month">Month</button><button data-v="week">Week</button></div>
         <button class="btn" id="bugun" title="Back to today">Today</button>
         <button class="rb" id="geri" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button>
         <button class="rb" id="ileri" aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button>
@@ -120,7 +120,7 @@
   <div class="temaDiger" id="aTemaDiger"></div></div>
   <div class="ar"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="aOto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="gunes">Daylight</button></div></div>
   <div class="ar" id="aTemaCift" hidden><span>Day / night<small>themes used by the automatic switch</small></span><div class="grp"><select class="in" id="aGunduz" aria-label="Day theme"></select><select class="in" id="aGece" aria-label="Night theme"></select></div></div>
-  <div class="ar"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="aKartYuk" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="icerik">Fit content</button></div></div>
+  <div class="ar"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="aKartYuk" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="content">Fit content</button></div></div>
   <h3>Effects</h3>
   <div class="ar"><span>Glass look<small>light themes only: translucent, glossy surfaces</small></span><button class="sw" role="switch" id="aCam" aria-label="Glass look"></button></div>
   <div class="ar"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="palet" id="aVurgu" role="group" aria-label="Accent color"></div></div>
@@ -134,7 +134,7 @@
   <h3>Layout</h3>
   <div class="ar"><span>Card layout<small>drag cards by their titles to move them, and the gaps between them to resize</small></span><button class="btn" id="aYerSifir">Reset to default</button></div>
   <div class="ar"><span>Layout backups<small>card places, sizes and open/closed state; the state before applying is kept as "Previous layout"</small></span><span class="yy"><select class="in" id="aYerSec" aria-label="Saved layout"></select><button class="btn" id="aYerKaydet">Save</button><button class="btn" id="aYerYukle">Apply</button><button class="btn" id="aYerSilB">Delete</button></span></div>
-  <div class="ar"><span>App icons</span><div class="seg" id="aUyg" role="group" aria-label="App icon size"><button data-v="kucuk">Small</button><button data-v="">Medium</button><button data-v="buyuk">Large</button></div></div>
+  <div class="ar"><span>App icons</span><div class="seg" id="aUyg" role="group" aria-label="App icon size"><button data-v="small">Small</button><button data-v="">Medium</button><button data-v="large">Large</button></div></div>
   </section>
   <section class="ayBol" data-b="bildirim" role="tabpanel" aria-label="Notifications" hidden>
   <h3>Reminders</h3>

@@ -155,7 +155,7 @@ export function toggleTask(i: number) {
     r = $(`#todos [data-r="${i}"]`);
   if (t.repeat && !t.done) {
     const old = { due: t.due, n: t.reminded, alt: t.subtasks && t.subtasks.map((a) => ({ ...a })) };
-    if (t.repeat === 'ay') t.monthDay ??= new Date(t.due!).getDate();
+    if (t.repeat === 'month') t.monthDay ??= new Date(t.due!).getDate();
     t.due = nextTime(t.due, t.repeat, new Date(), t.monthDay);
     delete t.reminded;
     countDone(1);

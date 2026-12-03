@@ -1,6 +1,6 @@
 // Self-check for the translation between the saved format and the names the page uses. Run: node tests/stored.test.ts
 const fs = require('fs'), assert = require('assert'), esbuild = require('esbuild');
-const { translate, objectOf, listOf, recordOf, valuesOf, fromStored, toStored, cacheFromStored, cacheToStored, looksLikeSave } = require('../src/ui/ts/stored.ts');
+const { translate, objectOf, listOf, recordOf, valuesOf, fromStored, toStored, cacheFromStored, cacheToStored, looksLikeSave, VALUES } = require('../src/ui/ts/stored.ts');
 const same = (got:any, want:any, name:string) => assert.strictEqual(JSON.stringify(got, null, 1), JSON.stringify(want, null, 1), name); // also compares the key order
 const copy = (x:any) => JSON.parse(JSON.stringify(x));
 
@@ -86,6 +86,44 @@ walk('State', fromStored(read('data-1.2.json')), 'State');
 assert.deepStrictEqual(fromStored(read('data-1.2.json')).settings.layoutBackups.map((y:any) => Object.keys(y.v)), [['layout', 'cardWeights', 'columnWidths', 'sideRatios', 'cardMinHeights', 'closedCards', 'hiddenParts']]);
 assert(Object.keys(wanted).length > 15, 'types.ts was not read');
 for (const at in wanted) assert.deepStrictEqual([...seen[at]].filter((k:any) => !k.startsWith('future')).sort(), wanted[at].sort(), at + ': fields of types.ts and of the loaded example');
+
+// values with a translation: the words 1.2.5 saves (its docs/DATA.md and sources) are all in the table, every word the page uses for the field
+// (its choices, comparisons and defaults) is the table's English one, and the old word is gone from the files that use the field
+const html = fs.readFileSync(__dirname + '/../src/ui/index.html', 'utf8'), css = fs.readdirSync(src + '../styles').map((f:any) => fs.readFileSync(src + '../styles/' + f, 'utf8')).join('\n');
+const keysOf = (text:any, start:any) => { const i = text.indexOf(start); assert(i >= 0, start); const b = text.slice(i, i + text.slice(i).indexOf('}')); return [...b.matchAll(/(?:^|[{,]\s*)"?(\w*)"?: /g)].map((m:any) => m[1]).filter((k:any) => k); };
+const found = (text:any, re:any) => [...text.matchAll(re)].flatMap((m:any) => m.slice(1)).filter((w:any) => w);
+const choices = (id:any) => found(html.match(new RegExp(`id="${id}"[\\s\\S]*?</(?:div|select)>`))[0], /(?:data-v|value)="(\w*)"/g);
+const opt = code['cardoptions.ts'];
+const used:Record<string, { old:string[]; now:string[]; files:string[] }> = {
+  repeat: { old: ['gun', 'isgunu', 'hafta', 'ay'], now: [...keysOf(code['core.ts'], 'const REPEATS = '), ...found(all, /repeat === "(\w+)"/g)].filter((w) => !['track', 'context'].includes(w)), files: ['core.ts', 'taskdates.ts', 'tasks.ts'] },
+  calendarView: { old: ['ay', 'hafta'], now: [...choices('gor'), ...keysOf(opt, '{ month: '), ...found(code['calendar.ts'], /calendarView (?:=|===) "(\w+)"/g), ...found(code['load.ts'], /alendarView"?\)? ?(?:===|\() ?"(\w+)"/g)], files: ['load.ts'] },
+  weekStart: { old: ['pzt', 'paz'], now: [...found(opt, /\["weekStart"[^\]]*?\{ "": [^,]*, (\w+): [^,]*, (\w+):/g), ...found(code['calendar.ts'], /v === "(\w+)" \?/g)], files: ['calendar.ts', 'cardoptions.ts'] },
+  holidays: { old: ['yok'], now: found(opt, /setting\("holidays"\) === "(\w+)"|(\w+): L\("Off@holidays"\)/g), files: ['calendar.ts', 'cardoptions.ts'] },
+  size: { old: ['kucuk', 'buyuk'], now: [...choices('aUyg'), ...keysOf(opt, 'const SIZES = '), ...found(css, /\[data-(?:yazi|uyg)='(\w+)'\]/g)], files: ['cardoptions.ts', 'cards.ts', 'theme.ts', 'settings.ts'] },
+  cardHeight: { old: ['icerik'], now: [...choices('aKartYuk'), ...found(css, /\[data-kart-yuk='(\w+)'\]/g), ...found(all, /cardHeight"\) === "(\w+)"/g)], files: ['layout.ts', 'settings.ts'] },
+  rateType: { old: ['al', 'ef'], now: [...found(opt, /\["rateType"[^\]]*?(\w+): L\("Buying"\), (\w+):/g), ...found(code['currency.ts'], /rateKind === "(\w+)"/g)], files: ['currency.ts', 'cardoptions.ts'] },
+  goldUnit: { old: ['gram', 'ons'], now: [...found(opt, /\["goldUnit"[^\]]*?\{ (\w+): "Gram", (\w+):/g), ...found(opt, /DEFAULT_GOLD_UNIT = .*\? "(\w+)" : "(\w+)"/g), ...found(code['currency.ts'], /=== "gram" \? "(\w+)" : "(\w+)"/g)], files: [] },
+  shortcut: { old: ['yok'], now: [...found(code['settings.ts'], /option value="(\w+)">\$\{L\("Off"\)|indexOf\([^)]*\)\) : "(\w+)"|setting\("shortcut"\) === "(\w+)"/g), ...found(code['setup.ts'], /v === "(\w+)" \? /g)], files: ['settings.ts', 'setup.ts'] },
+};
+assert.deepStrictEqual(Object.keys(VALUES).sort(), Object.keys(used).sort());
+for (const [f, u] of Object.entries(used)) {
+  const table:Record<string, string> = VALUES[f];
+  assert.deepStrictEqual(Object.keys(table).sort(), [...u.old].sort(), f + ': the words 1.2.5 saves');
+  assert.deepStrictEqual([...new Set(u.now)].sort(), Object.values(table).sort(), f + ': the words the page uses');
+  for (const file of u.files) for (const [o, en] of Object.entries(table)) if (o !== en) assert(!new RegExp(`["'\`]${o}["'\`]|\\b${o}: L\\(|="${o}"`).test(code[file].replace(/(?:parts|gizle): \[[\s\S]*?\n    \]/g, '').replace(/\["hafta",|classList\.toggle\("hafta"/g, '')), `${f}: ${file} still says ${o}`);
+}
+// each field of the saved format that has such words, through load and save (types.ts cannot show a missing table)
+const inField:[string, (w:string) => any, (p:any) => any][] = [
+  ['repeat', (w) => ({ todos: [{ t: 'a', tek: w }] }), (p) => p.todos[0].repeat],
+  ...([['calendarView', 'gorunum', 'calendarView'], ['weekStart', 'haftaBasi', 'weekStart'], ['holidays', 'tatil', 'holidays'], ['size', 'uygBoyut', 'appSize'], ['size', 'notYazi', 'noteSize'], ['cardHeight', 'kartYuk', 'cardHeight'], ['rateType', 'kurTur', 'rateType'], ['goldUnit', 'altinBirim', 'goldUnit'], ['shortcut', 'kisayol', 'shortcut']] as const).map(([t, st, en]):[string, (w:string) => any, (p:any) => any] => [t, (w) => ({ ayar: { [st]: w } }), (p) => p.settings[en]]),
+  ['goldUnit', (w) => ({ ayar: { kurAlarm: { XAU: { u: w } } } }), (p) => p.settings.rateAlarms.XAU.unit],
+];
+for (const [t, make, get] of inField) for (const [o, en] of Object.entries(VALUES[t])) {
+  assert.strictEqual(get(fromStored(make(o))), en, `${t}: ${o}`);
+  same(toStored(fromStored(make(o))), make(o), `${t}: ${o} saved`);
+}
+same(toStored(fromStored({ todos: [{ t: 'gun', tek: 'g:1,3,5' }], notlar: [{ ad: 'ay', metin: 'yok' }] })), { todos: [{ t: 'gun', tek: 'g:1,3,5' }], notlar: [{ ad: 'ay', metin: 'yok' }] }, 'user text');
+assert.deepStrictEqual((fromStored({ todos: [{ t: 'gun', tek: 'g:1,3,5' }], notlar: [{ ad: 'ay', metin: 'yok' }] }) as any).noteList, [{ name: 'ay', text: 'yok' }]);
 
 // onbellek.json as 1.2.5 writes it (the answers in it keep their old names on disk) is understood and written back unchanged
 const cache125 = {

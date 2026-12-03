@@ -94,10 +94,10 @@
 .panel.genis:not([data-gizle~='ad']) .grid button:has(em) .nk {
   display: none;
 } /* if the name is hidden, the dots remain */
-[data-kart='notlar'][data-yazi='kucuk'] #not {
+[data-kart='notlar'][data-yazi='small'] #not {
   font-size: 12px;
 }
-[data-kart='notlar'][data-yazi='buyuk'] #not {
+[data-kart='notlar'][data-yazi='large'] #not {
   font-size: 16px;
   line-height: 1.55;
 }

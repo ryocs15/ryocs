@@ -16,7 +16,7 @@ esit('default: dollar, euro, gold', satir().length, 3);
 dogru('euro rose 2.22 %', satir()[1].includes('▲ 2,22%'));
 dogru('gram gold = ounce × dollar ÷ 31.1035', satir()[2].includes('₺4.010,00'));
 R.S.settings.currencies = 'jpy, eur xyz,JPY';
-R.S.settings.rateType = 'al';
+R.S.settings.rateType = 'buying';
 R.drawRates();
 esit(
   'typed codes in order, duplicates removed',
@@ -29,11 +29,11 @@ dogru(
   q('#kurAlt').textContent.includes('bulunamadı: XYZ') && q('#kurAlt').textContent.includes('alış kuru'),
 );
 R.S.settings.currencies = 'EUR';
-R.S.settings.rateType = 'ef';
+R.S.settings.rateType = 'banknote';
 R.drawRates();
 dogru('empty banknote rate shows a dash', satir()[0].includes('—'));
 R.S.settings.rateChange = false;
-R.S.settings.goldUnit = 'ons';
+R.S.settings.goldUnit = 'ounce';
 R.S.settings.silverRow = true;
 R.S.settings.rateType = '';
 R.drawRates();

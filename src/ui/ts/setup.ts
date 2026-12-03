@@ -289,11 +289,11 @@ export function initSetup() {
   };
   $('#aKbd').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value,
-      r = await api('/api/shortcut', { i: v === 'yok' ? null : +v });
+      r = await api('/api/shortcut', { i: v === 'off' ? null : +v });
     if (r.status === 'ok') {
-      S.settings.shortcut = v === 'yok' ? 'yok' : (+v as unknown as string);
+      S.settings.shortcut = v === 'off' ? 'off' : (+v as unknown as string);
       save();
-      toast(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
+      toast(v === 'off' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
     } else toast(String(r.status).slice(0, 120));
     drawSettings();
   };

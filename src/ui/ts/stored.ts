@@ -58,18 +58,30 @@ export function translate(shape: Shape, v: unknown, save = false): unknown {
   );
 }
 
+// values: { stored word: the page's word }; any other text stays as it is
+export const VALUES = {
+  repeat: { gun: 'day', isgunu: 'workday', hafta: 'week', ay: 'month' },
+  calendarView: { ay: 'month', hafta: 'week' },
+  weekStart: { pzt: 'monday', paz: 'sunday' },
+  holidays: { yok: 'off' },
+  size: { kucuk: 'small', buyuk: 'large' },
+  cardHeight: { icerik: 'content' },
+  rateType: { al: 'buying', ef: 'banknote' },
+  goldUnit: { gram: 'gram', ons: 'ounce' },
+  shortcut: { yok: 'off' },
+};
 const SUBTASK = objectOf({ t: ['text'], d: ['done'] });
 const TODO = objectOf({
   t: ['text'],
   d: ['done'],
   p: ['priority'],
-  tek: ['repeat'],
+  tek: ['repeat', valuesOf(VALUES.repeat)],
   ayGun: ['monthDay'],
   n: ['reminded'],
   alt: ['subtasks', listOf(SUBTASK)],
 });
 const EVENT_STYLE = objectOf({ c: ['color'], i: ['icon'], ad: ['name'] });
-const RATE_ALARM = objectOf({ y: ['when'], b: ['base'], u: ['unit'] });
+const RATE_ALARM = objectOf({ y: ['when'], b: ['base'], u: ['unit', valuesOf(VALUES.goldUnit)] });
 // the settings a layout backup keeps
 const LAYOUT: Record<string, [string, Shape?]> = {
   yerlesim: ['layout', objectOf({ sol: ['left'], orta: ['middle'], sag: ['right'] })],
@@ -97,17 +109,17 @@ const SETTINGS: Shape = objectOf({
   arka: ['background'],
   cam: ['glass'],
   anim: ['animations'],
-  gorunum: ['calendarView'],
+  gorunum: ['calendarView', valuesOf(VALUES.calendarView)],
   kartBilinen: ['knownCards'],
-  kartYuk: ['cardHeight'],
+  kartYuk: ['cardHeight', valuesOf(VALUES.cardHeight)],
   yerYedek: ['layoutBackups', listOf(objectOf({ ad: ['name'], v: ['v', objectOf(LAYOUT)] }))],
-  uygBoyut: ['appSize'],
+  uygBoyut: ['appSize', valuesOf(VALUES.size)],
   sehirler: ['cities'],
   yerUlke: ['placeCountry'],
   birim: ['units'],
   havaGun: ['threeDayWeather'],
-  haftaBasi: ['weekStart'],
-  tatil: ['holidays'],
+  haftaBasi: ['weekStart', valuesOf(VALUES.weekStart)],
+  tatil: ['holidays', valuesOf(VALUES.holidays)],
   gizliTakvim: ['hiddenCalendars'],
   etk: ['eventNotices'],
   etkDk: ['eventNoticeMinutes'],
@@ -129,9 +141,9 @@ const SETTINGS: Shape = objectOf({
   kurCevir: ['converterOpen'],
   kurListe: ['currencies'],
   kurTaban: ['homeCurrency'],
-  kurTur: ['rateType'],
+  kurTur: ['rateType', valuesOf(VALUES.rateType)],
   kurDegisim: ['rateChange'],
-  altinBirim: ['goldUnit'],
+  altinBirim: ['goldUnit', valuesOf(VALUES.goldUnit)],
   gumus: ['silverRow'],
   haberGizli: ['hiddenSources'],
   haberKat: ['newsCategory'],
@@ -146,9 +158,9 @@ const SETTINGS: Shape = objectOf({
   uzunMola: ['longBreak'],
   uzunAralik: ['longBreakEvery'],
   hedef: ['dailyGoal'],
-  notYazi: ['noteSize'],
+  notYazi: ['noteSize', valuesOf(VALUES.size)],
   gelistirici: ['developer'],
-  kisayol: ['shortcut'],
+  kisayol: ['shortcut', valuesOf(VALUES.shortcut)],
   tepsiBilgi: ['trayNoticeShown'],
 });
 // data.json: { stored name: [name the page uses, shape of its value] }

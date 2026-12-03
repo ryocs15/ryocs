@@ -13,7 +13,7 @@ export interface Todo {
   done: boolean;
   due?: string;
   priority?: number; // priority: 1 important, 2 urgent, missing: normal
-  repeat?: string; // repeat: 'gun' | 'isgunu' | 'hafta' | 'ay' | 'g:1,3,5'
+  repeat?: string; // 'day' | 'workday' | 'week' | 'month' | 'g:1,3,5' (weekdays)
   monthDay?: number; // a monthly task's own day of the month
   reminded?: boolean; // reminder already sent
   subtasks?: Subtask[];

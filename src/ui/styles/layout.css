@@ -62,18 +62,18 @@ main {
 }
 /* "Fit content": cards keep their content height; list cards up to half the window, then they scroll inside; a short card next to a
    tall one in the middle does not stretch. The lists drop contain:size so their content gives the card its height. */
-:root[data-kart-yuk='icerik'] .orta > [data-kart] {
+:root[data-kart-yuk='content'] .orta > [data-kart] {
   align-self: start;
 }
-:root[data-kart-yuk='icerik']
+:root[data-kart-yuk='content']
   main
   :is([data-kart='haber'], [data-kart='pano'], [data-kart='mail'], [data-kart='gorevler'], [data-kart='notlar']) {
   max-height: 50vh;
 }
-:root[data-kart-yuk='icerik'] :is(#haberler, #pano, #mail) {
+:root[data-kart-yuk='content'] :is(#haberler, #pano, #mail) {
   contain: none;
 }
-:root[data-kart-yuk='icerik'] #not {
+:root[data-kart-yuk='content'] #not {
   min-height: 12em;
 }
 /* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; fitExtra hides a block that does not fit */

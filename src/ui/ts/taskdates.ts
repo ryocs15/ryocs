@@ -13,13 +13,13 @@ export function nextTime(due: string | undefined, repeat: string, now = new Date
     if (weekdays)
       do d.setDate(d.getDate() + 1);
       while (!weekdays.includes(d.getDay()));
-    else if (repeat === 'ay') {
+    else if (repeat === 'month') {
       d.setDate(1);
       d.setMonth(d.getMonth() + 1);
       d.setDate(Math.min(g, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
     } else {
-      d.setDate(d.getDate() + (repeat === 'hafta' ? 7 : 1));
-      if (repeat === 'isgunu') while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1);
+      d.setDate(d.getDate() + (repeat === 'week' ? 7 : 1));
+      if (repeat === 'workday') while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1);
     }
   } while (d <= now);
   return localIso(d);

@@ -12,10 +12,10 @@ dogru(
 );
 R.openSettings();
 await bek(80);
-q('#aKartYuk [data-v="icerik"]').click();
+q('#aKartYuk [data-v="content"]').click();
 await bek(80);
-esit('saved', R.S.settings.cardHeight, 'icerik');
-dogru('switch shows it', q('#aKartYuk [data-v="icerik"]').getAttribute('aria-pressed') === 'true');
+esit('saved', R.S.settings.cardHeight, 'content');
+dogru('switch shows it', q('#aKartYuk [data-v="content"]').getAttribute('aria-pressed') === 'true');
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit(
   'no open card grows',

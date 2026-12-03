@@ -6,7 +6,7 @@ const yerl = {
   'right': ['gorevler', 'sistem', 'haber', 'mail', 'pano', 'kur', 'ekran'],
   'left': ['spotify', 'hava'],
 };
-for (const ky of ['icerik', undefined])
+for (const ky of ['content', undefined])
   for (const m of [300, 400]) {
     Object.assign(R.S.settings, { layout: yerl, cardMinHeights: { takvim: m } });
     if (ky) R.S.settings.cardHeight = ky;

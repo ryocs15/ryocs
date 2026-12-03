@@ -48,7 +48,7 @@ esit('gold row opens the alert menu', altin.dataset.c, 'XAU');
 R.set({ askForm: async () => ['4100'] });
 await R.editRateAlarm('XAU');
 esit('gold alert with unit', R.S.settings.rateAlarms.XAU, { when: '>', v: 4100, base: 'TRY', unit: 'gram' });
-R.S.settings.goldUnit = 'ons';
+R.S.settings.goldUnit = 'ounce';
 esit('per ounce: the gram alert does not count', Object.keys(R.rateAlarms()), []);
 R.S.settings.goldUnit = 'gram';
 R.rates.ons = 3200;
