@@ -3349,7 +3349,7 @@ button.dot:hover {
   display: none;
 }
 .settingsPart.settingsFound::before {
-  content: attr(data-edit-alarm);
+  content: attr(data-name);
   display: block;
   font-size: 11px;
   letter-spacing: 1.5px;
@@ -10000,7 +10000,7 @@ const savedSun = () => {
         s.hidden = !v;
         n += v;
         s.classList.add("settingsFound");
-        s.dataset.editAlarm = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || "";
+        s.dataset.name = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || "";
       }
       for (const t of document.querySelectorAll(".settingsNav [data-b]")) t.setAttribute("aria-selected", "false");
       $("#settingsHead").textContent = n ? L("Search results") : L("No results");
@@ -13237,7 +13237,7 @@ const savedSun = () => {
     const polar = (min, r) => [
       50 + r * Math.sin(min * Math.PI / 30),
       50 - r * Math.cos(min * Math.PI / 30)
-    ], g = (n) => `saatG-${m}-${n}`;
+    ], g = (n) => `clockG-${m}-${n}`;
     const ln = (min, r1, r2, w, c) => {
       const [a, b] = polar(min, r1), [x, y] = polar(min, r2);
       return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;

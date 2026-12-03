@@ -271,7 +271,7 @@ export function initSettings() {
       s.hidden = !v;
       n += v;
       s.classList.add('settingsFound');
-      s.dataset.editAlarm = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || '';
+      s.dataset.name = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || '';
     } // headings and help texts give way to the category name
     for (const t of document.querySelectorAll('.settingsNav [data-b]')) t.setAttribute('aria-selected', 'false');
     $('#settingsHead').textContent = n ? L('Search results') : L('No results');

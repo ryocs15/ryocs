@@ -219,7 +219,7 @@ export function win7Dial(m: string) {
       50 + r * Math.sin((min * Math.PI) / 30),
       50 - r * Math.cos((min * Math.PI) / 30),
     ],
-    g = (n: number) => `saatG-${m}-${n}`;
+    g = (n: number) => `clockG-${m}-${n}`;
   const ln = (min: number, r1: number, r2: number, w: number, c: string) => {
     const [a, b] = polar(min, r1),
       [x, y] = polar(min, r2);
