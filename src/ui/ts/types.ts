@@ -353,6 +353,7 @@ export interface MailData {
 }
 
 export interface Theme {
+  stored?: string;
   name: string;
   k?: number;
   r: string[];

@@ -1,36 +1,37 @@
 import { K } from './core';
 import { setting, S } from './state';
+import { VALUES, fromWord, toWord } from './stored';
 // "Random" background: a new pattern at start and each time the window goes to the tray (so it never changes in sight),
 // never the one shown last (remembered across restarts)
 export const BACKGROUNDS = [
-  'isik',
-  'kabarcik',
-  'serit',
+  'light',
+  'bubbles',
+  'ribbon',
   'aurora',
-  'geometri',
-  'dalga',
-  'yildiz',
+  'geometry',
+  'waves',
+  'stars',
   'bokeh',
-  'lav',
-  'kar',
-  'ates',
+  'lava',
+  'snow',
+  'fireflies',
 ];
 export let randomBackground = '';
 export function pickBackground() {
   if (!randomBackground) {
     let last = '';
     try {
-      last = localStorage.arkaSon || '';
+      last = fromWord(VALUES.background, localStorage.arkaSon || ''); // the storage keeps the saved words
     } catch {}
     const l = BACKGROUNDS.filter((x) => x !== last);
     randomBackground = l[Math.floor(Math.random() * l.length)];
     try {
-      localStorage.arkaSon = randomBackground;
+      localStorage.arkaSon = toWord(VALUES.background, randomBackground);
     } catch {}
   }
   return randomBackground;
 }
 export const refreshBackground = () => {
   randomBackground = '';
-  if (S && setting('background') === 'rastgele') K.dataset.arka = pickBackground();
+  if (S && setting('background') === 'random') K.dataset.arka = pickBackground();
 };

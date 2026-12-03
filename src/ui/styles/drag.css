@@ -314,10 +314,10 @@ html.tasiyor * {
   margin-top: 4px;
   letter-spacing: 2px;
 }
-.dial[data-m='dijital'] svg {
+.dial[data-m='digital'] svg {
   display: none;
 }
-.dial[data-m='dijital'] #dijital {
+.dial[data-m='digital'] #dijital {
   display: grid;
 }
 .dial.saniyesiz #sh {
@@ -346,7 +346,7 @@ html.tasiyor * {
 .dial.w7 #sh {
   stroke-width: var(--sw);
 }
-.dial[data-m='krom'] {
+.dial[data-m='chrome'] {
   --el: #111;
   --sn: #d22;
   --gb: #d22;
@@ -354,7 +354,7 @@ html.tasiyor * {
   --mw: 2;
   --sw: 1;
 }
-.dial[data-m='gece'] {
+.dial[data-m='night'] {
   --el: #fff;
   --sn: #ff8a1f;
   --gb: #ff8a1f;
@@ -362,7 +362,7 @@ html.tasiyor * {
   --mw: 2;
   --sw: 0.9;
 }
-.dial[data-m='ahsap'] {
+.dial[data-m='wood'] {
   --el: #b8892e;
   --sn: #8a2a1a;
   --gb: #8a2a1a;
@@ -370,7 +370,7 @@ html.tasiyor * {
   --mw: 2;
   --sw: 0.9;
 }
-.dial[data-m='cicek'] {
+.dial[data-m='flower'] {
   --el: #6b4a2a;
   --sn: #e0457b;
   --gb: #c98a1c;
@@ -378,7 +378,7 @@ html.tasiyor * {
   --mw: 1.7;
   --sw: 0.8;
 }
-.dial[data-m='istasyon'] {
+.dial[data-m='station'] {
   --el: #000;
   --sn: #c00;
   --gb: #c00;
@@ -386,7 +386,7 @@ html.tasiyor * {
   --mw: 3;
   --sw: 1;
 }
-.dial[data-m='cam'] {
+.dial[data-m='glass'] {
   --el: #16344f;
   --sn: #2a8bdc;
   --gb: #2a8bdc;
@@ -394,7 +394,7 @@ html.tasiyor * {
   --mw: 1.8;
   --sw: 0.9;
 }
-.dial[data-m='gumus'] {
+.dial[data-m='silver'] {
   --el: #2c3a42;
   --sn: #1d2329;
   --gb: #2f5566;

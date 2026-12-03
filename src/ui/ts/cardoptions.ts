@@ -2,23 +2,23 @@ import { setting } from './state';
 import type { Settings } from './types';
 // clock face styles: the clock card setting and menu (kept with CARD_OPTIONS, which reads it while loading)
 export const CLOCK_MODELS: Record<string, string> = {
-  sade: L('Plain'),
-  cizgi: L('Minute ticks'),
-  nokta: L('Dots'),
-  rakam: L('Numbers'),
-  klasik: L('Classic (numbers + ticks)'),
-  dort: L('Four numbers'),
-  romen: L('Roman numerals'),
-  romenDort: L('Four Roman numerals'),
+  plain: L('Plain'),
+  ticks: L('Minute ticks'),
+  dots: L('Dots'),
+  numbers: L('Numbers'),
+  classic: L('Classic (numbers + ticks)'),
+  fourNumbers: L('Four numbers'),
+  roman: L('Roman numerals'),
+  romanFour: L('Four Roman numerals'),
   minimal: 'Minimal',
-  dijital: L('Digital'),
-  krom: L('Chrome'),
-  gece: L('Night'),
-  ahsap: L('Wood'),
-  cicek: L('Flower'),
-  istasyon: L('Station'),
-  cam: L('Glass'),
-  gumus: L('Silver'),
+  digital: L('Digital'),
+  chrome: L('Chrome'),
+  night: L('Night'),
+  wood: L('Wood'),
+  flower: L('Flower'),
+  station: L('Station'),
+  glass: L('Glass'),
+  silver: L('Silver'),
 };
 // second clock time zones: the clock card setting and the top panel
 export const SECOND_CLOCKS: Record<string, string> = {
@@ -234,7 +234,7 @@ export type CardSetting = [key: CardKey, label: string, kind: string, options?: 
 export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [string, string, (string | null)?][] }> = {
   saat: {
     settings: [
-      ['clockStyle', L('Clock style'), 'sec', CLOCK_MODELS, 'sade'],
+      ['clockStyle', L('Clock style'), 'sec', CLOCK_MODELS, 'plain'],
       ['timeFormat', L('Time format'), 'seg', { '': L('Auto'), h24: L('24 h'), h12: L('12 h') }, ''],
       ['secondHand', L('Second hand'), 'sw', 0, true],
       ['secondClock', L('Second clock'), 'sec', SECOND_CLOCKS, ''],

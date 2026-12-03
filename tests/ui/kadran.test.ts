@@ -1,6 +1,6 @@
 // Win7-style dials: each draws its own body, hands take the dial's colours, old values still work
 const { esit, dogru, q } = RT;
-const W7 = ['krom', 'gece', 'ahsap', 'cicek', 'istasyon', 'cam', 'gumus'];
+const W7 = ['chrome', 'night', 'wood', 'flower', 'station', 'glass', 'silver'];
 for (const k of W7) {
   R.S.settings.clockStyle = k;
   R.drawDial();
@@ -14,16 +14,20 @@ for (const k of W7) {
   const ids = [...document.querySelectorAll('[id^=saatG-]')].map((e) => e.id);
   esit(k + ': unique gradient ids', ids.length, new Set(ids).size);
 }
-R.S.settings.clockStyle = 'cam';
+R.S.settings.clockStyle = 'glass';
 R.S.settings.secondHand = false;
 R.drawDial();
 dogru('second hand hides on a W7 dial', getComputedStyle(q('#sh')).display === 'none');
 R.S.settings.secondHand = true;
 R.S.settings.clockStyle = 'olmayan';
 R.drawDial();
-esit('unknown value falls back to plain', [q('.dial').dataset.m, q('.dial').classList.contains('w7')], ['sade', false]);
+esit(
+  'unknown value falls back to plain',
+  [q('.dial').dataset.m, q('.dial').classList.contains('w7')],
+  ['plain', false],
+);
 R.K.dataset.theme = 'dark';
-R.S.settings.clockStyle = 'krom';
+R.S.settings.clockStyle = 'chrome';
 R.drawDial();
 const a = getComputedStyle(q('#hh')).stroke;
 delete R.K.dataset.theme;

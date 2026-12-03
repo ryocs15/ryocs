@@ -8,7 +8,7 @@ import { applyCardSettings } from './cards';
 import { setters } from './test';
 
 // Ayarlar
-// S.theme: one of THEMES (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
+// S.theme: one of THEMES (<head>) or 'auto' (follows Windows) / 'sun' (follows sunrise–sunset)
 export const isNight = () => {
   const n = new Date(),
     d = weatherData?.daily;
@@ -19,7 +19,7 @@ export const isNight = () => {
 }; // without weather data, day is 07–19
 export function targetTheme() {
   const t = S?.theme || '';
-  if (t !== 'auto' && t !== 'gunes') return THEMES[t] ? t : '';
+  if (t !== 'auto' && t !== 'sun') return THEMES[t] ? t : '';
   const night = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : isNight(),
     v = night ? (setting('nightTheme') ?? 'dark') : (setting('dayTheme') ?? '');
   return THEMES[v] ? v : night ? 'dark' : '';
@@ -46,14 +46,14 @@ export function applySettings() {
   K.dataset.anim = (setting('animations') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
   K.dataset.skin = setting('glass') ? 'cam' : '';
   K.dataset.uyg = setting('appSize') || '';
-  K.dataset.arka = setting('background') === 'rastgele' ? pickBackground() : setting('background') || 'isik';
+  K.dataset.arka = setting('background') === 'random' ? pickBackground() : setting('background') || 'light';
   if (setting('accent')) K.style.setProperty('--ye', setting('accent')!);
   else K.style.removeProperty('--ye');
   accentTextColor();
   applyCardSettings();
   try {
     localStorage.tema = dark ? 'dark' : 'light';
-    localStorage.palet = T;
+    localStorage.palet = THEMES[T].stored ?? T;
     localStorage.anim = K.dataset.anim;
     localStorage.skin = K.dataset.skin;
   } catch {}

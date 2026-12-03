@@ -6,17 +6,17 @@ R.S.settings.animations = true;
 R.applySettings();
 const bos = [];
 for (const o of q('#aArka').options) {
-  if (o.value === 'yok') continue;
+  if (o.value === 'none') continue;
   R.S.settings.background = o.value;
   R.applySettings();
   await bek(30);
   const g = [...document.querySelectorAll('#arka i')].filter(
     (i) => getComputedStyle(i).display !== 'none' && getComputedStyle(i).animationName !== 'none',
   );
-  if (!g.length) bos.push(o.value || 'isik');
+  if (!g.length) bos.push(o.value || 'light');
 }
 esit('every background has animated objects', bos, []);
-R.S.settings.background = 'lav';
+R.S.settings.background = 'lava';
 R.applySettings();
 await bek(30);
 dogru(
@@ -25,11 +25,20 @@ dogru(
     (i) => getComputedStyle(i).animationName === 'lav' && parseFloat(getComputedStyle(i).top) > innerHeight * 0.5,
   ),
 );
+R.S.theme = 'plum';
+R.applySettings();
+esit(
+  'the theme for the next splash is kept in the saved word',
+  [R.K.dataset.palet, localStorage.palet],
+  ['plum', 'erik'],
+);
+R.S.theme = '';
+R.applySettings();
 R.openSettings();
 await bek(200);
 dogru(
   'new themes in the picker',
-  ['nane', 'seftali', 'okyanus', 'erik'].every(
+  ['mint', 'peach', 'ocean', 'plum'].every(
     (v) =>
       q(`#aTemaDiger [data-v="${v}"], #aTemaDiger [data-t="${v}"]`) ||
       q('#aTemaDiger').innerHTML.includes(THEMES[v].name),

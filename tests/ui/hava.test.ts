@@ -336,7 +336,7 @@ esit(
     t0 = R.S.theme;
   let n = 0;
   R.set({ themeTransition: () => n++ });
-  R.S.theme = 'gunes';
+  R.S.theme = 'sun';
   const hedef = R.targetTheme(),
     p0 = R.K.dataset.palet;
   R.K.dataset.palet = hedef + 'x';

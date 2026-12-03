@@ -57,72 +57,86 @@ var THEMES = {
     k: 1,
     r: ["#2a2d32", "#363a41", "#1c1e22", "#d9dbe0", "#959aa3", "#3a3e45", "#8fb996"]
   },
-  kum: {
+  sand: {
+    stored: "kum",
     name: L("Sand"),
     r: ["#ece6dc", "#fffaf2", "#cfc6b6", "#4d463c", "#6d6355", "#ddd5c7", "#c98b55"],
     glass: "#ebe4d8"
   },
-  buz: {
+  ice: {
+    stored: "buz",
     name: L("Ice"),
     r: ["#e4ebf2", "#fbfdff", "#c3ccd8", "#3f4a57", "#5d6978", "#d3dce6", "#5f95c9"],
     glass: "#e3eaf3"
   },
-  adacayi: {
+  sage: {
+    stored: "adacayi",
     name: L("Sage"),
     r: ["#e3e9e2", "#fafdf9", "#c3cdc2", "#3f4a40", "#5d695d", "#d3dbd2", "#5e9468"],
     glass: "#e2e9e1"
   },
-  lavanta: {
+  lavender: {
+    stored: "lavanta",
     name: L("Lavender"),
     r: ["#e8e5ef", "#fdfcff", "#c9c4d6", "#49445a", "#686279", "#dad6e4", "#9a85c9"],
     glass: "#e7e3ef"
   },
-  gul: {
+  rose: {
+    stored: "gul",
     name: L("Rose"),
     r: ["#efe4e4", "#fffafa", "#d2c3c3", "#574547", "#736062", "#e1d3d3", "#c27b88"],
     glass: "#eee2e3"
   },
-  nane: {
+  mint: {
+    stored: "nane",
     name: L("Mint"),
     r: ["#e2eeea", "#fafffd", "#c1d2cc", "#38494a", "#576a68", "#d0e0da", "#3f9d8a"],
     glass: "#e1ede9"
   },
-  seftali: {
+  peach: {
+    stored: "seftali",
     name: L("Peach"),
     r: ["#f1e6df", "#fffaf6", "#d6c5ba", "#54453c", "#725f53", "#e4d5cb", "#e08e6d"],
     glass: "#f0e4dc"
   },
-  kontrast: {
+  contrast: {
+    stored: "kontrast",
     name: L("High contrast"),
     r: ["#eceef1", "#fff", "#a9aeb8", "#15171b", "#383c44", "#9aa0aa", "#2f6fb3"],
     vars: "--kr:#a8392f;--ma:#2f6fb3"
   },
-  gece: {
+  midnight: {
+    stored: "gece",
     name: L("Midnight blue"),
     k: 1,
     r: ["#252b38", "#2f3646", "#1a1f29", "#d8deea", "#9aa4b8", "#343c4d", "#7fb0e6"]
   },
-  orman: {
+  forest: {
+    stored: "orman",
     name: L("Forest"),
     k: 1,
     r: ["#232a26", "#2c3530", "#19201c", "#d6e0d9", "#96a59c", "#313b35", "#8fb996"]
   },
-  kahve: {
+  coffee: {
+    stored: "kahve",
     name: L("Coffee"),
     k: 1,
     r: ["#2d2723", "#38302b", "#211c19", "#e6dcd3", "#ab9c8f", "#3d342e", "#d08c5e"]
   },
-  grafit: {
+  graphite: {
+    stored: "grafit",
     name: L("Graphite"),
     k: 1,
     r: ["#1c1d20", "#25272b", "#121315", "#e4e5e8", "#9a9da5", "#2a2c31", "#d6d8dd"]
   },
-  okyanus: {
+  ocean: {
+    stored: "okyanus",
     name: L("Ocean"),
     k: 1,
     r: ["#1f2b31", "#29373e", "#151e22", "#d5e3e8", "#93a9b1", "#2c3a41", "#5cc0c7"]
   },
-  erik: {
+  plum: {
+    stored: "erik",
     name: L("Plum"),
     k: 1,
     r: ["#2b2330", "#362c3c", "#1e1822", "#e6dbe9", "#ab9cb1", "#3a3040", "#c58fd6"]
@@ -138,7 +152,8 @@ document.head.insertAdjacentHTML(
 try {
   const t = localStorage.tema;
   document.documentElement.dataset.theme = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "";
-  document.documentElement.dataset.palet = localStorage.palet || "";
+  const palette = localStorage.palet || "";
+  document.documentElement.dataset.palet = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage.anim || "";
   document.documentElement.dataset.skin = localStorage.skin || "";
 } catch {
@@ -2017,10 +2032,10 @@ html.tasiyor * {
   margin-top: 4px;
   letter-spacing: 2px;
 }
-.dial[data-m='dijital'] svg {
+.dial[data-m='digital'] svg {
   display: none;
 }
-.dial[data-m='dijital'] #dijital {
+.dial[data-m='digital'] #dijital {
   display: grid;
 }
 .dial.saniyesiz #sh {
@@ -2049,7 +2064,7 @@ html.tasiyor * {
 .dial.w7 #sh {
   stroke-width: var(--sw);
 }
-.dial[data-m='krom'] {
+.dial[data-m='chrome'] {
   --el: #111;
   --sn: #d22;
   --gb: #d22;
@@ -2057,7 +2072,7 @@ html.tasiyor * {
   --mw: 2;
   --sw: 1;
 }
-.dial[data-m='gece'] {
+.dial[data-m='night'] {
   --el: #fff;
   --sn: #ff8a1f;
   --gb: #ff8a1f;
@@ -2065,7 +2080,7 @@ html.tasiyor * {
   --mw: 2;
   --sw: 0.9;
 }
-.dial[data-m='ahsap'] {
+.dial[data-m='wood'] {
   --el: #b8892e;
   --sn: #8a2a1a;
   --gb: #8a2a1a;
@@ -2073,7 +2088,7 @@ html.tasiyor * {
   --mw: 2;
   --sw: 0.9;
 }
-.dial[data-m='cicek'] {
+.dial[data-m='flower'] {
   --el: #6b4a2a;
   --sn: #e0457b;
   --gb: #c98a1c;
@@ -2081,7 +2096,7 @@ html.tasiyor * {
   --mw: 1.7;
   --sw: 0.8;
 }
-.dial[data-m='istasyon'] {
+.dial[data-m='station'] {
   --el: #000;
   --sn: #c00;
   --gb: #c00;
@@ -2089,7 +2104,7 @@ html.tasiyor * {
   --mw: 3;
   --sw: 1;
 }
-.dial[data-m='cam'] {
+.dial[data-m='glass'] {
   --el: #16344f;
   --sn: #2a8bdc;
   --gb: #2a8bdc;
@@ -2097,7 +2112,7 @@ html.tasiyor * {
   --mw: 1.8;
   --sw: 0.9;
 }
-.dial[data-m='gumus'] {
+.dial[data-m='silver'] {
   --el: #2c3a42;
   --sn: #1d2329;
   --gb: #2f5566;
@@ -4320,7 +4335,7 @@ kbd {
   --ys: rgb(235 240 255/0.7);
 }
 /* cards were transparent in the neumorphic theme: the pattern must not pass under the text, it shows only between cards */
-:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-arka='yok']) :is(.card, nav) {
+:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-arka='none']) :is(.card, nav) {
   background: var(--bg);
 }
 #arka i {
@@ -4337,19 +4352,19 @@ kbd {
   animation-play-state: paused !important;
 }
 /* Light: two layers of blobs drift at different speeds */
-:root[data-arka='isik'] #arka i:nth-child(-n + 2) {
+:root[data-arka='light'] #arka i:nth-child(-n + 2) {
   display: block;
   inset: -20%;
   --an: isik;
   --t: 22s;
 }
-:root[data-arka='isik'] #arka i:nth-child(1) {
+:root[data-arka='light'] #arka i:nth-child(1) {
   background:
     radial-gradient(38% 46% at 10% 14%, var(--c1), transparent 70%),
     radial-gradient(44% 50% at 78% 92%, var(--c3), transparent 70%),
     radial-gradient(30% 34% at 52% 48%, var(--c5), transparent 70%);
 }
-:root[data-arka='isik'] #arka i:nth-child(2) {
+:root[data-arka='light'] #arka i:nth-child(2) {
   --t: 16s;
   background:
     radial-gradient(34% 44% at 90% 10%, var(--c2), transparent 70%),
@@ -4403,7 +4418,7 @@ kbd {
   --t: 23s;
   --g: -19s;
 }
-:root:is([data-arka='kabarcik'], [data-arka='geometri'], [data-arka='bokeh']) #arka i {
+:root:is([data-arka='bubbles'], [data-arka='geometry'], [data-arka='bokeh']) #arka i {
   display: block;
   left: var(--x);
   top: var(--y);
@@ -4412,14 +4427,14 @@ kbd {
   border-radius: 50%;
 }
 /* Bubbles: soap bubbles with coloured edges wander across the screen */
-:root[data-arka='kabarcik'] #arka i {
+:root[data-arka='bubbles'] #arka i {
   --an: kab;
   background:
     radial-gradient(circle at 32% 28%, rgb(255 255 255 / calc(var(--a) * 1.5)), transparent 20%),
     radial-gradient(circle, transparent 48%, var(--c) 64%, rgb(255 255 255 / var(--a)) 69%, transparent 70.7%);
 }
 /* Geometry: hollow shapes leaving trails rotate and grow and shrink (Mystify-inspired) */
-:root[data-arka='geometri'] #arka i {
+:root[data-arka='geometry'] #arka i {
   --an: geo;
   width: calc(var(--s) * 1.5);
   height: calc(var(--s) * 1.5);
@@ -4428,16 +4443,16 @@ kbd {
   outline-offset: 14px;
   border-radius: 0;
 }
-:root[data-arka='geometri'] #arka i:nth-child(2) {
+:root[data-arka='geometry'] #arka i:nth-child(2) {
   border-radius: 50% 0;
 }
-:root[data-arka='geometri'] #arka i:nth-child(3) {
+:root[data-arka='geometry'] #arka i:nth-child(3) {
   border-radius: 30%;
 }
-:root[data-arka='geometri'] #arka i:nth-child(5) {
+:root[data-arka='geometry'] #arka i:nth-child(5) {
   border-radius: 0 50%;
 }
-:root[data-arka='geometri'] #arka i:nth-child(6) {
+:root[data-arka='geometry'] #arka i:nth-child(6) {
   border-radius: 50%;
 }
 /* Bokeh: out-of-focus light circles twinkle in place */
@@ -4447,7 +4462,7 @@ kbd {
   background: radial-gradient(circle, var(--c) 0 50%, transparent 70%);
 }
 /* Wave: large rounded squares rotate from the bottom drawing a wave crest */
-:root[data-arka='dalga'] #arka i:nth-child(-n + 4) {
+:root[data-arka='waves'] #arka i:nth-child(-n + 4) {
   display: block;
   width: 160vmax;
   height: 160vmax;
@@ -4457,24 +4472,24 @@ kbd {
   background: var(--c);
   --an: dal;
 }
-:root[data-arka='dalga'] #arka i:nth-child(1) {
+:root[data-arka='waves'] #arka i:nth-child(1) {
   --y: 70%;
   --c: var(--c2);
   --t: 40s;
 }
-:root[data-arka='dalga'] #arka i:nth-child(2) {
+:root[data-arka='waves'] #arka i:nth-child(2) {
   --y: 75%;
   --c: var(--c1);
   --t: 52s;
   border-radius: 40%;
 }
-:root[data-arka='dalga'] #arka i:nth-child(3) {
+:root[data-arka='waves'] #arka i:nth-child(3) {
   --y: 80%;
   --c: var(--c5);
   --t: 46s;
   border-radius: 45%;
 }
-:root[data-arka='dalga'] #arka i:nth-child(4) {
+:root[data-arka='waves'] #arka i:nth-child(4) {
   --y: 86%;
   --c: var(--c4);
   --t: 58s;
@@ -4482,7 +4497,7 @@ kbd {
 }
 /* Stars: three layers of scattered dots drift at different speeds and twinkle */
 /* four-pointed sparkle stars: an SVG tile is the mask, the colour comes from the theme (--ys) */
-:root[data-arka='yildiz'] #arka i:nth-child(-n + 3) {
+:root[data-arka='stars'] #arka i:nth-child(-n + 3) {
   display: block;
   inset: -10%;
   --an: yil;
@@ -4490,20 +4505,20 @@ kbd {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3Cpath id='y' d='M0-1L.18-.18 1 0 .18.18 0 1-.18.18-1 0-.18-.18Z'/%3E%3C/defs%3E%3Cuse href='%23y' transform='translate(34 46) scale(9)'/%3E%3Cuse href='%23y' transform='translate(128 140) scale(12)'/%3E%3Cuse href='%23y' transform='translate(164 26) scale(6)'/%3E%3Cuse href='%23y' transform='translate(76 178) scale(7)'/%3E%3Cuse href='%23y' transform='translate(186 98) scale(5)'/%3E%3Cuse href='%23y' transform='translate(16 122) scale(4)'/%3E%3Cuse href='%23y' transform='translate(100 82) scale(3.5)'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
-:root[data-arka='yildiz'] #arka i:nth-child(1) {
+:root[data-arka='stars'] #arka i:nth-child(1) {
   --s: 173px;
   --t: 9s;
 }
-:root[data-arka='yildiz'] #arka i:nth-child(2) {
+:root[data-arka='stars'] #arka i:nth-child(2) {
   --s: 229px;
   --t: 13s;
 }
-:root[data-arka='yildiz'] #arka i:nth-child(3) {
+:root[data-arka='stars'] #arka i:nth-child(3) {
   --s: 311px;
   --t: 17s;
 }
 /* Ribbon: thin coloured ribbons curl and drift */
-:root[data-arka='serit'] #arka i:nth-child(-n + 4) {
+:root[data-arka='ribbon'] #arka i:nth-child(-n + 4) {
   display: block;
   left: -30%;
   width: 160%;
@@ -4513,27 +4528,27 @@ kbd {
   --an: ser;
   background: linear-gradient(90deg, transparent 4%, var(--c) 30%, var(--c2) 55%, var(--c) 78%, transparent 96%);
 }
-:root[data-arka='serit'] #arka i:nth-child(1) {
+:root[data-arka='ribbon'] #arka i:nth-child(1) {
   --y: 20%;
   --s: 5vh;
   --c: var(--c1);
   --t: 19s;
 }
-:root[data-arka='serit'] #arka i:nth-child(2) {
+:root[data-arka='ribbon'] #arka i:nth-child(2) {
   --y: 35%;
   --s: 2.5vh;
   --c: var(--c3);
   --t: 24s;
   --g: -8s;
 }
-:root[data-arka='serit'] #arka i:nth-child(3) {
+:root[data-arka='ribbon'] #arka i:nth-child(3) {
   --y: 10%;
   --s: 7vh;
   --c: var(--c5);
   --t: 31s;
   --g: -14s;
 }
-:root[data-arka='serit'] #arka i:nth-child(4) {
+:root[data-arka='ribbon'] #arka i:nth-child(4) {
   --y: 50%;
   --s: 3.5vh;
   --c: var(--c4);
@@ -4571,11 +4586,11 @@ kbd {
   opacity: 0.7;
 }
 /* Lava lamp: soft blobs rise slowly from a warm glow at the bottom, stretch on the way up, squash at the top and sink back */
-:root:root:root[data-arka='lav'] #arka {
+:root:root:root[data-arka='lava'] #arka {
   --a: 0.75;
   background: radial-gradient(70% 34% at 50% 108%, var(--c4), transparent 70%);
 }
-:root[data-arka='lav'] #arka i {
+:root[data-arka='lava'] #arka i {
   display: block;
   left: var(--x);
   top: calc(100% - var(--s) * 0.5);
@@ -4587,15 +4602,15 @@ kbd {
   border-radius: 46% 54% 52% 48%/58% 50% 50% 42%;
   background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--c), #fff 30%), var(--c) 52%, transparent 71%);
 }
-:root[data-arka='lav'] #arka i:nth-child(odd) {
+:root[data-arka='lava'] #arka i:nth-child(odd) {
   --c: var(--c4);
 }
-:root[data-arka='lav'] #arka i:nth-child(3) {
+:root[data-arka='lava'] #arka i:nth-child(3) {
   --c: var(--c3);
   left: 40%;
 }
 /* Snow: two layers of flakes fall at different speeds */
-:root[data-arka='kar'] #arka i:nth-child(-n + 2) {
+:root[data-arka='snow'] #arka i:nth-child(-n + 2) {
   display: block;
   left: 0;
   right: 0;
@@ -4608,17 +4623,17 @@ kbd {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='30' cy='40' r='3'/%3E%3Ccircle cx='120' cy='20' r='2'/%3E%3Ccircle cx='170' cy='90' r='3.5'/%3E%3Ccircle cx='80' cy='110' r='2.5'/%3E%3Ccircle cx='20' cy='160' r='2'/%3E%3Ccircle cx='140' cy='170' r='3'/%3E%3Ccircle cx='100' cy='60' r='1.5'/%3E%3Ccircle cx='60' cy='190' r='1.5'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
-:root[data-arka='kar'] #arka i:nth-child(1) {
+:root[data-arka='snow'] #arka i:nth-child(1) {
   --s: 190px;
   --t: 16s;
 }
-:root[data-arka='kar'] #arka i:nth-child(2) {
+:root[data-arka='snow'] #arka i:nth-child(2) {
   --s: 280px;
   --t: 24s;
   opacity: 0.7;
 }
 /* Fireflies: small warm lights wander and blink */
-:root[data-arka='ates'] #arka i {
+:root[data-arka='fireflies'] #arka i {
   display: block;
   left: var(--x);
   top: var(--y);
@@ -5180,13 +5195,13 @@ const savedSun = () => {
   <div id="aTemaAlan"><div class="temaTemel" id="aTemaTemel"></div>
   <h3>Other themes</h3>
   <div class="temaDiger" id="aTemaDiger"></div></div>
-  <div class="ar"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="aOto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="gunes">Daylight</button></div></div>
+  <div class="ar"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="aOto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="sun">Daylight</button></div></div>
   <div class="ar" id="aTemaCift" hidden><span>Day / night<small>themes used by the automatic switch</small></span><div class="grp"><select class="in" id="aGunduz" aria-label="Day theme"></select><select class="in" id="aGece" aria-label="Night theme"></select></div></div>
   <div class="ar"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="aKartYuk" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="content">Fit content</button></div></div>
   <h3>Effects</h3>
   <div class="ar"><span>Glass look<small>light themes only: translucent, glossy surfaces</small></span><button class="sw" role="switch" id="aCam" aria-label="Glass look"></button></div>
   <div class="ar"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="palet" id="aVurgu" role="group" aria-label="Accent color"></div></div>
-  <div class="ar"><span>Background<small>animated pattern behind the cards</small></span><select class="in" id="aArka" aria-label="Background animation"><option value="yok">None</option><option value="">Light</option><option value="kabarcik">Bubbles</option><option value="serit">Ribbon</option><option value="aurora">Aurora</option><option value="geometri">Geometry</option><option value="dalga">Wave</option><option value="yildiz">Stars</option><option value="bokeh">Bokeh</option><option value="lav">Lava lamp</option><option value="kar">Snow</option><option value="ates">Fireflies</option><option value="rastgele">Random</option></select></div>
+  <div class="ar"><span>Background<small>animated pattern behind the cards</small></span><select class="in" id="aArka" aria-label="Background animation"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option></select></div>
   <div class="ar"><span>Animations</span><button class="sw" role="switch" id="aAnim" aria-label="Animations"></button></div>
   </section>
   <section class="ayBol" data-b="kartlar" role="tabpanel" aria-label="Cards and layout" hidden>
@@ -7369,32 +7384,279 @@ const savedSun = () => {
     );
   }
 
+  // src/ui/ts/stored.ts
+  var names = (pairs) => {
+    const load = new Map(pairs), save2 = new Map(pairs.map(([s, en]) => [en, s]));
+    if (save2.size !== load.size) throw new Error("two stored names share one English name");
+    if ([...save2.keys()].some((en) => /^(~|\d+$)/.test(en))) throw new Error("not usable as an English name");
+    return { load, save: save2 };
+  };
+  var objectOf = (fields) => ({
+    kind: "object",
+    ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
+    of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
+  });
+  var valuesOf = (values) => ({
+    kind: "values",
+    ...names(Object.entries(values))
+  });
+  var listOf = (of) => ({ kind: "list", of });
+  var recordOf = (of) => ({ kind: "record", of });
+  function word(n, w, save2) {
+    const known = (save2 ? n.save : n.load).get(w);
+    if (known !== void 0) return known;
+    if (!n.save.has(w.replace(/^~+/, ""))) return w;
+    return save2 ? w.replace("~", "") : "~" + w;
+  }
+  function translate(shape, v, save2 = false) {
+    if (shape.kind === "values") return typeof v === "string" ? word(shape, v, save2) : v;
+    if (shape.kind === "list") return Array.isArray(v) ? v.map((x) => translate(shape.of, x, save2)) : v;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+    return Object.fromEntries(
+      Object.entries(v).flatMap(([k, x]) => {
+        if (shape.kind === "record") return [[k, translate(shape.of, x, save2)]];
+        const en = save2 && !shape.save.has(k) && shape.load.get(k);
+        if (en && Object.hasOwn(v, en)) return [];
+        const to = word(shape, k, save2), of = shape.of.get(save2 ? to : k);
+        return [[to, of ? translate(of, x, save2) : x]];
+      })
+    );
+  }
+  var VALUES = {
+    repeat: { gun: "day", isgunu: "workday", hafta: "week", ay: "month" },
+    calendarView: { ay: "month", hafta: "week" },
+    weekStart: { pzt: "monday", paz: "sunday" },
+    holidays: { yok: "off" },
+    size: { kucuk: "small", buyuk: "large" },
+    cardHeight: { icerik: "content" },
+    rateType: { al: "buying", ef: "banknote" },
+    goldUnit: { gram: "gram", ons: "ounce" },
+    shortcut: { yok: "off" },
+    background: {
+      yok: "none",
+      isik: "light",
+      kabarcik: "bubbles",
+      serit: "ribbon",
+      aurora: "aurora",
+      geometri: "geometry",
+      dalga: "waves",
+      yildiz: "stars",
+      bokeh: "bokeh",
+      lav: "lava",
+      kar: "snow",
+      ates: "fireflies",
+      rastgele: "random"
+    },
+    clockStyle: {
+      sade: "plain",
+      cizgi: "ticks",
+      nokta: "dots",
+      rakam: "numbers",
+      klasik: "classic",
+      dort: "fourNumbers",
+      romen: "roman",
+      romenDort: "romanFour",
+      minimal: "minimal",
+      dijital: "digital",
+      krom: "chrome",
+      gece: "night",
+      ahsap: "wood",
+      cicek: "flower",
+      istasyon: "station",
+      cam: "glass",
+      gumus: "silver"
+    },
+    theme: {
+      dark: "dark",
+      kum: "sand",
+      buz: "ice",
+      adacayi: "sage",
+      lavanta: "lavender",
+      gul: "rose",
+      nane: "mint",
+      seftali: "peach",
+      kontrast: "contrast",
+      gece: "midnight",
+      orman: "forest",
+      kahve: "coffee",
+      grafit: "graphite",
+      okyanus: "ocean",
+      erik: "plum",
+      auto: "auto",
+      gunes: "sun"
+    }
+  };
+  var fromWord = (table, w) => table[w] ?? w;
+  var toWord = (table, w) => Object.keys(table).find((k) => table[k] === w) ?? w;
+  var SUBTASK = objectOf({ t: ["text"], d: ["done"] });
+  var TODO = objectOf({
+    t: ["text"],
+    d: ["done"],
+    p: ["priority"],
+    tek: ["repeat", valuesOf(VALUES.repeat)],
+    ayGun: ["monthDay"],
+    n: ["reminded"],
+    alt: ["subtasks", listOf(SUBTASK)]
+  });
+  var EVENT_STYLE = objectOf({ c: ["color"], i: ["icon"], ad: ["name"] });
+  var RATE_ALARM = objectOf({ y: ["when"], b: ["base"], u: ["unit", valuesOf(VALUES.goldUnit)] });
+  var LAYOUT = {
+    yerlesim: ["layout", objectOf({ sol: ["left"], orta: ["middle"], sag: ["right"] })],
+    kartBoy: ["cardWeights"],
+    sutunEn: ["columnWidths", objectOf({ sol: ["left"], sag: ["right"] })],
+    yanOran: ["sideRatios"],
+    kartMin: ["cardMinHeights"],
+    kartKapali: ["closedCards"],
+    kartGizle: ["hiddenParts"]
+  };
+  var SETTINGS = objectOf({
+    ...LAYOUT,
+    ad: ["name"],
+    foto: ["photo"],
+    pin: ["pin", objectOf({ tuz: ["salt"], oz: ["hash"] })],
+    dil: ["language"],
+    tur: ["tipsShown"],
+    saatBicim: ["timeFormat"],
+    saat2: ["secondClock"],
+    saatModel: ["clockStyle", valuesOf(VALUES.clockStyle)],
+    saniye: ["secondHand"],
+    temaGunduz: ["dayTheme", valuesOf(VALUES.theme)],
+    temaGece: ["nightTheme", valuesOf(VALUES.theme)],
+    vurgu: ["accent"],
+    arka: ["background", valuesOf(VALUES.background)],
+    cam: ["glass"],
+    anim: ["animations"],
+    gorunum: ["calendarView", valuesOf(VALUES.calendarView)],
+    kartBilinen: ["knownCards"],
+    kartYuk: ["cardHeight", valuesOf(VALUES.cardHeight)],
+    yerYedek: ["layoutBackups", listOf(objectOf({ ad: ["name"], v: ["v", objectOf(LAYOUT)] }))],
+    uygBoyut: ["appSize", valuesOf(VALUES.size)],
+    sehirler: ["cities"],
+    yerUlke: ["placeCountry"],
+    birim: ["units"],
+    havaGun: ["threeDayWeather"],
+    haftaBasi: ["weekStart", valuesOf(VALUES.weekStart)],
+    tatil: ["holidays", valuesOf(VALUES.holidays)],
+    gizliTakvim: ["hiddenCalendars"],
+    etk: ["eventNotices"],
+    etkDk: ["eventNoticeMinutes"],
+    havaUyari: ["weatherAlert"],
+    havaAksam: ["eveningWeather"],
+    ozet: ["morningSummary"],
+    haftaOzet: ["weekSummary"],
+    rahatsiz: ["doNotDisturb"],
+    stil: ["eventStyles", objectOf({ tur: ["byKind", recordOf(EVENT_STYLE)], ev: ["byEvent", recordOf(EVENT_STYLE)] })],
+    mailHesap: ["mailAccount"],
+    mailRenk: ["mailColors"],
+    mailBildir: ["mailNotices"],
+    mailSayi: ["mailCount"],
+    ekranGizli: ["hiddenPrograms"],
+    ekranToplam: ["screenTimeLimit"],
+    ekranSinir: ["programLimits"],
+    ekranAd: ["programNames"],
+    kurAlarm: ["rateAlarms", recordOf(RATE_ALARM)],
+    kurCevir: ["converterOpen"],
+    kurListe: ["currencies"],
+    kurTaban: ["homeCurrency"],
+    kurTur: ["rateType", valuesOf(VALUES.rateType)],
+    kurDegisim: ["rateChange"],
+    altinBirim: ["goldUnit", valuesOf(VALUES.goldUnit)],
+    gumus: ["silverRow"],
+    haberGizli: ["hiddenSources"],
+    haberKat: ["newsCategory"],
+    haberKelime: ["hiddenWords"],
+    bitenGizle: ["hideDone"],
+    odakNe: ["focusTask"],
+    calisma: ["workMinutes"],
+    mola: ["breakMinutes"],
+    calismaAd: ["workLabel"],
+    molaAd: ["breakLabel"],
+    odakOto: ["focusAuto"],
+    uzunMola: ["longBreak"],
+    uzunAralik: ["longBreakEvery"],
+    hedef: ["dailyGoal"],
+    notYazi: ["noteSize", valuesOf(VALUES.size)],
+    gelistirici: ["developer"],
+    kisayol: ["shortcut", valuesOf(VALUES.shortcut)],
+    tepsiBilgi: ["trayNoticeShown"]
+  });
+  var SHAPE = objectOf({
+    surum: ["version"],
+    todos: ["todos", listOf(TODO)],
+    links: ["links", listOf(objectOf({ a: ["name"], u: ["url"] }))],
+    notlar: ["noteList", listOf(objectOf({ ad: ["name"], metin: ["text"] }))],
+    aktifNot: ["activeNote"],
+    uygulamalar: [
+      "apps",
+      listOf(objectOf({ ad: ["name"], yol: ["path"], simge: ["icon"], n: ["opens"], son: ["lastOpened"] }))
+    ],
+    aliskanlik: ["habits", listOf(objectOf({ ad: ["name"], g: ["days"] }))],
+    haberKayit: ["savedNews", listOf(objectOf({ l: ["link"], b: ["title"], k: ["source"] }))],
+    ayar: ["settings", SETTINGS],
+    odak: ["focusDays"],
+    biten: ["doneDays"],
+    odakLog: ["focusLog", listOf(objectOf({ g: ["day"], dk: ["minutes"], ne: ["task"] }))],
+    alarmlar: ["alarms", listOf(objectOf({ s: ["time"], ad: ["name"], tekrar: ["daily"], acik: ["on"] }))],
+    sayimlar: ["countdowns", listOf(objectOf({ ad: ["name"], t: ["date"] }))],
+    tema: ["theme", valuesOf(VALUES.theme)],
+    ozet: ["summaryDay"],
+    haftaOzet: ["weekSummaryDay"],
+    havaUyari: ["weatherAlertDay"],
+    havaAksam: ["eveningWeatherDay"]
+  });
+  var fromStored = (v) => translate(SHAPE, v);
+  var toStored = (v) => translate(SHAPE, v, true);
+  var EVENTS = objectOf({
+    takvimler: ["calendars", listOf(objectOf({ ad: ["name"], renk: ["color"], yaz: ["writable"] }))],
+    eksik_izin: ["missing_permission"],
+    hatalar: ["errors", listOf(objectOf({ ad: ["name"], hata: ["error"] }))]
+  });
+  var reply = (data) => objectOf({ durum: ["status"], veri: ["data", data] });
+  var WEATHER = objectOf({
+    sehir: ["city"],
+    bolge: ["region"],
+    birim: ["unit"],
+    dun: ["yesterday"],
+    kalite: ["air_quality"]
+  });
+  var CACHE = objectOf({
+    tCache: ["tCache", listOf(listOf(reply(EVENTS)))],
+    sp: ["sp", reply()],
+    hava: ["hava", objectOf({ v: ["v", WEATHER] })]
+  });
+  var cacheFromStored = (v) => translate(CACHE, v);
+  var cacheToStored = (v) => translate(CACHE, v, true);
+  var looksLikeSave = (v) => (
+    // why: any file the user picks
+    !!v && typeof v === "object" && !Array.isArray(v) && (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string")
+  );
+
   // src/ui/ts/background.ts
   var BACKGROUNDS = [
-    "isik",
-    "kabarcik",
-    "serit",
+    "light",
+    "bubbles",
+    "ribbon",
     "aurora",
-    "geometri",
-    "dalga",
-    "yildiz",
+    "geometry",
+    "waves",
+    "stars",
     "bokeh",
-    "lav",
-    "kar",
-    "ates"
+    "lava",
+    "snow",
+    "fireflies"
   ];
   var randomBackground = "";
   function pickBackground() {
     if (!randomBackground) {
       let last = "";
       try {
-        last = localStorage.arkaSon || "";
+        last = fromWord(VALUES.background, localStorage.arkaSon || "");
       } catch {
       }
       const l = BACKGROUNDS.filter((x) => x !== last);
       randomBackground = l[Math.floor(Math.random() * l.length)];
       try {
-        localStorage.arkaSon = randomBackground;
+        localStorage.arkaSon = toWord(VALUES.background, randomBackground);
       } catch {
       }
     }
@@ -7402,7 +7664,7 @@ const savedSun = () => {
   }
   var refreshBackground = () => {
     randomBackground = "";
-    if (S && setting("background") === "rastgele") K.dataset.arka = pickBackground();
+    if (S && setting("background") === "random") K.dataset.arka = pickBackground();
   };
 
   // src/ui/ts/theme.ts
@@ -7415,7 +7677,7 @@ const savedSun = () => {
   };
   function targetTheme() {
     const t = S?.theme || "";
-    if (t !== "auto" && t !== "gunes") return THEMES[t] ? t : "";
+    if (t !== "auto" && t !== "sun") return THEMES[t] ? t : "";
     const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("nightTheme") ?? "dark" : setting("dayTheme") ?? "";
     return THEMES[v] ? v : night ? "dark" : "";
   }
@@ -7435,14 +7697,14 @@ const savedSun = () => {
     K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
     K.dataset.skin = setting("glass") ? "cam" : "";
     K.dataset.uyg = setting("appSize") || "";
-    K.dataset.arka = setting("background") === "rastgele" ? pickBackground() : setting("background") || "isik";
+    K.dataset.arka = setting("background") === "random" ? pickBackground() : setting("background") || "light";
     if (setting("accent")) K.style.setProperty("--ye", setting("accent"));
     else K.style.removeProperty("--ye");
     accentTextColor();
     applyCardSettings();
     try {
       localStorage.tema = dark ? "dark" : "light";
-      localStorage.palet = T;
+      localStorage.palet = THEMES[T].stored ?? T;
       localStorage.anim = K.dataset.anim;
       localStorage.skin = K.dataset.skin;
     } catch {
@@ -8404,198 +8666,6 @@ const savedSun = () => {
     };
     $("#panoSil").onclick = () => applyClipboard(true);
   }
-
-  // src/ui/ts/stored.ts
-  var names = (pairs) => {
-    const load = new Map(pairs), save2 = new Map(pairs.map(([s, en]) => [en, s]));
-    if (save2.size !== load.size) throw new Error("two stored names share one English name");
-    if ([...save2.keys()].some((en) => /^(~|\d+$)/.test(en))) throw new Error("not usable as an English name");
-    return { load, save: save2 };
-  };
-  var objectOf = (fields) => ({
-    kind: "object",
-    ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
-    of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
-  });
-  var valuesOf = (values) => ({
-    kind: "values",
-    ...names(Object.entries(values))
-  });
-  var listOf = (of) => ({ kind: "list", of });
-  var recordOf = (of) => ({ kind: "record", of });
-  function word(n, w, save2) {
-    const known = (save2 ? n.save : n.load).get(w);
-    if (known !== void 0) return known;
-    if (!n.save.has(w.replace(/^~+/, ""))) return w;
-    return save2 ? w.replace("~", "") : "~" + w;
-  }
-  function translate(shape, v, save2 = false) {
-    if (shape.kind === "values") return typeof v === "string" ? word(shape, v, save2) : v;
-    if (shape.kind === "list") return Array.isArray(v) ? v.map((x) => translate(shape.of, x, save2)) : v;
-    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
-    return Object.fromEntries(
-      Object.entries(v).flatMap(([k, x]) => {
-        if (shape.kind === "record") return [[k, translate(shape.of, x, save2)]];
-        const en = save2 && !shape.save.has(k) && shape.load.get(k);
-        if (en && Object.hasOwn(v, en)) return [];
-        const to = word(shape, k, save2), of = shape.of.get(save2 ? to : k);
-        return [[to, of ? translate(of, x, save2) : x]];
-      })
-    );
-  }
-  var VALUES = {
-    repeat: { gun: "day", isgunu: "workday", hafta: "week", ay: "month" },
-    calendarView: { ay: "month", hafta: "week" },
-    weekStart: { pzt: "monday", paz: "sunday" },
-    holidays: { yok: "off" },
-    size: { kucuk: "small", buyuk: "large" },
-    cardHeight: { icerik: "content" },
-    rateType: { al: "buying", ef: "banknote" },
-    goldUnit: { gram: "gram", ons: "ounce" },
-    shortcut: { yok: "off" }
-  };
-  var SUBTASK = objectOf({ t: ["text"], d: ["done"] });
-  var TODO = objectOf({
-    t: ["text"],
-    d: ["done"],
-    p: ["priority"],
-    tek: ["repeat", valuesOf(VALUES.repeat)],
-    ayGun: ["monthDay"],
-    n: ["reminded"],
-    alt: ["subtasks", listOf(SUBTASK)]
-  });
-  var EVENT_STYLE = objectOf({ c: ["color"], i: ["icon"], ad: ["name"] });
-  var RATE_ALARM = objectOf({ y: ["when"], b: ["base"], u: ["unit", valuesOf(VALUES.goldUnit)] });
-  var LAYOUT = {
-    yerlesim: ["layout", objectOf({ sol: ["left"], orta: ["middle"], sag: ["right"] })],
-    kartBoy: ["cardWeights"],
-    sutunEn: ["columnWidths", objectOf({ sol: ["left"], sag: ["right"] })],
-    yanOran: ["sideRatios"],
-    kartMin: ["cardMinHeights"],
-    kartKapali: ["closedCards"],
-    kartGizle: ["hiddenParts"]
-  };
-  var SETTINGS = objectOf({
-    ...LAYOUT,
-    ad: ["name"],
-    foto: ["photo"],
-    pin: ["pin", objectOf({ tuz: ["salt"], oz: ["hash"] })],
-    dil: ["language"],
-    tur: ["tipsShown"],
-    saatBicim: ["timeFormat"],
-    saat2: ["secondClock"],
-    saatModel: ["clockStyle"],
-    saniye: ["secondHand"],
-    temaGunduz: ["dayTheme"],
-    temaGece: ["nightTheme"],
-    vurgu: ["accent"],
-    arka: ["background"],
-    cam: ["glass"],
-    anim: ["animations"],
-    gorunum: ["calendarView", valuesOf(VALUES.calendarView)],
-    kartBilinen: ["knownCards"],
-    kartYuk: ["cardHeight", valuesOf(VALUES.cardHeight)],
-    yerYedek: ["layoutBackups", listOf(objectOf({ ad: ["name"], v: ["v", objectOf(LAYOUT)] }))],
-    uygBoyut: ["appSize", valuesOf(VALUES.size)],
-    sehirler: ["cities"],
-    yerUlke: ["placeCountry"],
-    birim: ["units"],
-    havaGun: ["threeDayWeather"],
-    haftaBasi: ["weekStart", valuesOf(VALUES.weekStart)],
-    tatil: ["holidays", valuesOf(VALUES.holidays)],
-    gizliTakvim: ["hiddenCalendars"],
-    etk: ["eventNotices"],
-    etkDk: ["eventNoticeMinutes"],
-    havaUyari: ["weatherAlert"],
-    havaAksam: ["eveningWeather"],
-    ozet: ["morningSummary"],
-    haftaOzet: ["weekSummary"],
-    rahatsiz: ["doNotDisturb"],
-    stil: ["eventStyles", objectOf({ tur: ["byKind", recordOf(EVENT_STYLE)], ev: ["byEvent", recordOf(EVENT_STYLE)] })],
-    mailHesap: ["mailAccount"],
-    mailRenk: ["mailColors"],
-    mailBildir: ["mailNotices"],
-    mailSayi: ["mailCount"],
-    ekranGizli: ["hiddenPrograms"],
-    ekranToplam: ["screenTimeLimit"],
-    ekranSinir: ["programLimits"],
-    ekranAd: ["programNames"],
-    kurAlarm: ["rateAlarms", recordOf(RATE_ALARM)],
-    kurCevir: ["converterOpen"],
-    kurListe: ["currencies"],
-    kurTaban: ["homeCurrency"],
-    kurTur: ["rateType", valuesOf(VALUES.rateType)],
-    kurDegisim: ["rateChange"],
-    altinBirim: ["goldUnit", valuesOf(VALUES.goldUnit)],
-    gumus: ["silverRow"],
-    haberGizli: ["hiddenSources"],
-    haberKat: ["newsCategory"],
-    haberKelime: ["hiddenWords"],
-    bitenGizle: ["hideDone"],
-    odakNe: ["focusTask"],
-    calisma: ["workMinutes"],
-    mola: ["breakMinutes"],
-    calismaAd: ["workLabel"],
-    molaAd: ["breakLabel"],
-    odakOto: ["focusAuto"],
-    uzunMola: ["longBreak"],
-    uzunAralik: ["longBreakEvery"],
-    hedef: ["dailyGoal"],
-    notYazi: ["noteSize", valuesOf(VALUES.size)],
-    gelistirici: ["developer"],
-    kisayol: ["shortcut", valuesOf(VALUES.shortcut)],
-    tepsiBilgi: ["trayNoticeShown"]
-  });
-  var SHAPE = objectOf({
-    surum: ["version"],
-    todos: ["todos", listOf(TODO)],
-    links: ["links", listOf(objectOf({ a: ["name"], u: ["url"] }))],
-    notlar: ["noteList", listOf(objectOf({ ad: ["name"], metin: ["text"] }))],
-    aktifNot: ["activeNote"],
-    uygulamalar: [
-      "apps",
-      listOf(objectOf({ ad: ["name"], yol: ["path"], simge: ["icon"], n: ["opens"], son: ["lastOpened"] }))
-    ],
-    aliskanlik: ["habits", listOf(objectOf({ ad: ["name"], g: ["days"] }))],
-    haberKayit: ["savedNews", listOf(objectOf({ l: ["link"], b: ["title"], k: ["source"] }))],
-    ayar: ["settings", SETTINGS],
-    odak: ["focusDays"],
-    biten: ["doneDays"],
-    odakLog: ["focusLog", listOf(objectOf({ g: ["day"], dk: ["minutes"], ne: ["task"] }))],
-    alarmlar: ["alarms", listOf(objectOf({ s: ["time"], ad: ["name"], tekrar: ["daily"], acik: ["on"] }))],
-    sayimlar: ["countdowns", listOf(objectOf({ ad: ["name"], t: ["date"] }))],
-    tema: ["theme"],
-    ozet: ["summaryDay"],
-    haftaOzet: ["weekSummaryDay"],
-    havaUyari: ["weatherAlertDay"],
-    havaAksam: ["eveningWeatherDay"]
-  });
-  var fromStored = (v) => translate(SHAPE, v);
-  var toStored = (v) => translate(SHAPE, v, true);
-  var EVENTS = objectOf({
-    takvimler: ["calendars", listOf(objectOf({ ad: ["name"], renk: ["color"], yaz: ["writable"] }))],
-    eksik_izin: ["missing_permission"],
-    hatalar: ["errors", listOf(objectOf({ ad: ["name"], hata: ["error"] }))]
-  });
-  var reply = (data) => objectOf({ durum: ["status"], veri: ["data", data] });
-  var WEATHER = objectOf({
-    sehir: ["city"],
-    bolge: ["region"],
-    birim: ["unit"],
-    dun: ["yesterday"],
-    kalite: ["air_quality"]
-  });
-  var CACHE = objectOf({
-    tCache: ["tCache", listOf(listOf(reply(EVENTS)))],
-    sp: ["sp", reply()],
-    hava: ["hava", objectOf({ v: ["v", WEATHER] })]
-  });
-  var cacheFromStored = (v) => translate(CACHE, v);
-  var cacheToStored = (v) => translate(CACHE, v, true);
-  var looksLikeSave = (v) => (
-    // why: any file the user picks
-    !!v && typeof v === "object" && !Array.isArray(v) && (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string")
-  );
 
   // src/ui/ts/setup.ts
   var SERVICES = {
@@ -9814,7 +9884,7 @@ const savedSun = () => {
   var BASE_THEMES = ["", "dark"];
   var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
   function drawThemes() {
-    const auto = ["auto", "gunes"].includes(S.theme), now = targetTheme();
+    const auto = ["auto", "sun"].includes(S.theme), now = targetTheme();
     const k = ([v, t]) => `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.theme || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
     $("#aTemaTemel").innerHTML = themeList((v) => BASE_THEMES.includes(v)).map(k).join("");
     $("#aTemaDiger").innerHTML = L("<small>Light</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && !t.k).map(k).join("") + L("<small>Dark</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && t.k).map(k).join("");
@@ -11716,23 +11786,23 @@ const savedSun = () => {
 
   // src/ui/ts/cardoptions.ts
   var CLOCK_MODELS = {
-    sade: L("Plain"),
-    cizgi: L("Minute ticks"),
-    nokta: L("Dots"),
-    rakam: L("Numbers"),
-    klasik: L("Classic (numbers + ticks)"),
-    dort: L("Four numbers"),
-    romen: L("Roman numerals"),
-    romenDort: L("Four Roman numerals"),
+    plain: L("Plain"),
+    ticks: L("Minute ticks"),
+    dots: L("Dots"),
+    numbers: L("Numbers"),
+    classic: L("Classic (numbers + ticks)"),
+    fourNumbers: L("Four numbers"),
+    roman: L("Roman numerals"),
+    romanFour: L("Four Roman numerals"),
     minimal: "Minimal",
-    dijital: L("Digital"),
-    krom: L("Chrome"),
-    gece: L("Night"),
-    ahsap: L("Wood"),
-    cicek: L("Flower"),
-    istasyon: L("Station"),
-    cam: L("Glass"),
-    gumus: L("Silver")
+    digital: L("Digital"),
+    chrome: L("Chrome"),
+    night: L("Night"),
+    wood: L("Wood"),
+    flower: L("Flower"),
+    station: L("Station"),
+    glass: L("Glass"),
+    silver: L("Silver")
   };
   var SECOND_CLOCKS = {
     "": L("Off"),
@@ -11919,7 +11989,7 @@ const savedSun = () => {
   var CARD_OPTIONS = {
     saat: {
       settings: [
-        ["clockStyle", L("Clock style"), "sec", CLOCK_MODELS, "sade"],
+        ["clockStyle", L("Clock style"), "sec", CLOCK_MODELS, "plain"],
         ["timeFormat", L("Time format"), "seg", { "": L("Auto"), h24: L("24 h"), h12: L("12 h") }, ""],
         ["secondHand", L("Second hand"), "sw", 0, true],
         ["secondClock", L("Second clock"), "sec", SECOND_CLOCKS, ""]
@@ -13014,7 +13084,7 @@ const savedSun = () => {
     setText("#gun", d.toLocaleDateString(LOC, { weekday: "long" }));
     setText("#tarih", d.toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }));
     setText("#saat", formatTime(d));
-    if ($(".dial").dataset.m === "dijital")
+    if ($(".dial").dataset.m === "digital")
       $("#dijital").innerHTML = (is12h() ? (d.getHours() % 12 || 12) + ":" + pad2(d.getMinutes()) : time24(d)) + "<small>" + pad2(d.getSeconds()) + (is12h() ? " " + ampm(d.getHours()) : "") + "</small>";
     setText("#selam", greetName(greeting(d, weatherData?.daily), setting("name")));
     drawProgress();
@@ -13030,7 +13100,7 @@ const savedSun = () => {
         drawNews();
       }
     }
-    if (newMinute && S?.theme === "gunes" && targetTheme() !== K.dataset.palet) themeTransition();
+    if (newMinute && S?.theme === "sun" && targetTheme() !== K.dataset.palet) themeTransition();
   }
   var setText = (selector, t) => {
     const e = $(selector);
@@ -13126,7 +13196,7 @@ const savedSun = () => {
     };
   }
   var ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-  var WIN7_DIALS = /* @__PURE__ */ new Set(["krom", "gece", "ahsap", "cicek", "istasyon", "cam", "gumus"]);
+  var WIN7_DIALS = /* @__PURE__ */ new Set(["chrome", "night", "wood", "flower", "station", "glass", "silver"]);
   function win7Dial(m) {
     const polar = (min, r) => [
       50 + r * Math.sin(min * Math.PI / 30),
@@ -13142,22 +13212,22 @@ const savedSun = () => {
     };
     const twelve = [...Array(12).keys()], sixty = [...Array(60).keys()];
     return {
-      krom: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="42" fill="#fff" stroke="#777" stroke-width=".6"/>` + sixty.map((i) => ln(i, i % 5 ? 39 : 36, 40.5, i % 5 ? 0.4 : 1.4, "#333")).join("") + twelve.map((i) => T(i, i || 12, 30, "#222", 7, "Segoe UI")).join(""),
-      gece: `<circle cx="50" cy="50" r="48" fill="#2b2b2b"/><circle cx="50" cy="50" r="44" fill="#0d0d0d"/>` + twelve.map((i) => T(i, i || 12, 35, "#eee", 8, "Segoe UI")).join("") + sixty.filter((i) => i % 5).map((i) => ln(i, 41, 42.5, 0.5, "#777")).join(""),
-      ahsap: `<defs><radialGradient id="${g(1)}"><stop offset=".7" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a12"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="38" fill="#f3e6c8" stroke="#c9a15a" stroke-width="1.5"/>` + twelve.map((i) => T(i, ROMAN[i], 30, "#5a3a1a", 6, "Georgia")).join(""),
-      cicek: `<circle cx="50" cy="50" r="48" fill="#fff6ea" stroke="#e7c9a0" stroke-width="1.5"/>` + [...Array(14).keys()].map(
+      chrome: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="42" fill="#fff" stroke="#777" stroke-width=".6"/>` + sixty.map((i) => ln(i, i % 5 ? 39 : 36, 40.5, i % 5 ? 0.4 : 1.4, "#333")).join("") + twelve.map((i) => T(i, i || 12, 30, "#222", 7, "Segoe UI")).join(""),
+      night: `<circle cx="50" cy="50" r="48" fill="#2b2b2b"/><circle cx="50" cy="50" r="44" fill="#0d0d0d"/>` + twelve.map((i) => T(i, i || 12, 35, "#eee", 8, "Segoe UI")).join("") + sixty.filter((i) => i % 5).map((i) => ln(i, 41, 42.5, 0.5, "#777")).join(""),
+      wood: `<defs><radialGradient id="${g(1)}"><stop offset=".7" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a12"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="38" fill="#f3e6c8" stroke="#c9a15a" stroke-width="1.5"/>` + twelve.map((i) => T(i, ROMAN[i], 30, "#5a3a1a", 6, "Georgia")).join(""),
+      flower: `<circle cx="50" cy="50" r="48" fill="#fff6ea" stroke="#e7c9a0" stroke-width="1.5"/>` + [...Array(14).keys()].map(
         (i) => `<ellipse cx="50" cy="31" rx="5" ry="13" fill="#fff" stroke="#f1d8b5" stroke-width=".6" transform="rotate(${i * 360 / 14} 50 50)"/>`
       ).join("") + `<circle cx="50" cy="50" r="7" fill="#f6c343"/>` + twelve.map((i) => T(i, i || 12, 41.5, "#9a6a3a", 6.5, "Segoe UI")).join(""),
-      istasyon: `<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50" r="44" fill="#fafafa"/>` + sixty.map((i) => ln(i, i % 5 ? 40 : 36, 42, i % 5 ? 0.6 : 2.2, "#000")).join("") + twelve.map((i) => T(i, i || 12, 28, "#000", 9, "Arial Black")).join(""),
-      cam: `<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>` + twelve.map((i) => ln(i * 5, 36, 41, i % 3 ? 1 : 2.2, "#1f4e75")).join("") + `<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
-      gumus: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>` + sixty.filter((i) => i % 5).map((i) => {
+      station: `<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50" r="44" fill="#fafafa"/>` + sixty.map((i) => ln(i, i % 5 ? 40 : 36, 42, i % 5 ? 0.6 : 2.2, "#000")).join("") + twelve.map((i) => T(i, i || 12, 28, "#000", 9, "Arial Black")).join(""),
+      glass: `<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>` + twelve.map((i) => ln(i * 5, 36, 41, i % 3 ? 1 : 2.2, "#1f4e75")).join("") + `<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
+      silver: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>` + sixty.filter((i) => i % 5).map((i) => {
         const [x, y] = polar(i, 40);
         return `<circle cx="${x}" cy="${y}" r=".55" fill="#7c8a93"/>`;
       }).join("") + twelve.map((i) => ln(i * 5, 33, 40, 1.6, "#3f5664")).join("") + `<path d="M12 44 A39 39 0 0 1 88 30 L 20 68 Z" fill="#fff" opacity=".35"/>`
     }[m];
   }
   function drawDial() {
-    const m = CLOCK_MODELS[setting("clockStyle")] ? setting("clockStyle") : "sade", point = (min, r) => [50 + r * Math.sin(min * Math.PI / 30), 50 - r * Math.cos(min * Math.PI / 30)].map((v) => v.toFixed(2));
+    const m = CLOCK_MODELS[setting("clockStyle")] ? setting("clockStyle") : "plain", point = (min, r) => [50 + r * Math.sin(min * Math.PI / 30), 50 - r * Math.cos(min * Math.PI / 30)].map((v) => v.toFixed(2));
     const text = (i, t, r = 37) => {
       const [x, y2] = point(i * 5, r);
       return `<text x="${x}" y="${y2}">${t}</text>`;
@@ -13168,28 +13238,28 @@ const savedSun = () => {
     };
     const twelve = [...Array(12).keys()], four = [0, 3, 6, 9];
     let h = "";
-    if (m === "sade") h = '<path d="M50 9v5M50 86v5M9 50h5M86 50h5" stroke-width="1"/>';
-    else if (m === "cizgi")
+    if (m === "plain") h = '<path d="M50 9v5M50 86v5M9 50h5M86 50h5" stroke-width="1"/>';
+    else if (m === "ticks")
       for (let i = 0; i < 60; i++) h += i % 5 ? tickLine(i, 42, 44.5, 0.5) : tickLine(i, 38, 44.5, 1.6);
-    else if (m === "nokta")
+    else if (m === "dots")
       h = twelve.map((i) => {
         const [x, y2] = point(i * 5, 41);
         return `<circle cx="${x}" cy="${y2}" r="${i % 3 ? 1 : 2}"/>`;
       }).join("");
-    else if (m === "rakam") h = twelve.map((i) => text(i, i || 12)).join("");
-    else if (m === "klasik") {
+    else if (m === "numbers") h = twelve.map((i) => text(i, i || 12)).join("");
+    else if (m === "classic") {
       for (let i = 0; i < 60; i++) h += tickLine(i, i % 5 ? 43 : 41, 45, i % 5 ? 0.4 : 1.2);
       h += twelve.map((i) => text(i, i || 12, 34)).join("");
-    } else if (m === "dort")
+    } else if (m === "fourNumbers")
       h = twelve.map((i) => four.includes(i) ? text(i, i || 12) : tickLine(i * 5, 40, 43, 1)).join("");
-    else if (m === "romen") h = twelve.map((i) => text(i, ROMAN[i])).join("");
-    else if (m === "romenDort")
+    else if (m === "roman") h = twelve.map((i) => text(i, ROMAN[i])).join("");
+    else if (m === "romanFour")
       h = twelve.map(
         (i) => four.includes(i) ? text(i, ROMAN[i]) : `<circle cx="${point(i * 5, 39)[0]}" cy="${point(i * 5, 39)[1]}" r=".9"/>`
       ).join("");
     const w7 = WIN7_DIALS.has(m), y = $("#yuz");
     y.innerHTML = w7 ? win7Dial(m) : h;
-    y.setAttribute("class", w7 ? "" : "tk" + (m.startsWith("romen") ? " romen" : ""));
+    y.setAttribute("class", w7 ? "" : "tk" + (m.startsWith("roman") ? " romen" : ""));
     const d = $(".dial");
     d.dataset.m = m;
     d.classList.toggle("w7", w7);
@@ -13208,7 +13278,7 @@ const savedSun = () => {
     return o.length > 1 ? [null, b, ...o] : o.length ? [null, ...o] : [];
   };
   function clockMenu(x, y) {
-    const m = CLOCK_MODELS[setting("clockStyle")] ? setting("clockStyle") : "sade", pick = (k, v) => () => {
+    const m = CLOCK_MODELS[setting("clockStyle")] ? setting("clockStyle") : "plain", pick = (k, v) => () => {
       S.settings[k] = v;
       drawDial();
       tick();

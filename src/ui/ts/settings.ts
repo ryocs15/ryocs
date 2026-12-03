@@ -168,7 +168,7 @@ export const openSettings = () => {
 export const BASE_THEMES = ['', 'dark'],
   themeList = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
 export function drawThemes() {
-  const auto = ['auto', 'gunes'].includes(S.theme!),
+  const auto = ['auto', 'sun'].includes(S.theme!),
     now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
     `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.theme || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;

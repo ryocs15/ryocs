@@ -59,6 +59,7 @@ function translateStatic(root: Element) {
 // '' (Light) and dark (Dark) are the base themes and come from the :root rules in CSS; the rules of the others are generated here.
 // Contrast (tests/ui/erisim.test.ts): text ≥ 7:1, muted text ≥ 4.5:1 on the background and the glass background, focus ring ≥ 3:1.
 interface Theme {
+  stored?: string; // the name in saved files, when it differs
   name: string;
   k?: number;
   r: string[];
@@ -72,72 +73,86 @@ var THEMES: Record<string, Theme> = {
     k: 1,
     r: ['#2a2d32', '#363a41', '#1c1e22', '#d9dbe0', '#959aa3', '#3a3e45', '#8fb996'],
   },
-  kum: {
+  sand: {
+    stored: 'kum',
     name: L('Sand'),
     r: ['#ece6dc', '#fffaf2', '#cfc6b6', '#4d463c', '#6d6355', '#ddd5c7', '#c98b55'],
     glass: '#ebe4d8',
   },
-  buz: {
+  ice: {
+    stored: 'buz',
     name: L('Ice'),
     r: ['#e4ebf2', '#fbfdff', '#c3ccd8', '#3f4a57', '#5d6978', '#d3dce6', '#5f95c9'],
     glass: '#e3eaf3',
   },
-  adacayi: {
+  sage: {
+    stored: 'adacayi',
     name: L('Sage'),
     r: ['#e3e9e2', '#fafdf9', '#c3cdc2', '#3f4a40', '#5d695d', '#d3dbd2', '#5e9468'],
     glass: '#e2e9e1',
   },
-  lavanta: {
+  lavender: {
+    stored: 'lavanta',
     name: L('Lavender'),
     r: ['#e8e5ef', '#fdfcff', '#c9c4d6', '#49445a', '#686279', '#dad6e4', '#9a85c9'],
     glass: '#e7e3ef',
   },
-  gul: {
+  rose: {
+    stored: 'gul',
     name: L('Rose'),
     r: ['#efe4e4', '#fffafa', '#d2c3c3', '#574547', '#736062', '#e1d3d3', '#c27b88'],
     glass: '#eee2e3',
   },
-  nane: {
+  mint: {
+    stored: 'nane',
     name: L('Mint'),
     r: ['#e2eeea', '#fafffd', '#c1d2cc', '#38494a', '#576a68', '#d0e0da', '#3f9d8a'],
     glass: '#e1ede9',
   },
-  seftali: {
+  peach: {
+    stored: 'seftali',
     name: L('Peach'),
     r: ['#f1e6df', '#fffaf6', '#d6c5ba', '#54453c', '#725f53', '#e4d5cb', '#e08e6d'],
     glass: '#f0e4dc',
   },
-  kontrast: {
+  contrast: {
+    stored: 'kontrast',
     name: L('High contrast'),
     r: ['#eceef1', '#fff', '#a9aeb8', '#15171b', '#383c44', '#9aa0aa', '#2f6fb3'],
     vars: '--kr:#a8392f;--ma:#2f6fb3',
   },
-  gece: {
+  midnight: {
+    stored: 'gece',
     name: L('Midnight blue'),
     k: 1,
     r: ['#252b38', '#2f3646', '#1a1f29', '#d8deea', '#9aa4b8', '#343c4d', '#7fb0e6'],
   },
-  orman: {
+  forest: {
+    stored: 'orman',
     name: L('Forest'),
     k: 1,
     r: ['#232a26', '#2c3530', '#19201c', '#d6e0d9', '#96a59c', '#313b35', '#8fb996'],
   },
-  kahve: {
+  coffee: {
+    stored: 'kahve',
     name: L('Coffee'),
     k: 1,
     r: ['#2d2723', '#38302b', '#211c19', '#e6dcd3', '#ab9c8f', '#3d342e', '#d08c5e'],
   },
-  grafit: {
+  graphite: {
+    stored: 'grafit',
     name: L('Graphite'),
     k: 1,
     r: ['#1c1d20', '#25272b', '#121315', '#e4e5e8', '#9a9da5', '#2a2c31', '#d6d8dd'],
   },
-  okyanus: {
+  ocean: {
+    stored: 'okyanus',
     name: L('Ocean'),
     k: 1,
     r: ['#1f2b31', '#29373e', '#151e22', '#d5e3e8', '#93a9b1', '#2c3a41', '#5cc0c7'],
   },
-  erik: {
+  plum: {
+    stored: 'erik',
     name: L('Plum'),
     k: 1,
     r: ['#2b2330', '#362c3c', '#1e1822', '#e6dbe9', '#ab9cb1', '#3a3040', '#c58fd6'],
@@ -163,7 +178,8 @@ try {
   document.documentElement.dataset.theme = (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
     ? 'dark'
     : '';
-  document.documentElement.dataset.palet = localStorage.palet || '';
+  const palette = localStorage.palet || ''; // kept in the saved words
+  document.documentElement.dataset.palet = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage.anim || '';
   document.documentElement.dataset.skin = localStorage.skin || '';
 } catch {}

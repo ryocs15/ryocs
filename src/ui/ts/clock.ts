@@ -77,7 +77,7 @@ export function tick() {
   setText('#gun', d.toLocaleDateString(LOC, { weekday: 'long' }));
   setText('#tarih', d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' })); // 21.11 / 21/11 / 11/21: the locale's order
   setText('#saat', formatTime(d));
-  if ($('.dial')!.dataset.m === 'dijital')
+  if ($('.dial')!.dataset.m === 'digital')
     $('#dijital').innerHTML =
       (is12h() ? (d.getHours() % 12 || 12) + ':' + pad2(d.getMinutes()) : time24(d)) +
       '<small>' +
@@ -99,7 +99,7 @@ export function tick() {
       drawNews();
     }
   } // once a minute: card extras, news times
-  if (newMinute && S?.theme === 'gunes' && targetTheme() !== K.dataset.palet) themeTransition(); // theme switch at sunrise/sunset (applied on showing too, through tick)
+  if (newMinute && S?.theme === 'sun' && targetTheme() !== K.dataset.palet) themeTransition(); // theme switch at sunrise/sunset (applied on showing too, through tick)
 }
 export const setText = (selector: string, t: string) => {
   const e = $(selector);
@@ -212,7 +212,7 @@ export function alarmWindow() {
 }
 // Clock styles: dial marks are drawn by setting; chosen by right-clicking the clock card
 export const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-export const WIN7_DIALS = new Set(['krom', 'gece', 'ahsap', 'cicek', 'istasyon', 'cam', 'gumus']);
+export const WIN7_DIALS = new Set(['chrome', 'night', 'wood', 'flower', 'station', 'glass', 'silver']);
 // Win7-style dial bodies; gradient ids are prefixed per model so redraws never clash
 export function win7Dial(m: string) {
   const polar = (min: number, r: number) => [
@@ -232,21 +232,21 @@ export function win7Dial(m: string) {
   const twelve = [...Array(12).keys()],
     sixty = [...Array(60).keys()];
   return {
-    krom:
+    chrome:
       `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="42" fill="#fff" stroke="#777" stroke-width=".6"/>` +
       sixty.map((i) => ln(i, i % 5 ? 39 : 36, 40.5, i % 5 ? 0.4 : 1.4, '#333')).join('') +
       twelve.map((i) => T(i, i || 12, 30, '#222', 7, 'Segoe UI')).join(''),
-    gece:
+    night:
       `<circle cx="50" cy="50" r="48" fill="#2b2b2b"/><circle cx="50" cy="50" r="44" fill="#0d0d0d"/>` +
       twelve.map((i) => T(i, i || 12, 35, '#eee', 8, 'Segoe UI')).join('') +
       sixty
         .filter((i) => i % 5)
         .map((i) => ln(i, 41, 42.5, 0.5, '#777'))
         .join(''),
-    ahsap:
+    wood:
       `<defs><radialGradient id="${g(1)}"><stop offset=".7" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a12"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="38" fill="#f3e6c8" stroke="#c9a15a" stroke-width="1.5"/>` +
       twelve.map((i) => T(i, ROMAN[i], 30, '#5a3a1a', 6, 'Georgia')).join(''),
-    cicek:
+    flower:
       `<circle cx="50" cy="50" r="48" fill="#fff6ea" stroke="#e7c9a0" stroke-width="1.5"/>` +
       [...Array(14).keys()]
         .map(
@@ -256,15 +256,15 @@ export function win7Dial(m: string) {
         .join('') +
       `<circle cx="50" cy="50" r="7" fill="#f6c343"/>` +
       twelve.map((i) => T(i, i || 12, 41.5, '#9a6a3a', 6.5, 'Segoe UI')).join(''),
-    istasyon:
+    station:
       `<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50" r="44" fill="#fafafa"/>` +
       sixty.map((i) => ln(i, i % 5 ? 40 : 36, 42, i % 5 ? 0.6 : 2.2, '#000')).join('') +
       twelve.map((i) => T(i, i || 12, 28, '#000', 9, 'Arial Black')).join(''),
-    cam:
+    glass:
       `<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>` +
       twelve.map((i) => ln(i * 5, 36, 41, i % 3 ? 1 : 2.2, '#1f4e75')).join('') +
       `<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
-    gumus:
+    silver:
       `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>` +
       sixty
         .filter((i) => i % 5)
@@ -278,7 +278,7 @@ export function win7Dial(m: string) {
   }[m] as string;
 }
 export function drawDial() {
-  const m = CLOCK_MODELS[setting('clockStyle') as string] ? (setting('clockStyle') as string) : 'sade',
+  const m = CLOCK_MODELS[setting('clockStyle') as string] ? (setting('clockStyle') as string) : 'plain',
     point = (min: number, r: number) =>
       [50 + r * Math.sin((min * Math.PI) / 30), 50 - r * Math.cos((min * Math.PI) / 30)].map((v) => v.toFixed(2)); // dk: 0-59
   const text = (i: number, t: string | number, r = 37) => {
@@ -293,24 +293,24 @@ export function drawDial() {
   const twelve = [...Array(12).keys()],
     four = [0, 3, 6, 9];
   let h = '';
-  if (m === 'sade') h = '<path d="M50 9v5M50 86v5M9 50h5M86 50h5" stroke-width="1"/>';
-  else if (m === 'cizgi')
+  if (m === 'plain') h = '<path d="M50 9v5M50 86v5M9 50h5M86 50h5" stroke-width="1"/>';
+  else if (m === 'ticks')
     for (let i = 0; i < 60; i++) h += i % 5 ? tickLine(i, 42, 44.5, 0.5) : tickLine(i, 38, 44.5, 1.6);
-  else if (m === 'nokta')
+  else if (m === 'dots')
     h = twelve
       .map((i) => {
         const [x, y] = point(i * 5, 41);
         return `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 2}"/>`;
       })
       .join('');
-  else if (m === 'rakam') h = twelve.map((i) => text(i, i || 12)).join('');
-  else if (m === 'klasik') {
+  else if (m === 'numbers') h = twelve.map((i) => text(i, i || 12)).join('');
+  else if (m === 'classic') {
     for (let i = 0; i < 60; i++) h += tickLine(i, i % 5 ? 43 : 41, 45, i % 5 ? 0.4 : 1.2);
     h += twelve.map((i) => text(i, i || 12, 34)).join('');
-  } else if (m === 'dort')
+  } else if (m === 'fourNumbers')
     h = twelve.map((i) => (four.includes(i) ? text(i, i || 12) : tickLine(i * 5, 40, 43, 1))).join('');
-  else if (m === 'romen') h = twelve.map((i) => text(i, ROMAN[i])).join('');
-  else if (m === 'romenDort')
+  else if (m === 'roman') h = twelve.map((i) => text(i, ROMAN[i])).join('');
+  else if (m === 'romanFour')
     h = twelve
       .map((i) =>
         four.includes(i)
@@ -321,7 +321,7 @@ export function drawDial() {
   const w7 = WIN7_DIALS.has(m),
     y = $('#yuz');
   y.innerHTML = w7 ? win7Dial(m) : h;
-  y.setAttribute('class', w7 ? '' : 'tk' + (m.startsWith('romen') ? ' romen' : ''));
+  y.setAttribute('class', w7 ? '' : 'tk' + (m.startsWith('roman') ? ' romen' : ''));
   const d = $('.dial')!;
   d.dataset.m = m;
   d.classList.toggle('w7', w7);
@@ -342,7 +342,7 @@ export const menuGroup = (b: string, ...o: (MenuEntry | false | undefined | null
   return o.length > 1 ? [null, b, ...(o as MenuEntry[])] : o.length ? [null, ...(o as MenuEntry[])] : [];
 };
 export function clockMenu(x: number, y: number) {
-  const m = CLOCK_MODELS[setting('clockStyle') as string] ? (setting('clockStyle') as string) : 'sade',
+  const m = CLOCK_MODELS[setting('clockStyle') as string] ? (setting('clockStyle') as string) : 'plain',
     pick = (k: 'clockStyle' | 'secondHand', v: string | boolean) => () => {
       (S.settings as Record<typeof k, unknown>)[k] = v;
       drawDial();

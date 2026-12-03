@@ -94,6 +94,11 @@ const keysOf = (text:any, start:any) => { const i = text.indexOf(start); assert(
 const found = (text:any, re:any) => [...text.matchAll(re)].flatMap((m:any) => m.slice(1)).filter((w:any) => w);
 const choices = (id:any) => found(html.match(new RegExp(`id="${id}"[\\s\\S]*?</(?:div|select)>`))[0], /(?:data-v|value)="(\w*)"/g);
 const opt = code['cardoptions.ts'];
+const themes = new Function('L', 'return ' + code['boot.ts'].match(/var THEMES = (\{[\s\S]*?\n\});/)[1])((x:any) => x);
+assert.deepStrictEqual(Object.fromEntries(Object.entries(themes).filter(([k]) => k).map(([k, t]:any) => [t.stored ?? k, k])), Object.fromEntries(Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k))), 'the saved names in boot.ts');
+// the splash reads localStorage.palet before anything else; it holds the saved word, as 1.2.5 writes it
+const bootPalette = (palet:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('THEMES', 'localStorage', 'document', code['boot.ts'].match(/const palette = [\s\S]*?palette;\n/)![0])(themes, { palet }, document); return document.documentElement.dataset.palet; };
+for (const [o, en] of [...Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k)), ['', ''], ['unknown', 'unknown'], [undefined, '']] as any) assert.strictEqual(bootPalette(o), en, 'theme on the splash: ' + o);
 const used:Record<string, { old:string[]; now:string[]; files:string[] }> = {
   repeat: { old: ['gun', 'isgunu', 'hafta', 'ay'], now: [...keysOf(code['core.ts'], 'const REPEATS = '), ...found(all, /repeat === "(\w+)"/g)].filter((w) => !['track', 'context'].includes(w)), files: ['core.ts', 'taskdates.ts', 'tasks.ts'] },
   calendarView: { old: ['ay', 'hafta'], now: [...choices('gor'), ...keysOf(opt, '{ month: '), ...found(code['calendar.ts'], /calendarView (?:=|===) "(\w+)"/g), ...found(code['load.ts'], /alendarView"?\)? ?(?:===|\() ?"(\w+)"/g)], files: ['load.ts'] },
@@ -104,6 +109,9 @@ const used:Record<string, { old:string[]; now:string[]; files:string[] }> = {
   rateType: { old: ['al', 'ef'], now: [...found(opt, /\["rateType"[^\]]*?(\w+): L\("Buying"\), (\w+):/g), ...found(code['currency.ts'], /rateKind === "(\w+)"/g)], files: ['currency.ts', 'cardoptions.ts'] },
   goldUnit: { old: ['gram', 'ons'], now: [...found(opt, /\["goldUnit"[^\]]*?\{ (\w+): "Gram", (\w+):/g), ...found(opt, /DEFAULT_GOLD_UNIT = .*\? "(\w+)" : "(\w+)"/g), ...found(code['currency.ts'], /=== "gram" \? "(\w+)" : "(\w+)"/g)], files: [] },
   shortcut: { old: ['yok'], now: [...found(code['settings.ts'], /option value="(\w+)">\$\{L\("Off"\)|indexOf\([^)]*\)\) : "(\w+)"|setting\("shortcut"\) === "(\w+)"/g), ...found(code['setup.ts'], /v === "(\w+)" \? /g)], files: ['settings.ts', 'setup.ts'] },
+  background: { old: ['yok', 'isik', 'kabarcik', 'serit', 'aurora', 'geometri', 'dalga', 'yildiz', 'bokeh', 'lav', 'kar', 'ates', 'rastgele'], now: [...choices('aArka'), ...found(css, /\[data-arka='(\w+)'\]/g), ...found(code['background.ts'].match(/BACKGROUNDS = \[([\s\S]*?)\]/)[1], /"(\w+)"/g), ...found(all, /"background"\) === "(\w+)"|"background"\) \|\| "(\w+)"/g)], files: ['background.ts', 'theme.ts'] },
+  clockStyle: { old: ['sade', 'cizgi', 'nokta', 'rakam', 'klasik', 'dort', 'romen', 'romenDort', 'minimal', 'dijital', 'krom', 'gece', 'ahsap', 'cicek', 'istasyon', 'cam', 'gumus'], now: [...keysOf(opt, 'const CLOCK_MODELS = '), ...found(css, /\.dial\[data-m='(\w+)'\]/g), ...found(code['clock.ts'].match(/WIN7_DIALS = [^(]*\(\[([\s\S]*?)\]/)[1], /"(\w+)"/g), ...found(code['clock.ts'], /\bm === "(\w+)"|dataset\.m === "(\w+)"|clockStyle"\) : "(\w+)"/g)], files: ['clock.ts', 'cardoptions.ts'] },
+  theme: { old: ['dark', 'kum', 'buz', 'adacayi', 'lavanta', 'gul', 'nane', 'seftali', 'kontrast', 'gece', 'orman', 'kahve', 'grafit', 'okyanus', 'erik', 'auto', 'gunes'], now: [...Object.keys(themes), ...choices('aOto'), ...found(all, /\bt !== "(\w+)" && t !== "(\w+)"|theme === "(\w+)"|\["(auto)", "(\w+)"\]\.includes/g)].filter((w) => w), files: ['theme.ts', 'settings.ts'] },
 };
 assert.deepStrictEqual(Object.keys(VALUES).sort(), Object.keys(used).sort());
 for (const [f, u] of Object.entries(used)) {
@@ -115,7 +123,8 @@ for (const [f, u] of Object.entries(used)) {
 // each field of the saved format that has such words, through load and save (types.ts cannot show a missing table)
 const inField:[string, (w:string) => any, (p:any) => any][] = [
   ['repeat', (w) => ({ todos: [{ t: 'a', tek: w }] }), (p) => p.todos[0].repeat],
-  ...([['calendarView', 'gorunum', 'calendarView'], ['weekStart', 'haftaBasi', 'weekStart'], ['holidays', 'tatil', 'holidays'], ['size', 'uygBoyut', 'appSize'], ['size', 'notYazi', 'noteSize'], ['cardHeight', 'kartYuk', 'cardHeight'], ['rateType', 'kurTur', 'rateType'], ['goldUnit', 'altinBirim', 'goldUnit'], ['shortcut', 'kisayol', 'shortcut']] as const).map(([t, st, en]):[string, (w:string) => any, (p:any) => any] => [t, (w) => ({ ayar: { [st]: w } }), (p) => p.settings[en]]),
+  ...([['calendarView', 'gorunum', 'calendarView'], ['weekStart', 'haftaBasi', 'weekStart'], ['holidays', 'tatil', 'holidays'], ['size', 'uygBoyut', 'appSize'], ['size', 'notYazi', 'noteSize'], ['cardHeight', 'kartYuk', 'cardHeight'], ['rateType', 'kurTur', 'rateType'], ['goldUnit', 'altinBirim', 'goldUnit'], ['shortcut', 'kisayol', 'shortcut'], ['background', 'arka', 'background'], ['clockStyle', 'saatModel', 'clockStyle'], ['theme', 'temaGunduz', 'dayTheme'], ['theme', 'temaGece', 'nightTheme']] as const).map(([t, st, en]):[string, (w:string) => any, (p:any) => any] => [t, (w) => ({ ayar: { [st]: w } }), (p) => p.settings[en]]),
+  ['theme', (w) => ({ tema: w }), (p) => p.theme],
   ['goldUnit', (w) => ({ ayar: { kurAlarm: { XAU: { u: w } } } }), (p) => p.settings.rateAlarms.XAU.unit],
 ];
 for (const [t, make, get] of inField) for (const [o, en] of Object.entries(VALUES[t])) {

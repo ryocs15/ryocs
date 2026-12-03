@@ -38,7 +38,10 @@ declare const L: (en: string) => string;
 declare const Ln: (en: string, n: number, en1?: string) => string;
 declare const Lf: (en: string, ...a: (string | number | null | undefined)[]) => string;
 declare const pct: (x: number | string) => string;
-declare const THEMES: Record<string, { name: string; k?: number; r: string[]; glass?: string; vars?: string }>;
+declare const THEMES: Record<
+  string,
+  { stored?: string; name: string; k?: number; r: string[]; glass?: string; vars?: string }
+>;
 declare const greetName: (s: string, a: string | undefined) => string;
 declare function greeting(n: Date, d?: { sunrise?: string[]; sunset?: string[] } | null): string;
 declare const savedSun: () => any; // JSON.parse of localStorage.gunes
