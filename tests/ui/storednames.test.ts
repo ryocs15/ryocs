@@ -224,6 +224,7 @@ esit(
 );
 dogru('reminder sent', out.todos[4].n === true);
 esit('habit', last(out.aliskanlik).ad, 'New habit');
+dogru('habit day clicked', Object.keys(out.aliskanlik[0].g).length !== 2); // the fixture has 2 days; the click adds or removes one
 esit('note', [last(out.notlar).metin, out.notlar[0].ad, typeof last(out.notlar).t], ['typed', 'New name', 'number']);
 esit('link', out.links, [
   { a: 'New link', u: 'https://example.org' },

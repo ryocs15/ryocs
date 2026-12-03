@@ -351,7 +351,7 @@ export function initTasks() {
       const [i, j] = ai.split(':');
       return toggleSubtask(+i, +j);
     }
-    const { i, x, h, gun: day } = (e.target as HTMLElement).dataset;
+    const { i, x, h, day } = (e.target as HTMLElement).dataset;
     if (day !== undefined) {
       const a = S.habits[h as unknown as number];
       a.days = a.days || {};

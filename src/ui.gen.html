@@ -6388,7 +6388,7 @@ const savedSun = () => {
         const [i2, j] = ai.split(":");
         return toggleSubtask(+i2, +j);
       }
-      const { i, x, h, gun: day } = e.target.dataset;
+      const { i, x, h, day } = e.target.dataset;
       if (day !== void 0) {
         const a = S.habits[h];
         a.days = a.days || {};
