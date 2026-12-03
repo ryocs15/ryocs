@@ -23,55 +23,55 @@ R.S.alarmlar = [
   { s: '10:00', ad: 'kapalı', acik: false },
 ];
 // the first minute seen does not ring (RYOCS started at 07:30)
-R.set({ alarmSon: 0 });
-R.alarmBak(an(7, 30));
+R.set({ alarmsCheckedTo: 0 });
+R.checkAlarms(an(7, 30));
 esit('start minute: no ring', bild.length, 0);
-R.alarmBak(an(7, 31));
-R.alarmBak(an(9, 0));
+R.checkAlarms(an(7, 31));
+R.checkAlarms(an(9, 0));
 esit(
   'one-time alarm rings once and turns off',
   [bild.map((b: any) => b.text), R.S.alarmlar[1].acik],
   [['Toplantı'], false],
 );
-R.alarmBak(an(9, 0));
+R.checkAlarms(an(9, 0));
 esit('same minute again: no second ring', bild.length, 1);
-R.alarmBak(an(10, 0));
+R.checkAlarms(an(10, 0));
 esit('switched-off alarm: silent', bild.length, 1);
-R.set({ alarmSon: +an(7, 29) });
-R.alarmBak(an(7, 30));
+R.set({ alarmsCheckedTo: +an(7, 29) });
+R.checkAlarms(an(7, 30));
 esit('daily alarm rings, stays on', [bild.at(-1)?.text, R.S.alarmlar[0].acik], ['Kalk', true]);
 // do-not-disturb during focus does not hold an alarm
 R.S.ayar.rahatsiz = true;
 R.set({ focusRound: { mod: 'calisma', kalan: 600, bitis: Date.now() + 6e5 } });
 bild.length = 0;
-R.set({ alarmSon: +an(7, 29) });
-R.alarmBak(an(7, 30));
+R.set({ alarmsCheckedTo: +an(7, 29) });
+R.checkAlarms(an(7, 30));
 esit('rings during focus', bild.length, 1);
 R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
 // asleep 07:00–08:00: the 07:30 alarm rings on waking, marked as missed; a gap over 3 h rings nothing late
 bild.length = 0;
-R.set({ alarmSon: +an(7, 0) });
-R.alarmBak(an(8, 0));
+R.set({ alarmsCheckedTo: +an(7, 0) });
+R.checkAlarms(an(8, 0));
 esit(
   'missed while asleep',
   bild.map((b: any) => [b.title, b.text]),
   [['Alarm · 07:30', 'Kalk (kaçırıldı: bilgisayar uykudaydı)']],
 );
 bild.length = 0;
-R.set({ alarmSon: +an(2, 0) });
-R.alarmBak(an(8, 0));
+R.set({ alarmsCheckedTo: +an(2, 0) });
+R.checkAlarms(an(8, 0));
 esit('long gap: nothing late', bild.length, 0);
-R.alarmBak(an(7, 0));
+R.checkAlarms(an(7, 0));
 esit('clock moved back: nothing', bild.length, 0);
 // next alarm line: only active and valid ones
-R.alarmBilgi();
+R.drawAlarmInfo();
 esit('next alarm', [q('#sAlarm').hidden, q('#sAlarm').textContent.startsWith('⏰ ')], [false, true]);
 R.S.alarmlar = [];
-R.alarmBilgi();
+R.drawAlarmInfo();
 esit('no alarms: line hidden', q('#sAlarm').hidden, true);
 // the alarm window adds one
-R.set({ sor: async () => ['06:45', 'Koşu', 'her'] });
-R.alarmPencere();
+R.set({ askForm: async () => ['06:45', 'Koşu', 'her'] });
+R.alarmWindow();
 await bek(50);
 q('#sor [data-ae]').click();
 await bek(80);

@@ -1,6 +1,6 @@
 import { sendTitleColor } from './titlebar';
 import { K, dayStr } from './core';
-import { saatYuz } from './clock';
+import { drawDial } from './clock';
 import { weatherData } from './weather';
 import { setting, S } from './state';
 import { pickBackground } from './background';
@@ -57,7 +57,7 @@ export function applySettings() {
     localStorage.anim = K.dataset.anim;
     localStorage.skin = K.dataset.skin;
   } catch {}
-  saatYuz();
+  drawDial();
   sendTitleColor(); // the window's title bar follows the theme too
 }
 // Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)

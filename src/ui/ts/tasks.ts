@@ -16,8 +16,8 @@ import {
   localIso,
 } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { grup, kartAltMenu } from './clock';
+import { askForm } from './dialog';
+import { group, cardSubmenu } from './clock';
 import { weekBars, setHtml } from './extras';
 import { setting, S, searchText, matchesSearch, save } from './state';
 import { parseTask, nextTime } from './taskdates';
@@ -215,7 +215,7 @@ export function moveTask(a: number, b: number) {
 }
 export async function editTask(i: number) {
   const t = S.todos[i],
-    v = await sor(L('Edit task'), [
+    v = await askForm(L('Edit task'), [
       { ad: L('Task'), v: t.t, zorunlu: 1 },
       { ad: L('Reminder time (optional)'), tip: 'datetime-local', v: t.due },
       { ad: L('Priority'), secenek: Object.fromEntries(PRIORITIES.map((p, k) => [k, p.ad])), v: t.p || 0 },
@@ -264,7 +264,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
     [L('Add subtask…'), () => addSubtask(i)],
     null,
     [L('Priority'), PRIORITIES.map((p, k) => [p.ad, setPriority(k), (t.p || 0) === k ? 'sec' : ''])],
-    ...grup(
+    ...group(
       L('Reminder'),
       t.due && !t.d && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
       t.due && !t.d && [L('Snooze until tomorrow'), () => snooze(t, 'yarin')],
@@ -279,7 +279,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
         },
       ],
     ),
-    ...grup(
+    ...group(
       L('Order'),
       i > 0 && [L('Move up'), () => moveTask(i, i - 1)],
       i < S.todos.length - 1 && [L('Move down'), () => moveTask(i, i + 1)],
@@ -287,7 +287,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
     null,
     [L('Delete'), () => deleteTask(i), 'teh'],
     null,
-    kartAltMenu('gorevler'),
+    cardSubmenu('gorevler'),
   ]);
 };
 // Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again

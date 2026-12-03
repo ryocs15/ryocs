@@ -19,7 +19,7 @@ R.saveStopwatch();
 R.drawFreeTimer();
 esit('nothing running: clock line empty', q('#saatSay').textContent, '');
 // started from the clock card's menu
-R.saatMenu(10, 10);
+R.clockMenu(10, 10);
 await bek(20);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Sayaç başlat…').click();
 await bek(60);
@@ -63,7 +63,8 @@ await bek(1100);
 dogru('resumed', R.stopwatchMs() > m1 + 900);
 dogru(
   'menu offers stop',
-  (R.saatMenu(10, 10), [...q('#menu').querySelectorAll('button')].some((b) => b.textContent === 'Kronometreyi durdur')),
+  (R.clockMenu(10, 10),
+  [...q('#menu').querySelectorAll('button')].some((b) => b.textContent === 'Kronometreyi durdur')),
 );
 q('#menu').hidePopover();
 q('#saatSay [data-ss="krx"]').click();

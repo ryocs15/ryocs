@@ -1,7 +1,7 @@
 import { $, DAYS_SHORT, ICONS, SVG, api, connectPrompt, esc, dayStr, saveCache, formatTime, toast } from './core';
-import { alarmPencere } from './clock';
+import { alarmWindow } from './clock';
 import { holidayId } from './cardoptions';
-import { ileriAl } from './topbar';
+import { fetchUpcoming } from './topbar';
 import { weekNumber, drawCalendarExtra } from './extras';
 import { setting, S, save } from './state';
 import { drawCalendarSettings } from './settings';
@@ -11,18 +11,18 @@ import { eventDetails, drawEventForm } from './eventdialog';
 import { setters } from './test';
 import type { CalData, CalEvent, CalInfo, DateN, Reply } from './types';
 // Opens the event's month in the calendar and shows its details
-export async function etkinlikAc(e: CalEvent) {
-  ref = zaman(e);
-  ref.setHours(0, 0, 0, 0);
-  secili = null;
-  await takvim();
-  const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);
+export async function openEvent(e: CalEvent) {
+  viewDate = eventStart(e);
+  viewDate.setHours(0, 0, 0, 0);
+  selectedDate = null;
+  await loadCalendar();
+  const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
   if (i >= 0) eventDetails(i);
 }
 
 // Calendar (month / week view)
 // First day of the week: S.ayar.haftaBasi 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
-export const OTO_HB = (() => {
+export const AUTO_WEEK_START = (() => {
   try {
     const l = new Intl.Locale(LOC) as Intl.Locale & {
         getWeekInfo?: () => { firstDay: number };
@@ -34,47 +34,47 @@ export const OTO_HB = (() => {
     return 1;
   }
 })();
-export const HB = () => {
+export const weekStart = () => {
   const v = setting('haftaBasi');
-  return v === 'paz' ? 0 : v === 'pzt' ? 1 : OTO_HB;
+  return v === 'paz' ? 0 : v === 'pzt' ? 1 : AUTO_WEEK_START;
 };
-export const GUN = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + HB()) % 7]); // column titles, in week order
-export const sutun = (d: Date) => (d.getDay() - HB() + 7) % 7; // column of a day in a week row
-export let ref = new Date();
-ref.setHours(0, 0, 0, 0);
-export let gorunum = 'ay',
-  evler: CalEvent[] = [],
-  secili: Date | null = null,
-  gBagli = false;
-export const setGorunum = (v: string) => {
-    gorunum = v;
+export const weekdayNames = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + weekStart()) % 7]); // column titles, in week order
+export const columnOf = (d: Date) => (d.getDay() - weekStart() + 7) % 7; // column of a day in a week row
+export let viewDate = new Date();
+viewDate.setHours(0, 0, 0, 0);
+export let calendarView = 'ay',
+  events: CalEvent[] = [],
+  selectedDate: Date | null = null,
+  googleConnected = false;
+export const setCalendarView = (v: string) => {
+    calendarView = v;
   },
-  setSecili = (v: Date | null) => {
-    secili = v;
+  setSelectedDate = (v: Date | null) => {
+    selectedDate = v;
   }; // other modules assign through these (an imported binding is read-only)
-export const zaman = (e: CalEvent) => new Date(e.start.dateTime || e.start.date + 'T00:00') as DateN,
-  evGun = (e: CalEvent) => dayStr(zaman(e));
-export function gunleri(e: CalEvent) {
-  const d: Date = zaman(e);
+export const eventStart = (e: CalEvent) => new Date(e.start.dateTime || e.start.date + 'T00:00') as DateN,
+  eventDay = (e: CalEvent) => dayStr(eventStart(e));
+export function eventDays(e: CalEvent) {
+  const d: Date = eventStart(e);
   d.setHours(0, 0, 0, 0);
-  let son = e.end?.date
+  let end = e.end?.date
     ? new Date(e.end.date + 'T00:00')
     : e.end?.dateTime
       ? new Date(+new Date(e.end.dateTime) - 1)
       : null; // -1 ms: ending at 00:00 is not on the next day
-  if (son && e.end!.date) son.setDate(son.getDate() - 1); // all day: the end date is exclusive
+  if (end && e.end!.date) end.setDate(end.getDate() - 1); // all day: the end date is exclusive
   const g = [dayStr(d)];
-  for (let n = 0; son && n < 62; n++) {
+  for (let n = 0; end && n < 62; n++) {
     d.setDate(d.getDate() + 1);
-    if (d > son) break;
+    if (d > end) break;
     g.push(dayStr(d));
   }
   return g;
 }
-export const evGunde = (e: CalEvent, t: string) => gunleri(e).includes(t);
+export const eventOnDay = (e: CalEvent, t: string) => eventDays(e).includes(t);
 // same month: "4–13 Jan"; different months: "26 Mar – 3 Apr" (so it does not crowd the title on a narrow row)
-export const aralikYazi = (e: CalEvent) => {
-  const g = gunleri(e),
+export const timeRangeText = (e: CalEvent) => {
+  const g = eventDays(e),
     [a, b] = [g[0], g.at(-1)].map((d) => new Date(d + 'T00:00')),
     k = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
   return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
@@ -82,100 +82,100 @@ export const aralikYazi = (e: CalEvent) => {
     : k(a) + ' – ' + k(b);
 };
 // an ongoing period in the list: days left says more than the date range
-export const surecYazi = (e: CalEvent) => {
-  const g = gunleri(e),
+export const progressText = (e: CalEvent) => {
+  const g = eventDays(e),
     b = g.indexOf(dayStr(new Date()));
   return b < 0
-    ? aralikYazi(e)
+    ? timeRangeText(e)
     : b === g.length - 1
       ? L('last day')
       : L('to the end ') + (g.length - 1 - b) + Ln(' days', g.length - 1 - b, ' day');
 };
-export let takvimler: CalInfo[] = [],
-  eksikIzin = false;
-export let takvimDenendi = false; // a calendar fetch has finished: the morning summary waits for it
-export const setTakvimDenendi = (v: boolean) => {
-  takvimDenendi = v;
+export let calendars: CalInfo[] = [],
+  missingPermission = false;
+export let calendarTried = false; // a calendar fetch has finished: the morning summary waits for it
+export const setCalendarTried = (v: boolean) => {
+  calendarTried = v;
 }; // other modules assign through these (an imported binding is read-only)
 // If the user has not chosen: while the regional holiday calendar is present, holiday calendars in other languages should not repeat the same days
 // Holiday calendar by language/region (Google's public holiday calendars); other holiday calendars are hidden unless the user picks
 
-export const gizliT = (): string[] => {
+export const hiddenCalendars = (): string[] => {
   if (setting('gizliTakvim')) return setting('gizliTakvim') as string[];
   const t = holidayId();
-  return takvimler.some((x) => x.id === t)
-    ? takvimler.filter((x) => x.id.includes('#holiday') && x.id !== t).map((x) => x.id)
+  return calendars.some((x) => x.id === t)
+    ? calendars.filter((x) => x.id.includes('#holiday') && x.id !== t).map((x) => x.id)
     : [];
 };
 // Icon + title; age / anniversary year for birthdays and anniversaries added in RYOCS
-export function etkAd(e: CalEvent) {
+export function eventName(e: CalEvent) {
   const t = eventKind(e),
     y = +(e.extendedProperties?.private?.yil as string),
-    yil = zaman(e).getFullYear();
-  const sm = eventIcon(e);
-  let s = (sm ? sm + ' ' : '') + (e.summary || L('(untitled)'));
-  if (y && y < yil)
+    year = eventStart(e).getFullYear();
+  const icon = eventIcon(e);
+  let s = (icon ? icon + ' ' : '') + (e.summary || L('(untitled)'));
+  if (y && y < year)
     s +=
       t === 'dogum'
-        ? ` · ${yil - y}${Ln(' years old', yil - y, ' year old')}`
+        ? ` · ${year - y}${Ln(' years old', year - y, ' year old')}`
         : t === 'yildonumu'
-          ? ` · ${yil - y}${L('. year')}`
+          ? ` · ${year - y}${L('. year')}`
           : '';
   return s;
 }
-export function aralik(r = ref) {
-  if (gorunum === 'ay') {
-    const bas = new Date(r.getFullYear(), r.getMonth(), 1);
+export function viewRange(r = viewDate) {
+  if (calendarView === 'ay') {
+    const start = new Date(r.getFullYear(), r.getMonth(), 1);
     return {
-      bas,
+      bas: start,
       son: new Date(r.getFullYear(), r.getMonth() + 1, 1),
-      baslik: bas.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }),
+      baslik: start.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }),
     };
   }
-  const bas = new Date(r);
-  bas.setDate(bas.getDate() - sutun(bas));
-  const son = new Date(bas);
-  son.setDate(son.getDate() + 7);
-  const sg = new Date(son);
-  sg.setDate(sg.getDate() - 1);
-  const ay = (d: Date) => d.toLocaleDateString(LOC, { month: 'long' });
+  const start = new Date(r);
+  start.setDate(start.getDate() - columnOf(start));
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+  const lastDay = new Date(end);
+  lastDay.setDate(lastDay.getDate() - 1);
+  const monthName = (d: Date) => d.toLocaleDateString(LOC, { month: 'long' });
   return {
-    bas,
-    son,
+    bas: start,
+    son: end,
     baslik:
-      bas.getMonth() === sg.getMonth()
-        ? `${bas.getDate()} – ${sg.getDate()} ${ay(sg)} ${sg.getFullYear()}`
-        : `${bas.getDate()} ${ay(bas)} – ${sg.getDate()} ${ay(sg)} ${sg.getFullYear()}`,
+      start.getMonth() === lastDay.getMonth()
+        ? `${start.getDate()} – ${lastDay.getDate()} ${monthName(lastDay)} ${lastDay.getFullYear()}`
+        : `${start.getDate()} ${monthName(start)} – ${lastDay.getDate()} ${monthName(lastDay)} ${lastDay.getFullYear()}`,
   };
 }
-export const kaydir = (r: Date, n: number) => {
-  if (gorunum === 'ay') {
+export const shiftDate = (r: Date, n: number) => {
+  if (calendarView === 'ay') {
     r.setDate(1);
     r.setMonth(r.getMonth() + n);
   } else r.setDate(r.getDate() + 7 * n);
   return r;
 };
-export function izgara() {
-  const { bas } = aralik(),
-    bugun = dayStr(new Date()),
-    sec = secili && dayStr(secili),
+export function drawGrid() {
+  const { bas: start } = viewRange(),
+    today = dayStr(new Date()),
+    selected = selectedDate && dayStr(selectedDate),
     g = $('#grid');
   for (const b of $('#gor').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', b.dataset.v === gorunum);
-  g.classList.toggle('hafta', gorunum === 'hafta');
-  if (gorunum === 'hafta') {
-    g.innerHTML = GUN()
-      .map((ad, k) => {
-        const d = new Date(bas);
+    b.setAttribute('aria-pressed', b.dataset.v === calendarView);
+  g.classList.toggle('hafta', calendarView === 'hafta');
+  if (calendarView === 'hafta') {
+    g.innerHTML = weekdayNames()
+      .map((dayName, k) => {
+        const d = new Date(start);
         d.setDate(d.getDate() + k);
         const t = dayStr(d);
         return (
-          `<div class="hg"><button data-t="${t}" class="${t === bugun ? 'today ' : ''}${t === sec ? 'sec' : ''}" aria-label="${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}"><i>${ad}</i><b>${d.getDate()}</b></button>` +
-          evler
+          `<div class="hg"><button data-t="${t}" class="${t === today ? 'today ' : ''}${t === selected ? 'sec' : ''}" aria-label="${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}"><i>${dayName}</i><b>${d.getDate()}</b></button>` +
+          events
             .map((e, i) =>
-              !evGunde(e, t)
+              !eventOnDay(e, t)
                 ? ''
-                : `<button class="ec" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(etkAd(e))}">${e.start.dateTime ? formatTime(zaman(e)) + ' ' : ''}${esc(etkAd(e))}</button>`,
+                : `<button class="ec" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(eventName(e))}">${e.start.dateTime ? formatTime(eventStart(e)) + ' ' : ''}${esc(eventName(e))}</button>`,
             )
             .join('') +
           '</div>'
@@ -184,158 +184,163 @@ export function izgara() {
       .join('');
     return;
   }
-  const y = bas.getFullYear(),
-    m = bas.getMonth(),
-    bos = sutun(bas),
-    gun = new Date(y, m + 1, 0).getDate(),
-    gunEv: Record<string, [CalEvent, number][]> = {};
-  evler.forEach((e, i) => {
-    for (const g of gunleri(e)) (gunEv[g] ??= []).push([e, i]);
+  const y = start.getFullYear(),
+    m = start.getMonth(),
+    blank = columnOf(start),
+    dayCount = new Date(y, m + 1, 0).getDate(),
+    byDay: Record<string, [CalEvent, number][]> = {};
+  events.forEach((e, i) => {
+    for (const g of eventDays(e)) (byDay[g] ??= []).push([e, i]);
   });
   let h =
-    GUN()
+    weekdayNames()
       .map((g) => `<i>${g}</i>`)
-      .join('') + '<span></span>'.repeat(bos);
-  for (let k = 1; k <= gun; k++) {
+      .join('') + '<span></span>'.repeat(blank);
+  for (let k = 1; k <= dayCount; k++) {
     const t = dayStr(new Date(y, m, k)),
-      ev = gunEv[t] || [],
-      sut = (bos + k - 1) % 7;
-    const tekler = ev.filter(([e]) => gunleri(e).length === 1),
-      bant = ev.find(([e]) => gunleri(e).length > 1)?.[0];
-    const nk = tekler.length
+      dayEvents = byDay[t] || [],
+      col = (blank + k - 1) % 7;
+    const singleDay = dayEvents.filter(([e]) => eventDays(e).length === 1),
+      band = dayEvents.find(([e]) => eventDays(e).length > 1)?.[0];
+    const dots = singleDay.length
       ? '<span class="nk">' +
-        [...new Set(tekler.map(([e]) => eventColor(e)))]
+        [...new Set(singleDay.map(([e]) => eventColor(e)))]
           .slice(0, 3)
           .map((c) => `<span style="--c:${c}"></span>`)
           .join('') +
         '</span>'
       : '';
-    let sinif = (t === bugun ? 'today ' : '') + (t === sec ? 'sec ' : '') + (ev.length ? 'ev ' : ''),
-      stil = '',
-      etiket = '';
-    if (bant) {
-      const g = gunleri(bant),
-        bb = g[0] === t,
-        bs = g.at(-1) === t;
-      sinif += 'bant ' + (bb ? 'bb ' : '') + (bs ? 'bs ' : '') + (sut === 0 ? 'sb ' : '') + (sut === 6 ? 'ss' : '');
-      stil = ` style="--bc:${eventColor(bant)}"`;
-      if (!tekler.length && (bb || bs) && g.length > 1) {
-        sinif += ' et';
-        etiket = bb ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
+    let cls = (t === today ? 'today ' : '') + (t === selected ? 'sec ' : '') + (dayEvents.length ? 'ev ' : ''),
+      style = '',
+      label = '';
+    if (band) {
+      const g = eventDays(band),
+        bandStart = g[0] === t,
+        bandEnd = g.at(-1) === t;
+      cls +=
+        'bant ' +
+        (bandStart ? 'bb ' : '') +
+        (bandEnd ? 'bs ' : '') +
+        (col === 0 ? 'sb ' : '') +
+        (col === 6 ? 'ss' : '');
+      style = ` style="--bc:${eventColor(band)}"`;
+      if (!singleDay.length && (bandStart || bandEnd) && g.length > 1) {
+        cls += ' et';
+        label = bandStart ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
       } // ends of the period
     }
     // on a wide card: week number at the start of a row, the first event's name in the cell (shown via CSS)
-    const hf =
-        sut === 0 || k === 1
-          ? ` data-hf="${weekNumber(new Date(y, m, k + ((sut === 0 && !HB()) as unknown as number)))}"`
+    const weekCell =
+        col === 0 || k === 1
+          ? ` data-hf="${weekNumber(new Date(y, m, k + ((col === 0 && !weekStart()) as unknown as number)))}"`
           : '',
-      ad =
-        tekler[0] && !etiket
-          ? `<em>${esc(etkAd(tekler[0][0]))}${tekler.length > 1 ? ' +' + (tekler.length - 1) : ''}</em>`
+      dayName =
+        singleDay[0] && !label
+          ? `<em>${esc(eventName(singleDay[0][0]))}${singleDay.length > 1 ? ' +' + (singleDay.length - 1) : ''}</em>`
           : '';
-    h += `<button data-t="${t}"${hf} class="${sinif.trim()}"${stil}${ev.length ? ` title="${esc(ev.map(([e]) => etkAd(e) + (gunleri(e).length > 1 ? ' (' + aralikYazi(e) + ')' : '')).join('\n'))}"` : ''} aria-label="${k} ${$('#ayad').textContent}${ev.length ? ', ' + ev.length + Ln(' events', ev.length, ' event') : ''}">${k}${ad}${nk}${etiket}</button>`;
+    h += `<button data-t="${t}"${weekCell} class="${cls.trim()}"${style}${dayEvents.length ? ` title="${esc(dayEvents.map(([e]) => eventName(e) + (eventDays(e).length > 1 ? ' (' + timeRangeText(e) + ')' : '')).join('\n'))}"` : ''} aria-label="${k} ${$('#ayad').textContent}${dayEvents.length ? ', ' + dayEvents.length + Ln(' events', dayEvents.length, ' event') : ''}">${k}${dayName}${dots}${label}</button>`;
   }
   g.innerHTML = h;
 }
 // Calendar cache: a known period is drawn at once while navigating and refreshed in the background if older than 1 minute.
 // Recent periods are kept on disk too: at startup and on a slow network the calendar shows without waiting (t:0 = refresh now)
-export const tCache = new Map<string, { t: number; r: Reply<CalData> }>(),
-  tAnahtar = (b: Date, s: Date) => b.getTime() + '|' + s.getTime();
-export const tSakla = () => saveCache();
-export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
-  const k = tAnahtar(bas, son),
-    c = tCache.get(k);
-  if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
-  const r = await api('/api/calendar', { min: bas.toISOString(), max: son.toISOString(), holidays: holidayId() });
+export const calendarCache = new Map<string, { t: number; r: Reply<CalData> }>(),
+  rangeKey = (b: Date, s: Date) => b.getTime() + '|' + s.getTime();
+export const saveCalendarCache = () => saveCache();
+export async function fetchCalendar(start: Date, end: Date, force?: boolean) {
+  const k = rangeKey(start, end),
+    c = calendarCache.get(k);
+  if (c && !force && Date.now() - c.t < 6e4) return c.r;
+  const r = await api('/api/calendar', { min: start.toISOString(), max: end.toISOString(), holidays: holidayId() });
   if (r.status === 'ok') {
-    tCache.delete(k);
-    tCache.set(k, { t: Date.now(), r });
-    tSakla();
+    calendarCache.delete(k);
+    calendarCache.set(k, { t: Date.now(), r });
+    saveCalendarCache();
   } else if (r.status === 'no_credentials' || r.status === 'not_connected') {
-    tCache.clear();
-    tSakla();
+    calendarCache.clear();
+    saveCalendarCache();
   } else if (c) return { ...c.r, eski: true }; // network error: keep showing the last known data
   return r;
 }
-export let takvimUyarildi = false;
-export const takvimYenile = () => {
-  tCache.clear();
-  tSakla();
-  ileriAl(true);
-  return takvim(true);
+export let calendarWarned = false;
+export const reloadCalendar = () => {
+  calendarCache.clear();
+  saveCalendarCache();
+  fetchUpcoming(true);
+  return loadCalendar(true);
 }; // after add/delete/connect
-export async function takvim(zorla?: boolean) {
-  const { bas, son, baslik } = aralik(),
-    istek = gorunum + bas.getTime(),
-    c = tCache.get(tAnahtar(bas, son));
-  $('#ayad').textContent = baslik;
-  if ($('#grid').dataset.ay !== istek) {
-    evler = [];
-    $('#grid').dataset.ay = istek;
-    if (c) takvimCiz(c.r, bas, son);
+export async function loadCalendar(force?: boolean) {
+  const { bas: start, son: end, baslik: title } = viewRange(),
+    request = calendarView + start.getTime(),
+    c = calendarCache.get(rangeKey(start, end));
+  $('#ayad').textContent = title;
+  if ($('#grid').dataset.ay !== request) {
+    events = [];
+    $('#grid').dataset.ay = request;
+    if (c) drawCalendar(c.r, start, end);
     else {
-      izgara();
+      drawGrid();
       $('#olay').classList.add('yukleniyor');
     }
   }
-  const r = await takvimAl(bas, son, zorla);
-  if (gorunum + aralik().bas.getTime() !== istek) return; // the view changed in the meantime
+  const r = await fetchCalendar(start, end, force);
+  if (calendarView + viewRange().bas.getTime() !== request) return; // the view changed in the meantime
   $('#olay').classList.remove('yukleniyor');
   if (r.eski) {
-    if (!takvimUyarildi) toast(L('Internet is slow or offline: showing the last known calendar'));
-    takvimUyarildi = true;
+    if (!calendarWarned) toast(L('Internet is slow or offline: showing the last known calendar'));
+    calendarWarned = true;
     return;
   }
-  takvimUyarildi = false;
-  if (r !== c?.r || zorla) takvimCiz(r, bas, son);
+  calendarWarned = false;
+  if (r !== c?.r || force) drawCalendar(r, start, end);
   // neighbouring periods: open without waiting when going forward/back
   for (const n of [-1, 1]) {
-    const a = aralik(kaydir(new Date(ref), n));
-    if (!tCache.has(tAnahtar(a.bas, a.son))) takvimAl(a.bas, a.son);
+    const a = viewRange(shiftDate(new Date(viewDate), n));
+    if (!calendarCache.has(rangeKey(a.bas, a.son))) fetchCalendar(a.bas, a.son);
   }
 }
-export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
+export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
   const el = $('#olay'),
-    simdi = new Date(),
-    icinde = bas <= simdi && simdi < son;
-  if (icinde) takvimDenendi = true;
+    now = new Date(),
+    isCurrent = start <= now && now < end;
+  if (isCurrent) calendarTried = true;
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')
     return; // refresh while the form is being typed
-  gBagli = r.status === 'ok';
+  googleConnected = r.status === 'ok';
   if (connectPrompt(el, r, L('Google Calendar'), 'google')) {
     el.insertAdjacentHTML('afterbegin', L('<h2>Events</h2>'));
     return;
   }
-  takvimler = r.data.calendars || [];
-  eksikIzin = !!r.data.missing_permission;
-  const gizli = gizliT();
-  evler = (r.data.items || [])
-    .filter((e: CalEvent) => e.start && !gizli.includes(e._t))
-    .sort((a: CalEvent, b: CalEvent) => (zaman(a) as unknown as number) - (zaman(b) as unknown as number));
-  izgara();
-  const g0 = new Date();
-  g0.setHours(0, 0, 0, 0);
-  const liste = evler
+  calendars = r.data.calendars || [];
+  missingPermission = !!r.data.missing_permission;
+  const hidden = hiddenCalendars();
+  events = (r.data.items || [])
+    .filter((e: CalEvent) => e.start && !hidden.includes(e._t))
+    .sort((a: CalEvent, b: CalEvent) => (eventStart(a) as unknown as number) - (eventStart(b) as unknown as number));
+  drawGrid();
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const list = events
     .map((e, i): [CalEvent, number] => [e, i])
-    .filter(([e]) => new Date(gunleri(e).at(-1) + 'T00:00') >= g0 || bas > g0 || son <= g0); // periods that started but have not ended too
+    .filter(([e]) => new Date(eventDays(e).at(-1) + 'T00:00') >= todayStart || start > todayStart || end <= todayStart); // periods that started but have not ended too
   el.innerHTML =
     L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') +
     SVG(ICONS.arti) +
     L('Important date</button></h2>') +
-    (eksikIzin
+    (missingPermission
       ? L(
           '<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService(\'google\')">Update</button></div>',
         )
       : '') +
     '<div id="etk"></div>' +
-    (liste
+    (list
       .map(
         ([e, i]) =>
-          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(etkAd(e))}${calendarInfo(e).name ? ' · ' + esc(calendarInfo(e).name) : ''}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ''}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + formatTime(zaman(e)) : '')}</small></div>`,
+          `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}${calendarInfo(e).name ? ' · ' + esc(calendarInfo(e).name) : ''}">${esc(eventName(e))}</span><small${eventDays(e).length > 1 ? ` title="${timeRangeText(e)}"` : ''}>${eventDays(e).length > 1 ? progressText(e) : eventStart(e).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + (e.start.dateTime ? ' ' + formatTime(eventStart(e)) : '')}</small></div>`,
       )
       .join('') ||
       '<p class="m">' +
-        (gorunum === 'ay' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
+        (calendarView === 'ay' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
         '</p>');
   drawEventForm();
   $('#etk')!.insertAdjacentHTML('afterend', '<div id="takvimEk"></div>');
@@ -343,26 +348,26 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
   if ($('#ayarlar').open) drawCalendarSettings();
 }
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
-export function ayGit(n: number, hedef?: Date | string | number) {
+export function goMonth(n: number, target?: Date | string | number) {
   // hedef: go to that day's month / week (keyboard)
-  const eski = aralik().bas.getTime();
-  if (hedef) {
-    ref = new Date(hedef);
-    ref.setHours(0, 0, 0, 0);
+  const old = viewRange().bas.getTime();
+  if (target) {
+    viewDate = new Date(target);
+    viewDate.setHours(0, 0, 0, 0);
   } else if (!n) {
-    ref = new Date();
-    ref.setHours(0, 0, 0, 0);
-  } else kaydir(ref, n);
-  secili = null;
+    viewDate = new Date();
+    viewDate.setHours(0, 0, 0, 0);
+  } else shiftDate(viewDate, n);
+  selectedDate = null;
   const g = $('#grid'),
-    yon = Math.sign(aralik().bas.getTime() - eski);
-  if (yon) {
-    g.style.setProperty('--dx', yon * 16 + 'px');
+    direction = Math.sign(viewRange().bas.getTime() - old);
+  if (direction) {
+    g.style.setProperty('--dx', direction * 16 + 'px');
     g.classList.remove('kay');
     void g.offsetWidth;
     g.classList.add('kay');
   }
-  return takvim();
+  return loadCalendar();
 }
 // wiring, run once by main.ts at startup
 export function initCalendar() {
@@ -375,50 +380,50 @@ export function initCalendar() {
     const d = new Date(t + 'T00:00');
     d.setDate(d.getDate() + n);
     const h = dayStr(d);
-    if (!$(`#grid [data-t="${h}"]`)) await ayGit(0, d);
+    if (!$(`#grid [data-t="${h}"]`)) await goMonth(0, d);
     $(`#grid [data-t="${h}"]`)?.focus();
   });
   $('#grid').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t],[data-e]');
     if (!b) return;
     if (b.dataset.e !== undefined) return eventDetails(+b.dataset.e);
-    if (!gBagli) return toast(L('Connect Google Calendar first to add events'));
-    secili = new Date(b.dataset.t + 'T00:00');
-    izgara();
+    if (!googleConnected) return toast(L('Connect Google Calendar first to add events'));
+    selectedDate = new Date(b.dataset.t + 'T00:00');
+    drawGrid();
     drawEventForm();
     $('#etkAd')!.focus();
   };
-  $('#geri').onclick = () => ayGit(-1);
-  $('#ileri').onclick = () => ayGit(1);
-  $('#bugun').onclick = () => ayGit(0);
+  $('#geri').onclick = () => goMonth(-1);
+  $('#ileri').onclick = () => goMonth(1);
+  $('#bugun').onclick = () => goMonth(0);
   // clock card: the date opens today in the calendar, the alarm line opens the alarms
   $('#tarih').onclick = $('#gun').onclick = () => {
     if (!cardOpen('takvim')) return;
-    ayGit(0);
+    goMonth(0);
     $('[data-kart=takvim]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  $('#sAlarm').onclick = () => S && alarmPencere();
+  $('#sAlarm').onclick = () => S && alarmWindow();
   $('#sAlarm').onkeydown = (e) => {
-    if (e.key === 'Enter' && S) alarmPencere();
+    if (e.key === 'Enter' && S) alarmWindow();
   };
   $('#gor').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
-    if (!v || v === gorunum) return;
-    gorunum = v;
+    if (!v || v === calendarView) return;
+    calendarView = v;
     if (S) {
       S.ayar.gorunum = v;
       save();
     }
     const n = new Date();
-    if (v === 'hafta' && n.getFullYear() === ref.getFullYear() && n.getMonth() === ref.getMonth())
-      ref = new Date(n.setHours(0, 0, 0, 0)); // this month: show this week
-    secili = null;
-    takvim();
+    if (v === 'hafta' && n.getFullYear() === viewDate.getFullYear() && n.getMonth() === viewDate.getMonth())
+      viewDate = new Date(n.setHours(0, 0, 0, 0)); // this month: show this week
+    selectedDate = null;
+    loadCalendar();
   };
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  evler: (v: CalEvent[]) => (evler = v),
-  gorunum: (v: string) => (gorunum = v),
-  ref: (v: Date) => (ref = v),
+  events: (v: CalEvent[]) => (events = v),
+  calendarView: (v: string) => (calendarView = v),
+  viewDate: (v: Date) => (viewDate = v),
 });

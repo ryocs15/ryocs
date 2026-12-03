@@ -1,21 +1,34 @@
 import type { CalEvent, DateN, Field } from './types';
 import { $, ICONS, SVG, api, esc, dayStr, offsetIso, formatTime, time24, toast } from './core';
-import { kapat, pencere, sor } from './dialog';
+import { closeDialog, openWindow, askForm } from './dialog';
 import { refreshExtra } from './extras';
-import { etkAd, evGunde, evler, gunleri, izgara, secili, setSecili, surecYazi, takvimYenile, zaman } from './calendar';
+import {
+  eventName,
+  eventOnDay,
+  events,
+  eventDays,
+  drawGrid,
+  selectedDate,
+  setSelectedDate,
+  progressText,
+  reloadCalendar,
+  eventStart,
+} from './calendar';
 import { KIND_ICONS, editEventStyle, eventColor, calendarInfo } from './eventstyles';
 export function drawEventForm() {
   const f = $('#etk');
   if (!f) return;
   // events of the selected day (past days included): click opens details; the new event form is below
-  const selectedDay = secili && dayStr(secili),
-    ofDay = secili ? evler.map((e, i): [CalEvent, number] => [e, i]).filter(([e]) => evGunde(e, selectedDay!)) : [];
-  f.innerHTML = secili
-    ? `<p class="m">${secili.toLocaleDateString(LOC, { day: 'numeric', month: 'long', weekday: 'long' })}${ofDay.length ? '' : L(' · no events')}</p>` +
+  const selectedDay = selectedDate && dayStr(selectedDate),
+    ofDay = selectedDate
+      ? events.map((e, i): [CalEvent, number] => [e, i]).filter(([e]) => eventOnDay(e, selectedDay!))
+      : [];
+  f.innerHTML = selectedDate
+    ? `<p class="m">${selectedDate.toLocaleDateString(LOC, { day: 'numeric', month: 'long', weekday: 'long' })}${ofDay.length ? '' : L(' · no events')}</p>` +
       ofDay
         .map(
           ([e, i]) =>
-            `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(etkAd(e))}">${esc(etkAd(e))}</span><small>${e.start.dateTime ? formatTime(zaman(e)) : gunleri(e).length > 1 ? surecYazi(e) : L('all day')}</small></div>`,
+            `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}">${esc(eventName(e))}</span><small>${e.start.dateTime ? formatTime(eventStart(e)) : eventDays(e).length > 1 ? progressText(e) : L('all day')}</small></div>`,
         )
         .join('') +
       `${L('<p class="m">New event</p>\n      <input class="in" id="etkAd" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="etkEkle">Add</button>')}`
@@ -23,13 +36,13 @@ export function drawEventForm() {
   refreshExtra('#olay'); // when the form opens, the extra below makes room
 }
 export function eventDetails(i: number) {
-  const e = evler[i];
+  const e = events[i];
   if (!e) return;
   const info = calendarInfo(e),
-    z = zaman(e),
+    z = eventStart(e),
     end = e.end && new Date(e.end.dateTime || e.end.date + 'T00:00'),
     dayText = z.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
-  const days = gunleri(e),
+  const days = eventDays(e),
     longDay = (d: string) =>
       new Date(d + 'T00:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
   const what =
@@ -59,7 +72,7 @@ export function eventDetails(i: number) {
           )
         : L('<button class="btn tehb" data-sil="tek">Delete</button>');
   const d =
-    pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>
+    openWindow(`<div class="ic"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="aciklama">${esc(description.trim())}</div>` : ''}
     <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
@@ -85,17 +98,17 @@ export function eventDetails(i: number) {
       b.disabled = false;
       return toast(L('Could not delete: ') + String(r.status).slice(0, 120));
     }
-    kapat(d);
+    closeDialog(d);
     toast(b.dataset.sil === 'seri' ? L('All repeats deleted') : L('Event deleted'));
-    takvimYenile();
+    reloadCalendar();
   });
 }
 // Edit title, date and time. The duration stays the same (all-day: the number of days). A repeating event: "only this" changes the
 // date too; "all repeats" changes the title only (moving a whole series is done in Google Calendar).
 export async function editEvent(e: CalEvent) {
   const allDay = !e.start.dateTime,
-    z = zaman(e),
-    dayCount = gunleri(e).length,
+    z = eventStart(e),
+    dayCount = eventDays(e).length,
     min = allDay
       ? 0
       : Math.max(
@@ -118,7 +131,7 @@ export async function editEvent(e: CalEvent) {
       },
       v: 'tek',
     });
-  const v = await sor(L('Edit event'), fields, L('Save'));
+  const v = await askForm(L('Edit event'), fields, L('Save'));
   if (!v || !v[0]) return;
   const [name, date, time, scope] = v,
     g: Record<string, unknown> = {
@@ -143,11 +156,11 @@ export async function editEvent(e: CalEvent) {
   const r = await api('/api/calendar/edit', g);
   if (r.status !== 'ok') return toast(L('Could not save: ') + String(r.status).slice(0, 120));
   toast(L('Event updated'));
-  takvimYenile();
+  reloadCalendar();
 }
 // Birthday, anniversary or important day: added to Google as an all-day event that repeats every year
 export async function addSpecialDay(day?: string | null) {
-  const v = await sor(
+  const v = await askForm(
     L('Add important date'),
     [
       {
@@ -191,14 +204,14 @@ export async function addSpecialDay(day?: string | null) {
   });
   if (r.status !== 'ok') return toast(L('Could not add: ') + String(r.status).slice(0, 120));
   toast(KIND_ICONS[t] + ' ' + name + L(' added') + (yearly === 'yil' ? L(' (every year)') : ''));
-  takvimYenile();
+  reloadCalendar();
 }
 // wiring, run once by main.ts at startup
 export function initEventdialog() {
   $('#olay').addEventListener('click', async (e) => {
     const row = (e.target as Element).closest<HTMLElement>('[data-e]');
     if (row) return eventDetails(+row.dataset.e!);
-    if ((e.target as HTMLElement).id === 'onemliEkle') return addSpecialDay(secili && dayStr(secili));
+    if ((e.target as HTMLElement).id === 'onemliEkle') return addSpecialDay(selectedDate && dayStr(selectedDate));
     if ((e.target as HTMLElement).id !== 'etkEkle') return;
     const name = $<HTMLInputElement>('#etkAd')!.value.trim(),
       time = $<HTMLInputElement>('#etkSaat')!.value;
@@ -206,15 +219,15 @@ export function initEventdialog() {
     let start: Record<string, string>, end: Record<string, string>;
     if (time) {
       const [h, m] = time.split(':'),
-        b = new Date(secili!);
+        b = new Date(selectedDate!);
       b.setHours(+h, +m, 0, 0);
       const s = new Date(b.getTime() + 36e5);
       start = { dateTime: offsetIso(b) };
       end = { dateTime: offsetIso(s) };
     } else {
-      const s = new Date(secili!);
+      const s = new Date(selectedDate!);
       s.setDate(s.getDate() + 1);
-      start = { date: dayStr(secili!) };
+      start = { date: dayStr(selectedDate!) };
       end = { date: dayStr(s) };
     }
     (e.target as HTMLButtonElement).disabled = true;
@@ -224,17 +237,17 @@ export function initEventdialog() {
       return toast(L('Could not add: ') + String(r.status).slice(0, 120));
     }
     toast(L('Event added'));
-    setSecili(null);
+    setSelectedDate(null);
     (document.activeElement as HTMLElement).blur();
-    takvimYenile();
+    reloadCalendar();
   });
   $('#olay').addEventListener('keydown', (e) => {
     if ((e.target as HTMLElement).id === 'etkAd' && e.key === 'Enter') $('#etkEkle')!.click();
     if (e.key === 'Enter' && (e.target as HTMLElement).dataset.e !== undefined)
       eventDetails(+(e.target as HTMLElement).dataset.e!);
-    if (e.key === 'Escape' && secili) {
-      setSecili(null);
-      izgara();
+    if (e.key === 'Escape' && selectedDate) {
+      setSelectedDate(null);
+      drawGrid();
       drawEventForm();
     }
   });

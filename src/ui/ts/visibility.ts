@@ -1,8 +1,8 @@
 import { K, api, notify } from './core';
-import { kapat } from './dialog';
-import { kilitle } from './profile';
-import { setSonDk, tick } from './clock';
-import { setUstSon } from './topbar';
+import { closeDialog } from './dialog';
+import { lockScreen } from './profile';
+import { setLastMinute, tick } from './clock';
+import { setTopbarLast } from './topbar';
 import { drawClockExtra, drawCalendarExtra } from './extras';
 import { setting, S, saveNow } from './state';
 import { noteInfo } from './notes';
@@ -46,8 +46,8 @@ export function hiddenChanged(hidden: boolean) {
   }
   updateSleep();
   if (!hidden && S) {
-    setUstSon('');
-    setSonDk(-1);
+    setTopbarLast('');
+    setLastMinute(-1);
     tick();
     drawClockExtra();
     drawCalendarExtra();
@@ -66,7 +66,7 @@ export function windowClosed() {
   windowHidden = true;
   updateSleep();
   refreshBackground();
-  for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) kapat(d);
+  for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) closeDialog(d);
   if (S && !setting('tepsiBilgi')) {
     S.ayar.tepsiBilgi = true;
     api('/api/config').then((c) =>
@@ -77,7 +77,7 @@ export function windowClosed() {
     );
   }
   saveNow();
-  if (setting('pin')) kilitle();
+  if (setting('pin')) lockScreen();
 }
 // wiring, run once by main.ts at startup
 export function initVisibility() {

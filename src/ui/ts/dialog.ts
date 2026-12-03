@@ -1,17 +1,17 @@
 import { $, animMs, esc } from './core';
-import { kilitli } from './profile';
+import { locked } from './profile';
 import { setters } from './test';
 import type { DialogEl, Field } from './types';
 
 // Dialogs: animated close; Esc and outside click close them
-export const ac = (d: HTMLDialogElement) => {
-  if (kilitli) return;
+export const openDialog = (d: HTMLDialogElement) => {
+  if (locked) return;
   if (!d.open) {
     d.classList.remove('kapan');
     d.showModal();
   }
 };
-export function kapat(d: DialogEl, v = '') {
+export function closeDialog(d: DialogEl, v = '') {
   if (!d.open || d.classList.contains('kapan') || d.id === 'kilit') return;
   // the browser's 'close' event waits for the next frame; the result is reported directly from here
   d.classList.add('kapan');
@@ -21,26 +21,26 @@ export function kapat(d: DialogEl, v = '') {
     d.bitti?.(v);
   }, animMs(150));
 }
-export function pencere(html: string, genis?: boolean, d: DialogEl = $('#sor')) {
+export function openWindow(html: string, wide?: boolean, d: DialogEl = $('#sor')) {
   d.bitti = null;
   clearInterval(d.yokla);
-  d.classList.toggle('genis', !!genis);
+  d.classList.toggle('genis', !!wide);
   d.innerHTML = html;
-  ac(d);
+  openDialog(d);
   return d;
 }
 // Small form dialog; returns an array of values or (if cancelled) null. With no fields it is a confirm dialog.
-export function sor(
-  baslik: string,
-  alanlar: Field[],
-  tamam = L('Save'),
-  metin = '',
-  tehlike = false,
+export function askForm(
+  title: string,
+  fields: Field[],
+  okText = L('Save'),
+  text = '',
+  danger = false,
   dlg?: DialogEl,
 ): Promise<string[] | null> {
-  const d = pencere(
-    `<form class="ic"><h1>${baslik}</h1>${metin ? `<p class="m">${esc(metin)}</p>` : ''}` +
-      alanlar
+  const d = openWindow(
+    `<form class="ic"><h1>${title}</h1>${text ? `<p class="m">${esc(text)}</p>` : ''}` +
+      fields
         .map(
           (a, i) =>
             `<label>${a.ad}${
@@ -55,23 +55,23 @@ export function sor(
             }</label>`,
         )
         .join('') +
-      `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${tehlike ? 'tehb' : 'ana'}">${tamam}</button></div></form>`,
+      `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${danger ? 'tehb' : 'ana'}">${okText}</button></div></form>`,
     false,
     dlg,
   );
   (d.firstChild as HTMLFormElement).onsubmit = (e) => {
     e.preventDefault();
-    kapat(d, 'ok');
+    closeDialog(d, 'ok');
   };
-  const ilk = d.querySelector<HTMLInputElement>('input,select');
-  if (ilk) {
-    ilk.focus();
-    ilk.select?.();
+  const first = d.querySelector<HTMLInputElement>('input,select');
+  if (first) {
+    first.focus();
+    first.select?.();
   } else d.querySelector<HTMLElement>('.db button:last-child')!.focus();
   return new Promise(
     (c) =>
       (d.bitti = (v) =>
-        c(v === 'ok' ? alanlar.map((_, i) => d.querySelector<HTMLInputElement>(`[name=a${i}]`)!.value.trim()) : null)),
+        c(v === 'ok' ? fields.map((_, i) => d.querySelector<HTMLInputElement>(`[name=a${i}]`)!.value.trim()) : null)),
   );
 }
 // wiring, run once by main.ts at startup
@@ -79,18 +79,18 @@ export function initDialog() {
   for (const d of document.querySelectorAll<DialogEl>('dialog')) {
     d.addEventListener('cancel', (e) => {
       e.preventDefault();
-      kapat(d);
+      closeDialog(d);
     });
     d.addEventListener('mousedown', (e) => {
-      if (e.target === d) kapat(d);
+      if (e.target === d) closeDialog(d);
     }); // mousedown: a drag that leaves the dialog while selecting text must not close it
     d.addEventListener('click', (e) => {
-      if ((e.target as Element).closest('[data-kapat]')) kapat(d);
+      if ((e.target as Element).closest('[data-kapat]')) closeDialog(d);
     });
   }
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
   // @ts-expect-error -- test-only rebinding of a function declaration
-  sor: (v: typeof sor) => (sor = v),
+  askForm: (v: typeof askForm) => (askForm = v),
 });

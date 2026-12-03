@@ -3,7 +3,7 @@ const { esit, dogru, q } = RT;
 const W7 = ['krom', 'gece', 'ahsap', 'cicek', 'istasyon', 'cam', 'gumus'];
 for (const k of W7) {
   R.S.ayar.saatModel = k;
-  R.saatYuz();
+  R.drawDial();
   R.tick();
   const d = q('.dial'),
     y = q('#yuz');
@@ -16,18 +16,18 @@ for (const k of W7) {
 }
 R.S.ayar.saatModel = 'cam';
 R.S.ayar.saniye = false;
-R.saatYuz();
+R.drawDial();
 dogru('second hand hides on a W7 dial', getComputedStyle(q('#sh')).display === 'none');
 R.S.ayar.saniye = true;
 R.S.ayar.saatModel = 'olmayan';
-R.saatYuz();
+R.drawDial();
 esit('unknown value falls back to plain', [q('.dial').dataset.m, q('.dial').classList.contains('w7')], ['sade', false]);
 R.K.dataset.theme = 'dark';
 R.S.ayar.saatModel = 'krom';
-R.saatYuz();
+R.drawDial();
 const a = getComputedStyle(q('#hh')).stroke;
 delete R.K.dataset.theme;
-R.saatYuz();
+R.drawDial();
 esit('theme does not change a W7 dial', getComputedStyle(q('#hh')).stroke, a);
 esit(
   'in the settings list',

@@ -1,5 +1,5 @@
 import { $, esc, toast } from './core';
-import { sor } from './dialog';
+import { askForm } from './dialog';
 import { setting, S, save, saveNow } from './state';
 import type { LayoutBackup, Settings } from './types';
 // Layout backups (Settings → Appearance): S.ayar.yerYedek=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
@@ -29,7 +29,7 @@ export function drawPresets() {
 // wiring, run once by main.ts at startup
 export function initPresets() {
   $('#aYerKaydet').onclick = async () => {
-    const a = await sor(
+    const a = await askForm(
       L('Save layout'),
       [{ ad: L('Name'), ipucu: L('e.g. Work layout'), zorunlu: 1 }],
       L('Save'),

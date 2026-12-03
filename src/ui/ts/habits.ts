@@ -1,8 +1,8 @@
 import type { Habit } from './types';
 import { $, COLORS, esc, dayStr, toast } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { kartAltMenu } from './clock';
+import { askForm } from './dialog';
+import { cardSubmenu } from './clock';
 import { S, searchText, matchesSearch, save } from './state';
 import { drawTasks, drawTaskCount } from './tasks';
 // Habits: ticks of the last 7 days and streak length
@@ -48,7 +48,7 @@ export const habitMenu = (x: number, y: number, i: number) => {
     [
       L('Rename…'),
       async () => {
-        const v = await sor(L('Habit'), [{ ad: L('Name'), v: h.ad, zorunlu: 1 }]);
+        const v = await askForm(L('Habit'), [{ ad: L('Name'), v: h.ad, zorunlu: 1 }]);
         if (v?.[0]) {
           h.ad = v[0].slice(0, 100);
           drawTasks();
@@ -72,6 +72,6 @@ export const habitMenu = (x: number, y: number, i: number) => {
       'teh',
     ],
     null,
-    kartAltMenu('gorevler'),
+    cardSubmenu('gorevler'),
   ]);
 };

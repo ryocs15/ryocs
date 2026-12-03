@@ -1,6 +1,6 @@
 import { $, OFFLINE, api, connectPrompt, esc, pad2, saveCache, setCachedTrack, cachedTrack, toast } from './core';
 import { showMenu } from './menu';
-import { grup, kartAltMenu } from './clock';
+import { group, cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { setHtml } from './extras';
 import { S } from './state';
@@ -173,7 +173,7 @@ export async function spMenu(x: number, y: number) {
     L('Playback'),
     [spState!.shuffle ? L('Turn shuffle off') : L('Shuffle'), () => spCommand('shuffle', { on: !spState!.shuffle })],
     [nextRepeat[1], () => spCommand('repeat', { mode: nextRepeat[0] })],
-    ...grup(
+    ...group(
       L('Device'),
       ...devices.map((d: any): MenuItem => [
         L('Play on ') + d.name,
@@ -183,7 +183,7 @@ export async function spMenu(x: number, y: number) {
     spState.url ? null : 0,
     spState.url ? [L('Open in Spotify'), () => api('/api/open', { url: spState!.url })] : 0,
     null,
-    kartAltMenu('spotify'),
+    cardSubmenu('spotify'),
   ]);
 }
 // Seek: click on the bar or the arrow keys (±10 s); the bar moves at once

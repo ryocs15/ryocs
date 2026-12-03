@@ -1,17 +1,17 @@
 import { $, K, esc, formatTime, toast } from './core';
-import { ileri } from './topbar';
+import { upcoming } from './topbar';
 import {
-  aralikYazi,
-  ayGit,
-  etkAd,
-  etkinlikAc,
-  evler,
-  gBagli,
-  gunleri,
-  izgara,
-  secili,
-  setSecili,
-  zaman,
+  timeRangeText,
+  goMonth,
+  eventName,
+  openEvent,
+  events,
+  googleConnected,
+  eventDays,
+  drawGrid,
+  selectedDate,
+  setSelectedDate,
+  eventStart,
 } from './calendar';
 import { setting, S, searchText, save } from './state';
 import { drawTasks, revealTask, taskTab } from './tasks';
@@ -115,11 +115,11 @@ export function commands(): [string, string, () => unknown][] {
       L('Add event'),
       L('calendar event'),
       () =>
-        gBagli
-          ? ayGit(0).then(() => {
-              setSecili(new Date());
-              secili!.setHours(0, 0, 0, 0);
-              izgara();
+        googleConnected
+          ? goMonth(0).then(() => {
+              setSelectedDate(new Date());
+              selectedDate!.setHours(0, 0, 0, 0);
+              drawGrid();
               drawEventForm();
               $('#etkAd')?.focus();
             })
@@ -128,10 +128,10 @@ export function commands(): [string, string, () => unknown][] {
     [
       L('Add important date'),
       L('birthday anniversary'),
-      () => (gBagli ? addSpecialDay() : toast(L('Connect Google Calendar first'))),
+      () => (googleConnected ? addSpecialDay() : toast(L('Connect Google Calendar first'))),
     ],
     [L('Add app'), L('game shortcut'), () => addApps()],
-    [L('Go to today'), L('calendar today'), () => ayGit(0)],
+    [L('Go to today'), L('calendar today'), () => goMonth(0)],
     [
       dark ? L('Switch to light theme') : L('Switch to dark theme'),
       L('theme night day'),
@@ -253,22 +253,22 @@ export function findAll(rawQuery: string) {
     }),
   );
   const seen = new Set(),
-    events = [...ileri, ...evler].filter((e) => e.start && !seen.has(e.id + e._t) && seen.add(e.id + e._t));
+    found = [...upcoming, ...events].filter((e) => e.start && !seen.has(e.id + e._t) && seen.add(e.id + e._t));
   group(
     L('Events'),
-    events.map((e) => ({
+    found.map((e) => ({
       p: Math.max(score(e.summary), e.location && score(e.location) >= 0 ? 0.5 : -1),
       si: searchIcon('etkinlik'),
-      ad: markMatch(etkAd(e), q),
+      ad: markMatch(eventName(e), q),
       alt:
-        gunleri(e).length > 1
-          ? aralikYazi(e)
-          : zaman(e).toLocaleDateString(LOC, {
+        eventDays(e).length > 1
+          ? timeRangeText(e)
+          : eventStart(e).toLocaleDateString(LOC, {
               day: 'numeric',
               month: 'short',
-              year: zaman(e).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
-            }) + (e.start.dateTime ? ' ' + formatTime(zaman(e)) : ''),
-      fn: () => etkinlikAc(e),
+              year: eventStart(e).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
+            }) + (e.start.dateTime ? ' ' + formatTime(eventStart(e)) : ''),
+      fn: () => openEvent(e),
     })),
   );
   group(

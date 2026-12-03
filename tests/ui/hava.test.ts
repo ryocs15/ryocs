@@ -323,9 +323,9 @@ esit(
   esit('saved place: nothing asked', [cfg, q('#sor2').open], [null, false]);
   esit('saved place: nothing logged', log, []);
   log.length = 0;
-  R.set({ kilitli: true });
+  R.set({ locked: true });
   await R.checkPlace();
-  R.set({ kilitli: false });
+  R.set({ locked: false });
   esit('locked: nothing logged', log, []);
   (window as any).fetch = f1;
 }
@@ -340,7 +340,7 @@ esit(
   const hedef = R.targetTheme(),
     p0 = R.K.dataset.palet;
   R.K.dataset.palet = hedef + 'x';
-  R.set({ sonDk: Math.floor(Date.now() / 6e4) - 1 });
+  R.set({ lastMinute: Math.floor(Date.now() / 6e4) - 1 });
   R.tick();
   esit('sun theme: switched on a new minute', n, 1);
   R.tick();
@@ -358,9 +358,9 @@ esit(
     if (p === '/api/config') n++;
     return f1(p, a);
   };
-  R.set({ kilitli: true });
+  R.set({ locked: true });
   await R.checkPlace();
-  R.set({ kilitli: false });
+  R.set({ locked: false });
   (window as any).fetch = f1;
   esit('locked: city not asked', [n, q('#sor2').open], [0, false]);
 }

@@ -46,7 +46,7 @@ document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 
 // 0.7.1 an event in 5 minutes is reminded even when the calendar shows another month
 R.set({
-  ileri: [
+  upcoming: [
     {
       id: 'r1',
       summary: 'Dentist',
@@ -56,7 +56,7 @@ R.set({
     },
   ],
 });
-R.set({ ref: new Date(2030, 0, 1) });
+R.set({ viewDate: new Date(2030, 0, 1) });
 bildirim.length = 0;
 R.remind();
 await bek(50);
@@ -64,9 +64,9 @@ dogru(
   'reminder from the 6-month list',
   bildirim.some((b: any) => b.title === 'Upcoming event' && b.text.startsWith('Dentist')),
 );
-R.set({ ref: new Date() });
-R.ref.setHours(0, 0, 0, 0);
-R.set({ ileri: [] });
+R.set({ viewDate: new Date() });
+R.viewDate.setHours(0, 0, 0, 0);
+R.set({ upcoming: [] });
 
 // 0.8.1 editing events: the duration is kept, all-day spans keep their length, a series changes its title only
 const ac = async (e: any, set: any) => {

@@ -20,14 +20,14 @@ let bilinmeyen = [];
 for (const z of Object.keys(R.SECOND_CLOCKS))
   if (z)
     try {
-      R.dilimSaat(z, new Date());
+      R.timeInZone(z, new Date());
     } catch {
       bilinmeyen.push(z);
     }
 esit('second clock: all zones known', bilinmeyen, []);
 R.S.ayar.saat2 = 'Asia/Tokyo';
-R.set({ ustSon: '' });
-R.ustCiz();
+R.set({ topbarLast: '' });
+R.drawTopbar();
 dogru('second clock shows Tokyo', q('#saat2').textContent.startsWith('Tokyo '));
 
 // focus: own labels and the "working on" note

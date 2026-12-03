@@ -1,9 +1,9 @@
 import type { DateN } from './types';
 import { ICONS, SVG, api, notify, esc, dayStr, formatTime } from './core';
-import { pencere } from './dialog';
-import { ileriT } from './topbar';
+import { openWindow } from './dialog';
+import { upcomingTime } from './topbar';
 import { durationText } from './extras';
-import { etkAd, evGun, evGunde, takvimDenendi } from './calendar';
+import { eventName, eventDay, eventOnDay, calendarTried } from './calendar';
 import { WMO, weatherTried, weatherData } from './weather';
 import { setting, S, save } from './state';
 import { upcomingVisible } from './reminders';
@@ -128,7 +128,7 @@ export async function showWeek(start?: Date, full = false) {
       diff(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4)),
     );
   const date = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
-  pencere(
+  openWindow(
     `<div class="ic"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       `<p class="m">${date(start)} – ${date(end)}${n < 7 ? L(' · so far, against the same days of last week') : ''}</p>` +
       (h || `<p class="m">${L('Nothing to show: the focus, tasks or screen time card is not open.')}</p>`) +
@@ -139,7 +139,7 @@ export async function showWeek(start?: Date, full = false) {
 export function showSummary() {
   const n = new Date(),
     g = dayStr(n);
-  if (!S || setting('ozet') === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !takvimDenendi) return;
+  if (!S || setting('ozet') === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !calendarTried) return;
   const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g),
     lateCount = dueTasks.filter((t) => new Date(t.due!) < n).length,
     p: string[] = [],
@@ -149,26 +149,26 @@ export function showSummary() {
       ? `${dueTasks.length}${Ln(' tasks', dueTasks.length, ' task')}${lateCount ? ` (${lateCount}${Ln(' overdue)', lateCount)}` : ''}`
       : L('No tasks for today'),
   );
-  if (ileriT) {
+  if (upcomingTime) {
     // the calendar answered in this session
     const l = upcomingVisible(),
       tomorrow = new Date(n);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const todayEvents = l.filter((e) => evGunde(e, g)),
-      tomorrowEvents = l.filter((e) => eventKind(e) && evGun(e) === dayStr(tomorrow)); // tomorrow: only those that start
+    const todayEvents = l.filter((e) => eventOnDay(e, g)),
+      tomorrowEvents = l.filter((e) => eventKind(e) && eventDay(e) === dayStr(tomorrow)); // tomorrow: only those that start
     const special = todayEvents.filter(eventKind),
       ordinary = todayEvents.filter((e) => !eventKind(e));
     const first = ordinary
       .filter((e) => e.start.dateTime && new Date(e.start.dateTime) > n)
       .sort((a, b) => (new Date(a.start.dateTime!) as DateN) - (new Date(b.start.dateTime!) as DateN))[0];
-    if (first) c.push(`${L('first event')} ${formatTime(new Date(first.start.dateTime!))} ${etkAd(first)}`);
-    if (special.length) p.unshift(L('Today: ') + special.map(etkAd).join(', '));
+    if (first) c.push(`${L('first event')} ${formatTime(new Date(first.start.dateTime!))} ${eventName(first)}`);
+    if (special.length) p.unshift(L('Today: ') + special.map(eventName).join(', '));
     p.push(
       ordinary.length
         ? `${ordinary.length}${Ln(' events', ordinary.length, ' event')}${first ? L(', next ') + formatTime(new Date(first.start.dateTime!)) : ''}`
         : L('no events'),
     );
-    if (tomorrowEvents.length) p.push(L('Tomorrow: ') + tomorrowEvents.map(etkAd).join(', '));
+    if (tomorrowEvents.length) p.push(L('Tomorrow: ') + tomorrowEvents.map(eventName).join(', '));
   }
   if (weatherData) {
     const d = weatherData.daily,

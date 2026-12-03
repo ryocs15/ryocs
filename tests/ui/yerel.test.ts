@@ -30,17 +30,17 @@ R.S.ayar.saatBicim = 'h24';
 esit('24 h when chosen', [R.formatTime(d), R.formatTimeStr('07:30')], ['18:05', '07:30']);
 R.S.ayar.saatBicim = 'h12';
 esit('12 h when chosen', R.formatTime(new Date(2026, 0, 1, 0, 7)), '12:07 AM');
-esit('second clock follows the format', R.dilimSaat('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '03:04 PM');
+esit('second clock follows the format', R.timeInZone('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '03:04 PM');
 R.S.ayar.saatBicim = 'h24';
-esit('second clock in 24 h', R.dilimSaat('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '15:04');
+esit('second clock in 24 h', R.timeInZone('UTC', new Date(Date.UTC(2026, 0, 1, 15, 4))), '15:04');
 delete R.S.ayar.saatBicim;
 esit('datetime-local stays 24 h', R.localIso(d), '2026-11-04T18:05');
 // the second clock is not shown twice when it is the computer's own zone
 const yerelTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 if (R.SECOND_CLOCKS[yerelTz] !== undefined) {
   R.S.ayar.saat2 = yerelTz;
-  R.set({ ustSon: '' });
-  R.ustCiz();
+  R.set({ topbarLast: '' });
+  R.drawTopbar();
   dogru(
     'own zone not repeated',
     q('#saat2').hidden || !q('#saat2').textContent.startsWith(R.SECOND_CLOCKS[yerelTz] + ' '),
@@ -50,21 +50,21 @@ if (R.SECOND_CLOCKS[yerelTz] !== undefined) {
 // first day of the week: 1 Nov 2026 is a Sunday
 const ilk = () => [...q('#grid').children].slice(0, 7).map((x) => x.textContent);
 const bosluk = () => q('#grid').querySelectorAll(':scope>span').length;
-R.set({ ref: new Date(2026, 10, 1) });
-R.set({ gorunum: 'ay' });
-R.izgara();
-esit('Sunday first in en-US', [R.OTO_HB, ilk()[0], ilk()[6], bosluk()], [0, 'Sun', 'Sat', 0]);
+R.set({ viewDate: new Date(2026, 10, 1) });
+R.set({ calendarView: 'ay' });
+R.drawGrid();
+esit('Sunday first in en-US', [R.AUTO_WEEK_START, ilk()[0], ilk()[6], bosluk()], [0, 'Sun', 'Sat', 0]);
 R.S.ayar.haftaBasi = 'pzt';
-R.izgara();
+R.drawGrid();
 esit('Monday first when chosen', [ilk()[0], bosluk()], ['Mon', 6]);
-R.set({ gorunum: 'hafta' });
-R.set({ ref: new Date(2026, 10, 4) });
-esit('week view starts on Monday', R.dayStr(R.aralik().bas), '2026-11-02');
+R.set({ calendarView: 'hafta' });
+R.set({ viewDate: new Date(2026, 10, 4) });
+esit('week view starts on Monday', R.dayStr(R.viewRange().bas), '2026-11-02');
 R.S.ayar.haftaBasi = 'paz';
-esit('week view starts on Sunday', R.dayStr(R.aralik().bas), '2026-11-01');
-R.set({ gorunum: 'ay' });
-R.set({ ref: new Date() });
-R.ref.setHours(0, 0, 0, 0);
+esit('week view starts on Sunday', R.dayStr(R.viewRange().bas), '2026-11-01');
+R.set({ calendarView: 'ay' });
+R.set({ viewDate: new Date() });
+R.viewDate.setHours(0, 0, 0, 0);
 delete R.S.ayar.haftaBasi;
 
 // units: °F, mph, inch in en-US; the request asks for them and the labels follow the data
@@ -92,7 +92,7 @@ esit('chosen country', R.holidayId(), 'en.turkish#holiday@group.v.calendar.googl
 R.S.ayar.tatil = 'yok';
 esit('off', R.holidayId(), 'none');
 istek.length = 0;
-await R.takvimAl(new Date(2026, 10, 1), new Date(2026, 11, 1), true);
+await R.fetchCalendar(new Date(2026, 10, 1), new Date(2026, 11, 1), true);
 dogru(
   'calendar request carries the choice',
   istek.some((x: any) => x.includes('"holidays":"none"')),

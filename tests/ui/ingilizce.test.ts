@@ -93,7 +93,7 @@ for (const k of Object.keys(R.CARD_NAMES)) {
   tara('menu: ' + k);
   q('#menu').hidePopover?.();
 }
-R.sayimPencere();
+R.countdownWindow();
 await bek(80);
 tara('countdowns');
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());

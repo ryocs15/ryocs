@@ -1,10 +1,10 @@
 import { openedAt } from './titlebar';
 import { $, K, cachedName, animMs, api, esc, saveCache, loadCache, setCachedName } from './core';
-import { pencere, sor } from './dialog';
-import { kilitle, kilitli, profilCiz } from './profile';
+import { openWindow, askForm } from './dialog';
+import { lockScreen, locked, drawProfile } from './profile';
 import { tick } from './clock';
-import { ileriAl, setSonGuncel, setUstSon } from './topbar';
-import { setGorunum, takvim } from './calendar';
+import { fetchUpcoming, setLastUpdated, setTopbarLast } from './topbar';
+import { setCalendarView, loadCalendar } from './calendar';
 import { loadWeather } from './weather';
 import { setting, S, save, saveNow, normal, setS } from './state';
 import { fromStored } from './stored';
@@ -33,7 +33,7 @@ export async function recoverData(m: string) {
   $('#todos').innerHTML = `<p class="m">${esc(m)}</p>`;
   const y = await api('/api/backups/list?openable=1'),
     l = y.status === 'ok' ? y.data : []; // only backups that open here (after a Windows reinstall none do)
-  const d = pencere(
+  const d = openWindow(
     `<div class="ic" id="kurtar"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
       (l.length
         ? `<label>${L('Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('')}</select></label>`
@@ -61,11 +61,11 @@ export async function loadData() {
       setCachedName(setting('ad') || '');
       saveCache();
     }
-    profilCiz();
-    if (setting('pin')) kilitle();
+    drawProfile();
+    if (setting('pin')) lockScreen();
     if (setting('gorunum') === 'hafta') {
-      setGorunum('hafta');
-      takvim();
+      setCalendarView('hafta');
+      loadCalendar();
     }
     if (!focusRestored) focusRound.kalan = focusSeconds('calisma'); // the work length is in the settings; a round restored from the last run keeps its time
     applyLayout();
@@ -84,8 +84,8 @@ export async function loadData() {
       K.classList.add('hazir');
       $('#acilis')!.classList.add('bitti');
       setTimeout(() => $('#acilis')!.remove(), 600);
-      if (S && setting('ad') === undefined && !kilitli) askName();
-      else if (S && !kilitli) {
+      if (S && setting('ad') === undefined && !locked) askName();
+      else if (S && !locked) {
         notifySync();
         showTour();
       }
@@ -102,14 +102,14 @@ export function saveName(a: string | null | undefined) {
   saveCache();
   save();
   tick();
-  profilCiz();
+  drawProfile();
 }
 // A few tips, once (S.ayar.tur); people updating from an older version see them once too
 export function showTour() {
-  if (!S || setting('tur') || kilitli || $('#sor').open) return;
+  if (!S || setting('tur') || locked || $('#sor').open) return;
   S.ayar.tur = 1;
   save();
-  pencere(
+  openWindow(
     `<div class="ic"><h1>${L('A few tips')}</h1><ul class="tur">${[
       L('Drag a card by its title to move it; drag the gap between cards to resize them.'),
       L('Press Ctrl+F to search apps, tasks, notes, events and commands.'),
@@ -122,7 +122,7 @@ export function showTour() {
   $('#sor [data-kapat]')!.focus();
 }
 export async function askName() {
-  const v = await sor(
+  const v = await askForm(
     L('Welcome'),
     [{ ad: L('Your name'), ipucu: L('What should we call you?') }],
     L('Start@welcome'),
@@ -137,11 +137,19 @@ export async function refreshAll() {
   applyClipboard();
   drawSystem();
   applyScreenTime();
-  await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), loadMail()]);
+  await Promise.all([
+    loadWeather(),
+    loadCalendar(true),
+    spotify(),
+    fetchUpcoming(true),
+    loadNews(true),
+    loadRates(),
+    loadMail(),
+  ]);
   b.classList.remove('don');
   showSummary();
-  setSonGuncel(Date.now());
-  setUstSon('');
+  setLastUpdated(Date.now());
+  setTopbarLast('');
 }
 // wiring, run once by main.ts at startup
 export function initLoad() {
@@ -166,7 +174,7 @@ export function initLoad() {
     }
   });
   addEventListener('focus', () => {
-    takvim();
+    loadCalendar();
     spotify();
     if ($('#ayarlar').open) drawSettings();
   }); // cards refresh after returning from the OAuth consent in the browser

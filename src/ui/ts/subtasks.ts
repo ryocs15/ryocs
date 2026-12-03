@@ -1,6 +1,6 @@
 import { $, K, animMs } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
+import { askForm } from './dialog';
 import { S, save } from './state';
 import { drawTasks } from './tasks';
 // Subtasks: t.alt = [{t, d}]. Ticking them does not complete the task; a repeating task starts its subtasks over at the next date.
@@ -13,7 +13,7 @@ export function toggleSubtask(i: number, j: number) {
 }
 export async function addSubtask(i: number) {
   const t = S.todos[i],
-    v = await sor(
+    v = await askForm(
       L('Add subtask'),
       [
         {
@@ -42,7 +42,7 @@ export function subtaskMenu(x: number, y: number, i: number, j: number) {
     [
       L('Edit…'),
       async () => {
-        const v = await sor(L('Edit subtask'), [{ ad: L('Subtask'), v: a.t, zorunlu: 1 }]);
+        const v = await askForm(L('Edit subtask'), [{ ad: L('Subtask'), v: a.t, zorunlu: 1 }]);
         if (v?.[0]) {
           a.t = v[0].slice(0, 200);
           drawTasks();

@@ -26,7 +26,7 @@ const e20 = {
   start: { dateTime: new Date(Date.now() + 20 * 6e4).toISOString() },
   _t: 'primary',
 };
-R.set({ ileri: [e20] });
+R.set({ upcoming: [e20] });
 R.S.ayar.etkDk = 10;
 R.remind();
 esit('10 min: not yet', bild.filter((b: any) => b.title === 'Yaklaşan etkinlik').length, 0);
@@ -41,7 +41,7 @@ R.S.ayar.etkDk = 99;
 esit('a bad value: 10', R.eventMinutes(), 10);
 // details: meeting link and place
 R.set({
-  evler: [
+  events: [
     {
       id: 'm',
       summary: 'Toplantı',
@@ -72,8 +72,8 @@ await bek(50);
 esit('not https: no join button, no map without a place', [!!q('#eMeet'), !!q('#eHarita')], [false, false]);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // arrow keys: next day, a week down, past the end of the month the next month opens
-R.set({ gorunum: 'ay' });
-R.ayGit(0);
+R.set({ calendarView: 'ay' });
+R.goMonth(0);
 await bek(300);
 const bugun = new Date(),
   son = new Date(bugun.getFullYear(), bugun.getMonth() + 1, 0),
@@ -92,7 +92,7 @@ esit(
 );
 // the calendar of an event: its name and colour in the lists, a read-only one offers no editing, an old permission asks for an update
 {
-  const { bas, son } = R.aralik();
+  const { bas, son } = R.viewRange();
   const gun = R.dayStr(new Date()),
     cizili = {
       status: 'ok',
@@ -104,11 +104,11 @@ esit(
       },
     };
   R.S.ayar.gizliTakvim = [];
-  R.takvimCiz(cizili, bas, son);
+  R.drawCalendar(cizili, bas, son);
   RT.dogru('old permission: update offered', !!q('#olay .bilgi'));
   R.eventDetails(0);
   RT.dogru('event: calendar name, no editing', q('#sor').textContent.includes('Okul') && !q('#sor #eDuz'));
-  R.kapat(q('#sor'));
+  R.closeDialog(q('#sor'));
   R.drawCalendarSettings();
   RT.dogru(
     'settings: name and colour',

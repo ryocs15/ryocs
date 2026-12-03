@@ -13,7 +13,7 @@ import {
   setCachedWeather,
   toast,
 } from './core';
-import { setUstSon, ustCiz } from './topbar';
+import { setTopbarLast, drawTopbar } from './topbar';
 import { setHtml, drawClockExtra, placeTime } from './extras';
 import {
   fahrenheit,
@@ -227,8 +227,8 @@ export function drawWeather() {
   setHtml('#havaEk', weatherExtra(w));
   drawClockExtra();
   if (switching) {
-    setUstSon('');
-    ustCiz();
+    setTopbarLast('');
+    drawTopbar();
   }
   if (switching && K.dataset.anim !== 'off') {
     for (const x of [name, g, el.querySelector('#havaEk')])

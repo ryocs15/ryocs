@@ -1,5 +1,5 @@
-import { ileri, setIleri } from './topbar';
-import { tCache } from './calendar';
+import { upcoming, setUpcoming } from './topbar';
+import { calendarCache } from './calendar';
 import { setting } from './state';
 import { focusSilent } from './focus';
 import { drawSpotify, spLastHtml } from './spotify';
@@ -53,8 +53,8 @@ export const saveCache = () => {
     api(
       '/api/cache',
       cacheToStored({
-        ileri,
-        tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
+        ileri: upcoming,
+        tCache: [...calendarCache].slice(-6).map(([k, v]) => [k, v.r]),
         bekleyen: heldNotices.slice(-50),
         hava: cachedWeather,
         sp: cachedTrack,
@@ -89,8 +89,9 @@ export async function loadCache() {
     const e = $('#acSelam');
     if (e && cachedName) e.textContent = greetName(greeting(new Date(), savedSun()), cachedName);
   } // splash greeting with the name
-  if (Array.isArray(o.ileri)) setIleri(o.ileri);
-  if (Array.isArray(o.tCache)) for (const [k, v] of o.tCache) if (!tCache.has(k)) tCache.set(k, { t: 0, r: v });
+  if (Array.isArray(o.ileri)) setUpcoming(o.ileri);
+  if (Array.isArray(o.tCache))
+    for (const [k, v] of o.tCache) if (!calendarCache.has(k)) calendarCache.set(k, { t: 0, r: v });
   if (Array.isArray(o.bekleyen))
     heldNotices = [...o.bekleyen.filter((x: unknown) => typeof x === 'string'), ...heldNotices];
   if (r.status === 'ok') saveCache();

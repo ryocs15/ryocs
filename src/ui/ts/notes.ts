@@ -1,7 +1,7 @@
 import { $, ICONS, SVG, esc, toast } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { grup, kartAltMenu } from './clock';
+import { askForm } from './dialog';
+import { group, cardSubmenu } from './clock';
 import { setHtml } from './extras';
 import { S, searchText, save } from './state';
 import { playTransition } from './tasks';
@@ -69,7 +69,7 @@ export const selectNote = (i: number) => {
 };
 export async function renameNote(i: number) {
   const n = S.notlar[i],
-    v = await sor(L('Note name'), [{ ad: L('Name'), v: n.ad, zorunlu: 1 }]);
+    v = await askForm(L('Note name'), [{ ad: L('Name'), v: n.ad, zorunlu: 1 }]);
   if (v?.[0]) {
     n.ad = v[0].slice(0, 40);
     drawNotes();
@@ -131,7 +131,7 @@ export const noteMenu = (x: number, y: number, i: number) => {
           },
         ]
       : 0,
-    ...grup(
+    ...group(
       L('Order'),
       i > 0 && [L('Move left'), () => moveNote(i, i - 1)],
       i < S.notlar.length - 1 && [L('Move right'), () => moveNote(i, i + 1)],
@@ -156,7 +156,7 @@ export const noteMenu = (x: number, y: number, i: number) => {
         ]
       : 0,
     null,
-    kartAltMenu('notlar'),
+    cardSubmenu('notlar'),
   ]);
 };
 // wiring, run once by main.ts at startup

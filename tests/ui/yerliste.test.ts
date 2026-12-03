@@ -128,7 +128,7 @@ esit(
 
 // a "which one?" question is open (typed into the box, then clicked the button): the list does not replace it
 {
-  const y = R.sor('Bodrum: which one?', [], 'Choose', '', false, R.$('#sor2'));
+  const y = R.askForm('Bodrum: which one?', [], 'Choose', '', false, R.$('#sor2'));
   await bek(50);
   const once = q('#sor2').innerHTML;
   const r = await Promise.race([R.pickPlace(false).then(() => 'bitti'), bek(300).then(() => 'bekliyor')]);

@@ -1,5 +1,5 @@
 import { $, esc, toast } from './core';
-import { sor } from './dialog';
+import { askForm } from './dialog';
 import { weatherData } from './weather';
 import { checkPlace } from './places';
 import { setting, S, save } from './state';
@@ -19,7 +19,7 @@ export function avatarHtml() {
       ? esc(a[0].toLocaleUpperCase(LOC))
       : '<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>';
 }
-export function profilCiz() {
+export function drawProfile() {
   const h = avatarHtml();
   $('#avatar').innerHTML = $('#aAvatar').innerHTML = $('#kilit .avatar')!.innerHTML = h;
   $('#avatar').title = setting('ad') || L('Profile');
@@ -29,30 +29,30 @@ export function profilCiz() {
   $('#aPinSil').hidden = !p;
   $('#aFotoSil').hidden = !setting('foto');
 }
-export async function pinOz(pin: string, tuz: string) {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tuz + ':' + pin));
+export async function pinHash(pin: string, salt: string) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
-export const pinDogru = async (pin: string) =>
-  !!setting('pin') && (await pinOz(pin, setting('pin')!.tuz)) === setting('pin')!.oz;
-export async function pinSor(baslik: string) {
-  const v = await sor(baslik, [{ ad: L('Current PIN'), tip: 'pin', zorunlu: true }], L('Continue'));
+export const pinMatches = async (pin: string) =>
+  !!setting('pin') && (await pinHash(pin, setting('pin')!.tuz)) === setting('pin')!.oz;
+export async function askPin(title: string) {
+  const v = await askForm(title, [{ ad: L('Current PIN'), tip: 'pin', zorunlu: true }], L('Continue'));
   if (!v) return false;
-  if (await pinDogru(v[0])) return true;
+  if (await pinMatches(v[0])) return true;
   toast(L('Wrong PIN'));
   return false;
 }
-export let kilitli = false; // the PIN lock screen is showing
-export let kilitYanlis = 0;
-export function kilitle() {
-  if (kilitli) return;
+export let locked = false; // the PIN lock screen is showing
+export let wrongPins = 0;
+export function lockScreen() {
+  if (locked) return;
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]'))
     if (d.id !== 'kilit') {
       d.classList.remove('kapan');
       d.close();
       d.bitti?.('');
     }
-  kilitli = true;
+  locked = true;
   $('#kilitB').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('ad'));
   $('#kilitHata').textContent = '';
   $('#kilitPin').value = '';
@@ -80,7 +80,7 @@ export function initProfile() {
       c.getContext('2d')!.drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
       S.ayar.foto = c.toDataURL('image/jpeg', 0.85);
       save();
-      profilCiz();
+      drawProfile();
     } catch {
       toast(L('Could not open this image'));
     }
@@ -88,11 +88,11 @@ export function initProfile() {
   $('#aFotoSil').onclick = () => {
     delete S.ayar.foto;
     save();
-    profilCiz();
+    drawProfile();
   };
   $('#aPin').onclick = async () => {
-    if (setting('pin') && !(await pinSor(L('Change PIN')))) return;
-    const v = await sor(
+    if (setting('pin') && !(await askPin(L('Change PIN')))) return;
+    const v = await askForm(
       L('Set PIN'),
       [
         { ad: L('New PIN (4–8 digits)'), tip: 'pin', zorunlu: true },
@@ -104,17 +104,17 @@ export function initProfile() {
     if (!v) return;
     if (!/^\d{4,8}$/.test(v[0])) return toast(L('The PIN must be 4–8 digits'));
     if (v[0] !== v[1]) return toast(L('The PINs do not match'));
-    const tuz = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    S.ayar.pin = { tuz, oz: await pinOz(v[0], tuz) };
+    const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    S.ayar.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
     save();
-    profilCiz();
+    drawProfile();
     toast(L('PIN lock is on'));
   };
   $('#aPinSil').onclick = async () => {
-    if (!(await pinSor(L('Remove PIN lock')))) return;
+    if (!(await askPin(L('Remove PIN lock')))) return;
     delete S.ayar.pin;
     save();
-    profilCiz();
+    drawProfile();
     toast(L('PIN lock removed'));
   };
   addEventListener('input', (e) => {
@@ -126,9 +126,9 @@ export function initProfile() {
     e.preventDefault();
     const i = $('#kilitPin');
     if (i.disabled) return;
-    if (await pinDogru(i.value)) {
-      kilitYanlis = 0;
-      kilitli = false;
+    if (await pinMatches(i.value)) {
+      wrongPins = 0;
+      locked = false;
       $('#kilit').close();
       checkPlace();
       if (setting('ad') === undefined) askName();
@@ -138,10 +138,10 @@ export function initProfile() {
       }
       return;
     }
-    kilitYanlis++;
+    wrongPins++;
     i.value = '';
     $('#kilitHata').textContent = L('Wrong PIN');
-    if (kilitYanlis >= 5) {
+    if (wrongPins >= 5) {
       i.disabled = true;
       $('#kilitHata').textContent = L('Too many attempts, wait 30 s');
       setTimeout(() => {
@@ -154,5 +154,5 @@ export function initProfile() {
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  kilitli: (v: boolean) => (kilitli = v),
+  locked: (v: boolean) => (locked = v),
 });

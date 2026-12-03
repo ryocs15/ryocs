@@ -1,7 +1,7 @@
 import type { MenuEntry } from './types';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { kartMenuOgeleri, saatMenu } from './clock';
+import { askForm } from './dialog';
+import { cardMenuItems, clockMenu } from './clock';
 import { setting, S, save } from './state';
 import { taskMenu } from './tasks';
 import { habitMenu } from './habits';
@@ -24,69 +24,69 @@ export function initContextmenu() {
     if ((e.target as Element).closest<HTMLElement>('input,textarea')) return;
     e.preventDefault();
     if (!S) return;
-    const om = (e.target as Element).closest<HTMLElement>('.odak');
-    if (om) {
-      const r = om.getBoundingClientRect();
+    const focusEl = (e.target as Element).closest<HTMLElement>('.odak');
+    if (focusEl) {
+      const r = focusEl.getBoundingClientRect();
       return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
-    const sk = (e.target as Element).closest<HTMLElement>('[data-kart=saat]');
-    if (sk) {
-      const r = sk.getBoundingClientRect();
-      return saatMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
+    const clockCard = (e.target as Element).closest<HTMLElement>('[data-kart=saat]');
+    if (clockCard) {
+      const r = clockCard.getBoundingClientRect();
+      return clockMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
-    const hb = (e.target as Element).closest<HTMLElement>('#haberler [data-h]'),
-      hx = newsOfRow(hb);
-    if (hx) {
-      const r = hb!.getBoundingClientRect();
-      return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, hx);
+    const newsRow = (e.target as Element).closest<HTMLElement>('#haberler [data-h]'),
+      newsItem = newsOfRow(newsRow);
+    if (newsItem) {
+      const r = newsRow!.getBoundingClientRect();
+      return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, newsItem);
     }
-    const pb = (e.target as Element).closest<HTMLElement>('#pano [data-p]'),
-      pm = pb && clipList[+pb.dataset.p!]?.m;
-    if (pm?.trim()) {
-      const r = pb!.getBoundingClientRect();
-      return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
+    const clipRow = (e.target as Element).closest<HTMLElement>('#pano [data-p]'),
+      clipText = clipRow && clipList[+clipRow.dataset.p!]?.m;
+    if (clipText?.trim()) {
+      const r = clipRow!.getBoundingClientRect();
+      return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, clipText);
     }
     const sp = (e.target as Element).closest<HTMLElement>('#sp');
     if (sp && spState) {
       const r = sp.getBoundingClientRect();
       return spMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
-    const mh = (e.target as Element).closest<HTMLElement>('#mail [data-mh]');
-    if (mh?.dataset.mh) {
-      const r = mh.getBoundingClientRect();
-      return mailAccountMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
+    const accountEl = (e.target as Element).closest<HTMLElement>('#mail [data-mh]');
+    if (accountEl?.dataset.mh) {
+      const r = accountEl.getBoundingClientRect();
+      return mailAccountMenu(e.clientX || r.left + 12, e.clientY || r.bottom, accountEl.dataset.mh);
     }
-    const mb = (e.target as Element).closest<HTMLElement>('#mail [data-m]'),
-      mm = mb && mailData?.list[+mb.dataset.m!];
-    if (mm) {
-      const r = mb.getBoundingClientRect();
-      return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mm);
+    const mailRow = (e.target as Element).closest<HTMLElement>('#mail [data-m]'),
+      mailItem = mailRow && mailData?.list[+mailRow.dataset.m!];
+    if (mailItem) {
+      const r = mailRow.getBoundingClientRect();
+      return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mailItem);
     }
-    const ao = (e.target as Element).closest<HTMLElement>('#todos [data-ao]');
-    if (ao) {
-      const r = ao.getBoundingClientRect(),
-        [i, j] = ao.dataset.ao!.split(':');
+    const subtaskEl = (e.target as Element).closest<HTMLElement>('#todos [data-ao]');
+    if (subtaskEl) {
+      const r = subtaskEl.getBoundingClientRect(),
+        [i, j] = subtaskEl.dataset.ao!.split(':');
       return subtaskMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +i, +j);
     }
-    const eb = (e.target as Element).closest<HTMLElement>('#ekran [data-e]');
-    if (eb) {
-      const r = eb.getBoundingClientRect();
-      return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, eb.dataset.e!);
+    const appRow = (e.target as Element).closest<HTMLElement>('#ekran [data-e]');
+    if (appRow) {
+      const r = appRow.getBoundingClientRect();
+      return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, appRow.dataset.e!);
     }
-    const kr = (e.target as Element).closest<HTMLElement>('#kur [data-c]');
-    if (kr) {
-      const r = kr.getBoundingClientRect();
-      return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, kr.dataset.c!);
+    const rateRow = (e.target as Element).closest<HTMLElement>('#kur [data-c]');
+    if (rateRow) {
+      const r = rateRow.getBoundingClientRect();
+      return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, rateRow.dataset.c!);
     }
     const el = (e.target as Element).closest<HTMLElement>('[data-r],.row[data-h],[data-l],[data-n],[data-u]');
     if (!el) {
-      const kk = (e.target as Element).closest<HTMLElement>('main [data-kart]');
-      if (kk) {
-        const r = kk.getBoundingClientRect(),
-          k = kk.dataset.kart!;
+      const cardEl = (e.target as Element).closest<HTMLElement>('main [data-kart]');
+      if (cardEl) {
+        const r = cardEl.getBoundingClientRect(),
+          k = cardEl.dataset.kart!;
         showMenu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
           L('Card'),
-          ...kartMenuOgeleri(k),
+          ...cardMenuItems(k),
           ...((k === 'haber'
             ? [
                 L('News'),
@@ -119,7 +119,7 @@ export function initContextmenu() {
                   L('Delete measured data…'),
                   async () => {
                     if (
-                      await sor(
+                      await askForm(
                         L('Delete screen time data?'),
                         [],
                         L('Delete'),

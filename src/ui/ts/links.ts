@@ -1,7 +1,7 @@
 import { $, OFFLINE, ICONS, K, SVG, api, esc, toast } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { ayGit, gBagli, izgara, secili, setSecili } from './calendar';
+import { askForm } from './dialog';
+import { goMonth, googleConnected, drawGrid, selectedDate, setSelectedDate } from './calendar';
 import { S, save } from './state';
 import { taskTab } from './tasks';
 import { drawEventForm, addSpecialDay } from './eventdialog';
@@ -59,7 +59,7 @@ export const markOverflow = (l: HTMLElement) =>
 export const overflowObserver = new ResizeObserver((l) => l.forEach((e) => markOverflow(e.target as HTMLElement)));
 export async function editLink(i: number) {
   const l: Partial<Link> = S.links[i] || {},
-    v = await sor(
+    v = await askForm(
       l.a ? L('Edit link') : L('Add link'),
       [
         { ad: L('Name'), v: l.a, zorunlu: 1, ipucu: L('Mail@hint') },
@@ -185,16 +185,16 @@ export function initLinks() {
       [
         L('Add event'),
         async () => {
-          if (!gBagli) return toast(L('Connect Google Calendar first to add events'));
-          await ayGit(0);
-          setSecili(new Date());
-          secili!.setHours(0, 0, 0, 0);
-          izgara();
+          if (!googleConnected) return toast(L('Connect Google Calendar first to add events'));
+          await goMonth(0);
+          setSelectedDate(new Date());
+          selectedDate!.setHours(0, 0, 0, 0);
+          drawGrid();
           drawEventForm();
           $('#etkAd')?.focus();
         },
       ],
-      [L('Add important date'), () => (gBagli ? addSpecialDay() : toast(L('Connect Google Calendar first')))],
+      [L('Add important date'), () => (googleConnected ? addSpecialDay() : toast(L('Connect Google Calendar first')))],
       [L('New note'), () => $('#nsek [data-n="+"]')!.click()],
       null,
       [L('Add quick link…'), () => editLink(-1)],

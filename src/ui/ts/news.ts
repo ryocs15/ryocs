@@ -1,7 +1,7 @@
 import { $, OFFLINE, ICONS, SVG, offlineHtml, api, esc, retryButton, toast } from './core';
 import { showMenu } from './menu';
-import { pencere } from './dialog';
-import { grup, kartAltMenu } from './clock';
+import { openWindow } from './dialog';
+import { group, cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { NEWS_CATEGORIES } from './cardoptions';
 import { setHtml } from './extras';
@@ -300,7 +300,7 @@ export function newsMenu(x: number, y: number, h: News) {
         S.haberKayit?.length ? null : 0,
         S.haberKayit?.length ? [L('Saved for later') + ` (${S.haberKayit.length})…`, savedNewsWindow] : 0,
         null,
-        kartAltMenu('haber'),
+        cardSubmenu('haber'),
       ] as MenuEntry[]
     ).filter((o) => o !== 0),
   );
@@ -311,11 +311,11 @@ export function sourceItems(h: News): MenuEntry[] {
     ack = (d: { l: string }) => () => api('/api/open', { url: d.l });
   return k.length > 2
     ? [null, [L('Open at source'), k.map((d): MenuItem => [d.k, ack(d)])]]
-    : grup(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
+    : group(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
 }
 export function savedNewsWindow() {
   const l = S.haberKayit || [];
-  const d = pencere(
+  const d = openWindow(
     `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       (l
         .map(

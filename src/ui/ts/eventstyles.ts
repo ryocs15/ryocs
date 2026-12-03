@@ -1,7 +1,7 @@
 import { $, ICONS, SVG, esc } from './core';
-import { kapat, pencere } from './dialog';
-import { setUstSon } from './topbar';
-import { aralik, evler, tAnahtar, tCache, takvimCiz, takvimler } from './calendar';
+import { closeDialog, openWindow } from './dialog';
+import { setTopbarLast } from './topbar';
+import { viewRange, events, rangeKey, calendarCache, drawCalendar, calendars } from './calendar';
 import { setting, S, save } from './state';
 import { eventDetails } from './eventdialog';
 import type { CalEvent, CalInfo, DialogEl, EventStyle } from './types';
@@ -13,7 +13,7 @@ export const eventKind = (e: CalEvent) =>
     : String(e._t).includes('#holiday')
       ? 'tatil'
       : '');
-export const calendarInfo = (e: CalEvent): Partial<CalInfo> => takvimler.find((t) => t.id === e._t) || {};
+export const calendarInfo = (e: CalEvent): Partial<CalInfo> => calendars.find((t) => t.id === e._t) || {};
 // the colour tells the event type (Google's calendar colours did not match the app palette)
 export const KIND_COLORS: Record<string, string> = {
   onemli: '#e9a25b',
@@ -86,7 +86,7 @@ export function pickStyle(
 ): Promise<EventStyle | 'sifir' | null> {
   let c = s.c,
     i = s.i;
-  const d: DialogEl = pencere(
+  const d: DialogEl = openWindow(
     `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
   );
   const draw = () => {
@@ -104,8 +104,8 @@ export function pickStyle(
     if (!b || b.dataset.kapat !== undefined) return;
     if (b.dataset.c) c = b.dataset.c;
     else if (b.dataset.i !== undefined) i = b.dataset.i;
-    else if (b.dataset.sifir !== undefined) return kapat(d, 'sifir');
-    else if (b.dataset.tamam !== undefined) return kapat(d, 'ok');
+    else if (b.dataset.sifir !== undefined) return closeDialog(d, 'sifir');
+    else if (b.dataset.tamam !== undefined) return closeDialog(d, 'ok');
     draw();
   };
   return new Promise<EventStyle | 'sifir' | null>(
@@ -126,10 +126,10 @@ export function saveStyle(group: 'tur' | 'ev', k: string, v: EventStyle | 'sifir
     if (v.i !== undefined) o[k].i = v.i;
   }
   save();
-  const a = aralik(),
-    c = tCache.get(tAnahtar(a.bas, a.son));
-  if (c) takvimCiz(c.r, a.bas, a.son);
-  setUstSon('');
+  const a = viewRange(),
+    c = calendarCache.get(rangeKey(a.bas, a.son));
+  if (c) drawCalendar(c.r, a.bas, a.son);
+  setTopbarLast('');
   if ($('#ayarlar').open) drawStyleSettings();
 }
 export async function editEventStyle(e: CalEvent) {
@@ -140,7 +140,7 @@ export async function editEventStyle(e: CalEvent) {
     ad: e.summary || L('(untitled)'),
   });
   if (v) saveStyle('ev', eventKey(e), v);
-  const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);
+  const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
   if (i >= 0) eventDetails(i);
 }
 export function drawStyleSettings() {

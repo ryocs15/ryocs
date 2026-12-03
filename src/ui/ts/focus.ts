@@ -1,7 +1,7 @@
 import { $, ICONS, SVG, api, heldNotices, heldText, esc, dayStr, pad2, toast } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { sayimPencere } from './clock';
+import { askForm } from './dialog';
+import { countdownWindow } from './clock';
 import { weekBars, setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
 import { popNumber } from './tasks';
@@ -216,7 +216,7 @@ export function drawFreeTimer() {
   drawClockTimers();
 }
 export async function startTimer() {
-  const v = await sor(
+  const v = await askForm(
     L('Start timer'),
     [
       { ad: L('Name'), v: localStorage.sayacAd || L('Tea'), zorunlu: 1 },
@@ -347,9 +347,9 @@ export function initFocus() {
   $('#saatSay').onkeydown = (e) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).dataset.ss) (e.target as HTMLElement).click();
   };
-  $('#geriSay').onclick = () => S && sayimPencere();
+  $('#geriSay').onclick = () => S && countdownWindow();
   $('#geriSay').onkeydown = (e) => {
-    if (e.key === 'Enter' && S) sayimPencere();
+    if (e.key === 'Enter' && S) countdownWindow();
   };
   $('#serbest').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-sy]');
@@ -371,7 +371,7 @@ export function initFocus() {
   };
   $('#odakNe').onclick = async () => {
     if (!S) return;
-    const v = await sor(
+    const v = await askForm(
       L('What you are working on@prompt'),
       [
         {

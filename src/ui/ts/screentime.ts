@@ -1,8 +1,8 @@
 import type { Replies, Reply } from './types';
 import { $, api, notify, esc, dayStr } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { grup, kartAltMenu } from './clock';
+import { askForm } from './dialog';
+import { group, cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
@@ -196,7 +196,7 @@ export function saveTotalLimit(min: number) {
 }
 export async function askTotalLimit() {
   const min = +setting('ekranToplam')! || 360,
-    v = await sor(L('Daily total screen time limit'), [
+    v = await askForm(L('Daily total screen time limit'), [
       { ad: L('Hours'), tip: 'number', v: Math.floor(min / 60) },
       { ad: L('Minutes'), tip: 'number', v: min % 60 },
     ]);
@@ -234,12 +234,12 @@ export function hiddenAppItems() {
 export function screenTimeMenu(x: number, y: number, p: string) {
   const s = setting('ekranSinir') || {};
   showMenu(x, y, [
-    ...grup(
+    ...group(
       L('Limit'),
       [
         s[p] ? L('Change daily limit…') : L('Set a daily limit…'),
         async () => {
-          const v = await sor(esc(p) + L(': daily limit'), [
+          const v = await askForm(esc(p) + L(': daily limit'), [
               { ad: L('Minutes'), tip: 'number', v: s[p] || 60, zorunlu: true },
             ]),
             min = Math.round(+v?.[0]!);
@@ -248,12 +248,12 @@ export function screenTimeMenu(x: number, y: number, p: string) {
       ],
       s[p] && [L('Remove limit'), () => saveAppLimit(p, 0)],
     ),
-    ...grup(
+    ...group(
       L('List'),
       [
         L('Rename…'),
         async () => {
-          const v = await sor(L('Program name'), [{ ad: L('Name'), v: p }]);
+          const v = await askForm(L('Program name'), [{ ad: L('Name'), v: p }]);
           if (v) renameApp(p, v[0]);
         },
       ],
@@ -268,6 +268,6 @@ export function screenTimeMenu(x: number, y: number, p: string) {
       ],
     ),
     null,
-    kartAltMenu('ekran'),
+    cardSubmenu('ekran'),
   ]);
 }

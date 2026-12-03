@@ -6,8 +6,8 @@ import { initDialog } from './dialog';
 import { initProfile } from './profile';
 import { initClock, tick } from './clock';
 import { hiddenChanged, isHidden, initVisibility, windowClosed } from './visibility';
-import { ileriAl, setUstSon } from './topbar';
-import { initCalendar, takvim } from './calendar';
+import { fetchUpcoming, setTopbarLast } from './topbar';
+import { initCalendar, loadCalendar } from './calendar';
 import { loadWeather, initWeather } from './weather';
 import { checkPlace } from './places';
 import { setting, saveNow } from './state';
@@ -116,10 +116,10 @@ setInterval(() => isHidden() || (!spPos?.on && Date.now() - spAskedAt < 14e3) ||
 setInterval(loadWeather, 9e5);
 setInterval(() => isHidden() || loadNews(), 18e4);
 setInterval(() => {
-  takvim(true);
-  ileriAl();
+  loadCalendar(true);
+  fetchUpcoming();
 }, 6e5);
-addEventListener('offline', () => setUstSon(''));
+addEventListener('offline', () => setTopbarLast(''));
 setInterval(remind, 15e3);
 // Test build only (the shipped build drops this label): R reads every module live, R.set rebinds what tests replace, R.lastMenu is the menu last shown.
 TEST: {

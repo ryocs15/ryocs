@@ -1,7 +1,7 @@
 import { $, COLORS, ICONS, SVG, api, esc, toast } from './core';
 import { showMenu } from './menu';
-import { kapat, pencere, sor } from './dialog';
-import { grup, kartAltMenu } from './clock';
+import { closeDialog, openWindow, askForm } from './dialog';
+import { group, cardSubmenu } from './clock';
 import { S, save } from './state';
 import { fold } from './search';
 import type { AppEntry } from './types';
@@ -111,7 +111,7 @@ export const appMenu = (x: number, y: number, i: number) => {
     [
       L('Rename…'),
       async () => {
-        const v = await sor(L('Rename'), [{ ad: L('Name'), v: u.ad, zorunlu: 1 }]);
+        const v = await askForm(L('Rename'), [{ ad: L('Name'), v: u.ad, zorunlu: 1 }]);
         if (v?.[0]) {
           u.ad = v[0].slice(0, 60);
           drawApps();
@@ -119,7 +119,7 @@ export const appMenu = (x: number, y: number, i: number) => {
         }
       },
     ],
-    ...grup(
+    ...group(
       L('Order'),
       i > 0 && [
         L('Move left'),
@@ -154,12 +154,12 @@ export const appMenu = (x: number, y: number, i: number) => {
       'teh',
     ],
     null,
-    kartAltMenu('uygulamalar'),
+    cardSubmenu('uygulamalar'),
   ]);
 };
 // Add dialog: pick a desktop shortcut or find a file with Browse
 export async function addApps() {
-  const d = pencere(
+  const d = openWindow(
     `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
     true,
   );
@@ -187,12 +187,12 @@ export async function addApps() {
         .pop()!
         .replace(/\.(exe|lnk|url|appref-ms)$/i, '');
     if (known.has(path.toLocaleLowerCase(LOC))) return toast(name + L(' is already added'));
-    kapat(d);
+    closeDialog(d);
     add([{ name, path }]);
   };
   d.querySelector<HTMLElement>('#uygTamam')!.onclick = () => {
     const l = [...selected.values()];
-    kapat(d);
+    closeDialog(d);
     add(l);
   };
   const r = await api('/api/apps/desktop');

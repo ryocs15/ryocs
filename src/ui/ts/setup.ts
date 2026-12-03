@@ -1,6 +1,6 @@
 import { $, ICONS, SVG, animMs, api, esc, toast } from './core';
-import { kapat, pencere, sor } from './dialog';
-import { takvimYenile } from './calendar';
+import { closeDialog, openWindow, askForm } from './dialog';
+import { reloadCalendar } from './calendar';
 import { setting, S, save, saveNow, saveTimeout, setS } from './state';
 import { looksLikeSave } from './stored';
 import { drawSettings, backupName } from './settings';
@@ -109,7 +109,7 @@ export async function setupService(p: string) {
     c = await api('/api/config'),
     id = c.data?.[(p + '_id') as 'google_id'] || '',
     installed = !!id;
-  const d = pencere(
+  const d = openWindow(
     `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
     ${k.gizli ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
     ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${installed ? '' : ' required'}></label>` : ''}
@@ -199,7 +199,7 @@ export async function addMailAccount(kind = 'gmail') {
 // waits for an account of this type signed in after bas (seconds): an account already there, or re-added, is told apart by that
 export function waitMailAccount(kind: string, start: number) {
   const ms = kind === 'microsoft';
-  const d = pencere(
+  const d = openWindow(
     `<div class="ic"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       `<div class="durum" aria-live="polite"><span class="cark"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
       `<div class="db"><button class="btn" id="kTekrar">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
@@ -218,7 +218,7 @@ export function waitMailAccount(kind: string, start: number) {
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
     loadMail(true);
     if ($('#ayarlar').open) drawSettings();
-    setTimeout(() => kapat(d), animMs(1400) + 300);
+    setTimeout(() => closeDialog(d), animMs(1400) + 300);
   }, 1500);
 }
 export async function connectService(p: string) {
@@ -230,7 +230,7 @@ export async function connectService(p: string) {
 // Waits for permission in the browser; the dialog updates itself once connected
 export function waitConnect(p: string) {
   const k = SERVICES[p],
-    d = pencere(
+    d = openWindow(
       `<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
     );
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + p, {});
@@ -240,10 +240,10 @@ export function waitConnect(p: string) {
     clearInterval(d.yokla);
     d.querySelector<HTMLElement>('.durum')!.innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(' connected.</p>')}`;
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
-    takvimYenile();
+    reloadCalendar();
     spotify();
     if ($('#ayarlar').open) drawSettings();
-    setTimeout(() => kapat(d), animMs(1400) + 300);
+    setTimeout(() => closeDialog(d), animMs(1400) + 300);
   }, 1500);
 }
 // Operations that replace all data: the current state is saved first, then the page reloads
@@ -272,7 +272,7 @@ export function initSetup() {
     const s = (e.target as Element).closest<HTMLElement>('[data-ps]')?.dataset.ps;
     if (!s) return;
     if (
-      !(await sor(
+      !(await askForm(
         L('Remove the account?'),
         [],
         L('Remove'),
@@ -311,7 +311,7 @@ export function initSetup() {
     const name = $('#aYedekSec').value;
     if (!name) return;
     if (
-      await sor(
+      await askForm(
         L('Restore this backup?'),
         [],
         L('Restore'),
@@ -334,7 +334,7 @@ export function initSetup() {
     }
     if (!looksLikeSave(v)) return toast(L('This does not look like a RYOCS backup'));
     if (
-      await sor(
+      await askForm(
         L('Import?'),
         [],
         L('Import'),

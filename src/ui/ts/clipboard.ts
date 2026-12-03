@@ -1,7 +1,7 @@
 import type { Replies, Reply } from './types';
 import { $, api, esc, toast } from './core';
 import { showMenu } from './menu';
-import { kartAltMenu } from './clock';
+import { cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { setHtml } from './extras';
 import { S, save } from './state';
@@ -99,7 +99,7 @@ export function clipboardMenu(x: number, y: number, m: string) {
       },
     ],
     null,
-    kartAltMenu('pano'),
+    cardSubmenu('pano'),
   ]);
 }
 // wiring, run once by main.ts at startup

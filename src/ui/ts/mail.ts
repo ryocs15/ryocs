@@ -1,7 +1,7 @@
 import { $, COLORS, api, connectPrompt, notify, esc, toast } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
-import { kartAltMenu } from './clock';
+import { askForm } from './dialog';
+import { cardSubmenu } from './clock';
 import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { playTransition, markNewRows } from './tasks';
@@ -87,7 +87,7 @@ export const mailColor = (e: string) => {
       ];
 };
 export async function pickMailColor(e: string) {
-  const v = await sor(L('Account colour'), [{ ad: e, tip: 'color', v: mailColor(e) }], L('Save'));
+  const v = await askForm(L('Account colour'), [{ ad: e, tip: 'color', v: mailColor(e) }], L('Save'));
   if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
   S.ayar.mailRenk = { ...setting('mailRenk'), [e]: v[0].toLowerCase() };
   save();
@@ -244,7 +244,7 @@ export function mailMenu(x: number, y: number, m: MailItem) {
     m.unread ? [L('Mark as read'), () => mailAction(m, 'read')] : [L('Mark as unread'), () => mailAction(m, 'unread')],
     [L('Archive'), () => mailAction(m, 'archive')],
     null,
-    kartAltMenu('mail'),
+    cardSubmenu('mail'),
   ]);
 }
 // wiring, run once by main.ts at startup

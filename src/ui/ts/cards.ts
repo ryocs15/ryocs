@@ -1,11 +1,11 @@
 import type { Settings } from './types';
 import { $, ICONS, SVG, esc, saveCache, setCachedWeather, toast } from './core';
-import { pencere } from './dialog';
-import { saatYuz, tick } from './clock';
+import { openWindow } from './dialog';
+import { drawDial, tick } from './clock';
 import { CARD_NAMES, CARD_OPTIONS, type CardSetting } from './cardoptions';
-import { setUstSon, ustCiz } from './topbar';
+import { setTopbarLast, drawTopbar } from './topbar';
 import { fitExtra } from './extras';
-import { setGorunum, setSecili, takvim, takvimYenile } from './calendar';
+import { setCalendarView, setSelectedDate, loadCalendar, reloadCalendar } from './calendar';
 import { loadWeather, drawWeather, weatherData, setWeatherStrip } from './weather';
 import { pickPlace, saveCity, extraCities, saveCities, setWeatherCache, placeLabel } from './places';
 import { setting, S, save } from './state';
@@ -63,18 +63,18 @@ export function drawCardList() {
 // why any: each setting passes its own kind of value
 export const AFTER_CHANGE: Record<string, (v: any) => void> = {
   saatBicim: () => {
-    setUstSon('');
+    setTopbarLast('');
     tick();
     drawTasks();
     setWeatherStrip('');
     drawWeather();
     $('#grid').dataset.ay = '';
-    takvim();
+    loadCalendar();
   },
   haftaBasi: () => {
-    setSecili(null);
+    setSelectedDate(null);
     $('#grid').dataset.ay = '';
-    takvim();
+    loadCalendar();
   },
   birim: () => {
     setWeatherCache({});
@@ -82,20 +82,20 @@ export const AFTER_CHANGE: Record<string, (v: any) => void> = {
     saveCache();
     loadWeather();
   },
-  tatil: () => takvimYenile(),
+  tatil: () => reloadCalendar(),
   saatModel: () => {
-    saatYuz();
+    drawDial();
     tick();
   },
-  saniye: () => saatYuz(),
+  saniye: () => drawDial(),
   saat2: () => {
-    setUstSon('');
-    ustCiz();
+    setTopbarLast('');
+    drawTopbar();
   },
   gorunum: (v) => {
-    setGorunum(v);
-    setSecili(null);
-    takvim();
+    setCalendarView(v);
+    setSelectedDate(null);
+    loadCalendar();
   },
   uygBoyut: () => applySettings(),
   bitenGizle: () => drawTasks(),
@@ -170,7 +170,7 @@ export function cardSettings(k: string) {
       '</div>'
     );
   };
-  const d = pencere(
+  const d = openWindow(
     `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` +
       `${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` +
       a.ayar.map(settingRow).join('') +

@@ -153,7 +153,7 @@ esit('empty inbox', [q('#mail').textContent, q('#mailSay').textContent], ['The i
 // layout backups
 R.drawPresets();
 esit('no backups yet', [q('#aYerSec').textContent, q('#aYerYukle').disabled], ['No saved layouts', true]);
-R.set({ sor: async () => ['Çalışma düzeni'] });
+R.set({ askForm: async () => ['Çalışma düzeni'] });
 R.S.ayar.kartBoy = { takvim: 2 };
 R.S.ayar.yerlesim = { sol: ['saat'], orta: ['takvim'], sag: ['hava'] };
 await q('#aYerKaydet').onclick();

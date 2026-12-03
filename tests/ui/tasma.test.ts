@@ -76,7 +76,7 @@ for (const [yer, x] of [
   ['clock menu', 300],
   ['clock menu at right edge', innerWidth],
 ]) {
-  R.saatMenu(x, 60);
+  R.clockMenu(x, 60);
   const m = R.$('#menu');
   m.querySelector('[aria-haspopup]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   await bek(30);

@@ -45,7 +45,7 @@ R.drawRates();
 const altin = [...document.querySelectorAll('#kur .kurS')].find((s) => s.textContent.startsWith('Altın'));
 dogru('gold change: ▲ 3,68%', altin.textContent.includes('▲ 3,68%'));
 esit('gold row opens the alert menu', altin.dataset.c, 'XAU');
-R.set({ sor: async () => ['4100'] });
+R.set({ askForm: async () => ['4100'] });
 await R.editRateAlarm('XAU');
 esit('gold alert with unit', R.S.ayar.kurAlarm.XAU, { y: '>', v: 4100, b: 'TRY', u: 'gram' });
 R.S.ayar.altinBirim = 'ons';

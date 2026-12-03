@@ -1,10 +1,19 @@
 import type { Theme } from './types';
 import { $, K, api, esc, toast } from './core';
-import { ac, sor } from './dialog';
-import { profilCiz } from './profile';
+import { openDialog, askForm } from './dialog';
+import { drawProfile } from './profile';
 import { SECOND_CLOCKS } from './cardoptions';
-import { setUstSon } from './topbar';
-import { aralik, gizliT, tAnahtar, tCache, takvim, takvimCiz, takvimYenile, takvimler } from './calendar';
+import { setTopbarLast } from './topbar';
+import {
+  viewRange,
+  hiddenCalendars,
+  rangeKey,
+  calendarCache,
+  loadCalendar,
+  drawCalendar,
+  reloadCalendar,
+  calendars,
+} from './calendar';
 import { pickPlace, saveCity } from './places';
 import { setting, S, save, saveNow } from './state';
 import { measureFrames, measureLayout } from './diagnostics';
@@ -67,7 +76,7 @@ export async function drawSettings() {
   $('#aHavaAksam').setAttribute('aria-checked', setting('havaAksam') !== false);
   $('#aRahatsiz').setAttribute('aria-checked', setting('rahatsiz') !== false);
   if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('ad') || '';
-  profilCiz();
+  drawProfile();
   drawStyleSettings();
   $('#aSaat2').innerHTML = Object.entries(SECOND_CLOCKS)
     .map(([k, v]) => `<option value="${k}"${k === (setting('saat2') ?? '') ? ' selected' : ''}>${v}</option>`)
@@ -117,11 +126,11 @@ export async function drawSettings() {
   }
 }
 export function drawCalendarSettings() {
-  $('#aTkB').hidden = !takvimler.length;
-  $('#aTk').innerHTML = takvimler
+  $('#aTkB').hidden = !calendars.length;
+  $('#aTk').innerHTML = calendars
     .map(
       (t) =>
-        `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`,
+        `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!hiddenCalendars().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`,
     )
     .join('');
 }
@@ -152,7 +161,7 @@ export const openSettings = () => {
   settingsTab(k || 'profil');
   drawSettings();
   drawCalendarSettings();
-  ac($('#ayarlar'));
+  openDialog($('#ayarlar'));
 };
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.
@@ -218,15 +227,15 @@ export function initSettings() {
   $('#aTk').onclick = (e) => {
     const id = (e.target as HTMLElement).dataset.tk;
     if (!id) return;
-    const g = gizliT().filter((x) => x !== id);
+    const g = hiddenCalendars().filter((x) => x !== id);
     if ((e.target as HTMLElement).getAttribute('aria-checked') === 'true') g.push(id);
     S.ayar.gizliTakvim = g;
     (e.target as HTMLElement).setAttribute('aria-checked', !g.includes(id));
     save();
-    const a = aralik(),
-      c = tCache.get(tAnahtar(a.bas, a.son));
-    if (c) takvimCiz(c.r, a.bas, a.son);
-    else takvim();
+    const a = viewRange(),
+      c = calendarCache.get(rangeKey(a.bas, a.son));
+    if (c) drawCalendar(c.r, a.bas, a.son);
+    else loadCalendar();
   };
   $('.ayNav')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-b]');
@@ -397,7 +406,7 @@ export function initSettings() {
   $('#aSaat2').onchange = (e) => {
     S.ayar.saat2 = (e.target as HTMLInputElement).value;
     save();
-    setUstSon('');
+    setTopbarLast('');
   };
   wireSwitch('#aBaslat', async (on) => {
     const r = await api('/api/autostart', { on });
@@ -432,7 +441,7 @@ export function initSettings() {
       if (d === 'no_credentials') return setupService(p);
       if (d !== 'ok') return connectService(p);
       if (
-        !(await sor(
+        !(await askForm(
           SERVICES[p].ad + L(' – disconnect?'),
           [],
           L('Disconnect'),
@@ -444,7 +453,7 @@ export function initSettings() {
       const r = await api('/api/disconnect/' + p, {});
       toast(r.status === 'ok' ? L('Disconnected') : String(r.status).slice(0, 120));
       drawSettings();
-      takvimYenile();
+      reloadCalendar();
       spotify();
     };
   }

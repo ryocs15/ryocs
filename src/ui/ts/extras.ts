@@ -1,7 +1,7 @@
 import type { DateN, ExtraEl, Weather } from './types';
 import { $, K, esc, dayStr, pad2, formatTime, formatTimeStr } from './core';
-import { ileri } from './topbar';
-import { etkAd, evGunde, gizliT, zaman } from './calendar';
+import { upcoming } from './topbar';
+import { eventName, eventOnDay, hiddenCalendars, eventStart } from './calendar';
 import { shownWeather } from './places';
 import { filterApps } from './apps';
 import { partHidden } from './cards';
@@ -169,8 +169,8 @@ export function drawClockExtra() {
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
 export function drawCalendarExtra() {
   let h = '';
-  if (ileri.length) {
-    const hidden = gizliT(),
+  if (upcoming.length) {
+    const hidden = hiddenCalendars(),
       b = new Date();
     b.setHours(0, 0, 0, 0);
     const g = [...Array(7)]
@@ -178,10 +178,12 @@ export function drawCalendarExtra() {
         const d = new Date(b);
         d.setDate(d.getDate() + k);
         const t = dayStr(d),
-          events = ileri
-            .filter((e) => e.start && !hidden.includes(e._t) && evGunde(e, t))
-            .sort((x, y) => zaman(x) - zaman(y));
-        const y = events.map((e) => (e.start.dateTime ? formatTime(zaman(e)) + ' ' : '') + etkAd(e)).join(' · ');
+          events = upcoming
+            .filter((e) => e.start && !hidden.includes(e._t) && eventOnDay(e, t))
+            .sort((x, y) => eventStart(x) - eventStart(y));
+        const y = events
+          .map((e) => (e.start.dateTime ? formatTime(eventStart(e)) + ' ' : '') + eventName(e))
+          .join(' · ');
         return events.length
           ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</b><span title="${esc(y)}">${esc(y)}</span></div>`
           : '';

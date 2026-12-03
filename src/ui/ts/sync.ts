@@ -1,5 +1,5 @@
 import { $, api, toast } from './core';
-import { kapat, pencere, sor } from './dialog';
+import { closeDialog, openWindow, askForm } from './dialog';
 import { saveNow } from './state';
 import { wireSwitch } from './settings';
 import { replaceData } from './setup';
@@ -40,14 +40,14 @@ export function notifySync() {
   else if (d === 'password') toast(L('The OneDrive copy has a password: Settings → Data and backups → Password…'));
 } // once at startup
 export async function askSyncConflict() {
-  const d = pencere(
+  const d = openWindow(
     `${L('<div class="ic"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}` +
       `${L('<div class="db"><button class="btn" data-kapat>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn ana" data-es="yerel">This computer\'s</button></div></div>')}`,
   );
   d.onclick = async (e) => {
     const s = (e.target as HTMLElement).dataset?.es;
     if (!s) return;
-    kapat(d);
+    closeDialog(d);
     if (s === 'uzak') return replaceData('/api/sync', { keep: 'remote' });
     await saveNow();
     const v = showSync(await api('/api/sync', { keep: 'local' }));
@@ -59,7 +59,7 @@ export function initSync() {
   $('#aEsCoz').onclick = askSyncConflict;
   // OneDrive copy password: the same on every computer; this PC keeps it encrypted. Empty = the copy is written without encryption again.
   $('#aEsPar').onclick = async () => {
-    const k = await sor(
+    const k = await askForm(
       L('OneDrive password'),
       [
         {
@@ -83,7 +83,7 @@ export function initSync() {
   wireSwitch('#aEs', async (on: boolean) => {
     let v = showSync(await api('/api/sync', { on }));
     if (on && v.status === 'no_folder') {
-      const k = await sor(
+      const k = await askForm(
         L('OneDrive folder'),
         [{ ad: L('Folder path'), ipucu: L('e.g. D:\\OneDrive'), zorunlu: 1 }],
         L('Save'),

@@ -1,6 +1,6 @@
 import { $, api, esc, toast } from './core';
-import { kapat, pencere, sor } from './dialog';
-import { kilitli } from './profile';
+import { closeDialog, openWindow, askForm } from './dialog';
+import { locked } from './profile';
 import { loadWeather, drawWeather, weatherData } from './weather';
 import { setting, S, save } from './state';
 import { fold } from './search';
@@ -71,7 +71,7 @@ export async function choosePlace(text: string) {
     if (f.length) l = f;
   }
   if (l.length === 1) return l[0];
-  const v = await sor(
+  const v = await askForm(
     `${esc(name)}${L(': which one?')}`,
     [
       {
@@ -109,7 +109,7 @@ export async function pickFromLists() {
     };
   const sortByName = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.name.localeCompare(b.name, LOC)),
     savedCountry = setting('yerUlke') || 'TR';
-  const d: DialogEl = pencere(
+  const d: DialogEl = openWindow(
     `<form class="ic"><h1>${L('Pick from list')}</h1>` +
       [
         ['u', L('Country')],
@@ -162,7 +162,7 @@ export async function pickFromLists() {
   loadProvinces();
   (d.firstChild as HTMLFormElement).onsubmit = (e: Event) => {
     e.preventDefault();
-    if (provinceSel.value) kapat(d, 'ok');
+    if (provinceSel.value) closeDialog(d, 'ok');
   };
   const id = await new Promise<string | null>(
     (c) => (d.bitti = (v) => c(v === 'ok' ? districtSel.value || provinceSel.value : null)),
@@ -198,7 +198,7 @@ export async function addExtraCity(y: Place) {
 // Each step goes to hata.log (names only, no coordinates): the question did not show in the real app, these lines say where it stops.
 export const placeLog = (m: unknown) => api('/api/log', { message: 'place: ' + String(m).slice(0, 200) });
 export async function checkPlace() {
-  if (kilitli) return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
+  if (locked) return; // asked after the PIN instead: a dialog opened later would sit on top of the lock screen
   if (S && setting('ad') === undefined) return; // first run: the welcome dialog comes; the default city is picked by the sort, asked at the next start
   const c = await api('/api/config');
   if (c.status !== 'ok') return placeLog('config error: ' + c.status);

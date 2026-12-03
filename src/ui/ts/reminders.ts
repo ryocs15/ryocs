@@ -1,7 +1,7 @@
 import type { DateN } from './types';
 import { notify, dayStr, formatTime, repeatName } from './core';
-import { ileri } from './topbar';
-import { gizliT } from './calendar';
+import { upcoming } from './topbar';
+import { hiddenCalendars } from './calendar';
 import { WMO, aqiName, weatherKind, weatherData } from './weather';
 import { speedUnit } from './places';
 import { setting, S, save } from './state';
@@ -14,8 +14,8 @@ export const notified = new Set();
 export const eventMinutes = () => ([5, 10, 15, 30].includes(+setting('etkDk')!) ? +setting('etkDk')! : 10); // reminder lead time (card setting)
 // events of the next 6 months (ileri) without hidden calendars: reminders and the summary use these, whatever month the calendar shows
 export const upcomingVisible = () => {
-  const g = gizliT();
-  return ileri.filter((e) => e.start && !g.includes(e._t));
+  const g = hiddenCalendars();
+  return upcoming.filter((e) => e.start && !g.includes(e._t));
 };
 export function remind() {
   if (!S) return;

@@ -4,7 +4,7 @@ const { esit, dogru } = RT;
 const duz = (og: any) =>
   og.filter((o: any) => o && typeof o !== 'string').flatMap((o: any) => (Array.isArray(o[1]) ? duz(o[1]) : [o[0]]));
 const bas = (og: any) => og.filter((o: any) => typeof o === 'string');
-R.saatMenu(10, 10);
+R.clockMenu(10, 10);
 esit('clock: headers', bas(R.lastMenu()), [L('View'), L('Tools'), L('Card')]);
 const mod = R.lastMenu().find((o) => o?.[0] === L('Style'))[1];
 dogru('clock: 17 models in the Model submenu', mod.filter((o: any) => o && typeof o !== 'string').length === 17);
@@ -44,7 +44,7 @@ dogru(
   'hidden programs submenu label has no ellipsis',
   o.some((t) => Array.isArray(t?.[1]) && t[0] === 'Hidden programs (1)'),
 );
-dogru('card section items', R.kartMenuOgeleri('saat').length >= 4 && R.kartAltMenu('saat')[0] === L('Card'));
+dogru('card section items', R.cardMenuItems('saat').length >= 4 && R.cardSubmenu('saat')[0] === L('Card'));
 
 // Item menus: the old actions are all still there (content), then sections and the card submenu (structure)
 const hep = (ad: any, og: any, eski: any) =>
@@ -56,7 +56,7 @@ const sonKart = (ad: any, og: any, k: any) => {
   const z = og[og.length - 1];
   dogru(
     ad + ': ends with the Card submenu',
-    z?.[0] === L('Card') && Array.isArray(z[1]) && z[1].length >= 4 && duz(z[1]).includes(R.kartMenuOgeleri(k)[0][0]),
+    z?.[0] === L('Card') && Array.isArray(z[1]) && z[1].length >= 4 && duz(z[1]).includes(R.cardMenuItems(k)[0][0]),
   );
 };
 // task

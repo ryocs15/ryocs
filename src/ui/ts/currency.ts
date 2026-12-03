@@ -1,6 +1,6 @@
 import { $, OFFLINE, offlineHtml, api, notify, esc, dayStr, retryButton, toast } from './core';
 import { showMenu } from './menu';
-import { sor } from './dialog';
+import { askForm } from './dialog';
 import { DEFAULT_GOLD_UNIT, homeCurrency, defaultCodes } from './cardoptions';
 import { setHtml } from './extras';
 import { setting, S, save } from './state';
@@ -159,7 +159,7 @@ export async function editRateAlarm(c: string) {
   const alarms = rateAlarms(),
     current = rateOf(c);
   if (!current) return toast(L('This rate is not available right now, so no alert can be set'));
-  const v = await sor(
+  const v = await askForm(
     `${METALS[c] ? METALS[c] + (goldUnit() === 'gram' ? L(' (gram)') : L(' (ounce)')) : c} ${L('alert')}`,
     [
       {

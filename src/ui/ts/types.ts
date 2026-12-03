@@ -289,7 +289,7 @@ export interface WeatherCache {
   v: Weather;
 }
 
-// One field of the small form dialog sor(): a text input, or a select when `secenek` is given
+// One field of the small form dialog askForm(): a text input, or a select when `secenek` is given
 export interface Field {
   ad: string;
   v?: string | number | null;

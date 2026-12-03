@@ -2,14 +2,16 @@
 // Next 7 days lists only days with events; an empty week shows no block
 const { esit } = RT;
 const bu = R.dayStr(new Date());
-R.set({ ileri: [{ start: { date: bu }, end: { date: R.dayStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }] });
+R.set({
+  upcoming: [{ start: { date: bu }, end: { date: R.dayStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }],
+});
 R.drawCalendarExtra();
 esit(
   'only the day with an event',
   [...document.querySelectorAll('#takvimEk .yedi>div')].map((d) => d.textContent),
   ['BugünToplantı'],
 );
-R.set({ ileri: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });
+R.set({ upcoming: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });
 R.drawCalendarExtra();
 esit('empty week: no block', document.querySelector('#takvimEk')?.innerHTML, '');
 // Quick links show the site icon when one is known, otherwise the letter
@@ -36,8 +38,8 @@ RT.dogru('unknown host was asked once and remembered as failed', R.FAVICONS['orn
 esit(
   'ends at midnight',
   [
-    R.gunleri({ start: { dateTime: '2026-11-20T22:00:00' }, end: { dateTime: '2026-11-21T00:00:00' } }),
-    R.gunleri({ start: { date: '2026-11-20' }, end: { date: '2026-11-22' } }),
+    R.eventDays({ start: { dateTime: '2026-11-20T22:00:00' }, end: { dateTime: '2026-11-21T00:00:00' } }),
+    R.eventDays({ start: { date: '2026-11-20' }, end: { date: '2026-11-22' } }),
   ],
   [['2026-11-20'], ['2026-11-20', '2026-11-21']],
 );

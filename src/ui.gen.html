@@ -5572,7 +5572,7 @@ const savedSun = () => {
       [
         L("Rename…"),
         async () => {
-          const v = await sor(L("Habit"), [{ ad: L("Name"), v: h.ad, zorunlu: 1 }]);
+          const v = await askForm(L("Habit"), [{ ad: L("Name"), v: h.ad, zorunlu: 1 }]);
           if (v?.[0]) {
             h.ad = v[0].slice(0, 100);
             drawTasks();
@@ -5596,7 +5596,7 @@ const savedSun = () => {
         "teh"
       ],
       null,
-      kartAltMenu("gorevler")
+      cardSubmenu("gorevler")
     ]);
   };
 
@@ -5609,7 +5609,7 @@ const savedSun = () => {
     save();
   }
   async function addSubtask(i) {
-    const t = S.todos[i], v = await sor(
+    const t = S.todos[i], v = await askForm(
       L("Add subtask"),
       [
         {
@@ -5634,7 +5634,7 @@ const savedSun = () => {
       [
         L("Edit…"),
         async () => {
-          const v = await sor(L("Edit subtask"), [{ ad: L("Subtask"), v: a.t, zorunlu: 1 }]);
+          const v = await askForm(L("Edit subtask"), [{ ad: L("Subtask"), v: a.t, zorunlu: 1 }]);
           if (v?.[0]) {
             a.t = v[0].slice(0, 200);
             drawTasks();
@@ -5723,7 +5723,7 @@ const savedSun = () => {
       [
         L("Rename…"),
         async () => {
-          const v = await sor(L("Rename"), [{ ad: L("Name"), v: u.ad, zorunlu: 1 }]);
+          const v = await askForm(L("Rename"), [{ ad: L("Name"), v: u.ad, zorunlu: 1 }]);
           if (v?.[0]) {
             u.ad = v[0].slice(0, 60);
             drawApps();
@@ -5731,7 +5731,7 @@ const savedSun = () => {
           }
         }
       ],
-      ...grup(
+      ...group(
         L("Order"),
         i > 0 && [
           L("Move left"),
@@ -5766,11 +5766,11 @@ const savedSun = () => {
         "teh"
       ],
       null,
-      kartAltMenu("uygulamalar")
+      cardSubmenu("uygulamalar")
     ]);
   };
   async function addApps() {
-    const d = pencere(
+    const d = openWindow(
       `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
       true
     );
@@ -5792,12 +5792,12 @@ const savedSun = () => {
       if (r2.status !== "ok" || !r2.data) return;
       const path = r2.data, name = path.split("\\").pop().replace(/\.(exe|lnk|url|appref-ms)$/i, "");
       if (known.has(path.toLocaleLowerCase(LOC))) return toast(name + L(" is already added"));
-      kapat(d);
+      closeDialog(d);
       add([{ name, path }]);
     };
     d.querySelector("#uygTamam").onclick = () => {
       const l2 = [...selected.values()];
-      kapat(d);
+      closeDialog(d);
       add(l2);
     };
     const r = await api("/api/apps/desktop");
@@ -5929,7 +5929,7 @@ const savedSun = () => {
     if (d) playTransition("#not");
   };
   async function renameNote(i) {
-    const n = S.notlar[i], v = await sor(L("Note name"), [{ ad: L("Name"), v: n.ad, zorunlu: 1 }]);
+    const n = S.notlar[i], v = await askForm(L("Note name"), [{ ad: L("Name"), v: n.ad, zorunlu: 1 }]);
     if (v?.[0]) {
       n.ad = v[0].slice(0, 40);
       drawNotes();
@@ -5984,7 +5984,7 @@ const savedSun = () => {
           });
         }
       ] : 0,
-      ...grup(
+      ...group(
         L("Order"),
         i > 0 && [L("Move left"), () => moveNote(i, i - 1)],
         i < S.notlar.length - 1 && [L("Move right"), () => moveNote(i, i + 1)]
@@ -6007,7 +6007,7 @@ const savedSun = () => {
         "teh"
       ] : 0,
       null,
-      kartAltMenu("notlar")
+      cardSubmenu("notlar")
     ]);
   };
   function initNotes() {
@@ -6219,7 +6219,7 @@ const savedSun = () => {
     return true;
   }
   async function editTask(i) {
-    const t = S.todos[i], v = await sor(L("Edit task"), [
+    const t = S.todos[i], v = await askForm(L("Edit task"), [
       { ad: L("Task"), v: t.t, zorunlu: 1 },
       { ad: L("Reminder time (optional)"), tip: "datetime-local", v: t.due },
       { ad: L("Priority"), secenek: Object.fromEntries(PRIORITIES.map((p2, k) => [k, p2.ad])), v: t.p || 0 },
@@ -6267,7 +6267,7 @@ const savedSun = () => {
       [L("Add subtask…"), () => addSubtask(i)],
       null,
       [L("Priority"), PRIORITIES.map((p, k) => [p.ad, setPriority(k), (t.p || 0) === k ? "sec" : ""])],
-      ...grup(
+      ...group(
         L("Reminder"),
         t.due && !t.d && [L("Snooze 1 hour"), () => snooze(t, "saat")],
         t.due && !t.d && [L("Snooze until tomorrow"), () => snooze(t, "yarin")],
@@ -6282,7 +6282,7 @@ const savedSun = () => {
           }
         ]
       ),
-      ...grup(
+      ...group(
         L("Order"),
         i > 0 && [L("Move up"), () => moveTask(i, i - 1)],
         i < S.todos.length - 1 && [L("Move down"), () => moveTask(i, i + 1)]
@@ -6290,7 +6290,7 @@ const savedSun = () => {
       null,
       [L("Delete"), () => deleteTask(i), "teh"],
       null,
-      kartAltMenu("gorevler")
+      cardSubmenu("gorevler")
     ]);
   };
   function snooze(t, what) {
@@ -6545,7 +6545,7 @@ const savedSun = () => {
       if (f.length) l = f;
     }
     if (l.length === 1) return l[0];
-    const v = await sor(
+    const v = await askForm(
       `${esc(name)}${L(": which one?")}`,
       [
         {
@@ -6579,7 +6579,7 @@ const savedSun = () => {
       }
     };
     const sortByName = (l) => l.sort((a, b) => a.name.localeCompare(b.name, LOC)), savedCountry = setting("yerUlke") || "TR";
-    const d = pencere(
+    const d = openWindow(
       `<form class="ic"><h1>${L("Pick from list")}</h1>` + [
         ["u", L("Country")],
         ["i", L("Province")],
@@ -6617,7 +6617,7 @@ const savedSun = () => {
     loadProvinces();
     d.firstChild.onsubmit = (e) => {
       e.preventDefault();
-      if (provinceSel.value) kapat(d, "ok");
+      if (provinceSel.value) closeDialog(d, "ok");
     };
     const id = await new Promise(
       (c) => d.bitti = (v) => c(v === "ok" ? districtSel.value || provinceSel.value : null)
@@ -6648,7 +6648,7 @@ const savedSun = () => {
   }
   var placeLog = (m) => api("/api/log", { message: "place: " + String(m).slice(0, 200) });
   async function checkPlace() {
-    if (kilitli) return;
+    if (locked) return;
     if (S && setting("ad") === void 0) return;
     const c = await api("/api/config");
     if (c.status !== "ok") return placeLog("config error: " + c.status);
@@ -7248,7 +7248,7 @@ const savedSun = () => {
     }
     const m = `${a.fps} fps (${L("longest frame")} ${a.uz} ms) · ${L("background hidden")}: ${b.fps} fps (${b.uz} ms) · ${L("glass")}: ${setting("cam") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.arka || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
     api("/api/log", { message: "frames: " + m });
-    pencere(
+    openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
     );
   }
@@ -7275,7 +7275,7 @@ const savedSun = () => {
     const m = `${L("overlapping")}: ${rowsAbove.join(", ") || L("none")} · ${innerWidth}×${innerHeight}
 ` + lines.join("\n");
     api("/api/log", { message: "layout: " + m.replace(/\n/g, " | ") });
-    pencere(
+    openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
       true
     );
@@ -7301,8 +7301,8 @@ const savedSun = () => {
   var notified = /* @__PURE__ */ new Set();
   var eventMinutes = () => [5, 10, 15, 30].includes(+setting("etkDk")) ? +setting("etkDk") : 10;
   var upcomingVisible = () => {
-    const g = gizliT();
-    return ileri.filter((e) => e.start && !g.includes(e._t));
+    const g = hiddenCalendars();
+    return upcoming.filter((e) => e.start && !g.includes(e._t));
   };
   function remind() {
     if (!S) return;
@@ -7438,7 +7438,7 @@ const savedSun = () => {
       localStorage.skin = K.dataset.skin;
     } catch {
     }
-    saatYuz();
+    drawDial();
     sendTitleColor();
   }
   function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
@@ -7464,7 +7464,7 @@ const savedSun = () => {
   // src/ui/ts/eventstyles.ts
   var KIND_ICONS = { dogum: "🎂", yildonumu: "💐", onemli: "⭐", tatil: "🎉" };
   var eventKind = (e) => e.extendedProperties?.private?.ryocs || (e.eventType === "birthday" || String(e._t).startsWith("addressbook#") ? "dogum" : String(e._t).includes("#holiday") ? "tatil" : "");
-  var calendarInfo = (e) => takvimler.find((t) => t.id === e._t) || {};
+  var calendarInfo = (e) => calendars.find((t) => t.id === e._t) || {};
   var KIND_COLORS = {
     onemli: "#e9a25b",
     tatil: "#e6c35c",
@@ -7529,7 +7529,7 @@ const savedSun = () => {
   ];
   function pickStyle(title, s, sample) {
     let c = s.c, i = s.i;
-    const d = pencere(
+    const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L("Color")} ${p}"></button>`).join("")}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L("Icon ") + x : L("No icon")}"${x ? "" : L(' title="No icon"')}>${x || "—"}</button>`).join("")}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`
     );
     const draw = () => {
@@ -7546,8 +7546,8 @@ const savedSun = () => {
       if (!b || b.dataset.kapat !== void 0) return;
       if (b.dataset.c) c = b.dataset.c;
       else if (b.dataset.i !== void 0) i = b.dataset.i;
-      else if (b.dataset.sifir !== void 0) return kapat(d, "sifir");
-      else if (b.dataset.tamam !== void 0) return kapat(d, "ok");
+      else if (b.dataset.sifir !== void 0) return closeDialog(d, "sifir");
+      else if (b.dataset.tamam !== void 0) return closeDialog(d, "ok");
       draw();
     };
     return new Promise(
@@ -7557,9 +7557,9 @@ const savedSun = () => {
       }
     );
   }
-  function saveStyle(group, k, v) {
+  function saveStyle(group2, k, v) {
     const styles = S.ayar.stil ??= {};
-    const o = styles[group] ??= {};
+    const o = styles[group2] ??= {};
     if (v === "sifir") delete o[k];
     else {
       o[k] = {};
@@ -7567,9 +7567,9 @@ const savedSun = () => {
       if (v.i !== void 0) o[k].i = v.i;
     }
     save();
-    const a = aralik(), c = tCache.get(tAnahtar(a.bas, a.son));
-    if (c) takvimCiz(c.r, a.bas, a.son);
-    setUstSon("");
+    const a = viewRange(), c = calendarCache.get(rangeKey(a.bas, a.son));
+    if (c) drawCalendar(c.r, a.bas, a.son);
+    setTopbarLast("");
     if ($("#ayarlar").open) drawStyleSettings();
   }
   async function editEventStyle(e) {
@@ -7580,7 +7580,7 @@ const savedSun = () => {
       ad: e.summary || L("(untitled)")
     });
     if (v) saveStyle("ev", eventKey(e), v);
-    const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);
+    const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
     if (i >= 0) eventDetails(i);
   }
   function drawStyleSettings() {
@@ -7606,17 +7606,17 @@ const savedSun = () => {
   function drawEventForm() {
     const f = $("#etk");
     if (!f) return;
-    const selectedDay = secili && dayStr(secili), ofDay = secili ? evler.map((e, i) => [e, i]).filter(([e]) => evGunde(e, selectedDay)) : [];
-    f.innerHTML = secili ? `<p class="m">${secili.toLocaleDateString(LOC, { day: "numeric", month: "long", weekday: "long" })}${ofDay.length ? "" : L(" · no events")}</p>` + ofDay.map(
-      ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(etkAd(e))}">${esc(etkAd(e))}</span><small>${e.start.dateTime ? formatTime(zaman(e)) : gunleri(e).length > 1 ? surecYazi(e) : L("all day")}</small></div>`
+    const selectedDay = selectedDate && dayStr(selectedDate), ofDay = selectedDate ? events.map((e, i) => [e, i]).filter(([e]) => eventOnDay(e, selectedDay)) : [];
+    f.innerHTML = selectedDate ? `<p class="m">${selectedDate.toLocaleDateString(LOC, { day: "numeric", month: "long", weekday: "long" })}${ofDay.length ? "" : L(" · no events")}</p>` + ofDay.map(
+      ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}">${esc(eventName(e))}</span><small>${e.start.dateTime ? formatTime(eventStart(e)) : eventDays(e).length > 1 ? progressText(e) : L("all day")}</small></div>`
     ).join("") + `${L('<p class="m">New event</p>\n      <input class="in" id="etkAd" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="etkEkle">Add</button>')}` : L('<p class="m">Click a day in the calendar to see its events.</p>');
     refreshExtra("#olay");
   }
   function eventDetails(i) {
-    const e = evler[i];
+    const e = events[i];
     if (!e) return;
-    const info = calendarInfo(e), z = zaman(e), end = e.end && new Date(e.end.dateTime || e.end.date + "T00:00"), dayText = z.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
-    const days = gunleri(e), longDay = (d2) => (/* @__PURE__ */ new Date(d2 + "T00:00")).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
+    const info = calendarInfo(e), z = eventStart(e), end = e.end && new Date(e.end.dateTime || e.end.date + "T00:00"), dayText = z.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
+    const days = eventDays(e), longDay = (d2) => (/* @__PURE__ */ new Date(d2 + "T00:00")).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
     const what = (days.length > 1 && !e.start.dateTime ? `${longDay(days[0])} – ${longDay(days.at(-1))} · ${days.length}${Ln(" days", days.length, " day")}` : e.start.dateTime ? `${dayText}, ${formatTime(z)}${end ? " – " + formatTime(end) : ""}` : `${dayText}${L(" · all day")}`) + (e.recurringEventId ? L(" · repeating") : "") + (info.name ? " · " + info.name : "");
     const meet = [
       e.hangoutLink,
@@ -7627,7 +7627,7 @@ const savedSun = () => {
     const removeButton = info.writable === false ? "" : e.recurringEventId ? L(
       '<button class="btn tehb" data-sil="tek">Delete only this</button><button class="btn tehb" data-sil="seri">Delete all repeats</button>'
     ) : L('<button class="btn tehb" data-sil="tek">Delete</button>');
-    const d = pencere(`<div class="ic"><div class="dh"><h1>${esc(etkAd(e))}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div>
+    const d = openWindow(`<div class="ic"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L("Place")}: ${esc(e.location)}</p>` : ""}${description.trim() ? `<div class="aciklama">${esc(description.trim())}</div>` : ""}
     <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L("Join the meeting")}</button>` : ""}${mapUrl ? `<button class="btn" id="eHarita">${L("Open in Maps")}</button>` : ""}${info.writable === false ? "" : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ""}${removeButton}</div></div>`);
     d.querySelector("[data-kapat]").focus();
@@ -7653,13 +7653,13 @@ const savedSun = () => {
         b.disabled = false;
         return toast(L("Could not delete: ") + String(r.status).slice(0, 120));
       }
-      kapat(d);
+      closeDialog(d);
       toast(b.dataset.sil === "seri" ? L("All repeats deleted") : L("Event deleted"));
-      takvimYenile();
+      reloadCalendar();
     });
   }
   async function editEvent(e) {
-    const allDay = !e.start.dateTime, z = zaman(e), dayCount = gunleri(e).length, min = allDay ? 0 : Math.max(
+    const allDay = !e.start.dateTime, z = eventStart(e), dayCount = eventDays(e).length, min = allDay ? 0 : Math.max(
       15,
       Math.round(
         ((e.end?.dateTime ? new Date(e.end.dateTime) : new Date(z.getTime() + 36e5)) - z) / 6e4
@@ -7679,7 +7679,7 @@ const savedSun = () => {
         },
         v: "tek"
       });
-    const v = await sor(L("Edit event"), fields, L("Save"));
+    const v = await askForm(L("Edit event"), fields, L("Save"));
     if (!v || !v[0]) return;
     const [name, date, time, scope] = v, g = {
       calendar: e._t,
@@ -7702,10 +7702,10 @@ const savedSun = () => {
     const r = await api("/api/calendar/edit", g);
     if (r.status !== "ok") return toast(L("Could not save: ") + String(r.status).slice(0, 120));
     toast(L("Event updated"));
-    takvimYenile();
+    reloadCalendar();
   }
   async function addSpecialDay(day) {
-    const v = await sor(
+    const v = await askForm(
       L("Add important date"),
       [
         {
@@ -7748,27 +7748,27 @@ const savedSun = () => {
     });
     if (r.status !== "ok") return toast(L("Could not add: ") + String(r.status).slice(0, 120));
     toast(KIND_ICONS[t] + " " + name + L(" added") + (yearly === "yil" ? L(" (every year)") : ""));
-    takvimYenile();
+    reloadCalendar();
   }
   function initEventdialog() {
     $("#olay").addEventListener("click", async (e) => {
       const row = e.target.closest("[data-e]");
       if (row) return eventDetails(+row.dataset.e);
-      if (e.target.id === "onemliEkle") return addSpecialDay(secili && dayStr(secili));
+      if (e.target.id === "onemliEkle") return addSpecialDay(selectedDate && dayStr(selectedDate));
       if (e.target.id !== "etkEkle") return;
       const name = $("#etkAd").value.trim(), time = $("#etkSaat").value;
       if (!name) return $("#etkAd").focus();
       let start, end;
       if (time) {
-        const [h, m] = time.split(":"), b = new Date(secili);
+        const [h, m] = time.split(":"), b = new Date(selectedDate);
         b.setHours(+h, +m, 0, 0);
         const s = new Date(b.getTime() + 36e5);
         start = { dateTime: offsetIso(b) };
         end = { dateTime: offsetIso(s) };
       } else {
-        const s = new Date(secili);
+        const s = new Date(selectedDate);
         s.setDate(s.getDate() + 1);
-        start = { date: dayStr(secili) };
+        start = { date: dayStr(selectedDate) };
         end = { date: dayStr(s) };
       }
       e.target.disabled = true;
@@ -7778,17 +7778,17 @@ const savedSun = () => {
         return toast(L("Could not add: ") + String(r.status).slice(0, 120));
       }
       toast(L("Event added"));
-      setSecili(null);
+      setSelectedDate(null);
       document.activeElement.blur();
-      takvimYenile();
+      reloadCalendar();
     });
     $("#olay").addEventListener("keydown", (e) => {
       if (e.target.id === "etkAd" && e.key === "Enter") $("#etkEkle").click();
       if (e.key === "Enter" && e.target.dataset.e !== void 0)
         eventDetails(+e.target.dataset.e);
-      if (e.key === "Escape" && secili) {
-        setSecili(null);
-        izgara();
+      if (e.key === "Escape" && selectedDate) {
+        setSelectedDate(null);
+        drawGrid();
         drawEventForm();
       }
     });
@@ -7834,7 +7834,7 @@ const savedSun = () => {
   var markOverflow = (l) => l.classList.toggle("tasar", l.scrollWidth > l.clientWidth + 1 && l.scrollLeft + l.clientWidth < l.scrollWidth - 2);
   var overflowObserver = new ResizeObserver((l) => l.forEach((e) => markOverflow(e.target)));
   async function editLink(i) {
-    const l = S.links[i] || {}, v = await sor(
+    const l = S.links[i] || {}, v = await askForm(
       l.a ? L("Edit link") : L("Add link"),
       [
         { ad: L("Name"), v: l.a, zorunlu: 1, ipucu: L("Mail@hint") },
@@ -7943,16 +7943,16 @@ const savedSun = () => {
         [
           L("Add event"),
           async () => {
-            if (!gBagli) return toast(L("Connect Google Calendar first to add events"));
-            await ayGit(0);
-            setSecili(/* @__PURE__ */ new Date());
-            secili.setHours(0, 0, 0, 0);
-            izgara();
+            if (!googleConnected) return toast(L("Connect Google Calendar first to add events"));
+            await goMonth(0);
+            setSelectedDate(/* @__PURE__ */ new Date());
+            selectedDate.setHours(0, 0, 0, 0);
+            drawGrid();
             drawEventForm();
             $("#etkAd")?.focus();
           }
         ],
-        [L("Add important date"), () => gBagli ? addSpecialDay() : toast(L("Connect Google Calendar first"))],
+        [L("Add important date"), () => googleConnected ? addSpecialDay() : toast(L("Connect Google Calendar first"))],
         [L("New note"), () => $('#nsek [data-n="+"]').click()],
         null,
         [L("Add quick link…"), () => editLink(-1)]
@@ -8171,17 +8171,17 @@ const savedSun = () => {
         S.haberKayit?.length ? null : 0,
         S.haberKayit?.length ? [L("Saved for later") + ` (${S.haberKayit.length})…`, savedNewsWindow] : 0,
         null,
-        kartAltMenu("haber")
+        cardSubmenu("haber")
       ].filter((o) => o !== 0)
     );
   }
   function sourceItems(h) {
     const k = (h.d || []).filter((d) => /^https?:\/\//i.test(d.l)), ack = (d) => () => api("/api/open", { url: d.l });
-    return k.length > 2 ? [null, [L("Open at source"), k.map((d) => [d.k, ack(d)])]] : grup(L("Open at source"), ...k.map((d) => [L("Open at ") + d.k, ack(d)]));
+    return k.length > 2 ? [null, [L("Open at source"), k.map((d) => [d.k, ack(d)])]] : group(L("Open at source"), ...k.map((d) => [L("Open at ") + d.k, ack(d)]));
   }
   function savedNewsWindow() {
     const l = S.haberKayit || [];
-    const d = pencere(
+    const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Saved for later")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div>` + (l.map(
         (x, i) => `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? " · " : ""}${L("saved ")}${timeAgo(x.t)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L("Open")}</button><button class="btn k tehb" data-ks="${i}">${L("Remove")}</button></div></div>`
       ).join("") || `<p class="m">${L("Nothing saved. Right-click a story → Save for later.")}</p>`) + "</div>"
@@ -8370,7 +8370,7 @@ const savedSun = () => {
         }
       ],
       null,
-      kartAltMenu("pano")
+      cardSubmenu("pano")
     ]);
   }
   function initClipboard() {
@@ -8540,7 +8540,7 @@ const savedSun = () => {
   var idError = (p) => p === "google" ? L("A Google client ID ends with “.apps.googleusercontent.com”.") : p === "microsoft" ? L("An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….") : L("A Spotify Client ID is a 32-character code (0-9, a-f).");
   async function setupService(p) {
     const k = SERVICES[p], c = await api("/api/config"), id = c.data?.[p + "_id"] || "", installed = !!id;
-    const d = pencere(
+    const d = openWindow(
       `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ""}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ""}</li>`).join("")}</ol>
     ${k.gizli ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ""}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
     ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L("leave empty to keep the current one") : "GOCSPX-…"}"${installed ? "" : " required"}></label>` : ""}
@@ -8622,7 +8622,7 @@ const savedSun = () => {
   }
   function waitMailAccount(kind, start) {
     const ms = kind === "microsoft";
-    const d = pencere(
+    const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${ms ? "Outlook" : "Gmail"}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><div class="durum" aria-live="polite"><span class="cark"></span><p>${L("Choose the account to add in your browser and allow access.")}<br><small class="m">${ms ? L("If Microsoft says the app is unverified, you can accept: you registered it yourself.") : L("The account must be a test user in Google Cloud.")}</small></p></div><div class="db"><button class="btn" id="kTekrar">${L("Open the browser again")}</button><button class="btn" data-kapat>${L("Close")}</button></div></div>`
     );
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + kind, {});
@@ -8636,7 +8636,7 @@ const savedSun = () => {
       d.querySelector("#kTekrar").remove();
       loadMail(true);
       if ($("#ayarlar").open) drawSettings();
-      setTimeout(() => kapat(d), animMs(1400) + 300);
+      setTimeout(() => closeDialog(d), animMs(1400) + 300);
     }, 1500);
   }
   async function connectService(p) {
@@ -8646,7 +8646,7 @@ const savedSun = () => {
     waitConnect(p);
   }
   function waitConnect(p) {
-    const k = SERVICES[p], d = pencere(
+    const k = SERVICES[p], d = openWindow(
       `<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`
     );
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + p, {});
@@ -8656,10 +8656,10 @@ const savedSun = () => {
       clearInterval(d.yokla);
       d.querySelector(".durum").innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(" connected.</p>")}`;
       d.querySelector("#kTekrar").remove();
-      takvimYenile();
+      reloadCalendar();
       spotify();
       if ($("#ayarlar").open) drawSettings();
-      setTimeout(() => kapat(d), animMs(1400) + 300);
+      setTimeout(() => closeDialog(d), animMs(1400) + 300);
     }, 1500);
   }
   async function replaceData(path, body) {
@@ -8685,7 +8685,7 @@ const savedSun = () => {
       if (pr) return pickMailColor(pr.dataset.pr);
       const s = e.target.closest("[data-ps]")?.dataset.ps;
       if (!s) return;
-      if (!await sor(
+      if (!await askForm(
         L("Remove the account?"),
         [],
         L("Remove"),
@@ -8721,7 +8721,7 @@ const savedSun = () => {
     $("#aGeri").onclick = async () => {
       const name = $("#aYedekSec").value;
       if (!name) return;
-      if (await sor(
+      if (await askForm(
         L("Restore this backup?"),
         [],
         L("Restore"),
@@ -8742,7 +8742,7 @@ const savedSun = () => {
         return toast(L("Could not read the file: not valid JSON"));
       }
       if (!looksLikeSave(v)) return toast(L("This does not look like a RYOCS backup"));
-      if (await sor(
+      if (await askForm(
         L("Import?"),
         [],
         L("Import"),
@@ -8776,7 +8776,7 @@ const savedSun = () => {
   }
   function initPresets() {
     $("#aYerKaydet").onclick = async () => {
-      const a = await sor(
+      const a = await askForm(
         L("Save layout"),
         [{ ad: L("Name"), ipucu: L("e.g. Work layout"), zorunlu: 1 }],
         L("Save"),
@@ -8845,13 +8845,13 @@ const savedSun = () => {
     else if (d === "password") toast(L("The OneDrive copy has a password: Settings → Data and backups → Password…"));
   }
   async function askSyncConflict() {
-    const d = pencere(
+    const d = openWindow(
       `${L('<div class="ic"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-kapat>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn ana" data-es="yerel">This computer's</button></div></div>`)}`
     );
     d.onclick = async (e) => {
       const s = e.target.dataset?.es;
       if (!s) return;
-      kapat(d);
+      closeDialog(d);
       if (s === "uzak") return replaceData("/api/sync", { keep: "remote" });
       await saveNow();
       const v = showSync(await api("/api/sync", { keep: "local" }));
@@ -8861,7 +8861,7 @@ const savedSun = () => {
   function initSync() {
     $("#aEsCoz").onclick = askSyncConflict;
     $("#aEsPar").onclick = async () => {
-      const k = await sor(
+      const k = await askForm(
         L("OneDrive password"),
         [
           {
@@ -8885,7 +8885,7 @@ const savedSun = () => {
     wireSwitch("#aEs", async (on) => {
       let v = showSync(await api("/api/sync", { on }));
       if (on && v.status === "no_folder") {
-        const k = await sor(
+        const k = await askForm(
           L("OneDrive folder"),
           [{ ad: L("Folder path"), ipucu: L("e.g. D:\\OneDrive"), zorunlu: 1 }],
           L("Save"),
@@ -8990,14 +8990,14 @@ const savedSun = () => {
     save();
   };
   async function editRateAlarm(c) {
-    const alarms = rateAlarms(), current = rateOf(c);
+    const alarms2 = rateAlarms(), current = rateOf(c);
     if (!current) return toast(L("This rate is not available right now, so no alert can be set"));
-    const v = await sor(
+    const v = await askForm(
       `${METALS[c] ? METALS[c] + (goldUnit() === "gram" ? L(" (gram)") : L(" (ounce)")) : c} ${L("alert")}`,
       [
         {
           ad: (METALS[c] ? L("Target price") : L("Target rate")) + ` (${homeCurrency()})`,
-          v: alarms[c]?.v ?? "",
+          v: alarms2[c]?.v ?? "",
           zorunlu: 1
         }
       ],
@@ -9017,10 +9017,10 @@ const savedSun = () => {
     toast(L("Alert set"));
   }
   function rateAlarmMenu(x, y, c) {
-    const alarms = rateAlarms();
+    const alarms2 = rateAlarms();
     showMenu(x, y, [
-      [alarms[c] ? L("Change alert…") : L("Set alert…"), () => editRateAlarm(c)],
-      alarms[c] ? [
+      [alarms2[c] ? L("Change alert…") : L("Set alert…"), () => editRateAlarm(c)],
+      alarms2[c] ? [
         L("Remove alert"),
         () => {
           deleteRateAlarm(c);
@@ -9059,8 +9059,8 @@ const savedSun = () => {
       const p = (v - o) / o * 100;
       return ` <small class="kurD" title="${L("since the previous day")}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
     };
-    const alarms = rateAlarms();
-    const row = (name2, sub, v, f = "", s = "", c = "") => `<div class="kurS${s}"${c && (v !== "—" || alarms[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name2)}: ${L("set an alert")}"` : ""}><span>${name2} <small>${sub}</small></span><b>${c && alarms[c] ? `<span class="kurA" title="${esc(L("Alert: ") + alarms[c].y + " " + money(alarms[c].v))}">🔔</span> ` : ""}${v}${f}</b></div>`;
+    const alarms2 = rateAlarms();
+    const row = (name2, sub, v, f = "", s = "", c = "") => `<div class="kurS${s}"${c && (v !== "—" || alarms2[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name2)}: ${L("set an alert")}"` : ""}><span>${name2} <small>${sub}</small></span><b>${c && alarms2[c] ? `<span class="kurA" title="${esc(L("Alert: ") + alarms2[c].y + " " + money(alarms2[c].v))}">🔔</span> ` : ""}${v}${f}</b></div>`;
     let h = "", cross = 0;
     for (const c of rateCodes()) {
       const v = valueOf(k, c);
@@ -9093,7 +9093,7 @@ const savedSun = () => {
     setHtml("#kur", h);
     drawConverter();
     if (Date.now() - V.t < 36e5)
-      for (const [c, a] of Object.entries(alarms)) {
+      for (const [c, a] of Object.entries(alarms2)) {
         const v = rateOf(c);
         if (v && (a.y === ">" ? v >= a.v : v <= a.v)) {
           notify(
@@ -9297,7 +9297,7 @@ const savedSun = () => {
     drawScreenTime();
   }
   async function askTotalLimit() {
-    const min = +setting("ekranToplam") || 360, v = await sor(L("Daily total screen time limit"), [
+    const min = +setting("ekranToplam") || 360, v = await askForm(L("Daily total screen time limit"), [
       { ad: L("Hours"), tip: "number", v: Math.floor(min / 60) },
       { ad: L("Minutes"), tip: "number", v: min % 60 }
     ]);
@@ -9333,12 +9333,12 @@ const savedSun = () => {
   function screenTimeMenu(x, y, p) {
     const s = setting("ekranSinir") || {};
     showMenu(x, y, [
-      ...grup(
+      ...group(
         L("Limit"),
         [
           s[p] ? L("Change daily limit…") : L("Set a daily limit…"),
           async () => {
-            const v = await sor(esc(p) + L(": daily limit"), [
+            const v = await askForm(esc(p) + L(": daily limit"), [
               { ad: L("Minutes"), tip: "number", v: s[p] || 60, zorunlu: true }
             ]), min = Math.round(+v?.[0]);
             if (v && min > 0) saveAppLimit(p, Math.min(1440, min));
@@ -9346,12 +9346,12 @@ const savedSun = () => {
         ],
         s[p] && [L("Remove limit"), () => saveAppLimit(p, 0)]
       ),
-      ...grup(
+      ...group(
         L("List"),
         [
           L("Rename…"),
           async () => {
-            const v = await sor(L("Program name"), [{ ad: L("Name"), v: p }]);
+            const v = await askForm(L("Program name"), [{ ad: L("Name"), v: p }]);
             if (v) renameApp(p, v[0]);
           }
         ],
@@ -9366,7 +9366,7 @@ const savedSun = () => {
         ]
       ),
       null,
-      kartAltMenu("ekran")
+      cardSubmenu("ekran")
     ]);
   }
 
@@ -9374,7 +9374,7 @@ const savedSun = () => {
   async function recoverData(m) {
     $("#todos").innerHTML = `<p class="m">${esc(m)}</p>`;
     const y = await api("/api/backups/list?openable=1"), l = y.status === "ok" ? y.data : [];
-    const d = pencere(
+    const d = openWindow(
       `<div class="ic" id="kurtar"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="kurtarSec">${l.map((a) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="klasor">${L("Open folder")}</button><button class="btn" data-k="ice">${L("Import a file")}</button>` + (l.length ? `<button class="btn ana" data-k="yedek">${L("Restore")}</button>` : "") + "</div></div>"
     );
     d.onclick = (e) => {
@@ -9396,11 +9396,11 @@ const savedSun = () => {
         setCachedName(setting("ad") || "");
         saveCache();
       }
-      profilCiz();
-      if (setting("pin")) kilitle();
+      drawProfile();
+      if (setting("pin")) lockScreen();
       if (setting("gorunum") === "hafta") {
-        setGorunum("hafta");
-        takvim();
+        setCalendarView("hafta");
+        loadCalendar();
       }
       if (!focusRestored) focusRound.kalan = focusSeconds("calisma");
       applyLayout();
@@ -9418,8 +9418,8 @@ const savedSun = () => {
         K.classList.add("hazir");
         $("#acilis").classList.add("bitti");
         setTimeout(() => $("#acilis").remove(), 600);
-        if (S && setting("ad") === void 0 && !kilitli) askName();
-        else if (S && !kilitli) {
+        if (S && setting("ad") === void 0 && !locked) askName();
+        else if (S && !locked) {
           notifySync();
           showTour();
         }
@@ -9434,13 +9434,13 @@ const savedSun = () => {
     saveCache();
     save();
     tick();
-    profilCiz();
+    drawProfile();
   }
   function showTour() {
-    if (!S || setting("tur") || kilitli || $("#sor").open) return;
+    if (!S || setting("tur") || locked || $("#sor").open) return;
     S.ayar.tur = 1;
     save();
-    pencere(
+    openWindow(
       `<div class="ic"><h1>${L("A few tips")}</h1><ul class="tur">${[
         L("Drag a card by its title to move it; drag the gap between cards to resize them."),
         L("Press Ctrl+F to search apps, tasks, notes, events and commands."),
@@ -9451,7 +9451,7 @@ const savedSun = () => {
     $("#sor [data-kapat]").focus();
   }
   async function askName() {
-    const v = await sor(
+    const v = await askForm(
       L("Welcome"),
       [{ ad: L("Your name"), ipucu: L("What should we call you?") }],
       L("Start@welcome"),
@@ -9466,11 +9466,19 @@ const savedSun = () => {
     applyClipboard();
     drawSystem();
     applyScreenTime();
-    await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), loadMail()]);
+    await Promise.all([
+      loadWeather(),
+      loadCalendar(true),
+      spotify(),
+      fetchUpcoming(true),
+      loadNews(true),
+      loadRates(),
+      loadMail()
+    ]);
     b.classList.remove("don");
     showSummary();
-    setSonGuncel(Date.now());
-    setUstSon("");
+    setLastUpdated(Date.now());
+    setTopbarLast("");
   }
   function initLoad() {
     $("#yenile").onclick = refreshAll;
@@ -9494,7 +9502,7 @@ const savedSun = () => {
       }
     });
     addEventListener("focus", () => {
-      takvim();
+      loadCalendar();
       spotify();
       if ($("#ayarlar").open) drawSettings();
     });
@@ -9587,7 +9595,7 @@ const savedSun = () => {
     $("#aHavaAksam").setAttribute("aria-checked", setting("havaAksam") !== false);
     $("#aRahatsiz").setAttribute("aria-checked", setting("rahatsiz") !== false);
     if (document.activeElement !== $("#aAd")) $("#aAd").value = setting("ad") || "";
-    profilCiz();
+    drawProfile();
     drawStyleSettings();
     $("#aSaat2").innerHTML = Object.entries(SECOND_CLOCKS).map(([k, v]) => `<option value="${k}"${k === (setting("saat2") ?? "") ? " selected" : ""}>${v}</option>`).join("");
     $("#aCal").value = focusMinutes("calisma");
@@ -9623,9 +9631,9 @@ const savedSun = () => {
     }
   }
   function drawCalendarSettings() {
-    $("#aTkB").hidden = !takvimler.length;
-    $("#aTk").innerHTML = takvimler.map(
-      (t) => `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`
+    $("#aTkB").hidden = !calendars.length;
+    $("#aTk").innerHTML = calendars.map(
+      (t) => `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!hiddenCalendars().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`
     ).join("");
   }
   function settingsTab(b) {
@@ -9656,7 +9664,7 @@ const savedSun = () => {
     settingsTab(k || "profil");
     drawSettings();
     drawCalendarSettings();
-    ac($("#ayarlar"));
+    openDialog($("#ayarlar"));
   };
   var BASE_THEMES = ["", "dark"];
   var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
@@ -9700,14 +9708,14 @@ const savedSun = () => {
     $("#aTk").onclick = (e) => {
       const id = e.target.dataset.tk;
       if (!id) return;
-      const g = gizliT().filter((x) => x !== id);
+      const g = hiddenCalendars().filter((x) => x !== id);
       if (e.target.getAttribute("aria-checked") === "true") g.push(id);
       S.ayar.gizliTakvim = g;
       e.target.setAttribute("aria-checked", !g.includes(id));
       save();
-      const a = aralik(), c = tCache.get(tAnahtar(a.bas, a.son));
-      if (c) takvimCiz(c.r, a.bas, a.son);
-      else takvim();
+      const a = viewRange(), c = calendarCache.get(rangeKey(a.bas, a.son));
+      if (c) drawCalendar(c.r, a.bas, a.son);
+      else loadCalendar();
     };
     $(".ayNav").onclick = (e) => {
       const b = e.target.closest("[data-b]");
@@ -9872,7 +9880,7 @@ const savedSun = () => {
     $("#aSaat2").onchange = (e) => {
       S.ayar.saat2 = e.target.value;
       save();
-      setUstSon("");
+      setTopbarLast("");
     };
     wireSwitch("#aBaslat", async (on) => {
       const r = await api("/api/autostart", { on });
@@ -9906,7 +9914,7 @@ const savedSun = () => {
         const d = e.currentTarget.dataset.d;
         if (d === "no_credentials") return setupService(p);
         if (d !== "ok") return connectService(p);
-        if (!await sor(
+        if (!await askForm(
           SERVICES[p].ad + L(" – disconnect?"),
           [],
           L("Disconnect"),
@@ -9917,7 +9925,7 @@ const savedSun = () => {
         const r = await api("/api/disconnect/" + p, {});
         toast(r.status === "ok" ? L("Disconnected") : String(r.status).slice(0, 120));
         drawSettings();
-        takvimYenile();
+        reloadCalendar();
         spotify();
       };
     }
@@ -9989,7 +9997,7 @@ const savedSun = () => {
     ) % 4];
   };
   async function pickMailColor(e) {
-    const v = await sor(L("Account colour"), [{ ad: e, tip: "color", v: mailColor(e) }], L("Save"));
+    const v = await askForm(L("Account colour"), [{ ad: e, tip: "color", v: mailColor(e) }], L("Save"));
     if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
     S.ayar.mailRenk = { ...setting("mailRenk"), [e]: v[0].toLowerCase() };
     save();
@@ -10116,7 +10124,7 @@ const savedSun = () => {
       m.unread ? [L("Mark as read"), () => mailAction(m, "read")] : [L("Mark as unread"), () => mailAction(m, "unread")],
       [L("Archive"), () => mailAction(m, "archive")],
       null,
-      kartAltMenu("mail")
+      cardSubmenu("mail")
     ]);
   }
   function initMail() {
@@ -10166,8 +10174,8 @@ const savedSun = () => {
     }
     updateSleep();
     if (!hidden && S) {
-      setUstSon("");
-      setSonDk(-1);
+      setTopbarLast("");
+      setLastMinute(-1);
       tick();
       drawClockExtra();
       drawCalendarExtra();
@@ -10185,7 +10193,7 @@ const savedSun = () => {
     windowHidden = true;
     updateSleep();
     refreshBackground();
-    for (const d of document.querySelectorAll("dialog[open]")) kapat(d);
+    for (const d of document.querySelectorAll("dialog[open]")) closeDialog(d);
     if (S && !setting("tepsiBilgi")) {
       S.ayar.tepsiBilgi = true;
       api("/api/config").then(
@@ -10196,7 +10204,7 @@ const savedSun = () => {
       );
     }
     saveNow();
-    if (setting("pin")) kilitle();
+    if (setting("pin")) lockScreen();
   }
   function initVisibility() {
     for (const o of ["pointermove", "pointerdown", "keydown", "wheel"])
@@ -10340,7 +10348,7 @@ const savedSun = () => {
       L("Playback"),
       [spState.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spCommand("shuffle", { on: !spState.shuffle })],
       [nextRepeat[1], () => spCommand("repeat", { mode: nextRepeat[0] })],
-      ...grup(
+      ...group(
         L("Device"),
         ...devices.map((d) => [
           L("Play on ") + d.name,
@@ -10350,7 +10358,7 @@ const savedSun = () => {
       spState.url ? null : 0,
       spState.url ? [L("Open in Spotify"), () => api("/api/open", { url: spState.url })] : 0,
       null,
-      kartAltMenu("spotify")
+      cardSubmenu("spotify")
     ]);
   }
   function spSeek(ms) {
@@ -10612,7 +10620,7 @@ const savedSun = () => {
     drawClockTimers();
   }
   async function startTimer() {
-    const v = await sor(
+    const v = await askForm(
       L("Start timer"),
       [
         { ad: L("Name"), v: localStorage.sayacAd || L("Tea"), zorunlu: 1 },
@@ -10733,9 +10741,9 @@ const savedSun = () => {
     $("#saatSay").onkeydown = (e) => {
       if (e.key === "Enter" && e.target.dataset.ss) e.target.click();
     };
-    $("#geriSay").onclick = () => S && sayimPencere();
+    $("#geriSay").onclick = () => S && countdownWindow();
     $("#geriSay").onkeydown = (e) => {
-      if (e.key === "Enter" && S) sayimPencere();
+      if (e.key === "Enter" && S) countdownWindow();
     };
     $("#serbest").onclick = (e) => {
       const b = e.target.closest("[data-sy]");
@@ -10757,7 +10765,7 @@ const savedSun = () => {
     };
     $("#odakNe").onclick = async () => {
       if (!S) return;
-      const v = await sor(
+      const v = await askForm(
         L("What you are working on@prompt"),
         [
           {
@@ -10813,18 +10821,18 @@ const savedSun = () => {
   }
   var AFTER_CHANGE = {
     saatBicim: () => {
-      setUstSon("");
+      setTopbarLast("");
       tick();
       drawTasks();
       setWeatherStrip("");
       drawWeather();
       $("#grid").dataset.ay = "";
-      takvim();
+      loadCalendar();
     },
     haftaBasi: () => {
-      setSecili(null);
+      setSelectedDate(null);
       $("#grid").dataset.ay = "";
-      takvim();
+      loadCalendar();
     },
     birim: () => {
       setWeatherCache({});
@@ -10832,20 +10840,20 @@ const savedSun = () => {
       saveCache();
       loadWeather();
     },
-    tatil: () => takvimYenile(),
+    tatil: () => reloadCalendar(),
     saatModel: () => {
-      saatYuz();
+      drawDial();
       tick();
     },
-    saniye: () => saatYuz(),
+    saniye: () => drawDial(),
     saat2: () => {
-      setUstSon("");
-      ustCiz();
+      setTopbarLast("");
+      drawTopbar();
     },
     gorunum: (v) => {
-      setGorunum(v);
-      setSecili(null);
-      takvim();
+      setCalendarView(v);
+      setSelectedDate(null);
+      loadCalendar();
     },
     uygBoyut: () => applySettings(),
     bitenGizle: () => drawTasks(),
@@ -10890,7 +10898,7 @@ const savedSun = () => {
       const v = valueFor(key, fallback), s = v === true ? "gun" : v === false ? "" : String(v);
       return `<div class="ar"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "sec" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "sehir" || key === "sehirler" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
     };
-    const d = pencere(
+    const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.ayar.map(settingRow).join("") + (a.gizle.length ? L("<h3>Show on card</h3>") : "") + a.gizle.map(
         ([id, name]) => `<div class="ar"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`
       ).join("") + L('<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>')
@@ -11063,29 +11071,29 @@ const savedSun = () => {
         diff(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4))
       );
     const date = (d) => d.toLocaleDateString(LOC, { day: "numeric", month: "long" });
-    pencere(
+    openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Weekly summary")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><p class="m">${date(start)} – ${date(end)}${n < 7 ? L(" · so far, against the same days of last week") : ""}</p>` + (h || `<p class="m">${L("Nothing to show: the focus, tasks or screen time card is not open.")}</p>`) + "</div>"
     );
   }
   function showSummary() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n);
-    if (!S || setting("ozet") === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !takvimDenendi) return;
+    if (!S || setting("ozet") === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !calendarTried) return;
     const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g), lateCount = dueTasks.filter((t) => new Date(t.due) < n).length, p = [], c = [];
     p.push(
       dueTasks.length ? `${dueTasks.length}${Ln(" tasks", dueTasks.length, " task")}${lateCount ? ` (${lateCount}${Ln(" overdue)", lateCount)}` : ""}` : L("No tasks for today")
     );
-    if (ileriT) {
+    if (upcomingTime) {
       const l = upcomingVisible(), tomorrow = new Date(n);
       tomorrow.setDate(tomorrow.getDate() + 1);
-      const todayEvents = l.filter((e) => evGunde(e, g)), tomorrowEvents = l.filter((e) => eventKind(e) && evGun(e) === dayStr(tomorrow));
+      const todayEvents = l.filter((e) => eventOnDay(e, g)), tomorrowEvents = l.filter((e) => eventKind(e) && eventDay(e) === dayStr(tomorrow));
       const special = todayEvents.filter(eventKind), ordinary = todayEvents.filter((e) => !eventKind(e));
       const first = ordinary.filter((e) => e.start.dateTime && new Date(e.start.dateTime) > n).sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime))[0];
-      if (first) c.push(`${L("first event")} ${formatTime(new Date(first.start.dateTime))} ${etkAd(first)}`);
-      if (special.length) p.unshift(L("Today: ") + special.map(etkAd).join(", "));
+      if (first) c.push(`${L("first event")} ${formatTime(new Date(first.start.dateTime))} ${eventName(first)}`);
+      if (special.length) p.unshift(L("Today: ") + special.map(eventName).join(", "));
       p.push(
         ordinary.length ? `${ordinary.length}${Ln(" events", ordinary.length, " event")}${first ? L(", next ") + formatTime(new Date(first.start.dateTime)) : ""}` : L("no events")
       );
-      if (tomorrowEvents.length) p.push(L("Tomorrow: ") + tomorrowEvents.map(etkAd).join(", "));
+      if (tomorrowEvents.length) p.push(L("Tomorrow: ") + tomorrowEvents.map(eventName).join(", "));
     }
     if (weatherData) {
       const d = weatherData.daily, y = d.precipitation_probability_max?.[0] ?? 0;
@@ -11227,10 +11235,10 @@ const savedSun = () => {
       [
         L("Add event"),
         L("calendar event"),
-        () => gBagli ? ayGit(0).then(() => {
-          setSecili(/* @__PURE__ */ new Date());
-          secili.setHours(0, 0, 0, 0);
-          izgara();
+        () => googleConnected ? goMonth(0).then(() => {
+          setSelectedDate(/* @__PURE__ */ new Date());
+          selectedDate.setHours(0, 0, 0, 0);
+          drawGrid();
           drawEventForm();
           $("#etkAd")?.focus();
         }) : toast(L("Connect Google Calendar first"))
@@ -11238,10 +11246,10 @@ const savedSun = () => {
       [
         L("Add important date"),
         L("birthday anniversary"),
-        () => gBagli ? addSpecialDay() : toast(L("Connect Google Calendar first"))
+        () => googleConnected ? addSpecialDay() : toast(L("Connect Google Calendar first"))
       ],
       [L("Add app"), L("game shortcut"), () => addApps()],
-      [L("Go to today"), L("calendar today"), () => ayGit(0)],
+      [L("Go to today"), L("calendar today"), () => goMonth(0)],
       [
         dark ? L("Switch to light theme") : L("Switch to dark theme"),
         L("theme night day"),
@@ -11278,11 +11286,11 @@ const savedSun = () => {
       const x = fold(t), i = x.indexOf(q);
       return i < 0 ? -1 : i === 0 ? 3 : /[\s\-·(]/.test(x[i - 1]) ? 2 : 1;
     };
-    const group = (name, l, max = 5) => {
+    const group2 = (name, l, max = 5) => {
       l = l.filter((o) => o.p >= 0).sort((a, b) => b.p - a.p).slice(0, max);
       if (l.length) groups.push([name, l]);
     };
-    group(
+    group2(
       L("Apps"),
       S.uygulamalar.map((u, i) => ({
         p: score(u.ad),
@@ -11292,7 +11300,7 @@ const savedSun = () => {
         fn: () => openApp(i)
       }))
     );
-    group(
+    group2(
       L("Commands"),
       commands().map(([name, keywords, fn]) => ({
         p: Math.max(score(name), score(keywords) - 1),
@@ -11303,7 +11311,7 @@ const savedSun = () => {
       })),
       4
     );
-    group(
+    group2(
       L("Tasks"),
       S.todos.map((t, i) => {
         const a = score(t.t) < 0 && t.alt?.find((a2) => fold(a2.t).includes(q));
@@ -11316,7 +11324,7 @@ const savedSun = () => {
         };
       })
     );
-    group(
+    group2(
       L("Habits"),
       S.aliskanlik.map((h, i) => ({
         p: score(h.ad),
@@ -11327,7 +11335,7 @@ const savedSun = () => {
       })),
       3
     );
-    group(
+    group2(
       L("Notes"),
       S.notlar.map((n, k) => {
         const nameScore = score(n.ad), textScore = fold(n.metin).includes(q) ? 1 : -1;
@@ -11340,22 +11348,22 @@ const savedSun = () => {
         };
       })
     );
-    const seen = /* @__PURE__ */ new Set(), events = [...ileri, ...evler].filter((e) => e.start && !seen.has(e.id + e._t) && seen.add(e.id + e._t));
-    group(
+    const seen = /* @__PURE__ */ new Set(), found = [...upcoming, ...events].filter((e) => e.start && !seen.has(e.id + e._t) && seen.add(e.id + e._t));
+    group2(
       L("Events"),
-      events.map((e) => ({
+      found.map((e) => ({
         p: Math.max(score(e.summary), e.location && score(e.location) >= 0 ? 0.5 : -1),
         si: searchIcon("etkinlik"),
-        ad: markMatch(etkAd(e), q),
-        alt: gunleri(e).length > 1 ? aralikYazi(e) : zaman(e).toLocaleDateString(LOC, {
+        ad: markMatch(eventName(e), q),
+        alt: eventDays(e).length > 1 ? timeRangeText(e) : eventStart(e).toLocaleDateString(LOC, {
           day: "numeric",
           month: "short",
-          year: zaman(e).getFullYear() !== (/* @__PURE__ */ new Date()).getFullYear() ? "numeric" : void 0
-        }) + (e.start.dateTime ? " " + formatTime(zaman(e)) : ""),
-        fn: () => etkinlikAc(e)
+          year: eventStart(e).getFullYear() !== (/* @__PURE__ */ new Date()).getFullYear() ? "numeric" : void 0
+        }) + (e.start.dateTime ? " " + formatTime(eventStart(e)) : ""),
+        fn: () => openEvent(e)
       }))
     );
-    group(
+    group2(
       L("Links"),
       S.links.map((l, i) => ({
         p: Math.max(score(l.a), score(l.u) - 1),
@@ -11905,15 +11913,15 @@ const savedSun = () => {
   };
 
   // src/ui/ts/calendar.ts
-  async function etkinlikAc(e) {
-    ref = zaman(e);
-    ref.setHours(0, 0, 0, 0);
-    secili = null;
-    await takvim();
-    const i = evler.findIndex((x) => x.id === e.id && x._t === e._t);
+  async function openEvent(e) {
+    viewDate = eventStart(e);
+    viewDate.setHours(0, 0, 0, 0);
+    selectedDate = null;
+    await loadCalendar();
+    const i = events.findIndex((x) => x.id === e.id && x._t === e._t);
     if (i >= 0) eventDetails(i);
   }
-  var OTO_HB = (() => {
+  var AUTO_WEEK_START = (() => {
     try {
       const l = new Intl.Locale(LOC), w = l.getWeekInfo?.() || l.weekInfo;
       return w?.firstDay === 7 ? 0 : 1;
@@ -11921,233 +11929,233 @@ const savedSun = () => {
       return 1;
     }
   })();
-  var HB = () => {
+  var weekStart = () => {
     const v = setting("haftaBasi");
-    return v === "paz" ? 0 : v === "pzt" ? 1 : OTO_HB;
+    return v === "paz" ? 0 : v === "pzt" ? 1 : AUTO_WEEK_START;
   };
-  var GUN = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + HB()) % 7]);
-  var sutun = (d) => (d.getDay() - HB() + 7) % 7;
-  var ref = /* @__PURE__ */ new Date();
-  ref.setHours(0, 0, 0, 0);
-  var gorunum = "ay";
-  var evler = [];
-  var secili = null;
-  var gBagli = false;
-  var setGorunum = (v) => {
-    gorunum = v;
+  var weekdayNames = () => [...Array(7)].map((_, i) => DAYS_SHORT[(i + weekStart()) % 7]);
+  var columnOf = (d) => (d.getDay() - weekStart() + 7) % 7;
+  var viewDate = /* @__PURE__ */ new Date();
+  viewDate.setHours(0, 0, 0, 0);
+  var calendarView = "ay";
+  var events = [];
+  var selectedDate = null;
+  var googleConnected = false;
+  var setCalendarView = (v) => {
+    calendarView = v;
   };
-  var setSecili = (v) => {
-    secili = v;
+  var setSelectedDate = (v) => {
+    selectedDate = v;
   };
-  var zaman = (e) => new Date(e.start.dateTime || e.start.date + "T00:00");
-  var evGun = (e) => dayStr(zaman(e));
-  function gunleri(e) {
-    const d = zaman(e);
+  var eventStart = (e) => new Date(e.start.dateTime || e.start.date + "T00:00");
+  var eventDay = (e) => dayStr(eventStart(e));
+  function eventDays(e) {
+    const d = eventStart(e);
     d.setHours(0, 0, 0, 0);
-    let son = e.end?.date ? /* @__PURE__ */ new Date(e.end.date + "T00:00") : e.end?.dateTime ? new Date(+new Date(e.end.dateTime) - 1) : null;
-    if (son && e.end.date) son.setDate(son.getDate() - 1);
+    let end = e.end?.date ? /* @__PURE__ */ new Date(e.end.date + "T00:00") : e.end?.dateTime ? new Date(+new Date(e.end.dateTime) - 1) : null;
+    if (end && e.end.date) end.setDate(end.getDate() - 1);
     const g = [dayStr(d)];
-    for (let n = 0; son && n < 62; n++) {
+    for (let n = 0; end && n < 62; n++) {
       d.setDate(d.getDate() + 1);
-      if (d > son) break;
+      if (d > end) break;
       g.push(dayStr(d));
     }
     return g;
   }
-  var evGunde = (e, t) => gunleri(e).includes(t);
-  var aralikYazi = (e) => {
-    const g = gunleri(e), [a, b] = [g[0], g.at(-1)].map((d) => /* @__PURE__ */ new Date(d + "T00:00")), k = (d) => d.toLocaleDateString(LOC, { day: "numeric", month: "short" });
+  var eventOnDay = (e, t) => eventDays(e).includes(t);
+  var timeRangeText = (e) => {
+    const g = eventDays(e), [a, b] = [g[0], g.at(-1)].map((d) => /* @__PURE__ */ new Date(d + "T00:00")), k = (d) => d.toLocaleDateString(LOC, { day: "numeric", month: "short" });
     return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() + "–" + k(b) : k(a) + " – " + k(b);
   };
-  var surecYazi = (e) => {
-    const g = gunleri(e), b = g.indexOf(dayStr(/* @__PURE__ */ new Date()));
-    return b < 0 ? aralikYazi(e) : b === g.length - 1 ? L("last day") : L("to the end ") + (g.length - 1 - b) + Ln(" days", g.length - 1 - b, " day");
+  var progressText = (e) => {
+    const g = eventDays(e), b = g.indexOf(dayStr(/* @__PURE__ */ new Date()));
+    return b < 0 ? timeRangeText(e) : b === g.length - 1 ? L("last day") : L("to the end ") + (g.length - 1 - b) + Ln(" days", g.length - 1 - b, " day");
   };
-  var takvimler = [];
-  var eksikIzin = false;
-  var takvimDenendi = false;
-  var setTakvimDenendi = (v) => {
-    takvimDenendi = v;
+  var calendars = [];
+  var missingPermission = false;
+  var calendarTried = false;
+  var setCalendarTried = (v) => {
+    calendarTried = v;
   };
-  var gizliT = () => {
+  var hiddenCalendars = () => {
     if (setting("gizliTakvim")) return setting("gizliTakvim");
     const t = holidayId();
-    return takvimler.some((x) => x.id === t) ? takvimler.filter((x) => x.id.includes("#holiday") && x.id !== t).map((x) => x.id) : [];
+    return calendars.some((x) => x.id === t) ? calendars.filter((x) => x.id.includes("#holiday") && x.id !== t).map((x) => x.id) : [];
   };
-  function etkAd(e) {
-    const t = eventKind(e), y = +e.extendedProperties?.private?.yil, yil = zaman(e).getFullYear();
-    const sm = eventIcon(e);
-    let s = (sm ? sm + " " : "") + (e.summary || L("(untitled)"));
-    if (y && y < yil)
-      s += t === "dogum" ? ` · ${yil - y}${Ln(" years old", yil - y, " year old")}` : t === "yildonumu" ? ` · ${yil - y}${L(". year")}` : "";
+  function eventName(e) {
+    const t = eventKind(e), y = +e.extendedProperties?.private?.yil, year = eventStart(e).getFullYear();
+    const icon = eventIcon(e);
+    let s = (icon ? icon + " " : "") + (e.summary || L("(untitled)"));
+    if (y && y < year)
+      s += t === "dogum" ? ` · ${year - y}${Ln(" years old", year - y, " year old")}` : t === "yildonumu" ? ` · ${year - y}${L(". year")}` : "";
     return s;
   }
-  function aralik(r = ref) {
-    if (gorunum === "ay") {
-      const bas2 = new Date(r.getFullYear(), r.getMonth(), 1);
+  function viewRange(r = viewDate) {
+    if (calendarView === "ay") {
+      const start2 = new Date(r.getFullYear(), r.getMonth(), 1);
       return {
-        bas: bas2,
+        bas: start2,
         son: new Date(r.getFullYear(), r.getMonth() + 1, 1),
-        baslik: bas2.toLocaleDateString(LOC, { month: "long", year: "numeric" })
+        baslik: start2.toLocaleDateString(LOC, { month: "long", year: "numeric" })
       };
     }
-    const bas = new Date(r);
-    bas.setDate(bas.getDate() - sutun(bas));
-    const son = new Date(bas);
-    son.setDate(son.getDate() + 7);
-    const sg = new Date(son);
-    sg.setDate(sg.getDate() - 1);
-    const ay = (d) => d.toLocaleDateString(LOC, { month: "long" });
+    const start = new Date(r);
+    start.setDate(start.getDate() - columnOf(start));
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    const lastDay2 = new Date(end);
+    lastDay2.setDate(lastDay2.getDate() - 1);
+    const monthName = (d) => d.toLocaleDateString(LOC, { month: "long" });
     return {
-      bas,
-      son,
-      baslik: bas.getMonth() === sg.getMonth() ? `${bas.getDate()} – ${sg.getDate()} ${ay(sg)} ${sg.getFullYear()}` : `${bas.getDate()} ${ay(bas)} – ${sg.getDate()} ${ay(sg)} ${sg.getFullYear()}`
+      bas: start,
+      son: end,
+      baslik: start.getMonth() === lastDay2.getMonth() ? `${start.getDate()} – ${lastDay2.getDate()} ${monthName(lastDay2)} ${lastDay2.getFullYear()}` : `${start.getDate()} ${monthName(start)} – ${lastDay2.getDate()} ${monthName(lastDay2)} ${lastDay2.getFullYear()}`
     };
   }
-  var kaydir = (r, n) => {
-    if (gorunum === "ay") {
+  var shiftDate = (r, n) => {
+    if (calendarView === "ay") {
       r.setDate(1);
       r.setMonth(r.getMonth() + n);
     } else r.setDate(r.getDate() + 7 * n);
     return r;
   };
-  function izgara() {
-    const { bas } = aralik(), bugun = dayStr(/* @__PURE__ */ new Date()), sec = secili && dayStr(secili), g = $("#grid");
+  function drawGrid() {
+    const { bas: start } = viewRange(), today = dayStr(/* @__PURE__ */ new Date()), selected = selectedDate && dayStr(selectedDate), g = $("#grid");
     for (const b of $("#gor").children)
-      b.setAttribute("aria-pressed", b.dataset.v === gorunum);
-    g.classList.toggle("hafta", gorunum === "hafta");
-    if (gorunum === "hafta") {
-      g.innerHTML = GUN().map((ad, k) => {
-        const d = new Date(bas);
+      b.setAttribute("aria-pressed", b.dataset.v === calendarView);
+    g.classList.toggle("hafta", calendarView === "hafta");
+    if (calendarView === "hafta") {
+      g.innerHTML = weekdayNames().map((dayName, k) => {
+        const d = new Date(start);
         d.setDate(d.getDate() + k);
         const t = dayStr(d);
-        return `<div class="hg"><button data-t="${t}" class="${t === bugun ? "today " : ""}${t === sec ? "sec" : ""}" aria-label="${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}"><i>${ad}</i><b>${d.getDate()}</b></button>` + evler.map(
-          (e, i) => !evGunde(e, t) ? "" : `<button class="ec" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(etkAd(e))}">${e.start.dateTime ? formatTime(zaman(e)) + " " : ""}${esc(etkAd(e))}</button>`
+        return `<div class="hg"><button data-t="${t}" class="${t === today ? "today " : ""}${t === selected ? "sec" : ""}" aria-label="${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}"><i>${dayName}</i><b>${d.getDate()}</b></button>` + events.map(
+          (e, i) => !eventOnDay(e, t) ? "" : `<button class="ec" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(eventName(e))}">${e.start.dateTime ? formatTime(eventStart(e)) + " " : ""}${esc(eventName(e))}</button>`
         ).join("") + "</div>";
       }).join("");
       return;
     }
-    const y = bas.getFullYear(), m = bas.getMonth(), bos = sutun(bas), gun = new Date(y, m + 1, 0).getDate(), gunEv = {};
-    evler.forEach((e, i) => {
-      for (const g2 of gunleri(e)) (gunEv[g2] ??= []).push([e, i]);
+    const y = start.getFullYear(), m = start.getMonth(), blank = columnOf(start), dayCount = new Date(y, m + 1, 0).getDate(), byDay = {};
+    events.forEach((e, i) => {
+      for (const g2 of eventDays(e)) (byDay[g2] ??= []).push([e, i]);
     });
-    let h = GUN().map((g2) => `<i>${g2}</i>`).join("") + "<span></span>".repeat(bos);
-    for (let k = 1; k <= gun; k++) {
-      const t = dayStr(new Date(y, m, k)), ev = gunEv[t] || [], sut = (bos + k - 1) % 7;
-      const tekler = ev.filter(([e]) => gunleri(e).length === 1), bant = ev.find(([e]) => gunleri(e).length > 1)?.[0];
-      const nk = tekler.length ? '<span class="nk">' + [...new Set(tekler.map(([e]) => eventColor(e)))].slice(0, 3).map((c) => `<span style="--c:${c}"></span>`).join("") + "</span>" : "";
-      let sinif = (t === bugun ? "today " : "") + (t === sec ? "sec " : "") + (ev.length ? "ev " : ""), stil = "", etiket = "";
-      if (bant) {
-        const g2 = gunleri(bant), bb = g2[0] === t, bs = g2.at(-1) === t;
-        sinif += "bant " + (bb ? "bb " : "") + (bs ? "bs " : "") + (sut === 0 ? "sb " : "") + (sut === 6 ? "ss" : "");
-        stil = ` style="--bc:${eventColor(bant)}"`;
-        if (!tekler.length && (bb || bs) && g2.length > 1) {
-          sinif += " et";
-          etiket = bb ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
+    let h = weekdayNames().map((g2) => `<i>${g2}</i>`).join("") + "<span></span>".repeat(blank);
+    for (let k = 1; k <= dayCount; k++) {
+      const t = dayStr(new Date(y, m, k)), dayEvents = byDay[t] || [], col = (blank + k - 1) % 7;
+      const singleDay = dayEvents.filter(([e]) => eventDays(e).length === 1), band = dayEvents.find(([e]) => eventDays(e).length > 1)?.[0];
+      const dots = singleDay.length ? '<span class="nk">' + [...new Set(singleDay.map(([e]) => eventColor(e)))].slice(0, 3).map((c) => `<span style="--c:${c}"></span>`).join("") + "</span>" : "";
+      let cls = (t === today ? "today " : "") + (t === selected ? "sec " : "") + (dayEvents.length ? "ev " : ""), style = "", label = "";
+      if (band) {
+        const g2 = eventDays(band), bandStart = g2[0] === t, bandEnd = g2.at(-1) === t;
+        cls += "bant " + (bandStart ? "bb " : "") + (bandEnd ? "bs " : "") + (col === 0 ? "sb " : "") + (col === 6 ? "ss" : "");
+        style = ` style="--bc:${eventColor(band)}"`;
+        if (!singleDay.length && (bandStart || bandEnd) && g2.length > 1) {
+          cls += " et";
+          label = bandStart ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
         }
       }
-      const hf = sut === 0 || k === 1 ? ` data-hf="${weekNumber(new Date(y, m, k + (sut === 0 && !HB())))}"` : "", ad = tekler[0] && !etiket ? `<em>${esc(etkAd(tekler[0][0]))}${tekler.length > 1 ? " +" + (tekler.length - 1) : ""}</em>` : "";
-      h += `<button data-t="${t}"${hf} class="${sinif.trim()}"${stil}${ev.length ? ` title="${esc(ev.map(([e]) => etkAd(e) + (gunleri(e).length > 1 ? " (" + aralikYazi(e) + ")" : "")).join("\n"))}"` : ""} aria-label="${k} ${$("#ayad").textContent}${ev.length ? ", " + ev.length + Ln(" events", ev.length, " event") : ""}">${k}${ad}${nk}${etiket}</button>`;
+      const weekCell = col === 0 || k === 1 ? ` data-hf="${weekNumber(new Date(y, m, k + (col === 0 && !weekStart())))}"` : "", dayName = singleDay[0] && !label ? `<em>${esc(eventName(singleDay[0][0]))}${singleDay.length > 1 ? " +" + (singleDay.length - 1) : ""}</em>` : "";
+      h += `<button data-t="${t}"${weekCell} class="${cls.trim()}"${style}${dayEvents.length ? ` title="${esc(dayEvents.map(([e]) => eventName(e) + (eventDays(e).length > 1 ? " (" + timeRangeText(e) + ")" : "")).join("\n"))}"` : ""} aria-label="${k} ${$("#ayad").textContent}${dayEvents.length ? ", " + dayEvents.length + Ln(" events", dayEvents.length, " event") : ""}">${k}${dayName}${dots}${label}</button>`;
     }
     g.innerHTML = h;
   }
-  var tCache = /* @__PURE__ */ new Map();
-  var tAnahtar = (b, s) => b.getTime() + "|" + s.getTime();
-  var tSakla = () => saveCache();
-  async function takvimAl(bas, son, zorla) {
-    const k = tAnahtar(bas, son), c = tCache.get(k);
-    if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
-    const r = await api("/api/calendar", { min: bas.toISOString(), max: son.toISOString(), holidays: holidayId() });
+  var calendarCache = /* @__PURE__ */ new Map();
+  var rangeKey = (b, s) => b.getTime() + "|" + s.getTime();
+  var saveCalendarCache = () => saveCache();
+  async function fetchCalendar(start, end, force) {
+    const k = rangeKey(start, end), c = calendarCache.get(k);
+    if (c && !force && Date.now() - c.t < 6e4) return c.r;
+    const r = await api("/api/calendar", { min: start.toISOString(), max: end.toISOString(), holidays: holidayId() });
     if (r.status === "ok") {
-      tCache.delete(k);
-      tCache.set(k, { t: Date.now(), r });
-      tSakla();
+      calendarCache.delete(k);
+      calendarCache.set(k, { t: Date.now(), r });
+      saveCalendarCache();
     } else if (r.status === "no_credentials" || r.status === "not_connected") {
-      tCache.clear();
-      tSakla();
+      calendarCache.clear();
+      saveCalendarCache();
     } else if (c) return { ...c.r, eski: true };
     return r;
   }
-  var takvimUyarildi = false;
-  var takvimYenile = () => {
-    tCache.clear();
-    tSakla();
-    ileriAl(true);
-    return takvim(true);
+  var calendarWarned = false;
+  var reloadCalendar = () => {
+    calendarCache.clear();
+    saveCalendarCache();
+    fetchUpcoming(true);
+    return loadCalendar(true);
   };
-  async function takvim(zorla) {
-    const { bas, son, baslik } = aralik(), istek = gorunum + bas.getTime(), c = tCache.get(tAnahtar(bas, son));
-    $("#ayad").textContent = baslik;
-    if ($("#grid").dataset.ay !== istek) {
-      evler = [];
-      $("#grid").dataset.ay = istek;
-      if (c) takvimCiz(c.r, bas, son);
+  async function loadCalendar(force) {
+    const { bas: start, son: end, baslik: title } = viewRange(), request = calendarView + start.getTime(), c = calendarCache.get(rangeKey(start, end));
+    $("#ayad").textContent = title;
+    if ($("#grid").dataset.ay !== request) {
+      events = [];
+      $("#grid").dataset.ay = request;
+      if (c) drawCalendar(c.r, start, end);
       else {
-        izgara();
+        drawGrid();
         $("#olay").classList.add("yukleniyor");
       }
     }
-    const r = await takvimAl(bas, son, zorla);
-    if (gorunum + aralik().bas.getTime() !== istek) return;
+    const r = await fetchCalendar(start, end, force);
+    if (calendarView + viewRange().bas.getTime() !== request) return;
     $("#olay").classList.remove("yukleniyor");
     if (r.eski) {
-      if (!takvimUyarildi) toast(L("Internet is slow or offline: showing the last known calendar"));
-      takvimUyarildi = true;
+      if (!calendarWarned) toast(L("Internet is slow or offline: showing the last known calendar"));
+      calendarWarned = true;
       return;
     }
-    takvimUyarildi = false;
-    if (r !== c?.r || zorla) takvimCiz(r, bas, son);
+    calendarWarned = false;
+    if (r !== c?.r || force) drawCalendar(r, start, end);
     for (const n of [-1, 1]) {
-      const a = aralik(kaydir(new Date(ref), n));
-      if (!tCache.has(tAnahtar(a.bas, a.son))) takvimAl(a.bas, a.son);
+      const a = viewRange(shiftDate(new Date(viewDate), n));
+      if (!calendarCache.has(rangeKey(a.bas, a.son))) fetchCalendar(a.bas, a.son);
     }
   }
-  function takvimCiz(r, bas, son) {
-    const el = $("#olay"), simdi = /* @__PURE__ */ new Date(), icinde = bas <= simdi && simdi < son;
-    if (icinde) takvimDenendi = true;
+  function drawCalendar(r, start, end) {
+    const el = $("#olay"), now = /* @__PURE__ */ new Date(), isCurrent = start <= now && now < end;
+    if (isCurrent) calendarTried = true;
     if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT")
       return;
-    gBagli = r.status === "ok";
+    googleConnected = r.status === "ok";
     if (connectPrompt(el, r, L("Google Calendar"), "google")) {
       el.insertAdjacentHTML("afterbegin", L("<h2>Events</h2>"));
       return;
     }
-    takvimler = r.data.calendars || [];
-    eksikIzin = !!r.data.missing_permission;
-    const gizli = gizliT();
-    evler = (r.data.items || []).filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
-    izgara();
-    const g0 = /* @__PURE__ */ new Date();
-    g0.setHours(0, 0, 0, 0);
-    const liste = evler.map((e, i) => [e, i]).filter(([e]) => /* @__PURE__ */ new Date(gunleri(e).at(-1) + "T00:00") >= g0 || bas > g0 || son <= g0);
-    el.innerHTML = L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') + SVG(ICONS.arti) + L("Important date</button></h2>") + (eksikIzin ? L(
+    calendars = r.data.calendars || [];
+    missingPermission = !!r.data.missing_permission;
+    const hidden = hiddenCalendars();
+    events = (r.data.items || []).filter((e) => e.start && !hidden.includes(e._t)).sort((a, b) => eventStart(a) - eventStart(b));
+    drawGrid();
+    const todayStart = /* @__PURE__ */ new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const list = events.map((e, i) => [e, i]).filter(([e]) => /* @__PURE__ */ new Date(eventDays(e).at(-1) + "T00:00") >= todayStart || start > todayStart || end <= todayStart);
+    el.innerHTML = L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') + SVG(ICONS.arti) + L("Important date</button></h2>") + (missingPermission ? L(
       `<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService('google')">Update</button></div>`
-    ) : "") + '<div id="etk"></div>' + (liste.map(
-      ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(etkAd(e))}${calendarInfo(e).name ? " · " + esc(calendarInfo(e).name) : ""}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ""}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + formatTime(zaman(e)) : "")}</small></div>`
-    ).join("") || '<p class="m">' + (gorunum === "ay" ? L("No upcoming events this month.") : L("No upcoming events this week.")) + "</p>");
+    ) : "") + '<div id="etk"></div>' + (list.map(
+      ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}${calendarInfo(e).name ? " · " + esc(calendarInfo(e).name) : ""}">${esc(eventName(e))}</span><small${eventDays(e).length > 1 ? ` title="${timeRangeText(e)}"` : ""}>${eventDays(e).length > 1 ? progressText(e) : eventStart(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + formatTime(eventStart(e)) : "")}</small></div>`
+    ).join("") || '<p class="m">' + (calendarView === "ay" ? L("No upcoming events this month.") : L("No upcoming events this week.")) + "</p>");
     drawEventForm();
     $("#etk").insertAdjacentHTML("afterend", '<div id="takvimEk"></div>');
     drawCalendarExtra();
     if ($("#ayarlar").open) drawCalendarSettings();
   }
-  function ayGit(n, hedef) {
-    const eski = aralik().bas.getTime();
-    if (hedef) {
-      ref = new Date(hedef);
-      ref.setHours(0, 0, 0, 0);
+  function goMonth(n, target) {
+    const old = viewRange().bas.getTime();
+    if (target) {
+      viewDate = new Date(target);
+      viewDate.setHours(0, 0, 0, 0);
     } else if (!n) {
-      ref = /* @__PURE__ */ new Date();
-      ref.setHours(0, 0, 0, 0);
-    } else kaydir(ref, n);
-    secili = null;
-    const g = $("#grid"), yon = Math.sign(aralik().bas.getTime() - eski);
-    if (yon) {
-      g.style.setProperty("--dx", yon * 16 + "px");
+      viewDate = /* @__PURE__ */ new Date();
+      viewDate.setHours(0, 0, 0, 0);
+    } else shiftDate(viewDate, n);
+    selectedDate = null;
+    const g = $("#grid"), direction = Math.sign(viewRange().bas.getTime() - old);
+    if (direction) {
+      g.style.setProperty("--dx", direction * 16 + "px");
       g.classList.remove("kay");
       void g.offsetWidth;
       g.classList.add("kay");
     }
-    return takvim();
+    return loadCalendar();
   }
   function initCalendar() {
     $("#grid").addEventListener("keydown", async (e) => {
@@ -12157,44 +12165,44 @@ const savedSun = () => {
       const d = /* @__PURE__ */ new Date(t + "T00:00");
       d.setDate(d.getDate() + n);
       const h = dayStr(d);
-      if (!$(`#grid [data-t="${h}"]`)) await ayGit(0, d);
+      if (!$(`#grid [data-t="${h}"]`)) await goMonth(0, d);
       $(`#grid [data-t="${h}"]`)?.focus();
     });
     $("#grid").onclick = (e) => {
       const b = e.target.closest("[data-t],[data-e]");
       if (!b) return;
       if (b.dataset.e !== void 0) return eventDetails(+b.dataset.e);
-      if (!gBagli) return toast(L("Connect Google Calendar first to add events"));
-      secili = /* @__PURE__ */ new Date(b.dataset.t + "T00:00");
-      izgara();
+      if (!googleConnected) return toast(L("Connect Google Calendar first to add events"));
+      selectedDate = /* @__PURE__ */ new Date(b.dataset.t + "T00:00");
+      drawGrid();
       drawEventForm();
       $("#etkAd").focus();
     };
-    $("#geri").onclick = () => ayGit(-1);
-    $("#ileri").onclick = () => ayGit(1);
-    $("#bugun").onclick = () => ayGit(0);
+    $("#geri").onclick = () => goMonth(-1);
+    $("#ileri").onclick = () => goMonth(1);
+    $("#bugun").onclick = () => goMonth(0);
     $("#tarih").onclick = $("#gun").onclick = () => {
       if (!cardOpen("takvim")) return;
-      ayGit(0);
+      goMonth(0);
       $("[data-kart=takvim]").scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    $("#sAlarm").onclick = () => S && alarmPencere();
+    $("#sAlarm").onclick = () => S && alarmWindow();
     $("#sAlarm").onkeydown = (e) => {
-      if (e.key === "Enter" && S) alarmPencere();
+      if (e.key === "Enter" && S) alarmWindow();
     };
     $("#gor").onclick = (e) => {
       const v = e.target.dataset.v;
-      if (!v || v === gorunum) return;
-      gorunum = v;
+      if (!v || v === calendarView) return;
+      calendarView = v;
       if (S) {
         S.ayar.gorunum = v;
         save();
       }
       const n = /* @__PURE__ */ new Date();
-      if (v === "hafta" && n.getFullYear() === ref.getFullYear() && n.getMonth() === ref.getMonth())
-        ref = new Date(n.setHours(0, 0, 0, 0));
-      secili = null;
-      takvim();
+      if (v === "hafta" && n.getFullYear() === viewDate.getFullYear() && n.getMonth() === viewDate.getMonth())
+        viewDate = new Date(n.setHours(0, 0, 0, 0));
+      selectedDate = null;
+      loadCalendar();
     };
   }
 
@@ -12320,15 +12328,15 @@ const savedSun = () => {
   }
   function drawCalendarExtra() {
     let h = "";
-    if (ileri.length) {
-      const hidden = gizliT(), b = /* @__PURE__ */ new Date();
+    if (upcoming.length) {
+      const hidden = hiddenCalendars(), b = /* @__PURE__ */ new Date();
       b.setHours(0, 0, 0, 0);
       const g = [...Array(7)].map((_, k) => {
         const d = new Date(b);
         d.setDate(d.getDate() + k);
-        const t = dayStr(d), events = ileri.filter((e) => e.start && !hidden.includes(e._t) && evGunde(e, t)).sort((x, y2) => zaman(x) - zaman(y2));
-        const y = events.map((e) => (e.start.dateTime ? formatTime(zaman(e)) + " " : "") + etkAd(e)).join(" · ");
-        return events.length ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: "short", day: "numeric" }) : L("Today")}</b><span title="${esc(y)}">${esc(y)}</span></div>` : "";
+        const t = dayStr(d), events2 = upcoming.filter((e) => e.start && !hidden.includes(e._t) && eventOnDay(e, t)).sort((x, y2) => eventStart(x) - eventStart(y2));
+        const y = events2.map((e) => (e.start.dateTime ? formatTime(eventStart(e)) + " " : "") + eventName(e)).join(" · ");
+        return events2.length ? `<div><b>${k ? d.toLocaleDateString(LOC, { weekday: "short", day: "numeric" }) : L("Today")}</b><span title="${esc(y)}">${esc(y)}</span></div>` : "";
       }).join("");
       if (g) h = L('<div class="yedi"><h3>Next 7 days</h3>') + g + "</div>";
     }
@@ -12455,8 +12463,8 @@ const savedSun = () => {
     setHtml("#havaEk", weatherExtra(w));
     drawClockExtra();
     if (switching) {
-      setUstSon("");
-      ustCiz();
+      setTopbarLast("");
+      drawTopbar();
     }
     if (switching && K.dataset.anim !== "off") {
       for (const x of [name, g, el.querySelector("#havaEk")])
@@ -12628,7 +12636,7 @@ const savedSun = () => {
     const f = setting("foto"), a = (setting("ad") || "").trim();
     return f ? `<img src="${esc(f)}" alt="">` : a ? esc(a[0].toLocaleUpperCase(LOC)) : '<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>';
   }
-  function profilCiz() {
+  function drawProfile() {
     const h = avatarHtml();
     $("#avatar").innerHTML = $("#aAvatar").innerHTML = $("#kilit .avatar").innerHTML = h;
     $("#avatar").title = setting("ad") || L("Profile");
@@ -12638,29 +12646,29 @@ const savedSun = () => {
     $("#aPinSil").hidden = !p;
     $("#aFotoSil").hidden = !setting("foto");
   }
-  async function pinOz(pin, tuz) {
-    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tuz + ":" + pin));
+  async function pinHash(pin, salt) {
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
     return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
-  var pinDogru = async (pin) => !!setting("pin") && await pinOz(pin, setting("pin").tuz) === setting("pin").oz;
-  async function pinSor(baslik) {
-    const v = await sor(baslik, [{ ad: L("Current PIN"), tip: "pin", zorunlu: true }], L("Continue"));
+  var pinMatches = async (pin) => !!setting("pin") && await pinHash(pin, setting("pin").tuz) === setting("pin").oz;
+  async function askPin(title) {
+    const v = await askForm(title, [{ ad: L("Current PIN"), tip: "pin", zorunlu: true }], L("Continue"));
     if (!v) return false;
-    if (await pinDogru(v[0])) return true;
+    if (await pinMatches(v[0])) return true;
     toast(L("Wrong PIN"));
     return false;
   }
-  var kilitli = false;
-  var kilitYanlis = 0;
-  function kilitle() {
-    if (kilitli) return;
+  var locked = false;
+  var wrongPins = 0;
+  function lockScreen() {
+    if (locked) return;
     for (const d of document.querySelectorAll("dialog[open]"))
       if (d.id !== "kilit") {
         d.classList.remove("kapan");
         d.close();
         d.bitti?.("");
       }
-    kilitli = true;
+    locked = true;
     $("#kilitB").textContent = greetName(greeting(/* @__PURE__ */ new Date(), weatherData?.daily), setting("ad"));
     $("#kilitHata").textContent = "";
     $("#kilitPin").value = "";
@@ -12686,7 +12694,7 @@ const savedSun = () => {
         c.getContext("2d").drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
         S.ayar.foto = c.toDataURL("image/jpeg", 0.85);
         save();
-        profilCiz();
+        drawProfile();
       } catch {
         toast(L("Could not open this image"));
       }
@@ -12694,11 +12702,11 @@ const savedSun = () => {
     $("#aFotoSil").onclick = () => {
       delete S.ayar.foto;
       save();
-      profilCiz();
+      drawProfile();
     };
     $("#aPin").onclick = async () => {
-      if (setting("pin") && !await pinSor(L("Change PIN"))) return;
-      const v = await sor(
+      if (setting("pin") && !await askPin(L("Change PIN"))) return;
+      const v = await askForm(
         L("Set PIN"),
         [
           { ad: L("New PIN (4–8 digits)"), tip: "pin", zorunlu: true },
@@ -12710,17 +12718,17 @@ const savedSun = () => {
       if (!v) return;
       if (!/^\d{4,8}$/.test(v[0])) return toast(L("The PIN must be 4–8 digits"));
       if (v[0] !== v[1]) return toast(L("The PINs do not match"));
-      const tuz = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
-      S.ayar.pin = { tuz, oz: await pinOz(v[0], tuz) };
+      const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      S.ayar.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
       save();
-      profilCiz();
+      drawProfile();
       toast(L("PIN lock is on"));
     };
     $("#aPinSil").onclick = async () => {
-      if (!await pinSor(L("Remove PIN lock"))) return;
+      if (!await askPin(L("Remove PIN lock"))) return;
       delete S.ayar.pin;
       save();
-      profilCiz();
+      drawProfile();
       toast(L("PIN lock removed"));
     };
     addEventListener("input", (e) => {
@@ -12732,9 +12740,9 @@ const savedSun = () => {
       e.preventDefault();
       const i = $("#kilitPin");
       if (i.disabled) return;
-      if (await pinDogru(i.value)) {
-        kilitYanlis = 0;
-        kilitli = false;
+      if (await pinMatches(i.value)) {
+        wrongPins = 0;
+        locked = false;
         $("#kilit").close();
         checkPlace();
         if (setting("ad") === void 0) askName();
@@ -12744,10 +12752,10 @@ const savedSun = () => {
         }
         return;
       }
-      kilitYanlis++;
+      wrongPins++;
       i.value = "";
       $("#kilitHata").textContent = L("Wrong PIN");
-      if (kilitYanlis >= 5) {
+      if (wrongPins >= 5) {
         i.disabled = true;
         $("#kilitHata").textContent = L("Too many attempts, wait 30 s");
         setTimeout(() => {
@@ -12760,14 +12768,14 @@ const savedSun = () => {
   }
 
   // src/ui/ts/dialog.ts
-  var ac = (d) => {
-    if (kilitli) return;
+  var openDialog = (d) => {
+    if (locked) return;
     if (!d.open) {
       d.classList.remove("kapan");
       d.showModal();
     }
   };
-  function kapat(d, v = "") {
+  function closeDialog(d, v = "") {
     if (!d.open || d.classList.contains("kapan") || d.id === "kilit") return;
     d.classList.add("kapan");
     setTimeout(() => {
@@ -12776,150 +12784,150 @@ const savedSun = () => {
       d.bitti?.(v);
     }, animMs(150));
   }
-  function pencere(html, genis, d = $("#sor")) {
+  function openWindow(html, wide, d = $("#sor")) {
     d.bitti = null;
     clearInterval(d.yokla);
-    d.classList.toggle("genis", !!genis);
+    d.classList.toggle("genis", !!wide);
     d.innerHTML = html;
-    ac(d);
+    openDialog(d);
     return d;
   }
-  function sor(baslik, alanlar, tamam = L("Save"), metin = "", tehlike = false, dlg) {
-    const d = pencere(
-      `<form class="ic"><h1>${baslik}</h1>${metin ? `<p class="m">${esc(metin)}</p>` : ""}` + alanlar.map(
+  function askForm(title, fields, okText = L("Save"), text = "", danger = false, dlg) {
+    const d = openWindow(
+      `<form class="ic"><h1>${title}</h1>${text ? `<p class="m">${esc(text)}</p>` : ""}` + fields.map(
         (a, i) => `<label>${a.ad}${a.secenek ? `<select class="in" name="a${i}">${Object.entries(a.secenek).map(
           ([k, v]) => `<option value="${k}"${k === String(a.v ?? "") ? " selected" : ""}>${esc(v)}</option>`
         ).join("")}</select>` : `<input class="in" name="a${i}" type="${a.tip === "pin" ? "password" : a.tip || "text"}" value="${esc(a.v)}" placeholder="${a.ipucu || ""}"${a.zorunlu ? " required" : ""}${a.tip === "pin" ? ' inputmode="numeric" maxlength="8" autocomplete="off"' : ' maxlength="300"'}>`}</label>`
-      ).join("") + `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${tehlike ? "tehb" : "ana"}">${tamam}</button></div></form>`,
+      ).join("") + `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${danger ? "tehb" : "ana"}">${okText}</button></div></form>`,
       false,
       dlg
     );
     d.firstChild.onsubmit = (e) => {
       e.preventDefault();
-      kapat(d, "ok");
+      closeDialog(d, "ok");
     };
-    const ilk = d.querySelector("input,select");
-    if (ilk) {
-      ilk.focus();
-      ilk.select?.();
+    const first = d.querySelector("input,select");
+    if (first) {
+      first.focus();
+      first.select?.();
     } else d.querySelector(".db button:last-child").focus();
     return new Promise(
-      (c) => d.bitti = (v) => c(v === "ok" ? alanlar.map((_, i) => d.querySelector(`[name=a${i}]`).value.trim()) : null)
+      (c) => d.bitti = (v) => c(v === "ok" ? fields.map((_, i) => d.querySelector(`[name=a${i}]`).value.trim()) : null)
     );
   }
   function initDialog() {
     for (const d of document.querySelectorAll("dialog")) {
       d.addEventListener("cancel", (e) => {
         e.preventDefault();
-        kapat(d);
+        closeDialog(d);
       });
       d.addEventListener("mousedown", (e) => {
-        if (e.target === d) kapat(d);
+        if (e.target === d) closeDialog(d);
       });
       d.addEventListener("click", (e) => {
-        if (e.target.closest("[data-kapat]")) kapat(d);
+        if (e.target.closest("[data-kapat]")) closeDialog(d);
       });
     }
   }
 
   // src/ui/ts/clock.ts
-  var ilkTik = true;
-  var sonGun;
-  var sonDk = -1;
-  var setSonDk = (v) => {
-    sonDk = v;
+  var firstTick = true;
+  var lastDay;
+  var lastMinute = -1;
+  var setLastMinute = (v) => {
+    lastMinute = v;
   };
   function tick() {
-    const d = /* @__PURE__ */ new Date(), sn = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-    if (dayStr(d) !== sonGun) {
-      sonGun = dayStr(d);
+    const d = /* @__PURE__ */ new Date(), secOfDay = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+    if (dayStr(d) !== lastDay) {
+      lastDay = dayStr(d);
       if (S) {
         drawTasks();
         drawFocusStats();
       }
-      takvim();
+      loadCalendar();
     }
     drawFocus();
     drawFreeTimer();
-    alarmBak(d);
+    checkAlarms(d);
     if (isHidden()) return;
-    $(".dial").classList.toggle("canli", !ilkTik && sn > 0);
-    ilkTik = false;
-    $("#hh").style.transform = `rotate(${sn / 120}deg)`;
-    $("#mh").style.transform = `rotate(${sn / 10}deg)`;
-    $("#sh").style.transform = `rotate(${sn * 6}deg)`;
-    metinYaz("#gun", d.toLocaleDateString(LOC, { weekday: "long" }));
-    metinYaz("#tarih", d.toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }));
-    metinYaz("#saat", formatTime(d));
+    $(".dial").classList.toggle("canli", !firstTick && secOfDay > 0);
+    firstTick = false;
+    $("#hh").style.transform = `rotate(${secOfDay / 120}deg)`;
+    $("#mh").style.transform = `rotate(${secOfDay / 10}deg)`;
+    $("#sh").style.transform = `rotate(${secOfDay * 6}deg)`;
+    setText("#gun", d.toLocaleDateString(LOC, { weekday: "long" }));
+    setText("#tarih", d.toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" }));
+    setText("#saat", formatTime(d));
     if ($(".dial").dataset.m === "dijital")
       $("#dijital").innerHTML = (is12h() ? (d.getHours() % 12 || 12) + ":" + pad2(d.getMinutes()) : time24(d)) + "<small>" + pad2(d.getSeconds()) + (is12h() ? " " + ampm(d.getHours()) : "") + "</small>";
-    metinYaz("#selam", greetName(greeting(d, weatherData?.daily), setting("ad")));
+    setText("#selam", greetName(greeting(d, weatherData?.daily), setting("ad")));
     drawProgress();
-    ustCiz();
-    const yeniDk = Math.floor(d / 6e4) !== sonDk;
-    sonDk = Math.floor(d / 6e4);
-    if (yeniDk || !$("#saatEk")._h) {
+    drawTopbar();
+    const newMinute = Math.floor(d / 6e4) !== lastMinute;
+    lastMinute = Math.floor(d / 6e4);
+    if (newMinute || !$("#saatEk")._h) {
       drawClockExtra();
       drawCalendarExtra();
-      alarmBilgi();
+      drawAlarmInfo();
       if (S) {
         noteInfo();
         drawNews();
       }
     }
-    if (yeniDk && S?.tema === "gunes" && targetTheme() !== K.dataset.palet) themeTransition();
+    if (newMinute && S?.tema === "gunes" && targetTheme() !== K.dataset.palet) themeTransition();
   }
-  var metinYaz = (sec, t) => {
-    const e = $(sec);
+  var setText = (selector, t) => {
+    const e = $(selector);
     if (e && e.textContent !== t) e.textContent = t;
   };
-  var alarmGecerli = (x) => x && typeof x.ad === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.s);
-  var alarmlar = () => (Array.isArray(S?.alarmlar) ? S.alarmlar : []).filter(alarmGecerli);
-  var alarmSon = 0;
-  function alarmBak(d) {
+  var validAlarm = (x) => x && typeof x.ad === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.s);
+  var alarms = () => (Array.isArray(S?.alarmlar) ? S.alarmlar : []).filter(validAlarm);
+  var alarmsCheckedTo = 0;
+  function checkAlarms(d) {
     if (!S) return;
-    const su = Math.floor(+d / 6e4) * 6e4;
-    if (su <= alarmSon) return;
-    const once = alarmSon;
-    alarmSon = su;
-    if (!once) return;
-    let degisti = false;
-    for (let t = su - once > 3 * 36e5 ? su : once + 6e4; t <= su; t += 6e4) {
-      const hm = time24(new Date(t)), gec = t < su;
-      for (const a of alarmlar())
+    const minuteNow = Math.floor(+d / 6e4) * 6e4;
+    if (minuteNow <= alarmsCheckedTo) return;
+    const before = alarmsCheckedTo;
+    alarmsCheckedTo = minuteNow;
+    if (!before) return;
+    let changed = false;
+    for (let t = minuteNow - before > 3 * 36e5 ? minuteNow : before + 6e4; t <= minuteNow; t += 6e4) {
+      const hm = time24(new Date(t)), isLate = t < minuteNow;
+      for (const a of alarms())
         if (a.acik !== false && a.s === hm) {
-          const ad = a.ad || L("Alarm");
+          const name = a.ad || L("Alarm");
           api("/api/notify", {
             title: L("Alarm") + " · " + formatTimeStr(hm),
-            text: ad + (gec ? L(" (missed: the PC was asleep)") : "")
+            text: name + (isLate ? L(" (missed: the PC was asleep)") : "")
           });
-          toast("⏰ " + ad);
+          toast("⏰ " + name);
           if (!a.tekrar) {
             a.acik = false;
-            degisti = true;
+            changed = true;
           }
         }
     }
-    if (degisti) {
+    if (changed) {
       save();
-      alarmBilgi();
+      drawAlarmInfo();
     }
   }
-  function alarmBilgi() {
-    const n = time24(/* @__PURE__ */ new Date()), l = alarmlar().filter((a) => a.acik !== false).map((a) => a.s).sort(), s = l.find((x) => x > n) || l[0], e = $("#sAlarm");
+  function drawAlarmInfo() {
+    const n = time24(/* @__PURE__ */ new Date()), l = alarms().filter((a) => a.acik !== false).map((a) => a.s).sort(), s = l.find((x) => x > n) || l[0], e = $("#sAlarm");
     e.hidden = !s;
     e.textContent = s ? "⏰ " + formatTimeStr(s) : "";
     e.title = L("Next alarm · click: alarms");
     e.ariaLabel = s ? L("Next alarm ") + formatTimeStr(s) : L("Alarms");
   }
-  function alarmPencere() {
-    const l = alarmlar().sort((a, b) => a.s < b.s ? -1 : 1);
-    const sat = (a) => {
+  function alarmWindow() {
+    const l = alarms().sort((a, b) => a.s < b.s ? -1 : 1);
+    const row = (a) => {
       const i = S.alarmlar.indexOf(a);
       return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L("Alarm"))}<small>${a.tekrar ? L("every day") : L("once")}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L("Alarm"))}"></button><button class="btn k" data-ad="${i}">${L("Edit")}</button><button class="btn k tehb" data-as="${i}">${L("Delete")}</button></div></div>`;
     };
-    const d = pencere(
-      `<div class="ic"><div class="dh"><h1>${L("Alarms")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div>` + (l.map(sat).join("") || `<p class="m">${L("No alarms yet. They ring while RYOCS is running (in the tray too).")}</p>`) + `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.arti)}${L("Add alarm")}</button></div></div>`
+    const d = openWindow(
+      `<div class="ic"><div class="dh"><h1>${L("Alarms")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div>` + (l.map(row).join("") || `<p class="m">${L("No alarms yet. They ring while RYOCS is running (in the tray too).")}</p>`) + `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.arti)}${L("Add alarm")}</button></div></div>`
     );
     d.onclick = async (e) => {
       const b = e.target.closest("[data-aa],[data-ad],[data-as],[data-ae]");
@@ -12928,22 +12936,22 @@ const savedSun = () => {
         const a = S.alarmlar[+b.dataset.aa];
         a.acik = a.acik === false;
         save();
-        alarmBilgi();
-        return alarmPencere();
+        drawAlarmInfo();
+        return alarmWindow();
       }
       if (b.dataset.as !== void 0) {
         const [x2] = S.alarmlar.splice(+b.dataset.as, 1);
         save();
-        alarmBilgi();
-        alarmPencere();
+        drawAlarmInfo();
+        alarmWindow();
         return toast(L("Alarm deleted"), L("Undo"), () => {
           S.alarmlar.push(x2);
           save();
-          alarmBilgi();
+          drawAlarmInfo();
         });
       }
       const x = b.dataset.ad !== void 0 ? S.alarmlar[+b.dataset.ad] : null;
-      const v = await sor(x ? L("Edit alarm") : L("Add alarm"), [
+      const v = await askForm(x ? L("Edit alarm") : L("Add alarm"), [
         { ad: L("Time"), tip: "time", v: x?.s || "", zorunlu: 1 },
         { ad: L("Name"), v: x?.ad || "", ipucu: L("e.g. Wake up") },
         {
@@ -12952,118 +12960,123 @@ const savedSun = () => {
           v: x?.tekrar ? "her" : ""
         }
       ]);
-      if (v && alarmGecerli({ ad: "", s: v[0] })) {
+      if (v && validAlarm({ ad: "", s: v[0] })) {
         const y = { s: v[0], ad: String(v[1] || "").slice(0, 60), tekrar: v[2] === "her", acik: true };
         if (!Array.isArray(S.alarmlar)) S.alarmlar = [];
         x ? Object.assign(x, y) : S.alarmlar.push(y);
         save();
-        alarmBilgi();
+        drawAlarmInfo();
       }
-      alarmPencere();
+      alarmWindow();
     };
   }
-  var ROMEN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-  var SAAT_W7 = /* @__PURE__ */ new Set(["krom", "gece", "ahsap", "cicek", "istasyon", "cam", "gumus"]);
-  function saatW7(m) {
-    const P = (dk, r) => [50 + r * Math.sin(dk * Math.PI / 30), 50 - r * Math.cos(dk * Math.PI / 30)], g = (n) => `saatG-${m}-${n}`;
-    const ln = (dk, r1, r2, w, c) => {
-      const [a, b] = P(dk, r1), [x, y] = P(dk, r2);
+  var ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  var WIN7_DIALS = /* @__PURE__ */ new Set(["krom", "gece", "ahsap", "cicek", "istasyon", "cam", "gumus"]);
+  function win7Dial(m) {
+    const PRIORITIES2 = (min, r) => [
+      50 + r * Math.sin(min * Math.PI / 30),
+      50 - r * Math.cos(min * Math.PI / 30)
+    ], g = (n) => `saatG-${m}-${n}`;
+    const ln = (min, r1, r2, w, c) => {
+      const [a, b] = PRIORITIES2(min, r1), [x, y] = PRIORITIES2(min, r2);
       return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
     };
     const T = (i, t, r, c, fs, ff) => {
-      const [x, y] = P(i * 5, r);
+      const [x, y] = PRIORITIES2(i * 5, r);
       return `<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" font-family="${ff}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
     };
-    const on2 = [...Array(12).keys()], alt = [...Array(60).keys()];
+    const twelve = [...Array(12).keys()], sixty = [...Array(60).keys()];
     return {
-      krom: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="42" fill="#fff" stroke="#777" stroke-width=".6"/>` + alt.map((i) => ln(i, i % 5 ? 39 : 36, 40.5, i % 5 ? 0.4 : 1.4, "#333")).join("") + on2.map((i) => T(i, i || 12, 30, "#222", 7, "Segoe UI")).join(""),
-      gece: `<circle cx="50" cy="50" r="48" fill="#2b2b2b"/><circle cx="50" cy="50" r="44" fill="#0d0d0d"/>` + on2.map((i) => T(i, i || 12, 35, "#eee", 8, "Segoe UI")).join("") + alt.filter((i) => i % 5).map((i) => ln(i, 41, 42.5, 0.5, "#777")).join(""),
-      ahsap: `<defs><radialGradient id="${g(1)}"><stop offset=".7" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a12"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="38" fill="#f3e6c8" stroke="#c9a15a" stroke-width="1.5"/>` + on2.map((i) => T(i, ROMEN[i], 30, "#5a3a1a", 6, "Georgia")).join(""),
+      krom: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="42" fill="#fff" stroke="#777" stroke-width=".6"/>` + sixty.map((i) => ln(i, i % 5 ? 39 : 36, 40.5, i % 5 ? 0.4 : 1.4, "#333")).join("") + twelve.map((i) => T(i, i || 12, 30, "#222", 7, "Segoe UI")).join(""),
+      gece: `<circle cx="50" cy="50" r="48" fill="#2b2b2b"/><circle cx="50" cy="50" r="44" fill="#0d0d0d"/>` + twelve.map((i) => T(i, i || 12, 35, "#eee", 8, "Segoe UI")).join("") + sixty.filter((i) => i % 5).map((i) => ln(i, 41, 42.5, 0.5, "#777")).join(""),
+      ahsap: `<defs><radialGradient id="${g(1)}"><stop offset=".7" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2a12"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="38" fill="#f3e6c8" stroke="#c9a15a" stroke-width="1.5"/>` + twelve.map((i) => T(i, ROMAN[i], 30, "#5a3a1a", 6, "Georgia")).join(""),
       cicek: `<circle cx="50" cy="50" r="48" fill="#fff6ea" stroke="#e7c9a0" stroke-width="1.5"/>` + [...Array(14).keys()].map(
         (i) => `<ellipse cx="50" cy="31" rx="5" ry="13" fill="#fff" stroke="#f1d8b5" stroke-width=".6" transform="rotate(${i * 360 / 14} 50 50)"/>`
-      ).join("") + `<circle cx="50" cy="50" r="7" fill="#f6c343"/>` + on2.map((i) => T(i, i || 12, 41.5, "#9a6a3a", 6.5, "Segoe UI")).join(""),
-      istasyon: `<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50" r="44" fill="#fafafa"/>` + alt.map((i) => ln(i, i % 5 ? 40 : 36, 42, i % 5 ? 0.6 : 2.2, "#000")).join("") + on2.map((i) => T(i, i || 12, 28, "#000", 9, "Arial Black")).join(""),
-      cam: `<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>` + on2.map((i) => ln(i * 5, 36, 41, i % 3 ? 1 : 2.2, "#1f4e75")).join("") + `<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
-      gumus: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>` + alt.filter((i) => i % 5).map((i) => {
-        const [x, y] = P(i, 40);
+      ).join("") + `<circle cx="50" cy="50" r="7" fill="#f6c343"/>` + twelve.map((i) => T(i, i || 12, 41.5, "#9a6a3a", 6.5, "Segoe UI")).join(""),
+      istasyon: `<circle cx="50" cy="50" r="48" fill="#1c1c1c"/><circle cx="50" cy="50" r="44" fill="#fafafa"/>` + sixty.map((i) => ln(i, i % 5 ? 40 : 36, 42, i % 5 ? 0.6 : 2.2, "#000")).join("") + twelve.map((i) => T(i, i || 12, 28, "#000", 9, "Arial Black")).join(""),
+      cam: `<circle cx="50" cy="50" r="47" fill="#b9dcf7" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#6fa9d8" stroke-width=".8"/>` + twelve.map((i) => ln(i * 5, 36, 41, i % 3 ? 1 : 2.2, "#1f4e75")).join("") + `<path d="M8 50 A42 42 0 0 1 92 50 Q50 34 8 50Z" fill="#fff" opacity=".45"/>`,
+      gumus: `<defs><linearGradient id="${g(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#b9bec2"/><stop offset=".55" stop-color="#9aa0a5"/><stop offset="1" stop-color="#e9ecee"/></linearGradient><radialGradient id="${g(2)}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e8ecef"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#${g(1)})"/><circle cx="50" cy="50" r="43" fill="url(#${g(2)})" stroke="#8f979d" stroke-width=".5"/>` + sixty.filter((i) => i % 5).map((i) => {
+        const [x, y] = PRIORITIES2(i, 40);
         return `<circle cx="${x}" cy="${y}" r=".55" fill="#7c8a93"/>`;
-      }).join("") + on2.map((i) => ln(i * 5, 33, 40, 1.6, "#3f5664")).join("") + `<path d="M12 44 A39 39 0 0 1 88 30 L 20 68 Z" fill="#fff" opacity=".35"/>`
+      }).join("") + twelve.map((i) => ln(i * 5, 33, 40, 1.6, "#3f5664")).join("") + `<path d="M12 44 A39 39 0 0 1 88 30 L 20 68 Z" fill="#fff" opacity=".35"/>`
     }[m];
   }
-  function saatYuz() {
-    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", nok = (dk, r) => [50 + r * Math.sin(dk * Math.PI / 30), 50 - r * Math.cos(dk * Math.PI / 30)].map((v) => v.toFixed(2));
-    const yazi = (i, t, r = 37) => {
-      const [x, y2] = nok(i * 5, r);
+  function drawDial() {
+    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", point = (min, r) => [50 + r * Math.sin(min * Math.PI / 30), 50 - r * Math.cos(min * Math.PI / 30)].map((v) => v.toFixed(2));
+    const text = (i, t, r = 37) => {
+      const [x, y2] = point(i * 5, r);
       return `<text x="${x}" y="${y2}">${t}</text>`;
     };
-    const cizgi = (i, r1, r2, k) => {
-      const [a, b] = nok(i, r1), [c, d2] = nok(i, r2);
+    const tickLine = (i, r1, r2, k) => {
+      const [a, b] = point(i, r1), [c, d2] = point(i, r2);
       return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d2}" stroke-width="${k}"/>`;
     };
-    const on2 = [...Array(12).keys()], dort = [0, 3, 6, 9];
+    const twelve = [...Array(12).keys()], four = [0, 3, 6, 9];
     let h = "";
     if (m === "sade") h = '<path d="M50 9v5M50 86v5M9 50h5M86 50h5" stroke-width="1"/>';
-    else if (m === "cizgi") for (let i = 0; i < 60; i++) h += i % 5 ? cizgi(i, 42, 44.5, 0.5) : cizgi(i, 38, 44.5, 1.6);
+    else if (m === "cizgi")
+      for (let i = 0; i < 60; i++) h += i % 5 ? tickLine(i, 42, 44.5, 0.5) : tickLine(i, 38, 44.5, 1.6);
     else if (m === "nokta")
-      h = on2.map((i) => {
-        const [x, y2] = nok(i * 5, 41);
+      h = twelve.map((i) => {
+        const [x, y2] = point(i * 5, 41);
         return `<circle cx="${x}" cy="${y2}" r="${i % 3 ? 1 : 2}"/>`;
       }).join("");
-    else if (m === "rakam") h = on2.map((i) => yazi(i, i || 12)).join("");
+    else if (m === "rakam") h = twelve.map((i) => text(i, i || 12)).join("");
     else if (m === "klasik") {
-      for (let i = 0; i < 60; i++) h += cizgi(i, i % 5 ? 43 : 41, 45, i % 5 ? 0.4 : 1.2);
-      h += on2.map((i) => yazi(i, i || 12, 34)).join("");
-    } else if (m === "dort") h = on2.map((i) => dort.includes(i) ? yazi(i, i || 12) : cizgi(i * 5, 40, 43, 1)).join("");
-    else if (m === "romen") h = on2.map((i) => yazi(i, ROMEN[i])).join("");
+      for (let i = 0; i < 60; i++) h += tickLine(i, i % 5 ? 43 : 41, 45, i % 5 ? 0.4 : 1.2);
+      h += twelve.map((i) => text(i, i || 12, 34)).join("");
+    } else if (m === "dort")
+      h = twelve.map((i) => four.includes(i) ? text(i, i || 12) : tickLine(i * 5, 40, 43, 1)).join("");
+    else if (m === "romen") h = twelve.map((i) => text(i, ROMAN[i])).join("");
     else if (m === "romenDort")
-      h = on2.map(
-        (i) => dort.includes(i) ? yazi(i, ROMEN[i]) : `<circle cx="${nok(i * 5, 39)[0]}" cy="${nok(i * 5, 39)[1]}" r=".9"/>`
+      h = twelve.map(
+        (i) => four.includes(i) ? text(i, ROMAN[i]) : `<circle cx="${point(i * 5, 39)[0]}" cy="${point(i * 5, 39)[1]}" r=".9"/>`
       ).join("");
-    const w7 = SAAT_W7.has(m), y = $("#yuz");
-    y.innerHTML = w7 ? saatW7(m) : h;
+    const w7 = WIN7_DIALS.has(m), y = $("#yuz");
+    y.innerHTML = w7 ? win7Dial(m) : h;
     y.setAttribute("class", w7 ? "" : "tk" + (m.startsWith("romen") ? " romen" : ""));
     const d = $(".dial");
     d.dataset.m = m;
     d.classList.toggle("w7", w7);
     d.classList.toggle("saniyesiz", setting("saniye") === false);
   }
-  var kartMenuOgeleri = (k) => [
+  var cardMenuItems = (k) => [
     [CARD_NAMES[k] + L(" settings…"), () => cardSettings(k)],
     [L("Enlarge card"), () => changeCardSize(k, 1.25)],
     [L("Shrink card"), () => changeCardSize(k, 0.8)],
     setting("kartBoy")?.[k] || setting("kartMin")?.[k] ? [L("Reset size"), () => changeCardSize(k, 0)] : 0,
     [L("Close card"), () => setCardOpen(k, false)]
   ];
-  var kartAltMenu = (k) => [L("Card"), kartMenuOgeleri(k)];
-  var grup = (b, ...o) => {
+  var cardSubmenu = (k) => [L("Card"), cardMenuItems(k)];
+  var group = (b, ...o) => {
     o = o.filter(Boolean);
     return o.length > 1 ? [null, b, ...o] : o.length ? [null, ...o] : [];
   };
-  function saatMenu(x, y) {
-    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", sec = (k, v) => () => {
+  function clockMenu(x, y) {
+    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", pick = (k, v) => () => {
       S.ayar[k] = v;
-      saatYuz();
+      drawDial();
       tick();
       save();
-    }, mod = ([k, ad]) => [ad, sec("saatModel", k), k === m ? "sec" : ""], ml = Object.entries(CLOCK_MODELS);
+    }, modelItem = ([k, name]) => [name, pick("saatModel", k), k === m ? "sec" : ""], models = Object.entries(CLOCK_MODELS);
     showMenu(x, y, [
       L("View"),
       [
         L("Style"),
         [
           L("Plain styles"),
-          ...ml.filter((e) => !SAAT_W7.has(e[0])).map(mod),
+          ...models.filter((e) => !WIN7_DIALS.has(e[0])).map(modelItem),
           L("Win7 dials"),
-          ...ml.filter((e) => SAAT_W7.has(e[0])).map(mod)
+          ...models.filter((e) => WIN7_DIALS.has(e[0])).map(modelItem)
         ]
       ],
       [
         setting("saniye") === false ? L("Show second hand") : L("Hide second hand"),
-        sec("saniye", setting("saniye") === false)
+        pick("saniye", setting("saniye") === false)
       ],
       L("Tools"),
-      [L("Alarms…"), alarmPencere],
-      [L("Countdowns…"), sayimPencere],
+      [L("Alarms…"), alarmWindow],
+      [L("Countdowns…"), countdownWindow],
       timer ? [
         L("Cancel timer"),
         () => {
@@ -13074,28 +13087,28 @@ const savedSun = () => {
       ] : [L("Start a timer…"), startTimer],
       stopwatch ? [L("Stop the stopwatch"), stopStopwatch] : [L("Start the stopwatch"), startStopwatch],
       L("Card"),
-      ...kartMenuOgeleri("saat")
+      ...cardMenuItems("saat")
     ]);
   }
-  var sayimGecerli = (x) => x && typeof x.ad === "string" && /^\d{4}-\d\d-\d\d$/.test(x.t);
-  var sayimSirali = () => (Array.isArray(S?.sayimlar) ? S.sayimlar : []).filter(sayimGecerli).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
-  var sayimYazi = (t, bugun) => {
+  var validCountdown = (x) => x && typeof x.ad === "string" && /^\d{4}-\d\d-\d\d$/.test(x.t);
+  var sortedCountdowns = () => (Array.isArray(S?.sayimlar) ? S.sayimlar : []).filter(validCountdown).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+  var countdownText = (t, today) => {
     const f = Math.round(
-      (/* @__PURE__ */ new Date(t + "T00:00") - /* @__PURE__ */ new Date(bugun + "T00:00")) / 864e5
+      (/* @__PURE__ */ new Date(t + "T00:00") - /* @__PURE__ */ new Date(today + "T00:00")) / 864e5
     );
     return f === 0 ? L("Today") : f === 1 ? L("Tomorrow") : f > 0 ? f + Ln(" days", f, " day") : f === -1 ? L("Yesterday") : -f + Ln(" days ago", -f, " day ago");
   };
-  function sayimPencere() {
-    const bugun = dayStr(/* @__PURE__ */ new Date()), l = sayimSirali(), uz = (t) => (/* @__PURE__ */ new Date(t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
-    const sat = (x, i) => `<div class="ar"${x.t < bugun ? ' style="opacity:.55"' : ""}><span>${esc(x.ad)}<small>${uz(x.t)}${i < 0 ? L(" · from calendar") : ""}</small></span><div class="grp"><b>${sayimYazi(x.t, bugun)}</b>` + (i < 0 ? "" : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) + "</div></div>";
-    const sirali = [
+  function countdownWindow() {
+    const today = dayStr(/* @__PURE__ */ new Date()), l = sortedCountdowns(), longDay = (t) => (/* @__PURE__ */ new Date(t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
+    const row = (x, i) => `<div class="ar"${x.t < today ? ' style="opacity:.55"' : ""}><span>${esc(x.ad)}<small>${longDay(x.t)}${i < 0 ? L(" · from calendar") : ""}</small></span><div class="grp"><b>${countdownText(x.t, today)}</b>` + (i < 0 ? "" : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) + "</div></div>";
+    const sorted = [
       ...l.map((x) => [x, S.sayimlar.indexOf(x)]),
-      ...sayimTk.map((x) => [x, -1])
+      ...calendarCountdowns.map((x) => [x, -1])
     ].sort(
-      (a, b) => (a[0].t < bugun) - (b[0].t < bugun) || (a[0].t < bugun ? a[0].t < b[0].t ? 1 : -1 : a[0].t < b[0].t ? -1 : 1)
+      (a, b) => (a[0].t < today) - (b[0].t < today) || (a[0].t < today ? a[0].t < b[0].t ? 1 : -1 : a[0].t < b[0].t ? -1 : 1)
     );
-    const d = pencere(
-      `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` + (sirali.map(([x, i]) => sat(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.arti)}${L("Add date</button></div></div>")}`
+    const d = openWindow(
+      `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>` + (sorted.map(([x, i]) => row(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.arti)}${L("Add date</button></div></div>")}`
     );
     d.onclick = async (e) => {
       const b = e.target.closest("[data-sd],[data-ss],[data-se]");
@@ -13103,139 +13116,146 @@ const savedSun = () => {
       if (b.dataset.ss !== void 0) {
         const [x2] = S.sayimlar.splice(+b.dataset.ss, 1);
         save();
-        setUstSon("");
-        ustCiz();
-        sayimPencere();
+        setTopbarLast("");
+        drawTopbar();
+        countdownWindow();
         return toast(L("Countdown deleted"), L("Undo"), () => {
           S.sayimlar.push(x2);
           save();
-          setUstSon("");
-          ustCiz();
+          setTopbarLast("");
+          drawTopbar();
         });
       }
       const x = b.dataset.sd !== void 0 ? S.sayimlar[+b.dataset.sd] : null;
-      const v = await sor(x ? L("Edit countdown") : L("Add countdown"), [
+      const v = await askForm(x ? L("Edit countdown") : L("Add countdown"), [
         { ad: L("Name"), v: x?.ad || "", zorunlu: 1 },
         { ad: L("Date"), tip: "date", v: x?.t || "", zorunlu: 1 }
       ]);
-      if (v && v[0] && sayimGecerli({ ad: v[0], t: v[1] })) {
+      if (v && v[0] && validCountdown({ ad: v[0], t: v[1] })) {
         const y = { ad: v[0].slice(0, 60), t: v[1] };
         if (!Array.isArray(S.sayimlar)) S.sayimlar = [];
         x ? Object.assign(x, y) : S.sayimlar.push(y);
         save();
-        setUstSon("");
-        ustCiz();
+        setTopbarLast("");
+        drawTopbar();
       }
-      sayimPencere();
+      countdownWindow();
     };
   }
   function initClock() {
-    sonGun = dayStr(/* @__PURE__ */ new Date());
+    lastDay = dayStr(/* @__PURE__ */ new Date());
   }
 
   // src/ui/ts/topbar.ts
-  var ileri = [];
-  var ileriT = 0;
-  var sonGuncel = 0;
-  var ustSon = "";
-  var setIleri = (v) => {
-    ileri = v;
+  var upcoming = [];
+  var upcomingTime = 0;
+  var lastUpdated = 0;
+  var topbarLast = "";
+  var setUpcoming = (v) => {
+    upcoming = v;
   };
-  var setSonGuncel = (v) => {
-    sonGuncel = v;
+  var setLastUpdated = (v) => {
+    lastUpdated = v;
   };
-  var setUstSon = (v) => {
-    ustSon = v;
+  var setTopbarLast = (v) => {
+    topbarLast = v;
   };
-  var sayimTk = [];
-  async function ileriAl(zorla) {
-    if (!zorla && Date.now() - ileriT < 6e5) return;
+  var calendarCountdowns = [];
+  async function fetchUpcoming(force) {
+    if (!force && Date.now() - upcomingTime < 6e5) return;
     const b = /* @__PURE__ */ new Date();
     b.setHours(0, 0, 0, 0);
     const s = new Date(b);
     s.setDate(s.getDate() + 183);
     const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), holidays: holidayId() });
-    setTakvimDenendi(true);
+    setCalendarTried(true);
     if (r.status !== "ok") {
       if (r.status === "no_credentials" || r.status === "not_connected") {
-        ileri = [];
-        ileriT = 0;
+        upcoming = [];
+        upcomingTime = 0;
       }
       return;
     }
-    ileriT = Date.now();
-    ileri = r.data.items || [];
+    upcomingTime = Date.now();
+    upcoming = r.data.items || [];
     saveCache();
     drawCalendarExtra();
   }
-  var dilimSaat = (tz, d, mak) => d.toLocaleTimeString(mak ? "en-GB" : LOC, {
+  var timeInZone = (tz, d, machine) => d.toLocaleTimeString(machine ? "en-GB" : LOC, {
     timeZone: tz,
     hour: "2-digit",
     minute: "2-digit",
-    hourCycle: mak || !is12h() ? "h23" : "h12"
+    hourCycle: machine || !is12h() ? "h23" : "h12"
   });
-  var kalanYazi = (dk) => dk < 60 ? dk + L(" min from now") : dk < 180 ? Math.floor(dk / 60) + L(" h ") + (dk % 60 ? dk % 60 + L(" min ") : "") + L("from now") : null;
-  function ustCiz() {
-    const n = /* @__PURE__ */ new Date(), bugun = dayStr(n), yarin = dayStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)), gizli = gizliT();
-    const ev = ileri.filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
-    const s = ev.find((e) => e.start.dateTime && zaman(e) > n && zaman(e) - n < 864e5);
-    let cip = null, cipE = null;
+  var leftText = (min) => min < 60 ? min + L(" min from now") : min < 180 ? Math.floor(min / 60) + L(" h ") + (min % 60 ? min % 60 + L(" min ") : "") + L("from now") : null;
+  function drawTopbar() {
+    const n = /* @__PURE__ */ new Date(), today = dayStr(n), tomorrow = dayStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)), hidden = hiddenCalendars();
+    const events2 = upcoming.filter((e) => e.start && !hidden.includes(e._t)).sort((a, b) => eventStart(a) - eventStart(b));
+    const s = events2.find((e) => e.start.dateTime && eventStart(e) > n && eventStart(e) - n < 864e5);
+    let nextChip = null, chipEvent = null;
     if (s) {
-      const dk = Math.ceil((zaman(s) - n) / 6e4);
-      cip = etkAd(s) + " · " + (kalanYazi(dk) || (evGun(s) === bugun ? formatTime(zaman(s)) : L("tomorrow ") + formatTime(zaman(s))));
-      cipE = s;
+      const min = Math.ceil((eventStart(s) - n) / 6e4);
+      nextChip = eventName(s) + " · " + (leftText(min) || (eventDay(s) === today ? formatTime(eventStart(s)) : L("tomorrow ") + formatTime(eventStart(s))));
+      chipEvent = s;
     } else {
-      const y = ev.find((e) => eventKind(e) && evGun(e) === yarin);
+      const y = events2.find((e) => eventKind(e) && eventDay(e) === tomorrow);
       if (y) {
-        cip = L("Tomorrow: ") + etkAd(y);
-        cipE = y;
+        nextChip = L("Tomorrow: ") + eventName(y);
+        chipEvent = y;
       }
     }
-    const hy = topPlace(), bugunE = ev.filter((e) => evGunde(e, bugun) && (e.start.dateTime || eventKind(e))), gb = S ? S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= bugun).length : 0;
-    const oz = [
-      bugunE.length ? bugunE.length + (bugunE.length > 1 ? Ln(" events", bugunE.length, " event") : L(" event")) : "",
-      gb ? gb + (gb > 1 ? Ln(" tasks", gb, " task") : L(" task")) : "",
-      hy.w ? (hy.ad && hy.ad + " ") + Math.round(hy.w.current.temperature_2m) + "° " + (WMO[hy.w.current.weather_code] || "").toLocaleLowerCase(LOC) : ""
+    const place = topPlace(), todayEvents = events2.filter((e) => eventOnDay(e, today) && (e.start.dateTime || eventKind(e))), dueTasks = S ? S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= today).length : 0;
+    const summaryParts = [
+      todayEvents.length ? todayEvents.length + (todayEvents.length > 1 ? Ln(" events", todayEvents.length, " event") : L(" event")) : "",
+      dueTasks ? dueTasks + (dueTasks > 1 ? Ln(" tasks", dueTasks, " task") : L(" task")) : "",
+      place.w ? (place.ad && place.ad + " ") + Math.round(place.w.current.temperature_2m) + "° " + (WMO[place.w.current.weather_code] || "").toLocaleLowerCase(LOC) : ""
     ].filter(Boolean).join(" · ");
-    const g = ev.find((e) => eventKind(e) === "onemli" && gunleri(e).at(-1) >= bugun) || ev.find((e) => eventKind(e) && evGun(e) > bugun);
-    let gs = "", gsB = g ? etkAd(g) + " · " + aralikYazi(g) : "";
-    sayimTk = ev.filter((e) => eventKind(e) && gunleri(e).at(-1) >= bugun).slice(0, 6).map((e) => ({ ad: etkAd(e), t: gunleri(e)[0] }));
+    const g = events2.find((e) => eventKind(e) === "onemli" && eventDays(e).at(-1) >= today) || events2.find((e) => eventKind(e) && eventDay(e) > today);
+    let special = "", specialTitle = g ? eventName(g) + " · " + timeRangeText(g) : "";
+    calendarCountdowns = events2.filter((e) => eventKind(e) && eventDays(e).at(-1) >= today).slice(0, 6).map((e) => ({ ad: eventName(e), t: eventDays(e)[0] }));
     if (g) {
-      const gl = gunleri(g), i = gl.indexOf(bugun), fark = Math.round((/* @__PURE__ */ new Date(gl[0] + "T00:00") - /* @__PURE__ */ new Date(bugun + "T00:00")) / 864e5);
-      gs = (i >= 0 ? gl.length > 1 ? `<b>${i + 1}${L(" · day ")}${gl.length}</b>` : L("<b>Today</b>") : fark === 1 ? L("<b>Tomorrow</b>") : `<b>${fark}${Ln(" days</b>", fark, " day</b>")}`) + " · " + esc(etkAd(g));
+      const days = eventDays(g), i = days.indexOf(today), diff = Math.round((/* @__PURE__ */ new Date(days[0] + "T00:00") - /* @__PURE__ */ new Date(today + "T00:00")) / 864e5);
+      special = (i >= 0 ? days.length > 1 ? `<b>${i + 1}${L(" · day ")}${days.length}</b>` : L("<b>Today</b>") : diff === 1 ? L("<b>Tomorrow</b>") : `<b>${diff}${Ln(" days</b>", diff, " day</b>")}`) + " · " + esc(eventName(g));
     }
-    const yl = sayimSirali().find((x) => x.t >= bugun);
-    if (yl && (!g || yl.t < (gunleri(g)[0] > bugun ? gunleri(g)[0] : bugun))) {
-      gs = `<b>${sayimYazi(yl.t, bugun)}</b> · ${esc(yl.ad)}`;
-      gsB = yl.ad + " · " + (/* @__PURE__ */ new Date(yl.t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
+    const nextCountdown = sortedCountdowns().find((x) => x.t >= today);
+    if (nextCountdown && (!g || nextCountdown.t < (eventDays(g)[0] > today ? eventDays(g)[0] : today))) {
+      special = `<b>${countdownText(nextCountdown.t, today)}</b> · ${esc(nextCountdown.ad)}`;
+      specialTitle = nextCountdown.ad + " · " + (/* @__PURE__ */ new Date(nextCountdown.t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
     }
-    let tz = setting("saat2") ?? "", ad = SECOND_CLOCKS[tz];
-    if (tz && dilimSaat(tz, n, 1) === time24(n)) {
+    let tz = setting("saat2") ?? "", name = SECOND_CLOCKS[tz];
+    if (tz && timeInZone(tz, n, 1) === time24(n)) {
       tz = LANG === "tr" && tz !== "Europe/Istanbul" ? "Europe/Istanbul" : "";
-      ad = L("Turkey");
+      name = L("Turkey");
     }
-    const d = hy.w?.daily, yt = hy.ad ? " · " + esc(hy.ad) : "", gunes = d?.sunrise?.[0] ? `<span title="${L("Sunrise")}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L("Sunset")}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset[0].slice(11, 16))}</span>` : "";
-    const cevrim = !navigator.onLine || takvimUyarildi || !!document.querySelector("#hava .ag,#olay .ag");
-    if (sonGuncel) {
-      const dk = Math.floor((Date.now() - sonGuncel) / 6e4);
-      $("#yenile").title = (cevrim ? L("Offline: showing the last known data. ") : "") + L("Last updated: ") + (dk < 1 ? L("just now") : Lf("{0} min ago", dk)) + L(" · Refresh (F5)");
+    const d = place.w?.daily, placeText = place.ad ? " · " + esc(place.ad) : "", sunText = d?.sunrise?.[0] ? `<span title="${L("Sunrise")}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L("Sunset")}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset[0].slice(11, 16))}</span>` : "";
+    const offline = !navigator.onLine || calendarWarned || !!document.querySelector("#hava .ag,#olay .ag");
+    if (lastUpdated) {
+      const min = Math.floor((Date.now() - lastUpdated) / 6e4);
+      $("#yenile").title = (offline ? L("Offline: showing the last known data. ") : "") + L("Last updated: ") + (min < 1 ? L("just now") : Lf("{0} min ago", min)) + L(" · Refresh (F5)");
     }
-    const yeni = JSON.stringify([cip, oz, gs, tz && ad + " " + dilimSaat(tz, n), gunes, cevrim]);
-    if (yeni === ustSon) return;
-    ustSon = yeni;
+    const signature = JSON.stringify([
+      nextChip,
+      summaryParts,
+      special,
+      tz && name + " " + timeInZone(tz, n),
+      sunText,
+      offline
+    ]);
+    if (signature === topbarLast) return;
+    topbarLast = signature;
     const c = $("#siradaki");
-    c.hidden = !cip;
-    c.textContent = cip || "";
-    c.title = cip ? cip + L(" · click for details") : "";
-    c.onclick = () => cipE && etkinlikAc(cipE);
-    $("#gunOzet").textContent = oz;
-    $("#geriSay").innerHTML = gs;
-    $("#geriSay").tabIndex = gs ? 0 : -1;
-    $("#geriSay").title = gsB && gsB + L(" · click for all countdowns");
+    c.hidden = !nextChip;
+    c.textContent = nextChip || "";
+    c.title = nextChip ? nextChip + L(" · click for details") : "";
+    c.onclick = () => chipEvent && openEvent(chipEvent);
+    $("#gunOzet").textContent = summaryParts;
+    $("#geriSay").innerHTML = special;
+    $("#geriSay").tabIndex = special ? 0 : -1;
+    $("#geriSay").title = specialTitle && specialTitle + L(" · click for all countdowns");
     $("#saat2").hidden = !tz;
-    $("#saat2").textContent = tz ? ad + " " + dilimSaat(tz, n) : "";
-    $("#gunes").innerHTML = gunes;
-    $("#yenile").classList.toggle("cevrim", cevrim);
+    $("#saat2").textContent = tz ? name + " " + timeInZone(tz, n) : "";
+    $("#gunes").innerHTML = sunText;
+    $("#yenile").classList.toggle("cevrim", offline);
   }
 
   // src/ui/ts/core.ts
@@ -13274,8 +13294,8 @@ const savedSun = () => {
       api(
         "/api/cache",
         cacheToStored({
-          ileri,
-          tCache: [...tCache].slice(-6).map(([k, v]) => [k, v.r]),
+          ileri: upcoming,
+          tCache: [...calendarCache].slice(-6).map(([k, v]) => [k, v.r]),
           bekleyen: heldNotices.slice(-50),
           hava: cachedWeather,
           sp: cachedTrack,
@@ -13310,9 +13330,9 @@ const savedSun = () => {
       const e = $("#acSelam");
       if (e && cachedName) e.textContent = greetName(greeting(/* @__PURE__ */ new Date(), savedSun()), cachedName);
     }
-    if (Array.isArray(o.ileri)) setIleri(o.ileri);
+    if (Array.isArray(o.ileri)) setUpcoming(o.ileri);
     if (Array.isArray(o.tCache)) {
-      for (const [k, v] of o.tCache) if (!tCache.has(k)) tCache.set(k, { t: 0, r: v });
+      for (const [k, v] of o.tCache) if (!calendarCache.has(k)) calendarCache.set(k, { t: 0, r: v });
     }
     if (Array.isArray(o.bekleyen))
       heldNotices = [...o.bekleyen.filter((x) => typeof x === "string"), ...heldNotices];
@@ -13423,64 +13443,64 @@ const savedSun = () => {
       if (e.target.closest("input,textarea")) return;
       e.preventDefault();
       if (!S) return;
-      const om = e.target.closest(".odak");
-      if (om) {
-        const r = om.getBoundingClientRect();
+      const focusEl = e.target.closest(".odak");
+      if (focusEl) {
+        const r = focusEl.getBoundingClientRect();
         return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
-      const sk = e.target.closest("[data-kart=saat]");
-      if (sk) {
-        const r = sk.getBoundingClientRect();
-        return saatMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
+      const clockCard = e.target.closest("[data-kart=saat]");
+      if (clockCard) {
+        const r = clockCard.getBoundingClientRect();
+        return clockMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
-      const hb = e.target.closest("#haberler [data-h]"), hx = newsOfRow(hb);
-      if (hx) {
-        const r = hb.getBoundingClientRect();
-        return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, hx);
+      const newsRow = e.target.closest("#haberler [data-h]"), newsItem = newsOfRow(newsRow);
+      if (newsItem) {
+        const r = newsRow.getBoundingClientRect();
+        return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, newsItem);
       }
-      const pb = e.target.closest("#pano [data-p]"), pm = pb && clipList[+pb.dataset.p]?.m;
-      if (pm?.trim()) {
-        const r = pb.getBoundingClientRect();
-        return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
+      const clipRow = e.target.closest("#pano [data-p]"), clipText = clipRow && clipList[+clipRow.dataset.p]?.m;
+      if (clipText?.trim()) {
+        const r = clipRow.getBoundingClientRect();
+        return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, clipText);
       }
       const sp = e.target.closest("#sp");
       if (sp && spState) {
         const r = sp.getBoundingClientRect();
         return spMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
-      const mh = e.target.closest("#mail [data-mh]");
-      if (mh?.dataset.mh) {
-        const r = mh.getBoundingClientRect();
-        return mailAccountMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
+      const accountEl = e.target.closest("#mail [data-mh]");
+      if (accountEl?.dataset.mh) {
+        const r = accountEl.getBoundingClientRect();
+        return mailAccountMenu(e.clientX || r.left + 12, e.clientY || r.bottom, accountEl.dataset.mh);
       }
-      const mb = e.target.closest("#mail [data-m]"), mm = mb && mailData?.list[+mb.dataset.m];
-      if (mm) {
-        const r = mb.getBoundingClientRect();
-        return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mm);
+      const mailRow = e.target.closest("#mail [data-m]"), mailItem = mailRow && mailData?.list[+mailRow.dataset.m];
+      if (mailItem) {
+        const r = mailRow.getBoundingClientRect();
+        return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mailItem);
       }
-      const ao = e.target.closest("#todos [data-ao]");
-      if (ao) {
-        const r = ao.getBoundingClientRect(), [i, j] = ao.dataset.ao.split(":");
+      const subtaskEl = e.target.closest("#todos [data-ao]");
+      if (subtaskEl) {
+        const r = subtaskEl.getBoundingClientRect(), [i, j] = subtaskEl.dataset.ao.split(":");
         return subtaskMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +i, +j);
       }
-      const eb = e.target.closest("#ekran [data-e]");
-      if (eb) {
-        const r = eb.getBoundingClientRect();
-        return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, eb.dataset.e);
+      const appRow = e.target.closest("#ekran [data-e]");
+      if (appRow) {
+        const r = appRow.getBoundingClientRect();
+        return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, appRow.dataset.e);
       }
-      const kr = e.target.closest("#kur [data-c]");
-      if (kr) {
-        const r = kr.getBoundingClientRect();
-        return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, kr.dataset.c);
+      const rateRow = e.target.closest("#kur [data-c]");
+      if (rateRow) {
+        const r = rateRow.getBoundingClientRect();
+        return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, rateRow.dataset.c);
       }
       const el = e.target.closest("[data-r],.row[data-h],[data-l],[data-n],[data-u]");
       if (!el) {
-        const kk = e.target.closest("main [data-kart]");
-        if (kk) {
-          const r = kk.getBoundingClientRect(), k2 = kk.dataset.kart;
+        const cardEl = e.target.closest("main [data-kart]");
+        if (cardEl) {
+          const r = cardEl.getBoundingClientRect(), k2 = cardEl.dataset.kart;
           showMenu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
             L("Card"),
-            ...kartMenuOgeleri(k2),
+            ...cardMenuItems(k2),
             ...k2 === "haber" ? [
               L("News"),
               setting("haberGizli")?.length ? [
@@ -13505,7 +13525,7 @@ const savedSun = () => {
               [
                 L("Delete measured data…"),
                 async () => {
-                  if (await sor(
+                  if (await askForm(
                     L("Delete screen time data?"),
                     [],
                     L("Delete"),
@@ -13602,10 +13622,10 @@ const savedSun = () => {
   setInterval(loadWeather, 9e5);
   setInterval(() => isHidden() || loadNews(), 18e4);
   setInterval(() => {
-    takvim(true);
-    ileriAl();
+    loadCalendar(true);
+    fetchUpcoming();
   }, 6e5);
-  addEventListener("offline", () => setUstSon(""));
+  addEventListener("offline", () => setTopbarLast(""));
   setInterval(remind, 15e3);
 })();
 </script>

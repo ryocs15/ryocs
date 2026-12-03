@@ -19,8 +19,8 @@ const { esit, dogru } = RT;
   esit(
     'moved from localStorage',
     [
-      R.ileri[0]?.summary,
-      R.tCache.has('k'),
+      R.upcoming[0]?.summary,
+      R.calendarCache.has('k'),
       R.heldNotices,
       localStorage.ileri,
       localStorage.tCache,
@@ -71,15 +71,15 @@ const { esit, dogru } = RT;
     return Promise.resolve({ json: async () => ({ status: 'ok', data: o?.body ? null : disk }) });
   };
   R.set({ heldNotices: [], cachedWeather: null, cachedTrack: null, cachedName: '', spLastHtml: '' });
-  R.tCache.clear();
+  R.calendarCache.clear();
   await R.loadCache();
   esit(
     'the cache of 1.2.5 is read',
     [
-      R.ileri[0]?.id,
-      R.tCache.get('d')?.r.data.items[0].id,
-      R.tCache.get('d')?.r.status,
-      R.tCache.get('d')?.r.data.calendars[0].name,
+      R.upcoming[0]?.id,
+      R.calendarCache.get('d')?.r.data.items[0].id,
+      R.calendarCache.get('d')?.r.status,
+      R.calendarCache.get('d')?.r.data.calendars[0].name,
       R.cachedTrack?.data.item.id,
       R.heldNotices,
       R.cachedWeather?.v,
@@ -98,7 +98,7 @@ const { esit, dogru } = RT;
   (window as any).fetch = f;
   esit('and written with the same names', gonder, disk);
   R.set({ heldNotices: [], cachedTrack: null, cachedWeather: null });
-  R.tCache.clear();
+  R.calendarCache.clear();
 }
 // A moved event is reminded again before its new time
 {
@@ -114,12 +114,12 @@ const { esit, dogru } = RT;
   R.S.ayar.havaUyari = false;
   const t = (d: any) => new Date(Date.now() + d).toISOString();
   R.set({
-    ileri: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(5 * 6e4) }, end: { dateTime: t(36e5) } }],
+    upcoming: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(5 * 6e4) }, end: { dateTime: t(36e5) } }],
   });
   R.remind();
   R.remind();
   R.set({
-    ileri: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(8 * 6e4) }, end: { dateTime: t(36e5) } }],
+    upcoming: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(8 * 6e4) }, end: { dateTime: t(36e5) } }],
   });
   R.remind();
   (window as any).fetch = f;
@@ -132,7 +132,7 @@ esit(
   [...document.querySelectorAll('#kurtar [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'yedek'),
   ['klasor', 'ice'],
 );
-R.kapat(R.$('#sor'));
+R.closeDialog(R.$('#sor'));
 await RT.bek(800);
 // Retry button on a failed card
 R.set({ rates: null });
