@@ -1,7 +1,7 @@
 import { $, ICONS, SVG, esc, toast } from './core';
 import { showMenu } from './menu';
 import { askForm } from './dialog';
-import { group, cardSubmenu } from './clock';
+import { menuGroup, cardSubmenu } from './clock';
 import { setHtml } from './extras';
 import { S, searchText, save } from './state';
 import { playTransition } from './tasks';
@@ -131,7 +131,7 @@ export const noteMenu = (x: number, y: number, i: number) => {
           },
         ]
       : 0,
-    ...group(
+    ...menuGroup(
       L('Order'),
       i > 0 && [L('Move left'), () => moveNote(i, i - 1)],
       i < S.notlar.length - 1 && [L('Move right'), () => moveNote(i, i + 1)],

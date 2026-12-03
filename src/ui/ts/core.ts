@@ -14,10 +14,10 @@ export const $: Dollar = (s: string): any => document.querySelector(s),
   COLORS = ['#8fb996', '#e9a25b', '#e8b4b8', '#e6c35c'],
   pad2 = (n: number) => String(n).padStart(2, '0');
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-export async function api<PRIORITIES extends string>(
-  p: PRIORITIES,
+export async function api<P extends string>(
+  p: P,
   b?: unknown,
-): Promise<Reply<PRIORITIES extends keyof Replies ? Replies[PRIORITIES] : any>> {
+): Promise<Reply<P extends keyof Replies ? Replies[P] : any>> {
   // keepalive (finishes while the page closes) only for small bodies: Chromium rejects keepalive bodies over 64 KB
   const headers = { 'X-Ryocs': window.RYOCS_KEY || '' }; // key from the app window (Rust); without it the server answers 403
   try {

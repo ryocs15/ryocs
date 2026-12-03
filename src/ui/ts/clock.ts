@@ -215,18 +215,18 @@ export const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', '
 export const WIN7_DIALS = new Set(['krom', 'gece', 'ahsap', 'cicek', 'istasyon', 'cam', 'gumus']);
 // Win7-style dial bodies; gradient ids are prefixed per model so redraws never clash
 export function win7Dial(m: string) {
-  const PRIORITIES = (min: number, r: number) => [
+  const polar = (min: number, r: number) => [
       50 + r * Math.sin((min * Math.PI) / 30),
       50 - r * Math.cos((min * Math.PI) / 30),
     ],
     g = (n: number) => `saatG-${m}-${n}`;
   const ln = (min: number, r1: number, r2: number, w: number, c: string) => {
-    const [a, b] = PRIORITIES(min, r1),
-      [x, y] = PRIORITIES(min, r2);
+    const [a, b] = polar(min, r1),
+      [x, y] = polar(min, r2);
     return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   };
   const T = (i: number, t: string | number, r: number, c: string, fs: number, ff: string) => {
-    const [x, y] = PRIORITIES(i * 5, r);
+    const [x, y] = polar(i * 5, r);
     return `<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" font-family="${ff}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
   };
   const twelve = [...Array(12).keys()],
@@ -269,7 +269,7 @@ export function win7Dial(m: string) {
       sixty
         .filter((i) => i % 5)
         .map((i) => {
-          const [x, y] = PRIORITIES(i, 40);
+          const [x, y] = polar(i, 40);
           return `<circle cx="${x}" cy="${y}" r=".55" fill="#7c8a93"/>`;
         })
         .join('') +
@@ -337,7 +337,7 @@ export const cardMenuItems = (k: string): MenuEntry[] => [
 ];
 export const cardSubmenu = (k: string): MenuItem => [L('Card'), cardMenuItems(k)];
 // A titled group of items: 2+ get a header, a lone item only a separator, none nothing (falsy entries are dropped)
-export const group = (b: string, ...o: (MenuEntry | false | undefined | null)[]): MenuEntry[] => {
+export const menuGroup = (b: string, ...o: (MenuEntry | false | undefined | null)[]): MenuEntry[] => {
   o = o.filter(Boolean);
   return o.length > 1 ? [null, b, ...(o as MenuEntry[])] : o.length ? [null, ...(o as MenuEntry[])] : [];
 };

@@ -150,9 +150,9 @@ document.head.insertAdjacentHTML(
     Object.entries(THEMES)
       .filter(([v]) => v && v !== 'dark')
       .map(([v, t]) => {
-        const [todayStr, light, dark, textColor, muted, line, accent] = t.r,
+        const [bg, light, dark, textColor, muted, line, accent] = t.r,
           accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
-        return `:root:root[data-palet=${v}]{--bg:${todayStr};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--ye:${accent};--yeT:${accent};--pk:${accentRgb}${t.cz ? ';--cz:' + t.cz : ''}${t.ek ? ';' + t.ek : ''}}`;
+        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--ye:${accent};--yeT:${accent};--pk:${accentRgb}${t.cz ? ';--cz:' + t.cz : ''}${t.ek ? ';' + t.ek : ''}}`;
       })
       .join('') +
     '</style>',

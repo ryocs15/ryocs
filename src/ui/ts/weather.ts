@@ -177,12 +177,12 @@ export function drawWeather() {
           })
           .join('')}</div>`
       : '';
-  const startHour = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
+  const head = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
   const noteText = weatherNote(w);
   const body = `<div class="now">${weatherIcon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${speedUnit(w)}${rainChance >= 30 ? L(' · rain today ') + pct(rainChance) : ''}${noteText ? `<br><span class="hvNot">${esc(noteText)}</span>` : ''}</span></div>`;
   const el = $('#hava');
-  if (weatherLastHtml !== startHour || !el.querySelector('.havaGovde')) {
-    el.innerHTML = weatherLastHtml = startHour;
+  if (weatherLastHtml !== head || !el.querySelector('.havaGovde')) {
+    el.innerHTML = weatherLastHtml = head;
     weatherStrip = '';
   }
   for (const b of el.querySelectorAll<HTMLElement>('[data-hg]'))

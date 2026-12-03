@@ -1,7 +1,7 @@
 import { $, COLORS, ICONS, SVG, api, esc, toast } from './core';
 import { showMenu } from './menu';
 import { closeDialog, openWindow, askForm } from './dialog';
-import { group, cardSubmenu } from './clock';
+import { menuGroup, cardSubmenu } from './clock';
 import { S, save } from './state';
 import { fold } from './search';
 import type { AppEntry } from './types';
@@ -119,7 +119,7 @@ export const appMenu = (x: number, y: number, i: number) => {
         }
       },
     ],
-    ...group(
+    ...menuGroup(
       L('Order'),
       i > 0 && [
         L('Move left'),

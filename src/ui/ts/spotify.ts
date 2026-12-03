@@ -1,6 +1,6 @@
 import { $, OFFLINE, api, connectPrompt, esc, pad2, saveCache, setCachedTrack, cachedTrack, toast } from './core';
 import { showMenu } from './menu';
-import { group, cardSubmenu } from './clock';
+import { menuGroup, cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { setHtml } from './extras';
 import { S } from './state';
@@ -173,7 +173,7 @@ export async function spMenu(x: number, y: number) {
     L('Playback'),
     [spState!.shuffle ? L('Turn shuffle off') : L('Shuffle'), () => spCommand('shuffle', { on: !spState!.shuffle })],
     [nextRepeat[1], () => spCommand('repeat', { mode: nextRepeat[0] })],
-    ...group(
+    ...menuGroup(
       L('Device'),
       ...devices.map((d: any): MenuItem => [
         L('Play on ') + d.name,

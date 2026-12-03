@@ -17,7 +17,7 @@ import {
 } from './core';
 import { showMenu } from './menu';
 import { askForm } from './dialog';
-import { group, cardSubmenu } from './clock';
+import { menuGroup, cardSubmenu } from './clock';
 import { weekBars, setHtml } from './extras';
 import { setting, S, searchText, matchesSearch, save } from './state';
 import { parseTask, nextTime } from './taskdates';
@@ -264,7 +264,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
     [L('Add subtask…'), () => addSubtask(i)],
     null,
     [L('Priority'), PRIORITIES.map((p, k) => [p.ad, setPriority(k), (t.p || 0) === k ? 'sec' : ''])],
-    ...group(
+    ...menuGroup(
       L('Reminder'),
       t.due && !t.d && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
       t.due && !t.d && [L('Snooze until tomorrow'), () => snooze(t, 'yarin')],
@@ -279,7 +279,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
         },
       ],
     ),
-    ...group(
+    ...menuGroup(
       L('Order'),
       i > 0 && [L('Move up'), () => moveTask(i, i - 1)],
       i < S.todos.length - 1 && [L('Move down'), () => moveTask(i, i + 1)],

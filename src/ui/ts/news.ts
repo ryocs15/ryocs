@@ -1,7 +1,7 @@
 import { $, OFFLINE, ICONS, SVG, offlineHtml, api, esc, retryButton, toast } from './core';
 import { showMenu } from './menu';
 import { openWindow } from './dialog';
-import { group, cardSubmenu } from './clock';
+import { menuGroup, cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { NEWS_CATEGORIES } from './cardoptions';
 import { setHtml } from './extras';
@@ -311,7 +311,7 @@ export function sourceItems(h: News): MenuEntry[] {
     ack = (d: { l: string }) => () => api('/api/open', { url: d.l });
   return k.length > 2
     ? [null, [L('Open at source'), k.map((d): MenuItem => [d.k, ack(d)])]]
-    : group(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
+    : menuGroup(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
 }
 export function savedNewsWindow() {
   const l = S.haberKayit || [];

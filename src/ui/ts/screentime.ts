@@ -2,7 +2,7 @@ import type { Replies, Reply } from './types';
 import { $, api, notify, esc, dayStr } from './core';
 import { showMenu } from './menu';
 import { askForm } from './dialog';
-import { group, cardSubmenu } from './clock';
+import { menuGroup, cardSubmenu } from './clock';
 import { isHidden } from './visibility';
 import { setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
@@ -234,7 +234,7 @@ export function hiddenAppItems() {
 export function screenTimeMenu(x: number, y: number, p: string) {
   const s = setting('ekranSinir') || {};
   showMenu(x, y, [
-    ...group(
+    ...menuGroup(
       L('Limit'),
       [
         s[p] ? L('Change daily limit…') : L('Set a daily limit…'),
@@ -248,7 +248,7 @@ export function screenTimeMenu(x: number, y: number, p: string) {
       ],
       s[p] && [L('Remove limit'), () => saveAppLimit(p, 0)],
     ),
-    ...group(
+    ...menuGroup(
       L('List'),
       [
         L('Rename…'),
