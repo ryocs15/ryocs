@@ -124,7 +124,7 @@ export function drawWeather() {
   const selected = weatherDay?.k === weatherCity ? d.time.indexOf(weatherDay.g) : -1;
   const cell = (k: number, label: string) => {
     const y = s.precipitation_probability[k] ?? 0;
-    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + pct(y) : ''}"><small>${label}</small>${weatherIcon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'yag' : ''}">${y >= 20 ? pct(y) : ' '}</small></div>`;
+    return `<div title="${esc(WMO[s.weather_code[k]] || '')}${y ? L(' · rain ') + pct(y) : ''}"><small>${label}</small>${weatherIcon(s.weather_code[k], s.is_day?.[k] === 0)}<b>${T(s.temperature_2m[k])}</b><small class="${y >= 50 ? 'rain' : ''}">${y >= 20 ? pct(y) : ' '}</small></div>`;
   };
   const hourLabel = (k: number) =>
     is12h() ? (+s.time[k].slice(11, 13) % 12 || 12) + ampm(+s.time[k].slice(11, 13)) : s.time[k].slice(11, 13);
@@ -132,7 +132,7 @@ export function drawWeather() {
   const j = selected > 0 && s ? s.time.findIndex((t: string) => t.startsWith(d.time[selected])) : -1;
   if (j >= 0)
     strip =
-      '<div class="saatlik gunSaat">' +
+      '<div class="hourly dayHours">' +
       [0, 4, 8, 12, 16, 20]
         .filter((k) => s.time[j + k])
         .map((k) =>
@@ -145,7 +145,7 @@ export function drawWeather() {
       '</div>';
   else if (threeDays)
     strip =
-      '<div class="saatlik gunluk">' +
+      '<div class="hourly daily">' +
       [1, 2, 3]
         .map(
           (i) =>
@@ -159,7 +159,7 @@ export function drawWeather() {
     const i = s ? s.time.findIndex((t: string) => t.slice(0, 13) >= startHour) : -1;
     if (i >= 0)
       strip =
-        '<div class="saatlik">' +
+        '<div class="hourly">' +
         [0, 2, 4, 6, 8, 10]
           .filter((k) => s.time[i + k])
           .map((k) => cell(i + k, k ? hourLabel(i + k) : L('Now')))
@@ -170,24 +170,24 @@ export function drawWeather() {
   const cities = extraCities(),
     mainPlace = { name: weatherData.city, region: weatherData.region },
     chips = cities.length
-      ? `<div class="hvSehir" role="group" aria-label="${L('City')}">${[null, ...cities]
+      ? `<div class="chips" role="group" aria-label="${L('City')}">${[null, ...cities]
           .map((y) => {
             const k = y ? placeKey(y) : '';
             return `<button data-hs="${esc(k)}" title="${esc(placeLabel(y || mainPlace))}">${esc(y ? weatherCache[k]?.v?.city || y.name : weatherData!.city)}</button>`;
           })
           .join('')}</div>`
       : '';
-  const head = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="weatherExtra"></div>`;
+  const head = `<h2><span class="wxName"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="weatherBody"></div><div class="extra" id="weatherExtra"></div>`;
   const noteText = weatherNote(w);
-  const body = `<div class="now">${weatherIcon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${speedUnit(w)}${rainChance >= 30 ? L(' · rain today ') + pct(rainChance) : ''}${noteText ? `<br><span class="hvNot">${esc(noteText)}</span>` : ''}</span></div>`;
+  const body = `<div class="now">${weatherIcon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${speedUnit(w)}${rainChance >= 30 ? L(' · rain today ') + pct(rainChance) : ''}${noteText ? `<br><span class="wxNote">${esc(noteText)}</span>` : ''}</span></div>`;
   const el = $('#weather');
-  if (weatherLastHtml !== head || !el.querySelector('.havaGovde')) {
+  if (weatherLastHtml !== head || !el.querySelector('.weatherBody')) {
     el.innerHTML = weatherLastHtml = head;
     weatherStrip = '';
   }
   for (const b of el.querySelectorAll<HTMLElement>('[data-hg]'))
     b.setAttribute('aria-pressed', j < 0 && !!b.dataset.hg === !!threeDays);
-  for (const b of el.querySelectorAll<HTMLElement>('.hvSehir [data-hs]'))
+  for (const b of el.querySelectorAll<HTMLElement>('.chips [data-hs]'))
     b.setAttribute('aria-pressed', b.dataset.hs === weatherCity);
   // another city: the whole body slides in once (no number pop, no separate strip fade on top of it)
   const order = ['', ...cities.map(placeKey)],
@@ -195,7 +195,7 @@ export function drawWeather() {
     direction = Math.sign(order.indexOf(weatherCity) - order.indexOf((drawWeather as DrawWeatherEx).k as string)) || 1;
   (drawWeather as DrawWeatherEx).k = weatherCity;
   // the region next to the name: a wrong town with the same name shows at a glance (Köyceğiz · Muğla, not Şırnak)
-  const name = el.querySelector<HTMLElement>('.hvAd')!,
+  const name = el.querySelector<HTMLElement>('.wxName')!,
     cityName = String(w.city || ''),
     regionName = String(w.region || ''),
     fullName = [cityName, regionName].filter(Boolean).join(', ');
@@ -203,7 +203,7 @@ export function drawWeather() {
     name.title = fullName;
     name.innerHTML = esc(cityName) + (regionName ? `<small>${esc(regionName)}</small>` : '');
   }
-  const g = el.querySelector<HTMLElement>('.havaGovde')!;
+  const g = el.querySelector<HTMLElement>('.weatherBody')!;
   if (g.dataset.now !== body) {
     g.dataset.now = body;
     g.querySelector('.now')?.remove();
@@ -217,9 +217,9 @@ export function drawWeather() {
     // fade in softly when the strip changes
     const old = weatherStrip;
     weatherStrip = strip;
-    g.querySelector('.saatlik')?.remove();
+    g.querySelector('.hourly')?.remove();
     g.insertAdjacentHTML('beforeend', strip);
-    if (old && !switching) g.querySelector('.saatlik')?.classList.add('degisti');
+    if (old && !switching) g.querySelector('.hourly')?.classList.add('changed');
   }
   // the clock card and the top line follow the shown city at once, fading in with the card (opacity only: nothing moves or jumps)
   const tops = [$('#daySummary'), $('#sunTimes'), $('#clockExtra')],
@@ -343,7 +343,7 @@ export function weatherExtra(w: Weather) {
       )[LANG] || ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])[Math.round(c.wind_direction_10m / 45) % 8],
       uv = d.uv_index_max?.[0];
     h +=
-      `<div class="hvDet"><span><small>${L('Humidity')}</small><b>${pct(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ''}` +
+      `<div class="wxDetails"><span><small>${L('Humidity')}</small><b>${pct(Math.round(c.relative_humidity_2m))}</b></span>${c.pressure_msl != null ? `${L('<span title="Relative to sea level"><small>Pressure</small><b>')}${Math.round(c.pressure_msl)} hPa</b></span>` : ''}` +
       (uv != null
         ? `${L('<span title="Today\'s maximum UV: ')}${uv < 3 ? L('low') : uv < 6 ? L('moderate') : uv < 8 ? L('high') : L('very high')}"><small>UV</small><b>${Math.round(uv * 10) / 10}</b></span>`
         : '') +
@@ -359,7 +359,7 @@ export function weatherExtra(w: Weather) {
       x = (k: number) => (k * 240) / 23,
       y = (v: number) => 6 + ((mx - v) / (mx - mn || 1)) * 36;
     h +=
-      `<div class="hvEgri"><h3>${L('24 hours')} · ${T(mn)} – ${T(mx)}</h3><svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">` +
+      `<div class="wxCurve"><h3>${L('24 hours')} · ${T(mn)} – ${T(mx)}</h3><svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">` +
       p
         .map((v: number, k: number) =>
           v
@@ -368,7 +368,7 @@ export function weatherExtra(w: Weather) {
         )
         .join('') +
       `<polyline points="${t.map((v: number, k: number) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>` +
-      `${L('<div class="ekSat"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>')}`;
+      `${L('<div class="splitRow"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>')}`;
   }
   if (d.time.length >= 7) {
     const mn = Math.min(...d.temperature_2m_min.slice(0, 7)),
@@ -376,12 +376,12 @@ export function weatherExtra(w: Weather) {
       r = mx - mn || 1;
     const tempColor = (f: number) => `color-mix(in oklab,var(--orange) ${Math.round(f * 100)}%,var(--blue))`; // colour from the week's coldest (blue) to its warmest (orange)
     h +=
-      L('<div class="hv7 kirp"><h3>7 days</h3>') +
+      L('<div class="wx7 clipped"><h3>7 days</h3>') +
       d.time
         .slice(0, 7)
         .map((g: string, k: number) => {
           const opened = weatherDay?.k === weatherCity && weatherDay.g === g && k > 0;
-          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${opened}"${opened ? ' class="sec"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + pct(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${weatherIcon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="cizgi"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${tempColor((d.temperature_2m_min[k] - mn) / r)},${tempColor((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
+          return `<div data-g7="${k}" role="button" tabindex="0" aria-pressed="${opened}"${opened ? ' class="sel"' : ''} title="${esc(WMO[d.weather_code[k]] || '')}${d.precipitation_probability_max?.[k] ? L(' · rain ') + pct(d.precipitation_probability_max[k]) : ''}"><span>${k ? new Date(g + 'T00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric' }) : L('Today')}</span>${weatherIcon(d.weather_code[k])}<em>${T(d.temperature_2m_min[k])}</em><span class="meter"><i style="left:${((d.temperature_2m_min[k] - mn) / r) * 100}%;right:${((mx - d.temperature_2m_max[k]) / r) * 100}%;background:linear-gradient(90deg,${tempColor((d.temperature_2m_min[k] - mn) / r)},${tempColor((d.temperature_2m_max[k] - mn) / r)})"></i></span><em>${T(d.temperature_2m_max[k])}</em></div>`;
         })
         .join('') +
       '</div>';
@@ -392,7 +392,7 @@ export function weatherExtra(w: Weather) {
     .filter(([, v]) => v && v !== w) as [string, Weather][];
   if (l.length > 0 && extraCities().length)
     h +=
-      L('<div class="hvDiger"><h3>Other cities</h3>') +
+      L('<div class="wxOthers"><h3>Other cities</h3>') +
       l
         .map(
           ([s, v]) =>
@@ -444,7 +444,7 @@ export function initWeather() {
       w = shownWeather();
     if (g7 && w) {
       const g = w.daily.time[+g7.dataset.g7!],
-        rowSelector = g7.closest('.hv7') ? '.hv7' : '.saatlik';
+        rowSelector = g7.closest('.wx7') ? '.wx7' : '.hourly';
       weatherDay =
         +g7.dataset.g7! && !(weatherDay?.k === weatherCity && weatherDay.g === g) ? { k: weatherCity, g } : null;
       drawWeather(); // the same day again: back to the normal strip
@@ -462,10 +462,10 @@ export function initWeather() {
         const y = extraCities().find((y) => placeKey(y) === s);
         if (!y) return;
         setWeatherLoading(true);
-        hs.classList.add('yuk');
+        hs.classList.add('loading');
         const r: Reply<Weather> = await api('/api/weather?' + placeQuery(y) + unitQuery());
         setWeatherLoading(false);
-        hs.classList.remove('yuk');
+        hs.classList.remove('loading');
         if (r.status !== 'ok') return toast(L('Could not load the weather: ') + y.name);
         weatherCache[s] = { t: Date.now(), v: r.data };
       }

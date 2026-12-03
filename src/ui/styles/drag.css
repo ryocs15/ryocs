@@ -4,25 +4,25 @@ main .head h1,
 main .clock {
   cursor: grab;
 }
-.kartYer {
+.cardSpot {
   border-radius: 26px;
   box-shadow: var(--in);
   min-height: 60px;
 }
-.degisHedef {
+.swapTarget {
   outline: 2px dashed var(--accent);
   outline-offset: 3px;
   transition: outline-offset 0.2s;
 }
-.boyutlaniyor,
-.boyutlaniyor * {
+.resizing,
+.resizing * {
   user-select: none !important;
   transition: none !important;
 }
-.boyutlaniyor main [data-kart] {
+.resizing main [data-kart] {
   pointer-events: none;
 }
-.tasinan {
+.dragged {
   position: fixed;
   z-index: 45;
   margin: 0 !important;
@@ -35,15 +35,15 @@ main .clock {
   animation: none !important;
   opacity: 0.96;
 }
-html.tasiyor,
-html.tasiyor * {
+html.dragging,
+html.dragging * {
   cursor: grabbing !important;
   user-select: none;
 }
-.uyg:not(.buyur) #appRecent {
+.appsCard:not(.grow) #appRecent {
   display: none;
 } /* short compared with the icons; recently opened shows while the card fills empty space */
-.uygSon {
+.appRecent {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -53,7 +53,7 @@ html.tasiyor * {
   margin-top: 14px;
   padding-top: 13px;
 }
-.uygSon button {
+.appRecent button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -62,18 +62,18 @@ html.tasiyor * {
   text-align: left;
   min-width: 0;
 }
-.uygSon button:hover {
+.appRecent button:hover {
   box-shadow: var(--up-s);
 }
-.uygSon img,
-.uygSon i {
+.appRecent img,
+.appRecent i {
   width: 22px;
   height: 22px;
   flex: none;
   border-radius: 6px;
   object-fit: contain;
 }
-.uygSon i {
+.appRecent i {
   display: grid;
   place-items: center;
   font:
@@ -83,7 +83,7 @@ html.tasiyor * {
   color: #fff;
   background: var(--c);
 }
-.uygSon span {
+.appRecent span {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -91,7 +91,7 @@ html.tasiyor * {
   white-space: nowrap;
   font-size: 13px;
 }
-.uygSon small {
+.appRecent small {
   color: var(--mu);
   font-size: 11px;
   white-space: nowrap;
@@ -119,7 +119,7 @@ html.tasiyor * {
   --appIcon: 42px;
   gap: 14px;
 }
-.uygB {
+.appBtn {
   display: grid;
   justify-items: center;
   align-content: start;
@@ -129,22 +129,22 @@ html.tasiyor * {
   box-shadow: var(--up-s);
   min-width: 0;
 }
-.uygB:hover {
+.appBtn:hover {
   transform: translateY(-2px);
 }
-.uygB:active {
+.appBtn:active {
   box-shadow: var(--in);
   transform: none;
 }
-.uygB img,
-.uygB i {
+.appBtn img,
+.appBtn i {
   width: var(--appIcon);
   height: var(--appIcon);
   border-radius: calc(var(--appIcon) / 4);
   object-fit: contain;
   image-rendering: auto;
 }
-.uygB i {
+.appBtn i {
   display: grid;
   place-items: center;
   font:
@@ -154,7 +154,7 @@ html.tasiyor * {
   color: #fff;
   background: var(--c);
 }
-.uygB span {
+.appBtn span {
   font-size: calc(9px + var(--appIcon) / 14);
   max-width: 100%;
   overflow: hidden;
@@ -162,17 +162,17 @@ html.tasiyor * {
   white-space: nowrap;
   color: var(--tx);
 }
-.uygB.yeni {
+.appBtn.isNew {
   box-shadow: var(--in);
   color: var(--mu);
 }
-.uygB.yeni i {
+.appBtn.isNew i {
   background: none;
   color: var(--mu);
   font-size: 24px;
   font-weight: 300;
 }
-.uygB.acil {
+.appBtn.opening {
   animation: appOpen 0.5s var(--spring);
 }
 @keyframes appOpen {
@@ -183,7 +183,7 @@ html.tasiyor * {
     transform: none;
   }
 }
-.uygBos {
+.appEmpty {
   grid-column: 1/-1;
   display: grid;
   justify-items: center;
@@ -191,7 +191,7 @@ html.tasiyor * {
   padding: 18px;
   text-align: center;
 }
-.secList {
+.pickList {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
@@ -200,7 +200,7 @@ html.tasiyor * {
   padding: 4px;
   margin: 12px -4px 0;
 }
-.secList button {
+.pickList button {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -210,34 +210,34 @@ html.tasiyor * {
   box-shadow: var(--up-s);
   min-width: 0;
 }
-.secList button[aria-pressed='true'] {
+.pickList button[aria-pressed='true'] {
   box-shadow: var(--in);
   outline: 2px solid var(--accent);
 }
-.secList button:disabled {
+.pickList button:disabled {
   opacity: 0.45;
 }
-.secList img,
-.secList i {
+.pickList img,
+.pickList i {
   width: 24px;
   height: 24px;
   flex: none;
   border-radius: 6px;
 }
-.secList i {
+.pickList i {
   background: var(--ln);
 }
-.secList span {
+.pickList span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
 }
-[data-kart='odak'] .odak {
+[data-kart='odak'] .focusBody {
   justify-content: center;
 }
 
-.saatUst {
+.clockTop {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -249,7 +249,7 @@ html.tasiyor * {
   border-radius: 50%;
   box-shadow: var(--up-s), var(--in);
 }
-.dial .tk {
+.dial .ticks {
   stroke: var(--mu);
 }
 .dial .hd {
@@ -287,11 +287,11 @@ html.tasiyor * {
     'Segoe UI',
     sans-serif;
 }
-#dialFace.romen text {
+#dialFace.roman text {
   font-size: 6.6px;
   letter-spacing: -0.2px;
 }
-#dialFace.kucuk text {
+#dialFace.small text {
   font-size: 6.4px;
   fill: var(--mu);
 }
@@ -320,7 +320,7 @@ html.tasiyor * {
 .dial[data-m='digital'] #digital {
   display: grid;
 }
-.dial.saniyesiz #sh {
+.dial.noSeconds #sh {
   display: none;
 }
 /* Win7-style dials draw their own body (attributes in drawDial); only the hands are themed here. !important beats the glass skin's .dial background */
@@ -402,20 +402,20 @@ html.tasiyor * {
   --mw: 1.3;
   --sw: 0.8;
 }
-.dial.canli line {
+.dial.live line {
   transition: transform 0.35s cubic-bezier(0.4, 2.2, 0.6, 1);
 } /* the second hand ticks with a small spring */
-.saatUst {
+.clockTop {
   flex-wrap: wrap;
   row-gap: 10px;
 }
 .date {
   text-align: right;
 }
-.saatalt #countdown {
+.clockFoot #countdown {
   cursor: pointer;
 }
-.saatalt {
+.clockFoot {
   flex-basis: 100%;
   display: flex;
   justify-content: space-between;
@@ -444,16 +444,16 @@ html.tasiyor * {
   border-radius: 6px;
   padding: 1px 4px;
 }
-:is(#clockTimers, #freeTimer) b.durdu {
+:is(#clockTimers, #freeTimer) b.paused {
   color: var(--mu);
   animation: pulse 1.6s ease-in-out infinite;
 }
-.ssOge {
+.runItem {
   display: inline-flex;
   align-items: center;
   animation: enter 0.25s;
 }
-.saatalt span {
+.clockFoot span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -481,32 +481,32 @@ html.tasiyor * {
 #sunTimes span + span svg {
   stroke: var(--blue);
 }
-.saatalt b {
+.clockFoot b {
   color: var(--tx);
   font-weight: 500;
 }
-.saatalt:not(:has(span:not(:empty))) {
+.clockFoot:not(:has(span:not(:empty))) {
   display: none;
 }
-.selam {
+.greeting {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.25;
 }
-.selam b {
+.greeting b {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.selam small {
+.greeting small {
   color: var(--mu);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.selam small:empty {
+.greeting small:empty {
   display: none;
 }
 #nextEvent {
@@ -519,7 +519,7 @@ html.tasiyor * {
 #refresh {
   position: relative;
 }
-#refresh.cevrim::after {
+#refresh.offline::after {
   content: '';
   position: absolute;
   top: 3px;
@@ -572,7 +572,7 @@ html.tasiyor * {
   color: var(--mu);
   white-space: nowrap;
 }
-.row small.gec {
+.row small.late {
   color: var(--orange);
 }
 .dot {
@@ -627,17 +627,17 @@ button.dot:hover {
 .x:hover {
   color: var(--red);
 }
-.row.yeni {
+.row.isNew {
   animation: enter 0.3s var(--spring);
 }
-.row.cik,
-.hb.cik,
-.pn.cik {
+.row.leaving,
+.feedItem.leaving,
+.clipRow.leaving {
   animation: leave 0.22s forwards;
   overflow: hidden;
   pointer-events: none;
 }
-.gecis {
+.fading {
   animation: tabIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 @keyframes tabIn {
@@ -646,7 +646,7 @@ button.dot:hover {
     transform: translateY(6px);
   }
 }
-.satirGir {
+.rowIn {
   animation: rowIn 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 @keyframes rowIn {

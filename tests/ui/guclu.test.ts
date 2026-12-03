@@ -23,12 +23,15 @@ R.drawRates();
 dogru('rows carry their code', !!q('#rates [data-c="USD"]') && !!q('#rates [data-c="EUR"]'));
 R.S.settings.rateAlarms = { USD: { when: '>', v: 41, base: 'TRY' } };
 R.drawRates();
-dogru('bell on the row with an alert', !!q('#rates [data-c="USD"] .kurA') && !q('#rates [data-c="EUR"] .kurA'));
+dogru(
+  'bell on the row with an alert',
+  !!q('#rates [data-c="USD"] .rateAlert') && !q('#rates [data-c="EUR"] .rateAlert'),
+);
 esit('not crossed: no notification', giden.length, 0);
 R.set({ rates: R.parseTcmb(xml('41.20'), 3000, null) });
 R.drawRates();
 esit('crossed: one notification', giden.length, 1);
-dogru('alert removed after firing', !R.setting('rateAlarms').USD && !q('#rates .kurA'));
+dogru('alert removed after firing', !R.setting('rateAlarms').USD && !q('#rates .rateAlert'));
 R.drawRates();
 esit('fires only once', giden.length, 1);
 R.S.settings.rateAlarms = { EUR: { when: '<', v: 45, base: 'TRY' } };
@@ -40,12 +43,12 @@ R.S.settings.rateAlarms = { USD: { when: '<', v: 50, base: 'EUR' } };
 R.drawRates();
 dogru(
   'other home currency: no bell, no notification, kept',
-  !q('#rates .kurA') && giden.length === 1 && !!R.setting('rateAlarms').USD,
+  !q('#rates .rateAlert') && giden.length === 1 && !!R.setting('rateAlarms').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
 R.S.settings.rateAlarms = { USD: { when: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { when: '>', v: '<b>x</b>' } };
 R.drawRates();
-dogru('bad alerts ignored', !q('#rates .kurA') && !q('#rates img') && !q('#rates b b'));
+dogru('bad alerts ignored', !q('#rates .rateAlert') && !q('#rates img') && !q('#rates b b'));
 // replacing all data: no autosave during the request; on failure the data stays
 {
   const f1 = window.fetch,
@@ -160,7 +163,7 @@ dogru('appended to the current note', not.text.startsWith(once) && not.text.ends
 // settings: notifications in one place, the new switches use the same keys as the card settings; PIN under privacy
 R.openSettings();
 await RT.bek(200);
-q('.ayNav [data-b="bildirim"]').click();
+q('.settingsNav [data-b="bildirim"]').click();
 await RT.bek(50);
 dogru(
   'notification switches together',
@@ -172,7 +175,7 @@ esit('switches write the card keys', [R.setting('weatherAlert'), R.setting('doNo
 q('#setWeatherAlert').click();
 q('#setQuiet').click();
 esit('and back', [R.setting('weatherAlert'), R.setting('doNotDisturb')], [true, true]);
-dogru('PIN and encryption under privacy', q('#setPin').closest('.ayBol').dataset.b === 'gizlilik');
+dogru('PIN and encryption under privacy', q('#setPin').closest('.settingsPart').dataset.b === 'gizlilik');
 q('#settings [data-kapat]').click();
 await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing

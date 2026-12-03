@@ -68,7 +68,7 @@ export function tick() {
   checkAlarms(d); // these also finish rounds, timers and alarms (in the tray too)
   if (isHidden()) return;
   // angles always increase during the day: the hand does not wind back at 59→0 (first draw and midnight without animation)
-  $('.dial')!.classList.toggle('canli', !firstTick && secOfDay > 0);
+  $('.dial')!.classList.toggle('live', !firstTick && secOfDay > 0);
   firstTick = false;
   $('#hh').style.transform = `rotate(${secOfDay / 120}deg)`;
   $('#mh').style.transform = `rotate(${secOfDay / 10}deg)`;
@@ -161,13 +161,13 @@ export function alarmWindow() {
   const l = alarms().sort((a, b) => (a.time < b.time ? -1 : 1));
   const row = (a: Alarm) => {
     const i = S.alarms!.indexOf(a);
-    return `<div class="ar"><span>${formatTimeStr(a.time)} · ${esc(a.name || L('Alarm'))}<small>${a.daily ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.on !== false}" aria-label="${formatTimeStr(a.time)} ${esc(a.name || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
+    return `<div class="setRow"><span>${formatTimeStr(a.time)} · ${esc(a.name || L('Alarm'))}<small>${a.daily ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.on !== false}" aria-label="${formatTimeStr(a.time)} ${esc(a.name || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k dangerBtn" data-as="${i}">${L('Delete')}</button></div></div>`;
   };
   const d = openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       (l.map(row).join('') ||
         `<p class="m">${L('No alarms yet. They ring while RYOCS is running (in the tray too).')}</p>`) +
-      `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.plus)}${L('Add alarm')}</button></div></div>`,
+      `<div class="db"><button class="btn primary" data-ae>${SVG(ICONS.plus)}${L('Add alarm')}</button></div></div>`,
   );
   d.onclick = async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-aa],[data-ad],[data-as],[data-ae]');
@@ -321,11 +321,11 @@ export function drawDial() {
   const w7 = WIN7_DIALS.has(m),
     y = $('#dialFace');
   y.innerHTML = w7 ? win7Dial(m) : h;
-  y.setAttribute('class', w7 ? '' : 'tk' + (m.startsWith('roman') ? ' romen' : ''));
+  y.setAttribute('class', w7 ? '' : 'ticks' + (m.startsWith('roman') ? ' roman' : ''));
   const d = $('.dial')!;
   d.dataset.m = m;
   d.classList.toggle('w7', w7);
-  d.classList.toggle('saniyesiz', setting('secondHand') === false);
+  d.classList.toggle('noSeconds', setting('secondHand') === false);
 }
 // Shared "Card" section: settings, resize, close (empty-space menu inline, item menus as a submenu)
 export const cardMenuItems = (k: string): MenuEntry[] => [
@@ -349,7 +349,7 @@ export function clockMenu(x: number, y: number) {
       tick();
       save();
     },
-    modelItem = ([k, name]: [string, string]): MenuItem => [name, pick('clockStyle', k), k === m ? 'sec' : ''],
+    modelItem = ([k, name]: [string, string]): MenuItem => [name, pick('clockStyle', k), k === m ? 'sel' : ''],
     models = Object.entries(CLOCK_MODELS);
   showMenu(x, y, [
     L('View'),
@@ -411,10 +411,10 @@ export function countdownWindow() {
     longDay = (t: string) =>
       new Date(t + 'T00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
   const row = (x: Countdown, i: number) =>
-    `<div class="ar"${x.date < today ? ' style="opacity:.55"' : ''}><span>${esc(x.name)}<small>${longDay(x.date)}${i < 0 ? L(' · from calendar') : ''}</small></span><div class="grp"><b>${countdownText(x.date, today)}</b>` +
+    `<div class="setRow"${x.date < today ? ' style="opacity:.55"' : ''}><span>${esc(x.name)}<small>${longDay(x.date)}${i < 0 ? L(' · from calendar') : ''}</small></span><div class="grp"><b>${countdownText(x.date, today)}</b>` +
     (i < 0
       ? ''
-      : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) +
+      : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k dangerBtn" data-ss="')}${i}${L('">Delete</button>')}`) +
     '</div></div>';
   // upcoming ones nearest first, past ones dimmed at the bottom; a past date stays until deleted
   const sorted: [Countdown, number][] = [
@@ -426,10 +426,10 @@ export function countdownWindow() {
       (a[0].date < today ? (a[0].date < b[0].date ? 1 : -1) : a[0].date < b[0].date ? -1 : 1),
   );
   const d = openWindow(
-    `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
+    `${L('<div class="inner"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
       (sorted.map(([x, i]) => row(x, i)).join('') ||
         L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) +
-      `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.plus)}${L('Add date</button></div></div>')}`,
+      `<div class="db"><button class="btn primary" data-se>${SVG(ICONS.plus)}${L('Add date</button></div></div>')}`,
   );
   d.onclick = async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-sd],[data-ss],[data-se]');
@@ -462,7 +462,7 @@ export function countdownWindow() {
     }
     countdownWindow();
   };
-} // Card extras (.ek): when a card's size changes (move, window), blocks appear in order as far as they fit.
+} // Card extras (.extra): when a card's size changes (move, window), blocks appear in order as far as they fit.
 // wiring, run once by main.ts at startup
 export function initClock() {
   lastDay = dayStr(new Date()); // at startup: dayStr is in another module

@@ -22,7 +22,7 @@ export const isHidden = () => windowHidden || document.hidden;
 export const IDLE_MS = 3e5;
 export let lastInput = Date.now(),
   idle = false;
-export const updateSleep = () => K.classList.toggle('uyku', windowHidden || idle || !document.hasFocus());
+export const updateSleep = () => K.classList.toggle('asleep', windowHidden || idle || !document.hasFocus());
 export const onInput = () => {
   lastInput = Date.now();
   if (idle) {

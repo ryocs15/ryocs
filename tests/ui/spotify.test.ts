@@ -58,7 +58,7 @@ esit(
   [q('#sp .tr b').textContent, q('#sp .tr span').textContent, q('#sp img')?.getAttribute('src')],
   ['Bölüm 12', 'Bilim Podcast', 'https://i.scdn.co/image/ep'],
 );
-esit('device line', q('#sp .spCihaz').textContent, 'Masaüstü');
+esit('device line', q('#sp .spDevice').textContent, 'Masaüstü');
 // open in Spotify
 istek.length = 0;
 q('#sp .tr b').click();
@@ -90,7 +90,7 @@ durum = { ...durum, item: parca };
 R.set({ spLastHtml: '' });
 await R.spotify('');
 await bek(50);
-q('#sp .spCihaz').click();
+q('#sp .spDevice').click();
 await bek(80);
 const ogeler = () => [...q('#menu').querySelectorAll('button')].map((b) => b.textContent);
 esit('menu items', ogeler(), ['Karışık çal', 'Listeyi tekrarla', 'Şurada çal: Telefon', 'Spotify’da aç', 'Kart']);
@@ -109,7 +109,7 @@ await bek(700);
 durum = { ...durum, shuffle_state: true, repeat_state: 'context' };
 R.set({ spLastHtml: '' });
 await R.spotify('');
-esit('device line shows shuffle and repeat', q('#sp .spCihaz').textContent, 'Masaüstü · karışık · tekrar');
+esit('device line shows shuffle and repeat', q('#sp .spDevice').textContent, 'Masaüstü · karışık · tekrar');
 R.spMenu(10, 10);
 await bek(80);
 esit('repeat goes on to the track', ogeler().slice(0, 2), ['Karışık çalmayı kapat', 'Bu şarkıyı tekrarla']);

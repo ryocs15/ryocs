@@ -59,7 +59,7 @@
   animation-direction: alternate-reverse;
 }
 /* hidden in the tray or behind another window: endless animations pause (WebView2 keeps drawing a hidden window; glass cards re-blur a moving pattern every frame) */
-.uyku :is(#backdrop i, .dalga i) {
+.asleep :is(#backdrop i, .wave i) {
   animation-play-state: paused !important;
 }
 /* Light: two layers of blobs drift at different speeds */
@@ -486,28 +486,28 @@
 }
 :where(:root[data-skin='cam']:not([data-theme='dark'])) button {
   background: transparent;
-} /* :where: specificity 0, rules like .dot .renkB win */
+} /* :where: specificity 0, rules like .dot .swatch win */
 :root[data-skin='cam']:not([data-theme='dark'])
-  :is(.btn, .rb, .halka, .dial, .seg [aria-pressed='true'], .simB, .uygB, .secList button) {
+  :is(.btn, .rb, .ring, .dial, .seg [aria-pressed='true'], .iconBtn, .appBtn, .pickList button) {
   background: var(--glass);
 }
 :root[data-skin='cam']:not([data-theme='dark']) .done .dot {
   background: rgba(255, 255, 255, 0.3);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .ana {
+:root[data-skin='cam']:not([data-theme='dark']) .primary {
   background:
     radial-gradient(130% 70% at 18% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--accent), #fff 15%), color-mix(in srgb, var(--accent), #000 6%));
 }
-:root[data-skin='cam']:not([data-theme='dark']) :is(.in, .seg, .sw, .cip) {
+:root[data-skin='cam']:not([data-theme='dark']) :is(.in, .seg, .sw, .chip) {
   background: rgba(255, 255, 255, 0.3);
 }
-:root[data-skin='cam']:not([data-theme='dark']) :is(dialog, .menu, .altMenu) {
+:root[data-skin='cam']:not([data-theme='dark']) :is(dialog, .menu, .submenu) {
   background: var(--glass), rgba(246, 247, 250, 0.55);
   backdrop-filter: blur(26px) saturate(1.5);
   box-shadow: var(--up);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .altMenu {
+:root[data-skin='cam']:not([data-theme='dark']) .submenu {
   backdrop-filter: none;
   background: var(--glass), rgba(246, 247, 250, 0.94);
 } /* #menu is already a backdrop root: a child blur would see nothing */
@@ -537,12 +537,12 @@
 ::view-transition-new(root) {
   z-index: 2;
 }
-.temaGec *,
-.temaGec *::before,
-.temaGec *::after {
+.themeSwitch *,
+.themeSwitch *::before,
+.themeSwitch *::after {
   transition: none !important;
 }
-.saatlik.degisti {
+.hourly.changed {
   animation: bandIn 0.32s var(--spring);
 }
 @keyframes bandIn {

@@ -9,7 +9,7 @@ esit('clock: headers', bas(R.lastMenu()), [L('View'), L('Tools'), L('Card')]);
 const mod = R.lastMenu().find((o) => o?.[0] === L('Style'))[1];
 dogru('clock: 17 models in the Model submenu', mod.filter((o: any) => o && typeof o !== 'string').length === 17);
 esit('clock: model headers', bas(mod), [L('Plain styles'), L('Win7 dials')]);
-esit('clock: one model selected', mod.filter((o: any) => o?.[2] === 'sec').length, 1);
+esit('clock: one model selected', mod.filter((o: any) => o?.[2] === 'sel').length, 1);
 dogru('clock: no check prefix', !duz(mod).some((t: any) => t.startsWith('✓')));
 dogru(
   'clock: nothing lost',
@@ -85,7 +85,7 @@ hep('task with due', o, [
 dogru('task: Reminder header with due', bas(o).includes(L('Reminder')));
 dogru('task: Order header', bas(o).includes(L('Order')));
 const pr = o.find((x) => x?.[0] === L('Priority'))?.[1];
-esit('task: priority submenu', [pr?.length, pr?.map((x: any) => x[2])], [3, ['', '', 'sec']]);
+esit('task: priority submenu', [pr?.length, pr?.map((x: any) => x[2])], [3, ['', '', 'sel']]);
 sonKart('task', o, 'gorevler');
 R.taskMenu(1, 1, 0);
 o = R.lastMenu();

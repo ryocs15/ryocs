@@ -18,7 +18,7 @@ await bek(100);
 await R.loadMail(true);
 await bek(100);
 const l = R.$('#mail').getBoundingClientRect(),
-  c = R.$('#mail .mailHs [aria-pressed=true]').getBoundingClientRect();
+  c = R.$('#mail .mailAccounts [aria-pressed=true]').getBoundingClientRect();
 dogru(
   `selected chip has room on top and left (${Math.round(c.top - l.top)}, ${Math.round(c.left - l.left)} px)`,
   c.top - l.top >= 4 && c.left - l.left >= 4,

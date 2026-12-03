@@ -49,7 +49,7 @@ for (const k of ['odak', 'gorevler', 'ekran']) R.setCardOpen(k, true);
 await bek(100);
 await R.showWeek(bas, true);
 await bek(50);
-const sat = () => [...q('#ask').querySelectorAll('.haftaS')].map((s) => s.textContent);
+const sat = () => [...q('#ask').querySelectorAll('.weekRow')].map((s) => s.textContent);
 esit('lines', sat(), [
   'Odak 5 tur · 1 sa 15 dkEn çok: Sunum (50 dk)↑ 1 tur',
   'Görevler 4 tamamlandı↓ 2',

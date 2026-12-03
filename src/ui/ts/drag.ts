@@ -4,8 +4,8 @@ import { planSliders } from './slider';
 import { COLUMNS, sizeCards, applyLayout } from './layout';
 // FLIP: cards that change place slide in from their old positions
 export function withSlide(fn: () => void) {
-  const els = [...document.querySelectorAll<HTMLElement>('main [data-kart],main .kartYer')].filter(
-    (e) => !e.classList.contains('tasinan'),
+  const els = [...document.querySelectorAll<HTMLElement>('main [data-kart],main .cardSpot')].filter(
+    (e) => !e.classList.contains('dragged'),
   );
   const before = new Map(els.map((e) => [e, e.getBoundingClientRect()]));
   fn();
@@ -39,7 +39,7 @@ export interface CardDrag {
 export let cardDrag: CardDrag | null = null;
 export const draggable = (e: Event, k: HTMLElement) =>
   !(e.target as Element).closest<HTMLElement>('button,input,textarea,select,a,.seg,label') &&
-  (e.target === k || !!(e.target as Element).closest<HTMLElement>('h2,.head h1,.saatUst'));
+  (e.target === k || !!(e.target as Element).closest<HTMLElement>('h2,.head h1,.clockTop'));
 export const endCardDrag = (e?: PointerEvent) => {
   if (!cardDrag || (e && e.pointerId !== cardDrag!.id)) return;
   const t = cardDrag;
@@ -47,7 +47,7 @@ export const endCardDrag = (e?: PointerEvent) => {
   if (!t.started) return;
   const { k, placeholder, target } = t,
     r = k.getBoundingClientRect();
-  target?.classList.remove('degisHedef');
+  target?.classList.remove('swapTarget');
   withSlide(() => {
     if (target) {
       const m = document.createComment('');
@@ -56,8 +56,8 @@ export const endCardDrag = (e?: PointerEvent) => {
       m.replaceWith(k);
     } // swap: the target takes the moved card's place
     else placeholder.replaceWith(k);
-    k.classList.remove('tasinan');
-    K.classList.remove('tasiyor');
+    k.classList.remove('dragged');
+    K.classList.remove('dragging');
     k.style.cssText = '';
     sizeCards();
   });
@@ -96,9 +96,9 @@ export function initDrag() {
       cardDrag!.r = r;
       const placeholder = document.createElement('div');
       placeholder.className =
-        'kartYer' + (k.classList.contains('tam') ? ' tam' : '') + (k.classList.contains('buyur') ? ' buyur' : '');
+        'cardSpot' + (k.classList.contains('whole') ? ' whole' : '') + (k.classList.contains('grow') ? ' grow' : '');
       placeholder.dataset.yer = k.dataset.kart;
-      if (!k.classList.contains('buyur')) placeholder.style.height = r.height + 'px';
+      if (!k.classList.contains('grow')) placeholder.style.height = r.height + 'px';
       cardDrag!.placeholder = placeholder;
       cardDrag!.startColumn = k.parentElement;
       k.before(placeholder);
@@ -108,8 +108,8 @@ export function initDrag() {
         width: r.width + 'px',
         height: r.height + 'px',
       });
-      k.classList.add('tasinan');
-      K.classList.add('tasiyor');
+      k.classList.add('dragged');
+      K.classList.add('dragging');
       sizeCards();
     }
     k.style.translate = `${e.clientX - cardDrag!.x}px ${e.clientY - cardDrag!.y}px`;
@@ -134,8 +134,8 @@ export function initDrag() {
     )
       swapWith = cardDrag!.target;
     if (swapWith !== cardDrag!.target) {
-      cardDrag!.target?.classList.remove('degisHedef');
-      swapWith?.classList.add('degisHedef');
+      cardDrag!.target?.classList.remove('swapTarget');
+      swapWith?.classList.add('swapTarget');
       cardDrag!.target = swapWith;
       cardDrag!.hx = mx;
       cardDrag!.hy = my;
@@ -146,7 +146,7 @@ export function initDrag() {
         withSlide(() => {
           k.before(cardDrag!.placeholder);
           sizeCards();
-          cardDrag!.placeholder.style.height = cardDrag!.placeholder.classList.contains('buyur')
+          cardDrag!.placeholder.style.height = cardDrag!.placeholder.classList.contains('grow')
             ? ''
             : cardDrag!.r.height + 'px';
         });
@@ -170,7 +170,7 @@ export function initDrag() {
     // cards before the cursor: by vertical midpoint in the sides, by left/right half within a row in the middle
     const before = l.filter((x) => {
       const r = x.getBoundingClientRect();
-      if (!isMiddle || x.classList.contains('tam')) return my > r.top + r.height / 2;
+      if (!isMiddle || x.classList.contains('whole')) return my > r.top + r.height / 2;
       return my > r.bottom || (my >= r.top && mx > r.left + r.width / 2);
     }).length;
     const target = l[before] ?? null;
@@ -181,7 +181,7 @@ export function initDrag() {
       column.insertBefore(cardDrag!.placeholder, target);
       sizeCards();
       cardDrag!.placeholder.style.height =
-        cardDrag!.placeholder.classList.contains('buyur') || (isMiddle && column !== cardDrag!.startColumn)
+        cardDrag!.placeholder.classList.contains('grow') || (isMiddle && column !== cardDrag!.startColumn)
           ? ''
           : cardDrag!.r.height + 'px';
     });
@@ -202,9 +202,9 @@ export function initDrag() {
     if (e.key === 'Escape' && cardDrag?.started) {
       const t = cardDrag;
       cardDrag = null;
-      t.target?.classList.remove('degisHedef');
-      t.k.classList.remove('tasinan');
-      K.classList.remove('tasiyor');
+      t.target?.classList.remove('swapTarget');
+      t.k.classList.remove('dragged');
+      K.classList.remove('dragging');
       t.k.style.cssText = '';
       t.placeholder.remove();
       applyLayout();

@@ -38,12 +38,12 @@ await bek(50);
 await R.loadNews(true);
 await bek(30);
 const satir = () =>
-  [...q('#newsList').querySelectorAll('.hb')].map(
+  [...q('#newsList').querySelectorAll('.feedItem')].map(
     (b) => b.querySelector('b').textContent + ' | ' + b.querySelector('small').textContent.split(' · ')[0],
   );
 const nokta = () =>
-  [...q('#newsList').querySelectorAll('.hb')]
-    .filter((b) => b.querySelector('.hbNokta'))
+  [...q('#newsList').querySelectorAll('.feedItem')]
+    .filter((b) => b.querySelector('.feedDot'))
     .map((b) => b.querySelector('b').textContent);
 esit('merged, newest first', satir(), [
   'Galatasaray yeni transferini duyurdu | Sözcü',
@@ -83,7 +83,7 @@ R.drawNews();
 esit('came while hidden: still new', nokta(), ['Meteoroloji fırtına uyarısı yaptı']);
 
 // a hidden outlet: the merged story shows the next outlet; the menu offers the other outlets
-const deprem = () => [...q('#newsList').querySelectorAll('.hb')].find((b) => b.textContent.includes('deprem'));
+const deprem = () => [...q('#newsList').querySelectorAll('.feedItem')].find((b) => b.textContent.includes('deprem'));
 deprem().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
 dogru(
@@ -118,7 +118,7 @@ await R.loadNews(true);
 await bek(30);
 dogru(
   'error: the last list stays',
-  q('#newsList').querySelectorAll('.hb').length >= 4 && q('#newsFoot').textContent.includes('yenilenemedi'),
+  q('#newsList').querySelectorAll('.feedItem').length >= 4 && q('#newsFoot').textContent.includes('yenilenemedi'),
 );
 (window as any).fetch = f0;
 R.S.settings.newsCategory = 'gundem';

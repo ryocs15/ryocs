@@ -26,11 +26,11 @@ export function drawHabits() {
     .map((h, i) =>
       !matchesSearch(h.name)
         ? ''
-        : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.name)}">${esc(h.name)}</span><span class="hafta7">${days
+        : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.name)}">${esc(h.name)}</span><span class="week7">${days
             .map((d) => {
               const g = dayStr(d),
                 on = !!h.days?.[g];
-              return `<button class="gn${on ? ' on' : ''}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}" title="${d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}"></button>`;
+              return `<button class="habitDay${on ? ' on' : ''}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}" title="${d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}"></button>`;
             })
             .join(
               '',
@@ -69,7 +69,7 @@ export const habitMenu = (x: number, y: number, i: number) => {
           save();
         });
       },
-      'teh',
+      'danger',
     ],
     null,
     cardSubmenu('gorevler'),

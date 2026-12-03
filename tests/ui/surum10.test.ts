@@ -44,7 +44,7 @@ dogru(
       q('#setThemeOthers').innerHTML.includes(THEMES[v].name),
   ),
 );
-const kat = [...document.querySelectorAll('.ayNav [data-b]')].map((b) => b.dataset.b);
+const kat = [...document.querySelectorAll('.settingsNav [data-b]')].map((b) => b.dataset.b);
 esit('categories', kat, [
   'profil',
   'gorunum',
@@ -60,10 +60,10 @@ esit('categories', kat, [
 ]);
 esit(
   'each category has one panel',
-  kat.filter((b) => document.querySelectorAll(`.ayBol[data-b="${b}"]`).length !== 1),
+  kat.filter((b) => document.querySelectorAll(`.settingsPart[data-b="${b}"]`).length !== 1),
   [],
 );
-q('.ayNav [data-b="bolge"]').click();
+q('.settingsNav [data-b="bolge"]').click();
 await bek(50);
 esit(
   'language and region',

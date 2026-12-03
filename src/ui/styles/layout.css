@@ -6,9 +6,9 @@ main {
   min-height: 0;
 }
 /* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (boyutla) sets their heights:
-   .buyur = fills the remaining space, in the middle .tam = spans both columns */
+   .grow = fills the remaining space, in the middle .whole = spans both columns */
 .left,
-.sag {
+.rightCol {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -20,10 +20,10 @@ main {
   padding: 6px;
 }
 .left::-webkit-scrollbar,
-.sag::-webkit-scrollbar {
+.rightCol::-webkit-scrollbar {
   display: none;
 }
-.orta {
+.middle {
   display: grid;
   grid-template-columns: repeat(100, minmax(0, 1fr));
   gap: 14px 0;
@@ -34,25 +34,25 @@ main {
   margin: -6px;
   padding: 6px;
 }
-.orta::-webkit-scrollbar {
+.middle::-webkit-scrollbar {
   display: none;
 }
-.orta > * {
+.middle > * {
   min-width: 0;
   grid-column: span 50;
 }
-.orta > [data-kart] {
+.middle > [data-kart] {
   min-height: auto;
 }
-.orta > .tam {
+.middle > .whole {
   grid-column: 1/-1;
 }
 .left > *,
-.sag > * {
+.rightCol > * {
   flex: 0 0 auto;
 }
-.left > .buyur,
-.sag > .buyur {
+.left > .grow,
+.rightCol > .grow {
   flex: 1 1 0;
   min-height: auto;
 } /* at least as tall as its content (the calendar is not squeezed); if it does not fit, the column scrolls */
@@ -62,7 +62,7 @@ main {
 }
 /* "Fit content": cards keep their content height; list cards up to half the window, then they scroll inside; a short card next to a
    tall one in the middle does not stretch. The lists drop contain:size so their content gives the card its height. */
-:root[data-kart-yuk='content'] .orta > [data-kart] {
+:root[data-kart-yuk='content'] .middle > [data-kart] {
   align-self: start;
 }
 :root[data-kart-yuk='content']
@@ -77,7 +77,7 @@ main {
   min-height: 12em;
 }
 /* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; fitExtra hides a block that does not fit */
-.ek {
+.extra {
   flex: 1 1 0;
   min-height: 0;
   contain: size;
@@ -86,20 +86,20 @@ main {
   display: flex;
   flex-direction: column;
 } /* the clip margin: a block that ends at the bottom edge keeps its shadow and focus ring (the card's 18px padding holds them) */
-.panel > .ek {
+.panel > .extra {
   margin-top: -10px;
   flex-grow: 2;
 } /* .panel gap: an empty extra must not stretch the card; extra share for the event list */
-.ek > * {
+.extra > * {
   flex: none;
   margin-top: 14px;
 }
-.ek > :empty,
-.ek > [hidden],
-.kirp > [hidden] {
+.extra > :empty,
+.extra > [hidden],
+.clipped > [hidden] {
   display: none !important;
 }
-:is(.uygSon, .ek) h3 {
+:is(.appRecent, .extra) h3 {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -108,20 +108,20 @@ main {
   color: var(--mu);
   margin: 0 0 8px;
 }
-.cizgi {
+.meter {
   height: 6px;
   border-radius: 3px;
   box-shadow: var(--in);
   position: relative;
   overflow: hidden;
 }
-.cizgi > i {
+.meter > i {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 3px;
   background: var(--accent);
 }
-.ekSat {
+.splitRow {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -130,7 +130,7 @@ main {
   margin-top: 5px;
   white-space: nowrap;
 }
-.ekSat > * {
+.splitRow > * {
   overflow: hidden;
   text-overflow: ellipsis;
 }

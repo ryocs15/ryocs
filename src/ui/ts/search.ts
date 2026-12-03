@@ -296,7 +296,7 @@ export function drawSearch() {
   searchHits = g.flatMap((x) => x[1]);
   searchIndex = Math.min(searchIndex, Math.max(0, searchHits.length - 1));
   let n = 0;
-  box.classList.toggle('gelis', q !== (drawSearch as DrawSearchEx).q || (box.hidden as boolean));
+  box.classList.toggle('arriving', q !== (drawSearch as DrawSearchEx).q || (box.hidden as boolean));
   (drawSearch as DrawSearchEx).q = q; // results come in one after another on a new search; not while selecting with ↑/↓
   box.innerHTML =
     (g.length
@@ -314,7 +314,7 @@ export function drawSearch() {
           .join('')
       : `<p class="m" style="padding:6px 10px">${L('No results for “')}${esc(q)}${L('”.</p>')}`) +
     L(
-      '<div class="ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>',
+      '<div class="hint"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>',
     );
   const r = $('#search').getBoundingClientRect();
   box.style.top = r.bottom + 8 + 'px';

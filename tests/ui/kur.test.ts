@@ -10,7 +10,7 @@ R.set({ rates: R.parseTcmb(xml('19.11.2026'), 3110.35, 40) });
 R.rates.dun = dun.k;
 R.set({ ratesError: false });
 const satir = () =>
-  [...document.querySelectorAll('#rates .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
+  [...document.querySelectorAll('#rates .rateRow')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
 esit('JPY per unit', R.rates.k.JPY.s, 0.26);
 R.drawRates();
 esit('default: dollar, euro, gold', satir().length, 3);
@@ -38,7 +38,7 @@ R.S.settings.goldUnit = 'ounce';
 R.S.settings.silverRow = true;
 R.S.settings.rateType = '';
 R.drawRates();
-dogru('no change arrow', !q('#rates .kurD'));
+dogru('no change arrow', !q('#rates .rateDiff'));
 dogru(
   'ounce gold and silver',
   satir()[1].includes('₺124.725,04') && satir()[2].startsWith('Gümüş') && satir()[2].includes('₺1.604,00'),
@@ -47,8 +47,8 @@ dogru(
 R.cardSettings('kur');
 dogru(
   'settings window',
-  ['currencies', 'rateType', 'goldUnit', 'silverRow', 'rateChange'].every((k) => q(`.ic [data-a="${k}"]`)) &&
-    !!q('.ic [data-g="altin"]'),
+  ['currencies', 'rateType', 'goldUnit', 'silverRow', 'rateChange'].every((k) => q(`.inner [data-a="${k}"]`)) &&
+    !!q('.inner [data-g="altin"]'),
 );
 // codes TCMB lacks come from world rates per dollar; the feed's own value wins; bad entries are ignored
 R.set({

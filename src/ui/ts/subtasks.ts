@@ -62,11 +62,11 @@ export function subtaskMenu(x: number, y: number, i: number, j: number) {
           save();
         };
         if (el && K.dataset.anim !== 'off') {
-          el.classList.add('cik');
+          el.classList.add('leaving');
           setTimeout(finish, animMs(250));
         } else finish();
       },
-      'teh',
+      'danger',
     ],
   ]);
 }

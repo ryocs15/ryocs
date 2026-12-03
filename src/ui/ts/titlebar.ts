@@ -76,7 +76,7 @@ export function initTitlebar() {
     (e) => {
       const y = edgeDirection(e),
         h = document.documentElement;
-      h.classList.toggle('kenar', !!y);
+      h.classList.toggle('edge', !!y);
       if (y) h.style.setProperty('--cursor', CURSORS[y]);
     },
     { passive: true },

@@ -25,16 +25,16 @@ esit('three subtasks, blanks dropped', R.S.todos[0].subtasks, [
 ]);
 esit(
   'shown under the task',
-  [...q('#todos').querySelectorAll('[data-ar="0"] .altO span')].map((s) => s.textContent),
+  [...q('#todos').querySelectorAll('[data-ar="0"] .subRow span')].map((s) => s.textContent),
   ['Kutular', 'Nakliye', 'Adres değişikliği'],
 );
-esit('counter', q('#todos [data-r="0"] .altSay').textContent, '0/3');
+esit('counter', q('#todos [data-r="0"] .subCount').textContent, '0/3');
 q('#todos [data-ai="0:1"]').click();
 esit(
   'ticked',
   [
     R.S.todos[0].subtasks[1].done,
-    q('#todos [data-r="0"] .altSay').textContent,
+    q('#todos [data-r="0"] .subCount').textContent,
     q('#todos [data-ai="0:1"]').getAttribute('aria-checked'),
   ],
   [true, '1/3', 'true'],

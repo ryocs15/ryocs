@@ -34,12 +34,12 @@ export async function recoverData(m: string) {
   const y = await api('/api/backups/list?openable=1'),
     l = y.status === 'ok' ? y.data : []; // only backups that open here (after a Windows reinstall none do)
   const d = openWindow(
-    `<div class="ic" id="recover"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
+    `<div class="inner" id="recover"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
       (l.length
         ? `<label>${L('Restore from backup')}<select class="in" id="recoverPick">${l.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('')}</select></label>`
         : `<p class="m">${L('No backup opens in this Windows account. If you have an exported file, import it.')}</p>`) +
       `<div class="db"><button class="btn" data-k="klasor">${L('Open folder')}</button><button class="btn" data-k="ice">${L('Import a file')}</button>` +
-      (l.length ? `<button class="btn ana" data-k="yedek">${L('Restore')}</button>` : '') +
+      (l.length ? `<button class="btn primary" data-k="yedek">${L('Restore')}</button>` : '') +
       '</div></div>',
   );
   d.onclick = (e) => {
@@ -81,8 +81,8 @@ export async function loadData() {
   // let the splash animation finish (at least ~1.7 s), then it fades while the panel entrance plays
   setTimeout(
     () => {
-      K.classList.add('hazir');
-      $('#splash')!.classList.add('bitti');
+      K.classList.add('ready');
+      $('#splash')!.classList.add('finished');
       setTimeout(() => $('#splash')!.remove(), 600);
       if (S && setting('name') === undefined && !locked) askName();
       else if (S && !locked) {
@@ -110,14 +110,14 @@ export function showTour() {
   S.settings.tipsShown = 1;
   save();
   openWindow(
-    `<div class="ic"><h1>${L('A few tips')}</h1><ul class="tur">${[
+    `<div class="inner"><h1>${L('A few tips')}</h1><ul class="tips">${[
       L('Drag a card by its title to move it; drag the gap between cards to resize them.'),
       L('Press Ctrl+F to search apps, tasks, notes, events and commands.'),
       L('Right-click an empty spot on a card to open its settings.'),
       L('Connect Google Calendar, Gmail and Spotify in Settings → Accounts.'),
     ]
       .map((t) => `<li>${t}</li>`)
-      .join('')}</ul><div class="db"><button class="btn ana" data-kapat>${L('Got it')}</button></div></div>`,
+      .join('')}</ul><div class="db"><button class="btn primary" data-kapat>${L('Got it')}</button></div></div>`,
   );
   $('#ask [data-kapat]')!.focus();
 }
@@ -133,7 +133,7 @@ export async function askName() {
 }
 export async function refreshAll() {
   const b = $('#refresh');
-  b.classList.add('don');
+  b.classList.add('spin');
   applyClipboard();
   drawSystem();
   applyScreenTime();
@@ -146,7 +146,7 @@ export async function refreshAll() {
     loadRates(),
     loadMail(),
   ]);
-  b.classList.remove('don');
+  b.classList.remove('spin');
   showSummary();
   setLastUpdated(Date.now());
   setTopbarLast('');

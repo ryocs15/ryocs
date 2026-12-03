@@ -68,13 +68,13 @@ export function eventDetails(i: number) {
       ? ''
       : e.recurringEventId
         ? L(
-            '<button class="btn tehb" data-sil="tek">Delete only this</button><button class="btn tehb" data-sil="seri">Delete all repeats</button>',
+            '<button class="btn dangerBtn" data-sil="tek">Delete only this</button><button class="btn dangerBtn" data-sil="seri">Delete all repeats</button>',
           )
-        : L('<button class="btn tehb" data-sil="tek">Delete</button>');
+        : L('<button class="btn dangerBtn" data-sil="tek">Delete</button>');
   const d =
-    openWindow(`<div class="ic"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
-    <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="aciklama">${esc(description.trim())}</div>` : ''}
-    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eMap">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
+    openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
+    <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ''}
+    <div class="db">${meet ? `<button class="btn primary" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eMap">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
   d.querySelector<HTMLElement>('#eStyle')!.onclick = () => editEventStyle(e);
   d.querySelector('#eEdit')?.addEventListener('click', () => editEvent(e));

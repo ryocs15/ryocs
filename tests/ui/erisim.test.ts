@@ -77,7 +77,7 @@ for (const k of Object.keys(R.CARD_NAMES)) {
 }
 R.openSettings();
 await bek(300);
-for (const b of document.querySelectorAll('.ayNav [data-b]')) {
+for (const b of document.querySelectorAll('.settingsNav [data-b]')) {
   b.click();
   await bek(60);
   tara('settings ' + b.dataset.b);

@@ -12,7 +12,7 @@ dogru(
 );
 dogru(
   'no English left in the settings labels',
-  ![...document.querySelectorAll('#settings .ayNav button')].some((b) =>
+  ![...document.querySelectorAll('#settings .settingsNav button')].some((b) =>
     /^(Profile|Appearance|Notifications|Privacy and security)$/.test(b.textContent.trim()),
   ),
 );

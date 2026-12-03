@@ -162,7 +162,7 @@ export function drawGrid() {
     g = $('#grid');
   for (const b of $('#calView').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === calendarView);
-  g.classList.toggle('hafta', calendarView === 'week');
+  g.classList.toggle('weekView', calendarView === 'week');
   if (calendarView === 'week') {
     g.innerHTML = weekdayNames()
       .map((dayName, k) => {
@@ -170,12 +170,12 @@ export function drawGrid() {
         d.setDate(d.getDate() + k);
         const t = dayStr(d);
         return (
-          `<div class="hg"><button data-t="${t}" class="${t === today ? 'today ' : ''}${t === selected ? 'sec' : ''}" aria-label="${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}"><i>${dayName}</i><b>${d.getDate()}</b></button>` +
+          `<div class="weekDay"><button data-t="${t}" class="${t === today ? 'today ' : ''}${t === selected ? 'sel' : ''}" aria-label="${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}"><i>${dayName}</i><b>${d.getDate()}</b></button>` +
           events
             .map((e, i) =>
               !eventOnDay(e, t)
                 ? ''
-                : `<button class="ec" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(eventName(e))}">${e.start.dateTime ? formatTime(eventStart(e)) + ' ' : ''}${esc(eventName(e))}</button>`,
+                : `<button class="eventChip" data-e="${i}" style="--c:${esc(eventColor(e))}" title="${esc(eventName(e))}">${e.start.dateTime ? formatTime(eventStart(e)) + ' ' : ''}${esc(eventName(e))}</button>`,
             )
             .join('') +
           '</div>'
@@ -203,14 +203,14 @@ export function drawGrid() {
     const singleDay = dayEvents.filter(([e]) => eventDays(e).length === 1),
       band = dayEvents.find(([e]) => eventDays(e).length > 1)?.[0];
     const dots = singleDay.length
-      ? '<span class="nk">' +
+      ? '<span class="dayDots">' +
         [...new Set(singleDay.map(([e]) => eventColor(e)))]
           .slice(0, 3)
           .map((c) => `<span style="--c:${c}"></span>`)
           .join('') +
         '</span>'
       : '';
-    let cls = (t === today ? 'today ' : '') + (t === selected ? 'sec ' : '') + (dayEvents.length ? 'ev ' : ''),
+    let cls = (t === today ? 'today ' : '') + (t === selected ? 'sel ' : '') + (dayEvents.length ? 'hasEvent ' : ''),
       style = '',
       label = '';
     if (band) {
@@ -218,14 +218,14 @@ export function drawGrid() {
         bandStart = g[0] === t,
         bandEnd = g.at(-1) === t;
       cls +=
-        'bant ' +
-        (bandStart ? 'bb ' : '') +
-        (bandEnd ? 'bs ' : '') +
-        (col === 0 ? 'sb ' : '') +
+        'band ' +
+        (bandStart ? 'bandStart ' : '') +
+        (bandEnd ? 'bandEnd ' : '') +
+        (col === 0 ? 'rowStart ' : '') +
         (col === 6 ? 'ss' : '');
       style = ` style="--bc:${eventColor(band)}"`;
       if (!singleDay.length && (bandStart || bandEnd) && g.length > 1) {
-        cls += ' et';
+        cls += ' bandLabel';
         label = bandStart ? L('<b data-k="start">starts</b>') : L('<b data-k="end">ends</b>');
       } // ends of the period
     }
@@ -280,12 +280,12 @@ export async function loadCalendar(force?: boolean) {
     if (c) drawCalendar(c.r, start, end);
     else {
       drawGrid();
-      $('#dayEvents').classList.add('yukleniyor');
+      $('#dayEvents').classList.add('busy');
     }
   }
   const r = await fetchCalendar(start, end, force);
   if (calendarView + viewRange().start.getTime() !== request) return; // the view changed in the meantime
-  $('#dayEvents').classList.remove('yukleniyor');
+  $('#dayEvents').classList.remove('busy');
   if (r.stale) {
     if (!calendarWarned) toast(L('Internet is slow or offline: showing the last known calendar'));
     calendarWarned = true;
@@ -329,7 +329,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
     L('Important date</button></h2>') +
     (missingPermission
       ? L(
-          '<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService(\'google\')">Update</button></div>',
+          '<div class="notice"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService(\'google\')">Update</button></div>',
         )
       : '') +
     '<div id="events"></div>' +
@@ -363,9 +363,9 @@ export function goMonth(n: number, target?: Date | string | number) {
     direction = Math.sign(viewRange().start.getTime() - old);
   if (direction) {
     g.style.setProperty('--dx', direction * 16 + 'px');
-    g.classList.remove('kay');
+    g.classList.remove('slideIn');
     void g.offsetWidth;
-    g.classList.add('kay');
+    g.classList.add('slideIn');
   }
   return loadCalendar();
 }

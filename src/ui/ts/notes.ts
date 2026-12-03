@@ -14,10 +14,10 @@ export function drawNotes() {
     S.noteList
       .map(
         (n, i) =>
-          `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.name)}${L(' (double-click: rename)">')}${esc(n.name)}</button>`,
+          `<button class="tab" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.name)}${L(' (double-click: rename)">')}${esc(n.name)}</button>`,
       )
       .join('') +
-    `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.plus)}</button>`;
+    `<button class="tab" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.plus)}</button>`;
   $('#note').value = S.noteList[S.activeNote].text;
   drawNoteCount();
   drawNoteList();
@@ -153,7 +153,7 @@ export const noteMenu = (x: number, y: number, i: number) => {
               save();
             });
           },
-          'teh',
+          'danger',
         ]
       : 0,
     null,

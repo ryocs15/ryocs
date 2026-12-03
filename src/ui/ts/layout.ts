@@ -5,7 +5,7 @@ import { setting, S, save } from './state';
 import { withSlide, cardDrag } from './drag';
 
 // ===== Card layout: every card can be grabbed by its title and dragged elsewhere; sizes adjust by themselves
-export const COLUMNS: Record<string, string> = { left: '.left', middle: '.orta', right: '.sag' };
+export const COLUMNS: Record<string, string> = { left: '.left', middle: '.middle', right: '.rightCol' };
 export const DEFAULT_LAYOUT: Record<string, string[]> = {
   left: ['saat', 'takvim'],
   middle: ['uygulamalar', 'gorevler', 'notlar', 'haber'],
@@ -14,7 +14,7 @@ export const DEFAULT_LAYOUT: Record<string, string[]> = {
 export const GROWING = new Set(['takvim', 'gorevler', 'notlar', 'spotify', 'odak', 'haber', 'pano', 'mail']); // cards whose content scrolls or is centred
 export const WIDE = new Set(['uygulamalar', 'takvim']); // a row of its own in the middle
 export const cardName = (el: HTMLElement): string =>
-  (el.classList.contains('tasinan') || el.hidden ? undefined : el.dataset.kart || el.dataset.yer) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
+  (el.classList.contains('dragged') || el.hidden ? undefined : el.dataset.kart || el.dataset.yer) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
 export function getLayout() {
   const y = setting('layout') as Record<string, unknown> | undefined,
     seen = new Set<string>(),
@@ -98,7 +98,7 @@ export function applyMiddleRatio() {
 }
 // Drag-resizing: the gap between two stacked/side-by-side cards and the gap between columns are handles.
 export const grows = (e: HTMLElement) =>
-  e.classList.contains('buyur') || (e.parentElement === $(COLUMNS.middle) && isGrowing(cardName(e)));
+  e.classList.contains('grow') || (e.parentElement === $(COLUMNS.middle) && isGrowing(cardName(e)));
 export interface Gap {
   side?: string;
   pairs?: HTMLElement[];
@@ -184,7 +184,7 @@ export function endSizeDrag(cancel?: boolean) {
   const b = sizeDrag,
     [oldWeights, oldWidths, oldRatios, oldMins] = JSON.parse(b.before);
   sizeDrag = null;
-  K.classList.remove('boyutlaniyor');
+  K.classList.remove('resizing');
   const restore = () => {
     oldWeights ? (S.settings.cardWeights = oldWeights) : delete S.settings.cardWeights;
     oldWidths ? (S.settings.columnWidths = oldWidths) : delete S.settings.columnWidths;
@@ -217,7 +217,7 @@ export function sizeCards() {
       anyGrowing = l.some((e) => isGrowing(cardName(e)));
     l.forEach((e, i) => {
       const b = !byContent && (anyGrowing ? isGrowing(cardName(e)) : i === l.length - 1);
-      e.classList.toggle('buyur', b);
+      e.classList.toggle('grow', b);
       e.style.flexGrow = b ? (sizeWeight(cardName(e)) as unknown as string) : '';
     });
   }
@@ -230,17 +230,17 @@ export function sizeCards() {
     rows: HTMLElement[][] = [];
   let half: HTMLElement[] = [];
   const closeHalf = () => {
-    if (half.length === 1) half[0].classList.add('tam');
+    if (half.length === 1) half[0].classList.add('whole');
     if (half.length) rows.push(half);
     half = [];
   };
   const narrow = o.clientWidth < 560; // if a half cell is narrower than 260 px, weather/tasks overflow: all full rows
   for (const e of l) {
-    e.classList.remove('tam', 'buyur');
+    e.classList.remove('whole', 'grow');
     e.style.gridColumn = e.style.marginLeft = e.style.marginRight = '';
     if (narrow || WIDE.has(cardName(e))) {
       closeHalf();
-      e.classList.add('tam');
+      e.classList.add('whole');
       rows.push([e]);
     } else {
       half.push(e);
@@ -259,7 +259,7 @@ export function sizeCards() {
     applyMiddleRatio();
     return applyColumns();
   }
-  if (!anyGrowing) rows.at(-1)?.forEach((e) => e.classList.add('buyur')); // if nothing grows, the last row fills the space
+  if (!anyGrowing) rows.at(-1)?.forEach((e) => e.classList.add('grow')); // if nothing grows, the last row fills the space
   const rowWeight = (s: HTMLElement[]) =>
     Math.max(...s.filter((e) => !anyGrowing || isGrowing(cardName(e))).map((e) => sizeWeight(cardName(e)))); // row weight: the largest of its growing cards
   o.style.gridTemplateRows = rows
@@ -329,7 +329,7 @@ export function initLayout() {
             ? { width: $(COLUMNS[b.side])!.getBoundingClientRect().width - 12 }
             : { hU: heightOf(b.upper!), hA: heightOf(b.lower!), top: weightOf(b.upper!) + weightOf(b.lower!) }),
       };
-      K.classList.add('boyutlaniyor');
+      K.classList.add('resizing');
     });
   }
   addEventListener('pointermove', (e) => {

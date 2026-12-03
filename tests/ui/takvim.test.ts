@@ -105,7 +105,7 @@ esit(
     };
   R.S.settings.hiddenCalendars = [];
   R.drawCalendar(cizili, bas, son);
-  RT.dogru('old permission: update offered', !!q('#dayEvents .bilgi'));
+  RT.dogru('old permission: update offered', !!q('#dayEvents .notice'));
   R.eventDetails(0);
   RT.dogru('event: calendar name, no editing', q('#ask').textContent.includes('Okul') && !q('#ask #eEdit'));
   R.closeDialog(q('#ask'));

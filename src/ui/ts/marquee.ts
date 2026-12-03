@@ -7,7 +7,7 @@ export const isCut = (x: HTMLElement) =>
 export function startMarquee(e: Pick<Event, 'target'>) {
   const t = e.target as HTMLElement;
   if (t.nodeType !== 1 || movingText?.holder.contains(t)) return;
-  const rowEl = t.closest<HTMLElement>('button,[role=button],[role=option],.row,li,a,h2,label,.cip'),
+  const rowEl = t.closest<HTMLElement>('button,[role=button],[role=option],.row,li,a,h2,label,.chip'),
     holder = rowEl || t;
   let el: HTMLElement | null | undefined = null;
   for (let x: HTMLElement | null = t; x && x !== holder.parentElement; x = x.parentElement)

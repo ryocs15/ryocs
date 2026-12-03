@@ -111,7 +111,7 @@ export async function drawSettings() {
   $('#setMail').innerHTML = accounts
     .map((h: { type?: string; email: string; status: string }) => {
       const kind = h.type === 'microsoft' ? 'microsoft' : 'gmail';
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailColor(h.email)}" aria-label="${L('Colour: ')}${esc(h.email)}" title="${L('Change its colour')}"></button>${esc(h.email)}<small>${kind === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${kind}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L('Remove')}</button></div></div>`;
+      return `<div class="setRow nested"><span><button class="colorDot" data-pr="${esc(h.email)}" style="--c:${mailColor(h.email)}" aria-label="${L('Colour: ')}${esc(h.email)}" title="${L('Change its colour')}"></button>${esc(h.email)}<small>${kind === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${kind}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L('Remove')}</button></div></div>`;
     })
     .join('');
   // Outlook is hidden until set up: Microsoft no longer lets a personal account register an app without an Azure directory
@@ -130,24 +130,24 @@ export function drawCalendarSettings() {
   $('#setCalendars').innerHTML = calendars
     .map(
       (t) =>
-        `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!hiddenCalendars().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`,
+        `<div class="setRow"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!hiddenCalendars().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`,
     )
     .join('');
 }
 // Settings categories: one category at a time; the last one opened is remembered. ↑/↓ moves between categories.
 export function settingsTab(b: string) {
-  if (!$(`.ayNav [data-b="${b}"]`)) b = 'profil';
+  if (!$(`.settingsNav [data-b="${b}"]`)) b = 'profil';
   $('#settingsSearch').value = '';
-  for (const x of document.querySelectorAll('#settings .araGizli')) x.classList.remove('araGizli');
-  for (const x of document.querySelectorAll('.ayBol.ayBulundu')) x.classList.remove('ayBulundu'); // a category click ends the search
-  for (const t of document.querySelectorAll<HTMLElement>('.ayNav [data-b]')) {
+  for (const x of document.querySelectorAll('#settings .searchHidden')) x.classList.remove('searchHidden');
+  for (const x of document.querySelectorAll('.settingsPart.settingsFound')) x.classList.remove('settingsFound'); // a category click ends the search
+  for (const t of document.querySelectorAll<HTMLElement>('.settingsNav [data-b]')) {
     const s = t.dataset.b === b;
     t.setAttribute('aria-selected', s);
     t.tabIndex = s ? 0 : -1;
   }
-  for (const s of document.querySelectorAll<HTMLElement>('.ayBol')) s.hidden = s.dataset.b !== b;
-  $('#settingsHead').textContent = $(`.ayNav [data-b="${b}"]`)!.textContent;
-  $('.ayIc')!.scrollTop = 0;
+  for (const s of document.querySelectorAll<HTMLElement>('.settingsPart')) s.hidden = s.dataset.b !== b;
+  $('#settingsHead').textContent = $(`.settingsNav [data-b="${b}"]`)!.textContent;
+  $('.settingsBody')!.scrollTop = 0;
   try {
     localStorage[STORAGE.settingsTab] = b;
   } catch {}
@@ -171,7 +171,7 @@ export function drawThemes() {
   const auto = ['auto', 'sun'].includes(S.theme!),
     now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
-    `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.theme || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
+    `<button class="themeCard" data-t="${v}" aria-pressed="${!auto && (S.theme || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
   $('#setThemeBase').innerHTML = themeList((v) => BASE_THEMES.includes(v))
     .map(k)
     .join('');
@@ -209,12 +209,12 @@ export function drawAccents() {
   const v = setting('accent') || '',
     custom = !!v && !PALETTE.includes(v);
   $('#setAccent').innerHTML =
-    `<button class="renkB tema" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
+    `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
     PALETTE.map(
       (c) =>
-        `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,
+        `<button class="swatch" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,
     ).join('') +
-    `<label class="renkB ozel" style="--c:${custom ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
+    `<label class="swatch custom" style="--c:${custom ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
 }
 export const pickAccent = (c: string) => {
   S.settings.accent = c;
@@ -237,20 +237,20 @@ export function initSettings() {
     if (c) drawCalendar(c.r, a.start, a.end);
     else loadCalendar();
   };
-  $('.ayNav')!.onclick = (e) => {
+  $('.settingsNav')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-b]');
     if (b) settingsTab(b.dataset.b!);
   };
-  $('.ayNav')!.onkeydown = (e) => {
+  $('.settingsNav')!.onkeydown = (e) => {
     if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
-    const l = [...document.querySelectorAll<HTMLElement>('.ayNav [data-b]')],
+    const l = [...document.querySelectorAll<HTMLElement>('.settingsNav [data-b]')],
       i = l.indexOf(document.activeElement as HTMLElement),
       n = l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length];
     settingsTab(n.dataset.b!);
     n.focus();
   };
-  // Search across all categories: rows (.ar) whose text matches stay, sections without a match are hidden
+  // Search across all categories: rows (.setRow) whose text matches stay, sections without a match are hidden
   $('#settingsSearch').oninput = (e) => {
     const q = fold((e.target as HTMLInputElement).value.trim());
     if (!q) {
@@ -261,21 +261,21 @@ export function initSettings() {
       return settingsTab(k || 'profil');
     }
     let n = 0;
-    for (const s of document.querySelectorAll<HTMLElement>('.ayBol')) {
+    for (const s of document.querySelectorAll<HTMLElement>('.settingsPart')) {
       let v = 0;
-      for (const r of s.querySelectorAll('.ar')) {
+      for (const r of s.querySelectorAll('.setRow')) {
         const ok = fold(r.textContent).includes(q);
-        r.classList.toggle('araGizli', !ok);
+        r.classList.toggle('searchHidden', !ok);
         v += ok as unknown as number;
       }
       s.hidden = !v;
       n += v;
-      s.classList.add('ayBulundu');
-      s.dataset.ad = $(`.ayNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || '';
+      s.classList.add('settingsFound');
+      s.dataset.ad = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || '';
     } // headings and help texts give way to the category name
-    for (const t of document.querySelectorAll('.ayNav [data-b]')) t.setAttribute('aria-selected', 'false');
+    for (const t of document.querySelectorAll('.settingsNav [data-b]')) t.setAttribute('aria-selected', 'false');
     $('#settingsHead').textContent = n ? L('Search results') : L('No results');
-    $('.ayIc')!.scrollTop = 0;
+    $('.settingsBody')!.scrollTop = 0;
   };
   $('#settingsBtn').onclick = openSettings;
   {

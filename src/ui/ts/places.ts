@@ -110,7 +110,7 @@ export async function pickFromLists() {
   const sortByName = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.name.localeCompare(b.name, LOC)),
     savedCountry = setting('placeCountry') || 'TR';
   const d: DialogEl = openWindow(
-    `<form class="ic"><h1>${L('Pick from list')}</h1>` +
+    `<form class="inner"><h1>${L('Pick from list')}</h1>` +
       [
         ['u', L('Country')],
         ['i', L('Province')],
@@ -118,7 +118,7 @@ export async function pickFromLists() {
       ]
         .map(([n, name]) => `<label>${name}<select class="in" name="${n}"></select></label>`)
         .join('') +
-      `<div class="db"><button class="btn" type="button" data-kapat>${L('Cancel')}</button><button class="btn ana">${L('Choose')}</button></div></form>`,
+      `<div class="db"><button class="btn" type="button" data-kapat>${L('Cancel')}</button><button class="btn primary">${L('Choose')}</button></div></form>`,
     false,
     $('#ask2'),
   );

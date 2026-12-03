@@ -98,10 +98,10 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
   // total daily limit (minutes): orange from 75%, red from 90%, a red card edge once passed; counts what the card counts, so hidden programs stay out of it
   const totalLimit = +setting('screenTimeLimit')! > 0 ? +setting('screenTimeLimit')! * 60 : 0,
     todayTotal = week[6].t,
-    state = !totalLimit ? '' : todayTotal >= totalLimit * 0.9 ? 'asti' : todayTotal >= totalLimit * 0.75 ? 'yakin' : '',
+    state = !totalLimit ? '' : todayTotal >= totalLimit * 0.9 ? 'over' : todayTotal >= totalLimit * 0.75 ? 'near' : '',
     reached = totalLimit && todayTotal >= totalLimit;
   warnScreenTime(sumDay(screenData!.today), limits, totalLimit && todayTotal);
-  $('[data-kart=ekran]')!.classList.toggle('ekAsti', !!reached);
+  $('[data-kart=ekran]')!.classList.toggle('scrOver', !!reached);
   // a clicked bar shows that day; today when nothing is picked or the picked day left the last 7
   const shown = week.find((x) => x.g === screenDay) || week[6];
   if (shown === week[6]) screenDay = null;
@@ -114,33 +114,33 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
     diff = total - average;
   setHtml(
     '#screenTime',
-    `<div class="ekTop${reached && !screenDay ? ' asti' : ''}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.long) : L('today')}</small></div>` +
+    `<div class="scrTotal${reached && !screenDay ? ' over' : ''}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.long) : L('today')}</small></div>` +
       (totalLimit && !screenDay
-        ? `<div class="ekSn ${state}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * todayTotal) / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(' · limit reached') : ''}</small></div>`
+        ? `<div class="scrApp ${state}" title="${L('Daily total limit')}"><div class="meter"><i style="width:${Math.min(100, (100 * todayTotal) / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(' · limit reached') : ''}</small></div>`
         : '') +
       (l.length
         ? l
             .slice(0, 6)
             .map(([p, s]) => {
               const min = +limits[p] > 0 ? +limits[p] : 0;
-              return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${screenDuration(s)}${min ? ' / ' + durationText(min * 6e4) : ''}</small></div><div class="cizgi${min && s >= min * 60 ? ' dolu' : ''}"><i style="width:${(100 * s) / max}%"></i></div></div>`;
+              return `<div data-e="${esc(p)}" tabindex="0"><div class="sysRow"><span>${esc(p)}</span><small>${screenDuration(s)}${min ? ' / ' + durationText(min * 6e4) : ''}</small></div><div class="meter${min && s >= min * 60 ? ' full' : ''}"><i style="width:${(100 * s) / max}%"></i></div></div>`;
             })
             .join('')
         : screenDay
           ? L('<p class="m">Nothing measured that day.</p>')
           : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) +
-      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? 'bu' : ''}" aria-pressed="${g === shown}" style="height:${Math.max(6, (100 * g.t) / maxDay)}%" title="${g.name}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.long)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
+      `<div class="scrWeekBox"><div class="scrWeek" role="group" aria-label="${L('Last 7 days')}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? 'current' : ''}" aria-pressed="${g === shown}" style="height:${Math.max(6, (100 * g.t) / maxDay)}%" title="${g.name}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.long)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
       (average
-        ? `<small class="ekOrt">${L('Daily avg. ') + screenDuration(average)}${total && Math.abs(diff) >= 60 ? ' · ' + (diff > 0 ? Lf('{0} above average', screenDuration(diff)) : Lf('{0} below average', screenDuration(-diff))) : ''}</small>`
+        ? `<small class="scrAverage">${L('Daily avg. ') + screenDuration(average)}${total && Math.abs(diff) >= 60 ? ' · ' + (diff > 0 ? Lf('{0} above average', screenDuration(diff)) : Lf('{0} below average', screenDuration(-diff))) : ''}</small>`
         : '') +
       '</div>',
   );
-  $('#screenTime .ekHafta')!.onclick = (e) => {
+  $('#screenTime .scrWeek')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-g]');
     if (b) {
       screenDay = b.dataset.g === screenDay || b.dataset.g === screenData!.today ? null : b.dataset.g;
       drawScreenTime();
-      playTransition('#screenTime :is(.ekTop,[data-e],p.m)');
+      playTransition('#screenTime :is(.scrTotal,[data-e],p.m)');
     }
   };
 }

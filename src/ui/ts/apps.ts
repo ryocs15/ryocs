@@ -18,11 +18,11 @@ export function drawApps() {
     ? l
         .map(
           (u, i) =>
-            `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.name)}${i < 9 ? ` (Alt+${i + 1})` : ''}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.name)}</span></button>`,
+            `<button class="appBtn" data-u="${i}" draggable="true" title="${esc(u.name)}${i < 9 ? ` (Alt+${i + 1})` : ''}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.name)}</span></button>`,
         )
         .join('') +
-      `${L('<button class="uygB yeni" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}`
-    : `${L('<div class="uygBos"><p class="m">Add the apps and games you use most; open them with one click.</p><button class="btn ana" data-u="+">Add app</button></div>')}`;
+      `${L('<button class="appBtn isNew" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}`
+    : `${L('<div class="appEmpty"><p class="m">Add the apps and games you use most; open them with one click.</p><button class="btn primary" data-u="+">Add app</button></div>')}`;
   // Recently opened: only visible while the card fills empty space (CSS)
   const recent = l
     .map((u, i): [AppEntry, number] => [u, i])
@@ -36,7 +36,7 @@ export function drawApps() {
       .slice(0, 6),
     max = mostUsed[0]?.[0].opens || 1;
   $('#appRecent').innerHTML = l.length
-    ? L('<div class="uygBol"><div><h3>Recently opened</h3>') +
+    ? L('<div class="appPart"><div><h3>Recently opened</h3>') +
       (recent.length
         ? recent
             .map(
@@ -77,9 +77,9 @@ export const timeAgo = (t: number) => {
 export async function openApp(i: number, asAdmin?: boolean) {
   const u = S.apps[i];
   if (!u) return;
-  $(`#apps [data-u="${i}"]`)?.classList.remove('acil');
+  $(`#apps [data-u="${i}"]`)?.classList.remove('opening');
   void document.body.offsetWidth;
-  $(`#apps [data-u="${i}"]`)?.classList.add('acil');
+  $(`#apps [data-u="${i}"]`)?.classList.add('opening');
   const r = await api('/api/apps/open', { path: u.path, admin: !!asAdmin });
   // a moved or uninstalled app: removing it is offered right in the message
   if (r.status === 'ok') toast(u.name + L(' opening…'));
@@ -151,7 +151,7 @@ export const appMenu = (x: number, y: number, i: number) => {
           save();
         });
       },
-      'teh',
+      'danger',
     ],
     null,
     cardSubmenu('uygulamalar'),
@@ -160,7 +160,7 @@ export const appMenu = (x: number, y: number, i: number) => {
 // Add dialog: pick a desktop shortcut or find a file with Browse
 export async function addApps() {
   const d = openWindow(
-    `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="appPick"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="appOk" disabled>Add</button></div></div>')}`,
+    `${L('<div class="inner"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="pickList" id="appPick"><p class="m loading">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn primary" id="appOk" disabled>Add</button></div></div>')}`,
     true,
   );
   const known = new Set(S.apps.map((u) => u.path.toLocaleLowerCase(LOC))),
@@ -251,14 +251,14 @@ export function initApps() {
     draggedApp = +b.dataset.u!;
     e.dataTransfer!.effectAllowed = 'move';
     e.dataTransfer!.setData('text/plain', '');
-    b.classList.add('surukle');
+    b.classList.add('appDrag');
   });
   $('#apps').addEventListener('dragover', (e) => {
     const b = (e.target as Element).closest?.('[data-u]') as HTMLElement | null | undefined;
     if (draggedApp < 0 || !b || b.dataset.u === '+') return;
     e.preventDefault();
-    for (const x of $('#apps').querySelectorAll('.hedef')) x.classList.toggle('hedef', x === b);
-    b.classList.add('hedef');
+    for (const x of $('#apps').querySelectorAll('.appTarget')) x.classList.toggle('appTarget', x === b);
+    b.classList.add('appTarget');
   });
   $('#apps').addEventListener('drop', (e) => {
     const b = (e.target as Element).closest?.('[data-u]') as HTMLElement | null | undefined;
@@ -275,7 +275,7 @@ export function initApps() {
   });
   $('#apps').addEventListener('dragend', () => {
     draggedApp = -1;
-    for (const x of $('#apps').querySelectorAll('.surukle,.hedef')) x.classList.remove('surukle', 'hedef');
+    for (const x of $('#apps').querySelectorAll('.appDrag,.appTarget')) x.classList.remove('appDrag', 'appTarget');
   });
   // Alt+1…9: the first nine apps (while RYOCS has the focus, not while typing or in a dialog)
   addEventListener('keydown', (e) => {

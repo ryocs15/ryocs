@@ -10,7 +10,7 @@ R.set({
 });
 R.set({ ratesError: false });
 const satir = () =>
-  [...document.querySelectorAll('#rates .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
+  [...document.querySelectorAll('#rates .rateRow')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
 R.S.settings.currencies = 'USD, EUR, GBP, JPY';
 R.drawRates();
 esit('rows', satir().length, 4);

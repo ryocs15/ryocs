@@ -64,15 +64,15 @@ export function drawSpotify(r: Reply, error?: boolean | string) {
     ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || 'off', device: v.device?.name || '', url }
     : null;
   spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
-  $('[data-kart=spotify]')!.classList.toggle('calar', !!spPos?.on); // sound wave in the title
+  $('[data-kart=spotify]')!.classList.toggle('playing', !!spPos?.on); // sound wave in the title
   const h =
     (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') +
     `<div class="tr"><b${url ? ` data-u title="${L('Open in Spotify')}"` : ''}>${esc(it ? it.name : L('Nothing is playing right now'))}</b><span>${esc(error || (it ? subText : L('Open Spotify on a device')))}</span>` +
     (it
-      ? `<div class="ilerle" id="spSeek" role="slider" tabindex="0" aria-label="${L('Position in the track')}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div>` +
-        `<div class="spAlt"><small id="spTime"></small><button class="spCihaz" title="${L('Device, shuffle and repeat')}">${esc(spDeviceText())}</button></div>`
+      ? `<div class="seek" id="spSeek" role="slider" tabindex="0" aria-label="${L('Position in the track')}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div>` +
+        `<div class="spFoot"><small id="spTime"></small><button class="spDevice" title="${L('Device, shuffle and repeat')}">${esc(spDeviceText())}</button></div>`
       : '') +
-    `<div class="ctl">${playerButton('previous')}${playerButton(v && v.is_playing ? 'pause' : 'play')}${playerButton('next')}${it?.uri ? `<button class="rb spBegen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ''}</div></div>`;
+    `<div class="ctl">${playerButton('previous')}${playerButton(v && v.is_playing ? 'pause' : 'play')}${playerButton('next')}${it?.uri ? `<button class="rb spLike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ''}</div></div>`;
   if (h !== spLastHtml) el.innerHTML = spLastHtml = h; // do not touch if unchanged: the cover must not flicker
   if ((it?.id ?? null) !== queueTrackId) {
     queueTrackId = it?.id ?? null;
@@ -100,7 +100,7 @@ export async function drawQueue() {
       const l = (r.data?.queue || []).slice(0, 5);
       if (l.length)
         h =
-          L('<div class="spSira"><h3>Up next</h3>') +
+          L('<div class="spQueue"><h3>Up next</h3>') +
           l
             .map((t: any) => {
               const im = (t.album || t.show)?.images?.at(-1);
@@ -200,7 +200,7 @@ export let spBusy = false;
 // Like (save to Your Library): asked once per track, not every 5 s; null = not known yet (or no permission)
 export let spLiked: { uri: string | null; on: boolean | null } = { uri: null, on: null };
 export function drawLiked() {
-  const b = $('#sp .spBegen');
+  const b = $('#sp .spLike');
   if (!b) return;
   const on = !!spLiked.on;
   b.setAttribute('aria-pressed', on);
@@ -240,13 +240,13 @@ export async function toggleLiked() {
 // wiring, run once by main.ts at startup
 export function initSpotify() {
   $('#sp').onclick = async (e) => {
-    if ((e.target as Element).closest<HTMLElement>('.spBegen')) return toggleLiked();
+    if ((e.target as Element).closest<HTMLElement>('.spLike')) return toggleLiked();
     const progressBar = (e.target as Element).closest<HTMLElement>('#spSeek');
     if (progressBar && spPos) {
       const k = progressBar.getBoundingClientRect();
       return spSeek(((e.clientX - k.left) / k.width) * spPos.d);
     }
-    if ((e.target as Element).closest<HTMLElement>('.spCihaz')) {
+    if ((e.target as Element).closest<HTMLElement>('.spDevice')) {
       const k = (e.target as HTMLElement).getBoundingClientRect();
       return spMenu(k.left, k.bottom + 4);
     }
@@ -259,12 +259,12 @@ export function initSpotify() {
     const c = b.dataset.c;
     if (spPos && (c === 'play' || c === 'pause')) {
       spPos = { ...progressNow(), on: c === 'play' };
-      $('[data-kart=spotify]')!.classList.toggle('calar', c === 'play');
+      $('[data-kart=spotify]')!.classList.toggle('playing', c === 'play');
       b.dataset.c = c === 'play' ? 'pause' : 'play';
       b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
       b.querySelector('path')!.setAttribute('d', PLAYER_ICONS[b.dataset.c]);
       spLastHtml = '';
-    } else if (c === 'next' || c === 'previous') $('#sp .tr')?.classList.add('bekle');
+    } else if (c === 'next' || c === 'previous') $('#sp .tr')?.classList.add('waiting');
     for (const x of $('#sp').querySelectorAll<HTMLButtonElement>('[data-c]')) x.disabled = true;
     try {
       const r = await api('/api/spotify/' + c, {});

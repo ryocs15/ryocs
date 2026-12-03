@@ -54,7 +54,10 @@ export function drawLinks() {
   }
 }
 export const markOverflow = (l: HTMLElement) =>
-  l.classList.toggle('tasar', l.scrollWidth > l.clientWidth + 1 && l.scrollLeft + l.clientWidth < l.scrollWidth - 2);
+  l.classList.toggle(
+    'overflows',
+    l.scrollWidth > l.clientWidth + 1 && l.scrollLeft + l.clientWidth < l.scrollWidth - 2,
+  );
 // a ResizeObserver also catches a card resized by hand, not only the window
 export const overflowObserver = new ResizeObserver((l) => l.forEach((e) => markOverflow(e.target as HTMLElement)));
 export async function editLink(i: number) {
@@ -95,7 +98,7 @@ export const linkMenu = (x: number, y: number, i: number) =>
           save();
         });
       },
-      'teh',
+      'danger',
     ],
   ]);
 // Smooth scrolling: one mouse wheel step glides over a few frames instead of jumping at once.

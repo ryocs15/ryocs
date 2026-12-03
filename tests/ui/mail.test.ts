@@ -59,26 +59,26 @@ cevap = {
 await R.loadMail(true);
 esit(
   'list',
-  [...q('#mail').querySelectorAll('.hb')].map((b) => b.textContent),
+  [...q('#mail').querySelectorAll('.feedItem')].map((b) => b.textContent),
   ['Toplantı <b>notu</b>Ali Veli · 1 h ago', '(no subject)yalniz@ornek.com', 'Eskix@y'],
 );
 esit('unread badge', q('#mailCount').textContent, '42');
 esit(
   'read mail is not bold',
-  [...q('#mail').querySelectorAll('.hb')].map((b) => b.classList.contains('yeni')),
+  [...q('#mail').querySelectorAll('.feedItem')].map((b) => b.classList.contains('isNew')),
   [true, true, false],
 );
 dogru('subject is escaped', !q('#mail').innerHTML.includes('<b>notu'));
-q('#mail .hb').click();
+q('#mail .feedItem').click();
 esit('opens the thread', acilan, 'https://mail.google.com/mail/u/0/#inbox/18c2ab');
 await bek(50);
 esit(
   'click marks it read',
-  [okundu, q('#mail .hb').classList.contains('yeni'), q('#mailCount').textContent],
+  [okundu, q('#mail .feedItem').classList.contains('isNew'), q('#mailCount').textContent],
   [['a1'], false, '41'],
 );
 acilan = null;
-q('#mail .hb:nth-child(2)').click();
+q('#mail .feedItem:nth-child(2)').click();
 esit('bad thread id is not opened', [acilan, okundu.length], [null, 1]);
 okCevap = { status: 'no_permission' };
 R.mailMenu(10, 10, R.mailData.list[1]);
@@ -143,7 +143,7 @@ cevap = { status: 'İnternete bağlanılamadı' };
 await R.loadMail(true);
 esit(
   'error keeps the last list',
-  [q('#mail').querySelectorAll('.hb').length, q('#mailFoot').textContent.endsWith(' · could not refresh')],
+  [q('#mail').querySelectorAll('.feedItem').length, q('#mailFoot').textContent.endsWith(' · could not refresh')],
   [3, true],
 );
 cevap = { status: 'ok', data: { unread: 0, list: [] } };

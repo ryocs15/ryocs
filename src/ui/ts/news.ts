@@ -161,11 +161,11 @@ export async function loadNews(force?: boolean) {
       if (o) newsByCategory[k] = o;
     } catch {}
   if (newsByCategory[k]) drawNews();
-  else setHtml('#newsList', L('<p class="m yuk">Loading news…</p>'));
+  else setHtml('#newsList', L('<p class="m loading">Loading news…</p>'));
   if (!force && Date.now() - (newsTime[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
-  $('#newsRefresh').classList.add('don');
+  $('#newsRefresh').classList.add('spin');
   const r = await api('/api/news', { category: k });
-  $('#newsRefresh').classList.remove('don');
+  $('#newsRefresh').classList.remove('spin');
   if (k !== newsCategory()) return; // the category changed in the meantime
   const l = (
     r.status !== 'ok'
@@ -242,10 +242,10 @@ export function drawNews() {
         }
         const t = x.t ? new Date(x.t).getTime() : 0;
         return (
-          `<button class="hb${readNews.includes(x.l) ? ' okundu' : ''}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(', '))}">` +
-          (x.lg ? `<img class="hbLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : '') +
-          `<span><b>${seen.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + timeAgo(t) : ''}</small></span>` +
-          (x.g ? `<img class="hbGorsel" src="${esc(x.g)}" alt="" loading="lazy">` : '') +
+          `<button class="feedItem${readNews.includes(x.l) ? ' read' : ''}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(', '))}">` +
+          (x.lg ? `<img class="feedLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : '') +
+          `<span><b>${seen.has(y.l) ? '' : `<i class="feedDot" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + timeAgo(t) : ''}</small></span>` +
+          (x.g ? `<img class="feedImage" src="${esc(x.g)}" alt="" loading="lazy">` : '') +
           '</button>'
         );
       })
@@ -319,11 +319,11 @@ export function sourceItems(h: News): MenuEntry[] {
 export function savedNewsWindow() {
   const l = S.savedNews || [];
   const d = openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       (l
         .map(
           (x, i) =>
-            `<div class="ar"><span>${esc(x.title)}<small>${esc(x.source)}${x.source ? ' · ' : ''}${L('saved ')}${timeAgo(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Remove')}</button></div></div>`,
+            `<div class="setRow"><span>${esc(x.title)}<small>${esc(x.source)}${x.source ? ' · ' : ''}${L('saved ')}${timeAgo(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k dangerBtn" data-ks="${i}">${L('Remove')}</button></div></div>`,
         )
         .join('') || `<p class="m">${L('Nothing saved. Right-click a story → Save for later.')}</p>`) +
       '</div>',
@@ -408,7 +408,7 @@ export function initNews() {
       try {
         localStorage[STORAGE.readNews] = JSON.stringify(readNews);
       } catch {}
-      b!.classList.add('okundu');
+      b!.classList.add('read');
     }
   };
 }

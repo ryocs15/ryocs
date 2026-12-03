@@ -49,7 +49,7 @@ const Y = [
 await bek(300);
 
 // 1.1.14: the region stands next to the city in the card title, so a wrong town shows at a glance
-const adY = () => [q('.hvAd').firstChild?.textContent, q('.hvAd small')?.textContent ?? null, q('.hvAd').title];
+const adY = () => [q('.wxName').firstChild?.textContent, q('.wxName small')?.textContent ?? null, q('.wxName').title];
 esit('title: city and region', adY(), ['Köyceğiz', 'Muğla', 'Köyceğiz, Muğla']);
 {
   const b0 = R.weatherData.region;
@@ -79,7 +79,7 @@ esit('picker: saved with coordinates', R.S.settings.cities, [
 esit('picker: unknown city reported', q('#toast span').textContent, 'Could not add: Yokyer');
 esit(
   'card: city buttons',
-  [...document.querySelectorAll('#weather .hvSehir button')].map((b) => b.textContent),
+  [...document.querySelectorAll('#weather .chips button')].map((b) => b.textContent),
   ['Köyceğiz', 'Yeşilova', 'Ankara'],
 );
 const alan = R.extraCities().map(R.placeLabel).join(', ');
@@ -112,7 +112,7 @@ R.S.settings.cities = ['Ankara'];
 await R.loadOtherWeather(true);
 esit(
   'older save: name string still works',
-  [...document.querySelectorAll('#weather .hvSehir button')].map((b) => b.textContent),
+  [...document.querySelectorAll('#weather .chips button')].map((b) => b.textContent),
   ['Köyceğiz', 'Ankara'],
 );
 
@@ -136,18 +136,18 @@ const el = q('#weather'),
   h2 = el.querySelector('h2'),
   seg = el.querySelector('.seg'),
   ek = q('#weatherExtra'),
-  govde = el.querySelector('.havaGovde');
+  govde = el.querySelector('.weatherBody');
 let pop = 0;
 new MutationObserver((l) =>
   l.forEach((x) => {
     if ((x.target as any).classList?.contains('pop')) pop++;
   }),
 ).observe(el, { subtree: true, attributes: true, attributeFilter: ['class'] });
-el.querySelector('.hvSehir [data-hs="37.5,29.75"]').click();
+el.querySelector('.chips [data-hs="37.5,29.75"]').click();
 await bek(30);
 const kaydi = (a: any) => a.effect?.getKeyframes?.().some((k: any) => String(k.transform).includes('translateX'));
 dogru('switch: body slides in', govde.getAnimations().some(kaydi) && ek.getAnimations().some(kaydi));
-dogru('switch: no strip fade on top', !el.querySelector('.saatlik.degisti'));
+dogru('switch: no strip fade on top', !el.querySelector('.hourly.changed'));
 await bek(400);
 esit(
   'switch: same card parts',
@@ -155,15 +155,15 @@ esit(
     h2 === el.querySelector('h2'),
     seg === el.querySelector('.seg'),
     ek === q('#weatherExtra'),
-    govde === el.querySelector('.havaGovde'),
+    govde === el.querySelector('.weatherBody'),
   ],
   [true, true, true, true],
 );
 esit(
   'switch: title and pressed button',
   [
-    el.querySelector('.hvAd').firstChild.textContent,
-    [...el.querySelectorAll('.hvSehir button')].map((b) => b.getAttribute('aria-pressed')),
+    el.querySelector('.wxName').firstChild.textContent,
+    [...el.querySelectorAll('.chips button')].map((b) => b.getAttribute('aria-pressed')),
   ],
   ['Yeşilova', ['false', 'true']],
 );
@@ -175,7 +175,7 @@ dogru(
   !R.weatherCache['37.5,29.75'].v.daily?.sunrise?.[0] || q('#sunTimes span').title.endsWith(' · Yeşilova'),
 );
 const n0 = q('#daySummary').getAnimations().length; // headless: the timeline may not advance, so earlier fades can still be listed
-el.querySelector('.hvSehir [data-hs=""]').click();
+el.querySelector('.chips [data-hs=""]').click();
 await bek(30);
 const solma = q('#daySummary').getAnimations();
 esit('switch: top line fades only', [solma.length - n0, solma.some(kaydi)], [1, false]);
@@ -183,7 +183,7 @@ await bek(400);
 esit(
   'switch back',
   [
-    el.querySelector('.hvAd').firstChild.textContent,
+    el.querySelector('.wxName').firstChild.textContent,
     h2 === el.querySelector('h2'),
     q('#daySummary').textContent.includes('Köyceğiz '),
     q('#clockExtra h3')?.textContent.includes('Köyceğiz') ?? true,
@@ -212,10 +212,10 @@ istek.length = 0;
 const c2 = el.querySelector('[data-hs="38.2,36.2"]');
 c2.click();
 await bek(40);
-dogru('loading state', c2.classList.contains('yuk'));
+dogru('loading state', c2.classList.contains('loading'));
 c2.click();
 await bek(400);
-esit('after loading', [R.weatherCity, c2.classList.contains('yuk'), istek.length], ['38.2,36.2', false, 1]);
+esit('after loading', [R.weatherCity, c2.classList.contains('loading'), istek.length], ['38.2,36.2', false, 1]);
 
 // the picker opens above the card settings, which stay open
 R.cardSettings('hava');
@@ -271,7 +271,7 @@ esit(
   R.S.settings.threeDayWeather = false;
   R.drawWeather();
   await bek(50);
-  const ilk = q('#weather .saatlik div:nth-child(2) small').textContent;
+  const ilk = q('#weather .hourly div:nth-child(2) small').textContent;
   esit(
     "other time zone: strip starts at that city's hour",
     ilk,
@@ -279,7 +279,7 @@ esit(
       ? String(+saat(-5 * 3600 + 7200).slice(11, 13) % 12 || 12) + R.ampm(+saat(-5 * 3600 + 7200).slice(11, 13))
       : saat(-5 * 3600 + 7200).slice(11, 13),
   );
-  dogru('night hours: moon icons', !!q('#weather .saatlik svg.hi-ay'));
+  dogru('night hours: moon icons', !!q('#weather .hourly svg.hi-ay'));
   dogru('rain wording: today', q('#weather .now .m').textContent.includes('rain today 70'));
   R.set({ weatherCity: '' });
   R.drawWeather();

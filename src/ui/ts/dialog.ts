@@ -7,16 +7,16 @@ import type { DialogEl, Field } from './types';
 export const openDialog = (d: HTMLDialogElement) => {
   if (locked) return;
   if (!d.open) {
-    d.classList.remove('kapan');
+    d.classList.remove('closing');
     d.showModal();
   }
 };
 export function closeDialog(d: DialogEl, v = '') {
-  if (!d.open || d.classList.contains('kapan') || d.id === 'lock') return;
+  if (!d.open || d.classList.contains('closing') || d.id === 'lock') return;
   // the browser's 'close' event waits for the next frame; the result is reported directly from here
-  d.classList.add('kapan');
+  d.classList.add('closing');
   setTimeout(() => {
-    d.classList.remove('kapan');
+    d.classList.remove('closing');
     d.close();
     d.onDone?.(v);
   }, animMs(150));
@@ -24,7 +24,7 @@ export function closeDialog(d: DialogEl, v = '') {
 export function openWindow(html: string, wide?: boolean, d: DialogEl = $('#ask')) {
   d.onDone = null;
   clearInterval(d.pollTimer);
-  d.classList.toggle('genis', !!wide);
+  d.classList.toggle('wide', !!wide);
   d.innerHTML = html;
   openDialog(d);
   return d;
@@ -39,7 +39,7 @@ export function askForm(
   dlg?: DialogEl,
 ): Promise<string[] | null> {
   const d = openWindow(
-    `<form class="ic"><h1>${title}</h1>${text ? `<p class="m">${esc(text)}</p>` : ''}` +
+    `<form class="inner"><h1>${title}</h1>${text ? `<p class="m">${esc(text)}</p>` : ''}` +
       fields
         .map(
           (a, i) =>
@@ -55,7 +55,7 @@ export function askForm(
             }</label>`,
         )
         .join('') +
-      `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${danger ? 'tehb' : 'ana'}">${okText}</button></div></form>`,
+      `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${danger ? 'dangerBtn' : 'primary'}">${okText}</button></div></form>`,
     false,
     dlg,
   );

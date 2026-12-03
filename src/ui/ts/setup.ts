@@ -110,14 +110,14 @@ export async function setupService(p: string) {
     id = c.data?.[(p + '_id') as 'google_id'] || '',
     installed = !!id;
   const d = openWindow(
-    `<form class="ic"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
+    `<form class="inner"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="steps">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
     ${k.secret ? L('<button type="button" class="btn k" id="credJson">Choose the downloaded JSON file…</button><input type="file" id="credFile" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.hint}" required autocomplete="off" spellcheck="false"></label>
     ${k.secret ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${installed ? '' : ' required'}></label>` : ''}
-    <p class="m kucuk">${k.note}${L('</p><p class="hata" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ana">Save and connect</button></div></form>')}`,
+    <p class="m small">${k.note}${L('</p><p class="errorText" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn primary">Save and connect</button></div></form>')}`,
     true,
   );
   const f = d.firstChild as HTMLFormElement,
-    showError = (m?: string) => (f.querySelector('.hata')!.textContent = m || ''),
+    showError = (m?: string) => (f.querySelector('.errorText')!.textContent = m || ''),
     field = (n: string) => f.querySelector<HTMLInputElement>(`[name=${n}]`)!;
   field('id').focus();
   f.onclick = (e) => {
@@ -169,7 +169,7 @@ export async function setupService(p: string) {
       field('id').focus();
       return showError(idError(p));
     }
-    const b = f.querySelector<HTMLButtonElement>('.ana')!;
+    const b = f.querySelector<HTMLButtonElement>('.primary')!;
     b.disabled = true;
     b.textContent = L('Saving…');
     const start = Math.floor(Date.now() / 1000) - 2;
@@ -200,8 +200,8 @@ export async function addMailAccount(kind = 'gmail') {
 export function waitMailAccount(kind: string, start: number) {
   const ms = kind === 'microsoft';
   const d = openWindow(
-    `<div class="ic"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
-      `<div class="durum" aria-live="polite"><span class="cark"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
+    `<div class="inner"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+      `<div class="status" aria-live="polite"><span class="spinner"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
       `<div class="db"><button class="btn" id="credRetry">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
   );
   d.querySelector<HTMLElement>('#credRetry')!.onclick = () => api('/api/connect/' + kind, {});
@@ -213,8 +213,8 @@ export function waitMailAccount(kind: string, start: number) {
       );
     if (!d.open || !y) return;
     clearInterval(d.pollTimer);
-    d.querySelector<HTMLElement>('.durum')!.innerHTML =
-      `<span class="tamam">✓</span><p>${esc(y.email)}${L(' added.')}</p>`;
+    d.querySelector<HTMLElement>('.status')!.innerHTML =
+      `<span class="okMark">✓</span><p>${esc(y.email)}${L(' added.')}</p>`;
     d.querySelector<HTMLElement>('#credRetry')!.remove();
     loadMail(true);
     if ($('#settings').open) drawSettings();
@@ -231,15 +231,15 @@ export async function connectService(p: string) {
 export function waitConnect(p: string) {
   const k = SERVICES[p],
     d = openWindow(
-      `<div class="ic"><div class="dh"><h1>${k.name}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
+      `<div class="inner"><div class="dh"><h1>${k.name}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="status" aria-live="polite"><span class="spinner"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
     );
   d.querySelector<HTMLElement>('#credRetry')!.onclick = () => api('/api/connect/' + p, {});
   d.pollTimer = setInterval(async () => {
     const c = await api('/api/config');
     if (!d.open || c.data?.[p as 'google'] !== 'ok' || (p === 'google' && !c.data.google_permission)) return;
     clearInterval(d.pollTimer);
-    d.querySelector<HTMLElement>('.durum')!.innerHTML =
-      `<span class="tamam">✓</span><p>${k.name}${L(' connected.</p>')}`;
+    d.querySelector<HTMLElement>('.status')!.innerHTML =
+      `<span class="okMark">✓</span><p>${k.name}${L(' connected.</p>')}`;
     d.querySelector<HTMLElement>('#credRetry')!.remove();
     reloadCalendar();
     spotify();

@@ -133,7 +133,7 @@
   --themeRgb: 143 185 150;
   --glassBase: #e9ecf1;
 }
-.ar[hidden] {
+.setRow[hidden] {
   display: none;
 }
 * {
@@ -212,15 +212,15 @@ body {
   box-shadow: var(--in);
   transform: none;
 }
-#titlebar .pd.kap:hover {
+#titlebar .pd.closeBtn:hover {
   background: var(--red);
   color: #fff;
 }
-html.kenar,
-html.kenar * {
+html.edge,
+html.edge * {
   cursor: var(--cursor) !important;
 }
-html:not(.hazir) .frame {
+html:not(.ready) .frame {
   opacity: 0;
 } /* the panel must not show before the data loads; the splash screen shows meanwhile */
 #splash {
@@ -234,12 +234,12 @@ html:not(.hazir) .frame {
     opacity 0.5s ease,
     visibility 0.5s;
 }
-#splash.bitti {
+#splash.finished {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-#splash .ic {
+#splash .inner {
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -381,7 +381,7 @@ body {
 .card,
 nav,
 .dial,
-.halka,
+.ring,
 .in {
   transition:
     box-shadow 0.3s,
@@ -418,12 +418,12 @@ nav,
   padding: 9px 16px;
   flex: none;
 }
-.ana {
+.primary {
   background: var(--accent);
   color: var(--accentText, color-mix(in srgb, var(--accent), #000 72%));
   font-weight: 400;
 } /* --accentText: JS picks white or dark depending on the accent */
-.tehb {
+.dangerBtn {
   color: var(--red);
   font-weight: 400;
 }
@@ -433,7 +433,7 @@ nav,
   font-size: 13px;
   line-height: 1.5;
 }
-.yuk {
+.loading {
   animation: pulse 1s ease-in-out infinite alternate;
 }
 code {
@@ -552,20 +552,20 @@ textarea::placeholder {
   background: none;
   box-shadow: var(--in);
 }
-.seg.kayan::before,
-#noteTabs.kayan::before {
+.seg.sliding::before,
+#noteTabs.sliding::before {
   opacity: 1;
 } /* the #noteTabs id selector beats the shared rule */
-.seg.kayan.ilk::before,
-#noteTabs.kayan.ilk::before {
+.seg.sliding.placed::before,
+#noteTabs.sliding.placed::before {
   transition: none;
 }
-.kayan [aria-pressed='true'] {
+.sliding [aria-pressed='true'] {
   background: none !important;
   box-shadow: none !important;
 }
 .seg button,
-.sek {
+.tab {
   transition:
     color 0.3s,
     font-weight 0.3s;
@@ -618,8 +618,8 @@ nav #search {
 #links::-webkit-scrollbar {
   display: none;
 }
-#links.tasar,
-#newsTabs.tasar {
+#links.overflows,
+#newsTabs.overflows {
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 } /* links or news tabs that do not fit show that they can be scrolled */
 #links .rb {
@@ -637,8 +637,8 @@ nav #search {
 #links .rb img + span {
   display: none;
 }
-#refresh.don svg,
-#newsRefresh.don svg {
+#refresh.spin svg,
+#newsRefresh.spin svg {
   animation: spin 0.8s linear infinite;
 }
 #settingsBtn:hover svg {

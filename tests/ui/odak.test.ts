@@ -63,7 +63,7 @@ R.set({
   },
 });
 const n0 = R.S.focusDays[bugun];
-q('.halka').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 30, clientY: 30 }));
+q('.ring').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 30, clientY: 30 }));
 await bek(50);
 esit(
   'menu items',

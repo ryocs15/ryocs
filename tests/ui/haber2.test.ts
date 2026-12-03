@@ -64,7 +64,7 @@ R.set({ readNews: [] });
 R.markAllRead();
 esit(
   'all read',
-  [...q('#newsList').querySelectorAll('.hb')].map((b) => b.classList.contains('okundu')),
+  [...q('#newsList').querySelectorAll('.feedItem')].map((b) => b.classList.contains('read')),
   [true, true],
 );
 // filters hide everything: the message says so

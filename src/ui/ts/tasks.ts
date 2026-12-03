@@ -64,8 +64,8 @@ export function drawTaskExtra() {
       done = l.filter((t) => t.done).length;
     const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < new Date()).length;
     h =
-      `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
-      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
+      `<div class="taskSummary"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
+      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="chip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
       `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.doneDays, L('tasks'))}</div>`;
   }
   setHtml('#taskExtra', h);
@@ -77,14 +77,14 @@ export function drawTaskList() {
     const z = t.due && new Date(t.due),
       p = PRIORITIES[t.priority!] || PRIORITIES[0];
     const dueText = z
-      ? `<small class="${!t.done && z < now ? 'gec' : ''}">${t.repeat ? `<span title="${repeatName(t.repeat)}">${SVG(ICONS.repeat)}</span>` : ''}${shortDate(z)}</small>`
+      ? `<small class="${!t.done && z < now ? 'late' : ''}">${t.repeat ? `<span title="${repeatName(t.repeat)}">${SVG(ICONS.repeat)}</span>` : ''}${shortDate(z)}</small>`
       : '';
     const subs = t.subtasks || [],
       subsDone = subs.filter((a) => a.done).length;
     return (
-      `<div class="row${t.done ? ' done' : ''}${t === newTask ? ' yeni' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? ' tam' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
+      `<div class="row${t.done ? ' done' : ''}${t === newTask ? ' isNew' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="subCount${subsDone === subs.length ? ' whole' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
       (subs.length
-        ? `<div class="alt${t.done ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.done ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join('')}</div>`
+        ? `<div class="subtask${t.done ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="subRow${a.done ? ' finished' : ''}" data-ao="${i}:${j}"><button class="subDot" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join('')}</div>`
         : '')
     );
   };
@@ -93,7 +93,7 @@ export function drawTaskList() {
     html ||
     `<p class="m">${searchText() || taskFilter !== 'all' ? L('No matching tasks.') : L('The list is empty. Add one below.')}</p>`;
   if (newTask) {
-    $('#todos .yeni')?.scrollIntoView({ block: 'nearest' });
+    $('#todos .isNew')?.scrollIntoView({ block: 'nearest' });
     newTask = null;
   }
   drawTaskCount();
@@ -109,9 +109,9 @@ export function popNumber(el: HTMLElement | null | undefined) {
 export function playTransition(selector: string) {
   if (K.dataset.anim === 'off') return;
   for (const el of document.querySelectorAll<HTMLElement>(selector)) {
-    el.classList.remove('gecis');
+    el.classList.remove('fading');
     void el.offsetWidth;
-    el.classList.add('gecis');
+    el.classList.add('fading');
   }
 }
 // Rows that appear on a refresh slide in; rows already on screen stay still. k: list name, l: [[row element, id]].
@@ -121,13 +121,13 @@ export function markNewRows(k: string, l: [HTMLElement, unknown][]) {
   const o = lastRows.get(k);
   lastRows.set(k, new Set(l.map((x) => x[1])));
   if (!o || K.dataset.anim === 'off') return;
-  for (const [el, id] of l) if (!o.has(id)) el.classList.add('satirGir');
+  for (const [el, id] of l) if (!o.has(id)) el.classList.add('rowIn');
 }
 // a row leaving (deleted, hidden) shrinks away, then fn redraws
 export function rowsOut(els: (Element | null)[], fn: () => void) {
   els = els.filter(Boolean);
   if (!els.length || K.dataset.anim === 'off') return fn();
-  for (const e of els as Element[]) e.classList.add('cik');
+  for (const e of els as Element[]) e.classList.add('leaving');
   setTimeout(fn, animMs(220));
 }
 export function drawTaskCount() {
@@ -176,13 +176,13 @@ export function toggleTask(i: number) {
   drawTaskExtra();
   if (r) {
     r.classList.toggle('done', t.done);
-    r.classList.remove('bitti');
+    r.classList.remove('finished');
     if (t.done) {
       void r.offsetWidth;
-      r.classList.add('bitti');
+      r.classList.add('finished');
     } // ✓ and dot bounce
     (r.firstChild as HTMLElement).setAttribute('aria-label', (t.done ? L('Undo') : L('Complete')) + ': ' + t.text);
-    r.querySelector('small')?.classList.toggle('gec', !t.done && new Date(t.due!) < new Date());
+    r.querySelector('small')?.classList.toggle('late', !t.done && new Date(t.due!) < new Date());
   }
   if (taskFilter !== 'all') setTimeout(drawTasks, animMs(400));
   drawTaskCount();
@@ -190,7 +190,7 @@ export function toggleTask(i: number) {
 }
 export function deleteTask(i: number) {
   const t = S.todos[i];
-  $(`#todos [data-r="${i}"]`)?.classList.add('cik');
+  $(`#todos [data-r="${i}"]`)?.classList.add('leaving');
   setTimeout(() => {
     const k = S.todos.indexOf(t);
     if (k < 0) return;
@@ -263,7 +263,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
     [L('Edit…'), () => editTask(i)],
     [L('Add subtask…'), () => addSubtask(i)],
     null,
-    [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? 'sec' : ''])],
+    [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? 'sel' : ''])],
     ...menuGroup(
       L('Reminder'),
       t.due && !t.done && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
@@ -285,7 +285,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
       i < S.todos.length - 1 && [L('Move down'), () => moveTask(i, i + 1)],
     ),
     null,
-    [L('Delete'), () => deleteTask(i), 'teh'],
+    [L('Delete'), () => deleteTask(i), 'danger'],
     null,
     cardSubmenu('gorevler'),
   ]);
@@ -321,7 +321,7 @@ export function showDue(open: boolean) {
   $('#taskDue').hidden = !open;
   $('#taskDueBtn').setAttribute('aria-expanded', open);
   if (!open) $('#taskDue').value = '';
-  $('#taskDueBtn').classList.toggle('dolu', open && !!$('#taskDue').value);
+  $('#taskDueBtn').classList.toggle('full', open && !!$('#taskDue').value);
 }
 // Shows a task/habit in its list: switches tab, removes the filter, scrolls to the row and highlights it
 export function revealTask(t: string, i: number) {
@@ -333,9 +333,9 @@ export function revealTask(t: string, i: number) {
   const r = $(`#todos [data-${t === 'gorev' ? 'r' : 'h'}="${i}"]`);
   if (!r) return;
   r.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  r.classList.remove('vurgu');
+  r.classList.remove('flash');
   void r.offsetWidth;
-  r.classList.add('vurgu');
+  r.classList.add('flash');
 }
 // wiring, run once by main.ts at startup
 export function initTasks() {
@@ -379,15 +379,15 @@ export function initTasks() {
     const r = (e.target as Element).closest<HTMLElement>('[data-r]');
     if (!r) return;
     draggedTask = +r.dataset.r!;
-    r.classList.add('suruk');
+    r.classList.add('rowDrag');
     e.dataTransfer!.effectAllowed = 'move';
   };
   $('#todos').ondragover = (e) => {
     if (draggedTask === null) return;
     e.preventDefault();
     const r = dropRow(e);
-    for (const x of document.querySelectorAll('.ustu')) if (x !== r) x.classList.remove('ustu');
-    r?.classList.add('ustu');
+    for (const x of document.querySelectorAll('.rowOver')) if (x !== r) x.classList.remove('rowOver');
+    r?.classList.add('rowOver');
   };
   $('#todos').ondrop = (e) => {
     e.preventDefault();
@@ -428,7 +428,7 @@ export function initTasks() {
           taskFilter = v;
           drawTasks();
         },
-        taskFilter === v ? 'sec' : '',
+        taskFilter === v ? 'sel' : '',
       ]),
       null,
       [
@@ -476,7 +476,7 @@ export function initTasks() {
             save();
           });
         },
-        'teh',
+        'danger',
       ],
     ]);
   };
@@ -485,7 +485,7 @@ export function initTasks() {
     showDue(open as boolean);
     if (open) $('#taskDue').focus();
   };
-  $('#taskDue').oninput = () => $('#taskDueBtn').classList.toggle('dolu', !!$('#taskDue').value);
+  $('#taskDue').oninput = () => $('#taskDueBtn').classList.toggle('full', !!$('#taskDue').value);
   $('#tform').onsubmit = (e) => {
     e.preventDefault();
     const t = $('#newTask').value.trim(),

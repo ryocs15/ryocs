@@ -56,7 +56,7 @@ const tara = (etiket: any) => {
 for (const k of ['kur', 'sistem', 'pano', 'mail']) R.setCardOpen(k, true);
 await bek(300);
 tara('main');
-document.querySelectorAll('main [data-kart]').forEach((k) => k.classList.add('genis'));
+document.querySelectorAll('main [data-kart]').forEach((k) => k.classList.add('wide'));
 for (const k of Object.keys(R.CARD_NAMES)) {
   R.cardSettings(k);
   await bek(60);
@@ -66,7 +66,7 @@ for (const k of Object.keys(R.CARD_NAMES)) {
 }
 R.openSettings();
 await bek(400);
-for (const b of document.querySelectorAll('.ayNav button')) {
+for (const b of document.querySelectorAll('.settingsNav button')) {
   b.click();
   await bek(80);
   tara('settings: ' + b.textContent);

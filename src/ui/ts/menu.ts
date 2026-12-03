@@ -10,10 +10,10 @@ export const menuHtml = (l: MenuEntry[]) =>
       o === null
         ? '<hr>'
         : typeof o === 'string'
-          ? `<div class="mBas" role="presentation">${esc(o)}</div>`
+          ? `<div class="menuTitle" role="presentation">${esc(o)}</div>`
           : Array.isArray(o[1])
             ? `<button role="menuitem" aria-haspopup="menu" aria-expanded="false">${esc(o[0])}</button>`
-            : `<button role="${o[2] === 'sec' ? 'menuitemradio" aria-checked="true' : 'menuitem'}" class="${o[2] || ''}">${esc(o[0])}</button>`,
+            : `<button role="${o[2] === 'sel' ? 'menuitemradio" aria-checked="true' : 'menuitem'}" class="${o[2] || ''}">${esc(o[0])}</button>`,
     )
     .join('');
 // buttons come in the same order as the item entries; headers and separators have no button
@@ -24,7 +24,7 @@ export const wireMenu = (k: HTMLElement, l: MenuEntry[]) => {
 export function closeSubmenu() {
   const m = $('#menu');
   clearTimeout(m.hoverTimer);
-  const a = m.querySelector('.altMenu');
+  const a = m.querySelector('.submenu');
   if (a?.contains(document.activeElement)) m.querySelector<HTMLElement>('[aria-expanded=true]')?.focus(); // else focus falls to body
   a?.remove();
   for (const b of m.querySelectorAll('[aria-expanded]')) b.setAttribute('aria-expanded', 'false');
@@ -34,7 +34,7 @@ export function openSubmenu(b: MenuButton, focusIndex?: number) {
   closeSubmenu();
   b.setAttribute('aria-expanded', 'true');
   const a = document.createElement('div');
-  a.className = 'altMenu';
+  a.className = 'submenu';
   a.setAttribute('role', 'menu');
   const l = (b._o[1] as MenuEntry[]).filter((o) => o !== 0);
   a.innerHTML = menuHtml(l);
@@ -99,20 +99,20 @@ export function initMenu() {
     const m = $('#menu');
     clearTimeout(m.hoverTimer);
     const b = (e.target as Element).closest<MenuButton>('button');
-    if (!b || b.closest('.altMenu') || (e.target as Element).closest('.altMenu')) return;
+    if (!b || b.closest('.submenu') || (e.target as Element).closest('.submenu')) return;
     if (b.getAttribute('aria-expanded') === 'true') return;
     m.hoverTimer = setTimeout(() => (Array.isArray(b._o[1]) ? openSubmenu(b) : closeSubmenu()), 250);
   });
   $('#menu').onkeydown = (e) => {
     const m = $('#menu'),
       f = document.activeElement as MenuButton,
-      a = f.closest('.altMenu');
+      a = f.closest('.submenu');
     if (e.key === 'ArrowRight' && Array.isArray(f._o?.[1])) {
       e.preventDefault();
       return openSubmenu(f, 1);
     }
     // Escape closes only the submenu whenever one is open (it may have been opened by hover)
-    if (m.querySelector('.altMenu') && (e.key === 'Escape' || (a && e.key === 'ArrowLeft'))) {
+    if (m.querySelector('.submenu') && (e.key === 'Escape' || (a && e.key === 'ArrowLeft'))) {
       e.preventDefault();
       const s = m.querySelector<HTMLElement>('[aria-expanded=true]');
       closeSubmenu();

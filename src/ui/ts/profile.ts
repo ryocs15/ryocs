@@ -48,7 +48,7 @@ export function lockScreen() {
   if (locked) return;
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]'))
     if (d.id !== 'lock') {
-      d.classList.remove('kapan');
+      d.classList.remove('closing');
       d.close();
       d.onDone?.('');
     }

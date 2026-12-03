@@ -103,7 +103,7 @@ export async function showWeek(start?: Date, full = false) {
   const diff = (a: number, b: number, f: (x: number) => string | number = (x: number) => x) =>
     a === b ? L('same as last week') : (a > b ? '↑ ' : '↓ ') + f(Math.abs(a - b));
   const row = (name: string, mainText: string | number, subText: string | undefined, f: string) =>
-    `<div class="ar haftaS"><span><b>${name}</b> ${mainText}${subText ? `<small>${subText}</small>` : ''}</span><small class="hfFark">${f}</small></div>`;
+    `<div class="setRow weekRow"><span><b>${name}</b> ${mainText}${subText ? `<small>${subText}</small>` : ''}</span><small class="weekDiff">${f}</small></div>`;
   let h = '';
   if (r.focus)
     h += row(
@@ -129,7 +129,7 @@ export async function showWeek(start?: Date, full = false) {
     );
   const date = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   openWindow(
-    `<div class="ic"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       `<p class="m">${date(start)} – ${date(end)}${n < 7 ? L(' · so far, against the same days of last week') : ''}</p>` +
       (h || `<p class="m">${L('Nothing to show: the focus, tasks or screen time card is not open.')}</p>`) +
       '</div>',

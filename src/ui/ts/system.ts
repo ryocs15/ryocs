@@ -19,10 +19,10 @@ export async function drawSystem() {
   const gb = (b: number) => (b / 2 ** 30).toLocaleString(LOC, { maximumFractionDigits: b < 1e10 ? 1 : 0 });
   // a bar at 90 % or more (a full disk, memory) is drawn in the warning colour
   const bar = (name: string, percent: number, text: string, extra = '') =>
-    `<div class="sisS"><span>${name}${extra}</span><small>${text}</small></div><div class="cizgi${percent >= 90 ? ' dolu' : ''}"><i style="width:${Math.min(100, Math.max(0, percent))}%"></i></div>`;
+    `<div class="sysRow"><span>${name}${extra}</span><small>${text}</small></div><div class="meter${percent >= 90 ? ' full' : ''}"><i style="width:${Math.min(100, Math.max(0, percent))}%"></i></div>`;
   const curve =
     cpuHistory.length > 1
-      ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuHistory.map((c, i) => `${(i + 20 - cpuHistory.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(' ')}"/></svg>`
+      ? `<svg class="sysCurve" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuHistory.map((c, i) => `${(i + 20 - cpuHistory.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(' ')}"/></svg>`
       : '';
   const battery = v.battery,
     remaining = battery?.remaining! > 0 ? ' · ' + durationText(battery!.remaining * 1e3) + L(' left') : '';
@@ -51,7 +51,7 @@ export async function drawSystem() {
         ? bar(L('Battery'), battery.percent, pct(battery.percent) + (battery.charging ? L(' · charging') : remaining))
         : '') +
       (v.uptime > 0
-        ? `<small class="sisAcik">${L('Up for ')}${v.uptime < 864e2 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 864e2) + L(' d ') + Math.floor((v.uptime % 864e2) / 3600) + L(' h')}</small>`
+        ? `<small class="sysOpen">${L('Up for ')}${v.uptime < 864e2 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 864e2) + L(' d ') + Math.floor((v.uptime % 864e2) / 3600) + L(' h')}</small>`
         : ''),
   );
 }

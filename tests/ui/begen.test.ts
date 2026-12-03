@@ -36,7 +36,7 @@ let durum: any = {
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-const begen = () => q('#sp .spBegen')?.getAttribute('aria-pressed'),
+const begen = () => q('#sp .spLike')?.getAttribute('aria-pressed'),
   sor = (c: any) => istek.filter(([p]: any) => p === '/api/spotify/' + c);
 yanit.liked = { status: 'ok', data: [true] };
 R.set({ spBusy: false });
@@ -50,11 +50,11 @@ esit(
 await R.spotify('');
 await bek(50);
 esit('asked once per track, not on every poll', sor('liked').length, 1);
-q('#sp .spBegen').click();
+q('#sp .spLike').click();
 await bek(50);
 esit('click removes it', [begen(), sor('unlike').map((x: any) => x[1].uri)], ['false', ['spotify:track:A1']]);
 yanit.like = { status: 'no_permission' };
-q('#sp .spBegen').click();
+q('#sp .spLike').click();
 await bek(50);
 dogru(
   'refused: back to not liked, and the user is told to connect again',
@@ -68,4 +68,4 @@ esit('next track asks again', [begen(), sor('liked').at(-1)[1].uri], ['false', '
 durum = { ...durum, item: null };
 await R.spotify('');
 await bek(50);
-dogru('no button when nothing is playing', !q('#sp .spBegen'));
+dogru('no button when nothing is playing', !q('#sp .spLike'));

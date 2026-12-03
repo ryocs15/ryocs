@@ -42,7 +42,7 @@ esit(
 // gold: daily change in TRY, clickable for an alert; the alert keeps its unit
 R.set({ rates: taze() });
 R.drawRates();
-const altin = [...document.querySelectorAll('#rates .kurS')].find((s) => s.textContent.startsWith('Altın'));
+const altin = [...document.querySelectorAll('#rates .rateRow')].find((s) => s.textContent.startsWith('Altın'));
 dogru('gold change: ▲ 3,68%', altin.textContent.includes('▲ 3,68%'));
 esit('gold row opens the alert menu', altin.dataset.c, 'XAU');
 R.set({ askForm: async () => ['4100'] });
@@ -91,7 +91,7 @@ R.rates.mDun.b = 'EUR';
 R.drawRates();
 dogru(
   'gold change hidden after a currency switch',
-  ![...document.querySelectorAll('#rates .kurS')]
+  ![...document.querySelectorAll('#rates .rateRow')]
     .find((s) => s.textContent.startsWith('Altın'))
     .textContent.includes('%'),
 );

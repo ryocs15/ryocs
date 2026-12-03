@@ -163,7 +163,8 @@ export function drawTopbar() {
     sunText = d?.sunrise?.[0]
       ? `<span title="${L('Sunrise')}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L('Sunset')}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset![0].slice(11, 16))}</span>`
       : '';
-  const offline = !navigator.onLine || calendarWarned || !!document.querySelector('#weather .ag,#dayEvents .ag');
+  const offline =
+    !navigator.onLine || calendarWarned || !!document.querySelector('#weather .offlineNote,#dayEvents .offlineNote');
   if (lastUpdated) {
     const min = Math.floor((Date.now() - lastUpdated) / 6e4);
     $('#refresh').title =
@@ -194,7 +195,7 @@ export function drawTopbar() {
   $('#clockTime2').hidden = !tz;
   $('#clockTime2').textContent = tz ? name + ' ' + timeInZone(tz, n) : '';
   $('#sunTimes').innerHTML = sunText;
-  $('#refresh').classList.toggle('cevrim', offline);
+  $('#refresh').classList.toggle('offline', offline);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

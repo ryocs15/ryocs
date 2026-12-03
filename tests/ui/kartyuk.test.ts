@@ -8,7 +8,7 @@ delete R.S.settings.cardMinHeights;
 R.sizeCards();
 dogru(
   'default: something fills the space',
-  [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('buyur')),
+  [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('grow')),
 );
 R.openSettings();
 await bek(80);
@@ -20,13 +20,13 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit(
   'no open card grows',
   [...document.querySelectorAll('main [data-kart]')]
-    .filter((e) => !e.hidden && (e.classList.contains('buyur') || e.style.flexGrow))
+    .filter((e) => !e.hidden && (e.classList.contains('grow') || e.style.flexGrow))
     .map((e) => e.dataset.kart),
   [],
 );
 dogru(
   'middle rows fit their content',
-  q('.orta')
+  q('.middle')
     .style.gridTemplateRows.split(' ')
     .every((r: any) => r === 'max-content'),
 );
@@ -57,5 +57,5 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit('default again', [R.S.settings.cardHeight, R.K.dataset.kartYuk], [undefined, '']);
 dogru(
   'fills again',
-  [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('buyur')),
+  [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('grow')),
 );

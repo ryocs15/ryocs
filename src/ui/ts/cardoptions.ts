@@ -240,7 +240,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
       ['secondClock', L('Second clock'), 'select', SECOND_CLOCKS, ''],
     ],
     parts: [
-      ['alt', L('Countdown and sun times'), '.saatalt'],
+      ['alt', L('Countdown and sun times'), '.clockFoot'],
       ['ek', L('Daylight and long date (when the card is large)'), '#clockExtra'],
     ],
   },
@@ -262,8 +262,8 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     settings: [['appSize', L('Icon size'), 'seg', SIZES, '']],
     parts: [
       ['ara', L('Search box (when the card is large)'), '#appSearch'],
-      ['son', L('Recently opened'), '.uygBol>div:first-child'],
-      ['cok', L('Most opened'), '.uygBol>div:nth-child(2)'],
+      ['son', L('Recently opened'), '.appPart>div:first-child'],
+      ['cok', L('Most opened'), '.appPart>div:nth-child(2)'],
     ],
   },
   gorevler: {
@@ -287,10 +287,10 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
       ['eveningWeather', L("Tomorrow's weather in the evening"), 'sw', 0, true],
     ], // no numeric keys: they would move to the front of the object
     parts: [
-      ['det', L('Humidity, pressure, UV, wind (when the card is large)'), '.hvDet'],
-      ['egri', L('24-hour curve (when the card is large)'), '.hvEgri'],
-      ['yedi', L('7-day forecast (when the card is large)'), '.hv7'],
-      ['diger', L('Other cities (when the card is large)'), '.hvDiger'],
+      ['det', L('Humidity, pressure, UV, wind (when the card is large)'), '.wxDetails'],
+      ['egri', L('24-hour curve (when the card is large)'), '.wxCurve'],
+      ['yedi', L('7-day forecast (when the card is large)'), '.wx7'],
+      ['diger', L('Other cities (when the card is large)'), '.wxOthers'],
     ],
   },
   haber: {
@@ -300,8 +300,8 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
     parts: [
       ['kat', L('Category buttons'), '#newsTabs'],
-      ['logo', L('Source logos'), '.hbLogo'],
-      ['gorsel', L('News images (wide card)'), '.hbGorsel'],
+      ['logo', L('Source logos'), '.feedLogo'],
+      ['gorsel', L('News images (wide card)'), '.feedImage'],
       ...Object.entries(NEWS_CATEGORIES).map(([v, name]): [string, string, string] => [
         'k' + v,
         Lf('{0} tab', name),
@@ -339,12 +339,12 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
       ['rateChange', L('Change since the previous day'), 'sw', 0, true],
     ],
     parts: [
-      ['altin', L('Gold and silver rows'), '.kurAltin'],
+      ['altin', L('Gold and silver rows'), '.rateMetal'],
       ['kaynak', L('Source and update line'), '#ratesFoot'],
     ],
   },
   sistem: { settings: [], parts: [] },
-  ekran: { settings: [], parts: [['hafta', L('Last 7 days chart'), '.ekHaftaK']] },
+  ekran: { settings: [], parts: [['hafta', L('Last 7 days chart'), '.scrWeekBox']] },
   pano: { settings: [], parts: [] },
   mail: {
     settings: [
@@ -373,7 +373,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
     parts: [
       ['ne', L('What you are working on'), '#focusWhat'],
-      ['hafta', L('This week by task (when the card is large)'), '.odNe'],
+      ['hafta', L('This week by task (when the card is large)'), '.focusByTask'],
       ['sayac', L('Free timer'), '#freeTimer'],
       ['spark', L('7-day mini chart in the title'), '#focusStats .spark'],
       ['ek', L('Today, streak, goal and chart (when the card is large)'), '#focusExtra'],

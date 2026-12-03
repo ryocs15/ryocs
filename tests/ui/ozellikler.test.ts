@@ -38,14 +38,14 @@ R.drawFocus();
 esit('focus: own label', q('#focusMode').textContent, 'Study');
 esit(
   'focus: note placeholder',
-  [q('#focusWhat').textContent, q('#focusWhat').classList.contains('bos')],
+  [q('#focusWhat').textContent, q('#focusWhat').classList.contains('empty')],
   ['+ What are you working on?', true],
 );
 R.S.settings.focusTask = 'Math homework';
 R.drawFocus();
 esit(
   'focus: note shown',
-  [q('#focusWhat').textContent, q('#focusWhat').classList.contains('bos')],
+  [q('#focusWhat').textContent, q('#focusWhat').classList.contains('empty')],
   ['Math homework', false],
 );
 esit(

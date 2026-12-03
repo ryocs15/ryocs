@@ -40,7 +40,7 @@ R.set({ clipVersion: 0 });
 await R.pollClipboard();
 esit(
   'rows with times',
-  [...q('#clips').querySelectorAll('.pn')].map((b) => b.textContent),
+  [...q('#clips').querySelectorAll('.clipRow')].map((b) => b.textContent),
   ['birinci2 dk önce', 'ikinciaz önce'],
 );
 // nothing changed: the request carries the version, the answer has no list, the card is not redrawn
@@ -58,9 +58,9 @@ sec('Sabitle').click();
 await bek(50);
 esit(
   'pinned on top',
-  [...q('#clips').querySelectorAll('.pn')].map((b) => [
+  [...q('#clips').querySelectorAll('.clipRow')].map((b) => [
     b.textContent.startsWith('📌 ikinci'),
-    b.classList.contains('sabit'),
+    b.classList.contains('pinned'),
   ]),
   [
     [true, true],
@@ -78,7 +78,7 @@ sec('Sil').click();
 await bek(50);
 esit(
   'deleted',
-  [...q('#clips').querySelectorAll('.pn span')].map((s) => s.textContent),
+  [...q('#clips').querySelectorAll('.clipRow span')].map((s) => s.textContent),
   ['📌 ikinci'],
 );
 // "Clear" and closing the card keep the pinned ones (an undone close must not lose them)

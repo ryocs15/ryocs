@@ -6,7 +6,7 @@ export function updateSliders() {
     const a = g.querySelector<HTMLElement>('[aria-pressed=true]'),
       k = g.id || g.getAttribute('aria-label') || '';
     if (!a || !a.offsetWidth) {
-      g.classList.remove('kayan');
+      g.classList.remove('sliding');
       delete g.dataset.kp;
       continue;
     } // no selection, or in a closed dialog
@@ -22,10 +22,10 @@ export function updateSliders() {
     if (!g.dataset.kp) {
       // a freshly drawn set: start from the previous position (otherwise settle without animation)
       const o = lastSlider.get(k);
-      g.classList.add('kayan', 'ilk');
+      g.classList.add('sliding', 'placed');
       write(o || p);
       void g.offsetWidth;
-      g.classList.remove('ilk');
+      g.classList.remove('placed');
     }
     write(p);
     g.dataset.kp = next;

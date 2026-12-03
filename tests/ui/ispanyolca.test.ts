@@ -12,7 +12,7 @@ dogru(
 );
 dogru(
   'no English left in the settings labels',
-  ![...document.querySelectorAll('#settings .ayNav button')].some((b) =>
+  ![...document.querySelectorAll('#settings .settingsNav button')].some((b) =>
     /^(Profile|Appearance|Notifications|Privacy and security)$/.test(b.textContent.trim()),
   ),
 );
@@ -31,8 +31,8 @@ esit(
 const hk = q('#newsTabs');
 hk.style.width = '200px';
 R.markOverflow(hk);
-const solar = hk.classList.contains('tasar');
+const solar = hk.classList.contains('overflows');
 hk.scrollLeft = hk.scrollWidth;
 R.markOverflow(hk);
-esit('news tabs show there are more', [solar, hk.classList.contains('tasar')], [true, false]);
+esit('news tabs show there are more', [solar, hk.classList.contains('overflows')], [true, false]);
 hk.style.width = '';

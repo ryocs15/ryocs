@@ -41,8 +41,8 @@ dogru('closed by default for an older save', !R.cardOpen('ekran'));
 R.setCardOpen('ekran', true);
 await bek(200);
 esit('opening the card starts measuring', giden.at(-1), { on: true });
-const satir = () => [...q('#screenTime').querySelectorAll('[data-e] .sisS')].map((s) => s.textContent);
-esit('total today', q('#screenTime .ekTop b').textContent, '5 sa 41 dk');
+const satir = () => [...q('#screenTime').querySelectorAll('[data-e] .sysRow')].map((s) => s.textContent);
+esit('total today', q('#screenTime .scrTotal b').textContent, '5 sa 41 dk');
 esit('top six, longest first, name escaped', satir(), [
   'Microsoft Edge3 sa',
   'Visual Studio Code2 sa 10 dk',
@@ -53,32 +53,35 @@ esit('top six, longest first, name escaped', satir(), [
 ]);
 esit(
   'seven day bars, today highlighted',
-  [q('#screenTime .ekHafta').children.length, q('#screenTime .ekHafta button:last-child').classList.contains('bu')],
+  [
+    q('#screenTime .scrWeek').children.length,
+    q('#screenTime .scrWeek button:last-child').classList.contains('current'),
+  ],
   [7, true],
 );
 dogru(
   'bars are named for screen readers',
-  q('#screenTime .ekHafta button:last-child').getAttribute('aria-label').endsWith(': 5 sa 41 dk'),
+  q('#screenTime .scrWeek button:last-child').getAttribute('aria-label').endsWith(': 5 sa 41 dk'),
 );
 // daily average of the days before today that have time (only yesterday here: 1 h)
-esit('average line', q('#screenTime .ekOrt').textContent, 'Günlük ort. 1 sa · ortalamadan 4 sa 41 dk fazla');
+esit('average line', q('#screenTime .scrAverage').textContent, 'Günlük ort. 1 sa · ortalamadan 4 sa 41 dk fazla');
 // click yesterday's bar: the list and the total show that day; clicking it again goes back to today
 q(`#screenTime [data-g="${dun}"]`).click();
 esit(
   'a past day',
-  [satir(), q('#screenTime .ekTop b').textContent, q(`#screenTime [data-g="${dun}"]`).getAttribute('aria-pressed')],
+  [satir(), q('#screenTime .scrTotal b').textContent, q(`#screenTime [data-g="${dun}"]`).getAttribute('aria-pressed')],
   [['Microsoft Edge1 sa'], '1 sa', 'true'],
 );
-dogru('day named in the header', q('#screenTime .ekTop small').textContent !== 'bugün');
+dogru('day named in the header', q('#screenTime .scrTotal small').textContent !== 'bugün');
 q(`#screenTime [data-g="${dun}"]`).click();
-esit('back to today', [q('#screenTime .ekTop small').textContent, satir().length], ['bugün', 6]);
+esit('back to today', [q('#screenTime .scrTotal small').textContent, satir().length], ['bugün', 6]);
 
 // hide a program: it leaves the list and the total
 R.S.settings.hiddenPrograms = ['Microsoft Edge'];
 R.drawScreenTime();
 esit(
   'hidden program',
-  [satir()[0], q('#screenTime .ekTop b').textContent],
+  [satir()[0], q('#screenTime .scrTotal b').textContent],
   ['Visual Studio Code2 sa 10 dk', '2 sa 41 dk'],
 );
 delete R.S.settings.hiddenPrograms;
@@ -87,7 +90,7 @@ delete R.S.settings.hiddenPrograms;
 R.saveAppLimit('Microsoft Edge', 120);
 await bek(50);
 esit('limit shown', satir()[0], 'Microsoft Edge3 sa / 2 sa');
-dogru('passed limit in warning colour', q('#screenTime [data-e="Microsoft Edge"] .cizgi').classList.contains('dolu'));
+dogru('passed limit in warning colour', q('#screenTime [data-e="Microsoft Edge"] .meter').classList.contains('full'));
 await R.pollScreenTime();
 await R.pollScreenTime();
 await bek(50);
@@ -132,7 +135,7 @@ await bek(50);
 dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.text.startsWith('Sohbet:')));
 R.renameApp('Visual Studio Code', 'Sohbet');
 esit('same name merges', satir()[1], 'Sohbet2 sa 40 dk / 10 dk');
-esit('total unchanged', q('#screenTime .ekTop b').textContent, '5 sa 41 dk');
+esit('total unchanged', q('#screenTime .scrTotal b').textContent, '5 sa 41 dk');
 R.saveAppLimit('Sohbet', 10);
 await bek(50); // setting the limit again allows a new warning, under the new name
 esit('notification uses the new name', bildirim.at(-1).text.startsWith('Sohbet: bugünkü 10 dk'), true);
@@ -154,22 +157,22 @@ R.drawScreenTime();
 // total daily limit (today 5 sa 41 dk): a bar under the total, orange near the limit, red and a red card edge once passed,
 // one notification 10 minutes before and one at the limit
 const kart = q('[data-kart=ekran]'),
-  sn = () => q('#screenTime .ekSn');
-dogru('no limit, no bar', !sn() && !kart.classList.contains('ekAsti'));
+  sn = () => q('#screenTime .scrApp');
+dogru('no limit, no bar', !sn() && !kart.classList.contains('scrOver'));
 let n0 = bildirim.length;
 R.saveTotalLimit(500);
 esit(
   'under 75%: plain bar and text',
   [sn().className, sn().querySelector('small').textContent, bildirim.length - n0],
-  ['ekSn ', '5 sa 41 dk / 8 sa 20 dk', 0],
+  ['scrApp ', '5 sa 41 dk / 8 sa 20 dk', 0],
 );
 R.saveTotalLimit(450);
-esit('75%: orange', sn().className, 'ekSn yakin');
+esit('75%: orange', sn().className, 'scrApp near');
 R.saveTotalLimit(360);
 esit(
   '90%: red, but no card edge before the limit',
-  [sn().className, kart.classList.contains('ekAsti'), bildirim.length - n0],
-  ['ekSn asti', false, 0],
+  [sn().className, kart.classList.contains('scrOver'), bildirim.length - n0],
+  ['scrApp over', false, 0],
 );
 R.saveTotalLimit(345);
 esit(
@@ -182,22 +185,22 @@ esit(
   'passed: red, card edge, notification',
   [
     sn().className,
-    kart.classList.contains('ekAsti'),
+    kart.classList.contains('scrOver'),
     sn().textContent.endsWith('sınır doldu'),
     bildirim.at(-1).text.startsWith('Bugünkü toplam 5 sa sınırını geçtin'),
   ],
-  ['ekSn asti', true, true, true],
+  ['scrApp over', true, true, true],
 );
 const n1 = bildirim.length;
 R.drawScreenTime();
 R.drawScreenTime();
 R.saveTotalLimit(300);
 esit('only once a day, also when the same limit is saved again', bildirim.length, n1);
-dogru("today's total is red", q('#screenTime .ekTop').classList.contains('asti'));
+dogru("today's total is red", q('#screenTime .scrTotal').classList.contains('over'));
 q(`#screenTime [data-g="${dun}"]`).click();
 dogru(
   'a past day: no limit bar, its total not red, the card edge stays for today',
-  !sn() && !q('#screenTime .ekTop').classList.contains('asti') && kart.classList.contains('ekAsti'),
+  !sn() && !q('#screenTime .scrTotal').classList.contains('over') && kart.classList.contains('scrOver'),
 );
 q(`#screenTime [data-g="${dun}"]`).click();
 // the card menu sets it in hours and minutes, and removes it
@@ -211,8 +214,8 @@ q('#ask form').requestSubmit();
 await bek(60);
 esit(
   'set from the menu',
-  [R.setting('screenTimeLimit'), kart.classList.contains('ekAsti'), sn().className],
-  [450, false, 'ekSn yakin'],
+  [R.setting('screenTimeLimit'), kart.classList.contains('scrOver'), sn().className],
+  [450, false, 'scrApp near'],
 );
 q('#screenTime').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
@@ -228,7 +231,7 @@ esit('error text', q('#screenTime').textContent, 'Ekran süresi okunamadı.');
 await R.applyScreenTime(true);
 esit(
   'delete sent and card empty',
-  [giden.at(-1), q('#screenTime .ekTop b').textContent, !!q('#screenTime p.m')],
+  [giden.at(-1), q('#screenTime .scrTotal b').textContent, !!q('#screenTime p.m')],
   [{ on: true, delete: true }, '0 dk', true],
 );
 

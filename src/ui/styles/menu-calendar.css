@@ -21,15 +21,15 @@
   opacity: 0;
   transform: translateY(10px);
 }
-.alt {
+.subtask {
   padding: 2px 0 6px 21px;
   border-bottom: 1px solid var(--ln);
   animation: enter 0.2s;
 }
-.alt.done {
+.subtask.done {
   opacity: 0.6;
 }
-.altO {
+.subRow {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -37,22 +37,22 @@
   font-size: 13px;
   color: var(--mu);
 }
-.altO > span {
+.subRow > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 0.3s;
 }
-.altO.bitti > span {
+.subRow.finished > span {
   text-decoration: line-through;
 }
-.altO.cik {
+.subRow.leaving {
   animation: leave 0.22s forwards;
   overflow: hidden;
   pointer-events: none;
 }
-.altK {
+.subDot {
   width: 13px;
   height: 13px;
   border-radius: 4px;
@@ -62,12 +62,12 @@
   box-shadow: var(--in);
   position: relative;
 }
-.altO.bitti .altK {
+.subRow.finished .subDot {
   background: var(--accent);
   box-shadow: none;
   animation: dotPop 0.35s var(--spring);
 }
-.altO.bitti .altK::after {
+.subRow.finished .subDot::after {
   content: '';
   position: absolute;
   left: 4.2px;
@@ -79,24 +79,24 @@
   transform: rotate(45deg);
   animation: tick 0.3s var(--spring) backwards;
 }
-.haftaS b {
+.weekRow b {
   font-weight: 500;
   color: var(--tx);
   margin-right: 4px;
 }
-.haftaS {
+.weekRow {
   animation: enter 0.25s backwards;
 }
-.haftaS:nth-of-type(2) {
+.weekRow:nth-of-type(2) {
   animation-delay: 0.04s;
 }
-.haftaS:nth-of-type(3) {
+.weekRow:nth-of-type(3) {
   animation-delay: 0.08s;
 }
-.haftaS:nth-of-type(4) {
+.weekRow:nth-of-type(4) {
   animation-delay: 0.12s;
 }
-.mhN {
+.mailDot {
   display: inline-block;
   width: 7px;
   height: 7px;
@@ -105,14 +105,14 @@
   margin-right: 6px;
   vertical-align: 1px;
 }
-.mailHs {
+.mailAccounts {
   margin: 0 0 2px;
   padding: 4px 4px 10px;
 } /* inside the scrolling mail list: room for the selected chip's frame and shadow, which the list's edge would cut */
-.ar.alt2 {
+.setRow.nested {
   padding-left: 16px;
 }
-.renkNokta {
+.colorDot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -125,36 +125,36 @@
     0 0 0 3px var(--ln);
   transition: transform 0.15s;
 }
-.renkNokta:hover {
+.colorDot:hover {
   transform: scale(1.25);
 }
-.hfFark {
+.weekDiff {
   color: var(--mu);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.altSay {
+.subCount {
   font-variant-numeric: tabular-nums;
   color: var(--mu);
   font-size: 11px;
 }
-.altSay.tam {
+.subCount.whole {
   color: var(--accent);
 }
 .row[draggable='true'] {
   cursor: grab;
 }
-.row.suruk {
+.row.rowDrag {
   opacity: 0.35;
 }
-.row.ustu {
+.row.rowOver {
   box-shadow: inset 0 2px 0 var(--accent);
 }
-.hafta7 {
+.week7 {
   display: flex;
   gap: 5px;
 }
-.gn {
+.habitDay {
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -162,16 +162,16 @@
   padding: 0;
   position: relative;
 }
-.gn::before {
+.habitDay::before {
   content: '';
   position: absolute;
   inset: -3px;
 }
-.gn.on {
+.habitDay.on {
   background: var(--accent);
   box-shadow: none;
 }
-.gn:last-child {
+.habitDay:last-child {
   outline: 1.5px solid var(--mu);
   outline-offset: 1px;
 } /* today */
@@ -190,7 +190,7 @@
 #weather > * {
   animation: fade 0.4s;
 }
-.saatlik {
+.hourly {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   text-align: center;
@@ -199,10 +199,10 @@
   border-radius: 16px;
   box-shadow: var(--in);
 }
-.saatlik.gunluk {
+.hourly.daily {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.saatlik svg {
+.hourly svg {
   display: block;
   width: 18px;
   height: 18px;
@@ -229,48 +229,48 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.hvNot {
+.wxNote {
   color: var(--mu);
 }
 [data-g7] {
   cursor: pointer;
   border-radius: 8px;
 }
-.hv7 > div.sec {
+.wx7 > div.sel {
   box-shadow: var(--up-s);
 }
-.saatlik.gunluk > div:hover,
-.hv7 > div:hover {
+.hourly.daily > div:hover,
+.wx7 > div:hover {
   background: var(--ln);
 }
 #weather h2 .seg.k button {
   padding: 2px 8px;
   font-size: 11px;
 }
-.hvAd {
+.wxName {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.hvAd small {
+.wxName small {
   color: var(--mu);
   font-weight: 400;
   font-size: 0.85em;
 }
-.hvAd small::before {
+.wxName small::before {
   content: ' · ';
 }
-.saatlik small {
+.hourly small {
   display: block;
   color: var(--mu);
   font-size: 11px;
 }
-.saatlik b {
+.hourly b {
   font-weight: 400;
   font-size: 13px;
 }
-.saatlik .yag {
+.hourly .rain {
   color: var(--blue);
 }
 .todo {
@@ -278,7 +278,7 @@
   display: flex;
   flex-direction: column;
 }
-.cip {
+.chip {
   font-size: 12px;
   border-radius: 10px;
   padding: 2px 6px 2px 9px;
@@ -287,7 +287,7 @@
   color: var(--tx);
   vertical-align: middle;
 }
-.cip svg {
+.chip svg {
   width: 10px;
   height: 10px;
   fill: currentColor;
@@ -299,24 +299,24 @@
   flex: 1;
   min-height: 0;
 }
-.ekle {
+.addRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 8px;
   margin-top: 10px;
   align-items: center;
 }
-.ekle #taskDue {
+.addRow #taskDue {
   grid-column: 1/-1;
 }
 .rb.k {
   width: 36px;
   height: 36px;
 }
-#taskDueBtn.dolu {
+#taskDueBtn.full {
   box-shadow: var(--in);
 }
-#taskDueBtn.dolu svg {
+#taskDueBtn.full svg {
   fill: var(--accent);
 }
 
@@ -368,7 +368,7 @@
   text-align: center;
   min-height: 0;
 }
-.grid.kay {
+.grid.slideIn {
   animation: slide 0.3s var(--spring);
 }
 .grid i {
@@ -394,14 +394,14 @@
   box-shadow: var(--in);
   font-weight: 500;
 }
-.grid .sec {
+.grid .sel {
   box-shadow: var(--in);
   color: color-mix(in srgb, var(--accent), #000 30%);
 }
-.grid .ev {
+.grid .hasEvent {
   padding-bottom: 7px;
 } /* the number a little higher, room for the dots */
-.nk {
+.dayDots {
   position: absolute;
   left: 0;
   right: 0;
@@ -411,7 +411,7 @@
   gap: 3px;
   pointer-events: none;
 }
-.nk span {
+.dayDots span {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -420,11 +420,11 @@
 }
 /* Multi-day event (exam period, holiday): an unbroken band from start to end.
    isolation: the band is drawn above the button background and below the number */
-.grid .bant {
+.grid .band {
   isolation: isolate;
   background: none;
 }
-.grid .bant::before {
+.grid .band::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -437,36 +437,36 @@
   border-left-width: 0;
   border-right-width: 0;
 }
-:root[data-theme='dark'] .grid .bant::before {
+:root[data-theme='dark'] .grid .band::before {
   background: color-mix(in srgb, var(--bc) 16%, transparent);
   border-color: color-mix(in srgb, var(--bc) 80%, transparent);
 }
-.grid .bant.bb::before {
+.grid .band.bandStart::before {
   left: 3px;
   border-left-width: 1.5px;
   border-radius: 11px 0 0 11px;
 }
-.grid .bant.bs::before {
+.grid .band.bandEnd::before {
   right: 3px;
   border-right-width: 1.5px;
   border-radius: 0 11px 11px 0;
 }
-.grid .bant.bb.bs::before {
+.grid .band.bandStart.bandEnd::before {
   border-radius: 11px;
 }
-.grid .bant.sb::before {
+.grid .band.rowStart::before {
   left: 0;
 } /* start/end of a row: must not overflow the grid */
-.grid .bant.ss::before {
+.grid .band.ss::before {
   right: 0;
 }
 .grid button {
   container-type: inline-size;
 } /* the label is chosen by the cell's own width */
-.grid .et {
+.grid .bandLabel {
   padding-bottom: 10px;
 }
-.grid .et b {
+.grid .bandLabel b {
   position: absolute;
   left: 4px;
   right: 4px;
@@ -482,26 +482,26 @@
 }
 /* narrow cell: short form ("start"/"end"); very narrow: only the band's rounded end shows the start/end */
 @container (max-width:40px) {
-  .grid .et b {
+  .grid .bandLabel b {
     font-size: 0;
   }
-  .grid .et b::after {
+  .grid .bandLabel b::after {
     content: attr(data-k);
     font-size: 8px;
   }
 }
 @container (max-width:24px) {
-  .grid .et b {
+  .grid .bandLabel b {
     display: none;
   }
 }
-.grid .ev:hover .nk span {
+.grid .hasEvent:hover .dayDots span {
   transform: scale(1.25);
 }
 #dayEvents h2 {
   flex-wrap: wrap;
 }
-.bilgi {
+.notice {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -512,37 +512,37 @@
   font-size: 13px;
   margin-bottom: 10px;
 }
-.ar .dot {
+.setRow .dot {
   display: inline-block;
   margin-right: 8px;
   vertical-align: 0;
 }
-.grid.hafta {
+.grid.weekView {
   gap: 4px;
   align-content: start;
 }
-.grid .ec {
+.grid .eventChip {
   display: none !important;
 } /* week view in a narrow calendar: days on one row, events in the list below */
-.hg {
+.weekDay {
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
 }
-.hg > button {
+.weekDay > button {
   height: auto;
   padding: 6px 0;
   display: grid;
 }
-.hg > button i {
+.weekDay > button i {
   padding: 0;
 }
-.hg > button b {
+.weekDay > button b {
   font-weight: 400;
   font-size: 18px;
 }
-.grid .ec {
+.grid .eventChip {
   height: auto;
   font-size: 12px;
   line-height: 1.35;
@@ -570,17 +570,17 @@
    a background line instead of a border so the top line keeps its old width */
 #dayEvents,
 #todos,
-.uygSon,
+.appRecent,
 #newsList {
   padding-inline: 5px;
   margin-inline: -5px;
   padding-bottom: 5px;
 }
 #dayEvents,
-.uygSon {
+.appRecent {
   background: linear-gradient(var(--ln), var(--ln)) 5px 0 / calc(100% - 10px) 1px no-repeat;
 }
-#dayEvents.yukleniyor {
+#dayEvents.busy {
   opacity: 0.45;
 }
 #dayEvents .row[data-e] {
@@ -624,14 +624,14 @@
   margin-right: 7px;
   vertical-align: 0;
 }
-.palet,
-.simgeler {
+.swatches,
+.icons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
 }
-.palet {
+.swatches {
   gap: 6px;
 }
 #setAccent {
@@ -641,22 +641,22 @@
   gap: 7px;
   max-width: 240px;
 }
-#setAccent .renkB {
+#setAccent .swatch {
   width: 22px;
   height: 22px;
 }
-.renkB.ozel {
+.swatch.custom {
   background: var(--c);
   position: relative;
   cursor: pointer;
 }
-.renkB.tema {
+.swatch.themeTile {
   background: var(--accentTheme);
   box-shadow:
     var(--up-s),
     inset 0 0 0 3px color-mix(in srgb, var(--bg), transparent 30%);
 } /* the theme's colour: set apart by an inner ring */
-.renkB.ozel input {
+.swatch.custom input {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -664,11 +664,11 @@
   height: 100%;
   cursor: pointer;
 }
-.renkB.ozel[aria-pressed='true'] {
+.swatch.custom[aria-pressed='true'] {
   outline: 2px solid var(--tx);
   outline-offset: 3px;
 }
-.renkB {
+.swatch {
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -676,11 +676,11 @@
   box-shadow: var(--up-s);
   transition: transform 0.15s;
 }
-.renkB[aria-pressed='true'] {
+.swatch[aria-pressed='true'] {
   outline: 2px solid var(--tx);
   outline-offset: 3px;
 }
-.simB {
+.iconBtn {
   width: 38px;
   height: 38px;
   border-radius: 12px;
@@ -691,15 +691,15 @@
   color: var(--mu);
   transition: transform 0.15s;
 }
-.simB[aria-pressed='true'] {
+.iconBtn[aria-pressed='true'] {
   box-shadow: var(--in);
   outline: 2px solid color-mix(in srgb, var(--tx) 40%, transparent);
 }
-.renkB:hover,
-.simB:hover {
+.swatch:hover,
+.iconBtn:hover {
   transform: scale(1.08);
 }
-.onizle {
+.preview {
   border: 0;
   margin-top: 6px;
 }
@@ -761,31 +761,31 @@
   color: var(--mu);
   font-size: 13px;
 }
-.tr.bekle {
+.tr.waiting {
   opacity: 0.45;
   transition: opacity 0.2s;
 }
-.ilerle {
+.seek {
   padding: 6px 0;
   margin-top: 2px;
   cursor: pointer;
   border-radius: 4px;
 } /* the padding makes the 4 px bar easy to hit */
-.ilerle > span {
+.seek > span {
   display: block;
   height: 4px;
   border-radius: 2px;
   background: var(--ln);
   overflow: hidden;
 }
-.ilerle i {
+.seek i {
   display: block;
   height: 100%;
   width: 0;
   background: var(--accent);
   transition: width 1s linear;
 }
-.spAlt {
+.spFoot {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -798,7 +798,7 @@
   font-size: 11px;
   flex: none;
 }
-.spCihaz {
+.spDevice {
   border: 0;
   background: none;
   padding: 0;
@@ -811,7 +811,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.spCihaz:hover {
+.spDevice:hover {
   color: var(--tx);
 }
 .tr b[data-u] {
@@ -825,12 +825,12 @@
   gap: 12px;
   margin-top: 8px;
 }
-.spBegen svg {
+.spLike svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
 }
-.spBegen[aria-pressed='true'] svg {
+.spLike[aria-pressed='true'] svg {
   fill: var(--accent);
   stroke: var(--accent);
 }
@@ -848,13 +848,13 @@
   color: var(--tx);
   font-variant-numeric: tabular-nums;
 }
-.odak {
+.focusBody {
   display: flex;
   align-items: center;
   gap: 16px;
   flex: 1;
 }
-.halka {
+.ring {
   width: 96px;
   height: 96px;
   position: relative;
@@ -862,12 +862,12 @@
   border-radius: 50%;
   box-shadow: var(--up-s);
 }
-.halka svg {
+.ring svg {
   position: absolute;
   inset: 0;
   transform: rotate(-90deg);
 }
-.halka b {
+.ring b {
   position: absolute;
   inset: 0;
   display: grid;
@@ -877,7 +877,7 @@
     'Segoe UI',
     sans-serif;
 }
-.halka small {
+.ring small {
   position: absolute;
   left: 0;
   right: 0;
@@ -890,7 +890,7 @@
   text-overflow: ellipsis;
   padding: 0 16px;
 }
-.odakNe {
+.focusWhat {
   display: block;
   max-width: 100%;
   margin: 8px auto 0;
@@ -906,29 +906,29 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.odNe > div {
+.focusByTask > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 8px;
   font-size: 12px;
   margin-top: 6px;
 }
-.odNe span {
+.focusByTask span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.odNe small {
+.focusByTask small {
   color: var(--mu);
 }
-.odNe i {
+.focusByTask i {
   grid-column: 1/-1;
   height: 4px;
   border-radius: 2px;
   background: var(--accent);
   opacity: 0.7;
 }
-.tur {
+.tips {
   margin: 14px 0 0;
   padding-left: 20px;
   display: grid;
@@ -936,16 +936,16 @@
   font-size: 14px;
   line-height: 1.45;
 }
-.ayAra {
+.settingsSearch {
   margin: 0 2px 10px;
   padding: 8px 12px;
   font-size: 13px;
 }
-#settings .araGizli,
-.ayBol.ayBulundu > :is(h3, p) {
+#settings .searchHidden,
+.settingsPart.settingsFound > :is(h3, p) {
   display: none;
 }
-.ayBol.ayBulundu::before {
+.settingsPart.settingsFound::before {
   content: attr(data-ad);
   display: block;
   font-size: 11px;
@@ -954,16 +954,16 @@
   color: var(--mu);
   margin: 22px 0 2px;
 }
-.ayBol.ayBulundu:first-of-type::before {
+.settingsPart.settingsFound:first-of-type::before {
   margin-top: 4px;
 }
-.odakNe.bos {
+.focusWhat.empty {
   color: var(--mu);
 }
-.odakNe:hover {
+.focusWhat:hover {
   box-shadow: var(--up-s);
 }
-.odakNe {
+.focusWhat {
   transition:
     box-shadow 0.2s,
     color 0.2s;
@@ -973,7 +973,7 @@
     stroke-dashoffset 1s linear,
     stroke 0.3s;
 }
-.odak .ctl {
+.focusBody .ctl {
   flex-direction: column;
   margin: 0;
 }
@@ -1006,7 +1006,7 @@
 #noteTabs::-webkit-scrollbar {
   display: none;
 }
-.sek {
+.tab {
   border-radius: 10px;
   padding: 2px 10px;
   font-size: 13px;
@@ -1018,7 +1018,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sek svg {
+.tab svg {
   width: 12px;
   height: 12px;
   fill: currentColor;
@@ -1028,10 +1028,10 @@
   width: 14px;
   height: 14px;
 }
-.sek:hover {
+.tab:hover {
   color: var(--tx);
 }
-.sek[aria-pressed='true'] {
+.tab[aria-pressed='true'] {
   box-shadow: var(--in);
   color: var(--tx);
 }

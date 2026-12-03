@@ -199,7 +199,7 @@ export function rateAlarmMenu(x: number, y: number, c: string) {
             deleteRateAlarm(c);
             drawRates();
           },
-          'teh',
+          'danger',
         ]
       : 0,
   ]);
@@ -214,7 +214,7 @@ export function drawRates() {
         ? offlineHtml()
         : ratesError
           ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton()
-          : L('<p class="m yuk">Loading rates…</p>'),
+          : L('<p class="m loading">Loading rates…</p>'),
     );
   const fromTcmb = !V.ecb,
     k = V.k;
@@ -252,11 +252,11 @@ export function drawRates() {
     const o = valueOf(V.dun, c);
     if (setting('rateChange') === false || !o || !v) return '';
     const p = ((v - o) / o) * 100;
-    return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
+    return ` <small class="rateDiff" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
   const alarms = rateAlarms();
   const row = (name: string, sub: string, v: unknown, f = '', s = '', c = '') =>
-    `<div class="kurS${s}"${c && (v !== '—' || alarms[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name)}: ${L('set an alert')}"` : ''}><span>${name} <small>${sub}</small></span><b>${c && alarms[c] ? `<span class="kurA" title="${esc(L('Alert: ') + alarms[c].when + ' ' + money(alarms[c].v))}">🔔</span> ` : ''}${v}${f}</b></div>`;
+    `<div class="rateRow${s}"${c && (v !== '—' || alarms[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name)}: ${L('set an alert')}"` : ''}><span>${name} <small>${sub}</small></span><b>${c && alarms[c] ? `<span class="rateAlert" title="${esc(L('Alert: ') + alarms[c].when + ' ' + money(alarms[c].v))}">🔔</span> ` : ''}${v}${f}</b></div>`;
   let h = '',
     cross = 0;
   for (const c of rateCodes()) {
@@ -277,7 +277,7 @@ export function drawRates() {
       e = V.mDun?.b === B ? metal(prevOunce, V.mDun.usd) : 0; // another home currency since then: no comparison
     if (setting('rateChange') === false || !v || !e) return '';
     const p = ((v - e) / e) * 100;
-    return ` <small class="kurD" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
+    return ` <small class="rateDiff" title="${L('since the previous day')}">${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
   };
   const metalRow = (o: number | null, prevOunce: number | null | undefined, a: string, c: string) =>
     row(
@@ -285,7 +285,7 @@ export function drawRates() {
       perGram ? L('gram · calculated') : L('ounce'),
       metal(o) ? money(metal(o)) : '—',
       metalDiff(o, prevOunce),
-      ' kurAltin',
+      ' rateMetal',
       c,
     );
   h += metalRow(V.ons, V.mDun?.ons, METALS.XAU, 'XAU');

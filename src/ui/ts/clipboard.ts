@@ -48,7 +48,7 @@ export function drawClipboard(r: Reply<Replies['/api/clipboard']>) {
     clipList
       .map(
         ({ m, t, s }, i) =>
-          `<button class="pn${s ? ' sabit' : ''}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? '📌 ' : ''}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ''}</button>`,
+          `<button class="clipRow${s ? ' pinned' : ''}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? '📌 ' : ''}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ''}</button>`,
       )
       .join('') ||
       `<p class="m">${clipPaused ? L('Paused: your copies are not being collected.') : L('Text you copy appears here. Cleared when RYOCS closes; what you pin stays.')}</p>`,
@@ -73,7 +73,7 @@ export function clipboardMenu(x: number, y: number, m: string) {
       ? [
           L('Delete'),
           () => rowsOut([$(`#clips [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
-          'teh',
+          'danger',
         ]
       : 0,
     null,

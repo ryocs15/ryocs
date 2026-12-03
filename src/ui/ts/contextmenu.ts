@@ -24,7 +24,7 @@ export function initContextmenu() {
     if ((e.target as Element).closest<HTMLElement>('input,textarea')) return;
     e.preventDefault();
     if (!S) return;
-    const focusEl = (e.target as Element).closest<HTMLElement>('.odak');
+    const focusEl = (e.target as Element).closest<HTMLElement>('.focusBody');
     if (focusEl) {
       const r = focusEl.getBoundingClientRect();
       return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
@@ -129,7 +129,7 @@ export function initContextmenu() {
                     )
                       applyScreenTime(true);
                   },
-                  'teh',
+                  'danger',
                 ],
               ]
             : []) as MenuEntry[]),

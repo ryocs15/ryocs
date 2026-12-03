@@ -76,10 +76,10 @@ R.setCardOpen('mail', true);
 await bek(100);
 await R.loadMail(true);
 const cipler = () => [...q('#mail').querySelectorAll('[data-mh]')].map((b) => b.textContent);
-const satir = () => [...q('#mail').querySelectorAll('.hb b')].map((b) => b.textContent);
+const satir = () => [...q('#mail').querySelectorAll('.feedItem b')].map((b) => b.textContent);
 esit('chips with counts', cipler(), ['Tümü · 3', 'ben · 2', 'is · 1', 'eski !']);
 esit('all: merged, newest first', satir(), ['İş 1', 'Ana 1', 'İş 2', 'Ana 2']);
-dogru('all: a colour dot per account', q('#mail .hb .mhN') !== null);
+dogru('all: a colour dot per account', q('#mail .feedItem .mailDot') !== null);
 esit('badge: total', q('#mailCount').textContent, '3');
 // one account
 q('#mail [data-mh="is@gmail.com"]').click();
@@ -89,7 +89,7 @@ esit(
   [['İş 1', 'İş 2'], '1', 'is@gmail.com'],
 );
 // opening uses that account; marking read carries the account and lowers its count
-q('#mail .hb').click();
+q('#mail .feedItem').click();
 await bek(30);
 esit('opens in that account', acilan, 'https://mail.google.com/mail/u/is%40gmail.com/#inbox/zb');
 esit('action carries the account', islem.at(-1), { id: 'b', action: 'read', account: 'is@gmail.com' });
@@ -120,7 +120,7 @@ R.openSettings();
 await bek(150);
 esit(
   'settings list',
-  [...q('#setMail').querySelectorAll('.ar>span')].map((s) => s.childNodes[1].textContent),
+  [...q('#setMail').querySelectorAll('.setRow>span')].map((s) => s.childNodes[1].textContent),
   ['is@gmail.com', 'eski@gmail.com'],
 );
 dogru('reconnect button for the broken one', q('#setMail [data-pb]') !== null);
@@ -164,7 +164,7 @@ cevap = {
 };
 await R.loadMail(true);
 q('#mail [data-mh="ben@outlook.com"]').click();
-q('#mail .hb').click();
+q('#mail .feedItem').click();
 await bek(30);
 esit('Outlook: its web link', acilan, 'https://outlook.live.com/owa/?ItemID=AAMk');
 esit('Outlook action carries the account', islem.at(-1), {
@@ -172,7 +172,7 @@ esit('Outlook action carries the account', islem.at(-1), {
   action: 'read',
   account: 'ben@outlook.com',
 });
-q('#mail .hb:nth-of-type(2)').click();
+q('#mail .feedItem:nth-of-type(2)').click();
 await bek(30);
 esit('a strange link is not opened, Outlook on the web is', acilan, 'https://outlook.live.com/mail/');
 R.mailMenu(10, 10, R.mailData.list[0]);
@@ -193,7 +193,7 @@ q('#ask input[name=a0]').value = '#123abc';
 q('#ask form').requestSubmit();
 await bek(60);
 esit('colour saved', R.S.settings.mailColors, { 'ben@outlook.com': '#123abc' });
-dogru('chip uses it', q('#mail [data-mh="ben@outlook.com"] .mhN').style.getPropertyValue('--c') === '#123abc');
+dogru('chip uses it', q('#mail [data-mh="ben@outlook.com"] .mailDot').style.getPropertyValue('--c') === '#123abc');
 R.S.settings.mailColors = { 'ben@outlook.com': 'red;background:url(x)' };
 R.drawMail();
 dogru('bad value ignored', !q('#mail').innerHTML.includes('url(x)'));
@@ -208,7 +208,7 @@ dogru('guide with the redirect address', q('#ask').textContent.includes('http://
 q('#ask input[name=id]').value = 'yanlis';
 q('#ask form').requestSubmit();
 await bek(30);
-dogru('wrong ID refused', q('#ask .hata').textContent.startsWith('Uygulama (istemci) kimliği'));
+dogru('wrong ID refused', q('#ask .errorText').textContent.startsWith('Uygulama (istemci) kimliği'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // waiting for a sign-in: an account that was already connected does not count, one added after the dialog opened does
 const bas = Math.floor(Date.now() / 1000);

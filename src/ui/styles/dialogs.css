@@ -16,7 +16,7 @@ dialog::backdrop {
   background: rgba(30, 32, 38, 0.38);
   animation: fade 0.22s;
 }
-dialog.kapan {
+dialog.closing {
   animation: popOut 0.15s forwards;
 }
 #lock {
@@ -71,10 +71,10 @@ dialog.kapan {
   height: 60%;
   fill: currentColor;
 }
-dialog.kapan::backdrop {
+dialog.closing::backdrop {
   animation: fadeOut 0.15s forwards;
 }
-.ic {
+.inner {
   padding: 22px 26px;
   overflow: auto;
   max-height: calc(100vh - 48px);
@@ -83,12 +83,12 @@ dialog.kapan::backdrop {
 #settings {
   width: min(840px, calc(100vw - 48px));
 }
-.ayKap {
+.settingsFrame {
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
   height: min(660px, calc(100vh - 48px));
 }
-.ayNav {
+.settingsNav {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -97,14 +97,14 @@ dialog.kapan::backdrop {
   overflow: auto;
   text-align: left;
 }
-.ayNav button {
+.settingsNav button {
   justify-content: flex-start;
   width: 100%;
 }
-.ayNav h1 {
+.settingsNav h1 {
   margin: 0 10px 16px;
 }
-.ayNav .ayGrup {
+.settingsNav .settingsGroup {
   text-align: left;
   align-self: stretch;
   margin: 10px 12px 2px;
@@ -113,10 +113,10 @@ dialog.kapan::backdrop {
   text-transform: uppercase;
   color: var(--mu);
 }
-.ayAra + .ayGrup {
+.settingsSearch + .settingsGroup {
   margin-top: 6px;
 }
-.ayNav button {
+.settingsNav button {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -129,34 +129,34 @@ dialog.kapan::backdrop {
     box-shadow 0.2s,
     color 0.2s;
 }
-.ayNav button svg {
+.settingsNav button svg {
   width: 17px;
   height: 17px;
   fill: currentColor;
   flex: none;
 }
-.ayNav button:hover {
+.settingsNav button:hover {
   color: var(--tx);
 }
-.ayNav [aria-selected='true'] {
+.settingsNav [aria-selected='true'] {
   box-shadow: var(--in);
   color: var(--tx);
 }
-.ayIc {
+.settingsBody {
   max-height: none;
   min-height: 0;
 }
-.ayBas {
+.settingsHead {
   font:
     300 18px 'Segoe UI Variable Display',
     'Segoe UI',
     sans-serif;
   margin: 0;
 }
-.ayBol > h3:first-child {
+.settingsPart > h3:first-child {
   margin-top: 14px;
 }
-.ayBol:not([hidden]) {
+.settingsPart:not([hidden]) {
   animation: settingsIn 0.26s var(--spring);
 }
 @keyframes settingsIn {
@@ -166,44 +166,44 @@ dialog.kapan::backdrop {
   }
 }
 @media (max-width: 700px) {
-  .ayKap {
+  .settingsFrame {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .ayNav {
+  .settingsNav {
     flex-direction: row;
     flex-wrap: wrap;
     border-right: 0;
     border-bottom: 1px solid var(--ln);
     padding: 14px;
   }
-  .ayNav h1 {
+  .settingsNav h1 {
     width: 100%;
   }
-  .ayGrup {
+  .settingsGroup {
     display: none;
   }
 }
 /* Theme tiles: each draws a small neumorphic card in the theme's own colours; base themes are large */
-.temaTemel {
+.themeBase {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
   margin: 10px 0 6px;
 }
-.temaDiger {
+.themeOthers {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 10px;
   margin: 8px 0 14px;
 }
-.temaDiger > small {
+.themeOthers > small {
   grid-column: 1/-1;
   color: var(--mu);
   font-size: 11px;
   margin-top: 4px;
 }
-.temaK {
+.themeCard {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -217,10 +217,10 @@ dialog.kapan::backdrop {
     box-shadow 0.2s,
     transform 0.2s;
 }
-.temaK:hover {
+.themeCard:hover {
   transform: translateY(-2px);
 }
-.temaK i {
+.themeCard i {
   display: block;
   height: 46px;
   border-radius: 11px;
@@ -229,7 +229,7 @@ dialog.kapan::backdrop {
   position: relative;
   overflow: hidden;
 }
-.temaK i::before {
+.themeCard i::before {
   content: '';
   position: absolute;
   left: 10px;
@@ -242,7 +242,7 @@ dialog.kapan::backdrop {
     3px 3px 6px var(--tl),
     -3px -3px 6px var(--th);
 }
-.temaK i::after {
+.themeCard i::after {
   content: '';
   position: absolute;
   right: 12px;
@@ -253,25 +253,25 @@ dialog.kapan::backdrop {
   border-radius: 50%;
   background: var(--ty);
 }
-.temaK span {
+.themeCard span {
   padding: 0 3px;
 }
-.temaK small {
+.themeCard small {
   color: var(--mu);
 }
-.temaTemel .temaK {
+.themeBase .themeCard {
   padding: 9px 9px 11px;
   font-size: 14px;
 }
-.temaTemel .temaK i {
+.themeBase .themeCard i {
   height: 76px;
 }
-.temaTemel .temaK i::before {
+.themeBase .themeCard i::before {
   width: 46%;
   top: 14px;
   bottom: 14px;
 }
-.temaK[aria-pressed='true'] {
+.themeCard[aria-pressed='true'] {
   box-shadow: var(--in);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -302,15 +302,15 @@ dialog h3 {
   width: 14px;
   height: 14px;
 }
-.arL {
+.setPair {
   display: flex;
   gap: 8px;
   align-items: center;
 }
-.arL .btn {
+.setPair .btn {
   white-space: nowrap;
 }
-.ar {
+.setRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -319,41 +319,41 @@ dialog h3 {
   padding: 6px 0;
   border-bottom: 1px solid var(--ln);
 }
-.ar small {
+.setRow small {
   display: block;
   color: var(--mu);
   font-size: 12px;
 }
-.ar {
+.setRow {
   flex-wrap: wrap;
   row-gap: 8px;
 }
-.ar > span,
-.ar > label {
+.setRow > span,
+.setRow > label {
   flex: 1 1 9em;
   min-width: 0;
   overflow-wrap: break-word;
 }
-.ar > :last-child:not(:first-child) {
+.setRow > :last-child:not(:first-child) {
   margin-left: auto;
   max-width: 100%;
 } /* the label keeps ~9em; a wider control moves under it instead of squeezing it */
-.ar > .seg {
+.setRow > .seg {
   flex-wrap: wrap;
 } /* a long segment list (news categories in Polish or Spanish) wraps inside the window instead of running past it */
-.ar .in {
+.setRow .in {
   width: 170px;
 }
-.ar input[type='number'] {
+.setRow input[type='number'] {
   width: 80px;
   text-align: center;
 }
-.ar .grp {
+.setRow .grp {
   display: flex;
   gap: 8px;
   align-items: center;
 }
-.ar select.in {
+.setRow select.in {
   width: 190px;
 }
 .sw {
@@ -405,7 +405,7 @@ kbd {
   color: var(--tx);
   font-size: 14px;
 }
-.aciklama {
+.about {
   white-space: pre-wrap;
   font-size: 13px;
   line-height: 1.5;
@@ -424,7 +424,7 @@ kbd {
   gap: 10px;
   margin-top: 22px;
 }
-#ask.genis {
+#ask.wide {
   width: min(580px, calc(100vw - 48px));
 }
 .btn.k {
@@ -438,7 +438,7 @@ kbd {
   vertical-align: -2px;
   margin-right: 4px;
 }
-.adim {
+.steps {
   list-style: none;
   counter-reset: a;
   padding: 0;
@@ -446,7 +446,7 @@ kbd {
   display: grid;
   gap: 12px;
 }
-.adim li {
+.steps li {
   counter-increment: a;
   display: flex;
   gap: 12px;
@@ -454,7 +454,7 @@ kbd {
   font-size: 13px;
   line-height: 1.45;
 }
-.adim li::before {
+.steps li::before {
   content: counter(a);
   flex: none;
   width: 24px;
@@ -466,10 +466,10 @@ kbd {
   font-size: 12px;
   color: var(--mu);
 }
-.adim li span {
+.steps li span {
   flex: 1;
 }
-.adim code {
+.steps code {
   display: block;
   width: fit-content;
   margin-top: 4px;
@@ -480,26 +480,26 @@ kbd {
 #credJson {
   margin-top: 14px;
 }
-.hata {
+.errorText {
   color: var(--red);
   font-size: 13px;
   margin: 8px 0 0;
   min-height: 1.2em;
 }
-.kucuk {
+.small {
   font-size: 12px;
 }
-.durum {
+.status {
   display: flex;
   gap: 18px;
   align-items: center;
   margin: 24px 0 4px;
 }
-.durum p {
+.status p {
   margin: 0;
   line-height: 1.5;
 }
-.cark {
+.spinner {
   flex: none;
   width: 30px;
   height: 30px;
@@ -508,7 +508,7 @@ kbd {
   border-top-color: var(--accent);
   animation: spin 0.9s linear infinite;
 }
-.tamam {
+.okMark {
   flex: none;
   width: 42px;
   height: 42px;
@@ -548,10 +548,10 @@ kbd {
   background: var(--ln);
   outline: 0;
 }
-.menu .teh {
+.menu .danger {
   color: var(--red);
 }
-.menu .sec::before {
+.menu .sel::before {
   content: '✓';
   margin: 0 8px 0 -6px;
 }
@@ -563,13 +563,13 @@ kbd {
   float: right;
   margin-left: 14px;
 }
-.menu .mBas {
+.menu .menuTitle {
   padding: 8px 14px 4px;
   font-size: 0.78em;
   font-weight: 600;
   opacity: 0.6;
 }
-.altMenu {
+.submenu {
   position: absolute;
   width: max-content;
   white-space: nowrap;

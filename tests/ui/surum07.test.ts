@@ -156,7 +156,7 @@ R.showTour();
 await bek(100);
 esit(
   'tips shown',
-  [q('#ask h1')?.textContent, q('#ask').querySelectorAll('.tur li').length, R.S.settings.tipsShown],
+  [q('#ask h1')?.textContent, q('#ask').querySelectorAll('.tips li').length, R.S.settings.tipsShown],
   ['A few tips', 4, 1],
 );
 q('#ask [data-kapat]').click();
@@ -173,7 +173,7 @@ const ara = (v: any) => {
   q('#settingsSearch').dispatchEvent(new Event('input'));
 };
 const gorunen = () =>
-  [...document.querySelectorAll('.ayBol:not([hidden]) .ar:not(.araGizli)')].map((r) =>
+  [...document.querySelectorAll('.settingsPart:not([hidden]) .setRow:not(.searchHidden)')].map((r) =>
     r.textContent.trim().slice(0, 19),
   );
 ara('backup');
@@ -184,16 +184,20 @@ esit(
 );
 RT.dogru(
   'search: section headings give way to category names',
-  [...document.querySelectorAll('.ayBol.ayBulundu>h3')].every((h) => !h.offsetParent) &&
-    getComputedStyle(q('.ayBol.ayBulundu:not([hidden])'), '::before').content.includes('Cards'),
+  [...document.querySelectorAll('.settingsPart.settingsFound>h3')].every((h) => !h.offsetParent) &&
+    getComputedStyle(q('.settingsPart.settingsFound:not([hidden])'), '::before').content.includes('Cards'),
 );
 ara('zzqx');
 esit('search: nothing found', [q('#settingsHead').textContent, gorunen()], ['No results', []]);
-q('.ayNav [data-b="genel"]').click();
+q('.settingsNav [data-b="genel"]').click();
 await bek(50);
 esit(
   'category click ends the search',
-  [q('#settingsSearch').value, !!document.querySelector('#settings .araGizli'), q('#settingsHead').textContent.trim()],
+  [
+    q('#settingsSearch').value,
+    !!document.querySelector('#settings .searchHidden'),
+    q('#settingsHead').textContent.trim(),
+  ],
   ['', false, 'System'],
 );
 

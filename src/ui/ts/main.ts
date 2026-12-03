@@ -105,7 +105,7 @@ loadData()
   .then(checkUpdateDaily); // the city question must not wait for (or be lost with) a slow or failing card
 addEventListener('online', refreshAll);
 setInterval(() => {
-  if ($('main .ag')) refreshAll();
+  if ($('main .offlineNote')) refreshAll();
 }, 3e4);
 setInterval(drawSystem, 3000);
 setInterval(pollScreenTime, 6e4);

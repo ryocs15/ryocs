@@ -1,7 +1,7 @@
 // dil: tr
 // 1.1.5: the moving background pauses after 5 minutes without input and resumes on the next input or when the window is shown
 const { esit } = RT;
-const uyku = () => document.documentElement.classList.contains('uyku');
+const uyku = () => document.documentElement.classList.contains('asleep');
 R.set({ windowHidden: false });
 R.set({ idle: false });
 R.set({ lastInput: Date.now() });

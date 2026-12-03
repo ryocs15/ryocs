@@ -54,7 +54,7 @@ export function drawCardList() {
   $('#setCards').innerHTML = Object.entries(CARD_NAMES)
     .map(
       ([k, name]) =>
-        `<div class="ar"><span>${name}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${name}${L(' card"></button></div></div>')}`,
+        `<div class="setRow"><span>${name}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${name}${L(' card"></button></div></div>')}`,
     )
     .join('');
 }
@@ -150,7 +150,7 @@ export function cardSettings(k: string) {
     const v = valueFor(key, fallback),
       s = v === true ? 'days' : v === false ? '' : String(v);
     /* single logical seg: threeDayWeather */ return (
-      `<div class="ar"><span>${name}</span>` +
+      `<div class="setRow"><span>${name}</span>` +
       (kind === 'sw'
         ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>`
         : kind === 'select'
@@ -164,23 +164,23 @@ export function cardSettings(k: string) {
             : kind === 'number'
               ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">`
               : key === 'city' || key === 'cities'
-                ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L('Pick from list')}</button></div>`
+                ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L('Pick from list')}</button></div>`
                 : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) +
       '</div>'
     );
   };
   const d = openWindow(
-    `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
-      `${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` +
+    `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
+      `${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` +
       a.settings.map(settingRow).join('') +
       (a.parts.length ? L('<h3>Show on card</h3>') : '') +
       a.parts
         .map(
           ([id, name]) =>
-            `<div class="ar"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`,
+            `<div class="setRow"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`,
         )
         .join('') +
-      L('<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>'),
+      L('<p class="m cardHint">You can also open this window by right-clicking an empty spot on the card.</p></div>'),
   );
   const card = $(`main [data-kart="${k}"]`),
     write = (key: CardKey, v: unknown) => {

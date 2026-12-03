@@ -8,7 +8,7 @@ R.set({
 R.drawCalendarExtra();
 esit(
   'only the day with an event',
-  [...document.querySelectorAll('#calendarExtra .yedi>div')].map((d) => d.textContent),
+  [...document.querySelectorAll('#calendarExtra .next7>div')].map((d) => d.textContent),
   ['BugünToplantı'],
 );
 R.set({ upcoming: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });

@@ -76,9 +76,9 @@ export function drawFocus() {
         save();
         drawFocusStats();
       }
-      const ring = $('.halka')!;
-      ring.classList.add('bitti');
-      ring.onanimationend = () => ring.classList.remove('bitti'); // round finished: the ring glows
+      const ring = $('.ring')!;
+      ring.classList.add('finished');
+      ring.onanimationend = () => ring.classList.remove('finished'); // round finished: the ring glows
       const n = heldNotices.length,
         y = nextRound(true),
         fresh = Date.now() - focusRound.bitis < 6e4; // not fresh: ended while RYOCS was closed
@@ -110,7 +110,7 @@ export function drawFocus() {
     (1 - Math.min(1, focusRound.kalan / roundSeconds()))) as unknown as string;
   $('#ringProgress').style.stroke = focusRound.mod === 'calisma' ? 'var(--accent)' : '#e9a25b';
   $('#focusMode').textContent = modeName(focusRound.mod, focusRound.uzun);
-  $('.halka')!.title =
+  $('.ring')!.title =
     modeName(focusRound.mod, focusRound.uzun) + ' · ' + roundSeconds() / 60 + L(' min · right-click: skip, +5 min');
   drawFocusNote();
   const label = focusRound.bitis ? L('Pause') : focusRound.kalan < roundSeconds() ? L('Resume') : L('Start'),
@@ -145,8 +145,8 @@ export function drawFocusStats() {
   }
   setHtml(
     '#focusExtra',
-    `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayRounds * focusMinutes('calisma')}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
-      `<div class="cizgi"><i style="width:${Math.min(100, (todayRounds / goal) * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? ' ✓' : ''}</span></div></div>` +
+    `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayRounds * focusMinutes('calisma')}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
+      `<div class="meter"><i style="width:${Math.min(100, (todayRounds / goal) * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? ' ✓' : ''}</span></div></div>` +
       `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.focusDays, L('rounds'))}</div>` +
       drawFocusTopics(),
   );
@@ -165,7 +165,7 @@ export function drawFocusTopics() {
       .slice(0, 4),
     max = l[0]?.[1] || 1;
   return l.length
-    ? `<div class="odNe"><h3>${L('This week by task')}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${(v / max) * 100}%"></i></div>`).join('')}</div>`
+    ? `<div class="focusByTask"><h3>${L('This week by task')}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${(v / max) * 100}%"></i></div>`).join('')}</div>`
     : '';
 }
 // Free timer ("10 min tea"): a single timer independent of focus. The end time is in localStorage: it continues after a restart.
@@ -211,7 +211,7 @@ export function drawFreeTimer() {
   setHtml(
     '#freeTimer',
     timer
-      ? `<span>${esc(timer.ad)} · <b class="${paused ? 'durdu' : ''}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>`
+      ? `<span>${esc(timer.ad)} · <b class="${paused ? 'paused' : ''}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>`
       : `<button class="btn k" data-sy="yeni" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(ICONS.plus)}${L('Timer</button>')}`,
   );
   drawClockTimers();
@@ -274,7 +274,7 @@ export function drawClockTimers() {
   const seconds = stopwatch ? Math.floor(stopwatchMs() / 1000) : 0,
     stopText = L('Stop');
   const p = (name: string, cls: string, timeText: string, stopped: boolean, dataName: string) =>
-    `<span class="ssOge ${cls}"><b class="${stopped ? 'durdu' : ''}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L('Resume@timer') : L('Pause')}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
+    `<span class="runItem ${cls}"><b class="${stopped ? 'paused' : ''}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L('Resume@timer') : L('Pause')}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
   setHtml(
     '#clockTimers',
     (timer ? p('⏳ ' + esc(timer.ad) + ' · ', 'sy', setTimerLength(timerLeft()), timer.dur! > 0, 'sy') : '') +
@@ -313,7 +313,7 @@ export function drawFocusNote() {
     y = t || L('+ What are you working on?');
   if (b.textContent !== y) {
     b.textContent = y;
-    b.classList.toggle('bos', !t);
+    b.classList.toggle('empty', !t);
     b.title = t ? L('Click to change') : '';
   }
 }

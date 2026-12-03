@@ -124,28 +124,28 @@ export function drawMail() {
     unreadCount = selected ? +account?.unread! || 0 : +mailData?.unread! || 0;
   $('#mailCount').textContent = (!mailError && unreadCount > 0 ? unreadCount : '') as string;
   if (mailError === 'no_permission')
-    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="connectService(\'google\')">Update permission</button></div>')}`);
+    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" onclick="connectService(\'google\')">Update permission</button></div>')}`);
   if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
     return (el.innerHTML = L(
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',
     ));
   if (mailError && !mailData) return connectPrompt(el, { status: mailError }, 'Google', 'google');
-  if (!mailData) return setHtml('#mail', L('<p class="m yuk">Loading mail…</p>'));
+  if (!mailData) return setHtml('#mail', L('<p class="m loading">Loading mail…</p>'));
   // account chips (only with more than one account): unread count each, "!" for one that needs reconnecting
   const chips =
     accounts.length > 1
-      ? `<div class="hvSehir mailHs" role="group" aria-label="${L('Account')}">${[
+      ? `<div class="chips mailAccounts" role="group" aria-label="${L('Account')}">${[
           { email: '' } as MailAccount,
           ...accounts,
         ]
           .map((h) => {
             const n = h.email ? +h.unread || 0 : +mailData!.unread || 0;
-            return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L('All accounts'))}">${h.email ? `<i class="mhN" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split('@')[0])}` : L('All')}${h.error ? ' !' : n ? ' · ' + n : ''}</button>`;
+            return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L('All accounts'))}">${h.email ? `<i class="mailDot" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split('@')[0])}` : L('All')}${h.error ? ' !' : n ? ' · ' + n : ''}</button>`;
           })
           .join('')}</div>`
       : '';
   const error = account?.error
-    ? `<div><p class="m">${esc(selected)}${account.error === 'not_connected' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(account.error).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L('Connect again')}</button></div>`
+    ? `<div><p class="m">${esc(selected)}${account.error === 'not_connected' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mbagla>${L('Connect again')}</button></div>`
     : '';
   const l = mailData!.list
     .map((m, i): [MailItem, number] => [m, i])
@@ -157,7 +157,7 @@ export function drawMail() {
         l
           .map(
             ([m, i]) =>
-              `<button class="hb${m.unread ? ' yeni' : ''}" data-m="${i}" title="${esc(m.subject || L('(no subject)'))} — ${esc(m.from)}${accounts.length > 1 && m.account ? ' → ' + esc(m.account) : ''}${m.preview ? '\n\n' + esc(mailPreview(m.preview)) : ''}"><span><b>${accounts.length > 1 && !selected ? `<i class="mhN" style="--c:${mailColor(m.account as string)}" aria-hidden="true"></i>` : ''}${esc(m.subject || L('(no subject)'))}</b><small>${esc(senderName(m.from))}${m.t ? ' · ' + timeAgo(m.t) : ''}</small></span></button>`,
+              `<button class="feedItem${m.unread ? ' isNew' : ''}" data-m="${i}" title="${esc(m.subject || L('(no subject)'))} — ${esc(m.from)}${accounts.length > 1 && m.account ? ' → ' + esc(m.account) : ''}${m.preview ? '\n\n' + esc(mailPreview(m.preview)) : ''}"><span><b>${accounts.length > 1 && !selected ? `<i class="mailDot" style="--c:${mailColor(m.account as string)}" aria-hidden="true"></i>` : ''}${esc(m.subject || L('(no subject)'))}</b><small>${esc(senderName(m.from))}${m.t ? ' · ' + timeAgo(m.t) : ''}</small></span></button>`,
           )
           .join('') ||
         L('<p class="m">The inbox is empty.</p>')),
@@ -256,7 +256,7 @@ export function initMail() {
       else delete S.settings.mailAccount;
       save();
       drawMail();
-      return playTransition('#mail .hb');
+      return playTransition('#mail .feedItem');
     }
     if ((e.target as Element).closest<HTMLElement>('[data-mbagla]')) return addMailAccount();
     const b = (e.target as Element).closest<HTMLElement>('[data-m]');

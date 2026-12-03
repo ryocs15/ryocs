@@ -195,18 +195,18 @@ export const parseRepeatDays = (m: unknown) => {
   return g.length ? 'g:' + g.join(',') : '';
 };
 // Shared "connect" state of service cards; if the status is not ok, fills the card and returns true.
-// Offline: a plain message; cards marked .ag refresh by themselves when the connection is back (polling below)
+// Offline: a plain message; cards marked .offlineNote refresh by themselves when the connection is back (polling below)
 export const OFFLINE = 'No internet connection';
 export const retryButton = () => L('<button class="btn k" onclick="refreshAll()">Try again</button>');
 export const offlineHtml = () =>
-  L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
+  L('<p class="m offlineNote">No internet connection. It will refresh automatically when the connection is back.</p>');
 export function connectPrompt(el: HTMLElement, r: Pick<Reply, 'status'>, name: string, p: string) {
   if (r.status === 'ok') return false;
   el.innerHTML =
     r.status === 'no_credentials'
-      ? `<div><p class="m">${name}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="setupService(\'')}${p}${L('\')">Connect</button></div>')}`
+      ? `<div><p class="m">${name}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn primary" onclick="setupService(\'')}${p}${L('\')">Connect</button></div>')}`
       : r.status === 'not_connected'
-        ? `<div><p class="m">${name}${L(' connection is missing or has expired.</p><button class="btn ana" onclick="connectService(\'')}${p}${L('\')">Reconnect</button></div>')}`
+        ? `<div><p class="m">${name}${L(' connection is missing or has expired.</p><button class="btn primary" onclick="connectService(\'')}${p}${L('\')">Reconnect</button></div>')}`
         : r.status === OFFLINE
           ? offlineHtml()
           : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${retryButton()}</div>`;

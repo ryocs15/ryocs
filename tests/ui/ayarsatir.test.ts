@@ -4,7 +4,7 @@
 const { dogru, bek } = RT;
 const sikisik: any = [],
   bak = (ad: any) => {
-    for (const r of document.querySelectorAll('dialog[open] .ar')) {
+    for (const r of document.querySelectorAll('dialog[open] .setRow')) {
       const e = r.firstElementChild;
       if (!e || r.children.length < 2 || !r.offsetParent) continue;
       const l = e.getBoundingClientRect(),
@@ -35,7 +35,7 @@ for (const gen of ['', 400]) {
   const d = R.$('#settings');
   if (gen) d.style.width = (gen as number) + 200 + 'px'; // settings has its 200 px category list beside the rows
   await bek(50);
-  for (const b of document.querySelectorAll('#settings .ayNav [role=tab]')) {
+  for (const b of document.querySelectorAll('#settings .settingsNav [role=tab]')) {
     b.click();
     await bek(30);
     bak('ayar/' + b.dataset.b + gen);

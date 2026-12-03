@@ -1,12 +1,12 @@
 /* Startup: cards settle into place one after another */
-.hazir nav,
-.hazir main .card:not(.card .card) {
+.ready nav,
+.ready main .card:not(.card .card) {
   animation: enter 0.55s var(--spring) both;
 }
-.hazir main > div:nth-child(2) .card {
+.ready main > div:nth-child(2) .card {
   animation-delay: 0.07s;
 }
-.hazir main > div:nth-child(3) .card {
+.ready main > div:nth-child(3) .card {
   animation-delay: 0.14s;
 }
 @keyframes enter {
@@ -84,10 +84,10 @@
   border-width: 0 1.6px 1.6px 0;
   transform: rotate(45deg);
 }
-.bitti .dot {
+.finished .dot {
   animation: dotPop 0.4s var(--spring);
 }
-.bitti .dot::after {
+.finished .dot::after {
   animation: tick 0.35s 0.1s var(--spring) backwards;
 }
 #todos .row > span:nth-child(2) {
@@ -122,7 +122,7 @@
   }
 }
 /* the ring glows three times when a focus round ends */
-.halka.bitti {
+.ring.finished {
   animation: glow 0.9s ease 3;
 }
 @keyframes glow {
@@ -183,17 +183,17 @@
   }
 }
 /* sound wave in the title while Spotify plays */
-.dalga {
+.wave {
   display: none;
   align-items: flex-end;
   gap: 2px;
   height: 12px;
   margin: 0 auto 0 8px;
 }
-.calar .dalga {
+.playing .wave {
   display: inline-flex;
 }
-.dalga i {
+.wave i {
   width: 3px;
   height: 100%;
   border-radius: 2px;
@@ -201,15 +201,15 @@
   transform-origin: bottom;
   animation: equalizer 0.9s ease-in-out infinite alternate;
 }
-.dalga i:nth-child(2) {
+.wave i:nth-child(2) {
   animation-duration: 0.7s;
   animation-delay: -0.3s;
 }
-.dalga i:nth-child(3) {
+.wave i:nth-child(3) {
   animation-duration: 1.1s;
   animation-delay: -0.6s;
 }
-.dalga i:nth-child(4) {
+.wave i:nth-child(4) {
   animation-duration: 0.8s;
   animation-delay: -0.2s;
 }
@@ -219,31 +219,31 @@
   }
 }
 /* app icon: the card lifts and the icon grows a little on hover */
-.uygB {
+.appBtn {
   transition:
     transform 0.25s var(--spring),
     box-shadow 0.25s;
 }
-.uygB > :first-child {
+.appBtn > :first-child {
   transition: transform 0.25s var(--spring);
 }
-.uygB.surukle {
+.appBtn.appDrag {
   opacity: 0.4;
 }
-.uygB.hedef {
+.appBtn.appTarget {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
-.uygB:hover > :first-child {
+.appBtn:hover > :first-child {
   transform: scale(1.1);
 }
 .bar7 i {
   transform-origin: bottom;
 }
-.cizgi > i {
+.meter > i {
   transform-origin: left;
 } /* bars fill from the bottom / left when an extra appears */
 /* search results: come in one after another on a new search */
-.araSonuc.gelis [role='option'] {
+.searchResults.arriving [role='option'] {
   animation: enter 0.28s var(--spring) backwards;
   animation-delay: calc(min(var(--i), 10) * 22ms);
 }

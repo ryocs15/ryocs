@@ -65,7 +65,7 @@ export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
   const look = () => K.dataset.theme + '|' + K.dataset.skin + '|' + K.dataset.palet,
     before = look();
   if (!document.startViewTransition || K.dataset.anim === 'off') return applySettings();
-  K.classList.add('temaGec');
+  K.classList.add('themeSwitch');
   const t = document.startViewTransition(applySettings);
   t.ready
     .then(() => {
@@ -77,7 +77,7 @@ export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
       );
     })
     .catch(() => {});
-  t.finished.finally(() => K.classList.remove('temaGec'));
+  t.finished.finally(() => K.classList.remove('themeSwitch'));
 }
 // wiring, run once by main.ts at startup
 export function initTheme() {

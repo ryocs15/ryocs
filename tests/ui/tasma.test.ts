@@ -40,7 +40,7 @@ await bek(800);
 // air quality words in a weather tile as narrow as the card makes them (3 tiles per row on a small card); the demo weather has no air quality
 {
   const g = document.createElement('div');
-  g.className = 'hvDet';
+  g.className = 'wxDetails';
   g.style.width = '260px';
   document.querySelector('[data-kart=hava]').append(g);
   for (const v of [10, 30, 50, 70, 90, 120]) {
@@ -63,7 +63,7 @@ for (const gen of ['', 420]) {
   const d = R.$('#settings');
   if (gen) d.style.width = (gen as number) + 200 + 'px';
   await bek(50);
-  for (const b of document.querySelectorAll('#settings .ayNav [role=tab]')) {
+  for (const b of document.querySelectorAll('#settings .settingsNav [role=tab]')) {
     b.click();
     await bek(30);
     bak('settings/' + b.dataset.b + (gen && ' ' + gen), d);
@@ -80,7 +80,7 @@ for (const [yer, x] of [
   const m = R.$('#menu');
   m.querySelector('[aria-haspopup]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   await bek(30);
-  const a = m.querySelector('.altMenu');
+  const a = m.querySelector('.submenu');
   if (!a) {
     bulunan.add(yer + ': submenu did not open');
     m.hidePopover();
@@ -93,7 +93,7 @@ for (const [yer, x] of [
     const r = k.getBoundingClientRect();
     if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
       bulunan.add(`${yer}: ${ad} outside the window`);
-    for (const e of k.querySelectorAll(':scope>button,:scope>.mBas'))
+    for (const e of k.querySelectorAll(':scope>button,:scope>.menuTitle'))
       if (e.scrollWidth > e.clientWidth + 1) bulunan.add(`${yer}: "${e.innerText.trim()}" cut`);
   }
   if (x === innerWidth && a.getBoundingClientRect().left >= R.$('#menu button').getBoundingClientRect().right)

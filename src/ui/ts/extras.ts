@@ -8,13 +8,13 @@ import { partHidden } from './cards';
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
 export function fitExtra(k: HTMLElement) {
   // if turned off in the card settings, the wide note list / large cover layout is not used
-  k.classList.toggle('genis', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && partHidden(k, 'liste')));
-  k.classList.toggle('uzun', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && partHidden(k, 'kapak')));
-  if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('buyur') && $('#appSearch').value) {
+  k.classList.toggle('wide', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && partHidden(k, 'liste')));
+  k.classList.toggle('tall', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && partHidden(k, 'kapak')));
+  if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('grow') && $('#appSearch').value) {
     $('#appSearch').value = '';
     filterApps();
   } // when search is hidden, no filter should remain
-  const extra = k.querySelector<ExtraEl & { _n?: number }>(':scope>.ek');
+  const extra = k.querySelector<ExtraEl & { _n?: number }>(':scope>.extra');
   if (!extra) return;
   // the extra only uses truly empty space: while measuring, the scrolling list/form takes as much as its content, the extra gets the rest
   const lists = ([...k.children] as HTMLElement[]).filter(
@@ -23,17 +23,17 @@ export function fitExtra(k: HTMLElement) {
   const st = lists.map((c) => c.scrollTop); // measuring with flex:none removes the overflow and would reset a scrolled list to the top
   lists.forEach((c) => (c.style.flex = 'none'));
   extra.style.flex = '';
-  for (const c of extra.querySelectorAll<HTMLElement>(':scope>*,.kirp>*')) c.hidden = false;
+  for (const c of extra.querySelectorAll<HTMLElement>(':scope>*,.clipped>*')) c.hidden = false;
   const topEdge = extra.getBoundingClientRect().top,
     bottomEdge = extra.getBoundingClientRect().bottom + 0.5;
   let n = 0,
     contentEnd = topEdge;
   // a block that does not fit is hidden and the next (maybe smaller) one is tried, so no large empty space is left;
-  // a .kirp block (7-day forecast) first drops rows from its end; with fewer than 3 rows left it is hidden as a whole
+  // a .clipped block (7-day forecast) first drops rows from its end; with fewer than 3 rows left it is hidden as a whole
   for (const c of extra.children as HTMLCollectionOf<HTMLElement>) {
     if (!c.offsetHeight) continue;
     let b = c.getBoundingClientRect().bottom;
-    if (b > bottomEdge && c.classList.contains('kirp')) {
+    if (b > bottomEdge && c.classList.contains('clipped')) {
       const rows = ([...c.children] as HTMLElement[]).filter((x) => x.tagName === 'DIV');
       while (rows.length > 3 && b > bottomEdge) {
         rows.pop()!.hidden = true;
@@ -66,8 +66,8 @@ export function fitExtra(k: HTMLElement) {
       );
       for (const b of c.querySelectorAll('.bar7 i'))
         b.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { ...o, duration: 600, delay: o.delay + 120 });
-      for (const b of c.querySelectorAll('.cizgi>i'))
-        if (!b.closest('.gIsik'))
+      for (const b of c.querySelectorAll('.meter>i'))
+        if (!b.closest('.daylight'))
           b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { ...o, duration: 700, delay: o.delay + 120 });
     });
   extra._n = visible.length;
@@ -157,13 +157,13 @@ export function drawClockExtra() {
           : nextSunrise > n
             ? L('Sunrise in ') + durationText(nextSunrise - n)
             : L('The sun has set');
-    h += `${L('<div class="gIsik"><h3>Daylight · ')}${name ? esc(name) + ' · ' : ''}${durationText(sunset - sunrise)}</h3><div class="cizgi" style="--p:${p * 100}%"><i></i></div><div class="ekSat"><span>${formatTimeStr(d.sunrise![0].slice(11, 16))}</span><span>${text}</span><span>${formatTimeStr(d.sunset![0].slice(11, 16))}</span></div></div>`;
+    h += `${L('<div class="daylight"><h3>Daylight · ')}${name ? esc(name) + ' · ' : ''}${durationText(sunset - sunrise)}</h3><div class="meter" style="--p:${p * 100}%"><i></i></div><div class="splitRow"><span>${formatTimeStr(d.sunrise![0].slice(11, 16))}</span><span>${text}</span><span>${formatTimeStr(d.sunset![0].slice(11, 16))}</span></div></div>`;
   }
   const yearStart = new Date(n.getFullYear(), 0, 1) as DateN,
     dayOfYear = Math.round(((new Date(n.getFullYear(), n.getMonth(), n.getDate()) as DateN) - yearStart) / 864e5) + 1,
     daysInYear = Math.round(((new Date(n.getFullYear() + 1, 0, 1) as DateN) - yearStart) / 864e5),
     yearPct = Math.floor(((n - yearStart) / (daysInYear * 864e5)) * 100);
-  h += `<div class="gTarih"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('Week {0} · day {1} of the year · ', weekNumber(n), dayOfYear)}${daysInYear - dayOfYear}${Ln(' days left</small><div class="cizgi"><i style="width:', daysInYear - dayOfYear, ' day left</small><div class="cizgi"><i style="width:')}${yearPct}${L('%"></i></div><div class="ekSat"><span>Year</span><span>')}${yearPct}${L('% complete</span></div></div>')}`;
+  h += `<div class="longDate"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('Week {0} · day {1} of the year · ', weekNumber(n), dayOfYear)}${daysInYear - dayOfYear}${Ln(' days left</small><div class="meter"><i style="width:', daysInYear - dayOfYear, ' day left</small><div class="meter"><i style="width:')}${yearPct}${L('%"></i></div><div class="splitRow"><span>Year</span><span>')}${yearPct}${L('% complete</span></div></div>')}`;
   setHtml('#clockExtra', h);
 }
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
@@ -189,7 +189,7 @@ export function drawCalendarExtra() {
           : '';
       })
       .join(''); // empty days are left out: a column of dashes takes space and says nothing
-    if (g) h = L('<div class="yedi"><h3>Next 7 days</h3>') + g + '</div>';
+    if (g) h = L('<div class="next7"><h3>Next 7 days</h3>') + g + '</div>';
   }
   setHtml('#calendarExtra', h);
 }

@@ -39,7 +39,7 @@ const k1 = R.timerLeft();
 await bek(1200);
 R.drawFreeTimer();
 esit('paused: time frozen', R.timerLeft(), k1);
-dogru('paused look', q('#clockTimers b').classList.contains('durdu'));
+dogru('paused look', q('#clockTimers b').classList.contains('paused'));
 dogru('saved as paused', JSON.parse(localStorage.sayac).dur > 0);
 q('#freeTimer [data-sy="d"]').click();
 dogru('resumed from the focus card', !(R.timer.dur > 0) && R.timer.bitis > Date.now());
