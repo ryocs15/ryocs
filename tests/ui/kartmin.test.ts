@@ -2,9 +2,9 @@
 // A card's hand-set minimum height (cardMinHeights) below its content: when the middle column overflows, the card below must not overlap it
 const { esit, bek, q } = RT;
 const yerl = {
-  'orta': ['odak', 'uygulamalar', 'saat', 'takvim', 'notlar'],
-  'sag': ['gorevler', 'sistem', 'haber', 'mail', 'pano', 'kur', 'ekran'],
-  'sol': ['spotify', 'hava'],
+  'middle': ['odak', 'uygulamalar', 'saat', 'takvim', 'notlar'],
+  'right': ['gorevler', 'sistem', 'haber', 'mail', 'pano', 'kur', 'ekran'],
+  'left': ['spotify', 'hava'],
 };
 for (const ky of ['icerik', undefined])
   for (const m of [300, 400]) {

@@ -105,10 +105,10 @@ export const setText = (selector: string, t: string) => {
   const e = $(selector);
   if (e && e.textContent !== t) e.textContent = t;
 };
-// Alarms: S.alarms = [{s:'HH:MM', ad, tekrar (every day), acik}]. Checked once per minute from tick, also in the tray;
+// Alarms: S.alarms = [{time:'HH:MM', name, daily, on}]. Checked once per minute from tick, also in the tray;
 // a one-time alarm turns itself off after it rings. Comes through do-not-disturb (the user set it, like the free timer).
 export const validAlarm = (x: Partial<Alarm> | null | undefined) =>
-  x && typeof x.ad === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.s as string);
+  x && typeof x.name === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time as string);
 export const alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(validAlarm);
 // Every minute since the last check is looked at: after the PC slept through 07:30, the alarm rings on waking, marked as missed.
 // A gap over 3 hours (a night off) rings nothing late. The clock moving back (time change) rings nothing twice.
@@ -125,15 +125,15 @@ export function checkAlarms(d: Date) {
     const hm = time24(new Date(t)),
       isLate = t < minuteNow;
     for (const a of alarms())
-      if (a.acik !== false && a.s === hm) {
-        const name = a.ad || L('Alarm');
+      if (a.on !== false && a.time === hm) {
+        const name = a.name || L('Alarm');
         api('/api/notify', {
           title: L('Alarm') + ' · ' + formatTimeStr(hm),
           text: name + (isLate ? L(' (missed: the PC was asleep)') : ''),
         });
         toast('⏰ ' + name);
-        if (!a.tekrar) {
-          a.acik = false;
+        if (!a.daily) {
+          a.on = false;
           changed = true;
         }
       }
@@ -147,8 +147,8 @@ export function checkAlarms(d: Date) {
 export function drawAlarmInfo() {
   const n = time24(new Date()),
     l = alarms()
-      .filter((a) => a.acik !== false)
-      .map((a) => a.s)
+      .filter((a) => a.on !== false)
+      .map((a) => a.time)
       .sort(),
     s = l.find((x) => x > n) || l[0],
     e = $('#sAlarm');
@@ -158,10 +158,10 @@ export function drawAlarmInfo() {
   e.ariaLabel = s ? L('Next alarm ') + formatTimeStr(s) : L('Alarms');
 }
 export function alarmWindow() {
-  const l = alarms().sort((a, b) => (a.s < b.s ? -1 : 1));
+  const l = alarms().sort((a, b) => (a.time < b.time ? -1 : 1));
   const row = (a: Alarm) => {
     const i = S.alarms!.indexOf(a);
-    return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L('Alarm'))}<small>${a.tekrar ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
+    return `<div class="ar"><span>${formatTimeStr(a.time)} · ${esc(a.name || L('Alarm'))}<small>${a.daily ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.on !== false}" aria-label="${formatTimeStr(a.time)} ${esc(a.name || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
   };
   const d = openWindow(
     `<div class="ic"><div class="dh"><h1>${L('Alarms')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
@@ -174,7 +174,7 @@ export function alarmWindow() {
     if (!b) return;
     if (b.dataset.aa !== undefined) {
       const a = S.alarms![+b.dataset.aa];
-      a.acik = a.acik === false;
+      a.on = a.on === false;
       save();
       drawAlarmInfo();
       return alarmWindow();
@@ -192,16 +192,16 @@ export function alarmWindow() {
     }
     const x = b.dataset.ad !== undefined ? S.alarms![+b.dataset.ad] : null;
     const v = await askForm(x ? L('Edit alarm') : L('Add alarm'), [
-      { label: L('Time'), type: 'time', v: x?.s || '', required: 1 },
-      { label: L('Name'), v: x?.ad || '', hint: L('e.g. Wake up') },
+      { label: L('Time'), type: 'time', v: x?.time || '', required: 1 },
+      { label: L('Name'), v: x?.name || '', hint: L('e.g. Wake up') },
       {
         label: L('Repeat'),
         options: { '': L('Once'), her: L('Every day') },
-        v: x?.tekrar ? 'her' : '',
+        v: x?.daily ? 'her' : '',
       },
     ]);
-    if (v && validAlarm({ ad: '', s: v[0] })) {
-      const y: Alarm = { s: v[0], ad: String(v[1] || '').slice(0, 60), tekrar: v[2] === 'her', acik: true };
+    if (v && validAlarm({ name: '', time: v[0] })) {
+      const y: Alarm = { time: v[0], name: String(v[1] || '').slice(0, 60), daily: v[2] === 'her', on: true };
       if (!Array.isArray(S.alarms)) S.alarms = [];
       x ? Object.assign(x, y) : S.alarms!.push(y);
       save();
@@ -386,11 +386,11 @@ export function clockMenu(x: number, y: number) {
 }
 // Countdown list: local dates in data.json (S.countdowns); special days from the calendar appear next to them read-only.
 export const validCountdown = (x: Partial<Countdown> | null | undefined) =>
-  x && typeof x.ad === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.t as string);
+  x && typeof x.name === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.date as string);
 export const sortedCountdowns = () =>
   (Array.isArray(S?.countdowns) ? S.countdowns : [])
     .filter(validCountdown)
-    .sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 export const countdownText = (t: string, today: string) => {
   const f = Math.round(
     ((new Date(t + 'T00:00') as unknown as number) - (new Date(today + 'T00:00') as unknown as number)) / 864e5,
@@ -411,7 +411,7 @@ export function countdownWindow() {
     longDay = (t: string) =>
       new Date(t + 'T00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
   const row = (x: Countdown, i: number) =>
-    `<div class="ar"${x.t < today ? ' style="opacity:.55"' : ''}><span>${esc(x.ad)}<small>${longDay(x.t)}${i < 0 ? L(' · from calendar') : ''}</small></span><div class="grp"><b>${countdownText(x.t, today)}</b>` +
+    `<div class="ar"${x.date < today ? ' style="opacity:.55"' : ''}><span>${esc(x.name)}<small>${longDay(x.date)}${i < 0 ? L(' · from calendar') : ''}</small></span><div class="grp"><b>${countdownText(x.date, today)}</b>` +
     (i < 0
       ? ''
       : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) +
@@ -422,8 +422,8 @@ export function countdownWindow() {
     ...calendarCountdowns.map((x): [Countdown, number] => [x, -1]),
   ].sort(
     (a, b) =>
-      ((a[0].t < today) as unknown as number) - ((b[0].t < today) as unknown as number) ||
-      (a[0].t < today ? (a[0].t < b[0].t ? 1 : -1) : a[0].t < b[0].t ? -1 : 1),
+      ((a[0].date < today) as unknown as number) - ((b[0].date < today) as unknown as number) ||
+      (a[0].date < today ? (a[0].date < b[0].date ? 1 : -1) : a[0].date < b[0].date ? -1 : 1),
   );
   const d = openWindow(
     `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
@@ -449,11 +449,11 @@ export function countdownWindow() {
     }
     const x = b.dataset.sd !== undefined ? S.countdowns![+b.dataset.sd] : null;
     const v = await askForm(x ? L('Edit countdown') : L('Add countdown'), [
-      { label: L('Name'), v: x?.ad || '', required: 1 },
-      { label: L('Date'), type: 'date', v: x?.t || '', required: 1 },
+      { label: L('Name'), v: x?.name || '', required: 1 },
+      { label: L('Date'), type: 'date', v: x?.date || '', required: 1 },
     ]);
-    if (v && v[0] && validCountdown({ ad: v[0], t: v[1] })) {
-      const y: Countdown = { ad: v[0].slice(0, 60), t: v[1] };
+    if (v && v[0] && validCountdown({ name: v[0], date: v[1] })) {
+      const y: Countdown = { name: v[0].slice(0, 60), date: v[1] };
       if (!Array.isArray(S.countdowns)) S.countdowns = [];
       x ? Object.assign(x, y) : S.countdowns!.push(y);
       save();

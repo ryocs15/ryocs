@@ -5,58 +5,58 @@
 export type DateN = Date & number;
 
 export interface Subtask {
-  t: string;
-  d: boolean;
+  text: string;
+  done: boolean;
 }
 export interface Todo {
-  t: string;
-  d: boolean;
+  text: string;
+  done: boolean;
   due?: string;
-  p?: number; // priority: 1 important, 2 urgent, missing: normal
-  tek?: string; // repeat: 'gun' | 'isgunu' | 'hafta' | 'ay' | 'g:1,3,5'
-  ayGun?: number; // a monthly task's own day of the month
-  n?: boolean; // reminder already sent
-  alt?: Subtask[];
+  priority?: number; // priority: 1 important, 2 urgent, missing: normal
+  repeat?: string; // repeat: 'gun' | 'isgunu' | 'hafta' | 'ay' | 'g:1,3,5'
+  monthDay?: number; // a monthly task's own day of the month
+  reminded?: boolean; // reminder already sent
+  subtasks?: Subtask[];
 }
 export interface Note {
-  ad: string;
-  metin: string;
+  name: string;
+  text: string;
   t?: number;
 }
 export interface Link {
-  a: string;
-  u: string;
+  name: string;
+  url: string;
 }
 export interface AppEntry {
-  ad: string;
-  yol: string;
-  simge?: string;
-  n?: number;
-  son?: number;
+  name: string;
+  path: string;
+  icon?: string;
+  opens?: number;
+  lastOpened?: number;
 }
 export interface Habit {
-  ad: string;
-  g?: Record<string, number>;
+  name: string;
+  days?: Record<string, number>;
 }
 export interface Alarm {
-  s: string;
-  ad: string;
-  tekrar?: boolean;
-  acik?: boolean;
+  time: string;
+  name: string;
+  daily?: boolean;
+  on?: boolean;
 }
 export interface Countdown {
-  ad: string;
-  t: string;
+  name: string;
+  date: string;
 }
 export interface FocusLog {
-  g: string;
-  dk: number;
-  ne?: string;
+  day: string;
+  minutes: number;
+  task?: string;
 }
 export interface SavedNews {
-  l: string;
-  b: string;
-  k?: string;
+  link: string;
+  title: string;
+  source?: string;
   t?: number;
 }
 
@@ -74,26 +74,26 @@ export interface GeoItem {
   ulke?: string;
 } // an entry of the country / province / district lists
 export interface LayoutBackup {
-  ad: string;
+  name: string;
   t: number;
   v: Record<string, unknown>;
 }
 export interface EventStyle {
-  c?: string;
-  i?: string;
-  ad?: string;
+  color?: string;
+  icon?: string;
+  name?: string;
 }
 export interface CurrencyAlarm {
-  y: '>' | '<';
+  when: '>' | '<';
   v: number;
-  b: string;
-  u?: string;
+  base: string;
+  unit?: string;
 }
 
 export interface Settings {
   name?: string;
   photo?: string;
-  pin?: { tuz: string; oz: string };
+  pin?: { salt: string; hash: string };
   language?: string;
   tipsShown?: number;
   timeFormat?: 'h24' | 'h12';
@@ -113,9 +113,9 @@ export interface Settings {
   cardHeight?: string;
   cardWeights?: Record<string, number>;
   cardMinHeights?: Record<string, number>;
-  columnWidths?: { sol?: number; sag?: number };
+  columnWidths?: { left?: number; right?: number };
   sideRatios?: Record<string, number>;
-  layout?: Record<string, string[]>;
+  layout?: { left?: string[]; middle?: string[]; right?: string[] };
   layoutBackups?: LayoutBackup[];
   appSize?: string;
   cities?: (Place | string)[];

@@ -34,14 +34,14 @@ const once = R.dayList(ob, 7);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.S.focusDays = { [bu[0]]: 3, [bu[2]]: 2, [once[1]]: 4 };
 R.S.focusLog = [
-  { g: bu[0], dk: 25, ne: 'Sunum' },
-  { g: bu[0], dk: 25, ne: 'Sunum' },
-  { g: bu[2], dk: 25, ne: 'Rapor' },
+  { day: bu[0], minutes: 25, task: 'Sunum' },
+  { day: bu[0], minutes: 25, task: 'Sunum' },
+  { day: bu[2], minutes: 25, task: 'Rapor' },
 ];
 R.S.doneDays = { [bu[1]]: 4, [once[3]]: 6 };
 R.S.habits = [
-  { ad: 'Spor', g: { [bu[0]]: 1, [bu[2]]: 1 } },
-  { ad: 'Okuma', g: Object.fromEntries(bu.map((g: any) => [g, 1])) },
+  { name: 'Spor', days: { [bu[0]]: 1, [bu[2]]: 1 } },
+  { name: 'Okuma', days: Object.fromEntries(bu.map((g: any) => [g, 1])) },
 ];
 R.S.settings.programNames = { msedge: 'Edge' };
 R.S.settings.hiddenPrograms = ['Gizli'];

@@ -131,7 +131,7 @@ export async function loadRates(force?: boolean) {
   }
   drawRates();
 }
-// Rate alert: S.settings.rateAlarms = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
+// Rate alert: S.settings.rateAlarms = {CODE:{when:'>'|'<', v:number, base:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
 export let rateOf: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
 export const METALS: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
@@ -140,11 +140,11 @@ export const rateAlarms = () =>
   Object.fromEntries(
     Object.entries(setting('rateAlarms') || {}).filter(
       ([c, a]) =>
-        (a?.y === '<' || a?.y === '>') &&
+        (a?.when === '<' || a?.when === '>') &&
         typeof a.v === 'number' &&
         a.v > 0 &&
-        a.b === homeCurrency() &&
-        (!METALS[c] || a.u === goldUnit()),
+        a.base === homeCurrency() &&
+        (!METALS[c] || a.unit === goldUnit()),
     ),
   );
 // home currency per dollar in a set of rates (TCMB: TL per USD; ECB: home per EUR ÷ USD per EUR)
@@ -182,7 +182,7 @@ export async function editRateAlarm(c: string) {
   if (h === current) return toast(L('The target must differ from the current rate'));
   S.settings.rateAlarms = {
     ...setting('rateAlarms'),
-    [c]: { y: h >= current ? '>' : '<', v: h, b: homeCurrency(), ...(METALS[c] ? { u: goldUnit() } : {}) },
+    [c]: { when: h >= current ? '>' : '<', v: h, base: homeCurrency(), ...(METALS[c] ? { unit: goldUnit() } : {}) },
   };
   save();
   drawRates();
@@ -256,7 +256,7 @@ export function drawRates() {
   };
   const alarms = rateAlarms();
   const row = (name: string, sub: string, v: unknown, f = '', s = '', c = '') =>
-    `<div class="kurS${s}"${c && (v !== '—' || alarms[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name)}: ${L('set an alert')}"` : ''}><span>${name} <small>${sub}</small></span><b>${c && alarms[c] ? `<span class="kurA" title="${esc(L('Alert: ') + alarms[c].y + ' ' + money(alarms[c].v))}">🔔</span> ` : ''}${v}${f}</b></div>`;
+    `<div class="kurS${s}"${c && (v !== '—' || alarms[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name)}: ${L('set an alert')}"` : ''}><span>${name} <small>${sub}</small></span><b>${c && alarms[c] ? `<span class="kurA" title="${esc(L('Alert: ') + alarms[c].when + ' ' + money(alarms[c].v))}">🔔</span> ` : ''}${v}${f}</b></div>`;
   let h = '',
     cross = 0;
   for (const c of rateCodes()) {
@@ -297,10 +297,10 @@ export function drawRates() {
   if (Date.now() - V.t < 36e5)
     for (const [c, a] of Object.entries(alarms)) {
       const v = rateOf(c);
-      if (v && (a.y === '>' ? v >= a.v : v <= a.v)) {
+      if (v && (a.when === '>' ? v >= a.v : v <= a.v)) {
         notify(
           METALS[c] ? L('Price alert') : L('Rate alert'),
-          `${METALS[c] || c} → ${B}: ${money(v)} (${a.y} ${money(a.v)})`,
+          `${METALS[c] || c} → ${B}: ${money(v)} (${a.when} ${money(a.v)})`,
         );
         deleteRateAlarm(c);
         return drawRates();

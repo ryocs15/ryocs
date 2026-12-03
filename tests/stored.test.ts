@@ -83,6 +83,7 @@ const walk = (type:any, v:any, at:any):void => {
   for (const [k, t] of fields) walk(t, v[k], at + '.' + k);
 };
 walk('State', fromStored(read('data-1.2.json')), 'State');
+assert.deepStrictEqual(fromStored(read('data-1.2.json')).settings.layoutBackups.map((y:any) => Object.keys(y.v)), [['layout', 'cardWeights', 'columnWidths', 'sideRatios', 'cardMinHeights', 'closedCards', 'hiddenParts']]);
 assert(Object.keys(wanted).length > 15, 'types.ts was not read');
 for (const at in wanted) assert.deepStrictEqual([...seen[at]].filter((k:any) => !k.startsWith('future')).sort(), wanted[at].sort(), at + ': fields of types.ts and of the loaded example');
 

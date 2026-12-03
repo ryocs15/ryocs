@@ -28,10 +28,10 @@ export const getStyle = (e: CalEvent) => ({
   ...setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'],
   ...setting('eventStyles')?.byEvent?.[eventKey(e)],
 });
-export const eventColor = (e: CalEvent) => getStyle(e).c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
+export const eventColor = (e: CalEvent) => getStyle(e).color || KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
 export const eventIcon = (e: CalEvent) => {
   const s = getStyle(e);
-  return s.i !== undefined ? s.i : KIND_ICONS[eventKind(e)] || '';
+  return s.icon !== undefined ? s.icon : KIND_ICONS[eventKind(e)] || '';
 };
 export const KIND_NAMES: Record<string, string> = {
   dogum: L('Birthdays'),
@@ -84,8 +84,8 @@ export function pickStyle(
   s: EventStyle,
   sample: { c: string; i: string; name: string },
 ): Promise<EventStyle | 'sifir' | null> {
-  let c = s.c,
-    i = s.i;
+  let c = s.color,
+    i = s.icon;
   const d: DialogEl = openWindow(
     `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`,
   );
@@ -112,7 +112,7 @@ export function pickStyle(
     (t) =>
       (d.onDone = (v) => {
         d.onclick = null;
-        t(v === 'ok' ? { c, i } : v === 'sifir' ? 'sifir' : null);
+        t(v === 'ok' ? { color: c, icon: i } : v === 'sifir' ? 'sifir' : null);
       }),
   );
 }
@@ -122,8 +122,8 @@ export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle 
   if (v === 'sifir') delete o[k];
   else {
     o[k] = {};
-    if (v.c) o[k].c = v.c;
-    if (v.i !== undefined) o[k].i = v.i;
+    if (v.color) o[k].color = v.color;
+    if (v.icon !== undefined) o[k].icon = v.icon;
   }
   save();
   const a = viewRange(),
@@ -135,8 +135,8 @@ export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle 
 export async function editEventStyle(e: CalEvent) {
   const kindStyle = setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'] || {};
   const v = await pickStyle(L('Color and icon'), setting('eventStyles')?.byEvent?.[eventKey(e)] || {}, {
-    c: kindStyle.c || KIND_COLORS[eventKind(e)] || KIND_COLORS[''],
-    i: kindStyle.i ?? KIND_ICONS[eventKind(e)] ?? '',
+    c: kindStyle.color || KIND_COLORS[eventKind(e)] || KIND_COLORS[''],
+    i: kindStyle.icon ?? KIND_ICONS[eventKind(e)] ?? '',
     name: e.summary || L('(untitled)'),
   });
   if (v) saveStyle('byEvent', eventKey(e), v);
@@ -147,8 +147,8 @@ export function drawStyleSettings() {
   $('#aStil').innerHTML = Object.entries(KIND_NAMES)
     .map(([t, name]) => {
       const s = setting('eventStyles')?.byKind?.[t] || {},
-        icon = s.i !== undefined ? s.i : KIND_ICONS[t] || '';
-      return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || KIND_COLORS[t === 'diger' ? '' : t]}"></span>${icon ? icon + ' ' : ''}${name}</button>`;
+        icon = s.icon !== undefined ? s.icon : KIND_ICONS[t] || '';
+      return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.color || KIND_COLORS[t === 'diger' ? '' : t]}"></span>${icon ? icon + ' ' : ''}${name}</button>`;
     })
     .join('');
 }

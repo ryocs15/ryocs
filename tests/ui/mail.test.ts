@@ -155,15 +155,15 @@ R.drawPresets();
 esit('no backups yet', [q('#aYerSec').textContent, q('#aYerYukle').disabled], ['No saved layouts', true]);
 R.set({ askForm: async () => ['Çalışma düzeni'] });
 R.S.settings.cardWeights = { takvim: 2 };
-R.S.settings.layout = { sol: ['saat'], orta: ['takvim'], sag: ['hava'] };
+R.S.settings.layout = { left: ['saat'], middle: ['takvim'], right: ['hava'] };
 await q('#aYerKaydet').onclick();
 esit(
   'backup saved',
-  R.S.settings.layoutBackups.map((y: any) => [y.ad, Object.keys(y.v)]),
+  R.S.settings.layoutBackups.map((y: any) => [y.name, Object.keys(y.v)]),
   [['Çalışma düzeni', ['layout', 'cardWeights', 'closedCards']]],
 );
 R.S.settings.cardWeights = { takvim: 0.5 };
-R.S.settings.layout = { sol: ['hava'], orta: ['saat'], sag: ['takvim'] };
+R.S.settings.layout = { left: ['hava'], middle: ['saat'], right: ['takvim'] };
 R.S.settings.sideRatios = { 'a|b': 0.6 };
 q('#aYerSec').value = '0';
 q('#aYerYukle').onclick();
@@ -179,5 +179,5 @@ esit(
   ],
 );
 esit('previous layout kept', durum?.ayar.yerYedek[0].v.yanOran, { 'a|b': 0.6 });
-R.S.settings.layoutBackups = [{ ad: 'bozuk' }, null, { ad: 'iyi', t: 1, v: {} }];
+R.S.settings.layoutBackups = [{ name: 'bozuk' }, null, { name: 'iyi', t: 1, v: {} }];
 esit('broken backups are skipped', R.drawPresets().length, 1);

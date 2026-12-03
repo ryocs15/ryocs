@@ -9,16 +9,16 @@ import type { AppEntry } from './types';
 // Apps and games: added from desktop shortcuts or with Browse, opened on click
 export const letterColor = (a: string) => COLORS[[...a].reduce((t, c) => t + c.charCodeAt(0), 0) % COLORS.length];
 export const appIcon = (u: AppEntry) =>
-  u.simge
-    ? `<img src="${esc(u.simge)}" alt="">`
-    : `<i style="--c:${letterColor(u.ad)}">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`;
+  u.icon
+    ? `<img src="${esc(u.icon)}" alt="">`
+    : `<i style="--c:${letterColor(u.name)}">${esc((u.name[0] || '?').toLocaleUpperCase(LOC))}</i>`;
 export function drawApps() {
   const l = S.apps;
   $('#uyglar').innerHTML = l.length
     ? l
         .map(
           (u, i) =>
-            `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.ad)}${i < 9 ? ` (Alt+${i + 1})` : ''}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.ad)}</span></button>`,
+            `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.name)}${i < 9 ? ` (Alt+${i + 1})` : ''}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.name)}</span></button>`,
         )
         .join('') +
       `${L('<button class="uygB yeni" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}`
@@ -26,22 +26,22 @@ export function drawApps() {
   // Recently opened: only visible while the card fills empty space (CSS)
   const recent = l
     .map((u, i): [AppEntry, number] => [u, i])
-    .filter(([u]) => u.son)
-    .sort((a, b) => b[0].son! - a[0].son!)
+    .filter(([u]) => u.lastOpened)
+    .sort((a, b) => b[0].lastOpened! - a[0].lastOpened!)
     .slice(0, 8);
   const mostUsed = l
       .map((u, i): [AppEntry, number] => [u, i])
-      .filter(([u]) => u.n)
-      .sort((a, b) => b[0].n! - a[0].n!)
+      .filter(([u]) => u.opens)
+      .sort((a, b) => b[0].opens! - a[0].opens!)
       .slice(0, 6),
-    max = mostUsed[0]?.[0].n || 1;
+    max = mostUsed[0]?.[0].opens || 1;
   $('#uygSon').innerHTML = l.length
     ? L('<div class="uygBol"><div><h3>Recently opened</h3>') +
       (recent.length
         ? recent
             .map(
               ([u, i]) =>
-                `<button data-u="${i}" title="${esc(u.ad)}${L(' — open">')}${appIcon(u)}<span>${esc(u.ad)}</span><small>${u.n}${Ln(' times · ', u.n!, ' time · ')}${timeAgo(u.son!)}</small></button>`,
+                `<button data-u="${i}" title="${esc(u.name)}${L(' — open">')}${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}${Ln(' times · ', u.opens!, ' time · ')}${timeAgo(u.lastOpened!)}</small></button>`,
             )
             .join('')
         : L('<p class="m">Apps you open appear here.</p>')) +
@@ -50,7 +50,7 @@ export function drawApps() {
         ? mostUsed
             .map(
               ([u, i]) =>
-                `<button data-u="${i}" title="${esc(u.ad)} — ${u.n}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.n!, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${(u.n! / max) * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.ad)}</span><small>${u.n}</small></button>`,
+                `<button data-u="${i}" title="${esc(u.name)} — ${u.opens}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.opens!, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${(u.opens! / max) * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}</small></button>`,
             )
             .join('')
         : L('<p class="m">Nothing yet.</p>')) +
@@ -62,7 +62,7 @@ export function drawApps() {
 export function filterApps() {
   const q = fold($('#uygAra').value.trim());
   for (const b of document.querySelectorAll<HTMLElement>('#uyglar [data-u],#uygSon [data-u]'))
-    if (b.dataset.u !== '+') b.hidden = !!q && !fold(S.apps[+b.dataset.u!]?.ad).includes(q);
+    if (b.dataset.u !== '+') b.hidden = !!q && !fold(S.apps[+b.dataset.u!]?.name).includes(q);
 }
 export const timeAgo = (t: number) => {
   const min = Math.floor((Date.now() - t) / 6e4);
@@ -80,11 +80,11 @@ export async function openApp(i: number, asAdmin?: boolean) {
   $(`#uyglar [data-u="${i}"]`)?.classList.remove('acil');
   void document.body.offsetWidth;
   $(`#uyglar [data-u="${i}"]`)?.classList.add('acil');
-  const r = await api('/api/apps/open', { path: u.yol, admin: !!asAdmin });
+  const r = await api('/api/apps/open', { path: u.path, admin: !!asAdmin });
   // a moved or uninstalled app: removing it is offered right in the message
-  if (r.status === 'ok') toast(u.ad + L(' opening…'));
+  if (r.status === 'ok') toast(u.name + L(' opening…'));
   else
-    toast(u.ad + L(' could not be opened: ') + String(r.status).slice(0, 120), L('Remove'), () => {
+    toast(u.name + L(' could not be opened: ') + String(r.status).slice(0, 120), L('Remove'), () => {
       const k = S.apps.indexOf(u);
       if (k >= 0) {
         S.apps.splice(k, 1);
@@ -93,8 +93,8 @@ export async function openApp(i: number, asAdmin?: boolean) {
       }
     });
   if (r.status === 'ok') {
-    u.n = (u.n || 0) + 1;
-    u.son = Date.now();
+    u.opens = (u.opens || 0) + 1;
+    u.lastOpened = Date.now();
     drawApps();
     save();
   }
@@ -106,14 +106,14 @@ export const appMenu = (x: number, y: number, i: number) => {
     u = l[i];
   showMenu(x, y, [
     [L('Open'), () => openApp(i)],
-    /\.exe$/i.test(u.yol) ? [L('Open as administrator'), () => openApp(i, true)] : 0,
+    /\.exe$/i.test(u.path) ? [L('Open as administrator'), () => openApp(i, true)] : 0,
     null,
     [
       L('Rename…'),
       async () => {
-        const v = await askForm(L('Rename'), [{ label: L('Name'), v: u.ad, required: 1 }]);
+        const v = await askForm(L('Rename'), [{ label: L('Name'), v: u.name, required: 1 }]);
         if (v?.[0]) {
-          u.ad = v[0].slice(0, 60);
+          u.name = v[0].slice(0, 60);
           drawApps();
           save();
         }
@@ -145,7 +145,7 @@ export const appMenu = (x: number, y: number, i: number) => {
         l.splice(i, 1);
         drawApps();
         save();
-        toast(`"${u.ad}${L('" removed')}`, L('Undo'), () => {
+        toast(`"${u.name}${L('" removed')}`, L('Undo'), () => {
           l.splice(i, 0, u);
           drawApps();
           save();
@@ -163,7 +163,7 @@ export async function addApps() {
     `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
     true,
   );
-  const known = new Set(S.apps.map((u) => u.yol.toLocaleLowerCase(LOC))),
+  const known = new Set(S.apps.map((u) => u.path.toLocaleLowerCase(LOC))),
     selected = new Map<string, { name: string; path: string }>();
   const updateOk = () => {
     const b = d.querySelector<HTMLButtonElement>('#uygTamam')!;
@@ -173,7 +173,7 @@ export async function addApps() {
   const add = async (l: { name: string; path: string }[]) => {
     const r = await api('/api/apps/icons', { paths: l.map((u) => u.path) }),
       icons = r.status === 'ok' ? r.data : {};
-    for (const u of l) S.apps.push({ ad: u.name.slice(0, 60), yol: u.path, simge: icons[u.path] || '' });
+    for (const u of l) S.apps.push({ name: u.name.slice(0, 60), path: u.path, icon: icons[u.path] || '' });
     drawApps();
     save();
     toast(l.length > 1 ? l.length + Ln(' apps added', l.length, ' app added') : l[0].name + L(' added'));

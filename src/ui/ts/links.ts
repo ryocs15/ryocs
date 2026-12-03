@@ -28,18 +28,18 @@ export function drawLinks() {
   $('#linkler').innerHTML =
     S.links
       .map((l, i) => {
-        const f = FAVICONS[favHost(l.u)]?.v;
-        return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.a[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
+        const f = FAVICONS[favHost(l.url)]?.v;
+        return `<button class="rb" data-l="${i}" title="${esc(l.name)} — ${esc(l.url)}" aria-label="${esc(l.name)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.name[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
       })
       .join('') +
     `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.plus)}</button>`;
   markOverflow($('#linkler'));
   for (const l of S.links) {
-    const h = favHost(l.u),
+    const h = favHost(l.url),
       o = FAVICONS[h];
     if (!h || askedIcons.has(h) || (o && (o.v || Date.now() - o.t < 864e5))) continue;
     askedIcons.add(h);
-    api('/api/favicon?u=' + encodeURIComponent(l.u)).then((r) => {
+    api('/api/favicon?u=' + encodeURIComponent(l.url)).then((r) => {
       const v =
         r.status === 'ok' && typeof r.data === 'string' && r.data.startsWith('data:image/') && r.data.length < 2e5
           ? r.data
@@ -60,22 +60,22 @@ export const overflowObserver = new ResizeObserver((l) => l.forEach((e) => markO
 export async function editLink(i: number) {
   const l: Partial<Link> = S.links[i] || {},
     v = await askForm(
-      l.a ? L('Edit link') : L('Add link'),
+      l.name ? L('Edit link') : L('Add link'),
       [
-        { label: L('Name'), v: l.a, required: 1, hint: L('Mail@hint') },
-        { label: L('Address'), v: l.u, required: 1, hint: 'mail.google.com' },
+        { label: L('Name'), v: l.name, required: 1, hint: L('Mail@hint') },
+        { label: L('Address'), v: l.url, required: 1, hint: 'mail.google.com' },
       ],
-      l.a ? L('Save') : L('Add'),
+      l.name ? L('Save') : L('Add'),
     );
   if (!v || !v[0] || !v[1]) return;
-  const changed = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : 'https://' + v[1] };
-  if (l.a) S.links[i] = changed;
+  const changed: Link = { name: v[0], url: /^https?:\/\//i.test(v[1]) ? v[1] : 'https://' + v[1] };
+  if (l.name) S.links[i] = changed;
   else S.links.push(changed);
   drawLinks();
   save();
 }
 export const openLink = (i: number) =>
-  api('/api/open', { url: S.links[i].u }).then((r) => {
+  api('/api/open', { url: S.links[i].url }).then((r) => {
     if (r.status !== 'ok') toast(String(r.status).slice(0, 120));
   });
 export const linkMenu = (x: number, y: number, i: number) =>
@@ -89,7 +89,7 @@ export const linkMenu = (x: number, y: number, i: number) =>
         const l = S.links.splice(i, 1)[0];
         drawLinks();
         save();
-        toast(`"${l.a}" ${L('deleted')}`, L('Undo'), () => {
+        toast(`"${l.name}" ${L('deleted')}`, L('Undo'), () => {
           S.links.splice(i, 0, l);
           drawLinks();
           save();

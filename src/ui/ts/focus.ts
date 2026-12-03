@@ -70,8 +70,8 @@ export function drawFocus() {
         S.focusDays[g] = (S.focusDays[g] || 0) + 1;
         (S.focusLog ??= []).push(
           setting('focusTask')
-            ? { g, dk: focusMinutes('calisma'), ne: setting('focusTask') }
-            : { g, dk: focusMinutes('calisma') },
+            ? { day: g, minutes: focusMinutes('calisma'), task: setting('focusTask') }
+            : { day: g, minutes: focusMinutes('calisma') },
         );
         save();
         drawFocusStats();
@@ -156,9 +156,9 @@ export function drawFocusTopics() {
   const start = dayStr(new Date(Date.now() - 6 * 864e5)),
     t: Record<string, number> = {};
   for (const x of S.focusLog || [])
-    if (x.g >= start) {
-      const k = x.ne || L('No note');
-      t[k] = (t[k] || 0) + x.dk;
+    if (x.day >= start) {
+      const k = x.task || L('No note');
+      t[k] = (t[k] || 0) + x.minutes;
     }
   const l = Object.entries(t)
       .sort((a, b) => b[1] - a[1])

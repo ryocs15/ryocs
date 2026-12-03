@@ -81,7 +81,7 @@ export function clipboardMenu(x: number, y: number, m: string) {
     [
       L('Add as task'),
       () => {
-        S.todos.push({ t: m.split('\n')[0].slice(0, 300), d: false });
+        S.todos.push({ text: m.split('\n')[0].slice(0, 300), done: false });
         drawTasks();
         save();
         toast(L('Added to tasks'));
@@ -91,11 +91,11 @@ export function clipboardMenu(x: number, y: number, m: string) {
       L('Add to note'),
       () => {
         const n = S.noteList[S.activeNote];
-        n.metin += (n.metin && !n.metin.endsWith('\n') ? '\n' : '') + m;
+        n.text += (n.text && !n.text.endsWith('\n') ? '\n' : '') + m;
         n.t = Date.now();
         drawNotes();
         save();
-        toast(`"${n.ad}" ${L('note updated')}`);
+        toast(`"${n.name}" ${L('note updated')}`);
       },
     ],
     null,

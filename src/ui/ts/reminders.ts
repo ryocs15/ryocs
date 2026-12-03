@@ -23,9 +23,9 @@ export function remind() {
   const now = new Date();
   let changed = false;
   for (const t of S.todos)
-    if (t.due && !t.d && !t.n && new Date(t.due) <= now) {
-      notify(t.tek ? L('Reminder · ') + repeatName(t.tek) : L('Reminder'), t.t);
-      t.n = true;
+    if (t.due && !t.done && !t.reminded && new Date(t.due) <= now) {
+      notify(t.repeat ? L('Reminder · ') + repeatName(t.repeat) : L('Reminder'), t.text);
+      t.reminded = true;
       changed = true;
     }
   if (changed) {

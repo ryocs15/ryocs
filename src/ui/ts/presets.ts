@@ -2,7 +2,7 @@ import { $, esc, toast } from './core';
 import { askForm } from './dialog';
 import { setting, S, save, saveNow } from './state';
 import type { LayoutBackup, Settings } from './types';
-// Layout backups (Settings → Appearance): S.settings.layoutBackups=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
+// Layout backups (Settings → Appearance): S.settings.layoutBackups=[{name,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
 export const LAYOUT_KEYS: (keyof Settings)[] = [
   'layout',
   'cardWeights',
@@ -20,11 +20,12 @@ export const currentLayout = () =>
   );
 export function drawPresets() {
   const l = (Array.isArray(setting('layoutBackups')) ? (setting('layoutBackups') as LayoutBackup[]) : []).filter(
-    (y) => y && typeof y.ad === 'string' && y.v && typeof y.v === 'object',
+    (y) => y && typeof y.name === 'string' && y.v && typeof y.v === 'object',
   );
   $('#aYerSec').innerHTML =
-    l.map((y, i) => `<option value="${i}">${esc(y.ad)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join('') ||
-    L('<option value="">No saved layouts</option>');
+    l
+      .map((y, i) => `<option value="${i}">${esc(y.name)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`)
+      .join('') || L('<option value="">No saved layouts</option>');
   $('#aYerYukle').disabled = $('#aYerSilB').disabled = !l.length;
   return l;
 }
@@ -40,8 +41,8 @@ export function initPresets() {
     const name = a?.[0]?.trim().slice(0, 40);
     if (!name) return;
     S.settings.layoutBackups = [
-      { ad: name, t: Date.now(), v: currentLayout() },
-      ...drawPresets().filter((y) => y.ad !== name),
+      { name, t: Date.now(), v: currentLayout() },
+      ...drawPresets().filter((y) => y.name !== name),
     ].slice(0, 10);
     save();
     drawPresets();
@@ -51,10 +52,10 @@ export function initPresets() {
     const l = drawPresets(),
       y = l[+$('#aYerSec').value];
     if (!y) return;
-    const before = { ad: L('Previous layout (automatic)'), t: Date.now(), v: currentLayout() };
+    const before = { name: L('Previous layout (automatic)'), t: Date.now(), v: currentLayout() };
     for (const k of LAYOUT_KEYS)
       y.v[k] === undefined ? delete S.settings[k] : (S.settings[k] = JSON.parse(JSON.stringify(y.v[k])));
-    S.settings.layoutBackups = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
+    S.settings.layoutBackups = [before, ...l.filter((x) => x.name !== before.name)].slice(0, 10);
     await saveNow();
     location.reload(); // cards, sizes and open/closed state are rebuilt from scratch
   };

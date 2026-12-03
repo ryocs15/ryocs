@@ -31,7 +31,7 @@ esit(
 sec('Sonra oku').click();
 esit(
   'saved',
-  R.S.savedNews.map((x: any) => [x.b, x.l]),
+  R.S.savedNews.map((x: any) => [x.title, x.link]),
   [['Birinci haber', 'https://ornek.com/1']],
 );
 R.newsMenu(10, 10, R.newsByCategory[k][0]);
@@ -80,5 +80,5 @@ R.S.settings.hiddenWords = '';
 esit(
   'damaged entries dropped',
   R.normal(R.fromStored({ haberKayit: [null, { l: 1 }, { b: 'x', l: 'https://a' }, 'x'] })).savedNews,
-  [{ b: 'x', l: 'https://a' }],
+  [{ title: 'x', link: 'https://a' }],
 );

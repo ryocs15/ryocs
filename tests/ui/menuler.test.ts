@@ -62,9 +62,9 @@ const sonKart = (ad: any, og: any, k: any) => {
 // task
 const t0 = R.S.todos;
 R.S.todos = [
-  { t: 'a', d: false },
-  { t: 'b', d: false, due: '2099-01-01T10:00', p: 2 },
-  { t: 'c', d: true, due: '2099-01-01T10:00' },
+  { text: 'a', done: false },
+  { text: 'b', done: false, due: '2099-01-01T10:00', priority: 2 },
+  { text: 'c', done: true, due: '2099-01-01T10:00' },
 ];
 R.taskMenu(1, 1, 1);
 o = R.lastMenu();
@@ -107,7 +107,7 @@ dogru(
 );
 R.S.todos = t0;
 // habit
-R.S.habits = [{ ad: 'h', g: {} }];
+R.S.habits = [{ name: 'h', days: {} }];
 R.habitMenu(1, 1, 0);
 o = R.lastMenu();
 hep('habit', o, ['Rename…', 'Delete']);
@@ -115,9 +115,9 @@ sonKart('habit', o, 'gorevler');
 // note
 const n0 = R.S.noteList;
 R.S.noteList = [
-  { ad: '1', metin: '- [x] a' },
-  { ad: '2', metin: 'b' },
-  { ad: '3', metin: 'c' },
+  { name: '1', text: '- [x] a' },
+  { name: '2', text: 'b' },
+  { name: '3', text: 'c' },
 ];
 R.noteMenu(1, 1, 1);
 o = R.lastMenu();
@@ -130,9 +130,9 @@ R.S.noteList = n0;
 // app
 const u0 = R.S.apps;
 R.S.apps = [
-  { ad: 'a', yol: 'C:\a.exe' },
-  { ad: 'b', yol: 'C:\b.exe' },
-  { ad: 'c', yol: 'C:\c.exe' },
+  { name: 'a', path: 'C:\a.exe' },
+  { name: 'b', path: 'C:\b.exe' },
+  { name: 'c', path: 'C:\c.exe' },
 ];
 R.appMenu(1, 1, 1);
 o = R.lastMenu();
@@ -143,7 +143,7 @@ sonKart('app', o, 'uygulamalar');
 R.S.apps = u0;
 // news: 2 sources flat, 3 as a submenu
 const kay = R.S.savedNews;
-R.S.savedNews = [{ b: 'x', l: 'https://x.com', k: 'K', t: 1 }];
+R.S.savedNews = [{ title: 'x', link: 'https://x.com', source: 'K', t: 1 }];
 const hh = (n: any) => ({
   b: 'H',
   l: 'https://ornek.com/1',

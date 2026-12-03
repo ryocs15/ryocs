@@ -33,10 +33,10 @@ export let taskTab = 'gorev',
   taskFilter = 'tumu',
   draggedTask: number | null = null;
 export function taskVisible(t: Todo) {
-  if (!matchesSearch(t.t) && !(searchText() && t.alt?.some((a) => matchesSearch(a.t)))) return false; // search finds a task by its subtasks too
-  if (t.d && setting('hideDone') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
+  if (!matchesSearch(t.text) && !(searchText() && t.subtasks?.some((a) => matchesSearch(a.text)))) return false; // search finds a task by its subtasks too
+  if (t.done && setting('hideDone') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
   if (taskFilter === 'bugun') return !!t.due && t.due.slice(0, 10) === dayStr(new Date());
-  if (taskFilter === 'geciken') return !t.d && !!t.due && new Date(t.due) < new Date();
+  if (taskFilter === 'geciken') return !t.done && !!t.due && new Date(t.due) < new Date();
   return true;
 }
 export function drawTasks() {
@@ -61,8 +61,8 @@ export function drawTaskExtra() {
     const todayStr = dayStr(new Date()),
       dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr),
       l = dueToday.length ? dueToday : S.todos,
-      done = l.filter((t) => t.d).length;
-    const late = S.todos.filter((t) => !t.d && t.due && new Date(t.due) < new Date()).length;
+      done = l.filter((t) => t.done).length;
+    const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < new Date()).length;
     h =
       `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
       `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'geciken' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
@@ -75,16 +75,16 @@ export function drawTaskList() {
     movable = !searchText() && taskFilter === 'tumu';
   const row = (t: Todo, i: number) => {
     const z = t.due && new Date(t.due),
-      p = PRIORITIES[t.p!] || PRIORITIES[0];
+      p = PRIORITIES[t.priority!] || PRIORITIES[0];
     const dueText = z
-      ? `<small class="${!t.d && z < now ? 'gec' : ''}">${t.tek ? `<span title="${repeatName(t.tek)}">${SVG(ICONS.repeat)}</span>` : ''}${shortDate(z)}</small>`
+      ? `<small class="${!t.done && z < now ? 'gec' : ''}">${t.repeat ? `<span title="${repeatName(t.repeat)}">${SVG(ICONS.repeat)}</span>` : ''}${shortDate(z)}</small>`
       : '';
-    const subs = t.alt || [],
-      subsDone = subs.filter((a) => a.d).length;
+    const subs = t.subtasks || [],
+      subsDone = subs.filter((a) => a.done).length;
     return (
-      `<div class="row${t.d ? ' done' : ''}${t === newTask ? ' yeni' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L('Undo') : L('Complete')}: ${esc(t.t)} (${p.name})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? ' tam' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
+      `<div class="row${t.done ? ' done' : ''}${t === newTask ? ' yeni' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? ' tam' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
       (subs.length
-        ? `<div class="alt${t.d ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.d ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.d}" aria-label="${esc(a.t)}"></button><span>${esc(a.t)}</span></div>`).join('')}</div>`
+        ? `<div class="alt${t.done ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.done ? ' bitti' : ''}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join('')}</div>`
         : '')
     );
   };
@@ -135,10 +135,10 @@ export function drawTaskCount() {
     y =
       taskTab === 'gorev'
         ? S.todos.length
-          ? S.todos.filter((t) => t.d).length + '/' + S.todos.length
+          ? S.todos.filter((t) => t.done).length + '/' + S.todos.length
           : ''
         : S.habits.length
-          ? L('today ') + S.habits.filter((h) => h.g?.[dayStr(new Date())]).length + '/' + S.habits.length
+          ? L('today ') + S.habits.filter((h) => h.days?.[dayStr(new Date())]).length + '/' + S.habits.length
           : '';
   if (e.textContent === y) return;
   const before = e.textContent;
@@ -153,36 +153,36 @@ export const countDone = (d: number) => {
 export function toggleTask(i: number) {
   const t = S.todos[i],
     r = $(`#todos [data-r="${i}"]`);
-  if (t.tek && !t.d) {
-    const old = { due: t.due, n: t.n, alt: t.alt && t.alt.map((a) => ({ ...a })) };
-    if (t.tek === 'ay') t.ayGun ??= new Date(t.due!).getDate();
-    t.due = nextTime(t.due, t.tek, new Date(), t.ayGun);
-    delete t.n;
+  if (t.repeat && !t.done) {
+    const old = { due: t.due, n: t.reminded, alt: t.subtasks && t.subtasks.map((a) => ({ ...a })) };
+    if (t.repeat === 'ay') t.monthDay ??= new Date(t.due!).getDate();
+    t.due = nextTime(t.due, t.repeat, new Date(), t.monthDay);
+    delete t.reminded;
     countDone(1);
-    if (t.alt) for (const a of t.alt) a.d = false; // the next time starts with its subtasks open
+    if (t.subtasks) for (const a of t.subtasks) a.done = false; // the next time starts with its subtasks open
     drawTasks();
     save();
     return toast(L('Next: ') + shortDate(new Date(t.due)), L('Undo'), () => {
       t.due = old.due;
-      if (old.n) t.n = old.n;
-      if (old.alt) t.alt = old.alt;
+      if (old.n) t.reminded = old.n;
+      if (old.alt) t.subtasks = old.alt;
       countDone(-1);
       drawTasks();
       save();
     });
   }
-  t.d = !t.d;
-  countDone(t.d ? 1 : -1);
+  t.done = !t.done;
+  countDone(t.done ? 1 : -1);
   drawTaskExtra();
   if (r) {
-    r.classList.toggle('done', t.d);
+    r.classList.toggle('done', t.done);
     r.classList.remove('bitti');
-    if (t.d) {
+    if (t.done) {
       void r.offsetWidth;
       r.classList.add('bitti');
     } // ✓ and dot bounce
-    (r.firstChild as HTMLElement).setAttribute('aria-label', (t.d ? L('Undo') : L('Complete')) + ': ' + t.t);
-    r.querySelector('small')?.classList.toggle('gec', !t.d && new Date(t.due!) < new Date());
+    (r.firstChild as HTMLElement).setAttribute('aria-label', (t.done ? L('Undo') : L('Complete')) + ': ' + t.text);
+    r.querySelector('small')?.classList.toggle('gec', !t.done && new Date(t.due!) < new Date());
   }
   if (taskFilter !== 'tumu') setTimeout(drawTasks, animMs(400));
   drawTaskCount();
@@ -216,13 +216,13 @@ export function moveTask(a: number, b: number) {
 export async function editTask(i: number) {
   const t = S.todos[i],
     v = await askForm(L('Edit task'), [
-      { label: L('Task'), v: t.t, required: 1 },
+      { label: L('Task'), v: t.text, required: 1 },
       { label: L('Reminder time (optional)'), type: 'datetime-local', v: t.due },
-      { label: L('Priority'), options: Object.fromEntries(PRIORITIES.map((p, k) => [k, p.name])), v: t.p || 0 },
-      { label: L('Repeat'), options: REPEATS, v: repeatDays(t.tek) ? '' : t.tek || '' },
+      { label: L('Priority'), options: Object.fromEntries(PRIORITIES.map((p, k) => [k, p.name])), v: t.priority || 0 },
+      { label: L('Repeat'), options: REPEATS, v: repeatDays(t.repeat) ? '' : t.repeat || '' },
       {
         label: L('Or specific days'),
-        v: repeatDays(t.tek) ? repeatName(t.tek).slice(4) : '',
+        v: repeatDays(t.repeat) ? repeatName(t.repeat).slice(4) : '',
         hint: L('e.g. Mon, Wed, Fri'),
       },
     ]);
@@ -234,46 +234,46 @@ export async function editTask(i: number) {
     b.setHours(9, 0, 0, 0);
     due = b > new Date() ? localIso(b) : nextTime(localIso(b), repeat);
   } // a repeat needs a time
-  if (due !== (t.due || '') || repeat !== (t.tek || '')) {
-    delete t.ayGun;
+  if (due !== (t.due || '') || repeat !== (t.repeat || '')) {
+    delete t.monthDay;
   } // a new date or repeat: the monthly day comes from the new date
   if (due !== (t.due || '')) {
-    delete t.n;
+    delete t.reminded;
     if (due) t.due = due;
     else delete t.due;
   } // remind again if the time changed
-  t.t = name.slice(0, 200);
-  if (+p) t.p = +p;
-  else delete t.p;
-  if (repeat) t.tek = repeat;
-  else delete t.tek;
+  t.text = name.slice(0, 200);
+  if (+p) t.priority = +p;
+  else delete t.priority;
+  if (repeat) t.repeat = repeat;
+  else delete t.repeat;
   drawTasks();
   save();
 }
 export const taskMenu = (x: number, y: number, i: number) => {
   const t = S.todos[i],
     setPriority = (k: number) => () => {
-      if (k) t.p = k;
-      else delete t.p;
+      if (k) t.priority = k;
+      else delete t.priority;
       drawTasks();
       save();
     };
   showMenu(x, y, [
-    [t.d ? L('Undo') : t.tek ? L('Complete (move to next)') : L('Complete'), () => toggleTask(i)],
+    [t.done ? L('Undo') : t.repeat ? L('Complete (move to next)') : L('Complete'), () => toggleTask(i)],
     [L('Edit…'), () => editTask(i)],
     [L('Add subtask…'), () => addSubtask(i)],
     null,
-    [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.p || 0) === k ? 'sec' : ''])],
+    [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? 'sec' : ''])],
     ...menuGroup(
       L('Reminder'),
-      t.due && !t.d && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
-      t.due && !t.d && [L('Snooze until tomorrow'), () => snooze(t, 'yarin')],
+      t.due && !t.done && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
+      t.due && !t.done && [L('Snooze until tomorrow'), () => snooze(t, 'yarin')],
       t.due && [
         L('Remove reminder'),
         () => {
           delete t.due;
-          delete t.n;
-          delete t.tek;
+          delete t.reminded;
+          delete t.repeat;
           drawTasks();
           save();
         },
@@ -303,7 +303,7 @@ export function snooze(t: Todo, what: string) {
           return y;
         })();
   t.due = localIso(d);
-  delete t.n;
+  delete t.reminded;
   drawTasks();
   save();
   toast(L('Snoozed: ') + shortDate(d));
@@ -354,9 +354,9 @@ export function initTasks() {
     const { i, x, h, gun: day } = (e.target as HTMLElement).dataset;
     if (day !== undefined) {
       const a = S.habits[h as unknown as number];
-      a.g = a.g || {};
-      if (a.g[day]) delete a.g[day];
-      else a.g[day] = 1;
+      a.days = a.days || {};
+      if (a.days[day]) delete a.days[day];
+      else a.days[day] = 1;
       drawTasks();
       save();
       return;
@@ -419,7 +419,7 @@ export function initTasks() {
     const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
     if (taskTab !== 'gorev') return showMenu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#yeni').focus()]]);
     const old = S.todos,
-      doneCount = old.filter((t) => t.d).length;
+      doneCount = old.filter((t) => t.done).length;
     showMenu(b.right - 190, b.bottom + 6, [
       ...Object.keys(FILTER_TEXT).map((v): MenuItem => [
         L('Show: ') + FILTER_TEXT[v],
@@ -435,8 +435,8 @@ export function initTasks() {
         () => {
           let n = 0;
           for (const t of S.todos)
-            if (!t.tek && !t.d) {
-              t.d = true;
+            if (!t.repeat && !t.done) {
+              t.done = true;
               n++;
             }
           countDone(n);
@@ -448,7 +448,10 @@ export function initTasks() {
         L('Sort by priority'),
         () => {
           const o = S.todos.slice();
-          S.todos.sort((a, b) => (b.p || 0) - (a.p || 0) || (a.d as unknown as number) - (b.d as unknown as number));
+          S.todos.sort(
+            (a, b) =>
+              (b.priority || 0) - (a.priority || 0) || (a.done as unknown as number) - (b.done as unknown as number),
+          );
           drawTasks();
           save();
           toast(L('Sorted'), L('Undo'), () => {
@@ -463,7 +466,7 @@ export function initTasks() {
         `${L('Clear completed (')}${doneCount})`,
         () => {
           if (!doneCount) return toast(L('No completed tasks'));
-          S.todos = old.filter((t) => !t.d);
+          S.todos = old.filter((t) => !t.done);
           drawTasks();
           save();
           toast(doneCount + Ln(' tasks deleted', doneCount, ' task deleted'), L('Undo'), () => {
@@ -488,7 +491,7 @@ export function initTasks() {
       due = $('#son').value;
     if (!t || !S) return;
     if (taskTab === 'aliskanlik') {
-      S.habits.push({ ad: t.slice(0, 100), g: {} });
+      S.habits.push({ name: t.slice(0, 100), days: {} });
       $('#yeni').value = '';
       drawTasks();
       save();
@@ -496,7 +499,13 @@ export function initTasks() {
     }
     if (taskFilter !== 'tumu') taskFilter = 'tumu'; // a new task must not stay hidden by the filter
     const c = due ? { t } : parseTask(t); // a date typed in the text, unless one was picked
-    S.todos.push((newTask = due ? { t, d: false, due } : c.due ? { t: c.t, d: false, due: c.due } : { t, d: false }));
+    S.todos.push(
+      (newTask = due
+        ? { text: t, done: false, due }
+        : c.due
+          ? { text: c.t, done: false, due: c.due }
+          : { text: t, done: false }),
+    );
     if (c.due) toast(L('Reminder: ') + shortDate(new Date(c.due)));
     $('#yeni').value = '';
     showDue(false);

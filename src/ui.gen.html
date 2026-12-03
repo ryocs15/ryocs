@@ -5542,8 +5542,8 @@ const savedSun = () => {
   function streak(h) {
     const d = /* @__PURE__ */ new Date();
     let n = 0;
-    if (!h.g?.[dayStr(d)]) d.setDate(d.getDate() - 1);
-    while (h.g?.[dayStr(d)]) {
+    if (!h.days?.[dayStr(d)]) d.setDate(d.getDate() - 1);
+    while (h.days?.[dayStr(d)]) {
       n++;
       d.setDate(d.getDate() - 1);
     }
@@ -5556,9 +5556,9 @@ const savedSun = () => {
       return d;
     });
     const html = S.habits.map(
-      (h, i) => !matchesSearch(h.ad) ? "" : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.ad)}">${esc(h.ad)}</span><span class="hafta7">${days.map((d) => {
-        const g = dayStr(d), on = !!h.g?.[g];
-        return `<button class="gn${on ? " on" : ""}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.ad)}, ${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}" title="${d.toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" })}"></button>`;
+      (h, i) => !matchesSearch(h.name) ? "" : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.name)}">${esc(h.name)}</span><span class="hafta7">${days.map((d) => {
+        const g = dayStr(d), on = !!h.days?.[g];
+        return `<button class="gn${on ? " on" : ""}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}" title="${d.toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" })}"></button>`;
       }).join(
         ""
       )}</span><small title="${L("Days in a row")}">${streak(h)}${Ln(" days</small></div>", streak(h), " day</small></div>")}`
@@ -5572,9 +5572,9 @@ const savedSun = () => {
       [
         L("Rename…"),
         async () => {
-          const v = await askForm(L("Habit"), [{ label: L("Name"), v: h.ad, required: 1 }]);
+          const v = await askForm(L("Habit"), [{ label: L("Name"), v: h.name, required: 1 }]);
           if (v?.[0]) {
-            h.ad = v[0].slice(0, 100);
+            h.name = v[0].slice(0, 100);
             drawTasks();
             save();
           }
@@ -5587,7 +5587,7 @@ const savedSun = () => {
           S.habits.splice(i, 1);
           drawTasks();
           save();
-          toast(`"${h.ad}" ${L("deleted")}`, L("Undo"), () => {
+          toast(`"${h.name}" ${L("deleted")}`, L("Undo"), () => {
             S.habits.splice(i, 0, h);
             drawTasks();
             save();
@@ -5602,9 +5602,9 @@ const savedSun = () => {
 
   // src/ui/ts/subtasks.ts
   function toggleSubtask(i, j) {
-    const a = S.todos[i]?.alt?.[j];
+    const a = S.todos[i]?.subtasks?.[j];
     if (!a) return;
-    a.d = !a.d;
+    a.done = !a.done;
     drawTasks();
     save();
   }
@@ -5622,21 +5622,21 @@ const savedSun = () => {
     );
     const l = (v?.[0] || "").split(",").map((s) => s.trim().slice(0, 200)).filter(Boolean);
     if (!t || !l.length) return;
-    t.alt = [...t.alt || [], ...l.map((s) => ({ t: s, d: false }))].slice(0, 30);
+    t.subtasks = [...t.subtasks || [], ...l.map((s) => ({ text: s, done: false }))].slice(0, 30);
     drawTasks();
     save();
   }
   function subtaskMenu(x, y, i, j) {
-    const t = S.todos[i], a = t?.alt?.[j];
+    const t = S.todos[i], a = t?.subtasks?.[j];
     if (!a) return;
     showMenu(x, y, [
-      [a.d ? L("Undo") : L("Complete"), () => toggleSubtask(i, j)],
+      [a.done ? L("Undo") : L("Complete"), () => toggleSubtask(i, j)],
       [
         L("Edit…"),
         async () => {
-          const v = await askForm(L("Edit subtask"), [{ label: L("Subtask"), v: a.t, required: 1 }]);
+          const v = await askForm(L("Edit subtask"), [{ label: L("Subtask"), v: a.text, required: 1 }]);
           if (v?.[0]) {
-            a.t = v[0].slice(0, 200);
+            a.text = v[0].slice(0, 200);
             drawTasks();
             save();
           }
@@ -5648,8 +5648,8 @@ const savedSun = () => {
         () => {
           const el = $(`#todos [data-ao="${i}:${j}"]`);
           const finish = () => {
-            t.alt.splice(j, 1);
-            if (!t.alt.length) delete t.alt;
+            t.subtasks.splice(j, 1);
+            if (!t.subtasks.length) delete t.subtasks;
             drawTasks();
             save();
           };
@@ -5665,25 +5665,25 @@ const savedSun = () => {
 
   // src/ui/ts/apps.ts
   var letterColor = (a) => COLORS[[...a].reduce((t, c) => t + c.charCodeAt(0), 0) % COLORS.length];
-  var appIcon = (u) => u.simge ? `<img src="${esc(u.simge)}" alt="">` : `<i style="--c:${letterColor(u.ad)}">${esc((u.ad[0] || "?").toLocaleUpperCase(LOC))}</i>`;
+  var appIcon = (u) => u.icon ? `<img src="${esc(u.icon)}" alt="">` : `<i style="--c:${letterColor(u.name)}">${esc((u.name[0] || "?").toLocaleUpperCase(LOC))}</i>`;
   function drawApps() {
     const l = S.apps;
     $("#uyglar").innerHTML = l.length ? l.map(
-      (u, i) => `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.ad)}${i < 9 ? ` (Alt+${i + 1})` : ""}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.ad)}</span></button>`
+      (u, i) => `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.name)}${i < 9 ? ` (Alt+${i + 1})` : ""}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.name)}</span></button>`
     ).join("") + `${L('<button class="uygB yeni" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}` : `${L('<div class="uygBos"><p class="m">Add the apps and games you use most; open them with one click.</p><button class="btn ana" data-u="+">Add app</button></div>')}`;
-    const recent = l.map((u, i) => [u, i]).filter(([u]) => u.son).sort((a, b) => b[0].son - a[0].son).slice(0, 8);
-    const mostUsed = l.map((u, i) => [u, i]).filter(([u]) => u.n).sort((a, b) => b[0].n - a[0].n).slice(0, 6), max = mostUsed[0]?.[0].n || 1;
+    const recent = l.map((u, i) => [u, i]).filter(([u]) => u.lastOpened).sort((a, b) => b[0].lastOpened - a[0].lastOpened).slice(0, 8);
+    const mostUsed = l.map((u, i) => [u, i]).filter(([u]) => u.opens).sort((a, b) => b[0].opens - a[0].opens).slice(0, 6), max = mostUsed[0]?.[0].opens || 1;
     $("#uygSon").innerHTML = l.length ? L('<div class="uygBol"><div><h3>Recently opened</h3>') + (recent.length ? recent.map(
-      ([u, i]) => `<button data-u="${i}" title="${esc(u.ad)}${L(' — open">')}${appIcon(u)}<span>${esc(u.ad)}</span><small>${u.n}${Ln(" times · ", u.n, " time · ")}${timeAgo(u.son)}</small></button>`
+      ([u, i]) => `<button data-u="${i}" title="${esc(u.name)}${L(' — open">')}${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}${Ln(" times · ", u.opens, " time · ")}${timeAgo(u.lastOpened)}</small></button>`
     ).join("") : L('<p class="m">Apps you open appear here.</p>')) + L("</div><div><h3>Most opened</h3>") + (mostUsed.length ? mostUsed.map(
-      ([u, i]) => `<button data-u="${i}" title="${esc(u.ad)} — ${u.n}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.n, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${u.n / max * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.ad)}</span><small>${u.n}</small></button>`
+      ([u, i]) => `<button data-u="${i}" title="${esc(u.name)} — ${u.opens}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.opens, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${u.opens / max * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}</small></button>`
     ).join("") : L('<p class="m">Nothing yet.</p>')) + "</div></div>" : "";
     filterApps();
   }
   function filterApps() {
     const q = fold($("#uygAra").value.trim());
     for (const b of document.querySelectorAll("#uyglar [data-u],#uygSon [data-u]"))
-      if (b.dataset.u !== "+") b.hidden = !!q && !fold(S.apps[+b.dataset.u]?.ad).includes(q);
+      if (b.dataset.u !== "+") b.hidden = !!q && !fold(S.apps[+b.dataset.u]?.name).includes(q);
   }
   var timeAgo = (t) => {
     const min = Math.floor((Date.now() - t) / 6e4);
@@ -5695,10 +5695,10 @@ const savedSun = () => {
     $(`#uyglar [data-u="${i}"]`)?.classList.remove("acil");
     void document.body.offsetWidth;
     $(`#uyglar [data-u="${i}"]`)?.classList.add("acil");
-    const r = await api("/api/apps/open", { path: u.yol, admin: !!asAdmin });
-    if (r.status === "ok") toast(u.ad + L(" opening…"));
+    const r = await api("/api/apps/open", { path: u.path, admin: !!asAdmin });
+    if (r.status === "ok") toast(u.name + L(" opening…"));
     else
-      toast(u.ad + L(" could not be opened: ") + String(r.status).slice(0, 120), L("Remove"), () => {
+      toast(u.name + L(" could not be opened: ") + String(r.status).slice(0, 120), L("Remove"), () => {
         const k = S.apps.indexOf(u);
         if (k >= 0) {
           S.apps.splice(k, 1);
@@ -5707,8 +5707,8 @@ const savedSun = () => {
         }
       });
     if (r.status === "ok") {
-      u.n = (u.n || 0) + 1;
-      u.son = Date.now();
+      u.opens = (u.opens || 0) + 1;
+      u.lastOpened = Date.now();
       drawApps();
       save();
     }
@@ -5718,14 +5718,14 @@ const savedSun = () => {
     const l = S.apps, u = l[i];
     showMenu(x, y, [
       [L("Open"), () => openApp(i)],
-      /\.exe$/i.test(u.yol) ? [L("Open as administrator"), () => openApp(i, true)] : 0,
+      /\.exe$/i.test(u.path) ? [L("Open as administrator"), () => openApp(i, true)] : 0,
       null,
       [
         L("Rename…"),
         async () => {
-          const v = await askForm(L("Rename"), [{ label: L("Name"), v: u.ad, required: 1 }]);
+          const v = await askForm(L("Rename"), [{ label: L("Name"), v: u.name, required: 1 }]);
           if (v?.[0]) {
-            u.ad = v[0].slice(0, 60);
+            u.name = v[0].slice(0, 60);
             drawApps();
             save();
           }
@@ -5757,7 +5757,7 @@ const savedSun = () => {
           l.splice(i, 1);
           drawApps();
           save();
-          toast(`"${u.ad}${L('" removed')}`, L("Undo"), () => {
+          toast(`"${u.name}${L('" removed')}`, L("Undo"), () => {
             l.splice(i, 0, u);
             drawApps();
             save();
@@ -5774,7 +5774,7 @@ const savedSun = () => {
       `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
       true
     );
-    const known = new Set(S.apps.map((u) => u.yol.toLocaleLowerCase(LOC))), selected = /* @__PURE__ */ new Map();
+    const known = new Set(S.apps.map((u) => u.path.toLocaleLowerCase(LOC))), selected = /* @__PURE__ */ new Map();
     const updateOk = () => {
       const b = d.querySelector("#uygTamam");
       b.disabled = !selected.size;
@@ -5782,7 +5782,7 @@ const savedSun = () => {
     };
     const add = async (l2) => {
       const r2 = await api("/api/apps/icons", { paths: l2.map((u) => u.path) }), icons2 = r2.status === "ok" ? r2.data : {};
-      for (const u of l2) S.apps.push({ ad: u.name.slice(0, 60), yol: u.path, simge: icons2[u.path] || "" });
+      for (const u of l2) S.apps.push({ name: u.name.slice(0, 60), path: u.path, icon: icons2[u.path] || "" });
       drawApps();
       save();
       toast(l2.length > 1 ? l2.length + Ln(" apps added", l2.length, " app added") : l2[0].name + L(" added"));
@@ -5890,28 +5890,28 @@ const savedSun = () => {
   // src/ui/ts/notes.ts
   function drawNotes() {
     $("#nsek").innerHTML = S.noteList.map(
-      (n, i) => `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`
+      (n, i) => `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.name)}${L(' (double-click: rename)">')}${esc(n.name)}</button>`
     ).join("") + `<button class="sek" data-n="+" aria-label="${L("New note")}" title="${L("New note")}">${SVG(ICONS.plus)}</button>`;
-    $("#not").value = S.noteList[S.activeNote].metin;
+    $("#not").value = S.noteList[S.activeNote].text;
     drawNoteCount();
     drawNoteList();
   }
-  var noteFirstLine = () => S.activeNote + "|" + S.noteList[S.activeNote].metin.trim().split("\n", 1)[0].slice(0, 80);
+  var noteFirstLine = () => S.activeNote + "|" + S.noteList[S.activeNote].text.trim().split("\n", 1)[0].slice(0, 80);
   var drawNoteList = () => (drawNoteList.first = noteFirstLine(), $("#nliste").innerHTML = S.noteList.map(
-    (n, i) => `<button data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split("\n")[0].slice(0, 80)) || L("Empty note")}</small></button>`
+    (n, i) => `<button data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.name)}"><b>${esc(n.name)}</b><small>${esc(n.text.trim().split("\n")[0].slice(0, 80)) || L("Empty note")}</small></button>`
   ).join("") + `${L('<button data-n="+" title="New note"><b>+ New note</b></button>')}`);
   function noteInfo() {
-    const n = S.noteList[S.activeNote], m = n.metin.trim();
+    const n = S.noteList[S.activeNote], m = n.text.trim();
     setHtml(
       "#notEk",
-      m ? `<p>${m.split(/\s+/).length}${Ln(" words · ", m.split(/\s+/).length, " word · ")}${n.metin.length}${Ln(" characters", n.metin.length, " character")}${n.t ? " · " + timeAgo(n.t) + L(" edited") : ""}</p>` : ""
+      m ? `<p>${m.split(/\s+/).length}${Ln(" words · ", m.split(/\s+/).length, " word · ")}${n.text.length}${Ln(" characters", n.text.length, " character")}${n.t ? " · " + timeAgo(n.t) + L(" edited") : ""}</p>` : ""
     );
   }
   function drawNoteCount() {
-    const q = searchText(), m = S.noteList[S.activeNote].metin;
+    const q = searchText(), m = S.noteList[S.activeNote].text;
     let t = "";
     if (q) {
-      const n = S.noteList.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
+      const n = S.noteList.reduce((a, x) => a + x.text.toLocaleLowerCase(LOC).split(q).length - 1, 0);
       t = n + Ln(" matches", n, " match") + (n ? L(" · Enter to go") : "");
     } else {
       const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
@@ -5929,9 +5929,9 @@ const savedSun = () => {
     if (d) playTransition("#not");
   };
   async function renameNote(i) {
-    const n = S.noteList[i], v = await askForm(L("Note name"), [{ label: L("Name"), v: n.ad, required: 1 }]);
+    const n = S.noteList[i], v = await askForm(L("Note name"), [{ label: L("Name"), v: n.name, required: 1 }]);
     if (v?.[0]) {
-      n.ad = v[0].slice(0, 40);
+      n.name = v[0].slice(0, 40);
       drawNotes();
       save();
     }
@@ -5959,12 +5959,12 @@ const savedSun = () => {
     save();
   };
   var noteMenu = (x, y, i) => {
-    const n = S.noteList[i], hasChecked = /^\s*- \[[xX]\]/m.test(n.metin);
+    const n = S.noteList[i], hasChecked = /^\s*- \[[xX]\]/m.test(n.text);
     showMenu(x, y, [
       [L("Rename…"), () => renameNote(i)],
       [
         L("Copy to clipboard"),
-        () => navigator.clipboard.writeText(n.metin).then(
+        () => navigator.clipboard.writeText(n.text).then(
           () => toast(L("Note copied")),
           () => toast(L("Could not copy"))
         )
@@ -5972,13 +5972,13 @@ const savedSun = () => {
       hasChecked ? [
         L("Clear checked items"),
         () => {
-          const old = n.metin;
-          n.metin = removeChecked(old);
+          const old = n.text;
+          n.text = removeChecked(old);
           n.t = Date.now();
           drawNotes();
           save();
           toast(L("Checked items cleared"), L("Undo"), () => {
-            n.metin = old;
+            n.text = old;
             drawNotes();
             save();
           });
@@ -5997,7 +5997,7 @@ const savedSun = () => {
           S.activeNote = i < S.activeNote ? S.activeNote - 1 : Math.min(S.activeNote, S.noteList.length - 1);
           drawNotes();
           save();
-          toast(`"${n2.ad}" ${L("deleted")}`, L("Undo"), () => {
+          toast(`"${n2.name}" ${L("deleted")}`, L("Undo"), () => {
             S.noteList.splice(i, 0, n2);
             S.activeNote = i;
             drawNotes();
@@ -6015,7 +6015,7 @@ const savedSun = () => {
       const n = e.target.dataset.n;
       if (n === void 0 || !S) return;
       if (n !== "+") return selectNote(+n);
-      S.noteList.push({ ad: L("Note ") + (S.noteList.length + 1), metin: "" });
+      S.noteList.push({ name: L("Note ") + (S.noteList.length + 1), text: "" });
       selectNote(S.noteList.length - 1);
       $("#not").focus();
     };
@@ -6028,7 +6028,7 @@ const savedSun = () => {
     $("#not").oninput = (e) => {
       if (S) {
         const n = S.noteList[S.activeNote];
-        n.metin = e.target.value;
+        n.text = e.target.value;
         n.t = Date.now();
         save();
         drawNoteCount();
@@ -6072,10 +6072,10 @@ const savedSun = () => {
   var taskFilter = "tumu";
   var draggedTask = null;
   function taskVisible(t) {
-    if (!matchesSearch(t.t) && !(searchText() && t.alt?.some((a) => matchesSearch(a.t)))) return false;
-    if (t.d && setting("hideDone") && !searchText()) return false;
+    if (!matchesSearch(t.text) && !(searchText() && t.subtasks?.some((a) => matchesSearch(a.text)))) return false;
+    if (t.done && setting("hideDone") && !searchText()) return false;
     if (taskFilter === "bugun") return !!t.due && t.due.slice(0, 10) === dayStr(/* @__PURE__ */ new Date());
-    if (taskFilter === "geciken") return !t.d && !!t.due && new Date(t.due) < /* @__PURE__ */ new Date();
+    if (taskFilter === "geciken") return !t.done && !!t.due && new Date(t.due) < /* @__PURE__ */ new Date();
     return true;
   }
   function drawTasks() {
@@ -6096,8 +6096,8 @@ const savedSun = () => {
   function drawTaskExtra() {
     let h = "";
     if (taskTab === "gorev" && S.todos.length) {
-      const todayStr = dayStr(/* @__PURE__ */ new Date()), dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr), l = dueToday.length ? dueToday : S.todos, done = l.filter((t) => t.d).length;
-      const late = S.todos.filter((t) => !t.d && t.due && new Date(t.due) < /* @__PURE__ */ new Date()).length;
+      const todayStr = dayStr(/* @__PURE__ */ new Date()), dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr), l = dueToday.length ? dueToday : S.todos, done = l.filter((t) => t.done).length;
+      const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < /* @__PURE__ */ new Date()).length;
       h = `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done / l.length * 100} 100"/></svg><div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L("tasks done")}</small>${late && taskFilter !== "geciken" ? `<button class="cip" data-gec>${late}${Ln(" overdue tasks</button>", late, " overdue task</button>")}` : ""}</div></div>${L("<div><h3>Completed in the last 7 days</h3>")}${weekBars(S.doneDays, L("tasks"))}</div>`;
     }
     setHtml("#gorevEk", h);
@@ -6105,10 +6105,10 @@ const savedSun = () => {
   function drawTaskList() {
     const now = /* @__PURE__ */ new Date(), movable = !searchText() && taskFilter === "tumu";
     const row = (t, i) => {
-      const z = t.due && new Date(t.due), p = PRIORITIES[t.p] || PRIORITIES[0];
-      const dueText = z ? `<small class="${!t.d && z < now ? "gec" : ""}">${t.tek ? `<span title="${repeatName(t.tek)}">${SVG(ICONS.repeat)}</span>` : ""}${shortDate(z)}</small>` : "";
-      const subs = t.alt || [], subsDone = subs.filter((a) => a.d).length;
-      return `<div class="row${t.d ? " done" : ""}${t === newTask ? " yeni" : ""}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.d ? L("Undo") : L("Complete")}: ${esc(t.t)} (${p.name})"></button><span title="${esc(t.t)}">${esc(t.t)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? " tam" : ""}">${subsDone}/${subs.length}</small>` : ""}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.t)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` + (subs.length ? `<div class="alt${t.d ? " done" : ""}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.d ? " bitti" : ""}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.d}" aria-label="${esc(a.t)}"></button><span>${esc(a.t)}</span></div>`).join("")}</div>` : "");
+      const z = t.due && new Date(t.due), p = PRIORITIES[t.priority] || PRIORITIES[0];
+      const dueText = z ? `<small class="${!t.done && z < now ? "gec" : ""}">${t.repeat ? `<span title="${repeatName(t.repeat)}">${SVG(ICONS.repeat)}</span>` : ""}${shortDate(z)}</small>` : "";
+      const subs = t.subtasks || [], subsDone = subs.filter((a) => a.done).length;
+      return `<div class="row${t.done ? " done" : ""}${t === newTask ? " yeni" : ""}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="altSay${subsDone === subs.length ? " tam" : ""}">${subsDone}/${subs.length}</small>` : ""}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` + (subs.length ? `<div class="alt${t.done ? " done" : ""}" data-ar="${i}">${subs.map((a, j) => `<div class="altO${a.done ? " bitti" : ""}" data-ao="${i}:${j}"><button class="altK" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join("")}</div>` : "");
     };
     const html = S.todos.map((t, i) => taskVisible(t) ? row(t, i) : "").join("");
     $("#todos").innerHTML = html || `<p class="m">${searchText() || taskFilter !== "tumu" ? L("No matching tasks.") : L("The list is empty. Add one below.")}</p>`;
@@ -6146,7 +6146,7 @@ const savedSun = () => {
     setTimeout(fn, animMs(220));
   }
   function drawTaskCount() {
-    const e = $("#sayac"), y = taskTab === "gorev" ? S.todos.length ? S.todos.filter((t) => t.d).length + "/" + S.todos.length : "" : S.habits.length ? L("today ") + S.habits.filter((h) => h.g?.[dayStr(/* @__PURE__ */ new Date())]).length + "/" + S.habits.length : "";
+    const e = $("#sayac"), y = taskTab === "gorev" ? S.todos.length ? S.todos.filter((t) => t.done).length + "/" + S.todos.length : "" : S.habits.length ? L("today ") + S.habits.filter((h) => h.days?.[dayStr(/* @__PURE__ */ new Date())]).length + "/" + S.habits.length : "";
     if (e.textContent === y) return;
     const before = e.textContent;
     e.textContent = y;
@@ -6158,36 +6158,36 @@ const savedSun = () => {
   };
   function toggleTask(i) {
     const t = S.todos[i], r = $(`#todos [data-r="${i}"]`);
-    if (t.tek && !t.d) {
-      const old = { due: t.due, n: t.n, alt: t.alt && t.alt.map((a) => ({ ...a })) };
-      if (t.tek === "ay") t.ayGun ??= new Date(t.due).getDate();
-      t.due = nextTime(t.due, t.tek, /* @__PURE__ */ new Date(), t.ayGun);
-      delete t.n;
+    if (t.repeat && !t.done) {
+      const old = { due: t.due, n: t.reminded, alt: t.subtasks && t.subtasks.map((a) => ({ ...a })) };
+      if (t.repeat === "ay") t.monthDay ??= new Date(t.due).getDate();
+      t.due = nextTime(t.due, t.repeat, /* @__PURE__ */ new Date(), t.monthDay);
+      delete t.reminded;
       countDone(1);
-      if (t.alt) for (const a of t.alt) a.d = false;
+      if (t.subtasks) for (const a of t.subtasks) a.done = false;
       drawTasks();
       save();
       return toast(L("Next: ") + shortDate(new Date(t.due)), L("Undo"), () => {
         t.due = old.due;
-        if (old.n) t.n = old.n;
-        if (old.alt) t.alt = old.alt;
+        if (old.n) t.reminded = old.n;
+        if (old.alt) t.subtasks = old.alt;
         countDone(-1);
         drawTasks();
         save();
       });
     }
-    t.d = !t.d;
-    countDone(t.d ? 1 : -1);
+    t.done = !t.done;
+    countDone(t.done ? 1 : -1);
     drawTaskExtra();
     if (r) {
-      r.classList.toggle("done", t.d);
+      r.classList.toggle("done", t.done);
       r.classList.remove("bitti");
-      if (t.d) {
+      if (t.done) {
         void r.offsetWidth;
         r.classList.add("bitti");
       }
-      r.firstChild.setAttribute("aria-label", (t.d ? L("Undo") : L("Complete")) + ": " + t.t);
-      r.querySelector("small")?.classList.toggle("gec", !t.d && new Date(t.due) < /* @__PURE__ */ new Date());
+      r.firstChild.setAttribute("aria-label", (t.done ? L("Undo") : L("Complete")) + ": " + t.text);
+      r.querySelector("small")?.classList.toggle("gec", !t.done && new Date(t.due) < /* @__PURE__ */ new Date());
     }
     if (taskFilter !== "tumu") setTimeout(drawTasks, animMs(400));
     drawTaskCount();
@@ -6220,13 +6220,13 @@ const savedSun = () => {
   }
   async function editTask(i) {
     const t = S.todos[i], v = await askForm(L("Edit task"), [
-      { label: L("Task"), v: t.t, required: 1 },
+      { label: L("Task"), v: t.text, required: 1 },
       { label: L("Reminder time (optional)"), type: "datetime-local", v: t.due },
-      { label: L("Priority"), options: Object.fromEntries(PRIORITIES.map((p2, k) => [k, p2.name])), v: t.p || 0 },
-      { label: L("Repeat"), options: REPEATS, v: repeatDays(t.tek) ? "" : t.tek || "" },
+      { label: L("Priority"), options: Object.fromEntries(PRIORITIES.map((p2, k) => [k, p2.name])), v: t.priority || 0 },
+      { label: L("Repeat"), options: REPEATS, v: repeatDays(t.repeat) ? "" : t.repeat || "" },
       {
         label: L("Or specific days"),
-        v: repeatDays(t.tek) ? repeatName(t.tek).slice(4) : "",
+        v: repeatDays(t.repeat) ? repeatName(t.repeat).slice(4) : "",
         hint: L("e.g. Mon, Wed, Fri")
       }
     ]);
@@ -6238,45 +6238,45 @@ const savedSun = () => {
       b.setHours(9, 0, 0, 0);
       due = b > /* @__PURE__ */ new Date() ? localIso(b) : nextTime(localIso(b), repeat);
     }
-    if (due !== (t.due || "") || repeat !== (t.tek || "")) {
-      delete t.ayGun;
+    if (due !== (t.due || "") || repeat !== (t.repeat || "")) {
+      delete t.monthDay;
     }
     if (due !== (t.due || "")) {
-      delete t.n;
+      delete t.reminded;
       if (due) t.due = due;
       else delete t.due;
     }
-    t.t = name.slice(0, 200);
-    if (+p) t.p = +p;
-    else delete t.p;
-    if (repeat) t.tek = repeat;
-    else delete t.tek;
+    t.text = name.slice(0, 200);
+    if (+p) t.priority = +p;
+    else delete t.priority;
+    if (repeat) t.repeat = repeat;
+    else delete t.repeat;
     drawTasks();
     save();
   }
   var taskMenu = (x, y, i) => {
     const t = S.todos[i], setPriority = (k) => () => {
-      if (k) t.p = k;
-      else delete t.p;
+      if (k) t.priority = k;
+      else delete t.priority;
       drawTasks();
       save();
     };
     showMenu(x, y, [
-      [t.d ? L("Undo") : t.tek ? L("Complete (move to next)") : L("Complete"), () => toggleTask(i)],
+      [t.done ? L("Undo") : t.repeat ? L("Complete (move to next)") : L("Complete"), () => toggleTask(i)],
       [L("Edit…"), () => editTask(i)],
       [L("Add subtask…"), () => addSubtask(i)],
       null,
-      [L("Priority"), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.p || 0) === k ? "sec" : ""])],
+      [L("Priority"), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? "sec" : ""])],
       ...menuGroup(
         L("Reminder"),
-        t.due && !t.d && [L("Snooze 1 hour"), () => snooze(t, "saat")],
-        t.due && !t.d && [L("Snooze until tomorrow"), () => snooze(t, "yarin")],
+        t.due && !t.done && [L("Snooze 1 hour"), () => snooze(t, "saat")],
+        t.due && !t.done && [L("Snooze until tomorrow"), () => snooze(t, "yarin")],
         t.due && [
           L("Remove reminder"),
           () => {
             delete t.due;
-            delete t.n;
-            delete t.tek;
+            delete t.reminded;
+            delete t.repeat;
             drawTasks();
             save();
           }
@@ -6302,7 +6302,7 @@ const savedSun = () => {
       return y;
     })();
     t.due = localIso(d);
-    delete t.n;
+    delete t.reminded;
     drawTasks();
     save();
     toast(L("Snoozed: ") + shortDate(d));
@@ -6348,9 +6348,9 @@ const savedSun = () => {
       const { i, x, h, gun: day } = e.target.dataset;
       if (day !== void 0) {
         const a = S.habits[h];
-        a.g = a.g || {};
-        if (a.g[day]) delete a.g[day];
-        else a.g[day] = 1;
+        a.days = a.days || {};
+        if (a.days[day]) delete a.days[day];
+        else a.days[day] = 1;
         drawTasks();
         save();
         return;
@@ -6412,7 +6412,7 @@ const savedSun = () => {
       if (!S) return;
       const b = e.currentTarget.getBoundingClientRect();
       if (taskTab !== "gorev") return showMenu(b.right - 190, b.bottom + 6, [[L("New habit"), () => $("#yeni").focus()]]);
-      const old = S.todos, doneCount = old.filter((t) => t.d).length;
+      const old = S.todos, doneCount = old.filter((t) => t.done).length;
       showMenu(b.right - 190, b.bottom + 6, [
         ...Object.keys(FILTER_TEXT).map((v) => [
           L("Show: ") + FILTER_TEXT[v],
@@ -6428,8 +6428,8 @@ const savedSun = () => {
           () => {
             let n = 0;
             for (const t of S.todos)
-              if (!t.tek && !t.d) {
-                t.d = true;
+              if (!t.repeat && !t.done) {
+                t.done = true;
                 n++;
               }
             countDone(n);
@@ -6442,7 +6442,9 @@ const savedSun = () => {
           L("Sort by priority"),
           () => {
             const o = S.todos.slice();
-            S.todos.sort((a, b2) => (b2.p || 0) - (a.p || 0) || a.d - b2.d);
+            S.todos.sort(
+              (a, b2) => (b2.priority || 0) - (a.priority || 0) || a.done - b2.done
+            );
             drawTasks();
             save();
             toast(L("Sorted"), L("Undo"), () => {
@@ -6457,7 +6459,7 @@ const savedSun = () => {
           `${L("Clear completed (")}${doneCount})`,
           () => {
             if (!doneCount) return toast(L("No completed tasks"));
-            S.todos = old.filter((t) => !t.d);
+            S.todos = old.filter((t) => !t.done);
             drawTasks();
             save();
             toast(doneCount + Ln(" tasks deleted", doneCount, " task deleted"), L("Undo"), () => {
@@ -6481,7 +6483,7 @@ const savedSun = () => {
       const t = $("#yeni").value.trim(), due = $("#son").value;
       if (!t || !S) return;
       if (taskTab === "aliskanlik") {
-        S.habits.push({ ad: t.slice(0, 100), g: {} });
+        S.habits.push({ name: t.slice(0, 100), days: {} });
         $("#yeni").value = "";
         drawTasks();
         save();
@@ -6489,7 +6491,9 @@ const savedSun = () => {
       }
       if (taskFilter !== "tumu") taskFilter = "tumu";
       const c = due ? { t } : parseTask(t);
-      S.todos.push(newTask = due ? { t, d: false, due } : c.due ? { t: c.t, d: false, due: c.due } : { t, d: false });
+      S.todos.push(
+        newTask = due ? { text: t, done: false, due } : c.due ? { text: c.t, done: false, due: c.due } : { text: t, done: false }
+      );
       if (c.due) toast(L("Reminder: ") + shortDate(new Date(c.due)));
       $("#yeni").value = "";
       showDue(false);
@@ -6875,7 +6879,7 @@ const savedSun = () => {
         },
         null
       ).c;
-      const isMiddle = column === $(COLUMNS.orta), l = [...column.children].filter((x) => x.dataset.kart && x !== k && !x.hidden);
+      const isMiddle = column === $(COLUMNS.middle), l = [...column.children].filter((x) => x.dataset.kart && x !== k && !x.hidden);
       const before = l.filter((x) => {
         const r = x.getBoundingClientRect();
         if (!isMiddle || x.classList.contains("tam")) return my > r.top + r.height / 2;
@@ -6918,21 +6922,21 @@ const savedSun = () => {
   }
 
   // src/ui/ts/layout.ts
-  var COLUMNS = { sol: ".left", orta: ".orta", sag: ".sag" };
+  var COLUMNS = { left: ".left", middle: ".orta", right: ".sag" };
   var DEFAULT_LAYOUT = {
-    sol: ["saat", "takvim"],
-    orta: ["uygulamalar", "gorevler", "notlar", "haber"],
-    sag: ["hava", "spotify", "odak", "kur", "sistem", "ekran", "pano", "mail"]
+    left: ["saat", "takvim"],
+    middle: ["uygulamalar", "gorevler", "notlar", "haber"],
+    right: ["hava", "spotify", "odak", "kur", "sistem", "ekran", "pano", "mail"]
   };
   var GROWING = /* @__PURE__ */ new Set(["takvim", "gorevler", "notlar", "spotify", "odak", "haber", "pano", "mail"]);
   var WIDE = /* @__PURE__ */ new Set(["uygulamalar", "takvim"]);
   var cardName = (el) => el.classList.contains("tasinan") || el.hidden ? void 0 : el.dataset.kart || el.dataset.yer;
   function getLayout() {
-    const y = setting("layout"), seen = /* @__PURE__ */ new Set(), o = { sol: [], orta: [], sag: [] };
+    const y = setting("layout"), seen = /* @__PURE__ */ new Set(), o = { left: [], middle: [], right: [] };
     if (y && typeof y === "object") {
       for (const k in o)
         for (const id of Array.isArray(y[k]) ? y[k] : [])
-          if (DEFAULT_LAYOUT.sol.concat(DEFAULT_LAYOUT.orta, DEFAULT_LAYOUT.sag).includes(id) && !seen.has(id)) {
+          if (DEFAULT_LAYOUT.left.concat(DEFAULT_LAYOUT.middle, DEFAULT_LAYOUT.right).includes(id) && !seen.has(id)) {
             seen.add(id);
             o[k].push(id);
           }
@@ -6952,7 +6956,7 @@ const savedSun = () => {
   };
   function applyColumns() {
     const m = document.querySelector("main"), widths = setting("columnWidths"), px = (v) => typeof v === "number" && v >= 240 && v <= 420 ? Math.round(v) : 0;
-    const left = px(widths?.sol), right = px(widths?.sag), defaults = innerWidth <= 1200 ? [276, 250] : [300, 310];
+    const left = px(widths?.left), right = px(widths?.right), defaults = innerWidth <= 1200 ? [276, 250] : [300, 310];
     m.style.gridTemplateColumns = (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 28 >= 400 ? `${left || defaults[0]}px minmax(0,1fr) ${right || defaults[1]}px` : "";
   }
   function changeCardSize(k, factor) {
@@ -6984,24 +6988,24 @@ const savedSun = () => {
   }
   var pairName = (s) => s.map(cardName).join("|");
   function applyMiddleRatio() {
-    const W = $(COLUMNS.orta).clientWidth - 12, lo = Math.min(50, Math.max(30, Math.ceil(100 * 267 / W)));
+    const W = $(COLUMNS.middle).clientWidth - 12, lo = Math.min(50, Math.max(30, Math.ceil(100 * 267 / W)));
     for (const s of sizeCards.pairs || []) {
       const v = setting("sideRatios")?.[pairName(s)], f = typeof v === "number" && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5, n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
       Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: "7px" });
       Object.assign(s[1].style, { gridColumn: `span ${100 - n}`, marginLeft: "7px" });
     }
   }
-  var grows = (e) => e.classList.contains("buyur") || e.parentElement === $(COLUMNS.orta) && isGrowing(cardName(e));
+  var grows = (e) => e.classList.contains("buyur") || e.parentElement === $(COLUMNS.middle) && isGrowing(cardName(e));
   function findGap(e) {
     const m = document.querySelector("main"), t = e.target;
     if (!S || !(t === m || t.parentElement === m)) return null;
-    const R = (k) => $(COLUMNS[k]).getBoundingClientRect(), o = R("orta"), x = e.clientX, y = e.clientY;
-    if (Math.abs(x - (R("sol").right + o.left) / 2) <= 7) return { side: "sol" };
-    if (Math.abs(x - (o.right + R("sag").left) / 2) <= 7) return { side: "sag" };
+    const R = (k) => $(COLUMNS[k]).getBoundingClientRect(), o = R("middle"), x = e.clientX, y = e.clientY;
+    if (Math.abs(x - (R("left").right + o.left) / 2) <= 7) return { side: "left" };
+    if (Math.abs(x - (o.right + R("right").left) / 2) <= 7) return { side: "right" };
     if (t === m) return null;
     for (const s of sizeCards.pairs || []) {
       const [a, b] = s.map((e2) => e2.getBoundingClientRect());
-      if (t === $(COLUMNS.orta) && y >= a.top && y <= a.bottom && x >= a.right - 2 && x <= b.left + 2)
+      if (t === $(COLUMNS.middle) && y >= a.top && y <= a.bottom && x >= a.right - 2 && x <= b.left + 2)
         return { pairs: s };
     }
     const l = [...t.children].filter(cardName).map((el) => [el, el.getBoundingClientRect()]), above = l.filter(([, r]) => r.bottom <= y + 1), under = l.filter(([, r]) => r.top >= y - 1);
@@ -7061,7 +7065,7 @@ const savedSun = () => {
   function sizeCards() {
     const byContent = setting("cardHeight") === "icerik";
     K.dataset.kartYuk = byContent ? "icerik" : "";
-    for (const k of ["sol", "sag"]) {
+    for (const k of ["left", "right"]) {
       const l2 = [...$(COLUMNS[k]).children].filter(cardName), anyGrowing2 = l2.some((e) => isGrowing(cardName(e)));
       l2.forEach((e, i) => {
         const b = !byContent && (anyGrowing2 ? isGrowing(cardName(e)) : i === l2.length - 1);
@@ -7073,7 +7077,7 @@ const savedSun = () => {
       const v = setting("cardMinHeights")?.[e.dataset.kart];
       e.style.minHeight = validMin(v) ? v + "px" : "";
     }
-    const o = $(COLUMNS.orta), l = [...o.children].filter(cardName), rows = [];
+    const o = $(COLUMNS.middle), l = [...o.children].filter(cardName), rows = [];
     let half = [];
     const closeHalf = () => {
       if (half.length === 1) half[0].classList.add("tam");
@@ -7118,7 +7122,7 @@ const savedSun = () => {
     addEventListener("resize", () => {
       applyColumns();
       applyMiddleRatio();
-      const d = $(COLUMNS.orta).clientWidth < 560;
+      const d = $(COLUMNS.middle).clientWidth < 560;
       if (d !== sizeCards.narrow) {
         sizeCards.narrow = d;
         sizeCards();
@@ -7167,14 +7171,14 @@ const savedSun = () => {
           Math.max(0.3, (b.aW + e.clientX - b.x) / (b.aW + b.bW))
         ).toFixed(3);
       else if (b.side) {
-        const m = document.querySelector("main"), otherWidth = $(COLUMNS[b.side === "sol" ? "sag" : "sol"]).getBoundingClientRect().width - 12;
+        const m = document.querySelector("main"), otherWidth = $(COLUMNS[b.side === "left" ? "right" : "left"]).getBoundingClientRect().width - 12;
         (S.settings.columnWidths ??= {})[b.side] = Math.round(
           Math.max(
             240,
             Math.min(
               420,
               m.clientWidth - otherWidth - 28 - 480,
-              b.width + (b.side === "sol" ? 1 : -1) * (e.clientX - b.x)
+              b.width + (b.side === "left" ? 1 : -1) * (e.clientX - b.x)
             )
           )
         );
@@ -7198,7 +7202,7 @@ const savedSun = () => {
       const el = document.activeElement?.closest?.("main [data-kart]");
       if (!el) return;
       e.preventDefault();
-      const k = cardName(el), side = Object.keys(COLUMNS).find((x) => (x === "sol" || x === "sag") && el.parentElement === $(COLUMNS[x]));
+      const k = cardName(el), side = Object.keys(COLUMNS).find((x) => (x === "left" || x === "right") && el.parentElement === $(COLUMNS[x]));
       if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         (S.settings.cardWeights ??= {})[k] = +Math.min(
           8,
@@ -7206,7 +7210,7 @@ const savedSun = () => {
         ).toFixed(3);
         delete S.settings.cardMinHeights?.[k];
       } else if (side) {
-        const width = $(COLUMNS[side]).getBoundingClientRect().width - 12, d = e.key === "ArrowRight" === (side === "sol") ? 20 : -20;
+        const width = $(COLUMNS[side]).getBoundingClientRect().width - 12, d = e.key === "ArrowRight" === (side === "left") ? 20 : -20;
         (S.settings.columnWidths ??= {})[side] = Math.round(Math.max(240, Math.min(420, width + d)));
       } else return;
       sizeCards();
@@ -7314,9 +7318,9 @@ const savedSun = () => {
     const now = /* @__PURE__ */ new Date();
     let changed = false;
     for (const t of S.todos)
-      if (t.due && !t.d && !t.n && new Date(t.due) <= now) {
-        notify(t.tek ? L("Reminder · ") + repeatName(t.tek) : L("Reminder"), t.t);
-        t.n = true;
+      if (t.due && !t.done && !t.reminded && new Date(t.due) <= now) {
+        notify(t.repeat ? L("Reminder · ") + repeatName(t.repeat) : L("Reminder"), t.text);
+        t.reminded = true;
         changed = true;
       }
     if (changed) {
@@ -7482,10 +7486,10 @@ const savedSun = () => {
     ...setting("eventStyles")?.byKind?.[eventKind(e) || "diger"],
     ...setting("eventStyles")?.byEvent?.[eventKey(e)]
   });
-  var eventColor = (e) => getStyle(e).c || KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
+  var eventColor = (e) => getStyle(e).color || KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
   var eventIcon = (e) => {
     const s = getStyle(e);
-    return s.i !== void 0 ? s.i : KIND_ICONS[eventKind(e)] || "";
+    return s.icon !== void 0 ? s.icon : KIND_ICONS[eventKind(e)] || "";
   };
   var KIND_NAMES = {
     dogum: L("Birthdays"),
@@ -7533,7 +7537,7 @@ const savedSun = () => {
     "☀️"
   ];
   function pickStyle(title, s, sample) {
-    let c = s.c, i = s.i;
+    let c = s.color, i = s.icon;
     const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row onizle"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="palet">')}${PALETTE.map((p) => `<button class="renkB" data-c="${p}" style="--c:${p}" aria-label="${L("Color")} ${p}"></button>`).join("")}${L('</div>\n    <h3>Icon</h3><div class="simgeler">')}${ICON_CHOICES.map((x) => `<button class="simB" data-i="${x}" aria-label="${x ? L("Icon ") + x : L("No icon")}"${x ? "" : L(' title="No icon"')}>${x || "—"}</button>`).join("")}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn ana" data-tamam>Save</button></div></div>')}`
     );
@@ -7558,7 +7562,7 @@ const savedSun = () => {
     return new Promise(
       (t) => d.onDone = (v) => {
         d.onclick = null;
-        t(v === "ok" ? { c, i } : v === "sifir" ? "sifir" : null);
+        t(v === "ok" ? { color: c, icon: i } : v === "sifir" ? "sifir" : null);
       }
     );
   }
@@ -7568,8 +7572,8 @@ const savedSun = () => {
     if (v === "sifir") delete o[k];
     else {
       o[k] = {};
-      if (v.c) o[k].c = v.c;
-      if (v.i !== void 0) o[k].i = v.i;
+      if (v.color) o[k].color = v.color;
+      if (v.icon !== void 0) o[k].icon = v.icon;
     }
     save();
     const a = viewRange(), c = calendarCache.get(rangeKey(a.start, a.end));
@@ -7580,8 +7584,8 @@ const savedSun = () => {
   async function editEventStyle(e) {
     const kindStyle = setting("eventStyles")?.byKind?.[eventKind(e) || "diger"] || {};
     const v = await pickStyle(L("Color and icon"), setting("eventStyles")?.byEvent?.[eventKey(e)] || {}, {
-      c: kindStyle.c || KIND_COLORS[eventKind(e)] || KIND_COLORS[""],
-      i: kindStyle.i ?? KIND_ICONS[eventKind(e)] ?? "",
+      c: kindStyle.color || KIND_COLORS[eventKind(e)] || KIND_COLORS[""],
+      i: kindStyle.icon ?? KIND_ICONS[eventKind(e)] ?? "",
       name: e.summary || L("(untitled)")
     });
     if (v) saveStyle("byEvent", eventKey(e), v);
@@ -7590,8 +7594,8 @@ const savedSun = () => {
   }
   function drawStyleSettings() {
     $("#aStil").innerHTML = Object.entries(KIND_NAMES).map(([t, name]) => {
-      const s = setting("eventStyles")?.byKind?.[t] || {}, icon = s.i !== void 0 ? s.i : KIND_ICONS[t] || "";
-      return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.c || KIND_COLORS[t === "diger" ? "" : t]}"></span>${icon ? icon + " " : ""}${name}</button>`;
+      const s = setting("eventStyles")?.byKind?.[t] || {}, icon = s.icon !== void 0 ? s.icon : KIND_ICONS[t] || "";
+      return `<button class="btn stilB" data-t="${t}"><span class="dot" style="--c:${s.color || KIND_COLORS[t === "diger" ? "" : t]}"></span>${icon ? icon + " " : ""}${name}</button>`;
     }).join("");
   }
   function initEventstyles() {
@@ -7816,15 +7820,15 @@ const savedSun = () => {
   var askedIcons = /* @__PURE__ */ new Set();
   function drawLinks() {
     $("#linkler").innerHTML = S.links.map((l, i) => {
-      const f = FAVICONS[favHost(l.u)]?.v;
-      return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ""}<span>${esc((l.a[0] || "?").toLocaleUpperCase(LOC))}</span></button>`;
+      const f = FAVICONS[favHost(l.url)]?.v;
+      return `<button class="rb" data-l="${i}" title="${esc(l.name)} — ${esc(l.url)}" aria-label="${esc(l.name)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ""}<span>${esc((l.name[0] || "?").toLocaleUpperCase(LOC))}</span></button>`;
     }).join("") + `<button class="rb" data-l="+" title="${L("Quick add")}" aria-label="${L("Quick add")}" aria-haspopup="menu">${SVG(ICONS.plus)}</button>`;
     markOverflow($("#linkler"));
     for (const l of S.links) {
-      const h = favHost(l.u), o = FAVICONS[h];
+      const h = favHost(l.url), o = FAVICONS[h];
       if (!h || askedIcons.has(h) || o && (o.v || Date.now() - o.t < 864e5)) continue;
       askedIcons.add(h);
-      api("/api/favicon?u=" + encodeURIComponent(l.u)).then((r) => {
+      api("/api/favicon?u=" + encodeURIComponent(l.url)).then((r) => {
         const v = r.status === "ok" && typeof r.data === "string" && r.data.startsWith("data:image/") && r.data.length < 2e5 ? r.data : "";
         if (r.status === OFFLINE) return askedIcons.delete(h);
         FAVICONS[h] = { v, t: Date.now() };
@@ -7840,21 +7844,21 @@ const savedSun = () => {
   var overflowObserver = new ResizeObserver((l) => l.forEach((e) => markOverflow(e.target)));
   async function editLink(i) {
     const l = S.links[i] || {}, v = await askForm(
-      l.a ? L("Edit link") : L("Add link"),
+      l.name ? L("Edit link") : L("Add link"),
       [
-        { label: L("Name"), v: l.a, required: 1, hint: L("Mail@hint") },
-        { label: L("Address"), v: l.u, required: 1, hint: "mail.google.com" }
+        { label: L("Name"), v: l.name, required: 1, hint: L("Mail@hint") },
+        { label: L("Address"), v: l.url, required: 1, hint: "mail.google.com" }
       ],
-      l.a ? L("Save") : L("Add")
+      l.name ? L("Save") : L("Add")
     );
     if (!v || !v[0] || !v[1]) return;
-    const changed = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : "https://" + v[1] };
-    if (l.a) S.links[i] = changed;
+    const changed = { name: v[0], url: /^https?:\/\//i.test(v[1]) ? v[1] : "https://" + v[1] };
+    if (l.name) S.links[i] = changed;
     else S.links.push(changed);
     drawLinks();
     save();
   }
-  var openLink = (i) => api("/api/open", { url: S.links[i].u }).then((r) => {
+  var openLink = (i) => api("/api/open", { url: S.links[i].url }).then((r) => {
     if (r.status !== "ok") toast(String(r.status).slice(0, 120));
   });
   var linkMenu = (x, y, i) => showMenu(x, y, [
@@ -7867,7 +7871,7 @@ const savedSun = () => {
         const l = S.links.splice(i, 1)[0];
         drawLinks();
         save();
-        toast(`"${l.a}" ${L("deleted")}`, L("Undo"), () => {
+        toast(`"${l.name}" ${L("deleted")}`, L("Undo"), () => {
           S.links.splice(i, 0, l);
           drawLinks();
           save();
@@ -8147,7 +8151,7 @@ const savedSun = () => {
       ])
     );
   }
-  var isSaved = (x) => (S.savedNews || []).some((y) => y.l === x.l);
+  var isSaved = (x) => (S.savedNews || []).some((y) => y.link === x.l);
   function newsMenu(x, y, h) {
     const ok = /^https?:\/\//i.test(h.l);
     if (!ok && !h.k && !S.savedNews?.length) return;
@@ -8158,7 +8162,10 @@ const savedSun = () => {
         ok ? [
           isSaved(h) ? L("Remove from saved") : L("Save for later"),
           () => {
-            S.savedNews = isSaved(h) ? S.savedNews.filter((y2) => y2.l !== h.l) : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...S.savedNews || []].slice(0, 50);
+            S.savedNews = isSaved(h) ? S.savedNews.filter((y2) => y2.link !== h.l) : [{ title: h.b.slice(0, 300), link: h.l, source: h.k, t: Date.now() }, ...S.savedNews || []].slice(
+              0,
+              50
+            );
             save();
             toast(isSaved(h) ? L("Saved for later@done") : L("Removed from saved"));
           }
@@ -8188,14 +8195,14 @@ const savedSun = () => {
     const l = S.savedNews || [];
     const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Saved for later")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(
-        (x, i) => `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? " · " : ""}${L("saved ")}${timeAgo(x.t)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L("Open")}</button><button class="btn k tehb" data-ks="${i}">${L("Remove")}</button></div></div>`
+        (x, i) => `<div class="ar"><span>${esc(x.title)}<small>${esc(x.source)}${x.source ? " · " : ""}${L("saved ")}${timeAgo(x.t)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L("Open")}</button><button class="btn k tehb" data-ks="${i}">${L("Remove")}</button></div></div>`
       ).join("") || `<p class="m">${L("Nothing saved. Right-click a story → Save for later.")}</p>`) + "</div>"
     );
     d.onclick = (e) => {
       const a = e.target.dataset.ka, s = e.target.dataset.ks;
       if (a !== void 0) {
         const x = l[+a];
-        if (/^https?:\/\//i.test(x?.l)) api("/api/open", { url: x.l });
+        if (/^https?:\/\//i.test(x?.link)) api("/api/open", { url: x.link });
         return;
       }
       if (s !== void 0) {
@@ -8357,7 +8364,7 @@ const savedSun = () => {
       [
         L("Add as task"),
         () => {
-          S.todos.push({ t: m.split("\n")[0].slice(0, 300), d: false });
+          S.todos.push({ text: m.split("\n")[0].slice(0, 300), done: false });
           drawTasks();
           save();
           toast(L("Added to tasks"));
@@ -8367,11 +8374,11 @@ const savedSun = () => {
         L("Add to note"),
         () => {
           const n = S.noteList[S.activeNote];
-          n.metin += (n.metin && !n.metin.endsWith("\n") ? "\n" : "") + m;
+          n.text += (n.text && !n.text.endsWith("\n") ? "\n" : "") + m;
           n.t = Date.now();
           drawNotes();
           save();
-          toast(`"${n.ad}" ${L("note updated")}`);
+          toast(`"${n.name}" ${L("note updated")}`);
         }
       ],
       null,
@@ -8411,6 +8418,7 @@ const savedSun = () => {
     of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
   });
   var listOf = (of) => ({ kind: "list", of });
+  var recordOf = (of) => ({ kind: "record", of });
   function word(n, w, save2) {
     const known = (save2 ? n.save : n.load).get(w);
     if (known !== void 0) return known;
@@ -8431,10 +8439,22 @@ const savedSun = () => {
       })
     );
   }
+  var SUBTASK = objectOf({ t: ["text"], d: ["done"] });
+  var TODO = objectOf({
+    t: ["text"],
+    d: ["done"],
+    p: ["priority"],
+    tek: ["repeat"],
+    ayGun: ["monthDay"],
+    n: ["reminded"],
+    alt: ["subtasks", listOf(SUBTASK)]
+  });
+  var EVENT_STYLE = objectOf({ c: ["color"], i: ["icon"], ad: ["name"] });
+  var RATE_ALARM = objectOf({ y: ["when"], b: ["base"], u: ["unit"] });
   var LAYOUT = {
-    yerlesim: ["layout"],
+    yerlesim: ["layout", objectOf({ sol: ["left"], orta: ["middle"], sag: ["right"] })],
     kartBoy: ["cardWeights"],
-    sutunEn: ["columnWidths"],
+    sutunEn: ["columnWidths", objectOf({ sol: ["left"], sag: ["right"] })],
     yanOran: ["sideRatios"],
     kartMin: ["cardMinHeights"],
     kartKapali: ["closedCards"],
@@ -8444,6 +8464,7 @@ const savedSun = () => {
     ...LAYOUT,
     ad: ["name"],
     foto: ["photo"],
+    pin: ["pin", objectOf({ tuz: ["salt"], oz: ["hash"] })],
     dil: ["language"],
     tur: ["tipsShown"],
     saatBicim: ["timeFormat"],
@@ -8459,7 +8480,7 @@ const savedSun = () => {
     gorunum: ["calendarView"],
     kartBilinen: ["knownCards"],
     kartYuk: ["cardHeight"],
-    yerYedek: ["layoutBackups", listOf(objectOf({ v: ["v", objectOf(LAYOUT)] }))],
+    yerYedek: ["layoutBackups", listOf(objectOf({ ad: ["name"], v: ["v", objectOf(LAYOUT)] }))],
     uygBoyut: ["appSize"],
     sehirler: ["cities"],
     yerUlke: ["placeCountry"],
@@ -8475,7 +8496,7 @@ const savedSun = () => {
     ozet: ["morningSummary"],
     haftaOzet: ["weekSummary"],
     rahatsiz: ["doNotDisturb"],
-    stil: ["eventStyles", objectOf({ tur: ["byKind"], ev: ["byEvent"] })],
+    stil: ["eventStyles", objectOf({ tur: ["byKind", recordOf(EVENT_STYLE)], ev: ["byEvent", recordOf(EVENT_STYLE)] })],
     mailHesap: ["mailAccount"],
     mailRenk: ["mailColors"],
     mailBildir: ["mailNotices"],
@@ -8484,7 +8505,7 @@ const savedSun = () => {
     ekranToplam: ["screenTimeLimit"],
     ekranSinir: ["programLimits"],
     ekranAd: ["programNames"],
-    kurAlarm: ["rateAlarms"],
+    kurAlarm: ["rateAlarms", recordOf(RATE_ALARM)],
     kurCevir: ["converterOpen"],
     kurListe: ["currencies"],
     kurTaban: ["homeCurrency"],
@@ -8512,17 +8533,22 @@ const savedSun = () => {
   });
   var SHAPE = objectOf({
     surum: ["version"],
-    notlar: ["noteList"],
+    todos: ["todos", listOf(TODO)],
+    links: ["links", listOf(objectOf({ a: ["name"], u: ["url"] }))],
+    notlar: ["noteList", listOf(objectOf({ ad: ["name"], metin: ["text"] }))],
     aktifNot: ["activeNote"],
-    uygulamalar: ["apps"],
-    aliskanlik: ["habits"],
-    haberKayit: ["savedNews"],
+    uygulamalar: [
+      "apps",
+      listOf(objectOf({ ad: ["name"], yol: ["path"], simge: ["icon"], n: ["opens"], son: ["lastOpened"] }))
+    ],
+    aliskanlik: ["habits", listOf(objectOf({ ad: ["name"], g: ["days"] }))],
+    haberKayit: ["savedNews", listOf(objectOf({ l: ["link"], b: ["title"], k: ["source"] }))],
     ayar: ["settings", SETTINGS],
     odak: ["focusDays"],
     biten: ["doneDays"],
-    odakLog: ["focusLog"],
-    alarmlar: ["alarms"],
-    sayimlar: ["countdowns"],
+    odakLog: ["focusLog", listOf(objectOf({ g: ["day"], dk: ["minutes"], ne: ["task"] }))],
+    alarmlar: ["alarms", listOf(objectOf({ s: ["time"], ad: ["name"], tekrar: ["daily"], acik: ["on"] }))],
+    sayimlar: ["countdowns", listOf(objectOf({ ad: ["name"], t: ["date"] }))],
     tema: ["theme"],
     ozet: ["summaryDay"],
     haftaOzet: ["weekSummaryDay"],
@@ -8872,9 +8898,9 @@ const savedSun = () => {
   );
   function drawPresets() {
     const l = (Array.isArray(setting("layoutBackups")) ? setting("layoutBackups") : []).filter(
-      (y) => y && typeof y.ad === "string" && y.v && typeof y.v === "object"
+      (y) => y && typeof y.name === "string" && y.v && typeof y.v === "object"
     );
-    $("#aYerSec").innerHTML = l.map((y, i) => `<option value="${i}">${esc(y.ad)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join("") || L('<option value="">No saved layouts</option>');
+    $("#aYerSec").innerHTML = l.map((y, i) => `<option value="${i}">${esc(y.name)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`).join("") || L('<option value="">No saved layouts</option>');
     $("#aYerYukle").disabled = $("#aYerSilB").disabled = !l.length;
     return l;
   }
@@ -8889,8 +8915,8 @@ const savedSun = () => {
       const name = a?.[0]?.trim().slice(0, 40);
       if (!name) return;
       S.settings.layoutBackups = [
-        { ad: name, t: Date.now(), v: currentLayout() },
-        ...drawPresets().filter((y) => y.ad !== name)
+        { name, t: Date.now(), v: currentLayout() },
+        ...drawPresets().filter((y) => y.name !== name)
       ].slice(0, 10);
       save();
       drawPresets();
@@ -8899,10 +8925,10 @@ const savedSun = () => {
     $("#aYerYukle").onclick = async () => {
       const l = drawPresets(), y = l[+$("#aYerSec").value];
       if (!y) return;
-      const before = { ad: L("Previous layout (automatic)"), t: Date.now(), v: currentLayout() };
+      const before = { name: L("Previous layout (automatic)"), t: Date.now(), v: currentLayout() };
       for (const k of LAYOUT_KEYS)
         y.v[k] === void 0 ? delete S.settings[k] : S.settings[k] = JSON.parse(JSON.stringify(y.v[k]));
-      S.settings.layoutBackups = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
+      S.settings.layoutBackups = [before, ...l.filter((x) => x.name !== before.name)].slice(0, 10);
       await saveNow();
       location.reload();
     };
@@ -9083,7 +9109,7 @@ const savedSun = () => {
   var goldUnit = () => (setting("goldUnit") || DEFAULT_GOLD_UNIT) === "gram" ? "gram" : "ons";
   var rateAlarms = () => Object.fromEntries(
     Object.entries(setting("rateAlarms") || {}).filter(
-      ([c, a]) => (a?.y === "<" || a?.y === ">") && typeof a.v === "number" && a.v > 0 && a.b === homeCurrency() && (!METALS[c] || a.u === goldUnit())
+      ([c, a]) => (a?.when === "<" || a?.when === ">") && typeof a.v === "number" && a.v > 0 && a.base === homeCurrency() && (!METALS[c] || a.unit === goldUnit())
     )
   );
   var usdRate = (V) => !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[homeCurrency()] > 0 && V.k.USD > 0 ? V.k[homeCurrency()] / V.k.USD : 0;
@@ -9114,7 +9140,7 @@ const savedSun = () => {
     if (h === current) return toast(L("The target must differ from the current rate"));
     S.settings.rateAlarms = {
       ...setting("rateAlarms"),
-      [c]: { y: h >= current ? ">" : "<", v: h, b: homeCurrency(), ...METALS[c] ? { u: goldUnit() } : {} }
+      [c]: { when: h >= current ? ">" : "<", v: h, base: homeCurrency(), ...METALS[c] ? { unit: goldUnit() } : {} }
     };
     save();
     drawRates();
@@ -9164,7 +9190,7 @@ const savedSun = () => {
       return ` <small class="kurD" title="${L("since the previous day")}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
     };
     const alarms2 = rateAlarms();
-    const row = (name2, sub, v, f = "", s = "", c = "") => `<div class="kurS${s}"${c && (v !== "—" || alarms2[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name2)}: ${L("set an alert")}"` : ""}><span>${name2} <small>${sub}</small></span><b>${c && alarms2[c] ? `<span class="kurA" title="${esc(L("Alert: ") + alarms2[c].y + " " + money(alarms2[c].v))}">🔔</span> ` : ""}${v}${f}</b></div>`;
+    const row = (name2, sub, v, f = "", s = "", c = "") => `<div class="kurS${s}"${c && (v !== "—" || alarms2[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name2)}: ${L("set an alert")}"` : ""}><span>${name2} <small>${sub}</small></span><b>${c && alarms2[c] ? `<span class="kurA" title="${esc(L("Alert: ") + alarms2[c].when + " " + money(alarms2[c].v))}">🔔</span> ` : ""}${v}${f}</b></div>`;
     let h = "", cross = 0;
     for (const c of rateCodes()) {
       const v = valueOf(k, c);
@@ -9199,10 +9225,10 @@ const savedSun = () => {
     if (Date.now() - V.t < 36e5)
       for (const [c, a] of Object.entries(alarms2)) {
         const v = rateOf(c);
-        if (v && (a.y === ">" ? v >= a.v : v <= a.v)) {
+        if (v && (a.when === ">" ? v >= a.v : v <= a.v)) {
           notify(
             METALS[c] ? L("Price alert") : L("Rate alert"),
-            `${METALS[c] || c} → ${B}: ${money(v)} (${a.y} ${money(a.v)})`
+            `${METALS[c] || c} → ${B}: ${money(v)} (${a.when} ${money(a.v)})`
           );
           deleteRateAlarm(c);
           return drawRates();
@@ -10602,7 +10628,7 @@ const savedSun = () => {
           const g = dayStr(new Date(focusRound.bitis));
           S.focusDays[g] = (S.focusDays[g] || 0) + 1;
           (S.focusLog ??= []).push(
-            setting("focusTask") ? { g, dk: focusMinutes("calisma"), ne: setting("focusTask") } : { g, dk: focusMinutes("calisma") }
+            setting("focusTask") ? { day: g, minutes: focusMinutes("calisma"), task: setting("focusTask") } : { day: g, minutes: focusMinutes("calisma") }
           );
           save();
           drawFocusStats();
@@ -10674,9 +10700,9 @@ const savedSun = () => {
   function drawFocusTopics() {
     const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
     for (const x of S.focusLog || [])
-      if (x.g >= start) {
-        const k = x.ne || L("No note");
-        t[k] = (t[k] || 0) + x.dk;
+      if (x.day >= start) {
+        const k = x.task || L("No note");
+        t[k] = (t[k] || 0) + x.minutes;
       }
     const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), max = l[0]?.[1] || 1;
     return l.length ? `<div class="odNe"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / max * 100}%"></i></div>`).join("")}</div>` : "";
@@ -11100,8 +11126,8 @@ const savedSun = () => {
     const lastWeek = dayList(prevStart, n);
     const sumOf = (o, g) => g.reduce((t, k) => t + (+o?.[k] || 0), 0), r = {};
     if (cardOpen("odak")) {
-      const log = S.focusLog || [], min = (g) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0), byTopic = {};
-      for (const x of log) if (thisWeek.includes(x.g) && x.ne) byTopic[x.ne] = (byTopic[x.ne] || 0) + x.dk;
+      const log = S.focusLog || [], min = (g) => log.filter((x) => g.includes(x.day)).reduce((t, x) => t + x.minutes, 0), byTopic = {};
+      for (const x of log) if (thisWeek.includes(x.day) && x.task) byTopic[x.task] = (byTopic[x.task] || 0) + x.minutes;
       r.focus = {
         n: sumOf(S.focusDays, thisWeek),
         n0: sumOf(S.focusDays, lastWeek),
@@ -11111,7 +11137,8 @@ const savedSun = () => {
     }
     if (cardOpen("gorevler")) {
       r.tasks = { n: sumOf(S.doneDays, thisWeek), n0: sumOf(S.doneDays, lastWeek) };
-      if (S.habits.length) r.habits = S.habits.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
+      if (S.habits.length)
+        r.habits = S.habits.map((h) => ({ name: h.name, n: thisWeek.filter((g) => h.days?.[g]).length }));
     }
     if (cardOpen("ekran")) {
       const v = await api("/api/screentime", {}), hidden = setting("hiddenPrograms") || [];
@@ -11182,7 +11209,7 @@ const savedSun = () => {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n);
     if (!S || setting("morningSummary") === false || S.summaryDay === g || n.getHours() < 5 || !weatherTried || !calendarTried)
       return;
-    const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g), lateCount = dueTasks.filter((t) => new Date(t.due) < n).length, p = [], c = [];
+    const dueTasks = S.todos.filter((t) => !t.done && t.due && t.due.slice(0, 10) <= g), lateCount = dueTasks.filter((t) => new Date(t.due) < n).length, p = [], c = [];
     p.push(
       dueTasks.length ? `${dueTasks.length}${Ln(" tasks", dueTasks.length, " task")}${lateCount ? ` (${lateCount}${Ln(" overdue)", lateCount)}` : ""}` : L("No tasks for today")
     );
@@ -11212,7 +11239,7 @@ const savedSun = () => {
           " "
         )
       );
-    const openTasks = S.todos.filter((t) => !t.d).length;
+    const openTasks = S.todos.filter((t) => !t.done).length;
     if (openTasks) c.push(openTasks + Ln(" tasks waiting", openTasks, " task waiting"));
     const sentence = c.join(", ");
     notify(
@@ -11397,9 +11424,9 @@ const savedSun = () => {
     group(
       L("Apps"),
       S.apps.map((u, i) => ({
-        p: score(u.ad),
-        icon: u.simge ? `<img class="si" src="${esc(u.simge)}" alt="">` : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || "?").toLocaleUpperCase(LOC))}</i>`,
-        title: markMatch(u.ad, q),
+        p: score(u.name),
+        icon: u.icon ? `<img class="si" src="${esc(u.icon)}" alt="">` : `<i class="si" style="background:${letterColor(u.name)};color:#fff">${esc((u.name[0] || "?").toLocaleUpperCase(LOC))}</i>`,
+        title: markMatch(u.name, q),
         sub: L("Open"),
         fn: () => openApp(i)
       }))
@@ -11418,12 +11445,12 @@ const savedSun = () => {
     group(
       L("Tasks"),
       S.todos.map((t, i) => {
-        const a = score(t.t) < 0 && t.alt?.find((a2) => fold(a2.t).includes(q));
+        const a = score(t.text) < 0 && t.subtasks?.find((a2) => fold(a2.text).includes(q));
         return {
-          p: (a ? 0.5 : score(t.t)) - (t.d ? 0.5 : 0),
+          p: (a ? 0.5 : score(t.text)) - (t.done ? 0.5 : 0),
           icon: searchIcon("gorev"),
-          title: a ? esc(t.t) : markMatch(t.t, q),
-          sub: a ? markMatch(a.t, q) : (t.d ? L("Completed") : "") + (t.due ? (t.d ? " · " : "") + new Date(t.due).toLocaleDateString(LOC, { day: "numeric", month: "short" }) : ""),
+          title: a ? esc(t.text) : markMatch(t.text, q),
+          sub: a ? markMatch(a.text, q) : (t.done ? L("Completed") : "") + (t.due ? (t.done ? " · " : "") + new Date(t.due).toLocaleDateString(LOC, { day: "numeric", month: "short" }) : ""),
           fn: () => revealTask("gorev", i)
         };
       })
@@ -11431,9 +11458,9 @@ const savedSun = () => {
     group(
       L("Habits"),
       S.habits.map((h, i) => ({
-        p: score(h.ad),
+        p: score(h.name),
         icon: searchIcon("aliskanlik"),
-        title: markMatch(h.ad, q),
+        title: markMatch(h.name, q),
         sub: "",
         fn: () => revealTask("aliskanlik", i)
       })),
@@ -11442,12 +11469,12 @@ const savedSun = () => {
     group(
       L("Notes"),
       S.noteList.map((n, k) => {
-        const nameScore = score(n.ad), textScore = fold(n.metin).includes(q) ? 1 : -1;
+        const nameScore = score(n.name), textScore = fold(n.text).includes(q) ? 1 : -1;
         return {
           p: Math.max(nameScore, textScore),
           icon: searchIcon("not"),
-          title: markMatch(n.ad, q),
-          sub: textScore > 0 ? markMatch(n.metin.replace(/\s+/g, " "), q, 70) : "",
+          title: markMatch(n.name, q),
+          sub: textScore > 0 ? markMatch(n.text.replace(/\s+/g, " "), q, 70) : "",
           fn: () => findInNote(k, q)
         };
       })
@@ -11470,10 +11497,10 @@ const savedSun = () => {
     group(
       L("Links"),
       S.links.map((l, i) => ({
-        p: Math.max(score(l.a), score(l.u) - 1),
+        p: Math.max(score(l.name), score(l.url) - 1),
         icon: searchIcon("baglanti"),
-        title: markMatch(l.a, q),
-        sub: esc(l.u.replace(/^https?:\/\//, "")),
+        title: markMatch(l.name, q),
+        sub: esc(l.url.replace(/^https?:\/\//, "")),
         fn: () => openLink(i)
       })),
       3
@@ -11580,7 +11607,7 @@ const savedSun = () => {
       if (e.key !== "Enter" || !q || !S) return;
       const matches = [];
       S.noteList.forEach((n, k2) => {
-        const m = n.metin.toLocaleLowerCase(LOC);
+        const m = n.text.toLocaleLowerCase(LOC);
         for (let i2 = m.indexOf(q); i2 >= 0; i2 = m.indexOf(q, i2 + 1)) matches.push([k2, i2]);
       });
       if (!matches.length) return;
@@ -11631,25 +11658,25 @@ const savedSun = () => {
     const o = v && typeof v === "object" && !Array.isArray(v) ? v : {}, listOrEmpty = (x) => Array.isArray(x) ? x : [], objectOrEmpty = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
     const notes = listOrEmpty(o.noteList).filter((x) => x && typeof x === "object").map((x) => ({
       ...x,
-      ad: typeof x.ad === "string" && x.ad ? x.ad : L("Note"),
-      metin: typeof x.metin === "string" ? x.metin : ""
+      name: typeof x.name === "string" && x.name ? x.name : L("Note"),
+      text: typeof x.text === "string" ? x.text : ""
     }));
     const n = {
       ...o,
-      todos: listOrEmpty(o.todos).filter((t) => typeof t?.t === "string").map((t) => {
-        if (t.alt === void 0) return t;
-        const subs = listOrEmpty(t.alt).filter((a) => typeof a?.t === "string").map((a) => ({ t: a.t, d: !!a.d }));
-        const { alt: _, ...r } = t;
-        return subs.length ? { ...r, alt: subs } : r;
+      todos: listOrEmpty(o.todos).filter((t) => typeof t?.text === "string").map((t) => {
+        if (t.subtasks === void 0) return t;
+        const subs = listOrEmpty(t.subtasks).filter((a) => typeof a?.text === "string").map((a) => ({ text: a.text, done: !!a.done }));
+        const { subtasks: _, ...r } = t;
+        return subs.length ? { ...r, subtasks: subs } : r;
       }),
-      links: listOrEmpty(o.links).filter((x) => typeof x?.a === "string" && typeof x.u === "string"),
-      apps: listOrEmpty(o.apps).filter((x) => typeof x?.ad === "string" && typeof x.yol === "string"),
-      habits: listOrEmpty(o.habits).filter((x) => typeof x?.ad === "string"),
-      savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.l === "string" && typeof x.b === "string"),
+      links: listOrEmpty(o.links).filter((x) => typeof x?.name === "string" && typeof x.url === "string"),
+      apps: listOrEmpty(o.apps).filter((x) => typeof x?.name === "string" && typeof x.path === "string"),
+      habits: listOrEmpty(o.habits).filter((x) => typeof x?.name === "string"),
+      savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.link === "string" && typeof x.title === "string"),
       settings: objectOrEmpty(o.settings),
       focusDays: objectOrEmpty(o.focusDays),
       doneDays: objectOrEmpty(o.doneDays),
-      noteList: notes.length ? notes : [{ ad: L("Note"), metin: typeof o.notes === "string" ? o.notes : "" }]
+      noteList: notes.length ? notes : [{ name: L("Note"), text: typeof o.notes === "string" ? o.notes : "" }]
     };
     delete n.notes;
     const s = +o.version || 0;
@@ -11666,7 +11693,9 @@ const savedSun = () => {
     n.activeNote = Math.min(Math.max(0, +o.activeNote || 0), n.noteList.length - 1);
     const oldest = dayStr(new Date(Date.now() - 90 * 864e5));
     for (const o2 of [n.focusDays, n.doneDays]) for (const k in o2) if (k < oldest) delete o2[k];
-    n.focusLog = listOrEmpty(o.focusLog).filter((x) => x && typeof x.g === "string" && x.g >= oldest && x.dk > 0);
+    n.focusLog = listOrEmpty(o.focusLog).filter(
+      (x) => x && typeof x.day === "string" && x.day >= oldest && x.minutes > 0
+    );
     return n;
   }
 
@@ -12761,7 +12790,7 @@ const savedSun = () => {
     const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
     return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
-  var pinMatches = async (pin) => !!setting("pin") && await pinHash(pin, setting("pin").tuz) === setting("pin").oz;
+  var pinMatches = async (pin) => !!setting("pin") && await pinHash(pin, setting("pin").salt) === setting("pin").hash;
   async function askPin(title) {
     const v = await askForm(title, [{ label: L("Current PIN"), type: "pin", required: true }], L("Continue"));
     if (!v) return false;
@@ -12830,7 +12859,7 @@ const savedSun = () => {
       if (!/^\d{4,8}$/.test(v[0])) return toast(L("The PIN must be 4–8 digits"));
       if (v[0] !== v[1]) return toast(L("The PINs do not match"));
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
-      S.settings.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
+      S.settings.pin = { salt, hash: await pinHash(v[0], salt) };
       save();
       drawProfile();
       toast(L("PIN lock is on"));
@@ -12992,7 +13021,7 @@ const savedSun = () => {
     const e = $(selector);
     if (e && e.textContent !== t) e.textContent = t;
   };
-  var validAlarm = (x) => x && typeof x.ad === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.s);
+  var validAlarm = (x) => x && typeof x.name === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time);
   var alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(validAlarm);
   var alarmsCheckedTo = 0;
   function checkAlarms(d) {
@@ -13006,15 +13035,15 @@ const savedSun = () => {
     for (let t = minuteNow - before > 3 * 36e5 ? minuteNow : before + 6e4; t <= minuteNow; t += 6e4) {
       const hm = time24(new Date(t)), isLate = t < minuteNow;
       for (const a of alarms())
-        if (a.acik !== false && a.s === hm) {
-          const name = a.ad || L("Alarm");
+        if (a.on !== false && a.time === hm) {
+          const name = a.name || L("Alarm");
           api("/api/notify", {
             title: L("Alarm") + " · " + formatTimeStr(hm),
             text: name + (isLate ? L(" (missed: the PC was asleep)") : "")
           });
           toast("⏰ " + name);
-          if (!a.tekrar) {
-            a.acik = false;
+          if (!a.daily) {
+            a.on = false;
             changed = true;
           }
         }
@@ -13025,17 +13054,17 @@ const savedSun = () => {
     }
   }
   function drawAlarmInfo() {
-    const n = time24(/* @__PURE__ */ new Date()), l = alarms().filter((a) => a.acik !== false).map((a) => a.s).sort(), s = l.find((x) => x > n) || l[0], e = $("#sAlarm");
+    const n = time24(/* @__PURE__ */ new Date()), l = alarms().filter((a) => a.on !== false).map((a) => a.time).sort(), s = l.find((x) => x > n) || l[0], e = $("#sAlarm");
     e.hidden = !s;
     e.textContent = s ? "⏰ " + formatTimeStr(s) : "";
     e.title = L("Next alarm · click: alarms");
     e.ariaLabel = s ? L("Next alarm ") + formatTimeStr(s) : L("Alarms");
   }
   function alarmWindow() {
-    const l = alarms().sort((a, b) => a.s < b.s ? -1 : 1);
+    const l = alarms().sort((a, b) => a.time < b.time ? -1 : 1);
     const row = (a) => {
       const i = S.alarms.indexOf(a);
-      return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L("Alarm"))}<small>${a.tekrar ? L("every day") : L("once")}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L("Alarm"))}"></button><button class="btn k" data-ad="${i}">${L("Edit")}</button><button class="btn k tehb" data-as="${i}">${L("Delete")}</button></div></div>`;
+      return `<div class="ar"><span>${formatTimeStr(a.time)} · ${esc(a.name || L("Alarm"))}<small>${a.daily ? L("every day") : L("once")}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.on !== false}" aria-label="${formatTimeStr(a.time)} ${esc(a.name || L("Alarm"))}"></button><button class="btn k" data-ad="${i}">${L("Edit")}</button><button class="btn k tehb" data-as="${i}">${L("Delete")}</button></div></div>`;
     };
     const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Alarms")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(row).join("") || `<p class="m">${L("No alarms yet. They ring while RYOCS is running (in the tray too).")}</p>`) + `<div class="db"><button class="btn ana" data-ae>${SVG(ICONS.plus)}${L("Add alarm")}</button></div></div>`
@@ -13045,7 +13074,7 @@ const savedSun = () => {
       if (!b) return;
       if (b.dataset.aa !== void 0) {
         const a = S.alarms[+b.dataset.aa];
-        a.acik = a.acik === false;
+        a.on = a.on === false;
         save();
         drawAlarmInfo();
         return alarmWindow();
@@ -13063,16 +13092,16 @@ const savedSun = () => {
       }
       const x = b.dataset.ad !== void 0 ? S.alarms[+b.dataset.ad] : null;
       const v = await askForm(x ? L("Edit alarm") : L("Add alarm"), [
-        { label: L("Time"), type: "time", v: x?.s || "", required: 1 },
-        { label: L("Name"), v: x?.ad || "", hint: L("e.g. Wake up") },
+        { label: L("Time"), type: "time", v: x?.time || "", required: 1 },
+        { label: L("Name"), v: x?.name || "", hint: L("e.g. Wake up") },
         {
           label: L("Repeat"),
           options: { "": L("Once"), her: L("Every day") },
-          v: x?.tekrar ? "her" : ""
+          v: x?.daily ? "her" : ""
         }
       ]);
-      if (v && validAlarm({ ad: "", s: v[0] })) {
-        const y = { s: v[0], ad: String(v[1] || "").slice(0, 60), tekrar: v[2] === "her", acik: true };
+      if (v && validAlarm({ name: "", time: v[0] })) {
+        const y = { time: v[0], name: String(v[1] || "").slice(0, 60), daily: v[2] === "her", on: true };
         if (!Array.isArray(S.alarms)) S.alarms = [];
         x ? Object.assign(x, y) : S.alarms.push(y);
         save();
@@ -13201,8 +13230,8 @@ const savedSun = () => {
       ...cardMenuItems("saat")
     ]);
   }
-  var validCountdown = (x) => x && typeof x.ad === "string" && /^\d{4}-\d\d-\d\d$/.test(x.t);
-  var sortedCountdowns = () => (Array.isArray(S?.countdowns) ? S.countdowns : []).filter(validCountdown).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+  var validCountdown = (x) => x && typeof x.name === "string" && /^\d{4}-\d\d-\d\d$/.test(x.date);
+  var sortedCountdowns = () => (Array.isArray(S?.countdowns) ? S.countdowns : []).filter(validCountdown).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   var countdownText = (t, today) => {
     const f = Math.round(
       (/* @__PURE__ */ new Date(t + "T00:00") - /* @__PURE__ */ new Date(today + "T00:00")) / 864e5
@@ -13211,12 +13240,12 @@ const savedSun = () => {
   };
   function countdownWindow() {
     const today = dayStr(/* @__PURE__ */ new Date()), l = sortedCountdowns(), longDay = (t) => (/* @__PURE__ */ new Date(t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
-    const row = (x, i) => `<div class="ar"${x.t < today ? ' style="opacity:.55"' : ""}><span>${esc(x.ad)}<small>${longDay(x.t)}${i < 0 ? L(" · from calendar") : ""}</small></span><div class="grp"><b>${countdownText(x.t, today)}</b>` + (i < 0 ? "" : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) + "</div></div>";
+    const row = (x, i) => `<div class="ar"${x.date < today ? ' style="opacity:.55"' : ""}><span>${esc(x.name)}<small>${longDay(x.date)}${i < 0 ? L(" · from calendar") : ""}</small></span><div class="grp"><b>${countdownText(x.date, today)}</b>` + (i < 0 ? "" : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) + "</div></div>";
     const sorted = [
       ...l.map((x) => [x, S.countdowns.indexOf(x)]),
       ...calendarCountdowns.map((x) => [x, -1])
     ].sort(
-      (a, b) => (a[0].t < today) - (b[0].t < today) || (a[0].t < today ? a[0].t < b[0].t ? 1 : -1 : a[0].t < b[0].t ? -1 : 1)
+      (a, b) => (a[0].date < today) - (b[0].date < today) || (a[0].date < today ? a[0].date < b[0].date ? 1 : -1 : a[0].date < b[0].date ? -1 : 1)
     );
     const d = openWindow(
       `${L('<div class="ic"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` + (sorted.map(([x, i]) => row(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn ana" data-se>${SVG(ICONS.plus)}${L("Add date</button></div></div>")}`
@@ -13239,11 +13268,11 @@ const savedSun = () => {
       }
       const x = b.dataset.sd !== void 0 ? S.countdowns[+b.dataset.sd] : null;
       const v = await askForm(x ? L("Edit countdown") : L("Add countdown"), [
-        { label: L("Name"), v: x?.ad || "", required: 1 },
-        { label: L("Date"), type: "date", v: x?.t || "", required: 1 }
+        { label: L("Name"), v: x?.name || "", required: 1 },
+        { label: L("Date"), type: "date", v: x?.date || "", required: 1 }
       ]);
-      if (v && v[0] && validCountdown({ ad: v[0], t: v[1] })) {
-        const y = { ad: v[0].slice(0, 60), t: v[1] };
+      if (v && v[0] && validCountdown({ name: v[0], date: v[1] })) {
+        const y = { name: v[0].slice(0, 60), date: v[1] };
         if (!Array.isArray(S.countdowns)) S.countdowns = [];
         x ? Object.assign(x, y) : S.countdowns.push(y);
         save();
@@ -13315,7 +13344,7 @@ const savedSun = () => {
         chipEvent = y;
       }
     }
-    const place = topPlace(), todayEvents = events2.filter((e) => eventOnDay(e, today) && (e.start.dateTime || eventKind(e))), dueTasks = S ? S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= today).length : 0;
+    const place = topPlace(), todayEvents = events2.filter((e) => eventOnDay(e, today) && (e.start.dateTime || eventKind(e))), dueTasks = S ? S.todos.filter((t) => !t.done && t.due && t.due.slice(0, 10) <= today).length : 0;
     const summaryParts = [
       todayEvents.length ? todayEvents.length + (todayEvents.length > 1 ? Ln(" events", todayEvents.length, " event") : L(" event")) : "",
       dueTasks ? dueTasks + (dueTasks > 1 ? Ln(" tasks", dueTasks, " task") : L(" task")) : "",
@@ -13323,15 +13352,19 @@ const savedSun = () => {
     ].filter(Boolean).join(" · ");
     const g = events2.find((e) => eventKind(e) === "onemli" && eventDays(e).at(-1) >= today) || events2.find((e) => eventKind(e) && eventDay(e) > today);
     let special = "", specialTitle = g ? eventName(g) + " · " + timeRangeText(g) : "";
-    calendarCountdowns = events2.filter((e) => eventKind(e) && eventDays(e).at(-1) >= today).slice(0, 6).map((e) => ({ ad: eventName(e), t: eventDays(e)[0] }));
+    calendarCountdowns = events2.filter((e) => eventKind(e) && eventDays(e).at(-1) >= today).slice(0, 6).map((e) => ({ name: eventName(e), date: eventDays(e)[0] }));
     if (g) {
       const days = eventDays(g), i = days.indexOf(today), diff = Math.round((/* @__PURE__ */ new Date(days[0] + "T00:00") - /* @__PURE__ */ new Date(today + "T00:00")) / 864e5);
       special = (i >= 0 ? days.length > 1 ? `<b>${i + 1}${L(" · day ")}${days.length}</b>` : L("<b>Today</b>") : diff === 1 ? L("<b>Tomorrow</b>") : `<b>${diff}${Ln(" days</b>", diff, " day</b>")}`) + " · " + esc(eventName(g));
     }
-    const nextCountdown = sortedCountdowns().find((x) => x.t >= today);
-    if (nextCountdown && (!g || nextCountdown.t < (eventDays(g)[0] > today ? eventDays(g)[0] : today))) {
-      special = `<b>${countdownText(nextCountdown.t, today)}</b> · ${esc(nextCountdown.ad)}`;
-      specialTitle = nextCountdown.ad + " · " + (/* @__PURE__ */ new Date(nextCountdown.t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
+    const nextCountdown = sortedCountdowns().find((x) => x.date >= today);
+    if (nextCountdown && (!g || nextCountdown.date < (eventDays(g)[0] > today ? eventDays(g)[0] : today))) {
+      special = `<b>${countdownText(nextCountdown.date, today)}</b> · ${esc(nextCountdown.name)}`;
+      specialTitle = nextCountdown.name + " · " + (/* @__PURE__ */ new Date(nextCountdown.date + "T00:00")).toLocaleDateString(LOC, {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
     }
     let tz = setting("secondClock") ?? "", name = SECOND_CLOCKS[tz];
     if (tz && timeInZone(tz, n, 1) === time24(n)) {

@@ -8,9 +8,9 @@ esit(
   'Alışveriş\n- [ ] ekmek\nson',
 );
 R.S.noteList = [
-  { ad: 'A', metin: '- [x] bitti\n- [ ] kaldı' },
-  { ad: 'B', metin: 'b' },
-  { ad: 'C', metin: 'c' },
+  { name: 'A', text: '- [x] bitti\n- [ ] kaldı' },
+  { name: 'B', text: 'b' },
+  { name: 'C', text: 'c' },
 ];
 R.S.activeNote = 0;
 R.drawNotes();
@@ -18,16 +18,16 @@ const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b
 R.noteMenu(10, 10, 0);
 await bek(20);
 sec('İşaretlenenleri temizle').click();
-esit('cleared, shown in the editor', [R.S.noteList[0].metin, q('#not').value], ['- [ ] kaldı', '- [ ] kaldı']);
+esit('cleared, shown in the editor', [R.S.noteList[0].text, q('#not').value], ['- [ ] kaldı', '- [ ] kaldı']);
 q('#tost button').click();
-esit('undo', R.S.noteList[0].metin, '- [x] bitti\n- [ ] kaldı');
+esit('undo', R.S.noteList[0].text, '- [x] bitti\n- [ ] kaldı');
 R.noteMenu(10, 10, 1);
 await bek(20);
 dogru('no checked items: not offered', !sec('İşaretlenenleri temizle'));
 sec('Sağa taşı').click();
 esit(
   'moved right, active note kept',
-  [R.S.noteList.map((n: any) => n.ad), R.S.noteList[R.S.activeNote].ad],
+  [R.S.noteList.map((n: any) => n.name), R.S.noteList[R.S.activeNote].name],
   [['A', 'C', 'B'], 'A'],
 );
 // typing: the list is redrawn only when the first line changes
@@ -35,7 +35,7 @@ let n = 0;
 const ob = new MutationObserver(() => n++);
 ob.observe(q('#nliste'), { childList: true, subtree: true });
 const ta = q('#not');
-ta.value = R.S.noteList[0].metin + '\nyeni satır';
+ta.value = R.S.noteList[0].text + '\nyeni satır';
 ta.dispatchEvent(new Event('input'));
 await bek(20);
 esit('later line typed: list not redrawn', n, 0);

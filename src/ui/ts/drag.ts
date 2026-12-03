@@ -165,7 +165,7 @@ export function initDrag() {
         },
         null as { c: HTMLElement; d: number } | null,
       )!.c;
-    const isMiddle = column === $(COLUMNS.orta),
+    const isMiddle = column === $(COLUMNS.middle),
       l = ([...column.children] as HTMLElement[]).filter((x) => x.dataset.kart && x !== k && !x.hidden);
     // cards before the cursor: by vertical midpoint in the sides, by left/right half within a row in the middle
     const before = l.filter((x) => {

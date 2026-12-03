@@ -45,29 +45,29 @@ export function normal(v: any): State {
     .filter((x) => x && typeof x === 'object')
     .map((x) => ({
       ...x,
-      ad: typeof x.ad === 'string' && x.ad ? x.ad : L('Note'),
-      metin: typeof x.metin === 'string' ? x.metin : '',
+      name: typeof x.name === 'string' && x.name ? x.name : L('Note'),
+      text: typeof x.text === 'string' ? x.text : '',
     }));
   const n = {
     ...o,
     todos: listOrEmpty(o.todos)
-      .filter((t) => typeof t?.t === 'string')
+      .filter((t) => typeof t?.text === 'string')
       .map((t) => {
-        if (t.alt === undefined) return t;
-        const subs = listOrEmpty(t.alt)
-          .filter((a) => typeof a?.t === 'string')
-          .map((a) => ({ t: a.t, d: !!a.d }));
-        const { alt: _, ...r } = t;
-        return subs.length ? { ...r, alt: subs } : r;
+        if (t.subtasks === undefined) return t;
+        const subs = listOrEmpty(t.subtasks)
+          .filter((a) => typeof a?.text === 'string')
+          .map((a) => ({ text: a.text, done: !!a.done }));
+        const { subtasks: _, ...r } = t;
+        return subs.length ? { ...r, subtasks: subs } : r;
       }),
-    links: listOrEmpty(o.links).filter((x) => typeof x?.a === 'string' && typeof x.u === 'string'),
-    apps: listOrEmpty(o.apps).filter((x) => typeof x?.ad === 'string' && typeof x.yol === 'string'),
-    habits: listOrEmpty(o.habits).filter((x) => typeof x?.ad === 'string'),
-    savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.l === 'string' && typeof x.b === 'string'),
+    links: listOrEmpty(o.links).filter((x) => typeof x?.name === 'string' && typeof x.url === 'string'),
+    apps: listOrEmpty(o.apps).filter((x) => typeof x?.name === 'string' && typeof x.path === 'string'),
+    habits: listOrEmpty(o.habits).filter((x) => typeof x?.name === 'string'),
+    savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.link === 'string' && typeof x.title === 'string'),
     settings: objectOrEmpty(o.settings),
     focusDays: objectOrEmpty(o.focusDays),
     doneDays: objectOrEmpty(o.doneDays),
-    noteList: notes.length ? notes : [{ ad: L('Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
+    noteList: notes.length ? notes : [{ name: L('Note'), text: typeof o.notes === 'string' ? o.notes : '' }],
   }; // the old single-note format is migrated
   delete n.notes;
   // Format steps, oldest first; each runs once for saves older than its number (a save without "version" is format 0)
@@ -88,7 +88,9 @@ export function normal(v: any): State {
   n.activeNote = Math.min(Math.max(0, +o.activeNote || 0), n.noteList.length - 1);
   const oldest = dayStr(new Date(Date.now() - 90 * 864e5));
   for (const o of [n.focusDays, n.doneDays]) for (const k in o) if (k < oldest) delete o[k];
-  n.focusLog = listOrEmpty(o.focusLog).filter((x) => x && typeof x.g === 'string' && x.g >= oldest && x.dk > 0); // finished work rounds {g, dk, ne}, 90 days
+  n.focusLog = listOrEmpty(o.focusLog).filter(
+    (x) => x && typeof x.day === 'string' && x.day >= oldest && x.minutes > 0,
+  ); // finished work rounds {day, minutes, task}, 90 days
   return n;
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

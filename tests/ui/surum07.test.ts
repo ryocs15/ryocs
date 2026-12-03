@@ -135,17 +135,17 @@ R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 esit(
   'finished round logged',
-  R.S.focusLog.map((x: any) => [x.dk, x.ne]),
+  R.S.focusLog.map((x: any) => [x.minutes, x.task]),
   [[25, 'Thesis']],
 );
-R.S.focusLog.push({ g: R.dayStr(new Date()), dk: 50 });
+R.S.focusLog.push({ day: R.dayStr(new Date()), minutes: 50 });
 dogru(
   'weekly breakdown',
   R.drawFocusTopics().includes('Thesis') &&
     R.drawFocusTopics().includes('25 min') &&
     R.drawFocusTopics().includes('No note'),
 );
-R.S.focusLog = [{ g: '2000-01-01', dk: 25 }];
+R.S.focusLog = [{ day: '2000-01-01', minutes: 25 }];
 esit('older than a week not shown', R.drawFocusTopics(), '');
 R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
 

@@ -34,7 +34,7 @@ export async function pinHash(pin: string, salt: string) {
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 export const pinMatches = async (pin: string) =>
-  !!setting('pin') && (await pinHash(pin, setting('pin')!.tuz)) === setting('pin')!.oz;
+  !!setting('pin') && (await pinHash(pin, setting('pin')!.salt)) === setting('pin')!.hash;
 export async function askPin(title: string) {
   const v = await askForm(title, [{ label: L('Current PIN'), type: 'pin', required: true }], L('Continue'));
   if (!v) return false;
@@ -105,7 +105,7 @@ export function initProfile() {
     if (!/^\d{4,8}$/.test(v[0])) return toast(L('The PIN must be 4–8 digits'));
     if (v[0] !== v[1]) return toast(L('The PINs do not match'));
     const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    S.settings.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
+    S.settings.pin = { salt, hash: await pinHash(v[0], salt) };
     save();
     drawProfile();
     toast(L('PIN lock is on'));

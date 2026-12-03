@@ -98,7 +98,7 @@ export function drawTopbar() {
   // summary of the day: today's timed events and special days, tasks due today, current weather
   const place = topPlace(),
     todayEvents = events.filter((e) => eventOnDay(e, today) && (e.start.dateTime || eventKind(e))),
-    dueTasks = S ? S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= today).length : 0;
+    dueTasks = S ? S.todos.filter((t) => !t.done && t.due && t.due.slice(0, 10) <= today).length : 0;
   const summaryParts = [
     todayEvents.length
       ? todayEvents.length + (todayEvents.length > 1 ? Ln(' events', todayEvents.length, ' event') : L(' event'))
@@ -122,7 +122,7 @@ export function drawTopbar() {
   calendarCountdowns = events
     .filter((e) => eventKind(e) && eventDays(e).at(-1)! >= today)
     .slice(0, 6)
-    .map((e) => ({ ad: eventName(e), t: eventDays(e)[0] }));
+    .map((e) => ({ name: eventName(e), date: eventDays(e)[0] }));
   if (g) {
     const days = eventDays(g),
       i = days.indexOf(today),
@@ -139,13 +139,17 @@ export function drawTopbar() {
       esc(eventName(g));
   }
   // a local countdown is shown if it is nearer than the calendar one (an ongoing calendar period comes first)
-  const nextCountdown = sortedCountdowns().find((x) => x.t >= today);
-  if (nextCountdown && (!g || nextCountdown.t < (eventDays(g)[0] > today ? eventDays(g)[0] : today))) {
-    special = `<b>${countdownText(nextCountdown.t, today)}</b> · ${esc(nextCountdown.ad)}`;
+  const nextCountdown = sortedCountdowns().find((x) => x.date >= today);
+  if (nextCountdown && (!g || nextCountdown.date < (eventDays(g)[0] > today ? eventDays(g)[0] : today))) {
+    special = `<b>${countdownText(nextCountdown.date, today)}</b> · ${esc(nextCountdown.name)}`;
     specialTitle =
-      nextCountdown.ad +
+      nextCountdown.name +
       ' · ' +
-      new Date(nextCountdown.t + 'T00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
+      new Date(nextCountdown.date + 'T00:00').toLocaleDateString(LOC, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
   }
   // second clock in our own zone is hidden; in Turkish it shows Turkey instead (for those living abroad)
   let tz = setting('secondClock') ?? '',

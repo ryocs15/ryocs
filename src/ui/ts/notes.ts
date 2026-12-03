@@ -14,44 +14,44 @@ export function drawNotes() {
     S.noteList
       .map(
         (n, i) =>
-          `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`,
+          `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.name)}${L(' (double-click: rename)">')}${esc(n.name)}</button>`,
       )
       .join('') +
     `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.plus)}</button>`;
-  $('#not').value = S.noteList[S.activeNote].metin;
+  $('#not').value = S.noteList[S.activeNote].text;
   drawNoteCount();
   drawNoteList();
 }
 // On a wide card a note list on the left (name + first line) instead of tabs
 export const noteFirstLine = () =>
-  S.activeNote + '|' + S.noteList[S.activeNote].metin.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
+  S.activeNote + '|' + S.noteList[S.activeNote].text.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
 export const drawNoteList: (() => string) & { first?: string } = () => (
   (drawNoteList.first = noteFirstLine()),
   ($('#nliste').innerHTML =
     S.noteList
       .map(
         (n, i) =>
-          `<button data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0, 80)) || L('Empty note')}</small></button>`,
+          `<button data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.name)}"><b>${esc(n.name)}</b><small>${esc(n.text.trim().split('\n')[0].slice(0, 80)) || L('Empty note')}</small></button>`,
       )
       .join('') + `${L('<button data-n="+" title="New note"><b>+ New note</b></button>')}`)
 );
 // Notes extra: words, characters, last edit
 export function noteInfo() {
   const n = S.noteList[S.activeNote],
-    m = n.metin.trim();
+    m = n.text.trim();
   setHtml(
     '#notEk',
     m
-      ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.metin.length}${Ln(' characters', n.metin.length, ' character')}${n.t ? ' · ' + timeAgo(n.t) + L(' edited') : ''}</p>`
+      ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.text.length}${Ln(' characters', n.text.length, ' character')}${n.t ? ' · ' + timeAgo(n.t) + L(' edited') : ''}</p>`
       : '',
   );
 }
 export function drawNoteCount() {
   const q = searchText(),
-    m = S.noteList[S.activeNote].metin;
+    m = S.noteList[S.activeNote].text;
   let t = '';
   if (q) {
-    const n = S.noteList.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
+    const n = S.noteList.reduce((a, x) => a + x.text.toLocaleLowerCase(LOC).split(q).length - 1, 0);
     t = n + Ln(' matches', n, ' match') + (n ? L(' · Enter to go') : '');
   } else {
     const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
@@ -70,9 +70,9 @@ export const selectNote = (i: number) => {
 };
 export async function renameNote(i: number) {
   const n = S.noteList[i],
-    v = await askForm(L('Note name'), [{ label: L('Name'), v: n.ad, required: 1 }]);
+    v = await askForm(L('Note name'), [{ label: L('Name'), v: n.name, required: 1 }]);
   if (v?.[0]) {
-    n.ad = v[0].slice(0, 40);
+    n.name = v[0].slice(0, 40);
     drawNotes();
     save();
   }
@@ -104,13 +104,13 @@ export const moveNote = (i: number, j: number) => {
 };
 export const noteMenu = (x: number, y: number, i: number) => {
   const n = S.noteList[i],
-    hasChecked = /^\s*- \[[xX]\]/m.test(n.metin);
+    hasChecked = /^\s*- \[[xX]\]/m.test(n.text);
   showMenu(x, y, [
     [L('Rename…'), () => renameNote(i)],
     [
       L('Copy to clipboard'),
       () =>
-        navigator.clipboard.writeText(n.metin).then(
+        navigator.clipboard.writeText(n.text).then(
           () => toast(L('Note copied')),
           () => toast(L('Could not copy')),
         ),
@@ -119,13 +119,13 @@ export const noteMenu = (x: number, y: number, i: number) => {
       ? [
           L('Clear checked items'),
           () => {
-            const old = n.metin;
-            n.metin = removeChecked(old);
+            const old = n.text;
+            n.text = removeChecked(old);
             n.t = Date.now();
             drawNotes();
             save();
             toast(L('Checked items cleared'), L('Undo'), () => {
-              n.metin = old;
+              n.text = old;
               drawNotes();
               save();
             });
@@ -146,7 +146,7 @@ export const noteMenu = (x: number, y: number, i: number) => {
             S.activeNote = i < S.activeNote ? S.activeNote - 1 : Math.min(S.activeNote, S.noteList.length - 1);
             drawNotes();
             save(); // a note on the left gone: the open one moves one place left
-            toast(`"${n.ad}" ${L('deleted')}`, L('Undo'), () => {
+            toast(`"${n.name}" ${L('deleted')}`, L('Undo'), () => {
               S.noteList.splice(i, 0, n);
               S.activeNote = i;
               drawNotes();
@@ -166,7 +166,7 @@ export function initNotes() {
     const n = (e.target as HTMLElement).dataset.n;
     if (n === undefined || !S) return;
     if (n !== '+') return selectNote(+n);
-    S.noteList.push({ ad: L('Note ') + (S.noteList.length + 1), metin: '' });
+    S.noteList.push({ name: L('Note ') + (S.noteList.length + 1), text: '' });
     selectNote(S.noteList.length - 1);
     $('#not').focus();
   };
@@ -180,7 +180,7 @@ export function initNotes() {
   $('#not').oninput = (e) => {
     if (S) {
       const n = S.noteList[S.activeNote];
-      n.metin = (e.target as HTMLTextAreaElement).value;
+      n.text = (e.target as HTMLTextAreaElement).value;
       n.t = Date.now();
       save();
       drawNoteCount();

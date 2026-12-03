@@ -58,11 +58,23 @@ export function translate(shape: Shape, v: unknown, save = false): unknown {
   );
 }
 
+const SUBTASK = objectOf({ t: ['text'], d: ['done'] });
+const TODO = objectOf({
+  t: ['text'],
+  d: ['done'],
+  p: ['priority'],
+  tek: ['repeat'],
+  ayGun: ['monthDay'],
+  n: ['reminded'],
+  alt: ['subtasks', listOf(SUBTASK)],
+});
+const EVENT_STYLE = objectOf({ c: ['color'], i: ['icon'], ad: ['name'] });
+const RATE_ALARM = objectOf({ y: ['when'], b: ['base'], u: ['unit'] });
 // the settings a layout backup keeps
 const LAYOUT: Record<string, [string, Shape?]> = {
-  yerlesim: ['layout'],
+  yerlesim: ['layout', objectOf({ sol: ['left'], orta: ['middle'], sag: ['right'] })],
   kartBoy: ['cardWeights'],
-  sutunEn: ['columnWidths'],
+  sutunEn: ['columnWidths', objectOf({ sol: ['left'], sag: ['right'] })],
   yanOran: ['sideRatios'],
   kartMin: ['cardMinHeights'],
   kartKapali: ['closedCards'],
@@ -72,6 +84,7 @@ const SETTINGS: Shape = objectOf({
   ...LAYOUT,
   ad: ['name'],
   foto: ['photo'],
+  pin: ['pin', objectOf({ tuz: ['salt'], oz: ['hash'] })],
   dil: ['language'],
   tur: ['tipsShown'],
   saatBicim: ['timeFormat'],
@@ -87,7 +100,7 @@ const SETTINGS: Shape = objectOf({
   gorunum: ['calendarView'],
   kartBilinen: ['knownCards'],
   kartYuk: ['cardHeight'],
-  yerYedek: ['layoutBackups', listOf(objectOf({ v: ['v', objectOf(LAYOUT)] }))],
+  yerYedek: ['layoutBackups', listOf(objectOf({ ad: ['name'], v: ['v', objectOf(LAYOUT)] }))],
   uygBoyut: ['appSize'],
   sehirler: ['cities'],
   yerUlke: ['placeCountry'],
@@ -103,7 +116,7 @@ const SETTINGS: Shape = objectOf({
   ozet: ['morningSummary'],
   haftaOzet: ['weekSummary'],
   rahatsiz: ['doNotDisturb'],
-  stil: ['eventStyles', objectOf({ tur: ['byKind'], ev: ['byEvent'] })],
+  stil: ['eventStyles', objectOf({ tur: ['byKind', recordOf(EVENT_STYLE)], ev: ['byEvent', recordOf(EVENT_STYLE)] })],
   mailHesap: ['mailAccount'],
   mailRenk: ['mailColors'],
   mailBildir: ['mailNotices'],
@@ -112,7 +125,7 @@ const SETTINGS: Shape = objectOf({
   ekranToplam: ['screenTimeLimit'],
   ekranSinir: ['programLimits'],
   ekranAd: ['programNames'],
-  kurAlarm: ['rateAlarms'],
+  kurAlarm: ['rateAlarms', recordOf(RATE_ALARM)],
   kurCevir: ['converterOpen'],
   kurListe: ['currencies'],
   kurTaban: ['homeCurrency'],
@@ -141,17 +154,22 @@ const SETTINGS: Shape = objectOf({
 // data.json: { stored name: [name the page uses, shape of its value] }
 const SHAPE: Shape = objectOf({
   surum: ['version'],
-  notlar: ['noteList'],
+  todos: ['todos', listOf(TODO)],
+  links: ['links', listOf(objectOf({ a: ['name'], u: ['url'] }))],
+  notlar: ['noteList', listOf(objectOf({ ad: ['name'], metin: ['text'] }))],
   aktifNot: ['activeNote'],
-  uygulamalar: ['apps'],
-  aliskanlik: ['habits'],
-  haberKayit: ['savedNews'],
+  uygulamalar: [
+    'apps',
+    listOf(objectOf({ ad: ['name'], yol: ['path'], simge: ['icon'], n: ['opens'], son: ['lastOpened'] })),
+  ],
+  aliskanlik: ['habits', listOf(objectOf({ ad: ['name'], g: ['days'] }))],
+  haberKayit: ['savedNews', listOf(objectOf({ l: ['link'], b: ['title'], k: ['source'] }))],
   ayar: ['settings', SETTINGS],
   odak: ['focusDays'],
   biten: ['doneDays'],
-  odakLog: ['focusLog'],
-  alarmlar: ['alarms'],
-  sayimlar: ['countdowns'],
+  odakLog: ['focusLog', listOf(objectOf({ g: ['day'], dk: ['minutes'], ne: ['task'] }))],
+  alarmlar: ['alarms', listOf(objectOf({ s: ['time'], ad: ['name'], tekrar: ['daily'], acik: ['on'] }))],
+  sayimlar: ['countdowns', listOf(objectOf({ ad: ['name'], t: ['date'] }))],
   tema: ['theme'],
   ozet: ['summaryDay'],
   haftaOzet: ['weekSummaryDay'],

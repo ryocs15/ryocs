@@ -21,7 +21,7 @@ R.set({ rates: R.parseTcmb(xml('40.00'), 3000, null) });
 R.set({ ratesError: false });
 R.drawRates();
 dogru('rows carry their code', !!q('#kur [data-c="USD"]') && !!q('#kur [data-c="EUR"]'));
-R.S.settings.rateAlarms = { USD: { y: '>', v: 41, b: 'TRY' } };
+R.S.settings.rateAlarms = { USD: { when: '>', v: 41, base: 'TRY' } };
 R.drawRates();
 dogru('bell on the row with an alert', !!q('#kur [data-c="USD"] .kurA') && !q('#kur [data-c="EUR"] .kurA'));
 esit('not crossed: no notification', giden.length, 0);
@@ -31,19 +31,19 @@ esit('crossed: one notification', giden.length, 1);
 dogru('alert removed after firing', !R.setting('rateAlarms').USD && !q('#kur .kurA'));
 R.drawRates();
 esit('fires only once', giden.length, 1);
-R.S.settings.rateAlarms = { EUR: { y: '<', v: 45, b: 'TRY' } };
+R.S.settings.rateAlarms = { EUR: { when: '<', v: 45, base: 'TRY' } };
 R.drawRates();
 esit('below target not reached', giden.length, 1);
 esit('current rate for the dialog', R.rateOf('USD'), 41.2);
 // an alert set in another home currency does not fire and is kept
-R.S.settings.rateAlarms = { USD: { y: '<', v: 50, b: 'EUR' } };
+R.S.settings.rateAlarms = { USD: { when: '<', v: 50, base: 'EUR' } };
 R.drawRates();
 dogru(
   'other home currency: no bell, no notification, kept',
   !q('#kur .kurA') && giden.length === 1 && !!R.setting('rateAlarms').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
-R.S.settings.rateAlarms = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
+R.S.settings.rateAlarms = { USD: { when: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { when: '>', v: '<b>x</b>' } };
 R.drawRates();
 dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b'));
 // replacing all data: no autosave during the request; on failure the data stays
@@ -80,14 +80,14 @@ esit(
 m[2].click();
 esit(
   'task added from the first line',
-  R.S.todos.slice(n0).map((t: any) => t.t),
+  R.S.todos.slice(n0).map((t: any) => t.text),
   ['Faturayı öde'],
 );
 const not = R.S.noteList[R.S.activeNote],
-  once = not.metin;
+  once = not.text;
 b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 document.querySelectorAll('#menu button')[3].click();
-dogru('appended to the current note', not.metin.startsWith(once) && not.metin.endsWith('Faturayı öde\nikinci satır'));
+dogru('appended to the current note', not.text.startsWith(once) && not.text.endsWith('Faturayı öde\nikinci satır'));
 (window as any).fetch = f0;
 // damaged entries in a loaded or imported file: the panel still draws
 {
@@ -102,7 +102,7 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   esit(
     'damaged links, apps and habits are dropped',
     [n.links, n.apps, n.habits],
-    [[{ a: 'A', u: 'https://a' }], [{ ad: 'B', yol: 'C:/b.exe' }], [{ ad: 'H' }]],
+    [[{ name: 'A', url: 'https://a' }], [{ name: 'B', path: 'C:/b.exe' }], [{ name: 'H' }]],
   );
   R.set({
     S: R.normal(R.fromStored({ todos: [null, { t: 'ok' }, { d: true }], notlar: [{ ad: 'x' }, null, { metin: 'm' }] })),
@@ -117,12 +117,12 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   esit('damaged entries do not crash', h, '');
   esit(
     'tasks without text dropped',
-    R.S.todos.map((t: any) => t.t),
+    R.S.todos.map((t: any) => t.text),
     ['ok'],
   );
   esit(
     'notes get text and a name',
-    R.S.noteList.map((n: any) => [n.ad, n.metin]),
+    R.S.noteList.map((n: any) => [n.name, n.text]),
     [
       ['x', ''],
       ['Not', 'm'],

@@ -262,8 +262,8 @@ export function drawNews() {
     ]),
   );
 }
-// Saved for later: S.savedNews = [{b,l,k,t}] (newest first, at most 50); read from the card's menu
-export const isSaved = (x: { l: string }) => (S.savedNews || []).some((y) => y.l === x.l);
+// Saved for later: S.savedNews = [{title,link,source,t}] (newest first, at most 50); read from the card's menu
+export const isSaved = (x: { l: string }) => (S.savedNews || []).some((y) => y.link === x.l);
 export function newsMenu(x: number, y: number, h: News) {
   const ok = /^https?:\/\//i.test(h.l);
   if (!ok && !h.k && !S.savedNews?.length) return; // nothing to offer: no empty menu
@@ -277,8 +277,11 @@ export function newsMenu(x: number, y: number, h: News) {
               isSaved(h) ? L('Remove from saved') : L('Save for later'),
               () => {
                 S.savedNews = isSaved(h)
-                  ? S.savedNews.filter((y) => y.l !== h.l)
-                  : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...(S.savedNews || [])].slice(0, 50);
+                  ? S.savedNews.filter((y) => y.link !== h.l)
+                  : [{ title: h.b.slice(0, 300), link: h.l, source: h.k, t: Date.now() }, ...(S.savedNews || [])].slice(
+                      0,
+                      50,
+                    );
                 save();
                 toast(isSaved(h) ? L('Saved for later@done') : L('Removed from saved'));
               },
@@ -320,7 +323,7 @@ export function savedNewsWindow() {
       (l
         .map(
           (x, i) =>
-            `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? ' · ' : ''}${L('saved ')}${timeAgo(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Remove')}</button></div></div>`,
+            `<div class="ar"><span>${esc(x.title)}<small>${esc(x.source)}${x.source ? ' · ' : ''}${L('saved ')}${timeAgo(x.t!)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L('Open')}</button><button class="btn k tehb" data-ks="${i}">${L('Remove')}</button></div></div>`,
         )
         .join('') || `<p class="m">${L('Nothing saved. Right-click a story → Save for later.')}</p>`) +
       '</div>',
@@ -330,7 +333,7 @@ export function savedNewsWindow() {
       s = (e.target as HTMLElement).dataset.ks;
     if (a !== undefined) {
       const x = l[+a];
-      if (/^https?:\/\//i.test(x?.l)) api('/api/open', { url: x.l });
+      if (/^https?:\/\//i.test(x?.link)) api('/api/open', { url: x.link });
       return;
     }
     if (s !== undefined) {

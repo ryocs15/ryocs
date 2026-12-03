@@ -6,7 +6,11 @@ esit('format number', R.DATA_VERSION, 1);
 
 // 0.2: a single note string, no cards list, old focus days
 const a = R.normal(R.fromStored(RT.FIX['data-0.2']));
-esit('0.2: note migrated', [a.noteList, 'notes' in a], [[{ ad: 'Note', metin: 'single old note\n- [ ] item' }], false]);
+esit(
+  '0.2: note migrated',
+  [a.noteList, 'notes' in a],
+  [[{ name: 'Note', text: 'single old note\n- [ ] item' }], false],
+);
 esit('0.2: second clock kept as before', a.settings.secondClock, 'Europe/Warsaw');
 esit(
   '0.2: later cards start closed',
@@ -32,7 +36,7 @@ esit(
   ],
 );
 esit('0.3: unknown fields kept', b.gelecekAlan, 'kept as is');
-esit('0.3: layout untouched', b.settings.layout.orta, ['gorevler', 'notlar']);
+esit('0.3: layout untouched', b.settings.layout.middle, ['gorevler', 'notlar']);
 
 // 0.4: extra weather cities as names and as places, plus broken entries
 const c = R.normal(R.fromStored(RT.FIX['data-0.4']));

@@ -41,9 +41,9 @@ export async function loadWeek(start: Date | number | string, n: number) {
     r: WeekData = {};
   if (cardOpen('odak')) {
     const log = S.focusLog || [],
-      min = (g: string[]) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0),
+      min = (g: string[]) => log.filter((x) => g.includes(x.day)).reduce((t, x) => t + x.minutes, 0),
       byTopic: Record<string, number> = {};
-    for (const x of log) if (thisWeek.includes(x.g) && x.ne) byTopic[x.ne] = (byTopic[x.ne] || 0) + x.dk;
+    for (const x of log) if (thisWeek.includes(x.day) && x.task) byTopic[x.task] = (byTopic[x.task] || 0) + x.minutes;
     r.focus = {
       n: sumOf(S.focusDays, thisWeek),
       n0: sumOf(S.focusDays, lastWeek),
@@ -53,7 +53,8 @@ export async function loadWeek(start: Date | number | string, n: number) {
   }
   if (cardOpen('gorevler')) {
     r.tasks = { n: sumOf(S.doneDays, thisWeek), n0: sumOf(S.doneDays, lastWeek) };
-    if (S.habits.length) r.habits = S.habits.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
+    if (S.habits.length)
+      r.habits = S.habits.map((h) => ({ name: h.name, n: thisWeek.filter((g) => h.days?.[g]).length }));
   }
   if (cardOpen('ekran')) {
     const v = await api('/api/screentime', {}),
@@ -147,7 +148,7 @@ export function showSummary() {
     !calendarTried
   )
     return;
-  const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g),
+  const dueTasks = S.todos.filter((t) => !t.done && t.due && t.due.slice(0, 10) <= g),
     lateCount = dueTasks.filter((t) => new Date(t.due!) < n).length,
     p: string[] = [],
     c: string[] = [];
@@ -192,7 +193,7 @@ export function showSummary() {
         ' ',
       ),
     );
-  const openTasks = S.todos.filter((t) => !t.d).length;
+  const openTasks = S.todos.filter((t) => !t.done).length;
   if (openTasks) c.push(openTasks + Ln(' tasks waiting', openTasks, ' task waiting'));
   const sentence = c.join(', ');
   notify(

@@ -34,23 +34,23 @@ q('#yeni').value = 'Fatura öde yarın 12:00';
 q('#tform').requestSubmit();
 await bek(30);
 const t = R.S.todos.at(-1);
-esit('added with a reminder', [R.S.todos.length - n0, t.t, !!t.due], [1, 'Fatura öde', true]);
+esit('added with a reminder', [R.S.todos.length - n0, t.text, !!t.due], [1, 'Fatura öde', true]);
 // snooze
 t.due = '2026-01-01T08:00';
-t.n = true;
+t.reminded = true;
 R.snooze(t, 'yarin');
 const y = new Date();
 y.setDate(y.getDate() + 1);
-esit('snoozed to tomorrow, same time, reminds again', [t.due, t.n], [R.dayStr(y) + 'T08:00', undefined]);
+esit('snoozed to tomorrow, same time, reminds again', [t.due, t.reminded], [R.dayStr(y) + 'T08:00', undefined]);
 const once = Date.now();
 R.snooze(t, 'saat');
 dogru('an hour later', Math.abs(+new Date(t.due) - once - 36e5) < 6e4);
 // complete all: counted for the 7-day chart
 R.S.todos = [
-  { t: 'a', d: false },
-  { t: 'b', d: true },
-  { t: 'c', d: false },
-  { t: 'd', d: false, tek: 'gun', due: '2030-01-01T09:00' },
+  { text: 'a', done: false },
+  { text: 'b', done: true },
+  { text: 'c', done: false },
+  { text: 'd', done: false, repeat: 'gun', due: '2030-01-01T09:00' },
 ];
 const g = R.dayStr(new Date()),
   b0 = R.S.doneDays[g] || 0;
@@ -61,6 +61,6 @@ await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Tümünü tamamla').click();
 esit(
   'complete all: 2 more in the chart, repeating one untouched',
-  [(R.S.doneDays[g] || 0) - b0, R.S.todos.map((t: any) => t.d)],
+  [(R.S.doneDays[g] || 0) - b0, R.S.todos.map((t: any) => t.done)],
   [2, [true, true, true, false]],
 );

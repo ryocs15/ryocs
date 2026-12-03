@@ -13,12 +13,12 @@ const f0 = window.fetch;
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.S.apps = [
-  { ad: 'Bir', yol: 'C:\\a\\bir.exe' },
-  { ad: 'İki', yol: 'C:\\a\\iki.lnk' },
-  { ad: 'Üç', yol: 'C:\\a\\uc.exe' },
+  { name: 'Bir', path: 'C:\\a\\bir.exe' },
+  { name: 'İki', path: 'C:\\a\\iki.lnk' },
+  { name: 'Üç', path: 'C:\\a\\uc.exe' },
 ];
 R.drawApps();
-const adlar = () => R.S.apps.map((u: any) => u.ad);
+const adlar = () => R.S.apps.map((u: any) => u.name);
 // drag "Üç" onto "Bir": it goes first
 const dt = new DataTransfer(),
   b = (i: any) => q(`#uyglar [data-u="${i}"]`);
@@ -80,6 +80,6 @@ esit('removed', adlar(), ['Üç', 'İki']);
   l[1].click();
   q('#uygTamam').click();
   await bek(80);
-  esit('picked: saved', R.S.apps, [{ ad: 'Tetris® Effect Connected', yol: 'C:/t.url', simge: ikon }]);
+  esit('picked: saved', R.S.apps, [{ name: 'Tetris® Effect Connected', path: 'C:/t.url', icon: ikon }]);
   (window as any).fetch = f1;
 }

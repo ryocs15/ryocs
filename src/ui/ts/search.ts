@@ -189,11 +189,11 @@ export function findAll(rawQuery: string) {
   group(
     L('Apps'),
     S.apps.map((u, i) => ({
-      p: score(u.ad),
-      icon: u.simge
-        ? `<img class="si" src="${esc(u.simge)}" alt="">`
-        : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`,
-      title: markMatch(u.ad, q),
+      p: score(u.name),
+      icon: u.icon
+        ? `<img class="si" src="${esc(u.icon)}" alt="">`
+        : `<i class="si" style="background:${letterColor(u.name)};color:#fff">${esc((u.name[0] || '?').toLocaleUpperCase(LOC))}</i>`,
+      title: markMatch(u.name, q),
       sub: L('Open'),
       fn: () => openApp(i),
     })),
@@ -212,16 +212,16 @@ export function findAll(rawQuery: string) {
   group(
     L('Tasks'),
     S.todos.map((t, i) => {
-      const a = score(t.t) < 0 && t.alt?.find((a) => fold(a.t).includes(q)); // found by a subtask: shown under the task
+      const a = score(t.text) < 0 && t.subtasks?.find((a) => fold(a.text).includes(q)); // found by a subtask: shown under the task
       return {
-        p: (a ? 0.5 : score(t.t)) - (t.d ? 0.5 : 0),
+        p: (a ? 0.5 : score(t.text)) - (t.done ? 0.5 : 0),
         icon: searchIcon('gorev'),
-        title: a ? esc(t.t) : markMatch(t.t, q),
+        title: a ? esc(t.text) : markMatch(t.text, q),
         sub: a
-          ? markMatch(a.t, q)
-          : (t.d ? L('Completed') : '') +
+          ? markMatch(a.text, q)
+          : (t.done ? L('Completed') : '') +
             (t.due
-              ? (t.d ? ' · ' : '') + new Date(t.due).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })
+              ? (t.done ? ' · ' : '') + new Date(t.due).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })
               : ''),
         fn: () => revealTask('gorev', i),
       };
@@ -230,9 +230,9 @@ export function findAll(rawQuery: string) {
   group(
     L('Habits'),
     S.habits.map((h, i) => ({
-      p: score(h.ad),
+      p: score(h.name),
       icon: searchIcon('aliskanlik'),
-      title: markMatch(h.ad, q),
+      title: markMatch(h.name, q),
       sub: '',
       fn: () => revealTask('aliskanlik', i),
     })),
@@ -241,13 +241,13 @@ export function findAll(rawQuery: string) {
   group(
     L('Notes'),
     S.noteList.map((n, k) => {
-      const nameScore = score(n.ad),
-        textScore = fold(n.metin).includes(q) ? 1 : -1;
+      const nameScore = score(n.name),
+        textScore = fold(n.text).includes(q) ? 1 : -1;
       return {
         p: Math.max(nameScore, textScore),
         icon: searchIcon('not'),
-        title: markMatch(n.ad, q),
-        sub: textScore > 0 ? markMatch(n.metin.replace(/\s+/g, ' '), q, 70) : '',
+        title: markMatch(n.name, q),
+        sub: textScore > 0 ? markMatch(n.text.replace(/\s+/g, ' '), q, 70) : '',
         fn: () => findInNote(k, q),
       };
     }),
@@ -274,10 +274,10 @@ export function findAll(rawQuery: string) {
   group(
     L('Links'),
     S.links.map((l, i) => ({
-      p: Math.max(score(l.a), score(l.u) - 1),
+      p: Math.max(score(l.name), score(l.url) - 1),
       icon: searchIcon('baglanti'),
-      title: markMatch(l.a, q),
-      sub: esc(l.u.replace(/^https?:\/\//, '')),
+      title: markMatch(l.name, q),
+      sub: esc(l.url.replace(/^https?:\/\//, '')),
       fn: () => openLink(i),
     })),
     3,
@@ -400,7 +400,7 @@ export function initSearch() {
     if (e.key !== 'Enter' || !q || !S) return;
     const matches: [number, number][] = [];
     S.noteList.forEach((n, k) => {
-      const m = n.metin.toLocaleLowerCase(LOC);
+      const m = n.text.toLocaleLowerCase(LOC);
       for (let i = m.indexOf(q); i >= 0; i = m.indexOf(q, i + 1)) matches.push([k, i]);
     });
     if (!matches.length) return;

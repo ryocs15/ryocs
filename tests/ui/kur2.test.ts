@@ -25,7 +25,7 @@ const taze = () => {
   return v;
 };
 // an alert is not fired (nor removed) by rates cached long ago
-R.S.settings.rateAlarms = { USD: { y: '>', v: 39, b: 'TRY' } };
+R.S.settings.rateAlarms = { USD: { when: '>', v: 39, base: 'TRY' } };
 R.set({ rates: taze() });
 R.rates.t = Date.now() - 3 * 864e5;
 R.set({ ratesError: false });
@@ -47,7 +47,7 @@ dogru('gold change: ▲ 3,68%', altin.textContent.includes('▲ 3,68%'));
 esit('gold row opens the alert menu', altin.dataset.c, 'XAU');
 R.set({ askForm: async () => ['4100'] });
 await R.editRateAlarm('XAU');
-esit('gold alert with unit', R.S.settings.rateAlarms.XAU, { y: '>', v: 4100, b: 'TRY', u: 'gram' });
+esit('gold alert with unit', R.S.settings.rateAlarms.XAU, { when: '>', v: 4100, base: 'TRY', unit: 'gram' });
 R.S.settings.goldUnit = 'ons';
 esit('per ounce: the gram alert does not count', Object.keys(R.rateAlarms()), []);
 R.S.settings.goldUnit = 'gram';
@@ -96,7 +96,7 @@ dogru(
     .textContent.includes('%'),
 );
 R.S.settings.currencies = 'USD, EUR, PLN';
-R.S.settings.rateAlarms = { PLN: { y: '>', v: 12, b: 'TRY' } };
+R.S.settings.rateAlarms = { PLN: { when: '>', v: 12, base: 'TRY' } };
 R.set({ rates: taze() });
 R.rates.k.PLN = { s: 0, a: 0, e: 0 };
 R.drawRates();

@@ -16,8 +16,8 @@ R.drawCalendarExtra();
 esit('empty week: no block', document.querySelector('#takvimEk')?.innerHTML, '');
 // Quick links show the site icon when one is known, otherwise the letter
 R.S.links = [
-  { a: 'GitHub', u: 'https://github.com/x' },
-  { a: 'Kitap', u: 'https://ornek.test' },
+  { name: 'GitHub', url: 'https://github.com/x' },
+  { name: 'Kitap', url: 'https://ornek.test' },
 ];
 R.set({ FAVICONS: { 'github.com': { v: 'data:image/png;base64,iVBORw0KGgo=', t: Date.now() } } });
 R.drawLinks();
