@@ -29,7 +29,7 @@ const f0 = window.fetch;
     }),
   };
 };
-R.kartAc('pano', true);
+R.setCardOpen('pano', true);
 await bek(100);
 liste = [
   { m: 'birinci', t: Date.now() - 120000, s: false },
@@ -86,8 +86,8 @@ istek.length = 0;
 await R.applyClipboard(true);
 esit('clear: unpinned only', istek[0].clear, true);
 istek.length = 0;
-R.kartAc('pano', false);
+R.setCardOpen('pano', false);
 await bek(100);
 esit('card closed: unpinned only', [istek.at(-1)?.clear, istek.at(-1)?.on], [true, false]);
-R.kartAc('pano', true);
+R.setCardOpen('pano', true);
 await bek(100);

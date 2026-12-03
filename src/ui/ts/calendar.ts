@@ -1,11 +1,11 @@
 import { $, DAYS_SHORT, ICONS, SVG, api, connectPrompt, esc, dayStr, saveCache, formatTime, toast } from './core';
 import { alarmPencere } from './clock';
-import { tatilId } from './cardoptions';
+import { holidayId } from './cardoptions';
 import { ileriAl } from './topbar';
 import { weekNumber, drawCalendarExtra } from './extras';
 import { setting, S, save } from './state';
-import { takvimAyarCiz } from './settings';
-import { kartAcik } from './cards';
+import { drawCalendarSettings } from './settings';
+import { cardOpen } from './cards';
 import { eventColor, eventIcon, calendarInfo, eventKind } from './eventstyles';
 import { eventDetails, drawEventForm } from './eventdialog';
 import { setters } from './test';
@@ -102,7 +102,7 @@ export const setTakvimDenendi = (v: boolean) => {
 
 export const gizliT = (): string[] => {
   if (setting('gizliTakvim')) return setting('gizliTakvim') as string[];
-  const t = tatilId();
+  const t = holidayId();
   return takvimler.some((x) => x.id === t)
     ? takvimler.filter((x) => x.id.includes('#holiday') && x.id !== t).map((x) => x.id)
     : [];
@@ -246,7 +246,7 @@ export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
   const k = tAnahtar(bas, son),
     c = tCache.get(k);
   if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
-  const r = await api('/api/calendar', { min: bas.toISOString(), max: son.toISOString(), holidays: tatilId() });
+  const r = await api('/api/calendar', { min: bas.toISOString(), max: son.toISOString(), holidays: holidayId() });
   if (r.status === 'ok') {
     tCache.delete(k);
     tCache.set(k, { t: Date.now(), r });
@@ -340,7 +340,7 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
   drawEventForm();
   $('#etk')!.insertAdjacentHTML('afterend', '<div id="takvimEk"></div>');
   drawCalendarExtra(); // the 7 days sit right below the form: they do not disappear when the form opens; if space is short the list scrolls
-  if ($('#ayarlar').open) takvimAyarCiz();
+  if ($('#ayarlar').open) drawCalendarSettings();
 }
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
 export function ayGit(n: number, hedef?: Date | string | number) {
@@ -393,7 +393,7 @@ export function initCalendar() {
   $('#bugun').onclick = () => ayGit(0);
   // clock card: the date opens today in the calendar, the alarm line opens the alarms
   $('#tarih').onclick = $('#gun').onclick = () => {
-    if (!kartAcik('takvim')) return;
+    if (!cardOpen('takvim')) return;
     ayGit(0);
     $('[data-kart=takvim]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };

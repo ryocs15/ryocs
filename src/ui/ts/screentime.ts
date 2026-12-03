@@ -3,11 +3,11 @@ import { $, api, notify, esc, dayStr } from './core';
 import { showMenu } from './menu';
 import { sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
-import { gizliMi } from './visibility';
+import { isHidden } from './visibility';
 import { setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
 import { playTransition } from './tasks';
-import { kartAcik } from './cards';
+import { cardOpen } from './cards';
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
 // in the tray too while a daily limit is set. S.ayar.ekranGizli: programs left out; S.ayar.ekranSinir: {program: daily minutes}
 export let screenData: { days: Record<string, Record<string, number>>; today: string } | null = null,
@@ -63,13 +63,13 @@ export function renameApp(p: string, newName: string) {
   drawScreenTime();
 }
 export async function applyScreenTime(erase?: boolean) {
-  drawScreenTime(await api('/api/screentime', { on: !!S && kartAcik('ekran'), ...(erase ? { delete: true } : {}) }));
+  drawScreenTime(await api('/api/screentime', { on: !!S && cardOpen('ekran'), ...(erase ? { delete: true } : {}) }));
 }
 export async function pollScreenTime() {
   if (
     S &&
-    kartAcik('ekran') &&
-    (!gizliMi() || +setting('ekranToplam')! > 0 || Object.keys(setting('ekranSinir') || {}).length)
+    cardOpen('ekran') &&
+    (!isHidden() || +setting('ekranToplam')! > 0 || Object.keys(setting('ekranSinir') || {}).length)
   )
     drawScreenTime(await api('/api/screentime', {}));
 }

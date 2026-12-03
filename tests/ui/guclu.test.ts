@@ -13,7 +13,7 @@ const giden = [],
   }
   return f0(p, a);
 };
-R.O.mod = '';
+R.focusRound.mod = '';
 R.S.ayar.kurListe = 'USD, EUR';
 R.S.ayar.kurTur = '';
 delete R.S.ayar.kurAlarm;
@@ -154,7 +154,7 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   );
 }
 // settings: notifications in one place, the new switches use the same keys as the card settings; PIN under privacy
-R.ayarAc();
+R.openSettings();
 await RT.bek(200);
 q('.ayNav [data-b="bildirim"]').click();
 await RT.bek(50);
@@ -174,9 +174,9 @@ await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing
 R.S.ayar.arka = '';
 R.applySettings();
-R.gizlendi(true);
+R.hiddenChanged(true);
 esit('hidden: background paused', getComputedStyle(q('#arka i')).animationPlayState, 'paused');
-R.gizlendi(false);
+R.hiddenChanged(false);
 // an update never runs after a failed save (the installer closes RYOCS)
 {
   const f1 = window.fetch,

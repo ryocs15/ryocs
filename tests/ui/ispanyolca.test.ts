@@ -3,9 +3,9 @@
 const { esit, dogru, q } = RT;
 esit('language', [LANG, document.documentElement.lang], ['es', 'es']);
 esit('static text from the table', q('#ayB').textContent, 'Ajustes');
-esit('L()', [R.KART_AD.hava, R.KART_AD.gorevler, L('Save')], ['Tiempo', 'Tareas', 'Guardar']);
+esit('L()', [R.CARD_NAMES.hava, R.CARD_NAMES.gorevler, L('Save')], ['Tiempo', 'Tareas', 'Guardar']);
 esit('Lf() fills the placeholder', Lf('{0}° warmer than yesterday', 3), '3° más cálido que ayer');
-esit('news tabs', Object.keys(R.HKAT)[0] + ' ' + R.newsSource('es_top'), 'es_top El País');
+esit('news tabs', Object.keys(R.NEWS_CATEGORIES)[0] + ' ' + R.newsSource('es_top'), 'es_top El País');
 dogru(
   'language picker has Polish and Spanish',
   ['pl', 'es'].every((v) => q(`#aDil option[value=${v}]`)),

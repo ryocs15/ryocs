@@ -4,11 +4,11 @@
 const { esit, dogru, q, bek } = RT;
 const bildirim: any = [],
   f0 = window.fetch;
-const bas = R.pztGun(new Date()),
-  bu = R.gunListe(bas, 7),
+const bas = R.mondayOf(new Date()),
+  bu = R.dayList(bas, 7),
   ob = new Date(bas);
 ob.setDate(ob.getDate() - 7);
-const once = R.gunListe(ob, 7);
+const once = R.dayList(ob, 7);
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/notify') {
     bildirim.push(JSON.parse(a.body));
@@ -45,9 +45,9 @@ R.S.aliskanlik = [
 ];
 R.S.ayar.ekranAd = { msedge: 'Edge' };
 R.S.ayar.ekranGizli = ['Gizli'];
-for (const k of ['odak', 'gorevler', 'ekran']) R.kartAc(k, true);
+for (const k of ['odak', 'gorevler', 'ekran']) R.setCardOpen(k, true);
 await bek(100);
-await R.haftaOzet(bas, true);
+await R.showWeek(bas, true);
 await bek(50);
 const sat = () => [...q('#sor').querySelectorAll('.haftaS')].map((s) => s.textContent);
 esit('lines', sat(), [
@@ -58,14 +58,14 @@ esit('lines', sat(), [
 ]);
 dogru('date range in the header', q('#sor p.m').textContent.includes('–'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.kartAc('ekran', false);
+R.setCardOpen('ekran', false);
 await bek(50);
-await R.haftaOzet(bas, true);
+await R.showWeek(bas, true);
 await bek(50);
 dogru('closed card: no screen time line', !sat().some((s) => s.startsWith('Ekran')));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // this week so far: compared with the same days; on Monday the finished week before
-await R.haftaOzet();
+await R.showWeek();
 await bek(50);
 const gun = new Date().getDay();
 dogru(
@@ -101,6 +101,6 @@ esit('turned off: none', bildirim.filter((b: any) => b.title === 'Haftalık öze
 delete R.S.ayar.haftaOzet;
 dogru(
   'in the command palette',
-  R.araHesapla('özet').some((g: any) => g[1].some((x: any) => x.ad.replace(/<[^>]+>/g, '') === 'Haftalık özet')),
+  R.findAll('özet').some((g: any) => g[1].some((x: any) => x.ad.replace(/<[^>]+>/g, '') === 'Haftalık özet')),
 );
 (window as any).fetch = f0;

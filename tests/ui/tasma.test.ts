@@ -51,15 +51,15 @@ await bek(800);
 }
 bak('dashboard', document.querySelector('main'));
 for (const gen of ['', 420]) {
-  for (const k of Object.keys(R.KART_AYAR)) {
-    R.kartAyar(k);
+  for (const k of Object.keys(R.CARD_OPTIONS)) {
+    R.cardSettings(k);
     const d = document.querySelector('dialog[open]');
     if (gen) d.style.width = gen + 'px';
     await bek(30);
     bak(k + (gen && ' ' + gen), d);
     d.close();
   }
-  R.ayarAc();
+  R.openSettings();
   const d = R.$('#ayarlar');
   if (gen) d.style.width = (gen as number) + 200 + 'px';
   await bek(50);

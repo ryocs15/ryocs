@@ -4,7 +4,7 @@ import { saatYuz } from './clock';
 import { weatherData } from './weather';
 import { setting, S } from './state';
 import { pickBackground } from './background';
-import { kartAyarUygula } from './cards';
+import { applyCardSettings } from './cards';
 import { setters } from './test';
 
 // Ayarlar
@@ -50,7 +50,7 @@ export function applySettings() {
   if (setting('vurgu')) K.style.setProperty('--ye', setting('vurgu')!);
   else K.style.removeProperty('--ye');
   accentTextColor();
-  kartAyarUygula();
+  applyCardSettings();
   try {
     localStorage.tema = dark ? 'dark' : 'light';
     localStorage.palet = T;

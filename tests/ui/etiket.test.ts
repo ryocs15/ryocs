@@ -2,9 +2,9 @@
 const ad = (b: any) =>
   (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim() ||
   b.getAttribute('aria-labelledby');
-for (const k of Object.keys(R.KART_AYAR || {}))
+for (const k of Object.keys(R.CARD_OPTIONS || {}))
   try {
-    R.kartAc(k, true);
+    R.setCardOpen(k, true);
   } catch {}
 await RT.bek(300);
 const l = [...document.querySelectorAll('button,[role=button],[role=switch]')]

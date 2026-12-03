@@ -1,15 +1,15 @@
 import { api, esc } from './core';
-import { gizliMi } from './visibility';
+import { isHidden } from './visibility';
 import { setHtml, durationText } from './extras';
 import { S } from './state';
-import { kartAcik } from './cards';
+import { cardOpen } from './cards';
 import { setters } from './test';
 // System card: every 3 s while the card is open and the window visible. CPU percent is the difference of two readings: empty on the first read.
 // CPU of the last minute (20 readings, 3 s apart) for the small line next to the CPU value; cleared after a pause
 export let cpuHistory: number[] = [],
   cpuLastTime = 0;
 export async function drawSystem() {
-  if (!S || !kartAcik('sistem') || gizliMi()) return;
+  if (!S || !cardOpen('sistem') || isHidden()) return;
   const r = await api('/api/system'),
     v = r.status === 'ok' && r.data;
   if (!v) return setHtml('#sistem', L('<p class="m">Could not read system info.</p>'));

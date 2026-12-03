@@ -3,7 +3,7 @@ import { kapat, pencere, sor } from './dialog';
 import { kilitli } from './profile';
 import { loadWeather, drawWeather, weatherData } from './weather';
 import { setting, S, save } from './state';
-import { katla } from './search';
+import { fold } from './search';
 import { setters } from './test';
 import type { DialogEl, GeoItem, Place, Reply, Weather } from './types';
 // Extra weather cities (S.ayar.sehirler, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
@@ -59,7 +59,7 @@ export async function choosePlace(text: string) {
     name = m![1].trim(),
     parts = (m![2] || '')
       .split('/')
-      .map((x) => katla(x.trim()))
+      .map((x) => fold(x.trim()))
       .filter(Boolean);
   if (!name) return null;
   const r = await api('/api/places/search?q=' + encodeURIComponent(name));
@@ -67,7 +67,7 @@ export async function choosePlace(text: string) {
   let l = Array.isArray(r.data) ? r.data : [];
   if (!l.length) return { hata: L('Not found: ') + name };
   if (parts.length) {
-    const f = l.filter((y) => parts.every((i) => katla(y.bolge + ', ' + y.ulke).includes(i)));
+    const f = l.filter((y) => parts.every((i) => fold(y.bolge + ', ' + y.ulke).includes(i)));
     if (f.length) l = f;
   }
   if (l.length === 1) return l[0];
@@ -181,7 +181,7 @@ export async function pickPlace(extra?: boolean) {
   return extra ? addExtraCity(y) : savePlace(y);
 }
 export async function addExtraCity(y: Place) {
-  const k = (x: Place) => katla(x.ad + '|' + (x.bolge || '')),
+  const k = (x: Place) => fold(x.ad + '|' + (x.bolge || '')),
     l = extraCities();
   if (k(y) === k({ ad: weatherData?.city || '', bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
     return toast(L('Already in the list: ') + placeLabel(y));
@@ -217,19 +217,19 @@ export async function saveCities(v: any) {
   const old = extraCities(),
     ok = [],
     missing = [],
-    g = new Set([katla(weatherData?.city + '|' + (weatherData?.region || ''))]); // the main city and duplicates are skipped
+    g = new Set([fold(weatherData?.city + '|' + (weatherData?.region || ''))]); // the main city and duplicates are skipped
   for (const t of String(v)
     .split(',')
     .map((x) => x.trim().slice(0, 120))
     .filter(Boolean)) {
     if (ok.length >= 4) break;
-    const y = old.find((y) => katla(placeLabel(y)) === katla(t)) || (await choosePlace(t)); // an unchanged entry is kept without asking again
+    const y = old.find((y) => fold(placeLabel(y)) === fold(t)) || (await choosePlace(t)); // an unchanged entry is kept without asking again
     if (!y) continue;
     if (y.hata) {
       missing.push(t);
       continue;
     }
-    const k = katla(y.ad + '|' + (y.bolge || ''));
+    const k = fold(y.ad + '|' + (y.bolge || ''));
     if (g.has(k)) continue;
     g.add(k);
     const r: Reply<Weather> = await api('/api/weather?' + placeQuery(y) + unitQuery());

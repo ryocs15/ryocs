@@ -1,6 +1,6 @@
 import { $, is12h, api, esc, dayStr, saveCache, formatTime, time24, formatTimeStr } from './core';
 import { sayimSirali, sayimYazi } from './clock';
-import { SAAT2, tatilId } from './cardoptions';
+import { SECOND_CLOCKS, holidayId } from './cardoptions';
 import { drawCalendarExtra, topPlace } from './extras';
 import {
   aralikYazi,
@@ -41,7 +41,7 @@ export async function ileriAl(zorla?: boolean) {
   b.setHours(0, 0, 0, 0);
   const s = new Date(b);
   s.setDate(s.getDate() + 183);
-  const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), holidays: tatilId() });
+  const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), holidays: holidayId() });
   setTakvimDenendi(true);
   if (r.status !== 'ok') {
     if (r.status === 'no_credentials' || r.status === 'not_connected') {
@@ -144,7 +144,7 @@ export function ustCiz() {
   }
   // second clock in our own zone is hidden; in Turkish it shows Turkey instead (for those living abroad)
   let tz = setting('saat2') ?? '',
-    ad = SAAT2[tz];
+    ad = SECOND_CLOCKS[tz];
   if (tz && dilimSaat(tz, n, 1) === time24(n)) {
     tz = LANG === 'tr' && tz !== 'Europe/Istanbul' ? 'Europe/Istanbul' : '';
     ad = L('Turkey');

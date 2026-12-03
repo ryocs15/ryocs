@@ -23,15 +23,15 @@ const sikisik: any = [],
     }
   };
 for (const gen of ['', 400]) {
-  for (const k of Object.keys(R.KART_AYAR)) {
-    R.kartAyar(k);
+  for (const k of Object.keys(R.CARD_OPTIONS)) {
+    R.cardSettings(k);
     const d = document.querySelector('dialog[open]');
     if (gen) d.style.width = gen + 'px';
     await bek(30);
     bak(k + gen);
     d.close();
   }
-  R.ayarAc();
+  R.openSettings();
   const d = R.$('#ayarlar');
   if (gen) d.style.width = (gen as number) + 200 + 'px'; // settings has its 200 px category list beside the rows
   await bek(50);

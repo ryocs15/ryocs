@@ -5,7 +5,7 @@ import { grup, kartAltMenu } from './clock';
 import { setHtml } from './extras';
 import { S, searchText, save } from './state';
 import { playTransition } from './tasks';
-import { setAraPos } from './search';
+import { setNoteSearchPos } from './search';
 import { timeAgo } from './apps';
 
 // Notes: tabs, checklist boxes
@@ -62,7 +62,7 @@ export function drawNoteCount() {
 export const selectNote = (i: number) => {
   const d = i !== S.aktifNot;
   S.aktifNot = i;
-  setAraPos(0);
+  setNoteSearchPos(0);
   drawNotes();
   save();
   if (d) playTransition('#not');

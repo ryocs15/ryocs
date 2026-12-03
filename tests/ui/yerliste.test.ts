@@ -110,7 +110,7 @@ esit('extra cities: up to 4', R.S.ayar.sehirler.length, 4);
 
 // the button in the weather card settings
 R.S.ayar.sehirler = [];
-R.kartAyar('hava');
+R.cardSettings('hava');
 await bek(300);
 dogru('card settings: list buttons', !!q('#sor [data-liste="sehir"]') && !!q('#sor [data-liste="sehirler"]'));
 q('#sor [data-liste="sehirler"]').click();

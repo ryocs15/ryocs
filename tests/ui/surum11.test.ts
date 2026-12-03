@@ -70,7 +70,7 @@ const { esit, dogru } = RT;
     if (o?.body) gonder = JSON.parse(o.body);
     return Promise.resolve({ json: async () => ({ status: 'ok', data: o?.body ? null : disk }) });
   };
-  R.set({ heldNotices: [], cachedWeather: null, cachedTrack: null, cachedName: '', spSon: '' });
+  R.set({ heldNotices: [], cachedWeather: null, cachedTrack: null, cachedName: '', spLastHtml: '' });
   R.tCache.clear();
   await R.loadCache();
   esit(
@@ -137,7 +137,7 @@ await RT.bek(800);
 // Retry button on a failed card
 R.set({ rates: null });
 R.set({ ratesError: true });
-R.kartAc('kur', true);
+R.setCardOpen('kur', true);
 R.drawRates();
 dogru('retry on rates error', R.$('#kur button[onclick="refreshAll()"]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)

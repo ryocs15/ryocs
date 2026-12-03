@@ -3,9 +3,9 @@ import { kapat, pencere, sor } from './dialog';
 import { takvimYenile } from './calendar';
 import { setting, S, save, saveNow, saveTimeout, setS } from './state';
 import { looksLikeSave } from './stored';
-import { ayarCiz, yedekAd } from './settings';
+import { drawSettings, backupName } from './settings';
 import { spotify } from './spotify';
-import { mail, mailRenkSec } from './mail';
+import { loadMail, pickMailColor } from './mail';
 
 // Account setup: a step-by-step dialog; credentials are written to config.json through the server, no need to open the file by hand
 export const SERVICES: Record<
@@ -216,8 +216,8 @@ export function waitMailAccount(kind: string, start: number) {
     d.querySelector<HTMLElement>('.durum')!.innerHTML =
       `<span class="tamam">✓</span><p>${esc(y.email)}${L(' added.')}</p>`;
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
-    mail(true);
-    if ($('#ayarlar').open) ayarCiz();
+    loadMail(true);
+    if ($('#ayarlar').open) drawSettings();
     setTimeout(() => kapat(d), animMs(1400) + 300);
   }, 1500);
 }
@@ -242,7 +242,7 @@ export function waitConnect(p: string) {
     d.querySelector<HTMLElement>('#kTekrar')!.remove();
     takvimYenile();
     spotify();
-    if ($('#ayarlar').open) ayarCiz();
+    if ($('#ayarlar').open) drawSettings();
     setTimeout(() => kapat(d), animMs(1400) + 300);
   }, 1500);
 }
@@ -268,7 +268,7 @@ export function initSetup() {
     const pb = (e.target as Element).closest<HTMLElement>('[data-pb]');
     if (pb) return addMailAccount(pb.dataset.pb);
     const pr = (e.target as Element).closest<HTMLElement>('[data-pr]');
-    if (pr) return mailRenkSec(pr.dataset.pr!);
+    if (pr) return pickMailColor(pr.dataset.pr!);
     const s = (e.target as Element).closest<HTMLElement>('[data-ps]')?.dataset.ps;
     if (!s) return;
     if (
@@ -283,8 +283,8 @@ export function initSetup() {
       return;
     await api('/api/mail/remove', { email: s });
     if (setting('mailHesap') === s) delete S.ayar.mailHesap;
-    ayarCiz();
-    mail(true);
+    drawSettings();
+    loadMail(true);
   };
   $('#aKbd').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value,
@@ -294,7 +294,7 @@ export function initSetup() {
       save();
       toast(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
     } else toast(String(r.status).slice(0, 120));
-    ayarCiz();
+    drawSettings();
   };
   $('#aCfg').onclick = () => api('/api/config/open', {});
   $('#aLog').onclick = () => api('/api/log/open', {});
@@ -315,7 +315,7 @@ export function initSetup() {
         L('Restore this backup?'),
         [],
         L('Restore'),
-        `"${yedekAd(name)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
+        `"${backupName(name)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
         true,
       )
     )

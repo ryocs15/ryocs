@@ -50,7 +50,7 @@ durum = {
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.set({ spMesgul: false });
+R.set({ spBusy: false });
 await R.spotify('');
 await bek(50);
 esit(
@@ -87,7 +87,7 @@ esit(
 await bek(700);
 // menu: shuffle, repeat, devices (active and restricted ones are left out)
 durum = { ...durum, item: parca };
-R.set({ spSon: '' });
+R.set({ spLastHtml: '' });
 await R.spotify('');
 await bek(50);
 q('#sp .spCihaz').click();
@@ -107,7 +107,7 @@ await bek(30);
 esit('shuffle on', istek.find((x: any) => x[0] === '/api/spotify/shuffle')?.[1], { on: true });
 await bek(700);
 durum = { ...durum, shuffle_state: true, repeat_state: 'context' };
-R.set({ spSon: '' });
+R.set({ spLastHtml: '' });
 await R.spotify('');
 esit('device line shows shuffle and repeat', q('#sp .spCihaz').textContent, 'Masaüstü · karışık · tekrar');
 R.spMenu(10, 10);
@@ -132,9 +132,9 @@ q('#menu').hidePopover();
   (window as any).fetch = async (p: any, a: any) =>
     p === '/api/spotify/seek' ? { json: async () => ({ status: '403: premium' }) } : f1(p, a);
   durum = { ...durum, is_playing: false, progress_ms: 20000 };
-  R.set({ spSon: '' });
+  R.set({ spLastHtml: '' });
   await R.spotify('');
-  R.spAtla(150000);
+  R.spSeek(150000);
   await bek(700);
   esit(
     'refused seek: bar back',
@@ -167,8 +167,8 @@ q('#menu').hidePopover();
     return st(f, ms, ...x);
   };
   R.set({ spPos: { p: 199500, d: 200000, t: Date.now() - 1000, on: true } });
-  R.spIlerle();
-  R.spIlerle();
+  R.drawProgress();
+  R.drawProgress();
   window.setTimeout = st;
   esit('track end: one extra poll', n, 1);
 }

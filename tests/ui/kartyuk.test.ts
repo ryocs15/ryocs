@@ -10,7 +10,7 @@ dogru(
   'default: something fills the space',
   [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('buyur')),
 );
-R.ayarAc();
+R.openSettings();
 await bek(80);
 q('#aKartYuk [data-v="icerik"]').click();
 await bek(80);
@@ -31,7 +31,7 @@ dogru(
     .every((r: any) => r === 'max-content'),
 );
 // a long news list stops at half the window
-R.kartAc('haber', true);
+R.setCardOpen('haber', true);
 R.newsByCategory[R.newsCategory()] = [...Array(30)].map((_, i) => ({
   b: 'Haber ' + i,
   l: 'https://x/' + i,
@@ -49,7 +49,7 @@ await bek(30);
 dogru('kartMin kept', q('[data-kart=odak]').getBoundingClientRect().height >= 419);
 // back to filling
 delete R.S.ayar.kartMin;
-R.ayarAc();
+R.openSettings();
 await bek(80);
 q('#aKartYuk [data-v=""]').click();
 await bek(80);

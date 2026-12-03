@@ -5,7 +5,7 @@ let cevap: any = null;
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) =>
   p === '/api/system' ? { json: async () => ({ status: 'ok', data: cevap }) } : f0(p, a);
-R.kartAc('sistem', true);
+R.setCardOpen('sistem', true);
 await bek(100);
 const G = 2 ** 30;
 cevap = {

@@ -39,7 +39,7 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 const begen = () => q('#sp .spBegen')?.getAttribute('aria-pressed'),
   sor = (c: any) => istek.filter(([p]: any) => p === '/api/spotify/' + c);
 yanit.liked = { status: 'ok', data: [true] };
-R.set({ spMesgul: false });
+R.set({ spBusy: false });
 await R.spotify('');
 await bek(50);
 esit(

@@ -9,13 +9,13 @@ import { subtaskMenu } from './subtasks';
 import { noteMenu } from './notes';
 import { appMenu } from './apps';
 import { linkMenu } from './links';
-import { odakMenu } from './focus';
-import { spDurum, spMenu } from './spotify';
+import { focusMenu } from './focus';
+import { spState, spMenu } from './spotify';
 import { drawNews, newsMenu, savedNewsWindow, newsOfRow, markAllRead } from './news';
 import { rateAlarmMenu } from './currency';
 import { applyScreenTime, hiddenAppItems, screenTimeMenu, askTotalLimit, saveTotalLimit } from './screentime';
 import { clipList, clipboardMenu } from './clipboard';
-import { mailHesapMenu, mailMenu, mailV } from './mail';
+import { mailAccountMenu, mailMenu, mailData } from './mail';
 
 // wiring, run once by main.ts at startup
 export function initContextmenu() {
@@ -27,7 +27,7 @@ export function initContextmenu() {
     const om = (e.target as Element).closest<HTMLElement>('.odak');
     if (om) {
       const r = om.getBoundingClientRect();
-      return odakMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
+      return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
     const sk = (e.target as Element).closest<HTMLElement>('[data-kart=saat]');
     if (sk) {
@@ -47,17 +47,17 @@ export function initContextmenu() {
       return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
     }
     const sp = (e.target as Element).closest<HTMLElement>('#sp');
-    if (sp && spDurum) {
+    if (sp && spState) {
       const r = sp.getBoundingClientRect();
       return spMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
     const mh = (e.target as Element).closest<HTMLElement>('#mail [data-mh]');
     if (mh?.dataset.mh) {
       const r = mh.getBoundingClientRect();
-      return mailHesapMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
+      return mailAccountMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
     }
     const mb = (e.target as Element).closest<HTMLElement>('#mail [data-m]'),
-      mm = mb && mailV?.list[+mb.dataset.m!];
+      mm = mb && mailData?.list[+mb.dataset.m!];
     if (mm) {
       const r = mb.getBoundingClientRect();
       return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mm);

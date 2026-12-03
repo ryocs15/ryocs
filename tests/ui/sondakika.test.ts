@@ -33,7 +33,7 @@ try {
 R.S.ayar.haberKat = 'sondakika';
 R.S.ayar.haberGizli = [];
 R.S.ayar.haberKelime = '';
-R.kartAc('haber', true);
+R.setCardOpen('haber', true);
 await bek(50);
 await R.loadNews(true);
 await bek(30);
@@ -70,14 +70,14 @@ await bek(30);
 esit('seen: dot gone on the next refresh', nokta(), []);
 
 // while the window is hidden new stories keep their dot until you have looked
-R.set({ gorunmez: true });
+R.set({ windowHidden: true });
 akis = [
   ...akis,
   { k: 'Habertürk', x: rss([['Meteoroloji fırtına uyarısı yaptı', 'https://haberturk/1', dk(0.5).toUTCString()]]) },
 ];
 await R.loadNews(true);
 await bek(30);
-R.set({ gorunmez: false });
+R.set({ windowHidden: false });
 R.trackSeen(R.newsCategory());
 R.drawNews();
 esit('came while hidden: still new', nokta(), ['Meteoroloji fırtına uyarısı yaptı']);

@@ -5,7 +5,7 @@ import { initMenu } from './menu';
 import { initDialog } from './dialog';
 import { initProfile } from './profile';
 import { initClock, tick } from './clock';
-import { gizlendi, gizliMi, initVisibility, kapandi } from './visibility';
+import { hiddenChanged, isHidden, initVisibility, windowClosed } from './visibility';
 import { ileriAl, setUstSon } from './topbar';
 import { initCalendar, takvim } from './calendar';
 import { loadWeather, initWeather } from './weather';
@@ -25,13 +25,13 @@ import { connectService, initSetup, setupService } from './setup';
 import { initFocus } from './focus';
 import { initEventstyles } from './eventstyles';
 import { initEventdialog } from './eventdialog';
-import { initSpotify, spIstekT, spPos, spotify } from './spotify';
+import { initSpotify, spAskedAt, spPos, spotify } from './spotify';
 import { loadNews, initNews } from './news';
 import { initCurrency, loadRates } from './currency';
 import { drawSystem } from './system';
 import { pollScreenTime } from './screentime';
 import { initClipboard, pollClipboard } from './clipboard';
-import { initMail, mail } from './mail';
+import { initMail, loadMail } from './mail';
 import { initPresets } from './presets';
 import { initSync } from './sync';
 import { initSlider } from './slider';
@@ -43,8 +43,16 @@ import { checkUpdateDaily, initUpdate } from './update';
 import { setters } from './test';
 import * as all from './all';
 // Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published before the init
-// steps (the imported modules have already run), so a failing step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
-publish({ gizlendi, kapandi, windowState, connectService, refreshAll, setupService, kaydetSimdi: () => saveNow() });
+// steps (the imported modules have already run), so a failing step cannot keep windowClosed/saveNow off window (data would not be saved on close); the arrow defers the const.
+publish({
+  hiddenChanged,
+  windowClosed,
+  windowState,
+  connectService,
+  refreshAll,
+  setupService,
+  saveNow: () => saveNow(),
+});
 // Translate the page's static text once; the title bar was done before it was painted (splash.ts). Dynamic text uses L().
 if (LANG !== 'en')
   for (const e of document.body.children) if (!e.matches('#baslik, #acilis, script')) translateStatic(e);
@@ -101,12 +109,12 @@ setInterval(() => {
 }, 3e4);
 setInterval(drawSystem, 3000);
 setInterval(pollScreenTime, 6e4);
-setInterval(() => (!gizliMi() || setting('mailBildir') !== false) && mail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
+setInterval(() => (!isHidden() || setting('mailBildir') !== false) && loadMail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
 setInterval(pollClipboard, 2000);
 setInterval(loadRates, 18e5);
-setInterval(() => gizliMi() || (!spPos?.on && Date.now() - spIstekT < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s
+setInterval(() => isHidden() || (!spPos?.on && Date.now() - spAskedAt < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s
 setInterval(loadWeather, 9e5);
-setInterval(() => gizliMi() || loadNews(), 18e4);
+setInterval(() => isHidden() || loadNews(), 18e4);
 setInterval(() => {
   takvim(true);
   ileriAl();

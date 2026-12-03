@@ -2,27 +2,27 @@
 // 1.1.5: the moving background pauses after 5 minutes without input and resumes on the next input or when the window is shown
 const { esit } = RT;
 const uyku = () => document.documentElement.classList.contains('uyku');
-R.set({ gorunmez: false });
-R.set({ bosta: false });
-R.set({ sonGirdi: Date.now() });
-R.bostaDenetle();
-esit('active: not idle', R.bosta, false);
-R.set({ sonGirdi: Date.now() - R.BOSTA_MS - 1000 });
-R.bostaDenetle();
-esit('5 min without input: idle and paused', [R.bosta, uyku()], [true, true]);
+R.set({ windowHidden: false });
+R.set({ idle: false });
+R.set({ lastInput: Date.now() });
+R.checkIdle();
+esit('active: not idle', R.idle, false);
+R.set({ lastInput: Date.now() - R.IDLE_MS - 1000 });
+R.checkIdle();
+esit('5 min without input: idle and paused', [R.idle, uyku()], [true, true]);
 dispatchEvent(new PointerEvent('pointermove'));
-esit('mouse moves: awake', R.bosta, false);
-R.set({ sonGirdi: Date.now() - R.BOSTA_MS - 1000 });
-R.bostaDenetle();
+esit('mouse moves: awake', R.idle, false);
+R.set({ lastInput: Date.now() - R.IDLE_MS - 1000 });
+R.checkIdle();
 dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
-esit('key press: awake', R.bosta, false);
-R.set({ sonGirdi: Date.now() - R.BOSTA_MS - 1000 });
-R.set({ gorunmez: true });
-R.bostaDenetle();
-esit('in the tray: not counted as idle (already paused)', R.bosta, false);
-R.gizlendi(false);
+esit('key press: awake', R.idle, false);
+R.set({ lastInput: Date.now() - R.IDLE_MS - 1000 });
+R.set({ windowHidden: true });
+R.checkIdle();
+esit('in the tray: not counted as idle (already paused)', R.idle, false);
+R.hiddenChanged(false);
 esit(
   'shown again: the idle clock restarts',
-  [R.gorunmez, R.bosta, Date.now() - R.sonGirdi < 1000],
+  [R.windowHidden, R.idle, Date.now() - R.lastInput < 1000],
   [false, false, true],
 );

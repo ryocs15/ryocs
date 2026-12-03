@@ -1,7 +1,7 @@
 import { $, ICONS, K, SVG, api, notify, esc, dayStr, toast } from './core';
 import { pencere } from './dialog';
 import { setting, S, save } from './state';
-import { haftaOzet, pztGun } from './summary';
+import { showWeek, mondayOf } from './summary';
 import { COLUMNS, cardName } from './layout';
 // diagnosis for "animations stutter": frames per second as is and with the moving background hidden, and what draws them (GPU or software)
 export const countFrames = (ms: number) =>
@@ -80,7 +80,7 @@ export function measureLayout() {
 }
 export function notifyWeek(n = new Date()) {
   if (!S || setting('haftaOzet') === false) return;
-  let end: Date = pztGun(n);
+  let end: Date = mondayOf(n);
   end.setDate(end.getDate() + 6);
   end.setHours(20, 0, 0, 0); // this week's Sunday 20:00
   if (end > n) end.setDate(end.getDate() - 7); // the last one that has passed
@@ -90,7 +90,7 @@ export function notifyWeek(n = new Date()) {
   S.haftaOzet = k;
   save();
   if (first || (n as unknown as number) - (end as unknown as number) > 28 * 36e5) return; // first run of this version, or too late: no notification about an old week
-  const start = pztGun(end);
+  const start = mondayOf(end);
   notify(L('Your weekly summary is ready'), L('You can also open it with Ctrl+F → "summary".'));
-  toast(L('Your weekly summary is ready'), L('Open'), () => haftaOzet(start, true));
+  toast(L('Your weekly summary is ready'), L('Open'), () => showWeek(start, true));
 }

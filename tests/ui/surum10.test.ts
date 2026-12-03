@@ -25,7 +25,7 @@ dogru(
     (i) => getComputedStyle(i).animationName === 'lav' && parseFloat(getComputedStyle(i).top) > innerHeight * 0.5,
   ),
 );
-R.ayarAc();
+R.openSettings();
 await bek(200);
 dogru(
   'new themes in the picker',

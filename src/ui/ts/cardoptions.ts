@@ -1,6 +1,6 @@
 import { setting } from './state';
-// clock face styles: the clock card setting and menu (kept with KART_AYAR, which reads it while loading)
-export const SAAT_MOD: Record<string, string> = {
+// clock face styles: the clock card setting and menu (kept with CARD_OPTIONS, which reads it while loading)
+export const CLOCK_MODELS: Record<string, string> = {
   sade: L('Plain'),
   cizgi: L('Minute ticks'),
   nokta: L('Dots'),
@@ -20,7 +20,7 @@ export const SAAT_MOD: Record<string, string> = {
   gumus: L('Silver'),
 };
 // second clock time zones: the clock card setting and the top panel
-export const SAAT2: Record<string, string> = {
+export const SECOND_CLOCKS: Record<string, string> = {
   '': L('Off'),
   'America/Los_Angeles': 'Los Angeles',
   'America/Denver': 'Denver',
@@ -62,7 +62,7 @@ export const SAAT2: Record<string, string> = {
 // Card settings: each card has its own dialog (right-click empty space on the card, or Settings → Cards).
 // ayar: [key (S.ayar), name, type, options, default]; gizle: [id, name, selector] — a turned-off part is hidden (S.ayar.kartGizle[card]).
 // Those without a selector (note list, large cover) are turned off by fitExtra not adding the class.
-export const KART_AD: Record<string, string> = {
+export const CARD_NAMES: Record<string, string> = {
   saat: L('Clock'),
   takvim: L('Calendar'),
   uygulamalar: L('Apps'),
@@ -78,8 +78,8 @@ export const KART_AD: Record<string, string> = {
   pano: L('Clipboard history'),
   mail: 'Mail',
 };
-export const BOYUT = { kucuk: L('Small'), '': L('Medium'), buyuk: L('Large') };
-export const HKAT: Record<string, string> =
+export const SIZES = { kucuk: L('Small'), '': L('Medium'), buyuk: L('Large') };
+export const NEWS_CATEGORIES: Record<string, string> =
   LANG === 'tr'
     ? {
         sondakika: L('Breaking news'),
@@ -116,7 +116,7 @@ export const HKAT: Record<string, string> =
             en_sport: 'Sport',
           }; // English: BBC News RSS // sondakika: TRT Haber RSS, the others Bundle (same as the Rust allow list)
 // Public holidays: Google's holiday calendar of a country (S.ayar.tatil: a key below or 'yok'; missing: by the system's region)
-export const TATIL_YER: Record<string, string> = {
+export const HOLIDAY_PLACES: Record<string, string> = {
   turkish: L('Turkey'),
   usa: L('United States'),
   uk: L('United Kingdom'),
@@ -135,7 +135,7 @@ export const TATIL_YER: Record<string, string> = {
   japanese: L('Japan'),
   brazilian: L('Brazil'),
 };
-export const OTO_TATIL =
+export const AUTO_HOLIDAY =
   {
     TR: 'turkish',
     US: 'usa',
@@ -155,12 +155,12 @@ export const OTO_TATIL =
     JP: 'japanese',
     BR: 'brazilian',
   }[REGION] || (LANG === 'tr' ? 'turkish' : 'usa');
-export const tatilId = () => {
-  const v = TATIL_YER[setting('tatil') as string]
+export const holidayId = () => {
+  const v = HOLIDAY_PLACES[setting('tatil') as string]
     ? (setting('tatil') as string)
     : setting('tatil') === 'yok'
       ? 'none'
-      : OTO_TATIL;
+      : AUTO_HOLIDAY;
   return v === 'none'
     ? 'none'
     : (({ turkish: 'tr', polish: 'pl', spain: 'es' } as Record<string, string>)[v] === LANG ? LANG + '.' : 'en.') +
@@ -168,8 +168,8 @@ export const tatilId = () => {
         '#holiday@group.v.calendar.google.com';
 };
 // Currency card defaults come from the Windows country, not the language. shortcut: countries not listed here default to USD; the user can type any code.
-export const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
-export const TABAN0 = EURO.includes(REGION)
+export const EURO_COUNTRIES = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
+export const DEFAULT_HOME = EURO_COUNTRIES.includes(REGION)
   ? 'EUR'
   : {
       TR: 'TRY',
@@ -219,23 +219,23 @@ export const TABAN0 = EURO.includes(REGION)
       VN: 'VND',
       PK: 'PKR',
     }[REGION] || 'USD';
-export const ONS0 = ['US', 'GB', 'CA', 'AU'].includes(REGION) ? 'ons' : 'gram';
-export const kurTaban = () => {
+export const DEFAULT_GOLD_UNIT = ['US', 'GB', 'CA', 'AU'].includes(REGION) ? 'ons' : 'gram';
+export const homeCurrency = () => {
   const b = String(setting('kurTaban') ?? '')
     .trim()
     .toUpperCase();
-  return /^[A-Z]{3}$/.test(b) ? b : TABAN0;
+  return /^[A-Z]{3}$/.test(b) ? b : DEFAULT_HOME;
 };
-export const kurVarsListe = (b: string) =>
+export const defaultCodes = (b: string) =>
   b === 'TRY' ? ['USD', 'EUR'] : ['USD', 'EUR', 'GBP'].filter((c) => c !== b).slice(0, 2);
 export type CardSetting = [key: string, label: string, kind: string, options?: any, def?: any]; // why: options are a value map, a number range or unused, by kind
-export const KART_AYAR: Record<string, { ayar: CardSetting[]; gizle: [string, string, (string | null)?][] }> = {
+export const CARD_OPTIONS: Record<string, { ayar: CardSetting[]; gizle: [string, string, (string | null)?][] }> = {
   saat: {
     ayar: [
-      ['saatModel', L('Clock style'), 'sec', SAAT_MOD, 'sade'],
+      ['saatModel', L('Clock style'), 'sec', CLOCK_MODELS, 'sade'],
       ['saatBicim', L('Time format'), 'seg', { '': L('Auto'), h24: L('24 h'), h12: L('12 h') }, ''],
       ['saniye', L('Second hand'), 'sw', 0, true],
-      ['saat2', L('Second clock'), 'sec', SAAT2, ''],
+      ['saat2', L('Second clock'), 'sec', SECOND_CLOCKS, ''],
     ],
     gizle: [
       ['alt', L('Countdown and sun times'), '.saatalt'],
@@ -245,7 +245,7 @@ export const KART_AYAR: Record<string, { ayar: CardSetting[]; gizle: [string, st
   takvim: {
     ayar: [
       ['haftaBasi', L('Week starts on'), 'seg', { '': L('Auto'), pzt: L('Monday'), paz: L('Sunday') }, ''],
-      ['tatil', L('Public holidays'), 'sec', { '': L('Auto'), yok: L('Off@holidays'), ...TATIL_YER }, ''],
+      ['tatil', L('Public holidays'), 'sec', { '': L('Auto'), yok: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
       ['gorunum', L('Opening view'), 'seg', { ay: L('Month'), hafta: L('Week') }, 'ay'],
       ['etk', L('Notify before events'), 'sw', 0, true],
       ['etkDk', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
@@ -257,7 +257,7 @@ export const KART_AYAR: Record<string, { ayar: CardSetting[]; gizle: [string, st
     ],
   },
   uygulamalar: {
-    ayar: [['uygBoyut', L('Icon size'), 'seg', BOYUT, '']],
+    ayar: [['uygBoyut', L('Icon size'), 'seg', SIZES, '']],
     gizle: [
       ['ara', L('Search box (when the card is large)'), '#uygAra'],
       ['son', L('Recently opened'), '.uygBol>div:first-child'],
@@ -269,7 +269,7 @@ export const KART_AYAR: Record<string, { ayar: CardSetting[]; gizle: [string, st
     gizle: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#gorevEk']],
   },
   notlar: {
-    ayar: [['notYazi', L('Font size'), 'seg', BOYUT, '']],
+    ayar: [['notYazi', L('Font size'), 'seg', SIZES, '']],
     gizle: [
       ['liste', L('Note list on wide card'), null],
       ['ek', L('Word and character count'), '#notEk'],
@@ -293,16 +293,16 @@ export const KART_AYAR: Record<string, { ayar: CardSetting[]; gizle: [string, st
   },
   haber: {
     ayar: [
-      ['haberKat', L('Category'), 'seg', HKAT, 'gundem'],
+      ['haberKat', L('Category'), 'seg', NEWS_CATEGORIES, 'gundem'],
       ['haberKelime', L('Words to hide (comma separated)'), 'metin', 0, ''],
     ],
     gizle: [
       ['kat', L('Category buttons'), '#hKat'],
       ['logo', L('Source logos'), '.hbLogo'],
       ['gorsel', L('News images (wide card)'), '.hbGorsel'],
-      ...Object.entries(HKAT).map(([v, ad]): [string, string, string] => [
+      ...Object.entries(NEWS_CATEGORIES).map(([v, name]): [string, string, string] => [
         'k' + v,
-        Lf('{0} tab', ad),
+        Lf('{0} tab', name),
         `#hKat [data-v=${v}]`,
       ]),
     ],
@@ -317,16 +317,16 @@ export const KART_AYAR: Record<string, { ayar: CardSetting[]; gizle: [string, st
   },
   kur: {
     ayar: [
-      ['kurTaban', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'metin', 0, TABAN0],
+      ['kurTaban', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'metin', 0, DEFAULT_HOME],
       [
         'kurListe',
         L('Currencies to show (ISO codes, comma separated; up to 10)'),
         'metin',
         0,
-        kurVarsListe(TABAN0).join(', '),
+        defaultCodes(DEFAULT_HOME).join(', '),
       ],
       ['kurTur', L('Rate type (TRY only, TCMB)'), 'seg', { '': L('Selling'), al: L('Buying'), ef: L('Banknote') }, ''],
-      ['altinBirim', L('Gold and silver unit'), 'seg', { gram: 'Gram', ons: L('Ounce') }, ONS0],
+      ['altinBirim', L('Gold and silver unit'), 'seg', { gram: 'Gram', ons: L('Ounce') }, DEFAULT_GOLD_UNIT],
       ['gumus', L('Silver row'), 'sw', 0, false],
       ['kurDegisim', L('Change since the previous day'), 'sw', 0, true],
     ],

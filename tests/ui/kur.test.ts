@@ -43,7 +43,7 @@ dogru(
   satir()[1].includes('₺124.725,04') && satir()[2].startsWith('Gümüş') && satir()[2].includes('₺1.604,00'),
 );
 // the card settings window lists the new settings
-R.kartAyar('kur');
+R.cardSettings('kur');
 dogru(
   'settings window',
   ['kurListe', 'kurTur', 'altinBirim', 'gumus', 'kurDegisim'].every((k) => q(`.ic [data-a="${k}"]`)) &&

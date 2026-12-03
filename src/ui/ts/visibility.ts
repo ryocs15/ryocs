@@ -11,41 +11,41 @@ import { spotify } from './spotify';
 import { loadNews, drawNews, newsCategory, trackSeen } from './news';
 import { drawSystem } from './system';
 import { pollClipboard } from './clipboard';
-import { mail } from './mail';
+import { loadMail } from './mail';
 import { setters } from './test';
 import type { DialogEl } from './types';
-// Hidden window (in the tray, set by Rust through gizlendi(), or minimized): reminders, timers and the focus round keep running,
+// Hidden window (in the tray, set by Rust through hiddenChanged(), or minimized): reminders, timers and the focus round keep running,
 // but nothing is redrawn every second and Spotify / news / mail / system / clipboard are not polled.
-export let gorunmez = false;
-export const gizliMi = () => gorunmez || document.hidden;
+export let windowHidden = false;
+export const isHidden = () => windowHidden || document.hidden;
 // Idle: no mouse or keyboard input for 5 minutes also pauses the moving background and the Spotify bars (the next input resumes them)
-export const BOSTA_MS = 3e5;
-export let sonGirdi = Date.now(),
-  bosta = false;
-export const uykuYaz = () => K.classList.toggle('uyku', gorunmez || bosta || !document.hasFocus());
-export const girdi = () => {
-  sonGirdi = Date.now();
-  if (bosta) {
-    bosta = false;
-    uykuYaz();
+export const IDLE_MS = 3e5;
+export let lastInput = Date.now(),
+  idle = false;
+export const updateSleep = () => K.classList.toggle('uyku', windowHidden || idle || !document.hasFocus());
+export const onInput = () => {
+  lastInput = Date.now();
+  if (idle) {
+    idle = false;
+    updateSleep();
   }
 };
-export const bostaDenetle = () => {
-  const b = !gorunmez && Date.now() - sonGirdi >= BOSTA_MS;
-  if (b !== bosta) {
-    bosta = b;
-    uykuYaz();
+export const checkIdle = () => {
+  const b = !windowHidden && Date.now() - lastInput >= IDLE_MS;
+  if (b !== idle) {
+    idle = b;
+    updateSleep();
   }
 };
-export function gizlendi(g: boolean) {
-  gorunmez = g;
-  if (g) refreshBackground();
-  if (!g) {
-    sonGirdi = Date.now();
-    bosta = false;
+export function hiddenChanged(hidden: boolean) {
+  windowHidden = hidden;
+  if (hidden) refreshBackground();
+  if (!hidden) {
+    lastInput = Date.now();
+    idle = false;
   }
-  uykuYaz();
-  if (!g && S) {
+  updateSleep();
+  if (!hidden && S) {
     setUstSon('');
     setSonDk(-1);
     tick();
@@ -56,15 +56,15 @@ export function gizlendi(g: boolean) {
     drawNews();
     spotify();
     loadNews();
-    mail();
+    loadMail();
     drawSystem();
     pollClipboard();
   }
 }
 // Rust calls this when the window is closed (hidden to the tray)
-export function kapandi() {
-  gorunmez = true;
-  uykuYaz();
+export function windowClosed() {
+  windowHidden = true;
+  updateSleep();
   refreshBackground();
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) kapat(d);
   if (S && !setting('tepsiBilgi')) {
@@ -82,15 +82,15 @@ export function kapandi() {
 // wiring, run once by main.ts at startup
 export function initVisibility() {
   for (const o of ['pointermove', 'pointerdown', 'keydown', 'wheel'])
-    addEventListener(o, girdi, { passive: true, capture: true });
-  setInterval(bostaDenetle, 3e4);
-  addEventListener('blur', uykuYaz);
-  addEventListener('focus', girdi);
-  addEventListener('focus', uykuYaz);
+    addEventListener(o, onInput, { passive: true, capture: true });
+  setInterval(checkIdle, 3e4);
+  addEventListener('blur', updateSleep);
+  addEventListener('focus', onInput);
+  addEventListener('focus', updateSleep);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  bosta: (v: boolean) => (bosta = v),
-  gorunmez: (v: boolean) => (gorunmez = v),
-  sonGirdi: (v: number) => (sonGirdi = v),
+  idle: (v: boolean) => (idle = v),
+  windowHidden: (v: boolean) => (windowHidden = v),
+  lastInput: (v: number) => (lastInput = v),
 });

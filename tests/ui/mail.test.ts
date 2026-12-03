@@ -25,17 +25,17 @@ const f0 = window.fetch;
 };
 
 // a card added after a save existed starts closed
-esit('new card starts closed', [R.kartAcik('mail'), R.S.ayar.kartBilinen?.includes('mail')], [false, true]);
-R.kartAc('mail', true);
+esit('new card starts closed', [R.cardOpen('mail'), R.S.ayar.kartBilinen?.includes('mail')], [false, true]);
+R.setCardOpen('mail', true);
 await bek(100);
 dogru('missing permission', q('#mail').textContent.startsWith('Update the Google permission for Gmail'));
 cevap = {
   status: '403: { "error": { "message": "Gmail API has not been used in project 1 before or it is disabled." } }',
 };
-await R.mail(true);
+await R.loadMail(true);
 dogru('API turned off', q('#mail').textContent.startsWith('The Gmail API is turned off'));
 cevap = { status: 'not_connected' };
-await R.mail(true);
+await R.loadMail(true);
 dogru('not connected', q('#mail').textContent.startsWith('Google connection is missing or has expired.'));
 
 cevap = {
@@ -56,7 +56,7 @@ cevap = {
     ],
   },
 };
-await R.mail(true);
+await R.loadMail(true);
 esit(
   'list',
   [...q('#mail').querySelectorAll('.hb')].map((b) => b.textContent),
@@ -81,24 +81,24 @@ acilan = null;
 q('#mail .hb:nth-child(2)').click();
 esit('bad thread id is not opened', [acilan, okundu.length], [null, 1]);
 okCevap = { status: 'no_permission' };
-R.mailMenu(10, 10, R.mailV.list[1]);
+R.mailMenu(10, 10, R.mailData.list[1]);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Mark as read').click();
 await bek(50);
 esit(
   'menu: no permission puts it back',
   [
     okundu.at(-1),
-    R.mailV.list[1].unread,
+    R.mailData.list[1].unread,
     q('#mailSay').textContent,
     q('#tost').textContent.startsWith('Update the Google permission'),
   ],
   ['b2', true, '41', true],
 );
 okCevap = { status: 'ok' };
-R.mailMenu(10, 10, R.mailV.list[1]);
+R.mailMenu(10, 10, R.mailData.list[1]);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Mark as read').click();
 await bek(50);
-esit('menu: marked read', [R.mailV.list[1].unread, q('#mailSay').textContent], [false, '40']);
+esit('menu: marked read', [R.mailData.list[1].unread, q('#mailSay').textContent], [false, '40']);
 cevap = {
   status: 'ok',
   data: {
@@ -110,10 +110,10 @@ cevap = {
     ],
   },
 };
-await R.mail(true);
+await R.loadMail(true);
 esit(
   'older refresh: marked mails stay read',
-  [R.mailV.list.map((m: any) => m.unread), q('#mailSay').textContent],
+  [R.mailData.list.map((m: any) => m.unread), q('#mailSay').textContent],
   [[false, false, false], '40'],
 );
 cevap = {
@@ -127,12 +127,12 @@ cevap = {
     ],
   },
 };
-await R.mail(true);
+await R.loadMail(true);
 cevap.data.unread = 41;
 cevap.data.list[0].unread = true;
-await R.mail(true);
-esit('made unread again in Gmail: bold again', [R.mailV.list[0].unread, q('#mailSay').textContent], [true, '41']);
-R.mailMenu(10, 10, R.mailV.list[2]);
+await R.loadMail(true);
+esit('made unread again in Gmail: bold again', [R.mailData.list[0].unread, q('#mailSay').textContent], [true, '41']);
+R.mailMenu(10, 10, R.mailData.list[2]);
 esit(
   'read mail: unread and archive offered',
   [...q('#menu').querySelectorAll('button')].map((b) => b.textContent),
@@ -140,14 +140,14 @@ esit(
 );
 q('#menu').hidePopover?.();
 cevap = { status: 'İnternete bağlanılamadı' };
-await R.mail(true);
+await R.loadMail(true);
 esit(
   'error keeps the last list',
   [q('#mail').querySelectorAll('.hb').length, q('#mailAlt').textContent.endsWith(' · could not refresh')],
   [3, true],
 );
 cevap = { status: 'ok', data: { unread: 0, list: [] } };
-await R.mail(true);
+await R.loadMail(true);
 esit('empty inbox', [q('#mail').textContent, q('#mailSay').textContent], ['The inbox is empty.', '']);
 
 // layout backups

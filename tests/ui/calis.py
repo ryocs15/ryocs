@@ -73,7 +73,7 @@ def published_names():
     """Functions called from outside the bundle: by Rust (src/main.rs evaluate_script) and by inline on…="f(…)" handlers in the sources."""
     k = ''.join(open(f, encoding='utf-8').read() for f in [os.path.join(KOK, 'src', 'ui', 'index.html')]
                 + glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
-    return sorted({'gizlendi', 'kapandi', 'kaydetSimdi', 'windowState'} | set(re.findall(r'\bon\w+="(\w+)\(', k)))
+    return sorted({'hiddenChanged', 'windowClosed', 'saveNow', 'windowState'} | set(re.findall(r'\bon\w+="(\w+)\(', k)))
 
 
 def sayfa(test, dil):

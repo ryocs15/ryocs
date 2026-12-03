@@ -1,5 +1,5 @@
 import { $, K, toast } from './core';
-import { KART_AD } from './cardoptions';
+import { CARD_NAMES } from './cardoptions';
 import { fitExtra } from './extras';
 import { setting, S, save } from './state';
 import { withSlide, cardDrag } from './drag';
@@ -71,13 +71,17 @@ export function changeCardSize(k: string, factor: number) {
     if (!Object.keys(mins).length) delete S.ayar.kartMin;
   });
   save();
-  toast(KART_AD[k] + (factor ? (factor > 1 ? L(' enlarged') : L(' shrunk')) : L(' at default size')), L('Undo'), () => {
-    const [b, m] = old;
-    b === null ? delete S.ayar.kartBoy?.[k] : ((S.ayar.kartBoy ??= {})[k] = b);
-    m === null ? delete S.ayar.kartMin?.[k] : ((S.ayar.kartMin ??= {})[k] = m);
-    withSlide(sizeCards);
-    save();
-  });
+  toast(
+    CARD_NAMES[k] + (factor ? (factor > 1 ? L(' enlarged') : L(' shrunk')) : L(' at default size')),
+    L('Undo'),
+    () => {
+      const [b, m] = old;
+      b === null ? delete S.ayar.kartBoy?.[k] : ((S.ayar.kartBoy ??= {})[k] = b);
+      m === null ? delete S.ayar.kartMin?.[k] : ((S.ayar.kartMin ??= {})[k] = m);
+      withSlide(sizeCards);
+      save();
+    },
+  );
 }
 // Two cards side by side in the middle column: S.ayar.yanOran["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
 export const pairName = (s: HTMLElement[]) => s.map(cardName).join('|');

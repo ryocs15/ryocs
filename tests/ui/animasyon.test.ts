@@ -5,7 +5,7 @@ const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.K.dataset.anim = '';
 // news: first drawing still, then only the new story
-R.kartAc('haber', true);
+R.setCardOpen('haber', true);
 const k = R.newsCategory();
 R.lastRows.delete('haber:' + k);
 R.newsByCategory[k] = [

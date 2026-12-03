@@ -10,10 +10,10 @@ const f0 = window.fetch;
   }
   return f0(p, a);
 };
-R.kartAc('mail', true);
-await R.mail(true);
+R.setCardOpen('mail', true);
+await R.loadMail(true);
 esit('default 15', istek.at(-1), '/api/mail?n=15');
-R.kartAyar('mail');
+R.cardSettings('mail');
 const x = document.querySelector('dialog[open] input[data-a=mailSayi]');
 dogru('setting shown', !!x);
 esit('shows the default', x.value, '15');

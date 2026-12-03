@@ -1,11 +1,11 @@
 import { $, OFFLINE, offlineHtml, api, notify, esc, dayStr, retryButton, toast } from './core';
 import { showMenu } from './menu';
 import { sor } from './dialog';
-import { ONS0, kurTaban, kurVarsListe } from './cardoptions';
+import { DEFAULT_GOLD_UNIT, homeCurrency, defaultCodes } from './cardoptions';
 import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { timeAgo } from './apps';
-import { kartAcik } from './cards';
+import { cardOpen } from './cards';
 import { setters } from './test';
 // Currency and gold: USD/EUR from the TCMB daily rate (renewed at 15:30 on working days; on weekends the last working day),
 // gram gold is computed from the gold-api.com ounce price (ounce × dollar ÷ 31.1035). The last successful data is in localStorage.
@@ -78,11 +78,11 @@ export const parseEcb = (xml: string, ounce: number, silver: number, world: unkn
     : null;
 };
 // TRY as home currency: TCMB (buying / selling / banknote). Any other: ECB + world rates, value of X in home B = (B per EUR) / (X per EUR).
-export const homeIsTRY = () => kurTaban() === 'TRY',
+export const homeIsTRY = () => homeCurrency() === 'TRY',
   ratesUsable = (v: Rates | null) => !!v && !v.ecb === homeIsTRY(); // cached rates of the other source wait for a new fetch
 // codes typed in the card settings: three letters, no repeats, at most 10, not the home currency
 export const rateCodes = () => {
-  const b = kurTaban(),
+  const b = homeCurrency(),
     l = [
       ...new Set(
         String(setting('kurListe') ?? '')
@@ -91,14 +91,14 @@ export const rateCodes = () => {
           .filter((x) => x.length === 3 && x !== b),
       ),
     ].slice(0, 10);
-  return l.length ? l : kurVarsListe(b);
+  return l.length ? l : defaultCodes(b);
 };
 export async function loadRates(force?: boolean) {
-  if (!S || !kartAcik('kur')) return;
+  if (!S || !cardOpen('kur')) return;
   drawRates();
   if (!force && ratesUsable(rates) && Date.now() - rates!.t < 18e5) return; // 30 dk
   // world rates are needed if a code (or the home currency) was not in the bank's own feed last time, or nothing was fetched yet
-  const b = kurTaban(),
+  const b = homeCurrency(),
     last = ratesUsable(rates) ? rates : null,
     cross = !last || [...rateCodes(), ...(homeIsTRY() ? [] : [b])].some((c) => !last.k[c] || last.w?.includes(c));
   const r = await api(
@@ -121,7 +121,7 @@ export async function loadRates(force?: boolean) {
     v.dun = rates && rates.tarih !== v.tarih ? rates.k : rates?.dun || null; // rates of the previous published day, for the change arrow
     v.mDun =
       rates && dayStr(new Date(rates.t)) !== dayStr(new Date())
-        ? { ons: rates.ons, ag: rates.ag, usd: usdRate(rates), b: kurTaban() }
+        ? { ons: rates.ons, ag: rates.ag, usd: usdRate(rates), b: homeCurrency() }
         : rates?.mDun || null; // gold / silver of an earlier day, in that day's home currency
     rates = v;
     try {
@@ -134,7 +134,7 @@ export async function loadRates(force?: boolean) {
 export let rateOf: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
 export const METALS: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
-  goldUnit = () => ((setting('altinBirim') || ONS0) === 'gram' ? 'gram' : 'ons');
+  goldUnit = () => ((setting('altinBirim') || DEFAULT_GOLD_UNIT) === 'gram' ? 'gram' : 'ons');
 export const rateAlarms = () =>
   Object.fromEntries(
     Object.entries(setting('kurAlarm') || {}).filter(
@@ -142,13 +142,13 @@ export const rateAlarms = () =>
         (a?.y === '<' || a?.y === '>') &&
         typeof a.v === 'number' &&
         a.v > 0 &&
-        a.b === kurTaban() &&
+        a.b === homeCurrency() &&
         (!METALS[c] || a.u === goldUnit()),
     ),
   );
 // home currency per dollar in a set of rates (TCMB: TL per USD; ECB: home per EUR ÷ USD per EUR)
 export const usdRate = (V: Rates | null) =>
-  !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[kurTaban()] > 0 && V.k.USD > 0 ? V.k[kurTaban()] / V.k.USD : 0;
+  !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[homeCurrency()] > 0 && V.k.USD > 0 ? V.k[homeCurrency()] / V.k.USD : 0;
 export const deleteRateAlarm = (c: string) => {
   const a = { ...setting('kurAlarm') };
   delete a[c];
@@ -163,7 +163,7 @@ export async function editRateAlarm(c: string) {
     `${METALS[c] ? METALS[c] + (goldUnit() === 'gram' ? L(' (gram)') : L(' (ounce)')) : c} ${L('alert')}`,
     [
       {
-        ad: (METALS[c] ? L('Target price') : L('Target rate')) + ` (${kurTaban()})`,
+        ad: (METALS[c] ? L('Target price') : L('Target rate')) + ` (${homeCurrency()})`,
         v: alarms[c]?.v ?? '',
         zorunlu: 1,
       },
@@ -181,7 +181,7 @@ export async function editRateAlarm(c: string) {
   if (h === current) return toast(L('The target must differ from the current rate'));
   S.ayar.kurAlarm = {
     ...setting('kurAlarm'),
-    [c]: { y: h >= current ? '>' : '<', v: h, b: kurTaban(), ...(METALS[c] ? { u: goldUnit() } : {}) },
+    [c]: { y: h >= current ? '>' : '<', v: h, b: homeCurrency(), ...(METALS[c] ? { u: goldUnit() } : {}) },
   };
   save();
   drawRates();
@@ -204,7 +204,7 @@ export function rateAlarmMenu(x: number, y: number, c: string) {
   ]);
 }
 export function drawRates() {
-  const B = kurTaban(),
+  const B = homeCurrency(),
     V = ratesUsable(rates) ? rates : null;
   if (!V)
     return setHtml(
@@ -222,7 +222,7 @@ export function drawRates() {
     return setHtml('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
   }
   const rateKind = fromTcmb ? setting('kurTur') || '' : '',
-    perGram = (setting('altinBirim') || ONS0) === 'gram',
+    perGram = (setting('altinBirim') || DEFAULT_GOLD_UNIT) === 'gram',
     name = new Intl.DisplayNames([LOC], { type: 'currency' }),
     missing = [];
   // value of one unit of code c in the home currency; 0 if missing
@@ -319,7 +319,7 @@ export function drawRates() {
 export let convertDirection = 0; // 0: currency → home, 1: home → currency
 export function drawConverter() {
   const el = $('#kurCev'),
-    B = kurTaban(),
+    B = homeCurrency(),
     codes = rateCodes().filter((c) => rateOf(c) > 0);
   const open = setting('kurCevir') === true,
     b = $('#kurCevB');

@@ -72,9 +72,9 @@ let ayar: any = {
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 delete R.S.ayar.mailHesap;
-R.kartAc('mail', true);
+R.setCardOpen('mail', true);
 await bek(100);
-await R.mail(true);
+await R.loadMail(true);
 const cipler = () => [...q('#mail').querySelectorAll('[data-mh]')].map((b) => b.textContent);
 const satir = () => [...q('#mail').querySelectorAll('.hb b')].map((b) => b.textContent);
 esit('chips with counts', cipler(), ['Tümü · 3', 'ben · 2', 'is · 1', 'eski !']);
@@ -97,7 +97,7 @@ q('#mail [data-mh=""]').click();
 esit('back to all', R.S.ayar.mailHesap, undefined);
 // new mail notification names the account
 cevap.data.list = [m('e', 'is@gmail.com', 'Yeni teklif', 0, true), ...cevap.data.list];
-await R.mail(true);
+await R.loadMail(true);
 await bek(30);
 esit('notification says the account', bildirim.at(-1)?.title, 'Yeni mail · is@gmail.com');
 // a newly added account: its unread inbox is remembered, not announced
@@ -108,11 +108,11 @@ cevap.data.list = [
   m('y2', 'yeni@gmail.com', 'Bir tane daha', 300, true),
 ];
 cevap.data.accounts = [...cevap.data.accounts, { email: 'yeni@gmail.com', unread: 2 }];
-await R.mail(true);
+await R.loadMail(true);
 await bek(30);
 esit('added account: no burst of notifications', bildirim.length, n0);
 // settings: the extra accounts are listed and can be removed
-R.ayarAc();
+R.openSettings();
 await bek(150);
 esit(
   'settings list',
@@ -158,7 +158,7 @@ cevap = {
     ],
   },
 };
-await R.mail(true);
+await R.loadMail(true);
 q('#mail [data-mh="ben@outlook.com"]').click();
 q('#mail .hb').click();
 await bek(30);
@@ -171,7 +171,7 @@ esit('Outlook action carries the account', islem.at(-1), {
 q('#mail .hb:nth-of-type(2)').click();
 await bek(30);
 esit('a strange link is not opened, Outlook on the web is', acilan, 'https://outlook.live.com/mail/');
-R.mailMenu(10, 10, R.mailV.list[0]);
+R.mailMenu(10, 10, R.mailData.list[0]);
 await bek(20);
 dogru(
   'menu says Outlook',
@@ -191,9 +191,9 @@ await bek(60);
 esit('colour saved', R.S.ayar.mailRenk, { 'ben@outlook.com': '#123abc' });
 dogru('chip uses it', q('#mail [data-mh="ben@outlook.com"] .mhN').style.getPropertyValue('--c') === '#123abc');
 R.S.ayar.mailRenk = { 'ben@outlook.com': 'red;background:url(x)' };
-R.mailCiz();
+R.drawMail();
 dogru('bad value ignored', !q('#mail').innerHTML.includes('url(x)'));
-R.mailRenkSifirla('ben@outlook.com');
+R.resetMailColor('ben@outlook.com');
 esit('default again', R.S.ayar.mailRenk, undefined);
 delete R.S.ayar.mailHesap;
 // Outlook setup: the guide opens with the redirect address to copy, a wrong ID is refused
@@ -222,6 +222,6 @@ cevap = {
   status: 'ok',
   data: { unread: 1, list: [{ id: 'z', subject: 'Tek', from: 'a@b', thread: 'zz', t: null, unread: true }] },
 };
-await R.mail(true);
+await R.loadMail(true);
 esit('single account: no chips', [cipler(), satir()], [[], ['Tek']]);
 (window as any).fetch = f0;

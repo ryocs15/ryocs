@@ -16,21 +16,21 @@ import {
 import { setting, S, searchText, save } from './state';
 import { drawTasks, revealTask, taskTab } from './tasks';
 import { drawNotes, selectNote } from './notes';
-import { haftaOzet } from './summary';
+import { showWeek } from './summary';
 import { measureFrames, measureLayout } from './diagnostics';
 import { letterColor, openApp, addApps } from './apps';
 import { openLink } from './links';
 import { themeTransition } from './theme';
-import { ayarAc } from './settings';
-import { O } from './focus';
+import { openSettings } from './settings';
+import { focusRound } from './focus';
 import { drawEventForm, addSpecialDay } from './eventdialog';
-import { yaziKaydir } from './marquee';
+import { startMarquee } from './marquee';
 import { refreshAll } from './load';
 
 // Search: searches everywhere as you type (apps, tasks, habits, notes, events, links, commands).
 // ↑/↓ select, Enter open, Esc close. The task and habit lists are still filtered as before.
 // Turkish- and accent-insensitive: "odev" finds "Ödev", "saglik" finds "Sağlık" (the mapping keeps the length, so the match position is used on the text as is)
-export const katla = (x: unknown) =>
+export const fold = (x: unknown) =>
   String(x ?? '')
     .toLocaleLowerCase(LOC)
     .replace(
@@ -64,9 +64,9 @@ export const katla = (x: unknown) =>
           }) as Record<string, string>
         )[c],
     );
-export let araL: AraHit[] = [],
-  araSec = 0;
-export const SIM: Record<string, string> = {
+export let searchHits: SearchHit[] = [],
+  searchIndex = 0;
+export const SEARCH_ICONS: Record<string, string> = {
   komut: 'M13 3 4 14h7l-1 7 9-11h-7z',
   gorev: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
   not: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z',
@@ -75,18 +75,19 @@ export const SIM: Record<string, string> = {
     'M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z',
   aliskanlik: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z',
 };
-export const simgeSvg = (t: string) => `<i class="si"><svg viewBox="0 0 24 24"><path d="${SIM[t]}"/></svg></i>`;
+export const searchIcon = (t: string) =>
+  `<i class="si"><svg viewBox="0 0 24 24"><path d="${SEARCH_ICONS[t]}"/></svg></i>`;
 // highlights the matching part; if it is inside the text, gives a short excerpt around it
-export function eslesmeIsaretle(m: string, q: string, kes?: number) {
+export function markMatch(m: string, q: string, cutAt?: number) {
   // search: the matching part is <mark> (not to be confused with the task's toggleTask(i))
   m = String(m ?? '');
-  const i = katla(m).indexOf(q);
-  if (i < 0) return esc(kes ? m.slice(0, kes) : m);
+  const i = fold(m).indexOf(q);
+  if (i < 0) return esc(cutAt ? m.slice(0, cutAt) : m);
   let a = 0,
     b = m.length;
-  if (kes && m.length > kes) {
-    a = Math.max(0, i - Math.floor(kes / 3));
-    b = Math.min(m.length, a + kes);
+  if (cutAt && m.length > cutAt) {
+    a = Math.max(0, i - Math.floor(cutAt / 3));
+    b = Math.min(m.length, a + cutAt);
   }
   return (
     (a ? '…' : '') +
@@ -98,8 +99,8 @@ export function eslesmeIsaretle(m: string, q: string, kes?: number) {
     (b < m.length ? '…' : '')
   );
 }
-export function komutlar(): [string, string, () => unknown][] {
-  const koyu = K.dataset.theme === 'dark';
+export function commands(): [string, string, () => unknown][] {
+  const dark = K.dataset.theme === 'dark';
   return [
     [
       L('New task'),
@@ -132,10 +133,10 @@ export function komutlar(): [string, string, () => unknown][] {
     [L('Add app'), L('game shortcut'), () => addApps()],
     [L('Go to today'), L('calendar today'), () => ayGit(0)],
     [
-      koyu ? L('Switch to light theme') : L('Switch to dark theme'),
+      dark ? L('Switch to light theme') : L('Switch to dark theme'),
       L('theme night day'),
       () => {
-        S.tema = koyu ? '' : 'dark';
+        S.tema = dark ? '' : 'dark';
         const k = $('#ara').getBoundingClientRect();
         themeTransition(k.left + k.width / 2, k.top + k.height / 2);
         save();
@@ -150,74 +151,74 @@ export function komutlar(): [string, string, () => unknown][] {
         save();
       },
     ],
-    [O.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#obas').click()],
-    [L('Weekly summary'), L('summary week report stats'), () => haftaOzet()],
+    [focusRound.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#obas').click()],
+    [L('Weekly summary'), L('summary week report stats'), () => showWeek()],
     ...((setting('gelistirici')
       ? [
           [L('Measure the frame rate'), L('fps animation stutter developer'), () => measureFrames()],
           [L('Check the layout'), L('card overlap developer'), () => measureLayout()],
         ]
       : []) as [string, string, () => unknown][]),
-    [L('Settings'), L('settings options'), () => ayarAc()],
+    [L('Settings'), L('settings options'), () => openSettings()],
     [L('Refresh'), L('update reload'), () => refreshAll()],
   ];
 }
-export interface AraHit {
+export interface SearchHit {
   p: number;
   si: string;
   ad: string;
   alt: string;
   fn: (q: string) => unknown;
 }
-export function araHesapla(qHam: string) {
-  const q = katla(qHam.trim());
+export function findAll(rawQuery: string) {
+  const q = fold(rawQuery.trim());
   if (!q) return [];
-  const gruplar: [string, AraHit[]][] = [],
-    puan = (t: unknown) => {
-      const x = katla(t),
+  const groups: [string, SearchHit[]][] = [],
+    score = (t: unknown) => {
+      const x = fold(t),
         i = x.indexOf(q);
       return i < 0 ? -1 : i === 0 ? 3 : /[\s\-·(]/.test(x[i - 1]) ? 2 : 1;
     };
-  const grup = (ad: string, l: AraHit[], en = 5) => {
+  const group = (name: string, l: SearchHit[], max = 5) => {
     l = l
       .filter((o) => o.p >= 0)
       .sort((a, b) => b.p - a.p)
-      .slice(0, en);
-    if (l.length) gruplar.push([ad, l]);
+      .slice(0, max);
+    if (l.length) groups.push([name, l]);
   };
-  grup(
+  group(
     L('Apps'),
     S.uygulamalar.map((u, i) => ({
-      p: puan(u.ad),
+      p: score(u.ad),
       si: u.simge
         ? `<img class="si" src="${esc(u.simge)}" alt="">`
         : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`,
-      ad: eslesmeIsaretle(u.ad, q),
+      ad: markMatch(u.ad, q),
       alt: L('Open'),
       fn: () => openApp(i),
     })),
   );
-  grup(
+  group(
     L('Commands'),
-    komutlar().map(([ad, ek, fn]) => ({
-      p: Math.max(puan(ad), puan(ek) - 1),
-      si: simgeSvg('komut'),
-      ad: eslesmeIsaretle(ad, q),
+    commands().map(([name, keywords, fn]) => ({
+      p: Math.max(score(name), score(keywords) - 1),
+      si: searchIcon('komut'),
+      ad: markMatch(name, q),
       alt: '',
       fn,
     })),
     4,
   );
-  grup(
+  group(
     L('Tasks'),
     S.todos.map((t, i) => {
-      const a = puan(t.t) < 0 && t.alt?.find((a) => katla(a.t).includes(q)); // found by a subtask: shown under the task
+      const a = score(t.t) < 0 && t.alt?.find((a) => fold(a.t).includes(q)); // found by a subtask: shown under the task
       return {
-        p: (a ? 0.5 : puan(t.t)) - (t.d ? 0.5 : 0),
-        si: simgeSvg('gorev'),
-        ad: a ? esc(t.t) : eslesmeIsaretle(t.t, q),
+        p: (a ? 0.5 : score(t.t)) - (t.d ? 0.5 : 0),
+        si: searchIcon('gorev'),
+        ad: a ? esc(t.t) : markMatch(t.t, q),
         alt: a
-          ? eslesmeIsaretle(a.t, q)
+          ? markMatch(a.t, q)
           : (t.d ? L('Completed') : '') +
             (t.due
               ? (t.d ? ' · ' : '') + new Date(t.due).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })
@@ -226,39 +227,39 @@ export function araHesapla(qHam: string) {
       };
     }),
   );
-  grup(
+  group(
     L('Habits'),
     S.aliskanlik.map((h, i) => ({
-      p: puan(h.ad),
-      si: simgeSvg('aliskanlik'),
-      ad: eslesmeIsaretle(h.ad, q),
+      p: score(h.ad),
+      si: searchIcon('aliskanlik'),
+      ad: markMatch(h.ad, q),
       alt: '',
       fn: () => revealTask('aliskanlik', i),
     })),
     3,
   );
-  grup(
+  group(
     L('Notes'),
     S.notlar.map((n, k) => {
-      const pa = puan(n.ad),
-        pm = katla(n.metin).includes(q) ? 1 : -1;
+      const nameScore = score(n.ad),
+        textScore = fold(n.metin).includes(q) ? 1 : -1;
       return {
-        p: Math.max(pa, pm),
-        si: simgeSvg('not'),
-        ad: eslesmeIsaretle(n.ad, q),
-        alt: pm > 0 ? eslesmeIsaretle(n.metin.replace(/\s+/g, ' '), q, 70) : '',
-        fn: () => notBul(k, q),
+        p: Math.max(nameScore, textScore),
+        si: searchIcon('not'),
+        ad: markMatch(n.ad, q),
+        alt: textScore > 0 ? markMatch(n.metin.replace(/\s+/g, ' '), q, 70) : '',
+        fn: () => findInNote(k, q),
       };
     }),
   );
-  const gor = new Set(),
-    ev = [...ileri, ...evler].filter((e) => e.start && !gor.has(e.id + e._t) && gor.add(e.id + e._t));
-  grup(
+  const seen = new Set(),
+    events = [...ileri, ...evler].filter((e) => e.start && !seen.has(e.id + e._t) && seen.add(e.id + e._t));
+  group(
     L('Events'),
-    ev.map((e) => ({
-      p: Math.max(puan(e.summary), e.location && puan(e.location) >= 0 ? 0.5 : -1),
-      si: simgeSvg('etkinlik'),
-      ad: eslesmeIsaretle(etkAd(e), q),
+    events.map((e) => ({
+      p: Math.max(score(e.summary), e.location && score(e.location) >= 0 ? 0.5 : -1),
+      si: searchIcon('etkinlik'),
+      ad: markMatch(etkAd(e), q),
       alt:
         gunleri(e).length > 1
           ? aralikYazi(e)
@@ -270,44 +271,44 @@ export function araHesapla(qHam: string) {
       fn: () => etkinlikAc(e),
     })),
   );
-  grup(
+  group(
     L('Links'),
     S.links.map((l, i) => ({
-      p: Math.max(puan(l.a), puan(l.u) - 1),
-      si: simgeSvg('baglanti'),
-      ad: eslesmeIsaretle(l.a, q),
+      p: Math.max(score(l.a), score(l.u) - 1),
+      si: searchIcon('baglanti'),
+      ad: markMatch(l.a, q),
       alt: esc(l.u.replace(/^https?:\/\//, '')),
       fn: () => openLink(i),
     })),
     3,
   );
-  return gruplar;
+  return groups;
 }
-type AraCizEx = typeof araCiz & { q?: string };
-export function araCiz() {
-  const kut = $('#araSonuc'),
+type DrawSearchEx = typeof drawSearch & { q?: string };
+export function drawSearch() {
+  const box = $('#araSonuc'),
     q = $('#ara').value.trim();
   if (!q || !S || document.activeElement !== $('#ara')) {
-    kut.hidden = true;
+    box.hidden = true;
     $('#ara').setAttribute('aria-expanded', 'false');
     return;
   }
-  const g = araHesapla(q);
-  araL = g.flatMap((x) => x[1]);
-  araSec = Math.min(araSec, Math.max(0, araL.length - 1));
+  const g = findAll(q);
+  searchHits = g.flatMap((x) => x[1]);
+  searchIndex = Math.min(searchIndex, Math.max(0, searchHits.length - 1));
   let n = 0;
-  kut.classList.toggle('gelis', q !== (araCiz as AraCizEx).q || (kut.hidden as boolean));
-  (araCiz as AraCizEx).q = q; // results come in one after another on a new search; not while selecting with ↑/↓
-  kut.innerHTML =
+  box.classList.toggle('gelis', q !== (drawSearch as DrawSearchEx).q || (box.hidden as boolean));
+  (drawSearch as DrawSearchEx).q = q; // results come in one after another on a new search; not while selecting with ↑/↓
+  box.innerHTML =
     (g.length
       ? g
           .map(
-            ([ad, l]) =>
-              `<h6>${ad}</h6>` +
+            ([name, l]) =>
+              `<h6>${name}</h6>` +
               l
                 .map(
-                  (o: AraHit) =>
-                    `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === araSec}">${o.si}<b>${o.ad}</b><small>${o.alt}</small></button>`,
+                  (o: SearchHit) =>
+                    `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === searchIndex}">${o.si}<b>${o.ad}</b><small>${o.alt}</small></button>`,
                 )
                 .join(''),
           )
@@ -317,67 +318,67 @@ export function araCiz() {
       '<div class="ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>',
     );
   const r = $('#ara').getBoundingClientRect();
-  kut.style.top = r.bottom + 8 + 'px';
-  kut.style.left = Math.max(8, Math.min(r.right - 420, innerWidth - 428)) + 'px';
-  kut.hidden = false;
+  box.style.top = r.bottom + 8 + 'px';
+  box.style.left = Math.max(8, Math.min(r.right - 420, innerWidth - 428)) + 'px';
+  box.hidden = false;
   $('#ara').setAttribute('aria-expanded', 'true');
-  $('#ara').setAttribute('aria-activedescendant', 'ar' + araSec);
+  $('#ara').setAttribute('aria-activedescendant', 'ar' + searchIndex);
 }
-export function araCalistir(i: number) {
-  const o = araL[i];
+export function runHit(i: number) {
+  const o = searchHits[i];
   if (!o) return;
   const q = $('#ara').value;
   $('#ara').value = '';
-  araPos = 0;
-  araSec = 0;
+  noteSearchPos = 0;
+  searchIndex = 0;
   $('#araSonuc').hidden = true;
   if (S) drawTasks();
   $('#ara').blur();
   o.fn(q);
 }
 // Opens the note and selects the searched place
-export function notBul(k: number, q: string) {
+export function findInNote(k: number, q: string) {
   if (k !== S.aktifNot) selectNote(k);
   const ta = $('#not'),
-    i = katla(ta.value).indexOf(q);
+    i = fold(ta.value).indexOf(q);
   ta.focus();
   if (i >= 0) {
     ta.setSelectionRange(i, i + q.length);
-    const satir = ta.value.slice(0, i).split('\n').length - 1;
-    ta.scrollTop = Math.max(0, satir * parseFloat(getComputedStyle(ta).lineHeight) - ta.clientHeight / 3);
+    const lineNo = ta.value.slice(0, i).split('\n').length - 1;
+    ta.scrollTop = Math.max(0, lineNo * parseFloat(getComputedStyle(ta).lineHeight) - ta.clientHeight / 3);
   }
 }
-export let araPos = 0;
-export const setAraPos = (v: number) => {
-  araPos = v;
+export let noteSearchPos = 0;
+export const setNoteSearchPos = (v: number) => {
+  noteSearchPos = v;
 }; // other modules assign through these (an imported binding is read-only)
 // wiring, run once by main.ts at startup
 export function initSearch() {
   $('#araSonuc').addEventListener('mousedown', (e) => e.preventDefault()); // the search box must not lose focus on click
   $('#araSonuc').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-ar]');
-    if (b) araCalistir(+b.dataset.ar!);
+    if (b) runHit(+b.dataset.ar!);
   };
-  $('#ara').addEventListener('focus', araCiz);
-  $('#ara').addEventListener('blur', () => setTimeout(araCiz, 0));
+  $('#ara').addEventListener('focus', drawSearch);
+  $('#ara').addEventListener('blur', () => setTimeout(drawSearch, 0));
   addEventListener('resize', () => {
-    if (!$('#araSonuc').hidden) araCiz();
+    if (!$('#araSonuc').hidden) drawSearch();
   });
   $('#ara').oninput = () => {
-    araPos = 0;
-    araSec = 0;
+    noteSearchPos = 0;
+    searchIndex = 0;
     if (S) {
       drawTasks();
-      araCiz();
+      drawSearch();
     }
   };
   $('#ara').onkeydown = (e) => {
-    if (!$('#araSonuc').hidden && araL.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    if (!$('#araSonuc').hidden && searchHits.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
-      araSec = (araSec + (e.key === 'ArrowDown' ? 1 : -1) + araL.length) % araL.length;
-      araCiz();
-      $('#ar' + araSec) && yaziKaydir({ target: $('#ar' + araSec) });
-      $('#ar' + araSec)?.scrollIntoView({ block: 'nearest' });
+      searchIndex = (searchIndex + (e.key === 'ArrowDown' ? 1 : -1) + searchHits.length) % searchHits.length;
+      drawSearch();
+      $('#ar' + searchIndex) && startMarquee({ target: $('#ar' + searchIndex) });
+      $('#ar' + searchIndex)?.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (e.key === 'Escape') {
@@ -385,25 +386,25 @@ export function initSearch() {
         e.preventDefault();
         e.stopPropagation();
         $('#ara').value = '';
-        araPos = 0;
+        noteSearchPos = 0;
         if (S) drawTasks();
-        araCiz();
+        drawSearch();
       } else $('#ara').blur();
       return;
     }
-    if (e.key === 'Enter' && !$('#araSonuc').hidden && araL.length) {
+    if (e.key === 'Enter' && !$('#araSonuc').hidden && searchHits.length) {
       e.preventDefault();
-      return araCalistir(araSec);
+      return runHit(searchIndex);
     }
     const q = searchText();
     if (e.key !== 'Enter' || !q || !S) return;
-    const es: [number, number][] = [];
+    const matches: [number, number][] = [];
     S.notlar.forEach((n, k) => {
       const m = n.metin.toLocaleLowerCase(LOC);
-      for (let i = m.indexOf(q); i >= 0; i = m.indexOf(q, i + 1)) es.push([k, i]);
+      for (let i = m.indexOf(q); i >= 0; i = m.indexOf(q, i + 1)) matches.push([k, i]);
     });
-    if (!es.length) return;
-    const [k, i] = es.find(([k, i]) => k > S.aktifNot || (k === S.aktifNot && i >= araPos)) || es[0];
+    if (!matches.length) return;
+    const [k, i] = matches.find(([k, i]) => k > S.aktifNot || (k === S.aktifNot && i >= noteSearchPos)) || matches[0];
     if (k !== S.aktifNot) {
       S.aktifNot = k;
       drawNotes();
@@ -412,7 +413,7 @@ export function initSearch() {
     const ta = $('#not');
     ta.focus();
     ta.setSelectionRange(i, i + q.length);
-    araPos = i + q.length;
+    noteSearchPos = i + q.length;
     $('#ara').focus(); // so typing can continue; the selection stays visible in the note
   };
 }

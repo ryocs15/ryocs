@@ -131,8 +131,8 @@ esit('series: title only, series id', g, { calendar: 'primary', id: 'e3', summar
 // 0.8.2 focus history by "working on" text
 R.S.odakLog = [];
 R.S.ayar.odakNe = 'Thesis';
-R.set({ O: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
-R.odakCiz();
+R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
+R.drawFocus();
 esit(
   'finished round logged',
   R.S.odakLog.map((x: any) => [x.dk, x.ne]),
@@ -141,11 +141,13 @@ esit(
 R.S.odakLog.push({ g: R.dayStr(new Date()), dk: 50 });
 dogru(
   'weekly breakdown',
-  R.odakNeEk().includes('Thesis') && R.odakNeEk().includes('25 min') && R.odakNeEk().includes('No note'),
+  R.drawFocusTopics().includes('Thesis') &&
+    R.drawFocusTopics().includes('25 min') &&
+    R.drawFocusTopics().includes('No note'),
 );
 R.S.odakLog = [{ g: '2000-01-01', dk: 25 }];
-esit('older than a week not shown', R.odakNeEk(), '');
-R.set({ O: { mod: 'calisma', kalan: R.sure('calisma'), bitis: 0 } });
+esit('older than a week not shown', R.drawFocusTopics(), '');
+R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
 
 // 0.8.4 tips once
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
@@ -164,7 +166,7 @@ await bek(100);
 dogru('tips only once', !q('#sor').open);
 
 // 0.8.5 settings search
-R.ayarAc();
+R.openSettings();
 await bek(300);
 const ara = (v: any) => {
   q('#ayAra').value = v;
@@ -196,7 +198,7 @@ esit(
 );
 
 // 0.8.7 shortcut choice
-await R.ayarCiz();
+await R.drawSettings();
 await bek(100);
 esit(
   'shortcut list',

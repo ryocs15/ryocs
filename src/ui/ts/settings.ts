@@ -2,32 +2,40 @@ import type { Theme } from './types';
 import { $, K, api, esc, toast } from './core';
 import { ac, sor } from './dialog';
 import { profilCiz } from './profile';
-import { SAAT2 } from './cardoptions';
+import { SECOND_CLOCKS } from './cardoptions';
 import { setUstSon } from './topbar';
 import { aralik, gizliT, tAnahtar, tCache, takvim, takvimCiz, takvimYenile, takvimler } from './calendar';
 import { pickPlace, saveCity } from './places';
 import { setting, S, save, saveNow } from './state';
 import { measureFrames, measureLayout } from './diagnostics';
-import { katla } from './search';
+import { fold } from './search';
 import { applySettings, themeTransition, targetTheme } from './theme';
-import { kartListeCiz } from './cards';
+import { drawCardList } from './cards';
 import { SERVICES, connectService, setupService } from './setup';
-import { O, VARS, dk, odakCiz, odakIstat, setO, sure } from './focus';
+import {
+  focusRound,
+  FOCUS_DEFAULTS,
+  focusMinutes,
+  drawFocus,
+  drawFocusStats,
+  setFocusRound,
+  focusSeconds,
+} from './focus';
 import { PALETTE, drawStyleSettings } from './eventstyles';
 import { spotify } from './spotify';
-import { mailRenk } from './mail';
+import { mailColor } from './mail';
 import { drawPresets } from './presets';
 import { showSync } from './sync';
 import { sizeCards, applyLayout } from './layout';
 import { withSlide } from './drag';
 import { saveName } from './load';
 import { showUpdate } from './update';
-export const HESAP: Record<string, string> = {
+export const ACCOUNT_STATUS: Record<string, string> = {
   ok: L('Connected'),
   not_connected: L('Not connected'),
   no_credentials: L('Not set up'),
 };
-export const yedekAd = (a: string) =>
+export const backupName = (a: string) =>
   a === 'data-geri-alma.json'
     ? L('State before restore')
     : a === 'data-onedrive.json'
@@ -38,16 +46,16 @@ export const yedekAd = (a: string) =>
           year: 'numeric',
           weekday: 'short',
         });
-export async function ayarCiz() {
-  temaCiz();
+export async function drawSettings() {
+  drawThemes();
   $('#aAnim').setAttribute('aria-checked', K.dataset.anim !== 'off');
   $('#aCam').setAttribute('aria-checked', !!setting('cam'));
   for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (setting('uygBoyut') || '') === b.dataset.v);
   $('#aArka').value = setting('arka') || '';
-  vurguCiz();
-  kartYukCiz();
-  kartListeCiz();
+  drawAccents();
+  drawCardHeight();
+  drawCardList();
   drawPresets();
   $('#aDil').value = setting('dil') || '';
   $('#aEtk').setAttribute('aria-checked', setting('etk') !== false);
@@ -61,28 +69,28 @@ export async function ayarCiz() {
   if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('ad') || '';
   profilCiz();
   drawStyleSettings();
-  $('#aSaat2').innerHTML = Object.entries(SAAT2)
+  $('#aSaat2').innerHTML = Object.entries(SECOND_CLOCKS)
     .map(([k, v]) => `<option value="${k}"${k === (setting('saat2') ?? '') ? ' selected' : ''}>${v}</option>`)
     .join('');
-  $('#aCal').value = dk('calisma') as unknown as string;
-  $('#aMola').value = dk('mola') as unknown as string;
+  $('#aCal').value = focusMinutes('calisma') as unknown as string;
+  $('#aMola').value = focusMinutes('mola') as unknown as string;
   $('#aHedef').value = (setting('hedef') || 4) as unknown as string;
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
   if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
   if (y.status === 'ok') {
     api('/api/sync', {}).then(showSync);
     $('#aYedekSec').innerHTML =
-      y.data.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('') ||
+      y.data.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('') ||
       L('<option value="">No backups yet</option>');
     $('#aGeri').disabled = !y.data.length;
   }
   if (c.status !== 'ok') return;
   if (document.activeElement !== $('#aSehir')) $('#aSehir').value = c.data.city;
-  const ks = c.data.shortcuts || [];
+  const shortcuts = c.data.shortcuts || [];
   $('#aKbd').innerHTML =
-    ks.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
+    shortcuts.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
     `<option value="yok">${L('Off')}</option>`;
-  $('#aKbd').value = c.data.shortcut ? String(ks.indexOf(c.data.shortcut)) : 'yok';
+  $('#aKbd').value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : 'yok';
   $('#aKisa').textContent = c.data.shortcut
     ? L('anywhere')
     : setting('kisayol') === 'yok'
@@ -90,11 +98,11 @@ export async function ayarCiz() {
       : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.data.version;
   showUpdate();
-  const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
-  $('#aPosta').innerHTML = pl
+  const accounts = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
+  $('#aPosta').innerHTML = accounts
     .map((h: { type?: string; email: string; status: string }) => {
-      const tur = h.type === 'microsoft' ? 'microsoft' : 'gmail';
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailRenk(h.email)}" aria-label="${L('Colour: ')}${esc(h.email)}" title="${L('Change its colour')}"></button>${esc(h.email)}<small>${tur === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${tur}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L('Remove')}</button></div></div>`;
+      const kind = h.type === 'microsoft' ? 'microsoft' : 'gmail';
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailColor(h.email)}" aria-label="${L('Colour: ')}${esc(h.email)}" title="${L('Change its colour')}"></button>${esc(h.email)}<small>${kind === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${kind}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L('Remove')}</button></div></div>`;
     })
     .join('');
   // Outlook is hidden until set up: Microsoft no longer lets a personal account register an app without an Azure directory
@@ -102,13 +110,13 @@ export async function ayarCiz() {
   for (const p of ['google', 'spotify'] as const) {
     const d = c.data[p]!,
       btn = $('#b_' + p)!;
-    $('#h_' + p)!.textContent = HESAP[d];
+    $('#h_' + p)!.textContent = ACCOUNT_STATUS[d];
     btn.textContent = d === 'ok' ? L('Disconnect') : d === 'no_credentials' ? L('Set up and connect') : L('Connect');
     btn.dataset.d = d;
     $('#k_' + p)!.hidden = d === 'no_credentials';
   }
 }
-export function takvimAyarCiz() {
+export function drawCalendarSettings() {
   $('#aTkB').hidden = !takvimler.length;
   $('#aTk').innerHTML = takvimler
     .map(
@@ -118,7 +126,7 @@ export function takvimAyarCiz() {
     .join('');
 }
 // Settings categories: one category at a time; the last one opened is remembered. ↑/↓ moves between categories.
-export function ayKat(b: string) {
+export function settingsTab(b: string) {
   if (!$(`.ayNav [data-b="${b}"]`)) b = 'profil';
   $('#ayAra').value = '';
   for (const x of document.querySelectorAll('#ayarlar .araGizli')) x.classList.remove('araGizli');
@@ -135,75 +143,75 @@ export function ayKat(b: string) {
     localStorage.ayKat = b;
   } catch {}
 }
-export const ayarAc = () => {
+export const openSettings = () => {
   if (!S) return toast(L('Could not load data'));
   let k;
   try {
     k = localStorage.ayKat;
   } catch {}
-  ayKat(k || 'profil');
-  ayarCiz();
-  takvimAyarCiz();
+  settingsTab(k || 'profil');
+  drawSettings();
+  drawCalendarSettings();
   ac($('#ayarlar'));
 };
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.
-export const TEMEL = ['', 'dark'],
-  temaL = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
-export function temaCiz() {
-  const oto = ['auto', 'gunes'].includes(S.tema!),
-    simdi = targetTheme();
+export const BASE_THEMES = ['', 'dark'],
+  themeList = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
+export function drawThemes() {
+  const auto = ['auto', 'gunes'].includes(S.tema!),
+    now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
-    `<button class="temaK" data-t="${v}" aria-pressed="${!oto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${oto && simdi === v ? L('<small> · now</small>') : ''}</span></button>`;
-  $('#aTemaTemel').innerHTML = temaL((v) => TEMEL.includes(v))
+    `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
+  $('#aTemaTemel').innerHTML = themeList((v) => BASE_THEMES.includes(v))
     .map(k)
     .join('');
   $('#aTemaDiger').innerHTML =
     L('<small>Light</small>') +
-    temaL((v, t) => !TEMEL.includes(v) && !t.k)
+    themeList((v, t) => !BASE_THEMES.includes(v) && !t.k)
       .map(k)
       .join('') +
     L('<small>Dark</small>') +
-    temaL((v, t) => !TEMEL.includes(v) && t.k)
+    themeList((v, t) => !BASE_THEMES.includes(v) && t.k)
       .map(k)
       .join('');
   for (const b of $('#aOto').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (oto ? S.tema : '') === b.dataset.v);
-  $('#aTemaCift').hidden = !oto;
+    b.setAttribute('aria-pressed', (auto ? S.tema : '') === b.dataset.v);
+  $('#aTemaCift').hidden = !auto;
   $('#aGunduz').value = setting('temaGunduz') ?? '';
   $('#aGece').value = setting('temaGece') ?? 'dark';
 }
-export const temaMerkez = (el: HTMLElement) => {
+export const themeFrom = (el: HTMLElement) => {
   const k = el.getBoundingClientRect();
   return [k.left + k.width / 2, k.top + k.height / 2];
 }; // the reveal starts from the chosen tile
-export const kartYukCiz = () => {
+export const drawCardHeight = () => {
   for (const b of $('#aKartYuk').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (setting('kartYuk') === 'icerik' ? 'icerik' : '') === b.dataset.v);
 };
-export const dugmeSw = (id: string, fn: (on: boolean) => unknown) =>
+export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
   ($(id)!.onclick = (e) => {
     const on = (e.currentTarget as HTMLElement).getAttribute('aria-checked') !== 'true';
     (e.currentTarget as HTMLElement).setAttribute('aria-checked', on);
     fn(on);
   });
 // Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
-export function vurguCiz() {
+export function drawAccents() {
   const v = setting('vurgu') || '',
-    ozel = !!v && !PALETTE.includes(v);
+    custom = !!v && !PALETTE.includes(v);
   $('#aVurgu').innerHTML =
     `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
     PALETTE.map(
       (c) =>
         `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,
     ).join('') +
-    `<label class="renkB ozel" style="--c:${ozel ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
+    `<label class="renkB ozel" style="--c:${custom ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
 }
-export const vurguSec = (c: string) => {
+export const pickAccent = (c: string) => {
   S.ayar.vurgu = c;
   applySettings();
   save();
-  vurguCiz();
+  drawAccents();
 };
 // wiring, run once by main.ts at startup
 export function initSettings() {
@@ -222,7 +230,7 @@ export function initSettings() {
   };
   $('.ayNav')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-b]');
-    if (b) ayKat(b.dataset.b!);
+    if (b) settingsTab(b.dataset.b!);
   };
   $('.ayNav')!.onkeydown = (e) => {
     if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
@@ -230,24 +238,24 @@ export function initSettings() {
     const l = [...document.querySelectorAll<HTMLElement>('.ayNav [data-b]')],
       i = l.indexOf(document.activeElement as HTMLElement),
       n = l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length];
-    ayKat(n.dataset.b!);
+    settingsTab(n.dataset.b!);
     n.focus();
   };
   // Search across all categories: rows (.ar) whose text matches stay, sections without a match are hidden
   $('#ayAra').oninput = (e) => {
-    const q = katla((e.target as HTMLInputElement).value.trim());
+    const q = fold((e.target as HTMLInputElement).value.trim());
     if (!q) {
       let k;
       try {
         k = localStorage.ayKat;
       } catch {}
-      return ayKat(k || 'profil');
+      return settingsTab(k || 'profil');
     }
     let n = 0;
     for (const s of document.querySelectorAll<HTMLElement>('.ayBol')) {
       let v = 0;
       for (const r of s.querySelectorAll('.ar')) {
-        const ok = katla(r.textContent).includes(q);
+        const ok = fold(r.textContent).includes(q);
         r.classList.toggle('araGizli', !ok);
         v += ok as unknown as number;
       }
@@ -260,22 +268,22 @@ export function initSettings() {
     $('#ayBas').textContent = n ? L('Search results') : L('No results');
     $('.ayIc')!.scrollTop = 0;
   };
-  $('#ayar').onclick = ayarAc;
+  $('#ayar').onclick = openSettings;
   {
-    const sec = (f: (v: string, t: Theme) => unknown) =>
-      temaL(f)
+    const themeOptions = (f: (v: string, t: Theme) => unknown) =>
+      themeList(f)
         .map(([v, t]) => `<option value="${v}">${t.ad}</option>`)
         .join('');
     $('#aGunduz').innerHTML = $('#aGece').innerHTML =
-      `<optgroup label="${L('Basic')}">${sec((v) => TEMEL.includes(v))}</optgroup><optgroup label="${L('Light@theme')}">${sec((v, t) => !TEMEL.includes(v) && !t.k)}</optgroup><optgroup label="${L('Dark')}">${sec((v, t) => !TEMEL.includes(v) && t.k)}</optgroup>`;
+      `<optgroup label="${L('Basic')}">${themeOptions((v) => BASE_THEMES.includes(v))}</optgroup><optgroup label="${L('Light@theme')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && !t.k)}</optgroup><optgroup label="${L('Dark')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && t.k)}</optgroup>`;
   }
   $('#aTemaAlan').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
     if (!b) return;
     S.tema = b.dataset.t;
-    themeTransition(...temaMerkez(b));
+    themeTransition(...themeFrom(b));
     save();
-    temaCiz();
+    drawThemes();
   };
   $('#aKartYuk').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
@@ -283,28 +291,28 @@ export function initSettings() {
     if (v) S.ayar.kartYuk = v;
     else delete S.ayar.kartYuk;
     withSlide(sizeCards);
-    kartYukCiz();
+    drawCardHeight();
     save();
   };
   $('#aOto').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
     S.tema = v || targetTheme();
-    themeTransition(...temaMerkez(e.target as HTMLElement));
+    themeTransition(...themeFrom(e.target as HTMLElement));
     save();
-    temaCiz();
+    drawThemes();
   };
   $('#aGunduz').onchange = (e) => {
     S.ayar.temaGunduz = (e.target as HTMLInputElement).value;
-    themeTransition(...temaMerkez(e.target as HTMLElement));
+    themeTransition(...themeFrom(e.target as HTMLElement));
     save();
-    temaCiz();
+    drawThemes();
   };
   $('#aGece').onchange = (e) => {
     S.ayar.temaGece = (e.target as HTMLInputElement).value;
-    themeTransition(...temaMerkez(e.target as HTMLElement));
+    themeTransition(...themeFrom(e.target as HTMLElement));
     save();
-    temaCiz();
+    drawThemes();
   };
   $('#aUyg').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
@@ -317,10 +325,10 @@ export function initSettings() {
   };
   $('#aVurgu').onclick = (e) => {
     const c = (e.target as HTMLElement).dataset.c;
-    if (c !== undefined) vurguSec(c);
+    if (c !== undefined) pickAccent(c);
   };
   $('#aVurgu').onchange = (e) => {
-    if ((e.target as HTMLInputElement).type === 'color') vurguSec((e.target as HTMLInputElement).value);
+    if ((e.target as HTMLInputElement).type === 'color') pickAccent((e.target as HTMLInputElement).value);
   };
   $('#aArka').onchange = (e) => {
     S.ayar.arka = (e.target as HTMLInputElement).value;
@@ -337,23 +345,23 @@ export function initSettings() {
     save();
     toast(L('Cards are back in their default places and sizes'));
   };
-  dugmeSw('#aAnim', (on) => {
+  wireSwitch('#aAnim', (on) => {
     S.ayar.anim = on;
     applySettings();
     save();
   });
-  dugmeSw('#aCam', (on) => {
+  wireSwitch('#aCam', (on) => {
     S.ayar.cam = on;
     const k = $('#aCam').getBoundingClientRect();
     themeTransition(k.left + k.width / 2, k.top + k.height / 2);
     save();
     if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
-  dugmeSw('#aEtk', (on) => {
+  wireSwitch('#aEtk', (on) => {
     S.ayar.etk = on;
     save();
   });
-  dugmeSw('#aGelis', (on) => {
+  wireSwitch('#aGelis', (on) => {
     S.ayar.gelistirici = on;
     $('#aGelisAlan').hidden = !on;
     save();
@@ -366,23 +374,23 @@ export function initSettings() {
     $('#ayarlar').close();
     measureLayout();
   };
-  dugmeSw('#aOzet', (on) => {
+  wireSwitch('#aOzet', (on) => {
     S.ayar.ozet = on;
     save();
   });
-  dugmeSw('#aHaftaOzet', (on) => {
+  wireSwitch('#aHaftaOzet', (on) => {
     S.ayar.haftaOzet = on;
     save();
   });
-  dugmeSw('#aHavaUy', (on) => {
+  wireSwitch('#aHavaUy', (on) => {
     S.ayar.havaUyari = on;
     save();
   });
-  dugmeSw('#aHavaAksam', (on) => {
+  wireSwitch('#aHavaAksam', (on) => {
     S.ayar.havaAksam = on;
     save();
   });
-  dugmeSw('#aRahatsiz', (on) => {
+  wireSwitch('#aRahatsiz', (on) => {
     S.ayar.rahatsiz = on;
     save();
   });
@@ -391,30 +399,30 @@ export function initSettings() {
     save();
     setUstSon('');
   };
-  dugmeSw('#aBaslat', async (on) => {
+  wireSwitch('#aBaslat', async (on) => {
     const r = await api('/api/autostart', { on });
     $('#aBaslat').setAttribute('aria-checked', r.status === 'ok' && r.data === true);
     if (r.status !== 'ok' || r.data !== on) toast(L('Could not change the setting'));
   });
   $('#aAd').onchange = (e) => saveName((e.target as HTMLInputElement).value);
-  $('#aSehirL').onclick = () => pickPlace(false).then(ayarCiz);
+  $('#aSehirL').onclick = () => pickPlace(false).then(drawSettings);
   $('#aSehir').onchange = (e) => {
-    const sehir = (e.target as HTMLInputElement).value.trim();
-    if (!sehir) return ayarCiz();
-    saveCity(sehir);
+    const city = (e.target as HTMLInputElement).value.trim();
+    if (!city) return drawSettings();
+    saveCity(city);
   };
   $('#aHedef').onchange = (e) => {
     const n = Math.min(20, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || 4));
     (e.target as HTMLInputElement).value = (S.ayar.hedef = n) as unknown as string;
     save();
-    odakIstat();
+    drawFocusStats();
   };
   for (const k of ['calisma', 'mola'] as const)
     $(k === 'mola' ? '#aMola' : '#aCal').onchange = (e) => {
-      const n = Math.min(180, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || VARS[k]));
+      const n = Math.min(180, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || FOCUS_DEFAULTS[k]));
       (e.target as HTMLInputElement).value = (S.ayar[k] = n) as unknown as string;
-      if (!O.bitis) setO({ mod: 'calisma', kalan: sure('calisma'), bitis: 0 }); // a running timer is not disturbed; the new duration applies from the next round
-      odakCiz();
+      if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 }); // a running timer is not disturbed; the new duration applies from the next round
+      drawFocus();
       save();
     };
   for (const p of ['google', 'spotify'] as const) {
@@ -435,7 +443,7 @@ export function initSettings() {
         return;
       const r = await api('/api/disconnect/' + p, {});
       toast(r.status === 'ok' ? L('Disconnected') : String(r.status).slice(0, 120));
-      ayarCiz();
+      drawSettings();
       takvimYenile();
       spotify();
     };

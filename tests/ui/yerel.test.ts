@@ -37,11 +37,14 @@ delete R.S.ayar.saatBicim;
 esit('datetime-local stays 24 h', R.localIso(d), '2026-11-04T18:05');
 // the second clock is not shown twice when it is the computer's own zone
 const yerelTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-if (R.SAAT2[yerelTz] !== undefined) {
+if (R.SECOND_CLOCKS[yerelTz] !== undefined) {
   R.S.ayar.saat2 = yerelTz;
   R.set({ ustSon: '' });
   R.ustCiz();
-  dogru('own zone not repeated', q('#saat2').hidden || !q('#saat2').textContent.startsWith(R.SAAT2[yerelTz] + ' '));
+  dogru(
+    'own zone not repeated',
+    q('#saat2').hidden || !q('#saat2').textContent.startsWith(R.SECOND_CLOCKS[yerelTz] + ' '),
+  );
 }
 
 // first day of the week: 1 Nov 2026 is a Sunday
@@ -83,11 +86,11 @@ dogru(
 delete R.S.ayar.birim;
 
 // public holidays: by region, a chosen country, or off
-esit('holidays by region', R.tatilId(), 'en.usa#holiday@group.v.calendar.google.com');
+esit('holidays by region', R.holidayId(), 'en.usa#holiday@group.v.calendar.google.com');
 R.S.ayar.tatil = 'turkish';
-esit('chosen country', R.tatilId(), 'en.turkish#holiday@group.v.calendar.google.com');
+esit('chosen country', R.holidayId(), 'en.turkish#holiday@group.v.calendar.google.com');
 R.S.ayar.tatil = 'yok';
-esit('off', R.tatilId(), 'none');
+esit('off', R.holidayId(), 'none');
 istek.length = 0;
 await R.takvimAl(new Date(2026, 10, 1), new Date(2026, 11, 1), true);
 dogru(
@@ -95,19 +98,19 @@ dogru(
   istek.some((x: any) => x.includes('"holidays":"none"')),
 );
 R.S.ayar.tatil = 'bilinmeyen';
-esit('unknown value falls back', R.tatilId(), 'en.usa#holiday@group.v.calendar.google.com');
+esit('unknown value falls back', R.holidayId(), 'en.usa#holiday@group.v.calendar.google.com');
 delete R.S.ayar.tatil;
 
 // the new settings exist in the card dialogs
-R.kartAyar('saat');
+R.cardSettings('saat');
 await bek(100);
 dogru('clock: time format setting', !!q('#sor [data-a="saatBicim"]'));
-R.kartAyar('takvim');
+R.cardSettings('takvim');
 await bek(100);
 dogru(
   'calendar: week start and holidays',
   !!q('#sor [data-a="haftaBasi"]') && q('#sor select[data-a="tatil"]')?.options.length === 19,
 );
-R.kartAyar('hava');
+R.cardSettings('hava');
 await bek(100);
 dogru('weather: units', !!q('#sor [data-a="birim"]'));

@@ -12,12 +12,12 @@ let onceki = a,
   tekrar = 0;
 const gorulen = new Set([a]);
 for (let i = 0; i < 20; i++) {
-  i % 2 ? R.kapandi() : R.gizlendi(true);
+  i % 2 ? R.windowClosed() : R.hiddenChanged(true);
   const y = R.K.dataset.arka;
   if (y === onceki) tekrar++;
   onceki = y;
   gorulen.add(y);
-  R.gizlendi(false);
+  R.hiddenChanged(false);
 }
 esit('each hide picks another, never the previous one', tekrar, 0);
 dogru('several patterns come up', gorulen.size >= 5);
@@ -29,8 +29,8 @@ esit('the last one is remembered for the next start', son, R.K.dataset.arka);
 esit('the setting stays random', R.S.ayar.arka, 'rastgele');
 R.S.ayar.arka = 'kar';
 R.applySettings();
-R.gizlendi(true);
-R.gizlendi(false);
+R.hiddenChanged(true);
+R.hiddenChanged(false);
 esit('a chosen pattern does not change', R.K.dataset.arka, 'kar');
 delete R.S.ayar.arka;
 R.applySettings();

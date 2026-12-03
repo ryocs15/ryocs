@@ -1,7 +1,7 @@
 import { $, api, toast } from './core';
 import { kapat, pencere, sor } from './dialog';
 import { saveNow } from './state';
-import { dugmeSw } from './settings';
+import { wireSwitch } from './settings';
 import { replaceData } from './setup';
 import type { Replies, Reply } from './types';
 // OneDrive sync (Settings → Data). If both computers have changes, the user is asked which one stays; the loser stays in the backups.
@@ -80,7 +80,7 @@ export function initSync() {
     toast(k[0] ? L('OneDrive password saved') : L('The OneDrive copy is no longer encrypted'));
     if (v.status === 'remote_newer' || v.status === 'conflict') askSyncConflict();
   };
-  dugmeSw('#aEs', async (on: boolean) => {
+  wireSwitch('#aEs', async (on: boolean) => {
     let v = showSync(await api('/api/sync', { on }));
     if (on && v.status === 'no_folder') {
       const k = await sor(

@@ -2939,7 +2939,7 @@ fn main() {
             window.set_minimized(false);
             window.set_focus();
             webview.focus().ok(); // the web view was hidden: keyboard input goes to the page again
-            webview.evaluate_script("window.gizlendi&&gizlendi(false)").ok(); // the page redraws and polls again
+            webview.evaluate_script("window.hiddenChanged&&hiddenChanged(false)").ok(); // the page redraws and polls again
         };
         match event {
             // Close button: hides to the tray; reminders and the focus timer keep running.
@@ -2947,12 +2947,12 @@ fn main() {
                 log_error("info: close request → hidden to the tray");
                 save_window(&window);
                 hide();
-                webview.evaluate_script("kapandi()").ok();
+                webview.evaluate_script("windowClosed()").ok();
             }
             // Real exit: flush the pending save, give the save request time, then exit.
             Event::UserEvent(AppEvent::Quit) if !quitting => {
                 quitting = true;
-                webview.evaluate_script("kaydetSimdi()").ok();
+                webview.evaluate_script("saveNow()").ok();
                 save_window(&window);
                 window.set_visible(false);
                 thread::spawn(|| {
@@ -2970,13 +2970,13 @@ fn main() {
             // started in the tray (--gizli): the page is told it is hidden, or it polls and animates until the window is opened once
             Event::UserEvent(AppEvent::Show(false)) if start_hidden && !window.is_visible() => {
                 webview.set_visible(false).ok();
-                webview.evaluate_script("window.gizlendi&&gizlendi(true)").ok();
+                webview.evaluate_script("window.hiddenChanged&&hiddenChanged(true)").ok();
             }
             Event::UserEvent(AppEvent::Toggle) if !quitting => {
                 if window.is_visible() && window.is_focused() && !window.is_minimized() {
                     log_error("info: hidden by the shortcut");
                     hide();
-                    webview.evaluate_script("window.gizlendi&&gizlendi(true)").ok();
+                    webview.evaluate_script("window.hiddenChanged&&hiddenChanged(true)").ok();
                 } else {
                     show();
                 }
@@ -2993,7 +2993,7 @@ fn main() {
                     "close" => {
                         save_window(&window);
                         hide();
-                        webview.evaluate_script("kapandi()").ok();
+                        webview.evaluate_script("windowClosed()").ok();
                     }
                     b if !window.is_maximized() => {
                         let y = match b.strip_prefix("resize:") {
@@ -3014,7 +3014,7 @@ fn main() {
                     webview.set_visible(!minimized).ok();
                     if !minimized {
                         webview.focus().ok();
-                        webview.evaluate_script("window.gizlendi&&gizlendi(false)").ok(); // the page redraws and polls again
+                        webview.evaluate_script("window.hiddenChanged&&hiddenChanged(false)").ok(); // the page redraws and polls again
                     }
                 }
                 webview.evaluate_script(&format!("window.windowState&&windowState({})", window.is_maximized())).ok();

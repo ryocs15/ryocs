@@ -11,20 +11,20 @@ import { fromStored } from './stored';
 import { drawTasks } from './tasks';
 import { drawNotes } from './notes';
 import { remind } from './reminders';
-import { ozet } from './summary';
+import { showSummary } from './summary';
 import { drawApps } from './apps';
 import { drawLinks } from './links';
 import { applySettings } from './theme';
-import { ayarAc, ayarCiz, yedekAd } from './settings';
+import { openSettings, drawSettings, backupName } from './settings';
 import { replaceData } from './setup';
-import { O, odakCiz, odakGeri, odakIstat, sure } from './focus';
+import { focusRound, drawFocus, focusRestored, drawFocusStats, focusSeconds } from './focus';
 import { spotify } from './spotify';
 import { loadNews } from './news';
 import { loadRates } from './currency';
 import { drawSystem } from './system';
 import { applyScreenTime } from './screentime';
 import { applyClipboard } from './clipboard';
-import { mail } from './mail';
+import { loadMail } from './mail';
 import { notifySync, setSyncStatus } from './sync';
 import { applyLayout } from './layout';
 
@@ -36,7 +36,7 @@ export async function recoverData(m: string) {
   const d = pencere(
     `<div class="ic" id="kurtar"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
       (l.length
-        ? `<label>${L('Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('')}</select></label>`
+        ? `<label>${L('Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('')}</select></label>`
         : `<p class="m">${L('No backup opens in this Windows account. If you have an exported file, import it.')}</p>`) +
       `<div class="db"><button class="btn" data-k="klasor">${L('Open folder')}</button><button class="btn" data-k="ice">${L('Import a file')}</button>` +
       (l.length ? `<button class="btn ana" data-k="yedek">${L('Restore')}</button>` : '') +
@@ -67,7 +67,7 @@ export async function loadData() {
       setGorunum('hafta');
       takvim();
     }
-    if (!odakGeri) O.kalan = sure('calisma'); // the work length is in the settings; a round restored from the last run keeps its time
+    if (!focusRestored) focusRound.kalan = focusSeconds('calisma'); // the work length is in the settings; a round restored from the last run keeps its time
     applyLayout();
     drawTasks();
     drawNotes();
@@ -75,8 +75,8 @@ export async function loadData() {
     drawApps();
     applySettings();
     remind();
-    odakCiz();
-    odakIstat();
+    drawFocus();
+    drawFocusStats();
   }
   // let the splash animation finish (at least ~1.7 s), then it fades while the panel entrance plays
   setTimeout(
@@ -137,9 +137,9 @@ export async function refreshAll() {
   applyClipboard();
   drawSystem();
   applyScreenTime();
-  await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), mail()]);
+  await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), loadMail()]);
   b.classList.remove('don');
-  ozet();
+  showSummary();
   setSonGuncel(Date.now());
   setUstSon('');
 }
@@ -162,13 +162,13 @@ export function initLoad() {
       $('#yeni').focus();
     } else if (k === ',') {
       e.preventDefault();
-      ayarAc();
+      openSettings();
     }
   });
   addEventListener('focus', () => {
     takvim();
     spotify();
-    if ($('#ayarlar').open) ayarCiz();
+    if ($('#ayarlar').open) drawSettings();
   }); // cards refresh after returning from the OAuth consent in the browser
   addEventListener('pagehide', saveNow);
 }

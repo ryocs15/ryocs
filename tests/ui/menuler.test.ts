@@ -230,8 +230,8 @@ const f0 = window.fetch;
 let cihaz: any = [];
 (window as any).fetch = async (p: any, a: any) =>
   p === '/api/spotify/devices' ? { json: async () => ({ status: 'ok', data: { devices: cihaz } }) } : f0(p, a);
-const sp0 = R.spDurum;
-R.set({ spDurum: { shuffle: false, repeat: 'off', url: 'https://open.spotify.com/x' } });
+const sp0 = R.spState;
+R.set({ spState: { shuffle: false, repeat: 'off', url: 'https://open.spotify.com/x' } });
 await R.spMenu(1, 1);
 o = R.lastMenu();
 hep('spotify no devices', o, ['Shuffle', 'Repeat the list', 'Open in Spotify']);
@@ -248,4 +248,4 @@ o = R.lastMenu();
 hep('spotify 2 devices', o, ['Play on Phone', 'Play on Tablet']);
 dogru('spotify: Device header with 2 devices', bas(o).includes(L('Device')));
 (window as any).fetch = f0;
-R.set({ spDurum: sp0 });
+R.set({ spState: sp0 });

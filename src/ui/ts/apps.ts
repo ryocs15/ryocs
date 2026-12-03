@@ -3,7 +3,7 @@ import { showMenu } from './menu';
 import { kapat, pencere, sor } from './dialog';
 import { grup, kartAltMenu } from './clock';
 import { S, save } from './state';
-import { katla } from './search';
+import { fold } from './search';
 import type { AppEntry } from './types';
 
 // Apps and games: added from desktop shortcuts or with Browse, opened on click
@@ -60,9 +60,9 @@ export function drawApps() {
 }
 // App search (visible when the card is large): filters icons and lists, Enter opens the first
 export function filterApps() {
-  const q = katla($('#uygAra').value.trim());
+  const q = fold($('#uygAra').value.trim());
   for (const b of document.querySelectorAll<HTMLElement>('#uyglar [data-u],#uygSon [data-u]'))
-    if (b.dataset.u !== '+') b.hidden = !!q && !katla(S.uygulamalar[+b.dataset.u!]?.ad).includes(q);
+    if (b.dataset.u !== '+') b.hidden = !!q && !fold(S.uygulamalar[+b.dataset.u!]?.ad).includes(q);
 }
 export const timeAgo = (t: number) => {
   const min = Math.floor((Date.now() - t) / 6e4);

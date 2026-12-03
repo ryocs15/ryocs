@@ -49,7 +49,7 @@ esit(
     yol.push([p, o?.headers?.['X-Ryocs']]);
     return f(p, o);
   };
-  R.kartAc('kur', true);
+  R.setCardOpen('kur', true);
   R.S.ayar.kurTaban = 'TRY';
   R.S.ayar.gumus = true;
   {
@@ -117,13 +117,13 @@ esit(
 {
   const g = R.dayStr(new Date(Date.now() - 864e5)),
     once = R.S.odak[g] || 0;
-  R.set({ O: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
+  R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
   R.S.ayar.odakOto = true;
-  R.odakCiz();
+  R.drawFocus();
   esit(
     'round counted on the day it ended, next one not started',
-    [R.S.odak[g] - once, R.O.mod, R.O.bitis],
+    [R.S.odak[g] - once, R.focusRound.mod, R.focusRound.bitis],
     [1, 'mola', 0],
   );
-  esit('stored', JSON.parse(localStorage.odakO), { mod: 'mola', kalan: R.sure('mola'), bitis: 0 });
+  esit('stored', JSON.parse(localStorage.odakO), { mod: 'mola', kalan: R.focusSeconds('mola'), bitis: 0 });
 }

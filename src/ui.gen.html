@@ -5681,9 +5681,9 @@ const savedSun = () => {
     filterApps();
   }
   function filterApps() {
-    const q = katla($("#uygAra").value.trim());
+    const q = fold($("#uygAra").value.trim());
     for (const b of document.querySelectorAll("#uyglar [data-u],#uygSon [data-u]"))
-      if (b.dataset.u !== "+") b.hidden = !!q && !katla(S.uygulamalar[+b.dataset.u]?.ad).includes(q);
+      if (b.dataset.u !== "+") b.hidden = !!q && !fold(S.uygulamalar[+b.dataset.u]?.ad).includes(q);
   }
   var timeAgo = (t) => {
     const min = Math.floor((Date.now() - t) / 6e4);
@@ -5923,7 +5923,7 @@ const savedSun = () => {
   var selectNote = (i) => {
     const d = i !== S.aktifNot;
     S.aktifNot = i;
-    setAraPos(0);
+    setNoteSearchPos(0);
     drawNotes();
     save();
     if (d) playTransition("#not");
@@ -6534,14 +6534,14 @@ const savedSun = () => {
     drawWeather();
   }
   async function choosePlace(text) {
-    const m = String(text).trim().match(/^(.*?)\s*(?:\((.*)\))?$/), name = m[1].trim(), parts = (m[2] || "").split("/").map((x) => katla(x.trim())).filter(Boolean);
+    const m = String(text).trim().match(/^(.*?)\s*(?:\((.*)\))?$/), name = m[1].trim(), parts = (m[2] || "").split("/").map((x) => fold(x.trim())).filter(Boolean);
     if (!name) return null;
     const r = await api("/api/places/search?q=" + encodeURIComponent(name));
     if (r.status !== "ok") return { hata: String(r.status) };
     let l = Array.isArray(r.data) ? r.data : [];
     if (!l.length) return { hata: L("Not found: ") + name };
     if (parts.length) {
-      const f = l.filter((y) => parts.every((i) => katla(y.bolge + ", " + y.ulke).includes(i)));
+      const f = l.filter((y) => parts.every((i) => fold(y.bolge + ", " + y.ulke).includes(i)));
       if (f.length) l = f;
     }
     if (l.length === 1) return l[0];
@@ -6635,7 +6635,7 @@ const savedSun = () => {
     return extra ? addExtraCity(y) : savePlace(y);
   }
   async function addExtraCity(y) {
-    const k = (x) => katla(x.ad + "|" + (x.bolge || "")), l = extraCities();
+    const k = (x) => fold(x.ad + "|" + (x.bolge || "")), l = extraCities();
     if (k(y) === k({ ad: weatherData?.city || "", bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
       return toast(L("Already in the list: ") + placeLabel(y));
     if (l.length >= 4) return toast(L("Up to 4 cities can be added"));
@@ -6663,16 +6663,16 @@ const savedSun = () => {
     if (r.status === "ok") await loadWeather();
   }
   async function saveCities(v) {
-    const old = extraCities(), ok = [], missing = [], g = /* @__PURE__ */ new Set([katla(weatherData?.city + "|" + (weatherData?.region || ""))]);
+    const old = extraCities(), ok = [], missing = [], g = /* @__PURE__ */ new Set([fold(weatherData?.city + "|" + (weatherData?.region || ""))]);
     for (const t of String(v).split(",").map((x) => x.trim().slice(0, 120)).filter(Boolean)) {
       if (ok.length >= 4) break;
-      const y = old.find((y2) => katla(placeLabel(y2)) === katla(t)) || await choosePlace(t);
+      const y = old.find((y2) => fold(placeLabel(y2)) === fold(t)) || await choosePlace(t);
       if (!y) continue;
       if (y.hata) {
         missing.push(t);
         continue;
       }
-      const k = katla(y.ad + "|" + (y.bolge || ""));
+      const k = fold(y.ad + "|" + (y.bolge || ""));
       if (g.has(k)) continue;
       g.add(k);
       const r = await api("/api/weather?" + placeQuery(y) + unitQuery());
@@ -6970,13 +6970,17 @@ const savedSun = () => {
       if (!Object.keys(mins).length) delete S.ayar.kartMin;
     });
     save();
-    toast(KART_AD[k] + (factor ? factor > 1 ? L(" enlarged") : L(" shrunk") : L(" at default size")), L("Undo"), () => {
-      const [b, m] = old;
-      b === null ? delete S.ayar.kartBoy?.[k] : (S.ayar.kartBoy ??= {})[k] = b;
-      m === null ? delete S.ayar.kartMin?.[k] : (S.ayar.kartMin ??= {})[k] = m;
-      withSlide(sizeCards);
-      save();
-    });
+    toast(
+      CARD_NAMES[k] + (factor ? factor > 1 ? L(" enlarged") : L(" shrunk") : L(" at default size")),
+      L("Undo"),
+      () => {
+        const [b, m] = old;
+        b === null ? delete S.ayar.kartBoy?.[k] : (S.ayar.kartBoy ??= {})[k] = b;
+        m === null ? delete S.ayar.kartMin?.[k] : (S.ayar.kartMin ??= {})[k] = m;
+        withSlide(sizeCards);
+        save();
+      }
+    );
   }
   var pairName = (s) => s.map(cardName).join("|");
   function applyMiddleRatio() {
@@ -7278,7 +7282,7 @@ const savedSun = () => {
   }
   function notifyWeek(n = /* @__PURE__ */ new Date()) {
     if (!S || setting("haftaOzet") === false) return;
-    let end = pztGun(n);
+    let end = mondayOf(n);
     end.setDate(end.getDate() + 6);
     end.setHours(20, 0, 0, 0);
     if (end > n) end.setDate(end.getDate() - 7);
@@ -7288,9 +7292,9 @@ const savedSun = () => {
     S.haftaOzet = k;
     save();
     if (first || n - end > 28 * 36e5) return;
-    const start = pztGun(end);
+    const start = mondayOf(end);
     notify(L("Your weekly summary is ready"), L('You can also open it with Ctrl+F → "summary".'));
-    toast(L("Your weekly summary is ready"), L("Open"), () => haftaOzet(start, true));
+    toast(L("Your weekly summary is ready"), L("Open"), () => showWeek(start, true));
   }
 
   // src/ui/ts/reminders.ts
@@ -7322,7 +7326,7 @@ const savedSun = () => {
           notify(L("Upcoming event"), `${e.summary || L("(untitled)")} · ${formatTime(b)}`);
         }
       }
-    ozet();
+    showSummary();
     warnWeather();
     eveningWeather();
     notifyWeek();
@@ -7426,7 +7430,7 @@ const savedSun = () => {
     if (setting("vurgu")) K.style.setProperty("--ye", setting("vurgu"));
     else K.style.removeProperty("--ye");
     accentTextColor();
-    kartAyarUygula();
+    applyCardSettings();
     try {
       localStorage.tema = dark ? "dark" : "light";
       localStorage.palet = T;
@@ -7960,7 +7964,7 @@ const savedSun = () => {
   var categoryHidden = (v) => (setting("kartGizle")?.haber || []).includes("k" + v);
   var newsCategory = () => {
     const v0 = LANG === "tr" ? "gundem" : LANG + "_top", k = setting("haberKat") ?? v0;
-    return HKAT[k] && !categoryHidden(k) ? k : Object.keys(HKAT).find((v) => !categoryHidden(v)) || v0;
+    return NEWS_CATEGORIES[k] && !categoryHidden(k) ? k : Object.keys(NEWS_CATEGORIES).find((v) => !categoryHidden(v)) || v0;
   };
   var isRss = (k) => k === "sondakika" || /^(en|es|pl)_/.test(k);
   var newsSource = (k) => k === "sondakika" ? sourceCount ? sourceCount + Ln(" sources", sourceCount, " source") : L("Breaking news sources") : k.startsWith("en_") ? "BBC News" : k.startsWith("es_") ? "El País" : k.startsWith("pl_") ? "Polsat News" : "Bundle";
@@ -8058,7 +8062,7 @@ const savedSun = () => {
     saveSeenNews();
   }
   async function loadNews(force) {
-    if (!S || !kartAcik("haber")) return;
+    if (!S || !cardOpen("haber")) return;
     const k = newsCategory();
     for (const b of $("#hKat").children)
       b.setAttribute("aria-pressed", b.dataset.v === k);
@@ -8116,7 +8120,7 @@ const savedSun = () => {
       saveSeenNews();
     }
     const seen = new Set(seenNews[k]);
-    if (!gizliMi()) pendingSeen[k] = new Set(l.map((x) => x.l));
+    if (!isHidden()) pendingSeen[k] = new Set(l.map((x) => x.l));
     setHtml(
       "#haberler",
       l.map((y, i) => {
@@ -8230,7 +8234,7 @@ const savedSun = () => {
     return y && showNewsItem(y, setting("haberGizli") || []);
   };
   function initNews() {
-    $("#hKat").innerHTML = Object.entries(HKAT).map(([v, name]) => `<button data-v="${v}">${name}</button>`).join("");
+    $("#hKat").innerHTML = Object.entries(NEWS_CATEGORIES).map(([v, name]) => `<button data-v="${v}">${name}</button>`).join("");
     markOverflow($("#hKat"));
     $("#hYenile").onclick = () => {
       $("#haberler").scrollTop = 0;
@@ -8264,7 +8268,7 @@ const savedSun = () => {
   var cpuHistory = [];
   var cpuLastTime = 0;
   async function drawSystem() {
-    if (!S || !kartAcik("sistem") || gizliMi()) return;
+    if (!S || !cardOpen("sistem") || isHidden()) return;
     const r = await api("/api/system"), v = r.status === "ok" && r.data;
     if (!v) return setHtml("#sistem", L('<p class="m">Could not read system info.</p>'));
     if (Date.now() - cpuLastTime > 1e4) cpuHistory = [];
@@ -8300,14 +8304,14 @@ const savedSun = () => {
   } catch {
   }
   async function applyClipboard(clear) {
-    const open = !!S && kartAcik("pano");
+    const open = !!S && cardOpen("pano");
     const r = await api("/api/clipboard", { on: open && !clipPaused, ...!open || clear ? { clear: true } : {} });
     $("#panoDur").textContent = clipPaused ? L("Resume") : L("Pause");
     $("#panoDur").title = clipPaused ? L("Collect copied text again") : L("Stop collecting copied text");
     drawClipboard(r);
   }
   async function pollClipboard() {
-    if (S && kartAcik("pano") && !gizliMi()) drawClipboard(await api("/api/clipboard", { version: clipVersion }));
+    if (S && cardOpen("pano") && !isHidden()) drawClipboard(await api("/api/clipboard", { version: clipVersion }));
   }
   function drawClipboard(r) {
     if (r.status !== "ok" || !Array.isArray(r.data?.list) && r.data?.version !== clipVersion)
@@ -8630,8 +8634,8 @@ const savedSun = () => {
       clearInterval(d.yokla);
       d.querySelector(".durum").innerHTML = `<span class="tamam">✓</span><p>${esc(y.email)}${L(" added.")}</p>`;
       d.querySelector("#kTekrar").remove();
-      mail(true);
-      if ($("#ayarlar").open) ayarCiz();
+      loadMail(true);
+      if ($("#ayarlar").open) drawSettings();
       setTimeout(() => kapat(d), animMs(1400) + 300);
     }, 1500);
   }
@@ -8654,7 +8658,7 @@ const savedSun = () => {
       d.querySelector("#kTekrar").remove();
       takvimYenile();
       spotify();
-      if ($("#ayarlar").open) ayarCiz();
+      if ($("#ayarlar").open) drawSettings();
       setTimeout(() => kapat(d), animMs(1400) + 300);
     }, 1500);
   }
@@ -8678,7 +8682,7 @@ const savedSun = () => {
       const pb = e.target.closest("[data-pb]");
       if (pb) return addMailAccount(pb.dataset.pb);
       const pr = e.target.closest("[data-pr]");
-      if (pr) return mailRenkSec(pr.dataset.pr);
+      if (pr) return pickMailColor(pr.dataset.pr);
       const s = e.target.closest("[data-ps]")?.dataset.ps;
       if (!s) return;
       if (!await sor(
@@ -8691,8 +8695,8 @@ const savedSun = () => {
         return;
       await api("/api/mail/remove", { email: s });
       if (setting("mailHesap") === s) delete S.ayar.mailHesap;
-      ayarCiz();
-      mail(true);
+      drawSettings();
+      loadMail(true);
     };
     $("#aKbd").onchange = async (e) => {
       const v = e.target.value, r = await api("/api/shortcut", { i: v === "yok" ? null : +v });
@@ -8701,7 +8705,7 @@ const savedSun = () => {
         save();
         toast(v === "yok" ? L("Shortcut turned off") : L("Shortcut: ") + r.data);
       } else toast(String(r.status).slice(0, 120));
-      ayarCiz();
+      drawSettings();
     };
     $("#aCfg").onclick = () => api("/api/config/open", {});
     $("#aLog").onclick = () => api("/api/log/open", {});
@@ -8721,7 +8725,7 @@ const savedSun = () => {
         L("Restore this backup?"),
         [],
         L("Restore"),
-        `"${yedekAd(name)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
+        `"${backupName(name)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
         true
       ))
         replaceData("/api/backups/restore", { name });
@@ -8878,7 +8882,7 @@ const savedSun = () => {
       toast(k[0] ? L("OneDrive password saved") : L("The OneDrive copy is no longer encrypted"));
       if (v.status === "remote_newer" || v.status === "conflict") askSyncConflict();
     };
-    dugmeSw("#aEs", async (on) => {
+    wireSwitch("#aEs", async (on) => {
       let v = showSync(await api("/api/sync", { on }));
       if (on && v.status === "no_folder") {
         const k = await sor(
@@ -8937,21 +8941,21 @@ const savedSun = () => {
       ag: silver > 0 ? silver : null
     } : null;
   };
-  var homeIsTRY = () => kurTaban() === "TRY";
+  var homeIsTRY = () => homeCurrency() === "TRY";
   var ratesUsable = (v) => !!v && !v.ecb === homeIsTRY();
   var rateCodes = () => {
-    const b = kurTaban(), l = [
+    const b = homeCurrency(), l = [
       ...new Set(
         String(setting("kurListe") ?? "").toUpperCase().split(/[^A-Z]+/).filter((x) => x.length === 3 && x !== b)
       )
     ].slice(0, 10);
-    return l.length ? l : kurVarsListe(b);
+    return l.length ? l : defaultCodes(b);
   };
   async function loadRates(force) {
-    if (!S || !kartAcik("kur")) return;
+    if (!S || !cardOpen("kur")) return;
     drawRates();
     if (!force && ratesUsable(rates) && Date.now() - rates.t < 18e5) return;
-    const b = kurTaban(), last = ratesUsable(rates) ? rates : null, cross = !last || [...rateCodes(), ...homeIsTRY() ? [] : [b]].some((c) => !last.k[c] || last.w?.includes(c));
+    const b = homeCurrency(), last = ratesUsable(rates) ? rates : null, cross = !last || [...rateCodes(), ...homeIsTRY() ? [] : [b]].some((c) => !last.k[c] || last.w?.includes(c));
     const r = await api(
       (homeIsTRY() ? "/api/rates" : "/api/rates/ecb") + `?silver=${setting("gumus") ? 1 : 0}&world=${cross ? 1 : 0}`
     ), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? parseTcmb(x.tcmb, x.gold, x.silver, x.world) : typeof x.ecb === "string" ? parseEcb(x.ecb, x.gold, x.silver, x.world) : null;
@@ -8961,7 +8965,7 @@ const savedSun = () => {
       v.ons ||= rates?.ons || null;
       v.ag ||= rates?.ag || null;
       v.dun = rates && rates.tarih !== v.tarih ? rates.k : rates?.dun || null;
-      v.mDun = rates && dayStr(new Date(rates.t)) !== dayStr(/* @__PURE__ */ new Date()) ? { ons: rates.ons, ag: rates.ag, usd: usdRate(rates), b: kurTaban() } : rates?.mDun || null;
+      v.mDun = rates && dayStr(new Date(rates.t)) !== dayStr(/* @__PURE__ */ new Date()) ? { ons: rates.ons, ag: rates.ag, usd: usdRate(rates), b: homeCurrency() } : rates?.mDun || null;
       rates = v;
       try {
         localStorage.kur = JSON.stringify(v);
@@ -8972,13 +8976,13 @@ const savedSun = () => {
   }
   var rateOf = () => 0;
   var METALS = { XAU: L("Gold"), XAG: L("Silver") };
-  var goldUnit = () => (setting("altinBirim") || ONS0) === "gram" ? "gram" : "ons";
+  var goldUnit = () => (setting("altinBirim") || DEFAULT_GOLD_UNIT) === "gram" ? "gram" : "ons";
   var rateAlarms = () => Object.fromEntries(
     Object.entries(setting("kurAlarm") || {}).filter(
-      ([c, a]) => (a?.y === "<" || a?.y === ">") && typeof a.v === "number" && a.v > 0 && a.b === kurTaban() && (!METALS[c] || a.u === goldUnit())
+      ([c, a]) => (a?.y === "<" || a?.y === ">") && typeof a.v === "number" && a.v > 0 && a.b === homeCurrency() && (!METALS[c] || a.u === goldUnit())
     )
   );
-  var usdRate = (V) => !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[kurTaban()] > 0 && V.k.USD > 0 ? V.k[kurTaban()] / V.k.USD : 0;
+  var usdRate = (V) => !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[homeCurrency()] > 0 && V.k.USD > 0 ? V.k[homeCurrency()] / V.k.USD : 0;
   var deleteRateAlarm = (c) => {
     const a = { ...setting("kurAlarm") };
     delete a[c];
@@ -8992,7 +8996,7 @@ const savedSun = () => {
       `${METALS[c] ? METALS[c] + (goldUnit() === "gram" ? L(" (gram)") : L(" (ounce)")) : c} ${L("alert")}`,
       [
         {
-          ad: (METALS[c] ? L("Target price") : L("Target rate")) + ` (${kurTaban()})`,
+          ad: (METALS[c] ? L("Target price") : L("Target rate")) + ` (${homeCurrency()})`,
           v: alarms[c]?.v ?? "",
           zorunlu: 1
         }
@@ -9006,7 +9010,7 @@ const savedSun = () => {
     if (h === current) return toast(L("The target must differ from the current rate"));
     S.ayar.kurAlarm = {
       ...setting("kurAlarm"),
-      [c]: { y: h >= current ? ">" : "<", v: h, b: kurTaban(), ...METALS[c] ? { u: goldUnit() } : {} }
+      [c]: { y: h >= current ? ">" : "<", v: h, b: homeCurrency(), ...METALS[c] ? { u: goldUnit() } : {} }
     };
     save();
     drawRates();
@@ -9027,7 +9031,7 @@ const savedSun = () => {
     ]);
   }
   function drawRates() {
-    const B = kurTaban(), V = ratesUsable(rates) ? rates : null;
+    const B = homeCurrency(), V = ratesUsable(rates) ? rates : null;
     if (!V)
       return setHtml(
         "#kur",
@@ -9038,7 +9042,7 @@ const savedSun = () => {
       $("#kurAlt").textContent = "";
       return setHtml("#kur", `<p class="m">${L("Home currency not found: ")}${esc(B)}</p>`);
     }
-    const rateKind = fromTcmb ? setting("kurTur") || "" : "", perGram = (setting("altinBirim") || ONS0) === "gram", name = new Intl.DisplayNames([LOC], { type: "currency" }), missing = [];
+    const rateKind = fromTcmb ? setting("kurTur") || "" : "", perGram = (setting("altinBirim") || DEFAULT_GOLD_UNIT) === "gram", name = new Intl.DisplayNames([LOC], { type: "currency" }), missing = [];
     const valueOf = (k2, c) => !k2?.[c] ? 0 : fromTcmb ? rateKind === "al" ? k2[c].a : rateKind === "ef" ? k2[c].e : k2[c].s : k2[B] > 0 ? k2[B] / k2[c] : 0;
     const money = (x) => {
       const f = x < 0.1 ? 6 : x < 10 ? 4 : 2;
@@ -9105,7 +9109,7 @@ const savedSun = () => {
   }
   var convertDirection = 0;
   function drawConverter() {
-    const el = $("#kurCev"), B = kurTaban(), codes = rateCodes().filter((c2) => rateOf(c2) > 0);
+    const el = $("#kurCev"), B = homeCurrency(), codes = rateCodes().filter((c2) => rateOf(c2) > 0);
     const open = setting("kurCevir") === true, b = $("#kurCevB");
     b.setAttribute("aria-pressed", open);
     b.title = b.ariaLabel = open ? L("Close the converter") : L("Converter");
@@ -9195,10 +9199,10 @@ const savedSun = () => {
     drawScreenTime();
   }
   async function applyScreenTime(erase) {
-    drawScreenTime(await api("/api/screentime", { on: !!S && kartAcik("ekran"), ...erase ? { delete: true } : {} }));
+    drawScreenTime(await api("/api/screentime", { on: !!S && cardOpen("ekran"), ...erase ? { delete: true } : {} }));
   }
   async function pollScreenTime() {
-    if (S && kartAcik("ekran") && (!gizliMi() || +setting("ekranToplam") > 0 || Object.keys(setting("ekranSinir") || {}).length))
+    if (S && cardOpen("ekran") && (!isHidden() || +setting("ekranToplam") > 0 || Object.keys(setting("ekranSinir") || {}).length))
       drawScreenTime(await api("/api/screentime", {}));
   }
   function drawScreenTime(r) {
@@ -9371,7 +9375,7 @@ const savedSun = () => {
     $("#todos").innerHTML = `<p class="m">${esc(m)}</p>`;
     const y = await api("/api/backups/list?openable=1"), l = y.status === "ok" ? y.data : [];
     const d = pencere(
-      `<div class="ic" id="kurtar"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="kurtarSec">${l.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="klasor">${L("Open folder")}</button><button class="btn" data-k="ice">${L("Import a file")}</button>` + (l.length ? `<button class="btn ana" data-k="yedek">${L("Restore")}</button>` : "") + "</div></div>"
+      `<div class="ic" id="kurtar"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="kurtarSec">${l.map((a) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="klasor">${L("Open folder")}</button><button class="btn" data-k="ice">${L("Import a file")}</button>` + (l.length ? `<button class="btn ana" data-k="yedek">${L("Restore")}</button>` : "") + "</div></div>"
     );
     d.onclick = (e) => {
       const k = e.target.dataset?.k;
@@ -9398,7 +9402,7 @@ const savedSun = () => {
         setGorunum("hafta");
         takvim();
       }
-      if (!odakGeri) O.kalan = sure("calisma");
+      if (!focusRestored) focusRound.kalan = focusSeconds("calisma");
       applyLayout();
       drawTasks();
       drawNotes();
@@ -9406,8 +9410,8 @@ const savedSun = () => {
       drawApps();
       applySettings();
       remind();
-      odakCiz();
-      odakIstat();
+      drawFocus();
+      drawFocusStats();
     }
     setTimeout(
       () => {
@@ -9462,9 +9466,9 @@ const savedSun = () => {
     applyClipboard();
     drawSystem();
     applyScreenTime();
-    await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), mail()]);
+    await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), loadMail()]);
     b.classList.remove("don");
-    ozet();
+    showSummary();
     setSonGuncel(Date.now());
     setUstSon("");
   }
@@ -9486,13 +9490,13 @@ const savedSun = () => {
         $("#yeni").focus();
       } else if (k === ",") {
         e.preventDefault();
-        ayarAc();
+        openSettings();
       }
     });
     addEventListener("focus", () => {
       takvim();
       spotify();
-      if ($("#ayarlar").open) ayarCiz();
+      if ($("#ayarlar").open) drawSettings();
     });
     addEventListener("pagehide", saveNow);
   }
@@ -9551,27 +9555,27 @@ const savedSun = () => {
   }
 
   // src/ui/ts/settings.ts
-  var HESAP = {
+  var ACCOUNT_STATUS = {
     ok: L("Connected"),
     not_connected: L("Not connected"),
     no_credentials: L("Not set up")
   };
-  var yedekAd = (a) => a === "data-geri-alma.json" ? L("State before restore") : a === "data-onedrive.json" ? L("OneDrive version at conflict") : (/* @__PURE__ */ new Date(a.slice(5, 15) + "T00:00")).toLocaleDateString(LOC, {
+  var backupName = (a) => a === "data-geri-alma.json" ? L("State before restore") : a === "data-onedrive.json" ? L("OneDrive version at conflict") : (/* @__PURE__ */ new Date(a.slice(5, 15) + "T00:00")).toLocaleDateString(LOC, {
     day: "numeric",
     month: "long",
     year: "numeric",
     weekday: "short"
   });
-  async function ayarCiz() {
-    temaCiz();
+  async function drawSettings() {
+    drawThemes();
     $("#aAnim").setAttribute("aria-checked", K.dataset.anim !== "off");
     $("#aCam").setAttribute("aria-checked", !!setting("cam"));
     for (const b2 of $("#aUyg").children)
       b2.setAttribute("aria-pressed", (setting("uygBoyut") || "") === b2.dataset.v);
     $("#aArka").value = setting("arka") || "";
-    vurguCiz();
-    kartYukCiz();
-    kartListeCiz();
+    drawAccents();
+    drawCardHeight();
+    drawCardList();
     drawPresets();
     $("#aDil").value = setting("dil") || "";
     $("#aEtk").setAttribute("aria-checked", setting("etk") !== false);
@@ -9585,46 +9589,46 @@ const savedSun = () => {
     if (document.activeElement !== $("#aAd")) $("#aAd").value = setting("ad") || "";
     profilCiz();
     drawStyleSettings();
-    $("#aSaat2").innerHTML = Object.entries(SAAT2).map(([k, v]) => `<option value="${k}"${k === (setting("saat2") ?? "") ? " selected" : ""}>${v}</option>`).join("");
-    $("#aCal").value = dk("calisma");
-    $("#aMola").value = dk("mola");
+    $("#aSaat2").innerHTML = Object.entries(SECOND_CLOCKS).map(([k, v]) => `<option value="${k}"${k === (setting("saat2") ?? "") ? " selected" : ""}>${v}</option>`).join("");
+    $("#aCal").value = focusMinutes("calisma");
+    $("#aMola").value = focusMinutes("mola");
     $("#aHedef").value = setting("hedef") || 4;
     const [c, b, y] = await Promise.all([api("/api/config"), api("/api/autostart"), api("/api/backups/list")]);
     if (b.status === "ok") $("#aBaslat").setAttribute("aria-checked", b.data);
     if (y.status === "ok") {
       api("/api/sync", {}).then(showSync);
-      $("#aYedekSec").innerHTML = y.data.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("") || L('<option value="">No backups yet</option>');
+      $("#aYedekSec").innerHTML = y.data.map((a) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join("") || L('<option value="">No backups yet</option>');
       $("#aGeri").disabled = !y.data.length;
     }
     if (c.status !== "ok") return;
     if (document.activeElement !== $("#aSehir")) $("#aSehir").value = c.data.city;
-    const ks = c.data.shortcuts || [];
-    $("#aKbd").innerHTML = ks.map((k, i) => `<option value="${i}">${k}</option>`).join("") + `<option value="yok">${L("Off")}</option>`;
-    $("#aKbd").value = c.data.shortcut ? String(ks.indexOf(c.data.shortcut)) : "yok";
+    const shortcuts = c.data.shortcuts || [];
+    $("#aKbd").innerHTML = shortcuts.map((k, i) => `<option value="${i}">${k}</option>`).join("") + `<option value="yok">${L("Off")}</option>`;
+    $("#aKbd").value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : "yok";
     $("#aKisa").textContent = c.data.shortcut ? L("anywhere") : setting("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
     $("#surum").textContent = "RYOCS " + c.data.version;
     showUpdate();
-    const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
-    $("#aPosta").innerHTML = pl.map((h) => {
-      const tur = h.type === "microsoft" ? "microsoft" : "gmail";
-      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailRenk(h.email)}" aria-label="${L("Colour: ")}${esc(h.email)}" title="${L("Change its colour")}"></button>${esc(h.email)}<small>${tur === "microsoft" ? "Outlook" : "Gmail"} · ${h.status === "ok" ? L("connected") : L("disconnected: connect again")}</small></span><div class="grp">${h.status === "ok" ? "" : `<button class="btn" data-pb="${tur}">${L("Connect again")}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L("Remove")}</button></div></div>`;
+    const accounts = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
+    $("#aPosta").innerHTML = accounts.map((h) => {
+      const kind = h.type === "microsoft" ? "microsoft" : "gmail";
+      return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailColor(h.email)}" aria-label="${L("Colour: ")}${esc(h.email)}" title="${L("Change its colour")}"></button>${esc(h.email)}<small>${kind === "microsoft" ? "Outlook" : "Gmail"} · ${h.status === "ok" ? L("connected") : L("disconnected: connect again")}</small></span><div class="grp">${h.status === "ok" ? "" : `<button class="btn" data-pb="${kind}">${L("Connect again")}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L("Remove")}</button></div></div>`;
     }).join("");
     $("#k_microsoft").hidden = $("#b_outlook").hidden = c.data.microsoft !== "ok";
     for (const p of ["google", "spotify"]) {
       const d = c.data[p], btn = $("#b_" + p);
-      $("#h_" + p).textContent = HESAP[d];
+      $("#h_" + p).textContent = ACCOUNT_STATUS[d];
       btn.textContent = d === "ok" ? L("Disconnect") : d === "no_credentials" ? L("Set up and connect") : L("Connect");
       btn.dataset.d = d;
       $("#k_" + p).hidden = d === "no_credentials";
     }
   }
-  function takvimAyarCiz() {
+  function drawCalendarSettings() {
     $("#aTkB").hidden = !takvimler.length;
     $("#aTk").innerHTML = takvimler.map(
       (t) => `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!gizliT().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`
     ).join("");
   }
-  function ayKat(b) {
+  function settingsTab(b) {
     if (!$(`.ayNav [data-b="${b}"]`)) b = "profil";
     $("#ayAra").value = "";
     for (const x of document.querySelectorAll("#ayarlar .araGizli")) x.classList.remove("araGizli");
@@ -9642,55 +9646,55 @@ const savedSun = () => {
     } catch {
     }
   }
-  var ayarAc = () => {
+  var openSettings = () => {
     if (!S) return toast(L("Could not load data"));
     let k;
     try {
       k = localStorage.ayKat;
     } catch {
     }
-    ayKat(k || "profil");
-    ayarCiz();
-    takvimAyarCiz();
+    settingsTab(k || "profil");
+    drawSettings();
+    drawCalendarSettings();
     ac($("#ayarlar"));
   };
-  var TEMEL = ["", "dark"];
-  var temaL = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
-  function temaCiz() {
-    const oto = ["auto", "gunes"].includes(S.tema), simdi = targetTheme();
-    const k = ([v, t]) => `<button class="temaK" data-t="${v}" aria-pressed="${!oto && (S.tema || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${oto && simdi === v ? L("<small> · now</small>") : ""}</span></button>`;
-    $("#aTemaTemel").innerHTML = temaL((v) => TEMEL.includes(v)).map(k).join("");
-    $("#aTemaDiger").innerHTML = L("<small>Light</small>") + temaL((v, t) => !TEMEL.includes(v) && !t.k).map(k).join("") + L("<small>Dark</small>") + temaL((v, t) => !TEMEL.includes(v) && t.k).map(k).join("");
+  var BASE_THEMES = ["", "dark"];
+  var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
+  function drawThemes() {
+    const auto = ["auto", "gunes"].includes(S.tema), now = targetTheme();
+    const k = ([v, t]) => `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.tema || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.ad}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
+    $("#aTemaTemel").innerHTML = themeList((v) => BASE_THEMES.includes(v)).map(k).join("");
+    $("#aTemaDiger").innerHTML = L("<small>Light</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && !t.k).map(k).join("") + L("<small>Dark</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && t.k).map(k).join("");
     for (const b of $("#aOto").children)
-      b.setAttribute("aria-pressed", (oto ? S.tema : "") === b.dataset.v);
-    $("#aTemaCift").hidden = !oto;
+      b.setAttribute("aria-pressed", (auto ? S.tema : "") === b.dataset.v);
+    $("#aTemaCift").hidden = !auto;
     $("#aGunduz").value = setting("temaGunduz") ?? "";
     $("#aGece").value = setting("temaGece") ?? "dark";
   }
-  var temaMerkez = (el) => {
+  var themeFrom = (el) => {
     const k = el.getBoundingClientRect();
     return [k.left + k.width / 2, k.top + k.height / 2];
   };
-  var kartYukCiz = () => {
+  var drawCardHeight = () => {
     for (const b of $("#aKartYuk").children)
       b.setAttribute("aria-pressed", (setting("kartYuk") === "icerik" ? "icerik" : "") === b.dataset.v);
   };
-  var dugmeSw = (id, fn) => $(id).onclick = (e) => {
+  var wireSwitch = (id, fn) => $(id).onclick = (e) => {
     const on = e.currentTarget.getAttribute("aria-checked") !== "true";
     e.currentTarget.setAttribute("aria-checked", on);
     fn(on);
   };
-  function vurguCiz() {
-    const v = setting("vurgu") || "", ozel = !!v && !PALETTE.includes(v);
+  function drawAccents() {
+    const v = setting("vurgu") || "", custom = !!v && !PALETTE.includes(v);
     $("#aVurgu").innerHTML = `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` + PALETTE.map(
       (c) => `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`
-    ).join("") + `<label class="renkB ozel" style="--c:${ozel ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}${L('" title="Custom color" aria-pressed="')}${ozel}"><input type="color" value="${ozel ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
+    ).join("") + `<label class="renkB ozel" style="--c:${custom ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
   }
-  var vurguSec = (c) => {
+  var pickAccent = (c) => {
     S.ayar.vurgu = c;
     applySettings();
     save();
-    vurguCiz();
+    drawAccents();
   };
   function initSettings() {
     $("#aTk").onclick = (e) => {
@@ -9707,30 +9711,30 @@ const savedSun = () => {
     };
     $(".ayNav").onclick = (e) => {
       const b = e.target.closest("[data-b]");
-      if (b) ayKat(b.dataset.b);
+      if (b) settingsTab(b.dataset.b);
     };
     $(".ayNav").onkeydown = (e) => {
       if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
       e.preventDefault();
       const l = [...document.querySelectorAll(".ayNav [data-b]")], i = l.indexOf(document.activeElement), n = l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length];
-      ayKat(n.dataset.b);
+      settingsTab(n.dataset.b);
       n.focus();
     };
     $("#ayAra").oninput = (e) => {
-      const q = katla(e.target.value.trim());
+      const q = fold(e.target.value.trim());
       if (!q) {
         let k;
         try {
           k = localStorage.ayKat;
         } catch {
         }
-        return ayKat(k || "profil");
+        return settingsTab(k || "profil");
       }
       let n = 0;
       for (const s of document.querySelectorAll(".ayBol")) {
         let v = 0;
         for (const r of s.querySelectorAll(".ar")) {
-          const ok = katla(r.textContent).includes(q);
+          const ok = fold(r.textContent).includes(q);
           r.classList.toggle("araGizli", !ok);
           v += ok;
         }
@@ -9743,18 +9747,18 @@ const savedSun = () => {
       $("#ayBas").textContent = n ? L("Search results") : L("No results");
       $(".ayIc").scrollTop = 0;
     };
-    $("#ayar").onclick = ayarAc;
+    $("#ayar").onclick = openSettings;
     {
-      const sec = (f) => temaL(f).map(([v, t]) => `<option value="${v}">${t.ad}</option>`).join("");
-      $("#aGunduz").innerHTML = $("#aGece").innerHTML = `<optgroup label="${L("Basic")}">${sec((v) => TEMEL.includes(v))}</optgroup><optgroup label="${L("Light@theme")}">${sec((v, t) => !TEMEL.includes(v) && !t.k)}</optgroup><optgroup label="${L("Dark")}">${sec((v, t) => !TEMEL.includes(v) && t.k)}</optgroup>`;
+      const themeOptions = (f) => themeList(f).map(([v, t]) => `<option value="${v}">${t.ad}</option>`).join("");
+      $("#aGunduz").innerHTML = $("#aGece").innerHTML = `<optgroup label="${L("Basic")}">${themeOptions((v) => BASE_THEMES.includes(v))}</optgroup><optgroup label="${L("Light@theme")}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && !t.k)}</optgroup><optgroup label="${L("Dark")}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && t.k)}</optgroup>`;
     }
     $("#aTemaAlan").onclick = (e) => {
       const b = e.target.closest("[data-t]");
       if (!b) return;
       S.tema = b.dataset.t;
-      themeTransition(...temaMerkez(b));
+      themeTransition(...themeFrom(b));
       save();
-      temaCiz();
+      drawThemes();
     };
     $("#aKartYuk").onclick = (e) => {
       const v = e.target.dataset.v;
@@ -9762,28 +9766,28 @@ const savedSun = () => {
       if (v) S.ayar.kartYuk = v;
       else delete S.ayar.kartYuk;
       withSlide(sizeCards);
-      kartYukCiz();
+      drawCardHeight();
       save();
     };
     $("#aOto").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
       S.tema = v || targetTheme();
-      themeTransition(...temaMerkez(e.target));
+      themeTransition(...themeFrom(e.target));
       save();
-      temaCiz();
+      drawThemes();
     };
     $("#aGunduz").onchange = (e) => {
       S.ayar.temaGunduz = e.target.value;
-      themeTransition(...temaMerkez(e.target));
+      themeTransition(...themeFrom(e.target));
       save();
-      temaCiz();
+      drawThemes();
     };
     $("#aGece").onchange = (e) => {
       S.ayar.temaGece = e.target.value;
-      themeTransition(...temaMerkez(e.target));
+      themeTransition(...themeFrom(e.target));
       save();
-      temaCiz();
+      drawThemes();
     };
     $("#aUyg").onclick = (e) => {
       const v = e.target.dataset.v;
@@ -9796,10 +9800,10 @@ const savedSun = () => {
     };
     $("#aVurgu").onclick = (e) => {
       const c = e.target.dataset.c;
-      if (c !== void 0) vurguSec(c);
+      if (c !== void 0) pickAccent(c);
     };
     $("#aVurgu").onchange = (e) => {
-      if (e.target.type === "color") vurguSec(e.target.value);
+      if (e.target.type === "color") pickAccent(e.target.value);
     };
     $("#aArka").onchange = (e) => {
       S.ayar.arka = e.target.value;
@@ -9816,23 +9820,23 @@ const savedSun = () => {
       save();
       toast(L("Cards are back in their default places and sizes"));
     };
-    dugmeSw("#aAnim", (on) => {
+    wireSwitch("#aAnim", (on) => {
       S.ayar.anim = on;
       applySettings();
       save();
     });
-    dugmeSw("#aCam", (on) => {
+    wireSwitch("#aCam", (on) => {
       S.ayar.cam = on;
       const k = $("#aCam").getBoundingClientRect();
       themeTransition(k.left + k.width / 2, k.top + k.height / 2);
       save();
       if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
     });
-    dugmeSw("#aEtk", (on) => {
+    wireSwitch("#aEtk", (on) => {
       S.ayar.etk = on;
       save();
     });
-    dugmeSw("#aGelis", (on) => {
+    wireSwitch("#aGelis", (on) => {
       S.ayar.gelistirici = on;
       $("#aGelisAlan").hidden = !on;
       save();
@@ -9845,23 +9849,23 @@ const savedSun = () => {
       $("#ayarlar").close();
       measureLayout();
     };
-    dugmeSw("#aOzet", (on) => {
+    wireSwitch("#aOzet", (on) => {
       S.ayar.ozet = on;
       save();
     });
-    dugmeSw("#aHaftaOzet", (on) => {
+    wireSwitch("#aHaftaOzet", (on) => {
       S.ayar.haftaOzet = on;
       save();
     });
-    dugmeSw("#aHavaUy", (on) => {
+    wireSwitch("#aHavaUy", (on) => {
       S.ayar.havaUyari = on;
       save();
     });
-    dugmeSw("#aHavaAksam", (on) => {
+    wireSwitch("#aHavaAksam", (on) => {
       S.ayar.havaAksam = on;
       save();
     });
-    dugmeSw("#aRahatsiz", (on) => {
+    wireSwitch("#aRahatsiz", (on) => {
       S.ayar.rahatsiz = on;
       save();
     });
@@ -9870,30 +9874,30 @@ const savedSun = () => {
       save();
       setUstSon("");
     };
-    dugmeSw("#aBaslat", async (on) => {
+    wireSwitch("#aBaslat", async (on) => {
       const r = await api("/api/autostart", { on });
       $("#aBaslat").setAttribute("aria-checked", r.status === "ok" && r.data === true);
       if (r.status !== "ok" || r.data !== on) toast(L("Could not change the setting"));
     });
     $("#aAd").onchange = (e) => saveName(e.target.value);
-    $("#aSehirL").onclick = () => pickPlace(false).then(ayarCiz);
+    $("#aSehirL").onclick = () => pickPlace(false).then(drawSettings);
     $("#aSehir").onchange = (e) => {
-      const sehir = e.target.value.trim();
-      if (!sehir) return ayarCiz();
-      saveCity(sehir);
+      const city = e.target.value.trim();
+      if (!city) return drawSettings();
+      saveCity(city);
     };
     $("#aHedef").onchange = (e) => {
       const n = Math.min(20, Math.max(1, Math.round(+e.target.value) || 4));
       e.target.value = S.ayar.hedef = n;
       save();
-      odakIstat();
+      drawFocusStats();
     };
     for (const k of ["calisma", "mola"])
       $(k === "mola" ? "#aMola" : "#aCal").onchange = (e) => {
-        const n = Math.min(180, Math.max(1, Math.round(+e.target.value) || VARS[k]));
+        const n = Math.min(180, Math.max(1, Math.round(+e.target.value) || FOCUS_DEFAULTS[k]));
         e.target.value = S.ayar[k] = n;
-        if (!O.bitis) setO({ mod: "calisma", kalan: sure("calisma"), bitis: 0 });
-        odakCiz();
+        if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
+        drawFocus();
         save();
       };
     for (const p of ["google", "spotify"]) {
@@ -9912,7 +9916,7 @@ const savedSun = () => {
           return;
         const r = await api("/api/disconnect/" + p, {});
         toast(r.status === "ok" ? L("Disconnected") : String(r.status).slice(0, 120));
-        ayarCiz();
+        drawSettings();
         takvimYenile();
         spotify();
       };
@@ -9930,182 +9934,187 @@ const savedSun = () => {
   }
 
   // src/ui/ts/mail.ts
-  var mailV = null;
-  var mailHata = "";
-  var mailT = 0;
-  var mailOkunan = /* @__PURE__ */ new Set();
-  var mailArsiv = /* @__PURE__ */ new Set();
-  async function mail(zorla) {
-    if (!S || !kartAcik("mail")) return;
-    if (!zorla && mailV && Date.now() - mailT < 3e5) return mailCiz();
+  var mailData = null;
+  var mailError = "";
+  var mailTime = 0;
+  var readMails = /* @__PURE__ */ new Set();
+  var archivedMails = /* @__PURE__ */ new Set();
+  async function loadMail(force) {
+    if (!S || !cardOpen("mail")) return;
+    if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
     const r = await api("/api/mail?n=" + (setting("mailSayi") || 15));
-    mailT = Date.now();
+    mailTime = Date.now();
     if (r.status === "ok" && Array.isArray(r.data?.list)) {
-      mailV = r.data;
-      mailHata = "";
-      for (const id of mailArsiv) if (!mailV.list.some((m) => m.id === id)) mailArsiv.delete(id);
-      mailV.list = mailV.list.filter((m) => !mailArsiv.has(m.id) || (m.unread && mailSay(-1, m.account), false));
-      mailYeniBildir(mailV.list);
-      for (const m of mailV.list) if (mailOkunan.has(m.id) && !m.unread) mailOkunan.delete(m.id);
-      for (const m of mailV.list)
-        if (mailOkunan.has(m.id) && m.unread) {
+      mailData = r.data;
+      mailError = "";
+      for (const id of archivedMails) if (!mailData.list.some((m) => m.id === id)) archivedMails.delete(id);
+      mailData.list = mailData.list.filter(
+        (m) => !archivedMails.has(m.id) || (m.unread && changeUnread(-1, m.account), false)
+      );
+      notifyNewMail(mailData.list);
+      for (const m of mailData.list) if (readMails.has(m.id) && !m.unread) readMails.delete(m.id);
+      for (const m of mailData.list)
+        if (readMails.has(m.id) && m.unread) {
           m.unread = false;
-          mailSay(-1, m.account);
+          changeUnread(-1, m.account);
         }
-    } else mailHata = String(r.status);
-    mailCiz();
+    } else mailError = String(r.status);
+    drawMail();
   }
-  var mailGorulen = null;
-  var mailHesapGor = /* @__PURE__ */ new Set();
-  function mailYeniBildir(l) {
-    const y = mailGorulen ? l.filter((m) => m.unread && !mailGorulen.has(m.id) && mailHesapGor.has(m.account || "")) : [];
-    for (const m of l) mailHesapGor.add(m.account || "");
-    mailGorulen = new Set([...l.map((m) => m.id), ...mailGorulen || []].slice(0, 300));
+  var seenMails = null;
+  var seenAccounts = /* @__PURE__ */ new Set();
+  function notifyNewMail(l) {
+    const y = seenMails ? l.filter((m) => m.unread && !seenMails.has(m.id) && seenAccounts.has(m.account || "")) : [];
+    for (const m of l) seenAccounts.add(m.account || "");
+    seenMails = new Set([...l.map((m) => m.id), ...seenMails || []].slice(0, 300));
     if (!y.length || setting("mailBildir") === false) return;
-    const cok = (mailV?.accounts?.length || 0) > 1, hs = [...new Set(y.map((m) => m.account))], tek = cok && hs.length === 1 ? " · " + hs[0] : "";
+    const many = (mailData?.accounts?.length || 0) > 1, accounts = [...new Set(y.map((m) => m.account))], oneAccount = many && accounts.length === 1 ? " · " + accounts[0] : "";
     notify(
-      (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + tek,
+      (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + oneAccount,
       y.slice(0, 3).map(
-        (m) => (cok && !tek && m.account ? m.account.split("@")[0] + " · " : "") + mailAd(m.from) + ": " + (m.subject || L("(no subject)"))
+        (m) => (many && !oneAccount && m.account ? m.account.split("@")[0] + " · " : "") + senderName(m.from) + ": " + (m.subject || L("(no subject)"))
       ).join("\n")
     );
   }
-  var mailHesaplar = () => mailV?.accounts || [];
-  var mailSecili = () => {
+  var mailAccounts = () => mailData?.accounts || [];
+  var selectedAccount = () => {
     const h = setting("mailHesap") || "";
-    return mailHesaplar().some((x) => x.email === h) ? h : "";
+    return mailAccounts().some((x) => x.email === h) ? h : "";
   };
-  var mailRenk = (e) => {
+  var mailColor = (e) => {
     const r = setting("mailRenk")?.[e];
     return /^#[0-9a-f]{6}$/i.test(r || "") ? r : COLORS[Math.max(
       0,
-      mailHesaplar().findIndex((x) => x.email === e)
+      mailAccounts().findIndex((x) => x.email === e)
     ) % 4];
   };
-  async function mailRenkSec(e) {
-    const v = await sor(L("Account colour"), [{ ad: e, tip: "color", v: mailRenk(e) }], L("Save"));
+  async function pickMailColor(e) {
+    const v = await sor(L("Account colour"), [{ ad: e, tip: "color", v: mailColor(e) }], L("Save"));
     if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
     S.ayar.mailRenk = { ...setting("mailRenk"), [e]: v[0].toLowerCase() };
     save();
-    mailCiz();
-    if ($("#ayarlar").open) ayarCiz();
+    drawMail();
+    if ($("#ayarlar").open) drawSettings();
   }
-  function mailRenkSifirla(e) {
+  function resetMailColor(e) {
     const o = { ...setting("mailRenk") };
     delete o[e];
     if (Object.keys(o).length) S.ayar.mailRenk = o;
     else delete S.ayar.mailRenk;
     save();
-    mailCiz();
-    if ($("#ayarlar").open) ayarCiz();
+    drawMail();
+    if ($("#ayarlar").open) drawSettings();
   }
-  function mailHesapMenu(x, y, e) {
+  function mailAccountMenu(x, y, e) {
     showMenu(x, y, [
-      [L("Change its colour…"), () => mailRenkSec(e)],
-      setting("mailRenk")?.[e] ? [L("Default colour"), () => mailRenkSifirla(e)] : 0
+      [L("Change its colour…"), () => pickMailColor(e)],
+      setting("mailRenk")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
     ]);
   }
-  var mailOzet = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
-  var mailAd = (f) => {
+  var mailPreview = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
+  var senderName = (f) => {
     const m = String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);
     return m ? m[1].trim() || m[2] : String(f);
   };
-  function mailCiz() {
-    const el = $("#mail"), sec = mailSecili(), hl = mailHesaplar(), hs = hl.find((x) => x.email === sec), say = sec ? +hs?.unread || 0 : +mailV?.unread || 0;
-    $("#mailSay").textContent = !mailHata && say > 0 ? say : "";
-    if (mailHata === "no_permission")
+  function drawMail() {
+    const el = $("#mail"), selected = selectedAccount(), accounts = mailAccounts(), account = accounts.find((x) => x.email === selected), unreadCount = selected ? +account?.unread || 0 : +mailData?.unread || 0;
+    $("#mailSay").textContent = !mailError && unreadCount > 0 ? unreadCount : "";
+    if (mailError === "no_permission")
       return el.innerHTML = `${L(`<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="connectService('google')">Update permission</button></div>`)}`;
-    if (mailHata && /^403/.test(mailHata) && /Gmail API|accessNotConfigured|has not been used/i.test(mailHata))
+    if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
       return el.innerHTML = L(
         '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
       );
-    if (mailHata && !mailV) return connectPrompt(el, { status: mailHata }, "Google", "google");
-    if (!mailV) return setHtml("#mail", L('<p class="m yuk">Loading mail…</p>'));
-    const cip = hl.length > 1 ? `<div class="hvSehir mailHs" role="group" aria-label="${L("Account")}">${[{ email: "" }, ...hl].map((h) => {
-      const n = h.email ? +h.unread || 0 : +mailV.unread || 0;
-      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === sec}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mhN" style="--c:${mailRenk(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
+    if (mailError && !mailData) return connectPrompt(el, { status: mailError }, "Google", "google");
+    if (!mailData) return setHtml("#mail", L('<p class="m yuk">Loading mail…</p>'));
+    const chips = accounts.length > 1 ? `<div class="hvSehir mailHs" role="group" aria-label="${L("Account")}">${[
+      { email: "" },
+      ...accounts
+    ].map((h) => {
+      const n = h.email ? +h.unread || 0 : +mailData.unread || 0;
+      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mhN" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
     }).join("")}</div>` : "";
-    const hata = hs?.error ? `<div><p class="m">${esc(sec)}${hs.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(hs.error).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L("Connect again")}</button></div>` : "";
-    const l = mailV.list.map((m, i) => [m, i]).filter(([m]) => !sec || m.account === sec);
+    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn ana" data-mbagla>${L("Connect again")}</button></div>` : "";
+    const l = mailData.list.map((m, i) => [m, i]).filter(([m]) => !selected || m.account === selected);
     setHtml(
       "#mail",
-      cip + (hata || l.map(
-        ([m, i]) => `<button class="hb${m.unread ? " yeni" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${hl.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailOzet(m.preview)) : ""}"><span><b>${hl.length > 1 && !sec ? `<i class="mhN" style="--c:${mailRenk(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(mailAd(m.from))}${m.t ? " · " + timeAgo(m.t) : ""}</small></span></button>`
+      chips + (error || l.map(
+        ([m, i]) => `<button class="hb${m.unread ? " yeni" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${accounts.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailPreview(m.preview)) : ""}"><span><b>${accounts.length > 1 && !selected ? `<i class="mhN" style="--c:${mailColor(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(senderName(m.from))}${m.t ? " · " + timeAgo(m.t) : ""}</small></span></button>`
       ).join("") || L('<p class="m">The inbox is empty.</p>'))
     );
     markNewRows(
       "mail",
       [...el.querySelectorAll("[data-m]")].map((b) => [
         b,
-        mailV.list[+b.dataset.m]?.id ?? b.title
+        mailData.list[+b.dataset.m]?.id ?? b.title
       ])
     );
-    $("#mailAlt").textContent = "Mail · " + Lf("updated {0}", timeAgo(mailT)) + (mailHata ? L(" · could not refresh") : "");
+    $("#mailAlt").textContent = "Mail · " + Lf("updated {0}", timeAgo(mailTime)) + (mailError ? L(" · could not refresh") : "");
   }
-  var mailSay = (d, e) => {
-    mailV.unread = Math.max(0, (+mailV.unread || 0) + d);
-    const h = mailHesaplar().find((x) => x.email === e);
+  var changeUnread = (d, e) => {
+    mailData.unread = Math.max(0, (+mailData.unread || 0) + d);
+    const h = mailAccounts().find((x) => x.email === e);
     if (h) h.unread = Math.max(0, (+h.unread || 0) + d);
   };
-  async function mailIslem(m, action, sessiz) {
-    if (!m || !mailV || action === "read" && !m.unread || action === "unread" && m.unread) return;
-    const i = mailV.list.indexOf(m), yeni = m.unread;
+  async function mailAction(m, action, silent) {
+    if (!m || !mailData || action === "read" && !m.unread || action === "unread" && m.unread) return;
+    const i = mailData.list.indexOf(m), wasUnread = m.unread;
     if (action === "read") {
       m.unread = false;
-      mailOkunan.add(m.id);
-      mailSay(-1, m.account);
+      readMails.add(m.id);
+      changeUnread(-1, m.account);
     } else if (action === "unread") {
       m.unread = true;
-      mailOkunan.delete(m.id);
-      mailSay(1, m.account);
+      readMails.delete(m.id);
+      changeUnread(1, m.account);
     } else {
-      mailV.list.splice(i, 1);
-      mailArsiv.add(m.id);
-      if (yeni) mailSay(-1, m.account);
+      mailData.list.splice(i, 1);
+      archivedMails.add(m.id);
+      if (wasUnread) changeUnread(-1, m.account);
     }
-    mailCiz();
+    drawMail();
     const r = await api("/api/mail/action", { id: m.id, action, account: m.account || "" });
-    if (r.status === "ok" || sessiz) return;
-    if (action === "read") mailOkunan.delete(m.id);
-    const g = mailV?.list.find((x) => x.id === m.id);
+    if (r.status === "ok" || silent) return;
+    if (action === "read") readMails.delete(m.id);
+    const g = mailData?.list.find((x) => x.id === m.id);
     if (action === "archive") {
-      mailArsiv.delete(m.id);
+      archivedMails.delete(m.id);
       if (!g && i >= 0) {
-        mailV.list.splice(Math.min(i, mailV.list.length), 0, m);
-        if (yeni) mailSay(1, m.account);
+        mailData.list.splice(Math.min(i, mailData.list.length), 0, m);
+        if (wasUnread) changeUnread(1, m.account);
       }
-    } else if (g && g.unread !== yeni) {
-      g.unread = yeni;
-      mailSay(yeni ? 1 : -1, m.account);
+    } else if (g && g.unread !== wasUnread) {
+      g.unread = wasUnread;
+      changeUnread(wasUnread ? 1 : -1, m.account);
     }
-    mailCiz();
+    drawMail();
     if (r.status === "no_permission")
       toast(L("Update the Google permission for this"), L("Update permission"), () => connectService("google"));
     else toast(L("Could not do it: ") + r.status);
   }
-  var mailOkundu = (m, sessiz) => mailIslem(m, "read", sessiz);
-  var mailOutlook = (m) => !!m && !m.thread && "link" in m;
-  var mailAc = (m) => {
+  var markMailRead = (m, silent) => mailAction(m, "read", silent);
+  var isOutlook = (m) => !!m && !m.thread && "link" in m;
+  var openMail = (m) => {
     if (!m) return;
-    if (mailOutlook(m)) {
+    if (isOutlook(m)) {
       api("/api/open", {
         url: /^https:\/\/outlook\.(live|office|office365)\.com\//.test(m.link || "") ? m.link : "https://outlook.live.com/mail/"
       });
-      return mailOkundu(m, true);
+      return markMailRead(m, true);
     }
     if (/^[0-9a-z]+$/i.test(m.thread)) {
       api("/api/open", {
         url: "https://mail.google.com/mail/u/" + (m.account ? encodeURIComponent(m.account) : "0") + "/#inbox/" + m.thread
       });
-      mailOkundu(m, true);
+      markMailRead(m, true);
     }
   };
   function mailMenu(x, y, m) {
     showMenu(x, y, [
-      [mailOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => mailAc(m)],
+      [isOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => openMail(m)],
       null,
-      m.unread ? [L("Mark as read"), () => mailIslem(m, "read")] : [L("Mark as unread"), () => mailIslem(m, "unread")],
-      [L("Archive"), () => mailIslem(m, "archive")],
+      m.unread ? [L("Mark as read"), () => mailAction(m, "read")] : [L("Mark as unread"), () => mailAction(m, "unread")],
+      [L("Archive"), () => mailAction(m, "archive")],
       null,
       kartAltMenu("mail")
     ]);
@@ -10117,46 +10126,46 @@ const savedSun = () => {
         if (h.dataset.mh) S.ayar.mailHesap = h.dataset.mh;
         else delete S.ayar.mailHesap;
         save();
-        mailCiz();
+        drawMail();
         return playTransition("#mail .hb");
       }
       if (e.target.closest("[data-mbagla]")) return addMailAccount();
       const b = e.target.closest("[data-m]");
-      mailAc(b && mailV?.list[+b.dataset.m]);
+      openMail(b && mailData?.list[+b.dataset.m]);
     };
-    $("#mailYenile").onclick = () => mail(true);
+    $("#mailYenile").onclick = () => loadMail(true);
   }
 
   // src/ui/ts/visibility.ts
-  var gorunmez = false;
-  var gizliMi = () => gorunmez || document.hidden;
-  var BOSTA_MS = 3e5;
-  var sonGirdi = Date.now();
-  var bosta = false;
-  var uykuYaz = () => K.classList.toggle("uyku", gorunmez || bosta || !document.hasFocus());
-  var girdi = () => {
-    sonGirdi = Date.now();
-    if (bosta) {
-      bosta = false;
-      uykuYaz();
+  var windowHidden = false;
+  var isHidden = () => windowHidden || document.hidden;
+  var IDLE_MS = 3e5;
+  var lastInput = Date.now();
+  var idle = false;
+  var updateSleep = () => K.classList.toggle("uyku", windowHidden || idle || !document.hasFocus());
+  var onInput = () => {
+    lastInput = Date.now();
+    if (idle) {
+      idle = false;
+      updateSleep();
     }
   };
-  var bostaDenetle = () => {
-    const b = !gorunmez && Date.now() - sonGirdi >= BOSTA_MS;
-    if (b !== bosta) {
-      bosta = b;
-      uykuYaz();
+  var checkIdle = () => {
+    const b = !windowHidden && Date.now() - lastInput >= IDLE_MS;
+    if (b !== idle) {
+      idle = b;
+      updateSleep();
     }
   };
-  function gizlendi(g) {
-    gorunmez = g;
-    if (g) refreshBackground();
-    if (!g) {
-      sonGirdi = Date.now();
-      bosta = false;
+  function hiddenChanged(hidden) {
+    windowHidden = hidden;
+    if (hidden) refreshBackground();
+    if (!hidden) {
+      lastInput = Date.now();
+      idle = false;
     }
-    uykuYaz();
-    if (!g && S) {
+    updateSleep();
+    if (!hidden && S) {
       setUstSon("");
       setSonDk(-1);
       tick();
@@ -10167,14 +10176,14 @@ const savedSun = () => {
       drawNews();
       spotify();
       loadNews();
-      mail();
+      loadMail();
       drawSystem();
       pollClipboard();
     }
   }
-  function kapandi() {
-    gorunmez = true;
-    uykuYaz();
+  function windowClosed() {
+    windowHidden = true;
+    updateSleep();
     refreshBackground();
     for (const d of document.querySelectorAll("dialog[open]")) kapat(d);
     if (S && !setting("tepsiBilgi")) {
@@ -10191,83 +10200,83 @@ const savedSun = () => {
   }
   function initVisibility() {
     for (const o of ["pointermove", "pointerdown", "keydown", "wheel"])
-      addEventListener(o, girdi, { passive: true, capture: true });
-    setInterval(bostaDenetle, 3e4);
-    addEventListener("blur", uykuYaz);
-    addEventListener("focus", girdi);
-    addEventListener("focus", uykuYaz);
+      addEventListener(o, onInput, { passive: true, capture: true });
+    setInterval(checkIdle, 3e4);
+    addEventListener("blur", updateSleep);
+    addEventListener("focus", onInput);
+    addEventListener("focus", updateSleep);
   }
 
   // src/ui/ts/spotify.ts
-  var IK = {
+  var PLAYER_ICONS = {
     previous: "M6 5h2v14H6zM20 5v14L9 12z",
     next: "M16 5h2v14h-2zM4 5v14l11-7z",
     play: "M7 4v16l13-8z",
     pause: "M6 5h4v14H6zM14 5h4v14h-4z"
   };
-  var AD = {
+  var PLAYER_NAMES = {
     previous: L("Previous track"),
     next: L("Next track"),
     play: L("Play"),
     pause: L("Pause")
   };
-  var dugme = (c) => `<button class="rb" data-c="${c}" aria-label="${AD[c]}" title="${AD[c]}"><svg viewBox="0 0 24 24"><path d="${IK[c]}"/></svg></button>`;
-  var dkSn = (ms) => (ms / 6e4 | 0) + ":" + pad2((ms / 1e3 | 0) % 60);
-  var spSon = "";
+  var playerButton = (c) => `<button class="rb" data-c="${c}" aria-label="${PLAYER_NAMES[c]}" title="${PLAYER_NAMES[c]}"><svg viewBox="0 0 24 24"><path d="${PLAYER_ICONS[c]}"/></svg></button>`;
+  var minSec = (ms) => (ms / 6e4 | 0) + ":" + pad2((ms / 1e3 | 0) % 60);
+  var spLastHtml = "";
   var spPos = null;
-  var sesBekle = 0;
-  var spIstekT = 0;
-  async function spotify(hata) {
-    if (spMesgul && hata === void 0) return;
-    if (S && !kartAcik("spotify")) return;
-    spIstekT = Date.now();
+  var volumeHold = 0;
+  var spAskedAt = 0;
+  async function spotify(error) {
+    if (spBusy && error === void 0) return;
+    if (S && !cardOpen("spotify")) return;
+    spAskedAt = Date.now();
     const r = await api("/api/spotify");
-    if (spMesgul && hata === void 0) return;
-    if (r.status === OFFLINE && spPos && hata === void 0) {
+    if (spBusy && error === void 0) return;
+    if (r.status === OFFLINE && spPos && error === void 0) {
       spPos.on = false;
       return;
     }
-    spCiz(r, hata);
+    drawSpotify(r, error);
     if (r.status === "ok" && r.data?.item?.id !== cachedTrack?.data?.item?.id) {
       setCachedTrack(r);
       saveCache();
     }
   }
-  function spCiz(r, hata) {
+  function drawSpotify(r, error) {
     const el = $("#sp");
     if (connectPrompt(el, r, "Spotify", "spotify")) {
-      spSon = "";
+      spLastHtml = "";
       spPos = null;
       $("#ses").hidden = true;
-      spSiraId = null;
+      queueTrackId = null;
       setHtml("#spEk", "");
       return;
     }
-    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), alt = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
+    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), subText = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
     const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
-    spDurum = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", cihaz: v.device?.name || "", url } : null;
+    spState = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", cihaz: v.device?.name || "", url } : null;
     spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
     $("[data-kart=spotify]").classList.toggle("calar", !!spPos?.on);
-    const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(hata || (it ? alt : L("Open Spotify on a device")))}</span>` + (it ? `<div class="ilerle" id="spIlerle" role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div><div class="spAlt"><small id="spZaman"></small><button class="spCihaz" title="${L("Device, shuffle and repeat")}">${esc(spCihazYazi())}</button></div>` : "") + `<div class="ctl">${dugme("previous")}${dugme(v && v.is_playing ? "pause" : "play")}${dugme("next")}${it?.uri ? `<button class="rb spBegen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
-    if (h !== spSon) el.innerHTML = spSon = h;
-    if ((it?.id ?? null) !== spSiraId) {
-      spSiraId = it?.id ?? null;
-      spSira();
+    const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(error || (it ? subText : L("Open Spotify on a device")))}</span>` + (it ? `<div class="ilerle" id="spIlerle" role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div><div class="spAlt"><small id="spZaman"></small><button class="spCihaz" title="${L("Device, shuffle and repeat")}">${esc(spDeviceText())}</button></div>` : "") + `<div class="ctl">${playerButton("previous")}${playerButton(v && v.is_playing ? "pause" : "play")}${playerButton("next")}${it?.uri ? `<button class="rb spBegen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
+    if (h !== spLastHtml) el.innerHTML = spLastHtml = h;
+    if ((it?.id ?? null) !== queueTrackId) {
+      queueTrackId = it?.id ?? null;
+      drawQueue();
     }
-    if ((it?.uri ?? null) !== spBegen.uri) spBegenOku(it?.uri ?? null);
-    else begenCiz();
-    const ses = v?.device?.volume_percent, s = $("#ses");
-    s.hidden = ses == null;
-    if (ses != null && document.activeElement !== s && Date.now() > sesBekle) {
-      s.value = ses;
-      s.title = L("Volume: ") + pct(ses);
+    if ((it?.uri ?? null) !== spLiked.uri) readLiked(it?.uri ?? null);
+    else drawLiked();
+    const volume = v?.device?.volume_percent, s = $("#ses");
+    s.hidden = volume == null;
+    if (volume != null && document.activeElement !== s && Date.now() > volumeHold) {
+      s.value = volume;
+      s.title = L("Volume: ") + pct(volume);
     }
-    spIlerle();
+    drawProgress();
   }
-  var spSiraId = null;
-  async function spSira() {
+  var queueTrackId = null;
+  async function drawQueue() {
     let h = "";
-    if (spSiraId) {
+    if (queueTrackId) {
       const r = await api("/api/spotify/queue", {});
       if (r.status === "ok") {
         const l = (r.data?.queue || []).slice(0, 5);
@@ -10283,107 +10292,107 @@ const savedSun = () => {
     }
     setHtml("#spEk", h);
   }
-  var spIlerleAn = () => ({
+  var progressNow = () => ({
     ...spPos,
     p: Math.min(spPos.d, spPos.p + (spPos.on ? Date.now() - spPos.t : 0)),
     t: Date.now()
   });
-  function spIlerle() {
+  function drawProgress() {
     const b = $("#spBar");
     if (!spPos || !b) return;
-    const p = spIlerleAn().p;
+    const p = progressNow().p;
     b.style.width = (spPos.d ? p / spPos.d * 100 : 0) + "%";
-    $("#spZaman").textContent = dkSn(p) + " / " + dkSn(spPos.d);
+    $("#spZaman").textContent = minSec(p) + " / " + minSec(spPos.d);
     const s = $("#spIlerle");
     s.ariaValueNow = Math.round(p / 1e3);
-    s.ariaValueText = dkSn(p);
+    s.ariaValueText = minSec(p);
     if (spPos.on && spPos.d && p >= spPos.d && !spPos.son) {
       spPos.son = 1;
-      setTimeout(() => gizliMi() || spotify(), 900);
+      setTimeout(() => isHidden() || spotify(), 900);
     }
   }
-  var spDurum = null;
-  var spCihazYazi = () => spDurum ? [
-    spDurum.cihaz,
-    spDurum.shuffle && L("shuffle"),
-    spDurum.repeat === "track" ? L("repeat: track") : spDurum.repeat === "context" && L("repeat")
+  var spState = null;
+  var spDeviceText = () => spState ? [
+    spState.cihaz,
+    spState.shuffle && L("shuffle"),
+    spState.repeat === "track" ? L("repeat: track") : spState.repeat === "context" && L("repeat")
   ].filter(Boolean).join(" · ") : "";
-  async function spKomut(c, b, tamam) {
+  async function spCommand(c, b, doneText) {
     const r = await api("/api/spotify/" + c, b || {});
     if (r.status !== "ok") toast(L("Command refused (needs Premium and an active device)"));
-    else if (tamam) toast(tamam);
+    else if (doneText) toast(doneText);
     if (r.status === "ok") await new Promise((t) => setTimeout(t, 500));
-    spSon = "";
+    spLastHtml = "";
     spotify("");
   }
   async function spMenu(x, y) {
-    if (!spDurum) return;
+    if (!spState) return;
     const r = await Promise.race([
       api("/api/spotify/devices"),
       new Promise((t) => setTimeout(() => t({}), 1500))
-    ]), cihazlar = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
-    const sonraki = {
+    ]), devices = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
+    const nextRepeat = {
       off: ["context", L("Repeat the list")],
       context: ["track", L("Repeat this track")],
       track: ["off", L("Turn repeat off")]
-    }[spDurum.repeat] || ["off", L("Turn repeat off")];
+    }[spState.repeat] || ["off", L("Turn repeat off")];
     showMenu(x, y, [
       L("Playback"),
-      [spDurum.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spKomut("shuffle", { on: !spDurum.shuffle })],
-      [sonraki[1], () => spKomut("repeat", { mode: sonraki[0] })],
+      [spState.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spCommand("shuffle", { on: !spState.shuffle })],
+      [nextRepeat[1], () => spCommand("repeat", { mode: nextRepeat[0] })],
       ...grup(
         L("Device"),
-        ...cihazlar.map((d) => [
+        ...devices.map((d) => [
           L("Play on ") + d.name,
-          () => spKomut("transfer", { id: d.id }, L("Playback moved to ") + d.name)
+          () => spCommand("transfer", { id: d.id }, L("Playback moved to ") + d.name)
         ])
       ),
-      spDurum.url ? null : 0,
-      spDurum.url ? [L("Open in Spotify"), () => api("/api/open", { url: spDurum.url })] : 0,
+      spState.url ? null : 0,
+      spState.url ? [L("Open in Spotify"), () => api("/api/open", { url: spState.url })] : 0,
       null,
       kartAltMenu("spotify")
     ]);
   }
-  function spAtla(ms) {
+  function spSeek(ms) {
     if (!spPos?.d) return;
     ms = Math.max(0, Math.min(spPos.d - 1e3, Math.round(ms)));
-    spPos = { ...spIlerleAn(), p: ms, son: 0 };
-    spIlerle();
-    clearTimeout(spAtla.t);
-    spAtla.t = setTimeout(() => spKomut("seek", { ms }), 400);
+    spPos = { ...progressNow(), p: ms, son: 0 };
+    drawProgress();
+    clearTimeout(spSeek.t);
+    spSeek.t = setTimeout(() => spCommand("seek", { ms }), 400);
   }
-  var spMesgul = false;
-  var spBegen = { uri: null, on: null };
-  function begenCiz() {
+  var spBusy = false;
+  var spLiked = { uri: null, on: null };
+  function drawLiked() {
     const b = $("#sp .spBegen");
     if (!b) return;
-    const on = !!spBegen.on;
+    const on = !!spLiked.on;
     b.setAttribute("aria-pressed", on);
     b.title = b.ariaLabel = on ? L("Remove from Liked Songs") : L("Add to Liked Songs");
   }
-  async function spBegenOku(uri) {
-    spBegen = { uri, on: null };
-    begenCiz();
+  async function readLiked(uri) {
+    spLiked = { uri, on: null };
+    drawLiked();
     if (!uri) return;
     const r = await api("/api/spotify/liked", { uri });
-    if (spBegen.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
-      spBegen.on = !!r.data[0];
-      begenCiz();
+    if (spLiked.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
+      spLiked.on = !!r.data[0];
+      drawLiked();
     }
   }
-  async function spBegenDegistir() {
-    const { uri } = spBegen, on = !spBegen.on;
+  async function toggleLiked() {
+    const { uri } = spLiked, on = !spLiked.on;
     if (!uri) return;
-    spBegen.on = on;
-    begenCiz();
+    spLiked.on = on;
+    drawLiked();
     const r = await api("/api/spotify/" + (on ? "like" : "unlike"), { uri });
     if (r.status === "ok") {
-      if (spBegen.uri === uri) toast(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
+      if (spLiked.uri === uri) toast(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
       return;
     }
-    if (spBegen.uri === uri) {
-      spBegen.on = !on;
-      begenCiz();
+    if (spLiked.uri === uri) {
+      spLiked.on = !on;
+      drawLiked();
     }
     toast(
       r.status === "no_permission" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
@@ -10391,38 +10400,38 @@ const savedSun = () => {
   }
   function initSpotify() {
     $("#sp").onclick = async (e) => {
-      if (e.target.closest(".spBegen")) return spBegenDegistir();
-      const il = e.target.closest("#spIlerle");
-      if (il && spPos) {
-        const k = il.getBoundingClientRect();
-        return spAtla((e.clientX - k.left) / k.width * spPos.d);
+      if (e.target.closest(".spBegen")) return toggleLiked();
+      const progressBar = e.target.closest("#spIlerle");
+      if (progressBar && spPos) {
+        const k = progressBar.getBoundingClientRect();
+        return spSeek((e.clientX - k.left) / k.width * spPos.d);
       }
       if (e.target.closest(".spCihaz")) {
         const k = e.target.getBoundingClientRect();
         return spMenu(k.left, k.bottom + 4);
       }
-      if (e.target.closest(".tr b[data-u]") && spDurum?.url)
-        return api("/api/open", { url: spDurum.url });
+      if (e.target.closest(".tr b[data-u]") && spState?.url)
+        return api("/api/open", { url: spState.url });
       const b = e.target.closest("[data-c]");
-      if (!b || spMesgul) return;
-      spMesgul = true;
+      if (!b || spBusy) return;
+      spBusy = true;
       const c = b.dataset.c;
       if (spPos && (c === "play" || c === "pause")) {
-        spPos = { ...spIlerleAn(), on: c === "play" };
+        spPos = { ...progressNow(), on: c === "play" };
         $("[data-kart=spotify]").classList.toggle("calar", c === "play");
         b.dataset.c = c === "play" ? "pause" : "play";
-        b.title = b.ariaLabel = AD[b.dataset.c];
-        b.querySelector("path").setAttribute("d", IK[b.dataset.c]);
-        spSon = "";
+        b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
+        b.querySelector("path").setAttribute("d", PLAYER_ICONS[b.dataset.c]);
+        spLastHtml = "";
       } else if (c === "next" || c === "previous") $("#sp .tr")?.classList.add("bekle");
       for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = true;
       try {
         const r = await api("/api/spotify/" + c, {});
         await new Promise((t) => setTimeout(t, 500));
-        spSon = "";
+        spLastHtml = "";
         await spotify(r.status === "ok" ? "" : L("Command refused (needs Premium and an active device)"));
       } finally {
-        spMesgul = false;
+        spBusy = false;
         for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = false;
       }
     };
@@ -10431,178 +10440,178 @@ const savedSun = () => {
       const a = { ArrowRight: 1e4, ArrowLeft: -1e4, ArrowUp: 1e4, ArrowDown: -1e4 }[e.key];
       if (a) {
         e.preventDefault();
-        spAtla(spIlerleAn().p + a);
+        spSeek(progressNow().p + a);
       } else if (e.key === "Home") {
         e.preventDefault();
-        spAtla(0);
+        spSeek(0);
       }
     });
     $("#ses").oninput = (e) => e.target.title = L("Volume: ") + pct(e.target.value);
     $("#ses").onchange = async (e) => {
-      sesBekle = Date.now() + 3e3;
+      volumeHold = Date.now() + 3e3;
       const r = await api("/api/spotify/volume", { v: +e.target.value });
       if (r.status !== "ok") toast(L("Could not change the volume (needs Premium and a device that supports it)"));
     };
   }
 
   // src/ui/ts/focus.ts
-  var VARS = { calisma: 25, mola: 5 };
-  var dk = (m) => setting(m) || VARS[m];
-  var sure = (m) => dk(m) * 60;
-  var O;
-  var odakGeri = false;
-  var setO = (v) => {
-    O = v;
+  var FOCUS_DEFAULTS = { calisma: 25, mola: 5 };
+  var focusMinutes = (m) => setting(m) || FOCUS_DEFAULTS[m];
+  var focusSeconds = (m) => focusMinutes(m) * 60;
+  var focusRound;
+  var focusRestored = false;
+  var setFocusRound = (v) => {
+    focusRound = v;
   };
-  var uzunDk = () => {
+  var longBreakMinutes = () => {
     const v = setting("uzunMola");
     return typeof v === "number" ? v : 15;
   };
-  var uzunAra = () => setting("uzunAralik") || 4;
-  var sureO = () => O.uzun ? uzunDk() * 60 : sure(O.mod);
-  function sonrakiTur(sayildi) {
-    if (O.mod === "mola") return { mod: "calisma", kalan: sure("calisma"), bitis: 0 };
-    const n = S?.odak[dayStr(/* @__PURE__ */ new Date())] || 0, uzun = sayildi && uzunDk() > 0 && n > 0 && n % uzunAra() === 0;
-    return uzun ? { mod: "mola", uzun: 1, kalan: uzunDk() * 60, bitis: 0 } : { mod: "mola", kalan: sure("mola"), bitis: 0 };
+  var longBreakEvery = () => setting("uzunAralik") || 4;
+  var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
+  function nextRound(counted) {
+    if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+    const n = S?.odak[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
+    return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
   }
-  function odakSessiz() {
-    return setting("rahatsiz") !== false && O.mod === "calisma" && O.bitis > Date.now();
+  function focusSilent() {
+    return setting("rahatsiz") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
   }
-  var modAd = (m, uzun) => uzun ? L("Long break") : String(setting(m === "calisma" ? "calismaAd" : "molaAd") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
-  var odakMetin = (yeni, uzun) => {
-    const ne = setting("odakNe") ? ` (${setting("odakNe")})` : "";
-    return yeni === "mola" ? `${modAd("calisma")}${L(" done")}${ne}. ${modAd("mola", uzun)}: ${uzun ? uzunDk() : dk("mola")}${L(" min.")}` : `${modAd("mola")}${L(" over. Next: ")}${modAd("calisma")}${ne}.`;
+  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "calismaAd" : "molaAd") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
+  var focusText = (nextMode, isLong) => {
+    const what = setting("odakNe") ? ` (${setting("odakNe")})` : "";
+    return nextMode === "mola" ? `${modeName("calisma")}${L(" done")}${what}. ${modeName("mola", isLong)}: ${isLong ? longBreakMinutes() : focusMinutes("mola")}${L(" min.")}` : `${modeName("mola")}${L(" over. Next: ")}${modeName("calisma")}${what}.`;
   };
-  function odakCiz() {
-    if (O.bitis) {
-      O.kalan = Math.max(0, Math.round((O.bitis - Date.now()) / 1e3));
-      if (!O.kalan && S) {
-        if (O.mod === "calisma") {
-          const g = dayStr(new Date(O.bitis));
+  function drawFocus() {
+    if (focusRound.bitis) {
+      focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1e3));
+      if (!focusRound.kalan && S) {
+        if (focusRound.mod === "calisma") {
+          const g = dayStr(new Date(focusRound.bitis));
           S.odak[g] = (S.odak[g] || 0) + 1;
           (S.odakLog ??= []).push(
-            setting("odakNe") ? { g, dk: dk("calisma"), ne: setting("odakNe") } : { g, dk: dk("calisma") }
+            setting("odakNe") ? { g, dk: focusMinutes("calisma"), ne: setting("odakNe") } : { g, dk: focusMinutes("calisma") }
           );
           save();
-          odakIstat();
+          drawFocusStats();
         }
-        const hl = $(".halka");
-        hl.classList.add("bitti");
-        hl.onanimationend = () => hl.classList.remove("bitti");
-        const n = heldNotices.length, y = sonrakiTur(true), taze = Date.now() - O.bitis < 6e4;
-        if (taze)
+        const ring = $(".halka");
+        ring.classList.add("bitti");
+        ring.onanimationend = () => ring.classList.remove("bitti");
+        const n = heldNotices.length, y = nextRound(true), fresh = Date.now() - focusRound.bitis < 6e4;
+        if (fresh)
           api("/api/notify", {
             title: L("Focus"),
-            text: odakMetin(y.mod, y.uzun),
+            text: focusText(y.mod, y.uzun),
             text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + heldText() : ""
           });
-        O = { ...y, bitis: setting("odakOto") && taze ? Date.now() + y.kalan * 1e3 : 0 };
+        focusRound = { ...y, bitis: setting("odakOto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
       }
     }
-    if (heldNotices.length && !odakSessiz()) {
+    if (heldNotices.length && !focusSilent()) {
       const n = heldNotices.length;
       api("/api/notify", {
         title: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
         text: heldText()
       });
     }
-    const oS = JSON.stringify(O);
-    if (oS !== odakCiz.son) {
-      odakCiz.son = oS;
+    const roundJson = JSON.stringify(focusRound);
+    if (roundJson !== drawFocus.son) {
+      drawFocus.son = roundJson;
       try {
-        localStorage.odakO = oS;
+        localStorage.odakO = roundJson;
       } catch {
       }
     }
-    $("#sure").textContent = pad2(O.kalan / 60 | 0) + ":" + pad2(O.kalan % 60);
-    $("#ilerleme").style.strokeDashoffset = 289 * (1 - Math.min(1, O.kalan / sureO()));
-    $("#ilerleme").style.stroke = O.mod === "calisma" ? "var(--ye)" : "#e9a25b";
-    $("#mod").textContent = modAd(O.mod, O.uzun);
-    $(".halka").title = modAd(O.mod, O.uzun) + " · " + sureO() / 60 + L(" min · right-click: skip, +5 min");
-    odakNeCiz();
-    const et = O.bitis ? L("Pause") : O.kalan < sureO() ? L("Resume") : L("Start"), ob = $("#obas");
-    if (ob.title !== et) {
-      ob.title = et;
-      ob.setAttribute("aria-label", et);
-      ob.innerHTML = SVG(O.bitis ? IK.pause : IK.play);
+    $("#sure").textContent = pad2(focusRound.kalan / 60 | 0) + ":" + pad2(focusRound.kalan % 60);
+    $("#ilerleme").style.strokeDashoffset = 289 * (1 - Math.min(1, focusRound.kalan / roundSeconds()));
+    $("#ilerleme").style.stroke = focusRound.mod === "calisma" ? "var(--ye)" : "#e9a25b";
+    $("#mod").textContent = modeName(focusRound.mod, focusRound.uzun);
+    $(".halka").title = modeName(focusRound.mod, focusRound.uzun) + " · " + roundSeconds() / 60 + L(" min · right-click: skip, +5 min");
+    drawFocusNote();
+    const label = focusRound.bitis ? L("Pause") : focusRound.kalan < roundSeconds() ? L("Resume") : L("Start"), mainButton = $("#obas");
+    if (mainButton.title !== label) {
+      mainButton.title = label;
+      mainButton.setAttribute("aria-label", label);
+      mainButton.innerHTML = SVG(focusRound.bitis ? PLAYER_ICONS.pause : PLAYER_ICONS.play);
     }
   }
-  function odakIstat() {
+  function drawFocusStats() {
     if (!S) return;
     const g = [...Array(7)].map((_, k) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + k);
       return [d, S.odak[dayStr(d)] || 0];
-    }), en = Math.max(4, ...g.map((x) => x[1]));
-    $("#odakIst").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / en * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
+    }), max = Math.max(4, ...g.map((x) => x[1]));
+    $("#odakIst").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
     $("#odakIst").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
-    if (odakIstat.son !== void 0 && odakIstat.son < g[6][1])
+    if (drawFocusStats.son !== void 0 && drawFocusStats.son < g[6][1])
       popNumber($("#odakIst"));
-    odakIstat.son = g[6][1];
-    const bug = g[6][1], hd = setting("hedef") || 4;
-    let seri = 0;
+    drawFocusStats.son = g[6][1];
+    const todayRounds = g[6][1], goal = setting("hedef") || 4;
+    let streak2 = 0;
     for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
-      if (S.odak[dayStr(d)]) seri++;
+      if (S.odak[dayStr(d)]) streak2++;
       else if (k) break;
     }
     setHtml(
       "#odakEk",
-      `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${bug}${Ln(" rounds · ", bug, " round · ")}${bug * dk("calisma")}${L(" min</b></span><span>")}${seri ? seri + Ln("-day streak", seri) : L("No streak")}</span></div><div class="cizgi"><i style="width:${Math.min(100, bug / hd * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${bug}/${hd}${bug >= hd ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.odak, L("rounds"))}</div>` + odakNeEk()
+      `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="cizgi"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.odak, L("rounds"))}</div>` + drawFocusTopics()
     );
   }
-  function odakNeEk() {
-    const bas = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
+  function drawFocusTopics() {
+    const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
     for (const x of S.odakLog || [])
-      if (x.g >= bas) {
+      if (x.g >= start) {
         const k = x.ne || L("No note");
         t[k] = (t[k] || 0) + x.dk;
       }
-    const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), en = l[0]?.[1] || 1;
-    return l.length ? `<div class="odNe"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / en * 100}%"></i></div>`).join("")}</div>` : "";
+    const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), max = l[0]?.[1] || 1;
+    return l.length ? `<div class="odNe"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / max * 100}%"></i></div>`).join("")}</div>` : "";
   }
-  var SY = null;
+  var timer = null;
   try {
-    SY = JSON.parse(localStorage.sayac || "null");
+    timer = JSON.parse(localStorage.sayac || "null");
   } catch {
   }
-  var setSY = (v) => {
-    SY = v;
+  var setTimer = (v) => {
+    timer = v;
   };
-  if (!SY || typeof SY.ad !== "string" || !(SY.bitis > 0 || SY.dur > 0)) SY = null;
-  var sySakla = () => {
+  if (!timer || typeof timer.ad !== "string" || !(timer.bitis > 0 || timer.dur > 0)) timer = null;
+  var saveTimer = () => {
     try {
-      SY ? localStorage.sayac = JSON.stringify(SY) : localStorage.removeItem("sayac");
+      timer ? localStorage.sayac = JSON.stringify(timer) : localStorage.removeItem("sayac");
     } catch {
     }
   };
-  var sySure = (k) => (k >= 3600 ? (k / 3600 | 0) + ":" + pad2(k % 3600 / 60 | 0) : pad2(k / 60 | 0)) + ":" + pad2(k % 60);
-  var syKalan = () => SY ? Math.max(0, Math.round((SY.dur > 0 ? SY.dur : SY.bitis - Date.now()) / 1e3)) : 0;
-  function syDuraklat() {
-    if (!SY) return;
-    if (SY.dur > 0) {
-      SY.bitis = Date.now() + SY.dur;
-      delete SY.dur;
-    } else SY.dur = Math.max(1e3, SY.bitis - Date.now());
-    sySakla();
-    serbestCiz();
+  var setTimerLength = (k) => (k >= 3600 ? (k / 3600 | 0) + ":" + pad2(k % 3600 / 60 | 0) : pad2(k / 60 | 0)) + ":" + pad2(k % 60);
+  var timerLeft = () => timer ? Math.max(0, Math.round((timer.dur > 0 ? timer.dur : timer.bitis - Date.now()) / 1e3)) : 0;
+  function pauseTimer() {
+    if (!timer) return;
+    if (timer.dur > 0) {
+      timer.bitis = Date.now() + timer.dur;
+      delete timer.dur;
+    } else timer.dur = Math.max(1e3, timer.bitis - Date.now());
+    saveTimer();
+    drawFreeTimer();
   }
-  function serbestCiz() {
-    if (SY && !(SY.dur > 0) && SY.bitis <= Date.now()) {
+  function drawFreeTimer() {
+    if (timer && !(timer.dur > 0) && timer.bitis <= Date.now()) {
       if (S) {
-        api("/api/notify", { title: L("Timer"), text: SY.ad + L(" is up.") });
-        toast(SY.ad + L(" is up"));
+        api("/api/notify", { title: L("Timer"), text: timer.ad + L(" is up.") });
+        toast(timer.ad + L(" is up"));
       } else return;
-      SY = null;
-      sySakla();
+      timer = null;
+      saveTimer();
     }
-    const dur = SY?.dur > 0, ip = L("Cancel timer"), da = dur ? L("Resume@timer") : L("Pause");
+    const paused = timer?.dur > 0, cancelText = L("Cancel timer"), pauseText = paused ? L("Resume@timer") : L("Pause");
     setHtml(
       "#serbest",
-      SY ? `<span>${esc(SY.ad)} · <b class="${dur ? "durdu" : ""}" data-sy="d" role="button" tabindex="0" title="${da}" aria-label="${da}: ${sySure(syKalan())}">${sySure(syKalan())}</b></span><button class="mb" data-sy="x" aria-label="${ip}" title="${ip}">${SVG(ICONS.kapat)}</button>` : `<button class="btn k" data-sy="yeni" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.arti)}${L("Timer</button>")}`
+      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "durdu" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.kapat)}</button>` : `<button class="btn k" data-sy="yeni" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.arti)}${L("Timer</button>")}`
     );
-    saatSayCiz();
+    drawClockTimers();
   }
-  async function sayacBaslat() {
+  async function startTimer() {
     const v = await sor(
       L("Start timer"),
       [
@@ -10612,80 +10621,80 @@ const savedSun = () => {
       L("Start")
     );
     if (!v) return;
-    const dk2 = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
+    const min = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
     if (!v[0]) return;
-    SY = { ad: v[0].slice(0, 40), bitis: Date.now() + dk2 * 6e4 };
-    sySakla();
+    timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
+    saveTimer();
     try {
-      localStorage.sayacAd = SY.ad;
-      localStorage.sayacDk = dk2;
+      localStorage.sayacAd = timer.ad;
+      localStorage.sayacDk = min;
     } catch {
     }
-    serbestCiz();
+    drawFreeTimer();
   }
-  var KR = null;
+  var stopwatch = null;
   try {
-    KR = JSON.parse(localStorage.kronometre || "null");
+    stopwatch = JSON.parse(localStorage.kronometre || "null");
   } catch {
   }
-  if (!KR || !(KR.bas >= 0) || !(KR.top >= 0)) KR = null;
-  var krSakla = () => {
+  if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
+  var saveStopwatch = () => {
     try {
-      KR ? localStorage.kronometre = JSON.stringify(KR) : localStorage.removeItem("kronometre");
+      stopwatch ? localStorage.kronometre = JSON.stringify(stopwatch) : localStorage.removeItem("kronometre");
     } catch {
     }
   };
-  var krMs = () => KR ? KR.top + (KR.bas ? Date.now() - KR.bas : 0) : 0;
-  function krDuraklat() {
-    if (!KR) return;
-    if (KR.bas) {
-      KR.top = krMs();
-      KR.bas = 0;
-    } else KR.bas = Date.now();
-    krSakla();
-    saatSayCiz();
+  var stopwatchMs = () => stopwatch ? stopwatch.top + (stopwatch.bas ? Date.now() - stopwatch.bas : 0) : 0;
+  function pauseStopwatch() {
+    if (!stopwatch) return;
+    if (stopwatch.bas) {
+      stopwatch.top = stopwatchMs();
+      stopwatch.bas = 0;
+    } else stopwatch.bas = Date.now();
+    saveStopwatch();
+    drawClockTimers();
   }
-  function krBaslat() {
-    KR = { bas: Date.now(), top: 0 };
-    krSakla();
-    saatSayCiz();
+  function startStopwatch() {
+    stopwatch = { bas: Date.now(), top: 0 };
+    saveStopwatch();
+    drawClockTimers();
   }
-  function krDurdur() {
-    KR = null;
-    krSakla();
-    saatSayCiz();
+  function stopStopwatch() {
+    stopwatch = null;
+    saveStopwatch();
+    drawClockTimers();
   }
-  function saatSayCiz() {
-    const kr = KR ? Math.floor(krMs() / 1e3) : 0, ip = L("Stop");
-    const p = (ad, cls, sure2, durdu, veri) => `<span class="ssOge ${cls}"><b class="${durdu ? "durdu" : ""}" data-ss="${veri}" role="button" tabindex="0" title="${durdu ? L("Resume@timer") : L("Pause")}">${ad}${sure2}</b><button class="mb" data-ss="${veri}x" aria-label="${ip}" title="${ip}">${SVG(ICONS.kapat)}</button></span>`;
+  function drawClockTimers() {
+    const seconds = stopwatch ? Math.floor(stopwatchMs() / 1e3) : 0, stopText = L("Stop");
+    const p = (name, cls, timeText, stopped, dataName) => `<span class="ssOge ${cls}"><b class="${stopped ? "durdu" : ""}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L("Resume@timer") : L("Pause")}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.kapat)}</button></span>`;
     setHtml(
       "#saatSay",
-      (SY ? p("⏳ " + esc(SY.ad) + " · ", "sy", sySure(syKalan()), SY.dur > 0, "sy") : "") + (KR ? p("⏱ ", "kr", sySure(kr), !KR.bas, "kr") : "")
+      (timer ? p("⏳ " + esc(timer.ad) + " · ", "sy", setTimerLength(timerLeft()), timer.dur > 0, "sy") : "") + (stopwatch ? p("⏱ ", "kr", setTimerLength(seconds), !stopwatch.bas, "kr") : "")
     );
   }
-  function odakMenu(x, y) {
-    const y2 = sonrakiTur(false);
+  function focusMenu(x, y) {
+    const following = nextRound(false);
     showMenu(x, y, [
       [
-        L("Skip round → ") + modAd(y2.mod, y2.uzun),
+        L("Skip round → ") + modeName(following.mod, following.uzun),
         () => {
-          const calis = !!O.bitis;
-          O = { ...y2, bitis: calis ? Date.now() + y2.kalan * 1e3 : 0 };
-          odakCiz();
+          const running = !!focusRound.bitis;
+          focusRound = { ...following, bitis: running ? Date.now() + following.kalan * 1e3 : 0 };
+          drawFocus();
         }
       ],
       [
         L("+5 minutes"),
         () => {
-          if (O.bitis) O.bitis += 3e5;
-          else O.kalan += 300;
-          odakCiz();
+          if (focusRound.bitis) focusRound.bitis += 3e5;
+          else focusRound.kalan += 300;
+          drawFocus();
         }
       ],
-      O.bitis || O.kalan !== sureO() || O.mod !== "calisma" ? [L("Reset"), () => $("#osif").click()] : 0
+      focusRound.bitis || focusRound.kalan !== roundSeconds() || focusRound.mod !== "calisma" ? [L("Reset"), () => $("#osif").click()] : 0
     ]);
   }
-  function odakNeCiz() {
+  function drawFocusNote() {
     const b = $("#odakNe"), t = setting("odakNe") || "", y = t || L("+ What are you working on?");
     if (b.textContent !== y) {
       b.textContent = y;
@@ -10694,31 +10703,31 @@ const savedSun = () => {
     }
   }
   function initFocus() {
-    O = { mod: "calisma", kalan: sure("calisma"), bitis: 0 };
+    focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
     try {
       const o = JSON.parse(localStorage.odakO || "null");
       if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
-        O = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
-        odakGeri = true;
+        focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
+        focusRestored = true;
       }
     } catch {
     }
     $("#obas").onclick = () => {
-      O.bitis = O.bitis ? 0 : Date.now() + O.kalan * 1e3;
-      odakCiz();
+      focusRound.bitis = focusRound.bitis ? 0 : Date.now() + focusRound.kalan * 1e3;
+      drawFocus();
     };
     $("#saatSay").onclick = (e) => {
       const b = e.target.closest("[data-ss]");
       if (!b) return;
       ({
-        sy: syDuraklat,
+        sy: pauseTimer,
         syx: () => {
-          SY = null;
-          sySakla();
-          serbestCiz();
+          timer = null;
+          saveTimer();
+          drawFreeTimer();
         },
-        kr: krDuraklat,
-        krx: krDurdur
+        kr: pauseStopwatch,
+        krx: stopStopwatch
       })[b.dataset.ss]?.();
     };
     $("#saatSay").onkeydown = (e) => {
@@ -10732,19 +10741,19 @@ const savedSun = () => {
       const b = e.target.closest("[data-sy]");
       if (!b) return;
       if (b.dataset.sy === "x") {
-        SY = null;
-        sySakla();
-        return serbestCiz();
+        timer = null;
+        saveTimer();
+        return drawFreeTimer();
       }
-      if (b.dataset.sy === "d") return syDuraklat();
-      sayacBaslat();
+      if (b.dataset.sy === "d") return pauseTimer();
+      startTimer();
     };
     $("#serbest").onkeydown = (e) => {
-      if (e.key === "Enter" && e.target.dataset.sy === "d") syDuraklat();
+      if (e.key === "Enter" && e.target.dataset.sy === "d") pauseTimer();
     };
     $("#osif").onclick = () => {
-      O = { mod: "calisma", kalan: sure("calisma"), bitis: 0 };
-      odakCiz();
+      focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+      drawFocus();
     };
     $("#odakNe").onclick = async () => {
       if (!S) return;
@@ -10764,45 +10773,45 @@ const savedSun = () => {
       if (v[0]) S.ayar.odakNe = v[0].slice(0, 60);
       else delete S.ayar.odakNe;
       save();
-      odakNeCiz();
+      drawFocusNote();
     };
   }
 
   // src/ui/ts/cards.ts
-  var kartGizli = (el, id) => (el.dataset.gizle || "").split(" ").includes(id);
-  function kartAyarUygula() {
+  var partHidden = (el, id) => (el.dataset.gizle || "").split(" ").includes(id);
+  function applyCardSettings() {
     for (const el of document.querySelectorAll("main [data-kart]")) {
       el.dataset.gizle = (setting("kartGizle")?.[el.dataset.kart] || []).join(" ");
       if (el.dataset.kart === "notlar") el.dataset.yazi = setting("notYazi") || "";
       el.hidden = (setting("kartKapali") || []).includes(el.dataset.kart);
     }
   }
-  var kartAcik = (k) => !(setting("kartKapali") || []).includes(k);
-  function kartAc(k, on) {
+  var cardOpen = (k) => !(setting("kartKapali") || []).includes(k);
+  function setCardOpen(k, on) {
     const l = new Set(setting("kartKapali") || []);
     on ? l.delete(k) : l.add(k);
     S.ayar.kartKapali = [...l];
     save();
     withSlide(() => {
-      kartAyarUygula();
+      applyCardSettings();
       sizeCards();
     });
     if (on && k === "haber") loadNews(true);
     if (on && k === "spotify") spotify();
     if (on && k === "kur") loadRates(true);
     if (on && k === "sistem") drawSystem();
-    if (on && k === "mail") mail(true);
+    if (on && k === "mail") loadMail(true);
     if (k === "pano") applyClipboard();
     if (k === "ekran") applyScreenTime();
-    if ($("#ayarlar").open) kartListeCiz();
-    if (!on) toast(KART_AD[k] + L(" card closed"), L("Undo"), () => kartAc(k, true));
+    if ($("#ayarlar").open) drawCardList();
+    if (!on) toast(CARD_NAMES[k] + L(" card closed"), L("Undo"), () => setCardOpen(k, true));
   }
-  function kartListeCiz() {
-    $("#aKartlar").innerHTML = Object.entries(KART_AD).map(
-      ([k, ad]) => `<div class="ar"><span>${ad}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${ad}${L(' card"></button></div></div>')}`
+  function drawCardList() {
+    $("#aKartlar").innerHTML = Object.entries(CARD_NAMES).map(
+      ([k, name]) => `<div class="ar"><span>${name}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${name}${L(' card"></button></div></div>')}`
     ).join("");
   }
-  var KART_SONRA = {
+  var AFTER_CHANGE = {
     saatBicim: () => {
       setUstSon("");
       tick();
@@ -10840,15 +10849,15 @@ const savedSun = () => {
     },
     uygBoyut: () => applySettings(),
     bitenGizle: () => drawTasks(),
-    notYazi: () => kartAyarUygula(),
+    notYazi: () => applyCardSettings(),
     havaGun: () => drawWeather(),
-    hedef: () => odakIstat(),
+    hedef: () => drawFocusStats(),
     haberKat: () => {
       $("#haberler").scrollTop = 0;
       loadNews();
     },
     haberKelime: () => drawNews(),
-    mailSayi: () => mail(true),
+    mailSayi: () => loadMail(true),
     kurTaban: () => loadRates(true),
     kurListe: () => {
       drawRates();
@@ -10859,50 +10868,52 @@ const savedSun = () => {
     gumus: (v) => v ? loadRates(true) : drawRates(),
     kurDegisim: () => drawRates(),
     calisma: () => {
-      if (!O.bitis) setO({ mod: "calisma", kalan: sure("calisma"), bitis: 0 });
-      odakCiz();
+      if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
+      drawFocus();
     },
     mola: () => {
-      if (!O.bitis) setO({ mod: "calisma", kalan: sure("calisma"), bitis: 0 });
-      odakCiz();
+      if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
+      drawFocus();
     },
     // a long break waiting to start takes the new length; 0 turns it into a normal break
     uzunMola: () => {
-      if (!O.bitis && O.uzun)
-        setO(uzunDk() > 0 ? { ...O, kalan: uzunDk() * 60 } : { mod: "mola", kalan: sure("mola"), bitis: 0 });
-      odakCiz();
+      if (!focusRound.bitis && focusRound.uzun)
+        setFocusRound(
+          longBreakMinutes() > 0 ? { ...focusRound, kalan: longBreakMinutes() * 60 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 }
+        );
+      drawFocus();
     }
   };
-  function kartAyar(k) {
-    const a = KART_AYAR[k], gz = setting("kartGizle")?.[k] || [], deger = (key, vars) => key === "sehir" ? weatherData ? placeLabel({ ad: weatherData.city, bolge: weatherData.region }) : "" : key === "sehirler" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? vars;
-    const sat = ([key, ad, tur, sec, vars]) => {
-      const v = deger(key, vars), s = v === true ? "gun" : v === false ? "" : String(v);
-      return `<div class="ar"><span>${ad}</span>` + (tur === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${ad}"></button>` : tur === "sec" ? `<select class="in" data-a="${key}" aria-label="${ad}">${Object.entries(sec).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : tur === "seg" ? `<div class="seg" role="group" aria-label="${ad}">${Object.entries(sec).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : tur === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${sec[0]}" max="${sec[1]}" value="${v}" aria-label="${ad}">` : key === "sehir" || key === "sehirler" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${ad}">`) + "</div>";
+  function cardSettings(k) {
+    const a = CARD_OPTIONS[k], hidden = setting("kartGizle")?.[k] || [], valueFor = (key, fallback) => key === "sehir" ? weatherData ? placeLabel({ ad: weatherData.city, bolge: weatherData.region }) : "" : key === "sehirler" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
+    const settingRow = ([key, name, kind, choices, fallback]) => {
+      const v = valueFor(key, fallback), s = v === true ? "gun" : v === false ? "" : String(v);
+      return `<div class="ar"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "sec" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "sehir" || key === "sehirler" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
     };
     const d = pencere(
-      `<div class="ic"><div class="dh"><h1>${KART_AD[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${kartAcik(k)}" aria-label="${KART_AD[k]}${L(' card"></button></div>')}` + a.ayar.map(sat).join("") + (a.gizle.length ? L("<h3>Show on card</h3>") : "") + a.gizle.map(
-        ([id, ad]) => `<div class="ar"><span>${ad}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!gz.includes(id)}" aria-label="${ad}"></button></div>`
+      `<div class="ic"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}</button></div>${L('<div class="ar"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.ayar.map(settingRow).join("") + (a.gizle.length ? L("<h3>Show on card</h3>") : "") + a.gizle.map(
+        ([id, name]) => `<div class="ar"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`
       ).join("") + L('<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>')
     );
-    const kart = $(`main [data-kart="${k}"]`), yaz = (key, v) => {
+    const card = $(`main [data-kart="${k}"]`), write = (key, v) => {
       S.ayar[key] = v;
       save();
-      KART_SONRA[key]?.(v);
-      fitExtra(kart);
+      AFTER_CHANGE[key]?.(v);
+      fitExtra(card);
     };
     d.onclick = (e) => {
-      const ls = e.target.closest("[data-liste]");
-      if (ls) {
-        const key = ls.dataset.liste, x = d.querySelector(`input[data-a="${key}"]`);
+      const listButton = e.target.closest("[data-liste]");
+      if (listButton) {
+        const key = listButton.dataset.liste, x = d.querySelector(`input[data-a="${key}"]`);
         return pickPlace(key === "sehirler").then(() => {
-          x.value = deger(key, "");
+          x.value = valueFor(key, "");
         });
       }
-      const kg = e.target.closest("[data-kg]");
-      if (kg) {
-        const on = kg.getAttribute("aria-checked") !== "true";
-        kg.setAttribute("aria-checked", on);
-        return kartAc(k, on);
+      const cardSwitch = e.target.closest("[data-kg]");
+      if (cardSwitch) {
+        const on = cardSwitch.getAttribute("aria-checked") !== "true";
+        cardSwitch.setAttribute("aria-checked", on);
+        return setCardOpen(k, on);
       }
       const b = e.target.closest("[data-g],[data-a]");
       if (!b || b.tagName === "INPUT" || b.tagName === "SELECT") return;
@@ -10912,97 +10923,98 @@ const savedSun = () => {
         on ? l.delete(b.dataset.g) : l.add(b.dataset.g);
         (S.ayar.kartGizle ??= {})[k] = [...l];
         save();
-        kartAyarUygula();
+        applyCardSettings();
         if (k === "uygulamalar" && !on) {
           $("#uygAra").value = "";
           filterApps();
         }
         if (k === "haber") loadNews();
-        fitExtra(kart);
+        fitExtra(card);
         return;
       }
       if (b.classList.contains("sw")) {
         const on = b.getAttribute("aria-checked") !== "true";
         b.setAttribute("aria-checked", on);
-        return yaz(b.dataset.a, on);
+        return write(b.dataset.a, on);
       }
       for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x === b);
-      yaz(b.dataset.a, b.dataset.a === "havaGun" ? b.dataset.v === "gun" : b.dataset.v);
+      write(b.dataset.a, b.dataset.a === "havaGun" ? b.dataset.v === "gun" : b.dataset.v);
     };
     d.onchange = (e) => {
       const x = e.target, key = x.dataset.a;
       if (!key) return;
       if (key === "sehir" || key === "sehirler")
         return (key === "sehir" ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
-          x.value = deger(key, "");
+          x.value = valueFor(key, "");
         });
       if (x.type === "number") {
         const [lo, hi] = x.min ? [+x.min, +x.max] : [1, 180], v = Math.round(+x.value), n = Math.min(hi, Math.max(lo, x.value.trim() !== "" && Number.isFinite(v) ? v : +x.defaultValue));
         x.value = n;
-        return yaz(key, n);
+        return write(key, n);
       }
-      yaz(key, x.value);
+      write(key, x.value);
     };
   }
   function initCards() {
     document.head.insertAdjacentHTML(
       "beforeend",
-      "<style>" + Object.entries(KART_AYAR).flatMap(
+      "<style>" + Object.entries(CARD_OPTIONS).flatMap(
         ([k, a]) => a.gizle.filter((g) => g[2]).map(([id, , sel]) => `[data-kart=${k}][data-gizle~=${id}] ${sel}{display:none!important}`)
       ).join("") + "</style>"
     );
     $("#aKartlar").onclick = (e) => {
       const b = e.target.closest("[data-ka],[data-kg]");
       if (!b) return;
-      if (b.dataset.ka) return kartAyar(b.dataset.ka);
-      kartAc(b.dataset.kg, b.getAttribute("aria-checked") !== "true");
+      if (b.dataset.ka) return cardSettings(b.dataset.ka);
+      setCardOpen(b.dataset.kg, b.getAttribute("aria-checked") !== "true");
     };
   }
 
   // src/ui/ts/summary.ts
-  var pztGun = (d) => {
+  var mondayOf = (d) => {
     const x = new Date(d);
     x.setHours(0, 0, 0, 0);
     x.setDate(x.getDate() - (x.getDay() + 6) % 7);
     return x;
   };
-  var gunListe = (bas, n) => [...Array(n)].map((_, i) => {
-    const d = new Date(bas);
+  var dayList = (start, n) => [...Array(n)].map((_, i) => {
+    const d = new Date(start);
     d.setDate(d.getDate() + i);
     return dayStr(d);
   });
-  async function haftaVeri(bas, n) {
-    const bu = gunListe(bas, n), ob = new Date(bas);
-    ob.setDate(ob.getDate() - 7);
-    const once = gunListe(ob, n);
-    const top = (o, g) => g.reduce((t, k) => t + (+o?.[k] || 0), 0), r = {};
-    if (kartAcik("odak")) {
-      const log = S.odakLog || [], dk2 = (g) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0), ne = {};
-      for (const x of log) if (bu.includes(x.g) && x.ne) ne[x.ne] = (ne[x.ne] || 0) + x.dk;
+  async function loadWeek(start, n) {
+    const thisWeek = dayList(start, n), prevStart = new Date(start);
+    prevStart.setDate(prevStart.getDate() - 7);
+    const lastWeek = dayList(prevStart, n);
+    const sumOf = (o, g) => g.reduce((t, k) => t + (+o?.[k] || 0), 0), r = {};
+    if (cardOpen("odak")) {
+      const log = S.odakLog || [], min = (g) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0), byTopic = {};
+      for (const x of log) if (thisWeek.includes(x.g) && x.ne) byTopic[x.ne] = (byTopic[x.ne] || 0) + x.dk;
       r.odak = {
-        n: top(S.odak, bu),
-        n0: top(S.odak, once),
-        dk: dk2(bu),
-        en: Object.entries(ne).sort((a, b) => b[1] - a[1])[0]
+        n: sumOf(S.odak, thisWeek),
+        n0: sumOf(S.odak, lastWeek),
+        dk: min(thisWeek),
+        en: Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0]
       };
     }
-    if (kartAcik("gorevler")) {
-      r.gorev = { n: top(S.biten, bu), n0: top(S.biten, once) };
-      if (S.aliskanlik.length) r.alis = S.aliskanlik.map((h) => ({ ad: h.ad, n: bu.filter((g) => h.g?.[g]).length }));
+    if (cardOpen("gorevler")) {
+      r.gorev = { n: sumOf(S.biten, thisWeek), n0: sumOf(S.biten, lastWeek) };
+      if (S.aliskanlik.length)
+        r.alis = S.aliskanlik.map((h) => ({ ad: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
     }
-    if (kartAcik("ekran")) {
-      const v = await api("/api/screentime", {}), gz = setting("ekranGizli") || [];
+    if (cardOpen("ekran")) {
+      const v = await api("/api/screentime", {}), hidden = setting("ekranGizli") || [];
       if (v.status === "ok" && v.data?.days) {
-        const topla = (g) => {
+        const sumApps = (g) => {
           const p2 = {};
           for (const d of g)
             for (const [k, s] of Object.entries(v.data.days[d] || {})) {
               const a = appDisplayName(k);
-              if (!gz.includes(a)) p2[a] = (p2[a] || 0) + s;
+              if (!hidden.includes(a)) p2[a] = (p2[a] || 0) + s;
             }
           return p2;
         };
-        const p = topla(bu), t = Object.values(p).reduce((a, b) => a + b, 0), t0 = Object.values(topla(once)).reduce((a, b) => a + b, 0);
+        const p = sumApps(thisWeek), t = Object.values(p).reduce((a, b) => a + b, 0), t0 = Object.values(sumApps(lastWeek)).reduce((a, b) => a + b, 0);
         if (t || t0)
           r.ekran = {
             t,
@@ -11014,66 +11026,66 @@ const savedSun = () => {
     }
     return r;
   }
-  async function haftaOzet(bas, tam = false) {
-    if (!bas) {
-      bas = pztGun(/* @__PURE__ */ new Date());
+  async function showWeek(start, full = false) {
+    if (!start) {
+      start = mondayOf(/* @__PURE__ */ new Date());
       if ((/* @__PURE__ */ new Date()).getDay() === 1) {
-        bas.setDate(bas.getDate() - 7);
-        tam = true;
+        start.setDate(start.getDate() - 7);
+        full = true;
       }
     }
-    const n = tam || pztGun(/* @__PURE__ */ new Date()) - bas !== 0 ? 7 : ((/* @__PURE__ */ new Date()).getDay() + 6) % 7 + 1, r = await haftaVeri(bas, n);
-    const son = new Date(bas);
-    son.setDate(son.getDate() + 6);
-    const fark = (a, b, f = (x) => x) => a === b ? L("same as last week") : (a > b ? "↑ " : "↓ ") + f(Math.abs(a - b));
-    const sat = (ad, ana, alt, f) => `<div class="ar haftaS"><span><b>${ad}</b> ${ana}${alt ? `<small>${alt}</small>` : ""}</span><small class="hfFark">${f}</small></div>`;
+    const n = full || mondayOf(/* @__PURE__ */ new Date()) - start !== 0 ? 7 : ((/* @__PURE__ */ new Date()).getDay() + 6) % 7 + 1, r = await loadWeek(start, n);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    const diff = (a, b, f = (x) => x) => a === b ? L("same as last week") : (a > b ? "↑ " : "↓ ") + f(Math.abs(a - b));
+    const row = (name, mainText, subText, f) => `<div class="ar haftaS"><span><b>${name}</b> ${mainText}${subText ? `<small>${subText}</small>` : ""}</span><small class="hfFark">${f}</small></div>`;
     let h = "";
     if (r.odak)
-      h += sat(
+      h += row(
         L("Focus"),
         `${r.odak.n}${Ln(" rounds", r.odak.n, " round")}${r.odak.dk ? " · " + durationText(r.odak.dk * 6e4) : ""}`,
         r.odak.en ? L("Most: ") + esc(r.odak.en[0]) + " (" + durationText(r.odak.en[1] * 6e4) + ")" : "",
-        fark(r.odak.n, r.odak.n0, (x) => x + Ln(" rounds", x, " round"))
+        diff(r.odak.n, r.odak.n0, (x) => x + Ln(" rounds", x, " round"))
       );
-    if (r.gorev) h += sat(L("Tasks"), `${r.gorev.n}${L(" completed")}`, "", fark(r.gorev.n, r.gorev.n0));
+    if (r.gorev) h += row(L("Tasks"), `${r.gorev.n}${L(" completed")}`, "", diff(r.gorev.n, r.gorev.n0));
     if (r.alis)
-      h += sat(
+      h += row(
         L("Habits"),
         "",
         r.alis.map((a) => esc(a.ad) + " " + a.n + "/" + n + (a.n === n ? " 🔥" : "")).join(" · "),
         ""
       );
     if (r.ekran)
-      h += sat(
+      h += row(
         L("Screen time"),
         `${screenDuration(r.ekran.t)} · ${L("daily avg. ")}${screenDuration(r.ekran.ort)}`,
         r.ekran.ilk.map(esc).join(" · "),
-        fark(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4))
+        diff(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4))
       );
-    const tarih = (d) => d.toLocaleDateString(LOC, { day: "numeric", month: "long" });
+    const date = (d) => d.toLocaleDateString(LOC, { day: "numeric", month: "long" });
     pencere(
-      `<div class="ic"><div class="dh"><h1>${L("Weekly summary")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><p class="m">${tarih(bas)} – ${tarih(son)}${n < 7 ? L(" · so far, against the same days of last week") : ""}</p>` + (h || `<p class="m">${L("Nothing to show: the focus, tasks or screen time card is not open.")}</p>`) + "</div>"
+      `<div class="ic"><div class="dh"><h1>${L("Weekly summary")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><p class="m">${date(start)} – ${date(end)}${n < 7 ? L(" · so far, against the same days of last week") : ""}</p>` + (h || `<p class="m">${L("Nothing to show: the focus, tasks or screen time card is not open.")}</p>`) + "</div>"
     );
   }
-  function ozet() {
+  function showSummary() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n);
     if (!S || setting("ozet") === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !takvimDenendi) return;
-    const gb = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g), gec = gb.filter((t) => new Date(t.due) < n).length, p = [], c = [];
+    const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g), lateCount = dueTasks.filter((t) => new Date(t.due) < n).length, p = [], c = [];
     p.push(
-      gb.length ? `${gb.length}${Ln(" tasks", gb.length, " task")}${gec ? ` (${gec}${Ln(" overdue)", gec)}` : ""}` : L("No tasks for today")
+      dueTasks.length ? `${dueTasks.length}${Ln(" tasks", dueTasks.length, " task")}${lateCount ? ` (${lateCount}${Ln(" overdue)", lateCount)}` : ""}` : L("No tasks for today")
     );
     if (ileriT) {
-      const l = upcomingVisible(), yarin = new Date(n);
-      yarin.setDate(yarin.getDate() + 1);
-      const bugunEv = l.filter((e) => evGunde(e, g)), yarinEv = l.filter((e) => eventKind(e) && evGun(e) === dayStr(yarin));
-      const ozel = bugunEv.filter(eventKind), olagan = bugunEv.filter((e) => !eventKind(e));
-      const ilk = olagan.filter((e) => e.start.dateTime && new Date(e.start.dateTime) > n).sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime))[0];
-      if (ilk) c.push(`${L("first event")} ${formatTime(new Date(ilk.start.dateTime))} ${etkAd(ilk)}`);
-      if (ozel.length) p.unshift(L("Today: ") + ozel.map(etkAd).join(", "));
+      const l = upcomingVisible(), tomorrow = new Date(n);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const todayEvents = l.filter((e) => evGunde(e, g)), tomorrowEvents = l.filter((e) => eventKind(e) && evGun(e) === dayStr(tomorrow));
+      const special = todayEvents.filter(eventKind), ordinary = todayEvents.filter((e) => !eventKind(e));
+      const first = ordinary.filter((e) => e.start.dateTime && new Date(e.start.dateTime) > n).sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime))[0];
+      if (first) c.push(`${L("first event")} ${formatTime(new Date(first.start.dateTime))} ${etkAd(first)}`);
+      if (special.length) p.unshift(L("Today: ") + special.map(etkAd).join(", "));
       p.push(
-        olagan.length ? `${olagan.length}${Ln(" events", olagan.length, " event")}${ilk ? L(", next ") + formatTime(new Date(ilk.start.dateTime)) : ""}` : L("no events")
+        ordinary.length ? `${ordinary.length}${Ln(" events", ordinary.length, " event")}${first ? L(", next ") + formatTime(new Date(first.start.dateTime)) : ""}` : L("no events")
       );
-      if (yarinEv.length) p.push(L("Tomorrow: ") + yarinEv.map(etkAd).join(", "));
+      if (tomorrowEvents.length) p.push(L("Tomorrow: ") + tomorrowEvents.map(etkAd).join(", "));
     }
     if (weatherData) {
       const d = weatherData.daily, y = d.precipitation_probability_max?.[0] ?? 0;
@@ -11088,39 +11100,39 @@ const savedSun = () => {
           " "
         )
       );
-    const acik = S.todos.filter((t) => !t.d).length;
-    if (acik) c.push(acik + Ln(" tasks waiting", acik, " task waiting"));
-    const cumle = c.join(", ");
+    const openTasks = S.todos.filter((t) => !t.d).length;
+    if (openTasks) c.push(openTasks + Ln(" tasks waiting", openTasks, " task waiting"));
+    const sentence = c.join(", ");
     notify(
       n.getHours() < 12 ? greetName(L("Good morning"), setting("ad")) : L("Today's summary"),
       p.join(" · "),
-      cumle && cumle[0].toLocaleUpperCase(LOC) + cumle.slice(1) + "."
+      sentence && sentence[0].toLocaleUpperCase(LOC) + sentence.slice(1) + "."
     );
     S.ozet = g;
     save();
   }
 
   // src/ui/ts/marquee.ts
-  var kayYazi = null;
-  var kisa = (x) => x.nodeType === 1 && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow === "ellipsis";
-  function yaziKaydir(e) {
+  var movingText = null;
+  var isCut = (x) => x.nodeType === 1 && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow === "ellipsis";
+  function startMarquee(e) {
     const t = e.target;
-    if (t.nodeType !== 1 || kayYazi?.kap.contains(t)) return;
-    const sat = t.closest("button,[role=button],[role=option],.row,li,a,h2,label,.cip"), kap = sat || t;
+    if (t.nodeType !== 1 || movingText?.kap.contains(t)) return;
+    const rowEl = t.closest("button,[role=button],[role=option],.row,li,a,h2,label,.cip"), holder = rowEl || t;
     let el = null;
-    for (let x = t; x && x !== kap.parentElement; x = x.parentElement)
-      if (kisa(x)) {
+    for (let x = t; x && x !== holder.parentElement; x = x.parentElement)
+      if (isCut(x)) {
         el = x;
         break;
       }
-    if (!el && sat) el = [...sat.querySelectorAll("*")].find(kisa);
-    yaziDur();
+    if (!el && rowEl) el = [...rowEl.querySelectorAll("*")].find(isCut);
+    stopMarquee();
     if (!el || K.dataset.anim === "off") return;
     const d = el.scrollWidth - el.clientWidth;
     el.style.textOverflow = "clip";
-    kayYazi = {
+    movingText = {
       el,
-      kap,
+      kap: holder,
       a: el.animate(
         [
           { textIndent: "0" },
@@ -11132,25 +11144,25 @@ const savedSun = () => {
       )
     };
   }
-  function yaziDur() {
-    if (!kayYazi) return;
-    kayYazi.a.cancel();
-    kayYazi.el.style.textOverflow = "";
-    kayYazi = null;
+  function stopMarquee() {
+    if (!movingText) return;
+    movingText.a.cancel();
+    movingText.el.style.textOverflow = "";
+    movingText = null;
   }
   function initMarquee() {
-    document.addEventListener("mouseover", yaziKaydir);
-    document.addEventListener("focusin", yaziKaydir);
+    document.addEventListener("mouseover", startMarquee);
+    document.addEventListener("focusin", startMarquee);
     document.addEventListener("mouseout", (e) => {
-      if (kayYazi && !kayYazi.kap.contains(e.relatedTarget)) yaziDur();
+      if (movingText && !movingText.kap.contains(e.relatedTarget)) stopMarquee();
     });
     document.addEventListener("focusout", (e) => {
-      if (kayYazi && !kayYazi.kap.contains(e.relatedTarget)) yaziDur();
+      if (movingText && !movingText.kap.contains(e.relatedTarget)) stopMarquee();
     });
   }
 
   // src/ui/ts/search.ts
-  var katla = (x) => String(x ?? "").toLocaleLowerCase(LOC).replace(
+  var fold = (x) => String(x ?? "").toLocaleLowerCase(LOC).replace(
     /[çğıöşüâîûąćęłńóśźżáéíñú]/g,
     (c) => ({
       ç: "c",
@@ -11178,9 +11190,9 @@ const savedSun = () => {
       ú: "u"
     })[c]
   );
-  var araL = [];
-  var araSec = 0;
-  var SIM = {
+  var searchHits = [];
+  var searchIndex = 0;
+  var SEARCH_ICONS = {
     komut: "M13 3 4 14h7l-1 7 9-11h-7z",
     gorev: "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z",
     not: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z",
@@ -11188,20 +11200,20 @@ const savedSun = () => {
     baglanti: "M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z",
     aliskanlik: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z"
   };
-  var simgeSvg = (t) => `<i class="si"><svg viewBox="0 0 24 24"><path d="${SIM[t]}"/></svg></i>`;
-  function eslesmeIsaretle(m, q, kes) {
+  var searchIcon = (t) => `<i class="si"><svg viewBox="0 0 24 24"><path d="${SEARCH_ICONS[t]}"/></svg></i>`;
+  function markMatch(m, q, cutAt) {
     m = String(m ?? "");
-    const i = katla(m).indexOf(q);
-    if (i < 0) return esc(kes ? m.slice(0, kes) : m);
+    const i = fold(m).indexOf(q);
+    if (i < 0) return esc(cutAt ? m.slice(0, cutAt) : m);
     let a = 0, b = m.length;
-    if (kes && m.length > kes) {
-      a = Math.max(0, i - Math.floor(kes / 3));
-      b = Math.min(m.length, a + kes);
+    if (cutAt && m.length > cutAt) {
+      a = Math.max(0, i - Math.floor(cutAt / 3));
+      b = Math.min(m.length, a + cutAt);
     }
     return (a ? "…" : "") + esc(m.slice(a, i)) + "<mark>" + esc(m.slice(i, i + q.length)) + "</mark>" + esc(m.slice(i + q.length, b)) + (b < m.length ? "…" : "");
   }
-  function komutlar() {
-    const koyu = K.dataset.theme === "dark";
+  function commands() {
+    const dark = K.dataset.theme === "dark";
     return [
       [
         L("New task"),
@@ -11231,10 +11243,10 @@ const savedSun = () => {
       [L("Add app"), L("game shortcut"), () => addApps()],
       [L("Go to today"), L("calendar today"), () => ayGit(0)],
       [
-        koyu ? L("Switch to light theme") : L("Switch to dark theme"),
+        dark ? L("Switch to light theme") : L("Switch to dark theme"),
         L("theme night day"),
         () => {
-          S.tema = koyu ? "" : "dark";
+          S.tema = dark ? "" : "dark";
           const k = $("#ara").getBoundingClientRect();
           themeTransition(k.left + k.width / 2, k.top + k.height / 2);
           save();
@@ -11249,92 +11261,92 @@ const savedSun = () => {
           save();
         }
       ],
-      [O.bitis ? L("Pause focus") : L("Start focus"), L("pomodoro focus timer"), () => $("#obas").click()],
-      [L("Weekly summary"), L("summary week report stats"), () => haftaOzet()],
+      [focusRound.bitis ? L("Pause focus") : L("Start focus"), L("pomodoro focus timer"), () => $("#obas").click()],
+      [L("Weekly summary"), L("summary week report stats"), () => showWeek()],
       ...setting("gelistirici") ? [
         [L("Measure the frame rate"), L("fps animation stutter developer"), () => measureFrames()],
         [L("Check the layout"), L("card overlap developer"), () => measureLayout()]
       ] : [],
-      [L("Settings"), L("settings options"), () => ayarAc()],
+      [L("Settings"), L("settings options"), () => openSettings()],
       [L("Refresh"), L("update reload"), () => refreshAll()]
     ];
   }
-  function araHesapla(qHam) {
-    const q = katla(qHam.trim());
+  function findAll(rawQuery) {
+    const q = fold(rawQuery.trim());
     if (!q) return [];
-    const gruplar = [], puan = (t) => {
-      const x = katla(t), i = x.indexOf(q);
+    const groups = [], score = (t) => {
+      const x = fold(t), i = x.indexOf(q);
       return i < 0 ? -1 : i === 0 ? 3 : /[\s\-·(]/.test(x[i - 1]) ? 2 : 1;
     };
-    const grup2 = (ad, l, en = 5) => {
-      l = l.filter((o) => o.p >= 0).sort((a, b) => b.p - a.p).slice(0, en);
-      if (l.length) gruplar.push([ad, l]);
+    const group = (name, l, max = 5) => {
+      l = l.filter((o) => o.p >= 0).sort((a, b) => b.p - a.p).slice(0, max);
+      if (l.length) groups.push([name, l]);
     };
-    grup2(
+    group(
       L("Apps"),
       S.uygulamalar.map((u, i) => ({
-        p: puan(u.ad),
+        p: score(u.ad),
         si: u.simge ? `<img class="si" src="${esc(u.simge)}" alt="">` : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || "?").toLocaleUpperCase(LOC))}</i>`,
-        ad: eslesmeIsaretle(u.ad, q),
+        ad: markMatch(u.ad, q),
         alt: L("Open"),
         fn: () => openApp(i)
       }))
     );
-    grup2(
+    group(
       L("Commands"),
-      komutlar().map(([ad, ek, fn]) => ({
-        p: Math.max(puan(ad), puan(ek) - 1),
-        si: simgeSvg("komut"),
-        ad: eslesmeIsaretle(ad, q),
+      commands().map(([name, keywords, fn]) => ({
+        p: Math.max(score(name), score(keywords) - 1),
+        si: searchIcon("komut"),
+        ad: markMatch(name, q),
         alt: "",
         fn
       })),
       4
     );
-    grup2(
+    group(
       L("Tasks"),
       S.todos.map((t, i) => {
-        const a = puan(t.t) < 0 && t.alt?.find((a2) => katla(a2.t).includes(q));
+        const a = score(t.t) < 0 && t.alt?.find((a2) => fold(a2.t).includes(q));
         return {
-          p: (a ? 0.5 : puan(t.t)) - (t.d ? 0.5 : 0),
-          si: simgeSvg("gorev"),
-          ad: a ? esc(t.t) : eslesmeIsaretle(t.t, q),
-          alt: a ? eslesmeIsaretle(a.t, q) : (t.d ? L("Completed") : "") + (t.due ? (t.d ? " · " : "") + new Date(t.due).toLocaleDateString(LOC, { day: "numeric", month: "short" }) : ""),
+          p: (a ? 0.5 : score(t.t)) - (t.d ? 0.5 : 0),
+          si: searchIcon("gorev"),
+          ad: a ? esc(t.t) : markMatch(t.t, q),
+          alt: a ? markMatch(a.t, q) : (t.d ? L("Completed") : "") + (t.due ? (t.d ? " · " : "") + new Date(t.due).toLocaleDateString(LOC, { day: "numeric", month: "short" }) : ""),
           fn: () => revealTask("gorev", i)
         };
       })
     );
-    grup2(
+    group(
       L("Habits"),
       S.aliskanlik.map((h, i) => ({
-        p: puan(h.ad),
-        si: simgeSvg("aliskanlik"),
-        ad: eslesmeIsaretle(h.ad, q),
+        p: score(h.ad),
+        si: searchIcon("aliskanlik"),
+        ad: markMatch(h.ad, q),
         alt: "",
         fn: () => revealTask("aliskanlik", i)
       })),
       3
     );
-    grup2(
+    group(
       L("Notes"),
       S.notlar.map((n, k) => {
-        const pa = puan(n.ad), pm = katla(n.metin).includes(q) ? 1 : -1;
+        const nameScore = score(n.ad), textScore = fold(n.metin).includes(q) ? 1 : -1;
         return {
-          p: Math.max(pa, pm),
-          si: simgeSvg("not"),
-          ad: eslesmeIsaretle(n.ad, q),
-          alt: pm > 0 ? eslesmeIsaretle(n.metin.replace(/\s+/g, " "), q, 70) : "",
-          fn: () => notBul(k, q)
+          p: Math.max(nameScore, textScore),
+          si: searchIcon("not"),
+          ad: markMatch(n.ad, q),
+          alt: textScore > 0 ? markMatch(n.metin.replace(/\s+/g, " "), q, 70) : "",
+          fn: () => findInNote(k, q)
         };
       })
     );
-    const gor = /* @__PURE__ */ new Set(), ev = [...ileri, ...evler].filter((e) => e.start && !gor.has(e.id + e._t) && gor.add(e.id + e._t));
-    grup2(
+    const seen = /* @__PURE__ */ new Set(), events = [...ileri, ...evler].filter((e) => e.start && !seen.has(e.id + e._t) && seen.add(e.id + e._t));
+    group(
       L("Events"),
-      ev.map((e) => ({
-        p: Math.max(puan(e.summary), e.location && puan(e.location) >= 0 ? 0.5 : -1),
-        si: simgeSvg("etkinlik"),
-        ad: eslesmeIsaretle(etkAd(e), q),
+      events.map((e) => ({
+        p: Math.max(score(e.summary), e.location && score(e.location) >= 0 ? 0.5 : -1),
+        si: searchIcon("etkinlik"),
+        ad: markMatch(etkAd(e), q),
         alt: gunleri(e).length > 1 ? aralikYazi(e) : zaman(e).toLocaleDateString(LOC, {
           day: "numeric",
           month: "short",
@@ -11343,98 +11355,98 @@ const savedSun = () => {
         fn: () => etkinlikAc(e)
       }))
     );
-    grup2(
+    group(
       L("Links"),
       S.links.map((l, i) => ({
-        p: Math.max(puan(l.a), puan(l.u) - 1),
-        si: simgeSvg("baglanti"),
-        ad: eslesmeIsaretle(l.a, q),
+        p: Math.max(score(l.a), score(l.u) - 1),
+        si: searchIcon("baglanti"),
+        ad: markMatch(l.a, q),
         alt: esc(l.u.replace(/^https?:\/\//, "")),
         fn: () => openLink(i)
       })),
       3
     );
-    return gruplar;
+    return groups;
   }
-  function araCiz() {
-    const kut = $("#araSonuc"), q = $("#ara").value.trim();
+  function drawSearch() {
+    const box = $("#araSonuc"), q = $("#ara").value.trim();
     if (!q || !S || document.activeElement !== $("#ara")) {
-      kut.hidden = true;
+      box.hidden = true;
       $("#ara").setAttribute("aria-expanded", "false");
       return;
     }
-    const g = araHesapla(q);
-    araL = g.flatMap((x) => x[1]);
-    araSec = Math.min(araSec, Math.max(0, araL.length - 1));
+    const g = findAll(q);
+    searchHits = g.flatMap((x) => x[1]);
+    searchIndex = Math.min(searchIndex, Math.max(0, searchHits.length - 1));
     let n = 0;
-    kut.classList.toggle("gelis", q !== araCiz.q || kut.hidden);
-    araCiz.q = q;
-    kut.innerHTML = (g.length ? g.map(
-      ([ad, l]) => `<h6>${ad}</h6>` + l.map(
-        (o) => `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === araSec}">${o.si}<b>${o.ad}</b><small>${o.alt}</small></button>`
+    box.classList.toggle("gelis", q !== drawSearch.q || box.hidden);
+    drawSearch.q = q;
+    box.innerHTML = (g.length ? g.map(
+      ([name, l]) => `<h6>${name}</h6>` + l.map(
+        (o) => `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === searchIndex}">${o.si}<b>${o.ad}</b><small>${o.alt}</small></button>`
       ).join("")
     ).join("") : `<p class="m" style="padding:6px 10px">${L("No results for “")}${esc(q)}${L("”.</p>")}`) + L(
       '<div class="ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>'
     );
     const r = $("#ara").getBoundingClientRect();
-    kut.style.top = r.bottom + 8 + "px";
-    kut.style.left = Math.max(8, Math.min(r.right - 420, innerWidth - 428)) + "px";
-    kut.hidden = false;
+    box.style.top = r.bottom + 8 + "px";
+    box.style.left = Math.max(8, Math.min(r.right - 420, innerWidth - 428)) + "px";
+    box.hidden = false;
     $("#ara").setAttribute("aria-expanded", "true");
-    $("#ara").setAttribute("aria-activedescendant", "ar" + araSec);
+    $("#ara").setAttribute("aria-activedescendant", "ar" + searchIndex);
   }
-  function araCalistir(i) {
-    const o = araL[i];
+  function runHit(i) {
+    const o = searchHits[i];
     if (!o) return;
     const q = $("#ara").value;
     $("#ara").value = "";
-    araPos = 0;
-    araSec = 0;
+    noteSearchPos = 0;
+    searchIndex = 0;
     $("#araSonuc").hidden = true;
     if (S) drawTasks();
     $("#ara").blur();
     o.fn(q);
   }
-  function notBul(k, q) {
+  function findInNote(k, q) {
     if (k !== S.aktifNot) selectNote(k);
-    const ta = $("#not"), i = katla(ta.value).indexOf(q);
+    const ta = $("#not"), i = fold(ta.value).indexOf(q);
     ta.focus();
     if (i >= 0) {
       ta.setSelectionRange(i, i + q.length);
-      const satir = ta.value.slice(0, i).split("\n").length - 1;
-      ta.scrollTop = Math.max(0, satir * parseFloat(getComputedStyle(ta).lineHeight) - ta.clientHeight / 3);
+      const lineNo = ta.value.slice(0, i).split("\n").length - 1;
+      ta.scrollTop = Math.max(0, lineNo * parseFloat(getComputedStyle(ta).lineHeight) - ta.clientHeight / 3);
     }
   }
-  var araPos = 0;
-  var setAraPos = (v) => {
-    araPos = v;
+  var noteSearchPos = 0;
+  var setNoteSearchPos = (v) => {
+    noteSearchPos = v;
   };
   function initSearch() {
     $("#araSonuc").addEventListener("mousedown", (e) => e.preventDefault());
     $("#araSonuc").onclick = (e) => {
       const b = e.target.closest("[data-ar]");
-      if (b) araCalistir(+b.dataset.ar);
+      if (b) runHit(+b.dataset.ar);
     };
-    $("#ara").addEventListener("focus", araCiz);
-    $("#ara").addEventListener("blur", () => setTimeout(araCiz, 0));
+    $("#ara").addEventListener("focus", drawSearch);
+    $("#ara").addEventListener("blur", () => setTimeout(drawSearch, 0));
     addEventListener("resize", () => {
-      if (!$("#araSonuc").hidden) araCiz();
+      if (!$("#araSonuc").hidden) drawSearch();
     });
     $("#ara").oninput = () => {
-      araPos = 0;
-      araSec = 0;
+      noteSearchPos = 0;
+      searchIndex = 0;
       if (S) {
         drawTasks();
-        araCiz();
+        drawSearch();
       }
     };
     $("#ara").onkeydown = (e) => {
-      if (!$("#araSonuc").hidden && araL.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      if (!$("#araSonuc").hidden && searchHits.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
         e.preventDefault();
-        araSec = (araSec + (e.key === "ArrowDown" ? 1 : -1) + araL.length) % araL.length;
-        araCiz();
-        $("#ar" + araSec) && yaziKaydir({ target: $("#ar" + araSec) });
-        $("#ar" + araSec)?.scrollIntoView({ block: "nearest" });
+        searchIndex = (searchIndex + (e.key === "ArrowDown" ? 1 : -1) + searchHits.length) % searchHits.length;
+        drawSearch();
+        $("#ar" + searchIndex) && startMarquee({ target: $("#ar" + searchIndex) });
+        $("#ar" + searchIndex)?.scrollIntoView({ block: "nearest" });
         return;
       }
       if (e.key === "Escape") {
@@ -11442,25 +11454,25 @@ const savedSun = () => {
           e.preventDefault();
           e.stopPropagation();
           $("#ara").value = "";
-          araPos = 0;
+          noteSearchPos = 0;
           if (S) drawTasks();
-          araCiz();
+          drawSearch();
         } else $("#ara").blur();
         return;
       }
-      if (e.key === "Enter" && !$("#araSonuc").hidden && araL.length) {
+      if (e.key === "Enter" && !$("#araSonuc").hidden && searchHits.length) {
         e.preventDefault();
-        return araCalistir(araSec);
+        return runHit(searchIndex);
       }
       const q = searchText();
       if (e.key !== "Enter" || !q || !S) return;
-      const es = [];
+      const matches = [];
       S.notlar.forEach((n, k2) => {
         const m = n.metin.toLocaleLowerCase(LOC);
-        for (let i2 = m.indexOf(q); i2 >= 0; i2 = m.indexOf(q, i2 + 1)) es.push([k2, i2]);
+        for (let i2 = m.indexOf(q); i2 >= 0; i2 = m.indexOf(q, i2 + 1)) matches.push([k2, i2]);
       });
-      if (!es.length) return;
-      const [k, i] = es.find(([k2, i2]) => k2 > S.aktifNot || k2 === S.aktifNot && i2 >= araPos) || es[0];
+      if (!matches.length) return;
+      const [k, i] = matches.find(([k2, i2]) => k2 > S.aktifNot || k2 === S.aktifNot && i2 >= noteSearchPos) || matches[0];
       if (k !== S.aktifNot) {
         S.aktifNot = k;
         drawNotes();
@@ -11469,7 +11481,7 @@ const savedSun = () => {
       const ta = $("#not");
       ta.focus();
       ta.setSelectionRange(i, i + q.length);
-      araPos = i + q.length;
+      noteSearchPos = i + q.length;
       $("#ara").focus();
     };
   }
@@ -11499,8 +11511,8 @@ const savedSun = () => {
   var setting = (k) => S?.ayar?.[k];
   var searchText = () => $("#ara").value.trim().toLocaleLowerCase(LOC);
   var matchesSearch = (s) => {
-    const q = katla(searchText());
-    return !q || katla(s).includes(q);
+    const q = fold(searchText());
+    return !q || fold(s).includes(q);
   };
   var DATA_VERSION = 1;
   function normal(v) {
@@ -11546,7 +11558,7 @@ const savedSun = () => {
   }
 
   // src/ui/ts/cardoptions.ts
-  var SAAT_MOD = {
+  var CLOCK_MODELS = {
     sade: L("Plain"),
     cizgi: L("Minute ticks"),
     nokta: L("Dots"),
@@ -11565,7 +11577,7 @@ const savedSun = () => {
     cam: L("Glass"),
     gumus: L("Silver")
   };
-  var SAAT2 = {
+  var SECOND_CLOCKS = {
     "": L("Off"),
     "America/Los_Angeles": "Los Angeles",
     "America/Denver": "Denver",
@@ -11604,7 +11616,7 @@ const savedSun = () => {
     "Australia/Sydney": L("Sydney"),
     "Pacific/Auckland": "Auckland"
   };
-  var KART_AD = {
+  var CARD_NAMES = {
     saat: L("Clock"),
     takvim: L("Calendar"),
     uygulamalar: L("Apps"),
@@ -11620,8 +11632,8 @@ const savedSun = () => {
     pano: L("Clipboard history"),
     mail: "Mail"
   };
-  var BOYUT = { kucuk: L("Small"), "": L("Medium"), buyuk: L("Large") };
-  var HKAT = LANG === "tr" ? {
+  var SIZES = { kucuk: L("Small"), "": L("Medium"), buyuk: L("Large") };
+  var NEWS_CATEGORIES = LANG === "tr" ? {
     sondakika: L("Breaking news"),
     gundem: L("Headlines"),
     bilim: L("Science"),
@@ -11650,7 +11662,7 @@ const savedSun = () => {
     en_science: "Science",
     en_sport: "Sport"
   };
-  var TATIL_YER = {
+  var HOLIDAY_PLACES = {
     turkish: L("Turkey"),
     usa: L("United States"),
     uk: L("United Kingdom"),
@@ -11669,7 +11681,7 @@ const savedSun = () => {
     japanese: L("Japan"),
     brazilian: L("Brazil")
   };
-  var OTO_TATIL = {
+  var AUTO_HOLIDAY = {
     TR: "turkish",
     US: "usa",
     GB: "uk",
@@ -11688,12 +11700,12 @@ const savedSun = () => {
     JP: "japanese",
     BR: "brazilian"
   }[REGION] || (LANG === "tr" ? "turkish" : "usa");
-  var tatilId = () => {
-    const v = TATIL_YER[setting("tatil")] ? setting("tatil") : setting("tatil") === "yok" ? "none" : OTO_TATIL;
+  var holidayId = () => {
+    const v = HOLIDAY_PLACES[setting("tatil")] ? setting("tatil") : setting("tatil") === "yok" ? "none" : AUTO_HOLIDAY;
     return v === "none" ? "none" : ({ turkish: "tr", polish: "pl", spain: "es" }[v] === LANG ? LANG + "." : "en.") + v + "#holiday@group.v.calendar.google.com";
   };
-  var EURO = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ");
-  var TABAN0 = EURO.includes(REGION) ? "EUR" : {
+  var EURO_COUNTRIES = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ");
+  var DEFAULT_HOME = EURO_COUNTRIES.includes(REGION) ? "EUR" : {
     TR: "TRY",
     US: "USD",
     GB: "GBP",
@@ -11741,19 +11753,19 @@ const savedSun = () => {
     VN: "VND",
     PK: "PKR"
   }[REGION] || "USD";
-  var ONS0 = ["US", "GB", "CA", "AU"].includes(REGION) ? "ons" : "gram";
-  var kurTaban = () => {
+  var DEFAULT_GOLD_UNIT = ["US", "GB", "CA", "AU"].includes(REGION) ? "ons" : "gram";
+  var homeCurrency = () => {
     const b = String(setting("kurTaban") ?? "").trim().toUpperCase();
-    return /^[A-Z]{3}$/.test(b) ? b : TABAN0;
+    return /^[A-Z]{3}$/.test(b) ? b : DEFAULT_HOME;
   };
-  var kurVarsListe = (b) => b === "TRY" ? ["USD", "EUR"] : ["USD", "EUR", "GBP"].filter((c) => c !== b).slice(0, 2);
-  var KART_AYAR = {
+  var defaultCodes = (b) => b === "TRY" ? ["USD", "EUR"] : ["USD", "EUR", "GBP"].filter((c) => c !== b).slice(0, 2);
+  var CARD_OPTIONS = {
     saat: {
       ayar: [
-        ["saatModel", L("Clock style"), "sec", SAAT_MOD, "sade"],
+        ["saatModel", L("Clock style"), "sec", CLOCK_MODELS, "sade"],
         ["saatBicim", L("Time format"), "seg", { "": L("Auto"), h24: L("24 h"), h12: L("12 h") }, ""],
         ["saniye", L("Second hand"), "sw", 0, true],
-        ["saat2", L("Second clock"), "sec", SAAT2, ""]
+        ["saat2", L("Second clock"), "sec", SECOND_CLOCKS, ""]
       ],
       gizle: [
         ["alt", L("Countdown and sun times"), ".saatalt"],
@@ -11763,7 +11775,7 @@ const savedSun = () => {
     takvim: {
       ayar: [
         ["haftaBasi", L("Week starts on"), "seg", { "": L("Auto"), pzt: L("Monday"), paz: L("Sunday") }, ""],
-        ["tatil", L("Public holidays"), "sec", { "": L("Auto"), yok: L("Off@holidays"), ...TATIL_YER }, ""],
+        ["tatil", L("Public holidays"), "sec", { "": L("Auto"), yok: L("Off@holidays"), ...HOLIDAY_PLACES }, ""],
         ["gorunum", L("Opening view"), "seg", { ay: L("Month"), hafta: L("Week") }, "ay"],
         ["etk", L("Notify before events"), "sw", 0, true],
         ["etkDk", L("How many minutes before"), "seg", { 5: "5", 10: "10", 15: "15", 30: "30" }, "10"]
@@ -11775,7 +11787,7 @@ const savedSun = () => {
       ]
     },
     uygulamalar: {
-      ayar: [["uygBoyut", L("Icon size"), "seg", BOYUT, ""]],
+      ayar: [["uygBoyut", L("Icon size"), "seg", SIZES, ""]],
       gizle: [
         ["ara", L("Search box (when the card is large)"), "#uygAra"],
         ["son", L("Recently opened"), ".uygBol>div:first-child"],
@@ -11787,7 +11799,7 @@ const savedSun = () => {
       gizle: [["ek", L("Progress ring and 7-day chart (when the card is large)"), "#gorevEk"]]
     },
     notlar: {
-      ayar: [["notYazi", L("Font size"), "seg", BOYUT, ""]],
+      ayar: [["notYazi", L("Font size"), "seg", SIZES, ""]],
       gizle: [
         ["liste", L("Note list on wide card"), null],
         ["ek", L("Word and character count"), "#notEk"]
@@ -11812,16 +11824,16 @@ const savedSun = () => {
     },
     haber: {
       ayar: [
-        ["haberKat", L("Category"), "seg", HKAT, "gundem"],
+        ["haberKat", L("Category"), "seg", NEWS_CATEGORIES, "gundem"],
         ["haberKelime", L("Words to hide (comma separated)"), "metin", 0, ""]
       ],
       gizle: [
         ["kat", L("Category buttons"), "#hKat"],
         ["logo", L("Source logos"), ".hbLogo"],
         ["gorsel", L("News images (wide card)"), ".hbGorsel"],
-        ...Object.entries(HKAT).map(([v, ad]) => [
+        ...Object.entries(NEWS_CATEGORIES).map(([v, name]) => [
           "k" + v,
-          Lf("{0} tab", ad),
+          Lf("{0} tab", name),
           `#hKat [data-v=${v}]`
         ])
       ]
@@ -11836,16 +11848,16 @@ const savedSun = () => {
     },
     kur: {
       ayar: [
-        ["kurTaban", L("Home currency (ISO code, e.g. USD, EUR, PLN)"), "metin", 0, TABAN0],
+        ["kurTaban", L("Home currency (ISO code, e.g. USD, EUR, PLN)"), "metin", 0, DEFAULT_HOME],
         [
           "kurListe",
           L("Currencies to show (ISO codes, comma separated; up to 10)"),
           "metin",
           0,
-          kurVarsListe(TABAN0).join(", ")
+          defaultCodes(DEFAULT_HOME).join(", ")
         ],
         ["kurTur", L("Rate type (TRY only, TCMB)"), "seg", { "": L("Selling"), al: L("Buying"), ef: L("Banknote") }, ""],
-        ["altinBirim", L("Gold and silver unit"), "seg", { gram: "Gram", ons: L("Ounce") }, ONS0],
+        ["altinBirim", L("Gold and silver unit"), "seg", { gram: "Gram", ons: L("Ounce") }, DEFAULT_GOLD_UNIT],
         ["gumus", L("Silver row"), "sw", 0, false],
         ["kurDegisim", L("Change since the previous day"), "sw", 0, true]
       ],
@@ -11959,7 +11971,7 @@ const savedSun = () => {
   };
   var gizliT = () => {
     if (setting("gizliTakvim")) return setting("gizliTakvim");
-    const t = tatilId();
+    const t = holidayId();
     return takvimler.some((x) => x.id === t) ? takvimler.filter((x) => x.id.includes("#holiday") && x.id !== t).map((x) => x.id) : [];
   };
   function etkAd(e) {
@@ -12045,7 +12057,7 @@ const savedSun = () => {
   async function takvimAl(bas, son, zorla) {
     const k = tAnahtar(bas, son), c = tCache.get(k);
     if (c && !zorla && Date.now() - c.t < 6e4) return c.r;
-    const r = await api("/api/calendar", { min: bas.toISOString(), max: son.toISOString(), holidays: tatilId() });
+    const r = await api("/api/calendar", { min: bas.toISOString(), max: son.toISOString(), holidays: holidayId() });
     if (r.status === "ok") {
       tCache.delete(k);
       tCache.set(k, { t: Date.now(), r });
@@ -12116,7 +12128,7 @@ const savedSun = () => {
     drawEventForm();
     $("#etk").insertAdjacentHTML("afterend", '<div id="takvimEk"></div>');
     drawCalendarExtra();
-    if ($("#ayarlar").open) takvimAyarCiz();
+    if ($("#ayarlar").open) drawCalendarSettings();
   }
   function ayGit(n, hedef) {
     const eski = aralik().bas.getTime();
@@ -12162,7 +12174,7 @@ const savedSun = () => {
     $("#ileri").onclick = () => ayGit(1);
     $("#bugun").onclick = () => ayGit(0);
     $("#tarih").onclick = $("#gun").onclick = () => {
-      if (!kartAcik("takvim")) return;
+      if (!cardOpen("takvim")) return;
       ayGit(0);
       $("[data-kart=takvim]").scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
@@ -12188,8 +12200,8 @@ const savedSun = () => {
 
   // src/ui/ts/extras.ts
   function fitExtra(k) {
-    k.classList.toggle("genis", k.clientWidth >= 600 && !(k.dataset.kart === "notlar" && kartGizli(k, "liste")));
-    k.classList.toggle("uzun", k.clientHeight >= 400 && !(k.dataset.kart === "spotify" && kartGizli(k, "kapak")));
+    k.classList.toggle("genis", k.clientWidth >= 600 && !(k.dataset.kart === "notlar" && partHidden(k, "liste")));
+    k.classList.toggle("uzun", k.clientHeight >= 400 && !(k.dataset.kart === "spotify" && partHidden(k, "kapak")));
     if (k.dataset.kart === "uygulamalar" && !k.classList.contains("buyur") && $("#uygAra").value) {
       $("#uygAra").value = "";
       filterApps();
@@ -12661,7 +12673,7 @@ const savedSun = () => {
         localStorage.ayKat = "profil";
       } catch {
       }
-      ayarAc();
+      openSettings();
     };
     $("#aFotoSec").onclick = () => $("#aFoto").click();
     $("#aFoto").onchange = async (e) => {
@@ -12823,14 +12835,14 @@ const savedSun = () => {
       sonGun = dayStr(d);
       if (S) {
         drawTasks();
-        odakIstat();
+        drawFocusStats();
       }
       takvim();
     }
-    odakCiz();
-    serbestCiz();
+    drawFocus();
+    drawFreeTimer();
     alarmBak(d);
-    if (gizliMi()) return;
+    if (isHidden()) return;
     $(".dial").classList.toggle("canli", !ilkTik && sn > 0);
     ilkTik = false;
     $("#hh").style.transform = `rotate(${sn / 120}deg)`;
@@ -12842,7 +12854,7 @@ const savedSun = () => {
     if ($(".dial").dataset.m === "dijital")
       $("#dijital").innerHTML = (is12h() ? (d.getHours() % 12 || 12) + ":" + pad2(d.getMinutes()) : time24(d)) + "<small>" + pad2(d.getSeconds()) + (is12h() ? " " + ampm(d.getHours()) : "") + "</small>";
     metinYaz("#selam", greetName(greeting(d, weatherData?.daily), setting("ad")));
-    spIlerle();
+    drawProgress();
     ustCiz();
     const yeniDk = Math.floor(d / 6e4) !== sonDk;
     sonDk = Math.floor(d / 6e4);
@@ -12953,9 +12965,9 @@ const savedSun = () => {
   var ROMEN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
   var SAAT_W7 = /* @__PURE__ */ new Set(["krom", "gece", "ahsap", "cicek", "istasyon", "cam", "gumus"]);
   function saatW7(m) {
-    const P = (dk2, r) => [50 + r * Math.sin(dk2 * Math.PI / 30), 50 - r * Math.cos(dk2 * Math.PI / 30)], g = (n) => `saatG-${m}-${n}`;
-    const ln = (dk2, r1, r2, w, c) => {
-      const [a, b] = P(dk2, r1), [x, y] = P(dk2, r2);
+    const P = (dk, r) => [50 + r * Math.sin(dk * Math.PI / 30), 50 - r * Math.cos(dk * Math.PI / 30)], g = (n) => `saatG-${m}-${n}`;
+    const ln = (dk, r1, r2, w, c) => {
+      const [a, b] = P(dk, r1), [x, y] = P(dk, r2);
       return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
     };
     const T = (i, t, r, c, fs, ff) => {
@@ -12979,7 +12991,7 @@ const savedSun = () => {
     }[m];
   }
   function saatYuz() {
-    const m = SAAT_MOD[setting("saatModel")] ? setting("saatModel") : "sade", nok = (dk2, r) => [50 + r * Math.sin(dk2 * Math.PI / 30), 50 - r * Math.cos(dk2 * Math.PI / 30)].map((v) => v.toFixed(2));
+    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", nok = (dk, r) => [50 + r * Math.sin(dk * Math.PI / 30), 50 - r * Math.cos(dk * Math.PI / 30)].map((v) => v.toFixed(2));
     const yazi = (i, t, r = 37) => {
       const [x, y2] = nok(i * 5, r);
       return `<text x="${x}" y="${y2}">${t}</text>`;
@@ -13016,11 +13028,11 @@ const savedSun = () => {
     d.classList.toggle("saniyesiz", setting("saniye") === false);
   }
   var kartMenuOgeleri = (k) => [
-    [KART_AD[k] + L(" settings…"), () => kartAyar(k)],
+    [CARD_NAMES[k] + L(" settings…"), () => cardSettings(k)],
     [L("Enlarge card"), () => changeCardSize(k, 1.25)],
     [L("Shrink card"), () => changeCardSize(k, 0.8)],
     setting("kartBoy")?.[k] || setting("kartMin")?.[k] ? [L("Reset size"), () => changeCardSize(k, 0)] : 0,
-    [L("Close card"), () => kartAc(k, false)]
+    [L("Close card"), () => setCardOpen(k, false)]
   ];
   var kartAltMenu = (k) => [L("Card"), kartMenuOgeleri(k)];
   var grup = (b, ...o) => {
@@ -13028,12 +13040,12 @@ const savedSun = () => {
     return o.length > 1 ? [null, b, ...o] : o.length ? [null, ...o] : [];
   };
   function saatMenu(x, y) {
-    const m = SAAT_MOD[setting("saatModel")] ? setting("saatModel") : "sade", sec = (k, v) => () => {
+    const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", sec = (k, v) => () => {
       S.ayar[k] = v;
       saatYuz();
       tick();
       save();
-    }, mod = ([k, ad]) => [ad, sec("saatModel", k), k === m ? "sec" : ""], ml = Object.entries(SAAT_MOD);
+    }, mod = ([k, ad]) => [ad, sec("saatModel", k), k === m ? "sec" : ""], ml = Object.entries(CLOCK_MODELS);
     showMenu(x, y, [
       L("View"),
       [
@@ -13052,15 +13064,15 @@ const savedSun = () => {
       L("Tools"),
       [L("Alarms…"), alarmPencere],
       [L("Countdowns…"), sayimPencere],
-      SY ? [
+      timer ? [
         L("Cancel timer"),
         () => {
-          setSY(null);
-          sySakla();
-          serbestCiz();
+          setTimer(null);
+          saveTimer();
+          drawFreeTimer();
         }
-      ] : [L("Start a timer…"), sayacBaslat],
-      KR ? [L("Stop the stopwatch"), krDurdur] : [L("Start the stopwatch"), krBaslat],
+      ] : [L("Start a timer…"), startTimer],
+      stopwatch ? [L("Stop the stopwatch"), stopStopwatch] : [L("Start the stopwatch"), startStopwatch],
       L("Card"),
       ...kartMenuOgeleri("saat")
     ]);
@@ -13142,7 +13154,7 @@ const savedSun = () => {
     b.setHours(0, 0, 0, 0);
     const s = new Date(b);
     s.setDate(s.getDate() + 183);
-    const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), holidays: tatilId() });
+    const r = await api("/api/calendar", { min: b.toISOString(), max: s.toISOString(), holidays: holidayId() });
     setTakvimDenendi(true);
     if (r.status !== "ok") {
       if (r.status === "no_credentials" || r.status === "not_connected") {
@@ -13162,15 +13174,15 @@ const savedSun = () => {
     minute: "2-digit",
     hourCycle: mak || !is12h() ? "h23" : "h12"
   });
-  var kalanYazi = (dk2) => dk2 < 60 ? dk2 + L(" min from now") : dk2 < 180 ? Math.floor(dk2 / 60) + L(" h ") + (dk2 % 60 ? dk2 % 60 + L(" min ") : "") + L("from now") : null;
+  var kalanYazi = (dk) => dk < 60 ? dk + L(" min from now") : dk < 180 ? Math.floor(dk / 60) + L(" h ") + (dk % 60 ? dk % 60 + L(" min ") : "") + L("from now") : null;
   function ustCiz() {
     const n = /* @__PURE__ */ new Date(), bugun = dayStr(n), yarin = dayStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)), gizli = gizliT();
     const ev = ileri.filter((e) => e.start && !gizli.includes(e._t)).sort((a, b) => zaman(a) - zaman(b));
     const s = ev.find((e) => e.start.dateTime && zaman(e) > n && zaman(e) - n < 864e5);
     let cip = null, cipE = null;
     if (s) {
-      const dk2 = Math.ceil((zaman(s) - n) / 6e4);
-      cip = etkAd(s) + " · " + (kalanYazi(dk2) || (evGun(s) === bugun ? formatTime(zaman(s)) : L("tomorrow ") + formatTime(zaman(s))));
+      const dk = Math.ceil((zaman(s) - n) / 6e4);
+      cip = etkAd(s) + " · " + (kalanYazi(dk) || (evGun(s) === bugun ? formatTime(zaman(s)) : L("tomorrow ") + formatTime(zaman(s))));
       cipE = s;
     } else {
       const y = ev.find((e) => eventKind(e) && evGun(e) === yarin);
@@ -13197,7 +13209,7 @@ const savedSun = () => {
       gs = `<b>${sayimYazi(yl.t, bugun)}</b> · ${esc(yl.ad)}`;
       gsB = yl.ad + " · " + (/* @__PURE__ */ new Date(yl.t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
     }
-    let tz = setting("saat2") ?? "", ad = SAAT2[tz];
+    let tz = setting("saat2") ?? "", ad = SECOND_CLOCKS[tz];
     if (tz && dilimSaat(tz, n, 1) === time24(n)) {
       tz = LANG === "tr" && tz !== "Europe/Istanbul" ? "Europe/Istanbul" : "";
       ad = L("Turkey");
@@ -13205,8 +13217,8 @@ const savedSun = () => {
     const d = hy.w?.daily, yt = hy.ad ? " · " + esc(hy.ad) : "", gunes = d?.sunrise?.[0] ? `<span title="${L("Sunrise")}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L("Sunset")}${yt}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset[0].slice(11, 16))}</span>` : "";
     const cevrim = !navigator.onLine || takvimUyarildi || !!document.querySelector("#hava .ag,#olay .ag");
     if (sonGuncel) {
-      const dk2 = Math.floor((Date.now() - sonGuncel) / 6e4);
-      $("#yenile").title = (cevrim ? L("Offline: showing the last known data. ") : "") + L("Last updated: ") + (dk2 < 1 ? L("just now") : Lf("{0} min ago", dk2)) + L(" · Refresh (F5)");
+      const dk = Math.floor((Date.now() - sonGuncel) / 6e4);
+      $("#yenile").title = (cevrim ? L("Offline: showing the last known data. ") : "") + L("Last updated: ") + (dk < 1 ? L("just now") : Lf("{0} min ago", dk)) + L(" · Refresh (F5)");
     }
     const yeni = JSON.stringify([cip, oz, gs, tz && ad + " " + dilimSaat(tz, n), gunes, cevrim]);
     if (yeni === ustSon) return;
@@ -13287,10 +13299,10 @@ const savedSun = () => {
     if (o.hava?.v) cachedWeather = o.hava;
     if (o.sp?.data) {
       cachedTrack = o.sp;
-      if (!spSon) {
+      if (!spLastHtml) {
         const s = structuredClone(o.sp);
         s.data.is_playing = false;
-        spCiz(s);
+        drawSpotify(s);
       }
     }
     if (typeof o.ad === "string" && !cachedName) {
@@ -13306,7 +13318,7 @@ const savedSun = () => {
       heldNotices = [...o.bekleyen.filter((x) => typeof x === "string"), ...heldNotices];
     if (r.status === "ok") saveCache();
   }
-  var notify = (title, text, text2) => odakSessiz() ? (heldNotices.push(title + ": " + text), saveHeld(), Promise.resolve({ status: "ok" })) : api("/api/notify", { title, text, text2 });
+  var notify = (title, text, text2) => focusSilent() ? (heldNotices.push(title + ": " + text), saveHeld(), Promise.resolve({ status: "ok" })) : api("/api/notify", { title, text, text2 });
   var heldText = () => {
     const b = heldNotices;
     heldNotices = [];
@@ -13414,7 +13426,7 @@ const savedSun = () => {
       const om = e.target.closest(".odak");
       if (om) {
         const r = om.getBoundingClientRect();
-        return odakMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
+        return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
       const sk = e.target.closest("[data-kart=saat]");
       if (sk) {
@@ -13432,16 +13444,16 @@ const savedSun = () => {
         return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
       }
       const sp = e.target.closest("#sp");
-      if (sp && spDurum) {
+      if (sp && spState) {
         const r = sp.getBoundingClientRect();
         return spMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
       const mh = e.target.closest("#mail [data-mh]");
       if (mh?.dataset.mh) {
         const r = mh.getBoundingClientRect();
-        return mailHesapMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
+        return mailAccountMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mh.dataset.mh);
       }
-      const mb = e.target.closest("#mail [data-m]"), mm = mb && mailV?.list[+mb.dataset.m];
+      const mb = e.target.closest("#mail [data-m]"), mm = mb && mailData?.list[+mb.dataset.m];
       if (mm) {
         const r = mb.getBoundingClientRect();
         return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mm);
@@ -13521,7 +13533,15 @@ const savedSun = () => {
   }
 
   // src/ui/ts/main.ts
-  publish({ gizlendi, kapandi, windowState, connectService, refreshAll, setupService, kaydetSimdi: () => saveNow() });
+  publish({
+    hiddenChanged,
+    windowClosed,
+    windowState,
+    connectService,
+    refreshAll,
+    setupService,
+    saveNow: () => saveNow()
+  });
   if (LANG !== "en") {
     for (const e of document.body.children) if (!e.matches("#baslik, #acilis, script")) translateStatic(e);
   }
@@ -13575,12 +13595,12 @@ const savedSun = () => {
   }, 3e4);
   setInterval(drawSystem, 3e3);
   setInterval(pollScreenTime, 6e4);
-  setInterval(() => (!gizliMi() || setting("mailBildir") !== false) && mail(), 6e4);
+  setInterval(() => (!isHidden() || setting("mailBildir") !== false) && loadMail(), 6e4);
   setInterval(pollClipboard, 2e3);
   setInterval(loadRates, 18e5);
-  setInterval(() => gizliMi() || !spPos?.on && Date.now() - spIstekT < 14e3 || spotify(), 5e3);
+  setInterval(() => isHidden() || !spPos?.on && Date.now() - spAskedAt < 14e3 || spotify(), 5e3);
   setInterval(loadWeather, 9e5);
-  setInterval(() => gizliMi() || loadNews(), 18e4);
+  setInterval(() => isHidden() || loadNews(), 18e4);
   setInterval(() => {
     takvim(true);
     ileriAl();

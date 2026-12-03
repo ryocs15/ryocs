@@ -60,6 +60,6 @@ R.drawRates();
 dogru('TRY home waits for TCMB rates', RT.q('#kur').textContent.includes('Loading'));
 esit(
   'defaults from the country (US)',
-  [R.TABAN0, R.ONS0, R.kurVarsListe('USD'), R.kurVarsListe('EUR')],
+  [R.DEFAULT_HOME, R.DEFAULT_GOLD_UNIT, R.defaultCodes('USD'), R.defaultCodes('EUR')],
   ['USD', 'ons', ['EUR', 'GBP'], ['USD', 'GBP']],
 );

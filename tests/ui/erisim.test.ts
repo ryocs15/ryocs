@@ -65,17 +65,17 @@ const tara = (etiket: any) => {
   }
 };
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-for (const k of ['kur', 'sistem', 'pano', 'mail']) R.kartAc(k, true);
+for (const k of ['kur', 'sistem', 'pano', 'mail']) R.setCardOpen(k, true);
 await bek(300);
 tara('main');
-for (const k of Object.keys(R.KART_AD)) {
-  R.kartAyar(k);
+for (const k of Object.keys(R.CARD_NAMES)) {
+  R.cardSettings(k);
   await bek(60);
   tara('card settings ' + k);
   q('dialog[open] [data-kapat]')?.click();
   await bek(250);
 }
-R.ayarAc();
+R.openSettings();
 await bek(300);
 for (const b of document.querySelectorAll('.ayNav [data-b]')) {
   b.click();

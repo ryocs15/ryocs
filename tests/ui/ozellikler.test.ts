@@ -15,9 +15,9 @@ let acilan = null;
 };
 
 // second clock: every zone must be known to the browser (an unknown one would throw every second)
-esit('second clock: number of choices', Object.keys(R.SAAT2).length, 37);
+esit('second clock: number of choices', Object.keys(R.SECOND_CLOCKS).length, 37);
 let bilinmeyen = [];
-for (const z of Object.keys(R.SAAT2))
+for (const z of Object.keys(R.SECOND_CLOCKS))
   if (z)
     try {
       R.dilimSaat(z, new Date());
@@ -34,7 +34,7 @@ dogru('second clock shows Tokyo', q('#saat2').textContent.startsWith('Tokyo '));
 esit('focus: default label', q('#mod').textContent, 'Work');
 R.S.ayar.calismaAd = 'Study';
 R.S.ayar.molaAd = 'Tea';
-R.odakCiz();
+R.drawFocus();
 esit('focus: own label', q('#mod').textContent, 'Study');
 esit(
   'focus: note placeholder',
@@ -42,15 +42,15 @@ esit(
   ['+ What are you working on?', true],
 );
 R.S.ayar.odakNe = 'Math homework';
-R.odakCiz();
+R.drawFocus();
 esit('focus: note shown', [q('#odakNe').textContent, q('#odakNe').classList.contains('bos')], ['Math homework', false]);
 esit(
   'focus: round end texts',
-  [R.odakMetin('mola'), R.odakMetin('calisma')],
+  [R.focusText('mola'), R.focusText('calisma')],
   ['Study done (Math homework). Tea: 5 min.', 'Tea over. Next: Study (Math homework).'],
 );
 R.S.ayar.calismaAd = '   ';
-R.odakCiz();
+R.drawFocus();
 esit('focus: blank label falls back', q('#mod').textContent, 'Work');
 
 // update check

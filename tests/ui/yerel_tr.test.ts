@@ -3,7 +3,7 @@
 const { esit } = RT;
 esit(
   'tr defaults',
-  [R.AUTO12, R.formatTime(new Date(2026, 10, 4, 18, 5)), R.OTO_HB, R.GUN()[0], R.fahrenheit(), R.tatilId()],
+  [R.AUTO12, R.formatTime(new Date(2026, 10, 4, 18, 5)), R.OTO_HB, R.GUN()[0], R.fahrenheit(), R.holidayId()],
   [false, '18:05', 1, 'Pzt', false, 'tr.turkish#holiday@group.v.calendar.google.com'],
 );
 R.S.ayar.saatBicim = 'h12';

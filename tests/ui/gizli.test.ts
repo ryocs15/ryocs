@@ -10,7 +10,7 @@ const f0 = window.fetch,
     return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
 };
-R.kapandi();
+R.windowClosed();
 q('#saat').textContent = 'x';
 istek.length = 0;
 await bek(6500);
@@ -19,10 +19,10 @@ esit(
   [q('#saat').textContent, istek.filter((p: any) => p === '/api/spotify').length],
   ['x', 0],
 );
-R.set({ O: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
+R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.tick();
 await bek(50);
-dogru('hidden: the focus round still ends', R.O.mod === 'mola' && istek.includes('/api/notify'));
-R.gizlendi(false);
+dogru('hidden: the focus round still ends', R.focusRound.mod === 'mola' && istek.includes('/api/notify'));
+R.hiddenChanged(false);
 await bek(100);
 dogru('shown again: redrawn and polled', q('#saat').textContent !== 'x' && istek.includes('/api/spotify'));

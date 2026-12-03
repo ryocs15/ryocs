@@ -2,13 +2,13 @@ import type { Replies, Reply } from './types';
 import { $, api, esc, toast } from './core';
 import { showMenu } from './menu';
 import { kartAltMenu } from './clock';
-import { gizliMi } from './visibility';
+import { isHidden } from './visibility';
 import { setHtml } from './extras';
 import { S, save } from './state';
 import { drawTasks, rowsOut, markNewRows } from './tasks';
 import { drawNotes } from './notes';
 import { timeAgo } from './apps';
-import { kartAcik } from './cards';
+import { cardOpen } from './cards';
 import { setters } from './test';
 // Clipboard history: the last 20 texts in memory (cleared when RYOCS closes; pinned ones are kept in pano.json), collected only while the card is open.
 // Copies that password managers mark "exclude from history" are skipped on the Rust side. Clicking a row copies the text again.
@@ -21,7 +21,7 @@ try {
   clipPaused = localStorage.panoDur === '1';
 } catch {}
 export async function applyClipboard(clear?: boolean) {
-  const open = !!S && kartAcik('pano');
+  const open = !!S && cardOpen('pano');
   // closing the card and "Clear" both drop the unpinned copies; pinned ones stay until you unpin or delete them (an undone close
   // must not lose them, nor a start whose data could not load)
   const r = await api('/api/clipboard', { on: open && !clipPaused, ...(!open || clear ? { clear: true } : {}) });
@@ -31,7 +31,7 @@ export async function applyClipboard(clear?: boolean) {
 }
 // every 2 s: only the version is exchanged until something changes; the "… ago" times are redrawn once a minute
 export async function pollClipboard() {
-  if (S && kartAcik('pano') && !gizliMi()) drawClipboard(await api('/api/clipboard', { version: clipVersion }));
+  if (S && cardOpen('pano') && !isHidden()) drawClipboard(await api('/api/clipboard', { version: clipVersion }));
 }
 export function drawClipboard(r: Reply<Replies['/api/clipboard']>) {
   if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== clipVersion))

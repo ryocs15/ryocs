@@ -6,7 +6,7 @@ import { WMO, aqiName, weatherKind, weatherData } from './weather';
 import { speedUnit } from './places';
 import { setting, S, save } from './state';
 import { drawTasks } from './tasks';
-import { ozet } from './summary';
+import { showSummary } from './summary';
 import { notifyWeek } from './diagnostics';
 
 // Reminders: one Windows notification for due tasks and (if enabled) events starting within 10 minutes
@@ -40,7 +40,7 @@ export function remind() {
         notify(L('Upcoming event'), `${e.summary || L('(untitled)')} · ${formatTime(b)}`);
       }
     }
-  ozet();
+  showSummary();
   warnWeather();
   eveningWeather();
   notifyWeek();

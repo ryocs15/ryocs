@@ -3,7 +3,7 @@ import { sor } from './dialog';
 import { weatherData } from './weather';
 import { checkPlace } from './places';
 import { setting, S, save } from './state';
-import { ayarAc } from './settings';
+import { openSettings } from './settings';
 import { notifySync } from './sync';
 import { askName, showTour } from './load';
 import { setters } from './test';
@@ -65,7 +65,7 @@ export function initProfile() {
     try {
       localStorage.ayKat = 'profil';
     } catch {}
-    ayarAc();
+    openSettings();
   };
   $('#aFotoSec').onclick = () => $('#aFoto').click();
   $('#aFoto').onchange = async (e) => {

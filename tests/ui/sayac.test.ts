@@ -12,11 +12,11 @@ const bildirim: any = [],
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.set({ SY: null });
-R.sySakla();
-R.set({ KR: null });
-R.krSakla();
-R.serbestCiz();
+R.set({ timer: null });
+R.saveTimer();
+R.set({ stopwatch: null });
+R.saveStopwatch();
+R.drawFreeTimer();
 esit('nothing running: clock line empty', q('#saatSay').textContent, '');
 // started from the clock card's menu
 R.saatMenu(10, 10);
@@ -34,38 +34,38 @@ dogru(
 dogru('and on the focus card', q('#serbest').textContent.includes('Çay'));
 // pause: the remaining time stays, it survives a reload of the saved state
 q('#saatSay [data-ss="sy"]').click();
-const k1 = R.syKalan();
+const k1 = R.timerLeft();
 await bek(1200);
-R.serbestCiz();
-esit('paused: time frozen', R.syKalan(), k1);
+R.drawFreeTimer();
+esit('paused: time frozen', R.timerLeft(), k1);
 dogru('paused look', q('#saatSay b').classList.contains('durdu'));
 dogru('saved as paused', JSON.parse(localStorage.sayac).dur > 0);
 q('#serbest [data-sy="d"]').click();
-dogru('resumed from the focus card', !(R.SY.dur > 0) && R.SY.bitis > Date.now());
+dogru('resumed from the focus card', !(R.timer.dur > 0) && R.timer.bitis > Date.now());
 // end: one notification
-R.SY.bitis = Date.now() - 1;
-R.serbestCiz();
-R.serbestCiz();
+R.timer.bitis = Date.now() - 1;
+R.drawFreeTimer();
+R.drawFreeTimer();
 await bek(30);
 esit('one notification', bildirim.filter((b: any) => b.title === 'Sayaç').length, 1);
-esit('timer gone', [R.SY, q('#saatSay').textContent], [null, '']);
+esit('timer gone', [R.timer, q('#saatSay').textContent], [null, '']);
 // stopwatch
-R.krBaslat();
-R.KR.bas -= 65e3;
-R.saatSayCiz();
+R.startStopwatch();
+R.stopwatch.bas -= 65e3;
+R.drawClockTimers();
 dogru('stopwatch runs', q('#saatSay').textContent.startsWith('⏱ 01:05'));
 q('#saatSay [data-ss="kr"]').click();
-const m1 = R.krMs();
+const m1 = R.stopwatchMs();
 await bek(1100);
-esit('stopwatch paused', R.krMs(), m1);
+esit('stopwatch paused', R.stopwatchMs(), m1);
 q('#saatSay [data-ss="kr"]').click();
 await bek(1100);
-dogru('resumed', R.krMs() > m1 + 900);
+dogru('resumed', R.stopwatchMs() > m1 + 900);
 dogru(
   'menu offers stop',
   (R.saatMenu(10, 10), [...q('#menu').querySelectorAll('button')].some((b) => b.textContent === 'Kronometreyi durdur')),
 );
 q('#menu').hidePopover();
 q('#saatSay [data-ss="krx"]').click();
-esit('stopped', [R.KR, localStorage.kronometre, q('#saatSay').textContent], [null, undefined, '']);
+esit('stopped', [R.stopwatch, localStorage.kronometre, q('#saatSay').textContent], [null, undefined, '']);
 (window as any).fetch = f0;

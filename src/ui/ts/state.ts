@@ -1,5 +1,5 @@
 import { $, api, dayStr, toast } from './core';
-import { katla } from './search';
+import { fold } from './search';
 import { toStored } from './stored';
 import { setters } from './test';
 import type { Settings, State } from './types';
@@ -30,8 +30,8 @@ export const save = () => {
 export const setting = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.ayar?.[k];
 export const searchText = () => $('#ara').value.trim().toLocaleLowerCase(LOC);
 export const matchesSearch = (s: string) => {
-  const q = katla(searchText());
-  return !q || katla(s).includes(q);
+  const q = fold(searchText());
+  return !q || fold(s).includes(q);
 }; // accent-insensitive (see fold below)
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
 export const DATA_VERSION = 1;

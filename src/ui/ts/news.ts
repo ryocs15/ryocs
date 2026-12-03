@@ -2,21 +2,23 @@ import { $, OFFLINE, ICONS, SVG, offlineHtml, api, esc, retryButton, toast } fro
 import { showMenu } from './menu';
 import { pencere } from './dialog';
 import { grup, kartAltMenu } from './clock';
-import { gizliMi } from './visibility';
-import { HKAT } from './cardoptions';
+import { isHidden } from './visibility';
+import { NEWS_CATEGORIES } from './cardoptions';
 import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { playTransition, rowsOut, markNewRows } from './tasks';
 import { timeAgo } from './apps';
 import { markOverflow } from './links';
-import { kartAcik } from './cards';
+import { cardOpen } from './cards';
 import { setters } from './test';
 import type { MenuEntry, MenuItem } from './types';
 export const categoryHidden = (v: string) => (setting('kartGizle')?.haber || []).includes('k' + v);
 export const newsCategory = () => {
   const v0 = LANG === 'tr' ? 'gundem' : LANG + '_top',
     k = setting('haberKat') ?? v0;
-  return HKAT[k] && !categoryHidden(k) ? k : Object.keys(HKAT).find((v) => !categoryHidden(v)) || v0;
+  return NEWS_CATEGORIES[k] && !categoryHidden(k)
+    ? k
+    : Object.keys(NEWS_CATEGORIES).find((v) => !categoryHidden(v)) || v0;
 };
 export const isRss = (k: string) => k === 'sondakika' || /^(en|es|pl)_/.test(k),
   newsSource = (k: string) =>
@@ -149,7 +151,7 @@ export function trackSeen(k: string) {
   saveSeenNews();
 }
 export async function loadNews(force?: boolean) {
-  if (!S || !kartAcik('haber')) return;
+  if (!S || !cardOpen('haber')) return;
   const k = newsCategory(); // no request for a closed card
   for (const b of $('#hKat').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === k);
@@ -227,7 +229,7 @@ export function drawNews() {
     saveSeenNews();
   } // first time in this category: nothing is "new"
   const seen = new Set(seenNews[k]);
-  if (!gizliMi()) pendingSeen[k] = new Set(l.map((x) => x.l));
+  if (!isHidden()) pendingSeen[k] = new Set(l.map((x) => x.l));
   setHtml(
     '#haberler',
     l
@@ -376,7 +378,7 @@ export const newsOfRow = (b: HTMLElement | null) => {
 export function initNews() {
   // News (Bundle feed through Rust /api/news): per category in memory and the last fetched in localStorage; refreshed every 15 min.
   // Clicking a row opens the story at its original source in the browser.
-  $('#hKat').innerHTML = Object.entries(HKAT)
+  $('#hKat').innerHTML = Object.entries(NEWS_CATEGORIES)
     .map(([v, name]) => `<button data-v="${v}">${name}</button>`)
     .join('');
   markOverflow($('#hKat'));

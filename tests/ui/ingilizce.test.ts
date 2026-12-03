@@ -53,18 +53,18 @@ const tara = (etiket: any) => {
       if (t && TRW.test(t) && !izinli(t)) bul.set('@' + k + ': ' + t.slice(0, 90), etiket);
     }
 };
-for (const k of ['kur', 'sistem', 'pano', 'mail']) R.kartAc(k, true);
+for (const k of ['kur', 'sistem', 'pano', 'mail']) R.setCardOpen(k, true);
 await bek(300);
 tara('main');
 document.querySelectorAll('main [data-kart]').forEach((k) => k.classList.add('genis'));
-for (const k of Object.keys(R.KART_AD)) {
-  R.kartAyar(k);
+for (const k of Object.keys(R.CARD_NAMES)) {
+  R.cardSettings(k);
   await bek(60);
   tara('card settings: ' + k);
   q('dialog[open] [data-kapat]')?.click();
   await bek(30);
 }
-R.ayarAc();
+R.openSettings();
 await bek(400);
 for (const b of document.querySelectorAll('.ayNav button')) {
   b.click();
@@ -82,7 +82,7 @@ for (const v of ['a', 'zzqx']) {
 }
 ara.value = '';
 ara.dispatchEvent(new Event('input', { bubbles: true }));
-for (const k of Object.keys(R.KART_AD)) {
+for (const k of Object.keys(R.CARD_NAMES)) {
   const el = q(`[data-kart="${k}"]`);
   if (!el) continue;
   const r = el.getBoundingClientRect();

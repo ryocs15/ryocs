@@ -1,8 +1,8 @@
 import { ileri, setIleri } from './topbar';
 import { tCache } from './calendar';
 import { setting } from './state';
-import { odakSessiz } from './focus';
-import { spCiz, spSon } from './spotify';
+import { focusSilent } from './focus';
+import { drawSpotify, spLastHtml } from './spotify';
 import { cacheFromStored, cacheToStored } from './stored';
 import { setters } from './test';
 import type { Ids, Replies, Reply, WeatherCache } from './types';
@@ -78,10 +78,10 @@ export async function loadCache() {
   if (o.hava?.v) cachedWeather = o.hava;
   if (o.sp?.data) {
     cachedTrack = o.sp;
-    if (!spSon) {
+    if (!spLastHtml) {
       const s = structuredClone(o.sp);
       s.data.is_playing = false;
-      spCiz(s);
+      drawSpotify(s);
     }
   } // the last track shows without waiting
   if (typeof o.ad === 'string' && !cachedName) {
@@ -96,7 +96,7 @@ export async function loadCache() {
   if (r.status === 'ok') saveCache();
 }
 export const notify = (title: string, text: string, text2?: string) =>
-  odakSessiz()
+  focusSilent()
     ? (heldNotices.push(title + ': ' + text), saveHeld(), Promise.resolve({ status: 'ok' }))
     : api('/api/notify', { title, text, text2 });
 export const heldText = () => {

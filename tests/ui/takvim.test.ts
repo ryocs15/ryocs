@@ -109,7 +109,7 @@ esit(
   R.eventDetails(0);
   RT.dogru('event: calendar name, no editing', q('#sor').textContent.includes('Okul') && !q('#sor #eDuz'));
   R.kapat(q('#sor'));
-  R.takvimAyarCiz();
+  R.drawCalendarSettings();
   RT.dogru(
     'settings: name and colour',
     q('#aTk').textContent.includes('Okul') && q('#aTk').innerHTML.includes('#123456'),

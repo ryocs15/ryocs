@@ -31,6 +31,6 @@ R.saatYuz();
 esit('theme does not change a W7 dial', getComputedStyle(q('#hh')).stroke, a);
 esit(
   'in the settings list',
-  W7.every((k) => k in R.SAAT_MOD),
+  W7.every((k) => k in R.CLOCK_MODELS),
   true,
 );

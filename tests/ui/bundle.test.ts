@@ -15,7 +15,7 @@ dogru(
   'main script is one IIFE bundle',
   /^\s*("use strict";\s*)?\(\(\) => \{/.test(main.k) && main.k.trimEnd().endsWith('})();'),
 );
-// Rust calls kapandi()/kaydetSimdi() on close: they must reach window even if a startup step throws (the first one is the static text translation)
+// Rust calls windowClosed()/saveNow() on close: they must reach window even if a startup step throws (the first one is the static text translation)
 const pub = main.k.indexOf('publish({'),
   start = main.k.search(/\n {2}if \(LANG !== "en"\)/);
 dogru('publish runs before the first startup statement', pub > 0 && start > 0 && pub < start);

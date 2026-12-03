@@ -37,8 +37,8 @@ try {
 delete R.S.ayar.ekranSinir;
 delete R.S.ayar.ekranGizli;
 delete R.S.ayar.ekranToplam;
-dogru('closed by default for an older save', !R.kartAcik('ekran'));
-R.kartAc('ekran', true);
+dogru('closed by default for an older save', !R.cardOpen('ekran'));
+R.setCardOpen('ekran', true);
 await bek(200);
 esit('opening the card starts measuring', giden.at(-1), { on: true });
 const satir = () => [...q('#ekran').querySelectorAll('[data-e] .sisS')].map((s) => s.textContent);
@@ -229,6 +229,6 @@ esit(
 );
 
 // closing the card stops measuring
-R.kartAc('ekran', false);
+R.setCardOpen('ekran', false);
 await bek(200);
 esit('closing stops', giden.at(-1), { on: false });

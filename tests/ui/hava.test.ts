@@ -218,7 +218,7 @@ await bek(400);
 esit('after loading', [R.weatherCity, c2.classList.contains('yuk'), istek.length], ['38.2,36.2', false, 1]);
 
 // the picker opens above the card settings, which stay open
-R.kartAyar('hava');
+R.cardSettings('hava');
 await bek(300);
 const inp = q('#sor [data-a="sehirler"]');
 inp.value = 'Yeşilova (Tufanbeyli / Adana), Yeşilova';

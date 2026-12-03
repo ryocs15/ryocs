@@ -13,9 +13,9 @@ const v = {
 (window as any).fetch = async (p: any, a: any) =>
   p.startsWith('/api/mail?') ? { json: async () => ({ status: 'ok', data: v }) } : f0(p, a);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.kartAc('mail', true);
+R.setCardOpen('mail', true);
 await bek(100);
-await R.mail(true);
+await R.loadMail(true);
 await bek(100);
 const l = R.$('#mail').getBoundingClientRect(),
   c = R.$('#mail .mailHs [aria-pressed=true]').getBoundingClientRect();

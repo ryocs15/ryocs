@@ -4,12 +4,12 @@ import { ileri } from './topbar';
 import { etkAd, evGunde, gizliT, zaman } from './calendar';
 import { shownWeather } from './places';
 import { filterApps } from './apps';
-import { kartGizli } from './cards';
+import { partHidden } from './cards';
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
 export function fitExtra(k: HTMLElement) {
   // if turned off in the card settings, the wide note list / large cover layout is not used
-  k.classList.toggle('genis', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && kartGizli(k, 'liste')));
-  k.classList.toggle('uzun', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && kartGizli(k, 'kapak')));
+  k.classList.toggle('genis', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && partHidden(k, 'liste')));
+  k.classList.toggle('uzun', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && partHidden(k, 'kapak')));
   if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('buyur') && $('#uygAra').value) {
     $('#uygAra').value = '';
     filterApps();

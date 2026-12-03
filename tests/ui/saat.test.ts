@@ -42,12 +42,12 @@ R.alarmBak(an(7, 30));
 esit('daily alarm rings, stays on', [bild.at(-1)?.text, R.S.alarmlar[0].acik], ['Kalk', true]);
 // do-not-disturb during focus does not hold an alarm
 R.S.ayar.rahatsiz = true;
-R.set({ O: { mod: 'calisma', kalan: 600, bitis: Date.now() + 6e5 } });
+R.set({ focusRound: { mod: 'calisma', kalan: 600, bitis: Date.now() + 6e5 } });
 bild.length = 0;
 R.set({ alarmSon: +an(7, 29) });
 R.alarmBak(an(7, 30));
 esit('rings during focus', bild.length, 1);
-R.set({ O: { mod: 'calisma', kalan: R.sure('calisma'), bitis: 0 } });
+R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
 // asleep 07:00–08:00: the 07:30 alarm rings on waking, marked as missed; a gap over 3 h rings nothing late
 bild.length = 0;
 R.set({ alarmSon: +an(7, 0) });
