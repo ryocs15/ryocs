@@ -108,10 +108,10 @@ const { esit, dogru } = RT;
     if (p === '/api/notify' && o.body.includes('Yaklaşan etkinlik')) once.push(o.body);
     return f(p, o);
   };
-  R.S.ayar.etk = true;
-  R.S.ayar.rahatsiz = false;
-  R.S.ayar.havaAksam = false;
-  R.S.ayar.havaUyari = false;
+  R.S.settings.etk = true;
+  R.S.settings.rahatsiz = false;
+  R.S.settings.havaAksam = false;
+  R.S.settings.havaUyari = false;
   const t = (d: any) => new Date(Date.now() + d).toISOString();
   R.set({
     upcoming: [{ id: 'tasinan', summary: 'Görüşme', start: { dateTime: t(5 * 6e4) }, end: { dateTime: t(36e5) } }],

@@ -15,8 +15,8 @@ R.drawRates();
 esit('default: dollar, euro, gold', satir().length, 3);
 dogru('euro rose 2.22 %', satir()[1].includes('▲ 2,22%'));
 dogru('gram gold = ounce × dollar ÷ 31.1035', satir()[2].includes('₺4.010,00'));
-R.S.ayar.kurListe = 'jpy, eur xyz,JPY';
-R.S.ayar.kurTur = 'al';
+R.S.settings.kurListe = 'jpy, eur xyz,JPY';
+R.S.settings.kurTur = 'al';
 R.drawRates();
 esit(
   'typed codes in order, duplicates removed',
@@ -28,14 +28,14 @@ dogru(
   'missing code named, buying in source line',
   q('#kurAlt').textContent.includes('bulunamadı: XYZ') && q('#kurAlt').textContent.includes('alış kuru'),
 );
-R.S.ayar.kurListe = 'EUR';
-R.S.ayar.kurTur = 'ef';
+R.S.settings.kurListe = 'EUR';
+R.S.settings.kurTur = 'ef';
 R.drawRates();
 dogru('empty banknote rate shows a dash', satir()[0].includes('—'));
-R.S.ayar.kurDegisim = false;
-R.S.ayar.altinBirim = 'ons';
-R.S.ayar.gumus = true;
-R.S.ayar.kurTur = '';
+R.S.settings.kurDegisim = false;
+R.S.settings.altinBirim = 'ons';
+R.S.settings.gumus = true;
+R.S.settings.kurTur = '';
 R.drawRates();
 dogru('no change arrow', !q('#kur .kurD'));
 dogru(
@@ -54,7 +54,7 @@ R.set({
   rates: R.parseTcmb(xml('19.11.2026'), 3110.35, 40, { USD: 1, PLN: 4, EUR: 2, TRY: 50, pln: 9, XYZ: -1, '<b>': 3 }),
 });
 R.set({ ratesError: false });
-R.S.ayar.kurListe = 'PLN, EUR, XYZ';
+R.S.settings.kurListe = 'PLN, EUR, XYZ';
 R.drawRates();
 esit('cross codes', R.rates.w, ['PLN']);
 dogru('PLN = 40.10 ÷ 4, marked cross', satir()[0].includes('₺10,03') && satir()[0].includes('çapraz'));

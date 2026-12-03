@@ -28,7 +28,7 @@ q('#sekme [data-v="aliskanlik"]').click();
 dogru('tab switch: content fades in', q('#todos').classList.contains('gecis'));
 q('#sekme [data-v="gorev"]').click();
 // hiding a source: its rows shrink away first, then the list is redrawn without them
-R.S.ayar.haberGizli = [];
+R.S.settings.haberGizli = [];
 R.drawNews();
 R.hideSource('A');
 dogru('rows leave with an animation', q('#haberler').querySelectorAll('.hb.cik').length === 3);
@@ -38,7 +38,7 @@ esit(
   [R.setting('haberGizli'), [...q('#haberler').querySelectorAll('.hb')].filter((b) => b.title.endsWith('— A')).length],
   [['A'], 0],
 );
-R.S.ayar.haberGizli = [];
+R.S.settings.haberGizli = [];
 // menus and the toast close with a transition the browser understands
 dogru(
   'menu closes with a transition',

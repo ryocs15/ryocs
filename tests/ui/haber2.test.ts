@@ -16,9 +16,9 @@ R.newsByCategory[k] = [
   { b: 'Birinci haber', l: 'https://ornek.com/1', k: 'Kaynak A', t: '' },
   { b: 'İkinci haber', l: 'https://ornek.com/2', k: 'Kaynak B', t: '' },
 ];
-R.S.haberKayit = [];
-R.S.ayar.haberGizli = [];
-R.S.ayar.haberKelime = '';
+R.S.savedNews = [];
+R.S.settings.haberGizli = [];
+R.S.settings.haberKelime = '';
 R.drawNews();
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
 q('#haberler [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
@@ -31,7 +31,7 @@ esit(
 sec('Sonra oku').click();
 esit(
   'saved',
-  R.S.haberKayit.map((x: any) => [x.b, x.l]),
+  R.S.savedNews.map((x: any) => [x.b, x.l]),
   [['Birinci haber', 'https://ornek.com/1']],
 );
 R.newsMenu(10, 10, R.newsByCategory[k][0]);
@@ -40,8 +40,8 @@ dogru('saved: remove offered', !!sec('Kaydedilenlerden çıkar'));
 dogru('saved list reachable from a story', !!sec('Sonra okunacaklar (1)…'));
 q('#menu').hidePopover();
 {
-  const s0 = R.S.haberKayit;
-  R.S.haberKayit = [];
+  const s0 = R.S.savedNews;
+  R.S.savedNews = [];
   let h = '';
   try {
     R.newsMenu(10, 10, { b: 'x', l: '', k: '' });
@@ -49,7 +49,7 @@ q('#menu').hidePopover();
     h = String(e);
   }
   esit('nothing to offer: no menu, no error', h, '');
-  R.S.haberKayit = s0;
+  R.S.savedNews = s0;
 }
 R.savedNewsWindow();
 await bek(30);
@@ -57,7 +57,7 @@ q('#sor [data-ka="0"]').click();
 esit('opened from the saved list', acilan, ['https://ornek.com/1']);
 q('#sor [data-ks="0"]').click();
 await bek(30);
-esit('removed from the saved list', R.S.haberKayit, []);
+esit('removed from the saved list', R.S.savedNews, []);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // mark all read
 R.set({ readNews: [] });
@@ -68,17 +68,17 @@ esit(
   [true, true],
 );
 // filters hide everything: the message says so
-R.S.ayar.haberKelime = 'haber';
+R.S.settings.haberKelime = 'haber';
 R.drawNews();
 esit(
   'all filtered: explained',
   q('#haberler').textContent,
   '2 haberin hepsi gizlenen kaynaklara ya da kelimelere takıldı.',
 );
-R.S.ayar.haberKelime = '';
+R.S.settings.haberKelime = '';
 // damaged saved entries are dropped when the data is loaded
 esit(
   'damaged entries dropped',
-  R.normal({ haberKayit: [null, { l: 1 }, { b: 'x', l: 'https://a' }, 'x'] }).haberKayit,
+  R.normal(R.fromStored({ haberKayit: [null, { l: 1 }, { b: 'x', l: 'https://a' }, 'x'] })).savedNews,
   [{ b: 'x', l: 'https://a' }],
 );

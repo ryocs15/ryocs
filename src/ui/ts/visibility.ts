@@ -68,7 +68,7 @@ export function windowClosed() {
   refreshBackground();
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]')) closeDialog(d);
   if (S && !setting('tepsiBilgi')) {
-    S.ayar.tepsiBilgi = true;
+    S.settings.tepsiBilgi = true;
     api('/api/config').then((c) =>
       notify(
         L('RYOCS is running in the background'),

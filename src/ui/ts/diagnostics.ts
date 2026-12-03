@@ -87,9 +87,9 @@ export function notifyWeek(n = new Date()) {
   end.setHours(20, 0, 0, 0); // this week's Sunday 20:00
   if (end > n) end.setDate(end.getDate() - 7); // the last one that has passed
   const k = dayStr(end);
-  if (S.haftaOzet === k) return;
-  const first = S.haftaOzet === undefined;
-  S.haftaOzet = k;
+  if (S.weekSummaryDay === k) return;
+  const first = S.weekSummaryDay === undefined;
+  S.weekSummaryDay = k;
   save();
   if (first || (n as unknown as number) - (end as unknown as number) > 28 * 36e5) return; // first run of this version, or too late: no notification about an old week
   const start = mondayOf(end);

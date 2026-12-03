@@ -13,7 +13,7 @@ export const appIcon = (u: AppEntry) =>
     ? `<img src="${esc(u.simge)}" alt="">`
     : `<i style="--c:${letterColor(u.ad)}">${esc((u.ad[0] || '?').toLocaleUpperCase(LOC))}</i>`;
 export function drawApps() {
-  const l = S.uygulamalar;
+  const l = S.apps;
   $('#uyglar').innerHTML = l.length
     ? l
         .map(
@@ -62,7 +62,7 @@ export function drawApps() {
 export function filterApps() {
   const q = fold($('#uygAra').value.trim());
   for (const b of document.querySelectorAll<HTMLElement>('#uyglar [data-u],#uygSon [data-u]'))
-    if (b.dataset.u !== '+') b.hidden = !!q && !fold(S.uygulamalar[+b.dataset.u!]?.ad).includes(q);
+    if (b.dataset.u !== '+') b.hidden = !!q && !fold(S.apps[+b.dataset.u!]?.ad).includes(q);
 }
 export const timeAgo = (t: number) => {
   const min = Math.floor((Date.now() - t) / 6e4);
@@ -75,7 +75,7 @@ export const timeAgo = (t: number) => {
         : new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
 };
 export async function openApp(i: number, asAdmin?: boolean) {
-  const u = S.uygulamalar[i];
+  const u = S.apps[i];
   if (!u) return;
   $(`#uyglar [data-u="${i}"]`)?.classList.remove('acil');
   void document.body.offsetWidth;
@@ -85,9 +85,9 @@ export async function openApp(i: number, asAdmin?: boolean) {
   if (r.status === 'ok') toast(u.ad + L(' opening…'));
   else
     toast(u.ad + L(' could not be opened: ') + String(r.status).slice(0, 120), L('Remove'), () => {
-      const k = S.uygulamalar.indexOf(u);
+      const k = S.apps.indexOf(u);
       if (k >= 0) {
-        S.uygulamalar.splice(k, 1);
+        S.apps.splice(k, 1);
         drawApps();
         save();
       }
@@ -102,7 +102,7 @@ export async function openApp(i: number, asAdmin?: boolean) {
 // Drag an icon onto another to put it there
 export let draggedApp = -1;
 export const appMenu = (x: number, y: number, i: number) => {
-  const l = S.uygulamalar,
+  const l = S.apps,
     u = l[i];
   showMenu(x, y, [
     [L('Open'), () => openApp(i)],
@@ -163,7 +163,7 @@ export async function addApps() {
     `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
     true,
   );
-  const known = new Set(S.uygulamalar.map((u) => u.yol.toLocaleLowerCase(LOC))),
+  const known = new Set(S.apps.map((u) => u.yol.toLocaleLowerCase(LOC))),
     selected = new Map<string, { name: string; path: string }>();
   const updateOk = () => {
     const b = d.querySelector<HTMLButtonElement>('#uygTamam')!;
@@ -173,7 +173,7 @@ export async function addApps() {
   const add = async (l: { name: string; path: string }[]) => {
     const r = await api('/api/apps/icons', { paths: l.map((u) => u.path) }),
       icons = r.status === 'ok' ? r.data : {};
-    for (const u of l) S.uygulamalar.push({ ad: u.name.slice(0, 60), yol: u.path, simge: icons[u.path] || '' });
+    for (const u of l) S.apps.push({ ad: u.name.slice(0, 60), yol: u.path, simge: icons[u.path] || '' });
     drawApps();
     save();
     toast(l.length > 1 ? l.length + Ln(' apps added', l.length, ' app added') : l[0].name + L(' added'));
@@ -265,7 +265,7 @@ export function initApps() {
     if (draggedApp < 0 || !b || b.dataset.u === '+') return;
     e.preventDefault();
     const k = +b.dataset.u!,
-      l = S.uygulamalar;
+      l = S.apps;
     if (k !== draggedApp) {
       l.splice(k, 0, l.splice(draggedApp, 1)[0]);
       save();
@@ -290,7 +290,7 @@ export function initApps() {
     )
       return;
     const i = +e.code.slice(5) - 1;
-    if (S.uygulamalar[i]) {
+    if (S.apps[i]) {
       e.preventDefault();
       openApp(i);
     }

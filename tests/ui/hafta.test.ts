@@ -32,19 +32,19 @@ const once = R.dayList(ob, 7);
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.S.odak = { [bu[0]]: 3, [bu[2]]: 2, [once[1]]: 4 };
-R.S.odakLog = [
+R.S.focusDays = { [bu[0]]: 3, [bu[2]]: 2, [once[1]]: 4 };
+R.S.focusLog = [
   { g: bu[0], dk: 25, ne: 'Sunum' },
   { g: bu[0], dk: 25, ne: 'Sunum' },
   { g: bu[2], dk: 25, ne: 'Rapor' },
 ];
-R.S.biten = { [bu[1]]: 4, [once[3]]: 6 };
-R.S.aliskanlik = [
+R.S.doneDays = { [bu[1]]: 4, [once[3]]: 6 };
+R.S.habits = [
   { ad: 'Spor', g: { [bu[0]]: 1, [bu[2]]: 1 } },
   { ad: 'Okuma', g: Object.fromEntries(bu.map((g: any) => [g, 1])) },
 ];
-R.S.ayar.ekranAd = { msedge: 'Edge' };
-R.S.ayar.ekranGizli = ['Gizli'];
+R.S.settings.ekranAd = { msedge: 'Edge' };
+R.S.settings.ekranGizli = ['Gizli'];
 for (const k of ['odak', 'gorevler', 'ekran']) R.setCardOpen(k, true);
 await bek(100);
 await R.showWeek(bas, true);
@@ -79,26 +79,26 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 const pz = new Date(bas);
 pz.setDate(pz.getDate() + 6);
 pz.setHours(20, 30, 0, 0);
-delete R.S.haftaOzet;
+delete R.S.weekSummaryDay;
 R.notifyWeek(pz);
-esit('first run: quiet, but remembered', [bildirim.length, R.S.haftaOzet], [0, R.dayStr(pz)]);
-R.S.haftaOzet = 'eski';
+esit('first run: quiet, but remembered', [bildirim.length, R.S.weekSummaryDay], [0, R.dayStr(pz)]);
+R.S.weekSummaryDay = 'eski';
 R.notifyWeek(pz);
 R.notifyWeek(pz);
 await bek(30);
 esit('once', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
 const sali = new Date(pz);
 sali.setDate(sali.getDate() + 2);
-R.S.haftaOzet = 'eski';
+R.S.weekSummaryDay = 'eski';
 R.notifyWeek(sali);
 await bek(30);
 esit('too late: none', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
-R.S.haftaOzet = 'eski';
-R.S.ayar.haftaOzet = false;
+R.S.weekSummaryDay = 'eski';
+R.S.settings.haftaOzet = false;
 R.notifyWeek(pz);
 await bek(30);
 esit('turned off: none', bildirim.filter((b: any) => b.title === 'Haftalık özetin hazır').length, 1);
-delete R.S.ayar.haftaOzet;
+delete R.S.settings.haftaOzet;
 dogru(
   'in the command palette',
   R.findAll('özet').some((g: any) => g[1].some((x: any) => x.title.replace(/<[^>]+>/g, '') === 'Haftalık özet')),

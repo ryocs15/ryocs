@@ -71,7 +71,7 @@ let ayar: any = {
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-delete R.S.ayar.mailHesap;
+delete R.S.settings.mailHesap;
 R.setCardOpen('mail', true);
 await bek(100);
 await R.loadMail(true);
@@ -83,7 +83,11 @@ dogru('all: a colour dot per account', q('#mail .hb .mhN') !== null);
 esit('badge: total', q('#mailSay').textContent, '3');
 // one account
 q('#mail [data-mh="is@gmail.com"]').click();
-esit('one account', [satir(), q('#mailSay').textContent, R.S.ayar.mailHesap], [['İş 1', 'İş 2'], '1', 'is@gmail.com']);
+esit(
+  'one account',
+  [satir(), q('#mailSay').textContent, R.S.settings.mailHesap],
+  [['İş 1', 'İş 2'], '1', 'is@gmail.com'],
+);
 // opening uses that account; marking read carries the account and lowers its count
 q('#mail .hb').click();
 await bek(30);
@@ -94,7 +98,7 @@ esit('its count went down', [q('#mailSay').textContent, cipler()[2]], ['', 'is']
 q('#mail [data-mh="eski@gmail.com"]').click();
 dogru('reconnect offered', q('#mail').textContent.includes('bağlantısı koptu') && !!q('#mail [data-mbagla]'));
 q('#mail [data-mh=""]').click();
-esit('back to all', R.S.ayar.mailHesap, undefined);
+esit('back to all', R.S.settings.mailHesap, undefined);
 // new mail notification names the account
 cevap.data.list = [m('e', 'is@gmail.com', 'Yeni teklif', 0, true), ...cevap.data.list];
 await R.loadMail(true);
@@ -188,14 +192,14 @@ await bek(60);
 q('#sor input[name=a0]').value = '#123abc';
 q('#sor form').requestSubmit();
 await bek(60);
-esit('colour saved', R.S.ayar.mailRenk, { 'ben@outlook.com': '#123abc' });
+esit('colour saved', R.S.settings.mailRenk, { 'ben@outlook.com': '#123abc' });
 dogru('chip uses it', q('#mail [data-mh="ben@outlook.com"] .mhN').style.getPropertyValue('--c') === '#123abc');
-R.S.ayar.mailRenk = { 'ben@outlook.com': 'red;background:url(x)' };
+R.S.settings.mailRenk = { 'ben@outlook.com': 'red;background:url(x)' };
 R.drawMail();
 dogru('bad value ignored', !q('#mail').innerHTML.includes('url(x)'));
 R.resetMailColor('ben@outlook.com');
-esit('default again', R.S.ayar.mailRenk, undefined);
-delete R.S.ayar.mailHesap;
+esit('default again', R.S.settings.mailRenk, undefined);
+delete R.S.settings.mailHesap;
 // Outlook setup: the guide opens with the redirect address to copy, a wrong ID is refused
 ayar.data.microsoft = 'no_credentials';
 await R.addMailAccount('microsoft');

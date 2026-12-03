@@ -58,8 +58,26 @@ export function translate(shape: Shape, v: unknown, save = false): unknown {
   );
 }
 
-// data.json. Empty for now: the page still uses the stored names.
-const SHAPE: Shape = objectOf({});
+// data.json: { stored name: [name the page uses, shape of its value] }
+const SHAPE: Shape = objectOf({
+  surum: ['version'],
+  notlar: ['noteList'],
+  aktifNot: ['activeNote'],
+  uygulamalar: ['apps'],
+  aliskanlik: ['habits'],
+  haberKayit: ['savedNews'],
+  ayar: ['settings'],
+  odak: ['focusDays'],
+  biten: ['doneDays'],
+  odakLog: ['focusLog'],
+  alarmlar: ['alarms'],
+  sayimlar: ['countdowns'],
+  tema: ['theme'],
+  ozet: ['summaryDay'],
+  haftaOzet: ['weekSummaryDay'],
+  havaUyari: ['weatherAlertDay'],
+  havaAksam: ['eveningWeatherDay'],
+});
 export const fromStored = (v: unknown): unknown => translate(SHAPE, v);
 export const toStored = (v: unknown): unknown => translate(SHAPE, v, true);
 

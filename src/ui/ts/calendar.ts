@@ -21,7 +21,7 @@ export async function openEvent(e: CalEvent) {
 }
 
 // Calendar (month / week view)
-// First day of the week: S.ayar.haftaBasi 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
+// First day of the week: S.settings.haftaBasi 'pzt' | 'paz'; missing: the locale's habit (Sunday for en-US). 1 = Monday, 0 = Sunday.
 export const AUTO_WEEK_START = (() => {
   try {
     const l = new Intl.Locale(LOC) as Intl.Locale & {
@@ -411,7 +411,7 @@ export function initCalendar() {
     if (!v || v === calendarView) return;
     calendarView = v;
     if (S) {
-      S.ayar.gorunum = v;
+      S.settings.gorunum = v;
       save();
     }
     const n = new Date();

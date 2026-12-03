@@ -66,7 +66,7 @@ export function drawTaskExtra() {
     h =
       `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
       `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'geciken' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
-      `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.biten, L('tasks'))}</div>`;
+      `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.doneDays, L('tasks'))}</div>`;
   }
   setHtml('#gorevEk', h);
 }
@@ -137,8 +137,8 @@ export function drawTaskCount() {
         ? S.todos.length
           ? S.todos.filter((t) => t.d).length + '/' + S.todos.length
           : ''
-        : S.aliskanlik.length
-          ? L('today ') + S.aliskanlik.filter((h) => h.g?.[dayStr(new Date())]).length + '/' + S.aliskanlik.length
+        : S.habits.length
+          ? L('today ') + S.habits.filter((h) => h.g?.[dayStr(new Date())]).length + '/' + S.habits.length
           : '';
   if (e.textContent === y) return;
   const before = e.textContent;
@@ -148,7 +148,7 @@ export function drawTaskCount() {
 // Complete/undo: updates the row without redrawing so the transition is visible. A repeating task moves to its next time.
 export const countDone = (d: number) => {
   const g = dayStr(new Date());
-  S.biten[g] = Math.max(0, (S.biten[g] || 0) + d);
+  S.doneDays[g] = Math.max(0, (S.doneDays[g] || 0) + d);
 }; // number completed per day (tasks extra chart)
 export function toggleTask(i: number) {
   const t = S.todos[i],
@@ -353,7 +353,7 @@ export function initTasks() {
     }
     const { i, x, h, gun: day } = (e.target as HTMLElement).dataset;
     if (day !== undefined) {
-      const a = S.aliskanlik[h as unknown as number];
+      const a = S.habits[h as unknown as number];
       a.g = a.g || {};
       if (a.g[day]) delete a.g[day];
       else a.g[day] = 1;
@@ -488,7 +488,7 @@ export function initTasks() {
       due = $('#son').value;
     if (!t || !S) return;
     if (taskTab === 'aliskanlik') {
-      S.aliskanlik.push({ ad: t.slice(0, 100), g: {} });
+      S.habits.push({ ad: t.slice(0, 100), g: {} });
       $('#yeni').value = '';
       drawTasks();
       save();

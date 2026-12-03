@@ -23,7 +23,7 @@ const ciz = (w: any) => {
   R.set({ weatherData: w });
   R.set({ weatherCity: '' });
   R.set({ weatherDay: null });
-  R.S.ayar.havaGun = false;
+  R.S.settings.havaGun = false;
   R.drawWeather();
 };
 const w = kopya();
@@ -155,8 +155,8 @@ u.daily.temperature_2m_min[0] = 8;
 u.air_quality = { european_aqi: 70 };
 u.unit = 'c';
 R.set({ weatherData: u });
-R.S.ayar.havaUyari = true;
-R.S.havaUyari = '';
+R.S.settings.havaUyari = true;
+R.S.weatherAlertDay = '';
 saatYap(8);
 notlar.length = 0;
 R.warnWeather();
@@ -171,8 +171,8 @@ u.daily.weather_code[1] = 61;
 u.daily.temperature_2m_max[1] = 14.4;
 u.daily.temperature_2m_min[1] = 7.6;
 u.daily.precipitation_probability_max[1] = 70;
-R.S.ayar.havaAksam = true;
-R.S.havaAksam = '';
+R.S.settings.havaAksam = true;
+R.S.eveningWeatherDay = '';
 saatYap(17);
 R.eveningWeather();
 esit('evening: not before 18', notlar.length, 1);
@@ -184,8 +184,8 @@ esit(
   [notlar.length, notlar[1]?.title, notlar[1]?.text],
   [2, 'Yarın · ' + u.city, 'Hafif yağmur, 14° / 8°, yağış %70.'],
 );
-R.S.havaAksam = '';
-R.S.ayar.havaAksam = false;
+R.S.eveningWeatherDay = '';
+R.S.settings.havaAksam = false;
 R.eveningWeather();
 esit('evening note off', notlar.length, 2);
 Date.prototype.getHours = gh;

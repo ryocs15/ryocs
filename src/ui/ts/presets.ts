@@ -2,7 +2,7 @@ import { $, esc, toast } from './core';
 import { askForm } from './dialog';
 import { setting, S, save, saveNow } from './state';
 import type { LayoutBackup, Settings } from './types';
-// Layout backups (Settings → Appearance): S.ayar.yerYedek=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
+// Layout backups (Settings → Appearance): S.settings.yerYedek=[{ad,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
 export const LAYOUT_KEYS: (keyof Settings)[] = [
   'yerlesim',
   'kartBoy',
@@ -14,7 +14,9 @@ export const LAYOUT_KEYS: (keyof Settings)[] = [
 ];
 export const currentLayout = () =>
   JSON.parse(
-    JSON.stringify(Object.fromEntries(LAYOUT_KEYS.filter((k) => S.ayar[k] !== undefined).map((k) => [k, S.ayar[k]]))),
+    JSON.stringify(
+      Object.fromEntries(LAYOUT_KEYS.filter((k) => S.settings[k] !== undefined).map((k) => [k, S.settings[k]])),
+    ),
   );
 export function drawPresets() {
   const l = (Array.isArray(setting('yerYedek')) ? (setting('yerYedek') as LayoutBackup[]) : []).filter(
@@ -37,7 +39,7 @@ export function initPresets() {
     );
     const name = a?.[0]?.trim().slice(0, 40);
     if (!name) return;
-    S.ayar.yerYedek = [
+    S.settings.yerYedek = [
       { ad: name, t: Date.now(), v: currentLayout() },
       ...drawPresets().filter((y) => y.ad !== name),
     ].slice(0, 10);
@@ -51,8 +53,8 @@ export function initPresets() {
     if (!y) return;
     const before = { ad: L('Previous layout (automatic)'), t: Date.now(), v: currentLayout() };
     for (const k of LAYOUT_KEYS)
-      y.v[k] === undefined ? delete S.ayar[k] : (S.ayar[k] = JSON.parse(JSON.stringify(y.v[k])));
-    S.ayar.yerYedek = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
+      y.v[k] === undefined ? delete S.settings[k] : (S.settings[k] = JSON.parse(JSON.stringify(y.v[k])));
+    S.settings.yerYedek = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
     await saveNow();
     location.reload(); // cards, sizes and open/closed state are rebuilt from scratch
   };
@@ -60,7 +62,7 @@ export function initPresets() {
     const l = drawPresets(),
       i = +$('#aYerSec').value;
     if (!l[i]) return;
-    S.ayar.yerYedek = l.filter((_, j) => j !== i);
+    S.settings.yerYedek = l.filter((_, j) => j !== i);
     save();
     drawPresets();
     toast(L('Backup deleted'));

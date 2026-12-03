@@ -12,13 +12,13 @@ const f0 = window.fetch;
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.S.uygulamalar = [
+R.S.apps = [
   { ad: 'Bir', yol: 'C:\\a\\bir.exe' },
   { ad: 'İki', yol: 'C:\\a\\iki.lnk' },
   { ad: 'Üç', yol: 'C:\\a\\uc.exe' },
 ];
 R.drawApps();
-const adlar = () => R.S.uygulamalar.map((u: any) => u.ad);
+const adlar = () => R.S.apps.map((u: any) => u.ad);
 // drag "Üç" onto "Bir": it goes first
 const dt = new DataTransfer(),
   b = (i: any) => q(`#uyglar [data-u="${i}"]`);
@@ -68,7 +68,7 @@ esit('removed', adlar(), ['Üç', 'İki']);
     yollar = JSON.parse(a.body).paths;
     return { json: async () => ({ status: 'ok', data: { 'C:/t.url': ikon } }) };
   };
-  R.S.uygulamalar = [];
+  R.S.apps = [];
   R.addApps();
   await bek(80);
   const l = [...q('#uygSec').querySelectorAll('[data-k]')];
@@ -80,6 +80,6 @@ esit('removed', adlar(), ['Üç', 'İki']);
   l[1].click();
   q('#uygTamam').click();
   await bek(80);
-  esit('picked: saved', R.S.uygulamalar, [{ ad: 'Tetris® Effect Connected', yol: 'C:/t.url', simge: ikon }]);
+  esit('picked: saved', R.S.apps, [{ ad: 'Tetris® Effect Connected', yol: 'C:/t.url', simge: ikon }]);
   (window as any).fetch = f1;
 }

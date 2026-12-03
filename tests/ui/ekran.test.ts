@@ -34,9 +34,9 @@ let gunler = {
 try {
   localStorage.removeItem('ekranUyar');
 } catch {}
-delete R.S.ayar.ekranSinir;
-delete R.S.ayar.ekranGizli;
-delete R.S.ayar.ekranToplam;
+delete R.S.settings.ekranSinir;
+delete R.S.settings.ekranGizli;
+delete R.S.settings.ekranToplam;
 dogru('closed by default for an older save', !R.cardOpen('ekran'));
 R.setCardOpen('ekran', true);
 await bek(200);
@@ -74,10 +74,10 @@ q(`#ekran [data-g="${dun}"]`).click();
 esit('back to today', [q('#ekran .ekTop small').textContent, satir().length], ['bugün', 6]);
 
 // hide a program: it leaves the list and the total
-R.S.ayar.ekranGizli = ['Microsoft Edge'];
+R.S.settings.ekranGizli = ['Microsoft Edge'];
 R.drawScreenTime();
 esit('hidden program', [satir()[0], q('#ekran .ekTop b').textContent], ['Visual Studio Code2 sa 10 dk', '2 sa 41 dk']);
-delete R.S.ayar.ekranGizli;
+delete R.S.settings.ekranGizli;
 
 // daily limit: passed → warning colour and one notification; the next poll does not repeat it
 R.saveAppLimit('Microsoft Edge', 120);
@@ -108,7 +108,7 @@ R.saveAppLimit('Microsoft Edge', 0);
 
 // hidden programs come back one by one, or all at once
 const menuBas = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t).click();
-R.S.ayar.ekranGizli = ['A', 'B'];
+R.S.settings.ekranGizli = ['A', 'B'];
 R.drawScreenTime();
 R.showMenu(10, 10, R.hiddenAppItems());
 menuBas('Göster: A');
@@ -119,7 +119,7 @@ esit('all come back', R.setting('ekranGizli'), undefined);
 
 // rename: the row shows the new name; two programs with the same name share one row and their time adds up
 R.saveAppLimit('Discord', 10);
-R.S.ayar.ekranGizli = ['A'];
+R.S.settings.ekranGizli = ['A'];
 R.renameApp('Discord', 'Sohbet');
 esit('renamed row', satir()[2], 'Sohbet30 dk / 10 dk');
 esit('limit follows the new name', R.setting('ekranSinir'), { Sohbet: 10 });
@@ -143,8 +143,8 @@ esit(
 );
 R.renameApp('Gizli', '  ');
 esit('empty name goes back', [R.setting('ekranAd'), R.setting('ekranGizli')], [{}, ['A']]);
-delete R.S.ayar.ekranSinir;
-delete R.S.ayar.ekranGizli;
+delete R.S.settings.ekranSinir;
+delete R.S.settings.ekranGizli;
 R.drawScreenTime();
 
 // total daily limit (today 5 sa 41 dk): a bar under the total, orange near the limit, red and a red card edge once passed,

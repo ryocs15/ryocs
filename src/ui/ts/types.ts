@@ -169,25 +169,25 @@ export interface Settings {
 }
 
 export interface State {
-  surum: number;
+  version: number;
   todos: Todo[];
-  notlar: Note[];
-  aktifNot: number;
+  noteList: Note[];
+  activeNote: number;
   links: Link[];
-  uygulamalar: AppEntry[];
-  aliskanlik: Habit[];
-  haberKayit: SavedNews[];
-  ayar: Settings;
-  odak: Record<string, number>;
-  biten: Record<string, number>;
-  odakLog: FocusLog[];
-  alarmlar?: Alarm[];
-  sayimlar?: Countdown[];
-  tema?: string;
-  ozet?: string;
-  haftaOzet?: string;
-  havaUyari?: string;
-  havaAksam?: string;
+  apps: AppEntry[];
+  habits: Habit[];
+  savedNews: SavedNews[];
+  settings: Settings;
+  focusDays: Record<string, number>;
+  doneDays: Record<string, number>;
+  focusLog: FocusLog[];
+  alarms?: Alarm[];
+  countdowns?: Countdown[];
+  theme?: string;
+  summaryDay?: string;
+  weekSummaryDay?: string;
+  weatherAlertDay?: string;
+  eveningWeatherDay?: string;
 }
 
 // Answer of the local server (src/main.rs): status is 'ok' or an error text; data is the payload and differs per endpoint (Replies below).

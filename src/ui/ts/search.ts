@@ -136,7 +136,7 @@ export function commands(): [string, string, () => unknown][] {
       dark ? L('Switch to light theme') : L('Switch to dark theme'),
       L('theme night day'),
       () => {
-        S.tema = dark ? '' : 'dark';
+        S.theme = dark ? '' : 'dark';
         const k = $('#ara').getBoundingClientRect();
         themeTransition(k.left + k.width / 2, k.top + k.height / 2);
         save();
@@ -146,7 +146,7 @@ export function commands(): [string, string, () => unknown][] {
       setting('cam') ? L('Turn off glass look') : L('Turn on glass look'),
       L('glass theme skin'),
       () => {
-        S.ayar.cam = !setting('cam');
+        S.settings.cam = !setting('cam');
         themeTransition();
         save();
       },
@@ -188,7 +188,7 @@ export function findAll(rawQuery: string) {
   };
   group(
     L('Apps'),
-    S.uygulamalar.map((u, i) => ({
+    S.apps.map((u, i) => ({
       p: score(u.ad),
       icon: u.simge
         ? `<img class="si" src="${esc(u.simge)}" alt="">`
@@ -229,7 +229,7 @@ export function findAll(rawQuery: string) {
   );
   group(
     L('Habits'),
-    S.aliskanlik.map((h, i) => ({
+    S.habits.map((h, i) => ({
       p: score(h.ad),
       icon: searchIcon('aliskanlik'),
       title: markMatch(h.ad, q),
@@ -240,7 +240,7 @@ export function findAll(rawQuery: string) {
   );
   group(
     L('Notes'),
-    S.notlar.map((n, k) => {
+    S.noteList.map((n, k) => {
       const nameScore = score(n.ad),
         textScore = fold(n.metin).includes(q) ? 1 : -1;
       return {
@@ -338,7 +338,7 @@ export function runHit(i: number) {
 }
 // Opens the note and selects the searched place
 export function findInNote(k: number, q: string) {
-  if (k !== S.aktifNot) selectNote(k);
+  if (k !== S.activeNote) selectNote(k);
   const ta = $('#not'),
     i = fold(ta.value).indexOf(q);
   ta.focus();
@@ -399,14 +399,15 @@ export function initSearch() {
     const q = searchText();
     if (e.key !== 'Enter' || !q || !S) return;
     const matches: [number, number][] = [];
-    S.notlar.forEach((n, k) => {
+    S.noteList.forEach((n, k) => {
       const m = n.metin.toLocaleLowerCase(LOC);
       for (let i = m.indexOf(q); i >= 0; i = m.indexOf(q, i + 1)) matches.push([k, i]);
     });
     if (!matches.length) return;
-    const [k, i] = matches.find(([k, i]) => k > S.aktifNot || (k === S.aktifNot && i >= noteSearchPos)) || matches[0];
-    if (k !== S.aktifNot) {
-      S.aktifNot = k;
+    const [k, i] =
+      matches.find(([k, i]) => k > S.activeNote || (k === S.activeNote && i >= noteSearchPos)) || matches[0];
+    if (k !== S.activeNote) {
+      S.activeNote = k;
       drawNotes();
       save();
     }

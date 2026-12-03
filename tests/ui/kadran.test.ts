@@ -2,7 +2,7 @@
 const { esit, dogru, q } = RT;
 const W7 = ['krom', 'gece', 'ahsap', 'cicek', 'istasyon', 'cam', 'gumus'];
 for (const k of W7) {
-  R.S.ayar.saatModel = k;
+  R.S.settings.saatModel = k;
   R.drawDial();
   R.tick();
   const d = q('.dial'),
@@ -14,16 +14,16 @@ for (const k of W7) {
   const ids = [...document.querySelectorAll('[id^=saatG-]')].map((e) => e.id);
   esit(k + ': unique gradient ids', ids.length, new Set(ids).size);
 }
-R.S.ayar.saatModel = 'cam';
-R.S.ayar.saniye = false;
+R.S.settings.saatModel = 'cam';
+R.S.settings.saniye = false;
 R.drawDial();
 dogru('second hand hides on a W7 dial', getComputedStyle(q('#sh')).display === 'none');
-R.S.ayar.saniye = true;
-R.S.ayar.saatModel = 'olmayan';
+R.S.settings.saniye = true;
+R.S.settings.saatModel = 'olmayan';
 R.drawDial();
 esit('unknown value falls back to plain', [q('.dial').dataset.m, q('.dial').classList.contains('w7')], ['sade', false]);
 R.K.dataset.theme = 'dark';
-R.S.ayar.saatModel = 'krom';
+R.S.settings.saatModel = 'krom';
 R.drawDial();
 const a = getComputedStyle(q('#hh')).stroke;
 delete R.K.dataset.theme;

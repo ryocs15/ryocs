@@ -117,7 +117,7 @@ export function pickStyle(
   );
 }
 export function saveStyle(group: 'tur' | 'ev', k: string, v: EventStyle | 'sifir') {
-  const styles = (S.ayar.stil ??= {});
+  const styles = (S.settings.stil ??= {});
   const o = (styles[group] ??= {});
   if (v === 'sifir') delete o[k];
   else {

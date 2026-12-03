@@ -8,9 +8,9 @@ const yerl = {
 };
 for (const ky of ['icerik', undefined])
   for (const m of [300, 400]) {
-    Object.assign(R.S.ayar, { yerlesim: yerl, kartMin: { takvim: m } });
-    if (ky) R.S.ayar.kartYuk = ky;
-    else delete R.S.ayar.kartYuk;
+    Object.assign(R.S.settings, { yerlesim: yerl, kartMin: { takvim: m } });
+    if (ky) R.S.settings.kartYuk = ky;
+    else delete R.S.settings.kartYuk;
     R.applyLayout();
     await bek(300);
     const a = q('[data-kart=takvim]').getBoundingClientRect(),

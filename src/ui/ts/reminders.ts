@@ -54,7 +54,7 @@ export function warnWeather() {
   if (
     !S ||
     setting('havaUyari') === false ||
-    S.havaUyari === g ||
+    S.weatherAlertDay === g ||
     n.getHours() < 5 ||
     n.getHours() >= 12 ||
     d?.time?.[0] !== g
@@ -75,7 +75,7 @@ export function warnWeather() {
   if (gust >= (f ? 37 : 60)) u.push(L('strong gusts (') + Math.round(gust) + speedUnit(weatherData!) + ')');
   if (mx >= (f ? 95 : 35)) u.push(`${L('extreme heat (high ')}${Math.round(mx)}°)`);
   if (aq > 60) u.push(L('air quality ') + aqiName(aq).toLocaleLowerCase(LOC));
-  S.havaUyari = g;
+  S.weatherAlertDay = g;
   save();
   if (u.length) notify(L('Weather alert'), L('Today ') + u.join(', ') + '.');
 }
@@ -87,14 +87,14 @@ export function eveningWeather() {
   if (
     !S ||
     setting('havaAksam') === false ||
-    S.havaAksam === g ||
+    S.eveningWeatherDay === g ||
     n.getHours() < 18 ||
     d?.time?.[0] !== g ||
     !d.time[1]
   )
     return;
   const y = d.precipitation_probability_max?.[1] ?? 0;
-  S.havaAksam = g;
+  S.eveningWeatherDay = g;
   save();
   notify(
     L('Tomorrow · ') + weatherData!.city,

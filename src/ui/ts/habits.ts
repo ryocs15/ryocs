@@ -22,7 +22,7 @@ export function drawHabits() {
     d.setDate(d.getDate() - 6 + k);
     return d;
   });
-  const html = S.aliskanlik
+  const html = S.habits
     .map((h, i) =>
       !matchesSearch(h.ad)
         ? ''
@@ -43,7 +43,7 @@ export function drawHabits() {
   drawTaskCount();
 }
 export const habitMenu = (x: number, y: number, i: number) => {
-  const h = S.aliskanlik[i];
+  const h = S.habits[i];
   showMenu(x, y, [
     [
       L('Rename…'),
@@ -60,11 +60,11 @@ export const habitMenu = (x: number, y: number, i: number) => {
     [
       L('Delete'),
       () => {
-        S.aliskanlik.splice(i, 1);
+        S.habits.splice(i, 1);
         drawTasks();
         save();
         toast(`"${h.ad}" ${L('deleted')}`, L('Undo'), () => {
-          S.aliskanlik.splice(i, 0, h);
+          S.habits.splice(i, 0, h);
           drawTasks();
           save();
         });

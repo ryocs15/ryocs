@@ -11,32 +11,33 @@ import { timeAgo } from './apps';
 // Notes: tabs, checklist boxes
 export function drawNotes() {
   $('#nsek').innerHTML =
-    S.notlar
+    S.noteList
       .map(
         (n, i) =>
-          `<button class="sek" data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`,
+          `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`,
       )
       .join('') +
     `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.plus)}</button>`;
-  $('#not').value = S.notlar[S.aktifNot].metin;
+  $('#not').value = S.noteList[S.activeNote].metin;
   drawNoteCount();
   drawNoteList();
 }
 // On a wide card a note list on the left (name + first line) instead of tabs
-export const noteFirstLine = () => S.aktifNot + '|' + S.notlar[S.aktifNot].metin.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
+export const noteFirstLine = () =>
+  S.activeNote + '|' + S.noteList[S.activeNote].metin.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
 export const drawNoteList: (() => string) & { first?: string } = () => (
   (drawNoteList.first = noteFirstLine()),
   ($('#nliste').innerHTML =
-    S.notlar
+    S.noteList
       .map(
         (n, i) =>
-          `<button data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0, 80)) || L('Empty note')}</small></button>`,
+          `<button data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split('\n')[0].slice(0, 80)) || L('Empty note')}</small></button>`,
       )
       .join('') + `${L('<button data-n="+" title="New note"><b>+ New note</b></button>')}`)
 );
 // Notes extra: words, characters, last edit
 export function noteInfo() {
-  const n = S.notlar[S.aktifNot],
+  const n = S.noteList[S.activeNote],
     m = n.metin.trim();
   setHtml(
     '#notEk',
@@ -47,10 +48,10 @@ export function noteInfo() {
 }
 export function drawNoteCount() {
   const q = searchText(),
-    m = S.notlar[S.aktifNot].metin;
+    m = S.noteList[S.activeNote].metin;
   let t = '';
   if (q) {
-    const n = S.notlar.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
+    const n = S.noteList.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
     t = n + Ln(' matches', n, ' match') + (n ? L(' · Enter to go') : '');
   } else {
     const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
@@ -60,15 +61,15 @@ export function drawNoteCount() {
   noteInfo();
 }
 export const selectNote = (i: number) => {
-  const d = i !== S.aktifNot;
-  S.aktifNot = i;
+  const d = i !== S.activeNote;
+  S.activeNote = i;
   setNoteSearchPos(0);
   drawNotes();
   save();
   if (d) playTransition('#not');
 };
 export async function renameNote(i: number) {
-  const n = S.notlar[i],
+  const n = S.noteList[i],
     v = await askForm(L('Note name'), [{ label: L('Name'), v: n.ad, required: 1 }]);
   if (v?.[0]) {
     n.ad = v[0].slice(0, 40);
@@ -94,15 +95,15 @@ export function removeChecked(m: string) {
   return o.join('\n');
 }
 export const moveNote = (i: number, j: number) => {
-  const l = S.notlar,
-    a = l[S.aktifNot];
+  const l = S.noteList,
+    a = l[S.activeNote];
   l.splice(j, 0, l.splice(i, 1)[0]);
-  S.aktifNot = l.indexOf(a);
+  S.activeNote = l.indexOf(a);
   drawNotes();
   save();
 };
 export const noteMenu = (x: number, y: number, i: number) => {
-  const n = S.notlar[i],
+  const n = S.noteList[i],
     hasChecked = /^\s*- \[[xX]\]/m.test(n.metin);
   showMenu(x, y, [
     [L('Rename…'), () => renameNote(i)],
@@ -134,20 +135,20 @@ export const noteMenu = (x: number, y: number, i: number) => {
     ...menuGroup(
       L('Order'),
       i > 0 && [L('Move left'), () => moveNote(i, i - 1)],
-      i < S.notlar.length - 1 && [L('Move right'), () => moveNote(i, i + 1)],
+      i < S.noteList.length - 1 && [L('Move right'), () => moveNote(i, i + 1)],
     ),
-    S.notlar.length > 1 ? null : 0,
-    S.notlar.length > 1
+    S.noteList.length > 1 ? null : 0,
+    S.noteList.length > 1
       ? [
           L('Delete'),
           () => {
-            const n = S.notlar.splice(i, 1)[0];
-            S.aktifNot = i < S.aktifNot ? S.aktifNot - 1 : Math.min(S.aktifNot, S.notlar.length - 1);
+            const n = S.noteList.splice(i, 1)[0];
+            S.activeNote = i < S.activeNote ? S.activeNote - 1 : Math.min(S.activeNote, S.noteList.length - 1);
             drawNotes();
             save(); // a note on the left gone: the open one moves one place left
             toast(`"${n.ad}" ${L('deleted')}`, L('Undo'), () => {
-              S.notlar.splice(i, 0, n);
-              S.aktifNot = i;
+              S.noteList.splice(i, 0, n);
+              S.activeNote = i;
               drawNotes();
               save();
             });
@@ -165,8 +166,8 @@ export function initNotes() {
     const n = (e.target as HTMLElement).dataset.n;
     if (n === undefined || !S) return;
     if (n !== '+') return selectNote(+n);
-    S.notlar.push({ ad: L('Note ') + (S.notlar.length + 1), metin: '' });
-    selectNote(S.notlar.length - 1);
+    S.noteList.push({ ad: L('Note ') + (S.noteList.length + 1), metin: '' });
+    selectNote(S.noteList.length - 1);
     $('#not').focus();
   };
   $('#nsek').ondblclick = (e) => {
@@ -178,7 +179,7 @@ export function initNotes() {
   // typing: the note list (name + first line) is redrawn only when the first line changes, not on every key
   $('#not').oninput = (e) => {
     if (S) {
-      const n = S.notlar[S.aktifNot];
+      const n = S.noteList[S.activeNote];
       n.metin = (e.target as HTMLTextAreaElement).value;
       n.t = Date.now();
       save();

@@ -130,7 +130,7 @@ export async function loadRates(force?: boolean) {
   }
   drawRates();
 }
-// Rate alert: S.ayar.kurAlarm = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
+// Rate alert: S.settings.kurAlarm = {CODE:{y:'>'|'<', v:number, b:home currency}}; only alerts of the current home currency count; the direction follows the target vs. the current rate; removed after it fires.
 export let rateOf: (c: string) => number = () => 0;
 // gold (XAU) and silver (XAG) alerts keep their unit (gram / ounce): an alert set per gram does not count per ounce
 export const METALS: Record<string, string> = { XAU: L('Gold'), XAG: L('Silver') },
@@ -152,7 +152,7 @@ export const usdRate = (V: Rates | null) =>
 export const deleteRateAlarm = (c: string) => {
   const a = { ...setting('kurAlarm') };
   delete a[c];
-  S.ayar.kurAlarm = a;
+  S.settings.kurAlarm = a;
   save();
 };
 export async function editRateAlarm(c: string) {
@@ -179,7 +179,7 @@ export async function editRateAlarm(c: string) {
   const h = +v[0].replace(/\s/g, '').replace(',', '.');
   if (!(h > 0)) return toast(L('Enter a valid number'));
   if (h === current) return toast(L('The target must differ from the current rate'));
-  S.ayar.kurAlarm = {
+  S.settings.kurAlarm = {
     ...setting('kurAlarm'),
     [c]: { y: h >= current ? '>' : '<', v: h, b: homeCurrency(), ...(METALS[c] ? { u: goldUnit() } : {}) },
   };
@@ -364,10 +364,10 @@ export function initCurrency() {
   $('#kurCev').oninput = $('#kurCev').onchange = () => drawConverter();
   $('#kurCevB').onclick = () => {
     if (!S) return;
-    S.ayar.kurCevir = setting('kurCevir') !== true;
+    S.settings.kurCevir = setting('kurCevir') !== true;
     save();
     drawConverter();
-    if (S.ayar.kurCevir) $('#kurCev input')?.focus();
+    if (S.settings.kurCevir) $('#kurCev input')?.focus();
   };
   $('#kurCev').onclick = (e) => {
     if ((e.target as Element).closest<HTMLElement>('[data-yon]')) {

@@ -33,9 +33,9 @@ dogru(
 o = bos('ekran');
 esit('screen empty: headers', bas(o), [L('Card'), L('Screen time')]);
 dogru('screen empty: delete data kept', duz(o).includes('Delete measured data…'));
-R.S.ayar.ekranGizli = ['a.exe'];
+R.S.settings.ekranGizli = ['a.exe'];
 o = bos('ekran');
-delete R.S.ayar.ekranGizli;
+delete R.S.settings.ekranGizli;
 dogru(
   'screen empty: hidden programs submenu',
   o.some((t) => Array.isArray(t?.[1]) && t[0].startsWith('Hidden programs')),
@@ -107,14 +107,14 @@ dogru(
 );
 R.S.todos = t0;
 // habit
-R.S.aliskanlik = [{ ad: 'h', g: {} }];
+R.S.habits = [{ ad: 'h', g: {} }];
 R.habitMenu(1, 1, 0);
 o = R.lastMenu();
 hep('habit', o, ['Rename…', 'Delete']);
 sonKart('habit', o, 'gorevler');
 // note
-const n0 = R.S.notlar;
-R.S.notlar = [
+const n0 = R.S.noteList;
+R.S.noteList = [
   { ad: '1', metin: '- [x] a' },
   { ad: '2', metin: 'b' },
   { ad: '3', metin: 'c' },
@@ -126,10 +126,10 @@ dogru('note: Order header', bas(o).includes(L('Order')));
 sonKart('note', o, 'notlar');
 R.noteMenu(1, 1, 0);
 hep('note with checked', R.lastMenu(), ['Clear checked items']);
-R.S.notlar = n0;
+R.S.noteList = n0;
 // app
-const u0 = R.S.uygulamalar;
-R.S.uygulamalar = [
+const u0 = R.S.apps;
+R.S.apps = [
   { ad: 'a', yol: 'C:\a.exe' },
   { ad: 'b', yol: 'C:\b.exe' },
   { ad: 'c', yol: 'C:\c.exe' },
@@ -140,10 +140,10 @@ hep('app', o, ['Open', 'Open as administrator', 'Rename…', 'Move left', 'Move 
 dogru('app: separator before Rename', o[o.findIndex((x) => x?.[0] === 'Rename…') - 1] === null);
 dogru('app: Order header', bas(o).includes(L('Order')));
 sonKart('app', o, 'uygulamalar');
-R.S.uygulamalar = u0;
+R.S.apps = u0;
 // news: 2 sources flat, 3 as a submenu
-const kay = R.S.haberKayit;
-R.S.haberKayit = [{ b: 'x', l: 'https://x.com', k: 'K', t: 1 }];
+const kay = R.S.savedNews;
+R.S.savedNews = [{ b: 'x', l: 'https://x.com', k: 'K', t: 1 }];
 const hh = (n: any) => ({
   b: 'H',
   l: 'https://ornek.com/1',
@@ -174,7 +174,7 @@ esit(
   o.find((x) => x?.[0] === L('Open at source'))[1].map((x: any) => x[0]),
   ['S0', 'S1', 'S2'],
 );
-R.S.haberKayit = kay;
+R.S.savedNews = kay;
 // clipboard
 const pl0 = R.clipList;
 R.set({
@@ -199,14 +199,14 @@ sonKart('mail', o, 'mail');
 R.mailMenu(1, 1, { unread: false, id: '1', e: 'a' });
 hep('mail read', R.lastMenu(), ['Mark as unread']);
 // screen time
-const es = R.S.ayar.ekranSinir,
-  ea = R.S.ayar.ekranAd;
+const es = R.S.settings.ekranSinir,
+  ea = R.S.settings.ekranAd;
 R.screenTimeMenu(1, 1, 'a.exe');
 o = R.lastMenu();
 hep('screen no limit', o, ['Set a daily limit…', 'Rename…', 'Hide from the list']);
 dogru('screen no limit: List header, no Limit header', bas(o).includes(L('List')) && !bas(o).includes(L('Limit')));
-R.S.ayar.ekranSinir = { 'a.exe': 30 };
-R.S.ayar.ekranAd = { 'A': 'a.exe' };
+R.S.settings.ekranSinir = { 'a.exe': 30 };
+R.S.settings.ekranAd = { 'A': 'a.exe' };
 R.screenTimeMenu(1, 1, 'a.exe');
 o = R.lastMenu();
 hep('screen with limit and renamed', o, [
@@ -218,8 +218,8 @@ hep('screen with limit and renamed', o, [
 ]);
 dogru('screen: Limit and List headers', bas(o).includes(L('Limit')) && bas(o).includes(L('List')));
 sonKart('screen', o, 'ekran');
-R.S.ayar.ekranSinir = es;
-R.S.ayar.ekranAd = ea;
+R.S.settings.ekranSinir = es;
+R.S.settings.ekranAd = ea;
 // plus menu
 document.querySelector('#linkler [data-l="+"]')?.click();
 o = R.lastMenu();

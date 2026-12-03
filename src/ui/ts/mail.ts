@@ -68,13 +68,13 @@ export function notifyNewMail(l: MailItem[]) {
       .join('\n'),
   );
 }
-// Several accounts: S.ayar.mailHesap = the address shown ('' or unknown: all, newest first, a colour dot per account)
+// Several accounts: S.settings.mailHesap = the address shown ('' or unknown: all, newest first, a colour dot per account)
 export const mailAccounts = () => mailData?.accounts || [];
 export const selectedAccount = () => {
   const h = setting('mailHesap') || '';
   return mailAccounts().some((x) => x.email === h) ? h : '';
 };
-// colour of an account: the one chosen (S.ayar.mailRenk {address: #rrggbb}, checked: it goes into a style), else by its place
+// colour of an account: the one chosen (S.settings.mailRenk {address: #rrggbb}, checked: it goes into a style), else by its place
 export const mailColor = (e: string) => {
   const r = setting('mailRenk')?.[e];
   return /^#[0-9a-f]{6}$/i.test(r || '')
@@ -89,7 +89,7 @@ export const mailColor = (e: string) => {
 export async function pickMailColor(e: string) {
   const v = await askForm(L('Account colour'), [{ label: e, type: 'color', v: mailColor(e) }], L('Save'));
   if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-  S.ayar.mailRenk = { ...setting('mailRenk'), [e]: v[0].toLowerCase() };
+  S.settings.mailRenk = { ...setting('mailRenk'), [e]: v[0].toLowerCase() };
   save();
   drawMail();
   if ($('#ayarlar').open) drawSettings();
@@ -97,8 +97,8 @@ export async function pickMailColor(e: string) {
 export function resetMailColor(e: string) {
   const o = { ...setting('mailRenk') };
   delete o[e];
-  if (Object.keys(o).length) S.ayar.mailRenk = o;
-  else delete S.ayar.mailRenk;
+  if (Object.keys(o).length) S.settings.mailRenk = o;
+  else delete S.settings.mailRenk;
   save();
   drawMail();
   if ($('#ayarlar').open) drawSettings();
@@ -252,8 +252,8 @@ export function initMail() {
   $('#mail').onclick = (e) => {
     const h = (e.target as Element).closest<HTMLElement>('[data-mh]');
     if (h) {
-      if (h.dataset.mh) S.ayar.mailHesap = h.dataset.mh;
-      else delete S.ayar.mailHesap;
+      if (h.dataset.mh) S.settings.mailHesap = h.dataset.mh;
+      else delete S.settings.mailHesap;
       save();
       drawMail();
       return playTransition('#mail .hb');

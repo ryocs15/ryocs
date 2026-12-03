@@ -475,7 +475,7 @@ export function initWeather() {
     const v = (e.target as HTMLElement).dataset.hg;
     if (v === undefined || !S) return;
     weatherDay = null;
-    S.ayar.havaGun = !!v;
+    S.settings.havaGun = !!v;
     save();
     drawWeather();
   };

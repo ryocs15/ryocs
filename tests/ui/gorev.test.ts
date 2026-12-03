@@ -53,7 +53,7 @@ R.S.todos = [
   { t: 'd', d: false, tek: 'gun', due: '2030-01-01T09:00' },
 ];
 const g = R.dayStr(new Date()),
-  b0 = R.S.biten[g] || 0;
+  b0 = R.S.doneDays[g] || 0;
 R.set({ taskTab: 'gorev' });
 R.drawTasks();
 q('#tmenu').click();
@@ -61,6 +61,6 @@ await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Tümünü tamamla').click();
 esit(
   'complete all: 2 more in the chart, repeating one untouched',
-  [(R.S.biten[g] || 0) - b0, R.S.todos.map((t: any) => t.d)],
+  [(R.S.doneDays[g] || 0) - b0, R.S.todos.map((t: any) => t.d)],
   [2, [true, true, true, false]],
 );

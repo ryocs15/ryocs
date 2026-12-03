@@ -34,7 +34,7 @@ export const cardOpen = (k: string) => !(setting('kartKapali') || []).includes(k
 export function setCardOpen(k: string, on: boolean) {
   const l = new Set(setting('kartKapali') || []);
   on ? l.delete(k) : l.add(k);
-  S.ayar.kartKapali = [...l];
+  S.settings.kartKapali = [...l];
   save();
   withSlide(() => {
     applyCardSettings();
@@ -185,7 +185,7 @@ export function cardSettings(k: string) {
   );
   const card = $(`main [data-kart="${k}"]`),
     write = (key: string, v: unknown) => {
-      (S.ayar as Record<string, unknown>)[key] = v;
+      (S.settings as Record<string, unknown>)[key] = v;
       save();
       AFTER_CHANGE[key]?.(v);
       fitExtra(card!);
@@ -212,7 +212,7 @@ export function cardSettings(k: string) {
         l = new Set(setting('kartGizle')?.[k] || []);
       b.setAttribute('aria-checked', on);
       on ? l.delete(b.dataset.g) : l.add(b.dataset.g);
-      (S.ayar.kartGizle ??= {})[k] = [...l];
+      (S.settings.kartGizle ??= {})[k] = [...l];
       save();
       applyCardSettings();
       if (k === 'uygulamalar' && !on) {

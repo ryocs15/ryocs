@@ -72,7 +72,7 @@ q('#sor2 select').value = '1';
 q('#sor2 form').requestSubmit();
 await is;
 await bek(400);
-esit('picker: saved with coordinates', R.S.ayar.sehirler, [
+esit('picker: saved with coordinates', R.S.settings.sehirler, [
   { ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 },
   { ad: 'Ankara', bolge: '', lat: 39.9, lon: 32.8 },
 ]);
@@ -87,28 +87,28 @@ esit('settings field shows regions', alan, 'Yeşilova (Tufanbeyli / Adana), Anka
 
 // saving the same text again asks nothing; "Name (region)" narrows without a question
 istek.length = 0;
-const once = JSON.stringify(R.S.ayar.sehirler);
+const once = JSON.stringify(R.S.settings.sehirler);
 await R.saveCities(alan);
 esit(
   'unchanged entries: no new search',
-  [istek.filter((x: any) => x.includes('sehir_ara')).length, JSON.stringify(R.S.ayar.sehirler) === once],
+  [istek.filter((x: any) => x.includes('sehir_ara')).length, JSON.stringify(R.S.settings.sehirler) === once],
   [0, true],
 );
 await R.saveCities('Yeşilova (Burdur)');
 esit(
   'region hint narrows',
-  [R.S.ayar.sehirler, q('#sor2').open],
+  [R.S.settings.sehirler, q('#sor2').open],
   [[{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }], false],
 );
 await R.saveCities('köyceğiz, YEŞİLOVA (burdur), Yeşilova (Burdur)');
 esit(
   'main city and duplicates skipped',
-  R.S.ayar.sehirler.map((y: any) => y.bolge),
+  R.S.settings.sehirler.map((y: any) => y.bolge),
   ['Burdur'],
 );
 
 // older saves keep a plain name
-R.S.ayar.sehirler = ['Ankara'];
+R.S.settings.sehirler = ['Ankara'];
 await R.loadOtherWeather(true);
 esit(
   'older save: name string still works',
@@ -125,9 +125,9 @@ await m;
 esit('main city saved with its place', cfg, { place: Y[0] });
 
 // switching cities: the card is not rebuilt, one slide-in, no number pop
-R.S.ayar.anim = true;
+R.S.settings.anim = true;
 R.applySettings();
-R.S.ayar.sehirler = [{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }];
+R.S.settings.sehirler = [{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }];
 R.set({ weatherCache: {} });
 R.set({ weatherCity: '' });
 await R.loadOtherWeather(true);
@@ -205,7 +205,7 @@ esit(
 );
 
 // a city not loaded yet: only it is fetched, its button shows loading, extra clicks are ignored
-R.S.ayar.sehirler.push({ ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 });
+R.S.settings.sehirler.push({ ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 });
 delete R.weatherCache['38.2,36.2'];
 R.drawWeather();
 istek.length = 0;
@@ -266,9 +266,9 @@ esit(
   };
   w.daily.precipitation_probability_max[0] = 70;
   R.weatherCache['ny'] = { t: Date.now(), v: w };
-  R.S.ayar.sehirler = [{ ad: 'New York', lat: 40.7, lon: -74 }];
+  R.S.settings.sehirler = [{ ad: 'New York', lat: 40.7, lon: -74 }];
   R.set({ weatherCity: 'ny' });
-  R.S.ayar.havaGun = false;
+  R.S.settings.havaGun = false;
   R.drawWeather();
   await bek(50);
   const ilk = q('#hava .saatlik div:nth-child(2) small').textContent;
@@ -291,7 +291,7 @@ esit(
   let g = { city: 'Yeşilova', located: false };
   cfg = null;
   const log: any = [];
-  R.S.ayar.ad ??= 'Deneme'; // not the first run
+  R.S.settings.ad ??= 'Deneme'; // not the first run
   (window as any).fetch = async (p: any, a: any) =>
     p === '/api/log'
       ? (log.push(JSON.parse(a.body).message), { json: async () => ({ status: 'ok' }) })
@@ -333,10 +333,10 @@ esit(
 // the sun theme changes in the first tick of a new minute, even when second 0 was skipped
 {
   const tg = R.themeTransition,
-    t0 = R.S.tema;
+    t0 = R.S.theme;
   let n = 0;
   R.set({ themeTransition: () => n++ });
-  R.S.tema = 'gunes';
+  R.S.theme = 'gunes';
   const hedef = R.targetTheme(),
     p0 = R.K.dataset.palet;
   R.K.dataset.palet = hedef + 'x';
@@ -346,7 +346,7 @@ esit(
   R.tick();
   esit('sun theme: once a minute', n, 1);
   R.set({ themeTransition: tg });
-  R.S.tema = t0;
+  R.S.theme = t0;
   R.K.dataset.palet = p0;
 }
 
@@ -392,15 +392,15 @@ esit(
 // first run: the welcome dialog comes, so the city is not asked on top of it (the default city is picked by the sort)
 {
   const f1 = window.fetch,
-    ad0 = R.S.ayar.ad;
+    ad0 = R.S.settings.ad;
   let n = 0;
   (window as any).fetch = async (p: any, a: any) => {
     if (p === '/api/config') n++;
     return f1(p, a);
   };
-  delete R.S.ayar.ad;
+  delete R.S.settings.ad;
   await R.checkPlace();
-  if (ad0 !== undefined) R.S.ayar.ad = ad0;
+  if (ad0 !== undefined) R.S.settings.ad = ad0;
   (window as any).fetch = f1;
   esit('first run: city not asked', [n, q('#sor2').open], [0, false]);
 }

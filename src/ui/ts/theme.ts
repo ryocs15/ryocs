@@ -8,7 +8,7 @@ import { applyCardSettings } from './cards';
 import { setters } from './test';
 
 // Ayarlar
-// S.tema: one of THEMES (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
+// S.theme: one of THEMES (<head>) or 'auto' (follows Windows) / 'gunes' (follows sunrise–sunset)
 export const isNight = () => {
   const n = new Date(),
     d = weatherData?.daily;
@@ -18,7 +18,7 @@ export const isNight = () => {
   return s < 7 || s >= 19;
 }; // without weather data, day is 07–19
 export function targetTheme() {
-  const t = S?.tema || '';
+  const t = S?.theme || '';
   if (t !== 'auto' && t !== 'gunes') return THEMES[t] ? t : '';
   const night = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : isNight(),
     v = night ? (setting('temaGece') ?? 'dark') : (setting('temaGunduz') ?? '');

@@ -52,8 +52,8 @@ esit(
     return f(p, o);
   };
   R.setCardOpen('kur', true);
-  R.S.ayar.kurTaban = 'TRY';
-  R.S.ayar.gumus = true;
+  R.S.settings.kurTaban = 'TRY';
+  R.S.settings.gumus = true;
   {
     const f1 = window.fetch;
     (window as any).fetch = async (p: any, o: any) =>
@@ -79,21 +79,21 @@ esit(
     );
     (window as any).fetch = f1;
   }
-  R.S.ayar.gumus = false;
-  R.S.ayar.kurTaban = '';
+  R.S.settings.gumus = false;
+  R.S.settings.kurTaban = '';
   const xml =
     '<T Tarih="19.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency><Currency CurrencyCode="EUR"><Unit>1</Unit><ForexSelling>46</ForexSelling></Currency></T>';
   R.set({ rates: null });
   await R.loadRates(true); // nothing fetched yet: world rates too
   R.set({ rates: R.parseTcmb(xml, 3000, null, { PLN: 4 }) });
-  R.S.ayar.kurListe = 'USD, EUR';
-  R.S.ayar.gumus = false;
+  R.S.settings.kurListe = 'USD, EUR';
+  R.S.settings.gumus = false;
   await R.loadRates(true); // both in the TCMB feed
-  R.S.ayar.kurListe = 'USD, BGN';
-  R.S.ayar.gumus = true;
+  R.S.settings.kurListe = 'USD, BGN';
+  R.S.settings.gumus = true;
   await R.loadRates(true); // BGN is not in the feed (TCMB dropped it): world rates
-  R.S.ayar.kurListe = 'PLN';
-  R.S.ayar.gumus = false;
+  R.S.settings.kurListe = 'PLN';
+  R.S.settings.gumus = false;
   await R.loadRates(true);
   (window as any).fetch = f; // PLN came as a cross rate last time: still needed
   esit(
@@ -118,13 +118,13 @@ esit(
 // The focus timer is kept in localStorage; a round that ended while RYOCS was closed counts on its own day, without starting the next one
 {
   const g = R.dayStr(new Date(Date.now() - 864e5)),
-    once = R.S.odak[g] || 0;
+    once = R.S.focusDays[g] || 0;
   R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
-  R.S.ayar.odakOto = true;
+  R.S.settings.odakOto = true;
   R.drawFocus();
   esit(
     'round counted on the day it ended, next one not started',
-    [R.S.odak[g] - once, R.focusRound.mod, R.focusRound.bitis],
+    [R.S.focusDays[g] - once, R.focusRound.mod, R.focusRound.bitis],
     [1, 'mola', 0],
   );
   esit('stored', JSON.parse(localStorage.odakO), { mod: 'mola', kalan: R.focusSeconds('mola'), bitis: 0 });

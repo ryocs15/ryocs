@@ -99,17 +99,17 @@ export function tick() {
       drawNews();
     }
   } // once a minute: card extras, news times
-  if (newMinute && S?.tema === 'gunes' && targetTheme() !== K.dataset.palet) themeTransition(); // theme switch at sunrise/sunset (applied on showing too, through tick)
+  if (newMinute && S?.theme === 'gunes' && targetTheme() !== K.dataset.palet) themeTransition(); // theme switch at sunrise/sunset (applied on showing too, through tick)
 }
 export const setText = (selector: string, t: string) => {
   const e = $(selector);
   if (e && e.textContent !== t) e.textContent = t;
 };
-// Alarms: S.alarmlar = [{s:'HH:MM', ad, tekrar (every day), acik}]. Checked once per minute from tick, also in the tray;
+// Alarms: S.alarms = [{s:'HH:MM', ad, tekrar (every day), acik}]. Checked once per minute from tick, also in the tray;
 // a one-time alarm turns itself off after it rings. Comes through do-not-disturb (the user set it, like the free timer).
 export const validAlarm = (x: Partial<Alarm> | null | undefined) =>
   x && typeof x.ad === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.s as string);
-export const alarms = () => (Array.isArray(S?.alarmlar) ? S.alarmlar : []).filter(validAlarm);
+export const alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(validAlarm);
 // Every minute since the last check is looked at: after the PC slept through 07:30, the alarm rings on waking, marked as missed.
 // A gap over 3 hours (a night off) rings nothing late. The clock moving back (time change) rings nothing twice.
 export let alarmsCheckedTo = 0;
@@ -160,7 +160,7 @@ export function drawAlarmInfo() {
 export function alarmWindow() {
   const l = alarms().sort((a, b) => (a.s < b.s ? -1 : 1));
   const row = (a: Alarm) => {
-    const i = S.alarmlar!.indexOf(a);
+    const i = S.alarms!.indexOf(a);
     return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L('Alarm'))}<small>${a.tekrar ? L('every day') : L('once')}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L('Alarm'))}"></button><button class="btn k" data-ad="${i}">${L('Edit')}</button><button class="btn k tehb" data-as="${i}">${L('Delete')}</button></div></div>`;
   };
   const d = openWindow(
@@ -173,24 +173,24 @@ export function alarmWindow() {
     const b = (e.target as Element).closest<HTMLElement>('[data-aa],[data-ad],[data-as],[data-ae]');
     if (!b) return;
     if (b.dataset.aa !== undefined) {
-      const a = S.alarmlar![+b.dataset.aa];
+      const a = S.alarms![+b.dataset.aa];
       a.acik = a.acik === false;
       save();
       drawAlarmInfo();
       return alarmWindow();
     }
     if (b.dataset.as !== undefined) {
-      const [x] = S.alarmlar!.splice(+b.dataset.as, 1);
+      const [x] = S.alarms!.splice(+b.dataset.as, 1);
       save();
       drawAlarmInfo();
       alarmWindow();
       return toast(L('Alarm deleted'), L('Undo'), () => {
-        S.alarmlar!.push(x);
+        S.alarms!.push(x);
         save();
         drawAlarmInfo();
       });
     }
-    const x = b.dataset.ad !== undefined ? S.alarmlar![+b.dataset.ad] : null;
+    const x = b.dataset.ad !== undefined ? S.alarms![+b.dataset.ad] : null;
     const v = await askForm(x ? L('Edit alarm') : L('Add alarm'), [
       { label: L('Time'), type: 'time', v: x?.s || '', required: 1 },
       { label: L('Name'), v: x?.ad || '', hint: L('e.g. Wake up') },
@@ -201,9 +201,9 @@ export function alarmWindow() {
       },
     ]);
     if (v && validAlarm({ ad: '', s: v[0] })) {
-      const y = { s: v[0], ad: String(v[1] || '').slice(0, 60), tekrar: v[2] === 'her', acik: true };
-      if (!Array.isArray(S.alarmlar)) S.alarmlar = [];
-      x ? Object.assign(x, y) : S.alarmlar!.push(y);
+      const y: Alarm = { s: v[0], ad: String(v[1] || '').slice(0, 60), tekrar: v[2] === 'her', acik: true };
+      if (!Array.isArray(S.alarms)) S.alarms = [];
+      x ? Object.assign(x, y) : S.alarms!.push(y);
       save();
       drawAlarmInfo();
     }
@@ -344,7 +344,7 @@ export const menuGroup = (b: string, ...o: (MenuEntry | false | undefined | null
 export function clockMenu(x: number, y: number) {
   const m = CLOCK_MODELS[setting('saatModel') as string] ? (setting('saatModel') as string) : 'sade',
     pick = (k: string, v: string | boolean) => () => {
-      (S.ayar as Record<string, unknown>)[k] = v;
+      (S.settings as Record<string, unknown>)[k] = v;
       drawDial();
       tick();
       save();
@@ -384,11 +384,11 @@ export function clockMenu(x: number, y: number) {
     ...cardMenuItems('saat'),
   ]);
 }
-// Countdown list: local dates in data.json (S.sayimlar); special days from the calendar appear next to them read-only.
+// Countdown list: local dates in data.json (S.countdowns); special days from the calendar appear next to them read-only.
 export const validCountdown = (x: Partial<Countdown> | null | undefined) =>
   x && typeof x.ad === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.t as string);
 export const sortedCountdowns = () =>
-  (Array.isArray(S?.sayimlar) ? S.sayimlar : [])
+  (Array.isArray(S?.countdowns) ? S.countdowns : [])
     .filter(validCountdown)
     .sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
 export const countdownText = (t: string, today: string) => {
@@ -418,7 +418,7 @@ export function countdownWindow() {
     '</div></div>';
   // upcoming ones nearest first, past ones dimmed at the bottom; a past date stays until deleted
   const sorted: [Countdown, number][] = [
-    ...l.map((x): [Countdown, number] => [x as Countdown, S.sayimlar!.indexOf(x as Countdown)]),
+    ...l.map((x): [Countdown, number] => [x as Countdown, S.countdowns!.indexOf(x as Countdown)]),
     ...calendarCountdowns.map((x): [Countdown, number] => [x, -1]),
   ].sort(
     (a, b) =>
@@ -435,27 +435,27 @@ export function countdownWindow() {
     const b = (e.target as Element).closest<HTMLElement>('[data-sd],[data-ss],[data-se]');
     if (!b) return;
     if (b.dataset.ss !== undefined) {
-      const [x] = S.sayimlar!.splice(+b.dataset.ss, 1);
+      const [x] = S.countdowns!.splice(+b.dataset.ss, 1);
       save();
       setTopbarLast('');
       drawTopbar();
       countdownWindow();
       return toast(L('Countdown deleted'), L('Undo'), () => {
-        S.sayimlar!.push(x);
+        S.countdowns!.push(x);
         save();
         setTopbarLast('');
         drawTopbar();
       });
     }
-    const x = b.dataset.sd !== undefined ? S.sayimlar![+b.dataset.sd] : null;
+    const x = b.dataset.sd !== undefined ? S.countdowns![+b.dataset.sd] : null;
     const v = await askForm(x ? L('Edit countdown') : L('Add countdown'), [
       { label: L('Name'), v: x?.ad || '', required: 1 },
       { label: L('Date'), type: 'date', v: x?.t || '', required: 1 },
     ]);
     if (v && v[0] && validCountdown({ ad: v[0], t: v[1] })) {
-      const y = { ad: v[0].slice(0, 60), t: v[1] };
-      if (!Array.isArray(S.sayimlar)) S.sayimlar = [];
-      x ? Object.assign(x, y) : S.sayimlar!.push(y);
+      const y: Countdown = { ad: v[0].slice(0, 60), t: v[1] };
+      if (!Array.isArray(S.countdowns)) S.countdowns = [];
+      x ? Object.assign(x, y) : S.countdowns!.push(y);
       save();
       setTopbarLast('');
       drawTopbar();

@@ -129,34 +129,34 @@ g = await ac(
 esit('series: title only, series id', g, { calendar: 'primary', id: 'e3', summary: 'Gym (new)' });
 
 // 0.8.2 focus history by "working on" text
-R.S.odakLog = [];
-R.S.ayar.odakNe = 'Thesis';
+R.S.focusLog = [];
+R.S.settings.odakNe = 'Thesis';
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 esit(
   'finished round logged',
-  R.S.odakLog.map((x: any) => [x.dk, x.ne]),
+  R.S.focusLog.map((x: any) => [x.dk, x.ne]),
   [[25, 'Thesis']],
 );
-R.S.odakLog.push({ g: R.dayStr(new Date()), dk: 50 });
+R.S.focusLog.push({ g: R.dayStr(new Date()), dk: 50 });
 dogru(
   'weekly breakdown',
   R.drawFocusTopics().includes('Thesis') &&
     R.drawFocusTopics().includes('25 min') &&
     R.drawFocusTopics().includes('No note'),
 );
-R.S.odakLog = [{ g: '2000-01-01', dk: 25 }];
+R.S.focusLog = [{ g: '2000-01-01', dk: 25 }];
 esit('older than a week not shown', R.drawFocusTopics(), '');
 R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
 
 // 0.8.4 tips once
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-delete R.S.ayar.tur;
+delete R.S.settings.tur;
 R.showTour();
 await bek(100);
 esit(
   'tips shown',
-  [q('#sor h1')?.textContent, q('#sor').querySelectorAll('.tur li').length, R.S.ayar.tur],
+  [q('#sor h1')?.textContent, q('#sor').querySelectorAll('.tur li').length, R.S.settings.tur],
   ['A few tips', 4, 1],
 );
 q('#sor [data-kapat]').click();
@@ -208,8 +208,8 @@ esit(
 q('#aKbd').value = '3';
 q('#aKbd').dispatchEvent(new Event('change'));
 await bek(100);
-esit('shortcut changed', [kisayol.at(-1), R.S.ayar.kisayol], [{ i: 3 }, 3]);
+esit('shortcut changed', [kisayol.at(-1), R.S.settings.kisayol], [{ i: 3 }, 3]);
 q('#aKbd').value = 'yok';
 q('#aKbd').dispatchEvent(new Event('change'));
 await bek(100);
-esit('shortcut off', [kisayol.at(-1), R.S.ayar.kisayol], [{ i: null }, 'yok']);
+esit('shortcut off', [kisayol.at(-1), R.S.settings.kisayol], [{ i: null }, 'yok']);

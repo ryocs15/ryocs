@@ -2,7 +2,7 @@
 // Random background: a real pattern, kept while settings change, a new one each time the window hides, never the same twice
 const { esit, dogru, q } = RT;
 esit('option in the list', q('#aArka option[value=rastgele]')?.textContent, 'Rastgele');
-R.S.ayar.arka = 'rastgele';
+R.S.settings.arka = 'rastgele';
 R.applySettings();
 const a = R.K.dataset.arka;
 dogru('a real pattern', R.BACKGROUNDS.includes(a));
@@ -26,11 +26,11 @@ try {
   son = localStorage.arkaSon;
 } catch {}
 esit('the last one is remembered for the next start', son, R.K.dataset.arka);
-esit('the setting stays random', R.S.ayar.arka, 'rastgele');
-R.S.ayar.arka = 'kar';
+esit('the setting stays random', R.S.settings.arka, 'rastgele');
+R.S.settings.arka = 'kar';
 R.applySettings();
 R.hiddenChanged(true);
 R.hiddenChanged(false);
 esit('a chosen pattern does not change', R.K.dataset.arka, 'kar');
-delete R.S.ayar.arka;
+delete R.S.settings.arka;
 R.applySettings();

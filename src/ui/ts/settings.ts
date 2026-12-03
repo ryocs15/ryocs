@@ -168,10 +168,10 @@ export const openSettings = () => {
 export const BASE_THEMES = ['', 'dark'],
   themeList = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
 export function drawThemes() {
-  const auto = ['auto', 'gunes'].includes(S.tema!),
+  const auto = ['auto', 'gunes'].includes(S.theme!),
     now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
-    `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.tema || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
+    `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.theme || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
   $('#aTemaTemel').innerHTML = themeList((v) => BASE_THEMES.includes(v))
     .map(k)
     .join('');
@@ -185,7 +185,7 @@ export function drawThemes() {
       .map(k)
       .join('');
   for (const b of $('#aOto').children as HTMLCollectionOf<HTMLElement>)
-    b.setAttribute('aria-pressed', (auto ? S.tema : '') === b.dataset.v);
+    b.setAttribute('aria-pressed', (auto ? S.theme : '') === b.dataset.v);
   $('#aTemaCift').hidden = !auto;
   $('#aGunduz').value = setting('temaGunduz') ?? '';
   $('#aGece').value = setting('temaGece') ?? 'dark';
@@ -217,7 +217,7 @@ export function drawAccents() {
     `<label class="renkB ozel" style="--c:${custom ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
 }
 export const pickAccent = (c: string) => {
-  S.ayar.vurgu = c;
+  S.settings.vurgu = c;
   applySettings();
   save();
   drawAccents();
@@ -229,7 +229,7 @@ export function initSettings() {
     if (!id) return;
     const g = hiddenCalendars().filter((x) => x !== id);
     if ((e.target as HTMLElement).getAttribute('aria-checked') === 'true') g.push(id);
-    S.ayar.gizliTakvim = g;
+    S.settings.gizliTakvim = g;
     (e.target as HTMLElement).setAttribute('aria-checked', !g.includes(id));
     save();
     const a = viewRange(),
@@ -289,7 +289,7 @@ export function initSettings() {
   $('#aTemaAlan').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
     if (!b) return;
-    S.tema = b.dataset.t;
+    S.theme = b.dataset.t;
     themeTransition(...themeFrom(b));
     save();
     drawThemes();
@@ -297,8 +297,8 @@ export function initSettings() {
   $('#aKartYuk').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
-    if (v) S.ayar.kartYuk = v;
-    else delete S.ayar.kartYuk;
+    if (v) S.settings.kartYuk = v;
+    else delete S.settings.kartYuk;
     withSlide(sizeCards);
     drawCardHeight();
     save();
@@ -306,19 +306,19 @@ export function initSettings() {
   $('#aOto').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
-    S.tema = v || targetTheme();
+    S.theme = v || targetTheme();
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
   $('#aGunduz').onchange = (e) => {
-    S.ayar.temaGunduz = (e.target as HTMLInputElement).value;
+    S.settings.temaGunduz = (e.target as HTMLInputElement).value;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
   $('#aGece').onchange = (e) => {
-    S.ayar.temaGece = (e.target as HTMLInputElement).value;
+    S.settings.temaGece = (e.target as HTMLInputElement).value;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
@@ -326,7 +326,7 @@ export function initSettings() {
   $('#aUyg').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
-    S.ayar.uygBoyut = v;
+    S.settings.uygBoyut = v;
     applySettings();
     save();
     for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
@@ -340,38 +340,38 @@ export function initSettings() {
     if ((e.target as HTMLInputElement).type === 'color') pickAccent((e.target as HTMLInputElement).value);
   };
   $('#aArka').onchange = (e) => {
-    S.ayar.arka = (e.target as HTMLInputElement).value;
+    S.settings.arka = (e.target as HTMLInputElement).value;
     applySettings();
     save();
   };
   $('#aYerSifir').onclick = () => {
-    delete S.ayar.yerlesim;
-    delete S.ayar.kartBoy;
-    delete S.ayar.sutunEn;
-    delete S.ayar.yanOran;
-    delete S.ayar.kartMin;
+    delete S.settings.yerlesim;
+    delete S.settings.kartBoy;
+    delete S.settings.sutunEn;
+    delete S.settings.yanOran;
+    delete S.settings.kartMin;
     withSlide(applyLayout);
     save();
     toast(L('Cards are back in their default places and sizes'));
   };
   wireSwitch('#aAnim', (on) => {
-    S.ayar.anim = on;
+    S.settings.anim = on;
     applySettings();
     save();
   });
   wireSwitch('#aCam', (on) => {
-    S.ayar.cam = on;
+    S.settings.cam = on;
     const k = $('#aCam').getBoundingClientRect();
     themeTransition(k.left + k.width / 2, k.top + k.height / 2);
     save();
     if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
   wireSwitch('#aEtk', (on) => {
-    S.ayar.etk = on;
+    S.settings.etk = on;
     save();
   });
   wireSwitch('#aGelis', (on) => {
-    S.ayar.gelistirici = on;
+    S.settings.gelistirici = on;
     $('#aGelisAlan').hidden = !on;
     save();
   });
@@ -384,27 +384,27 @@ export function initSettings() {
     measureLayout();
   };
   wireSwitch('#aOzet', (on) => {
-    S.ayar.ozet = on;
+    S.settings.ozet = on;
     save();
   });
   wireSwitch('#aHaftaOzet', (on) => {
-    S.ayar.haftaOzet = on;
+    S.settings.haftaOzet = on;
     save();
   });
   wireSwitch('#aHavaUy', (on) => {
-    S.ayar.havaUyari = on;
+    S.settings.havaUyari = on;
     save();
   });
   wireSwitch('#aHavaAksam', (on) => {
-    S.ayar.havaAksam = on;
+    S.settings.havaAksam = on;
     save();
   });
   wireSwitch('#aRahatsiz', (on) => {
-    S.ayar.rahatsiz = on;
+    S.settings.rahatsiz = on;
     save();
   });
   $('#aSaat2').onchange = (e) => {
-    S.ayar.saat2 = (e.target as HTMLInputElement).value;
+    S.settings.saat2 = (e.target as HTMLInputElement).value;
     save();
     setTopbarLast('');
   };
@@ -422,14 +422,14 @@ export function initSettings() {
   };
   $('#aHedef').onchange = (e) => {
     const n = Math.min(20, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || 4));
-    (e.target as HTMLInputElement).value = (S.ayar.hedef = n) as unknown as string;
+    (e.target as HTMLInputElement).value = (S.settings.hedef = n) as unknown as string;
     save();
     drawFocusStats();
   };
   for (const k of ['calisma', 'mola'] as const)
     $(k === 'mola' ? '#aMola' : '#aCal').onchange = (e) => {
       const n = Math.min(180, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || FOCUS_DEFAULTS[k]));
-      (e.target as HTMLInputElement).value = (S.ayar[k] = n) as unknown as string;
+      (e.target as HTMLInputElement).value = (S.settings[k] = n) as unknown as string;
       if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 }); // a running timer is not disturbed; the new duration applies from the next round
       drawFocus();
       save();
@@ -462,7 +462,7 @@ export function initSettings() {
     try {
       v ? (localStorage.dil = v) : localStorage.removeItem('dil');
     } catch {}
-    v ? (S.ayar.dil = v) : delete S.ayar.dil;
+    v ? (S.settings.dil = v) : delete S.settings.dil;
     await saveNow();
     location.reload();
   }; // Rust tray and notifications read ayar.dil too

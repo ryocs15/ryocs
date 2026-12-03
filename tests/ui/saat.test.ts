@@ -16,7 +16,7 @@ const an = (h: any, m: any) => {
   d.setHours(h, m, 0, 0);
   return d;
 };
-R.S.alarmlar = [
+R.S.alarms = [
   { s: '07:30', ad: 'Kalk', tekrar: true, acik: true },
   { s: '09:00', ad: 'Toplantı', tekrar: false, acik: true },
   { s: '25:00', ad: 'bozuk' },
@@ -30,7 +30,7 @@ R.checkAlarms(an(7, 31));
 R.checkAlarms(an(9, 0));
 esit(
   'one-time alarm rings once and turns off',
-  [bild.map((b: any) => b.text), R.S.alarmlar[1].acik],
+  [bild.map((b: any) => b.text), R.S.alarms[1].acik],
   [['Toplantı'], false],
 );
 R.checkAlarms(an(9, 0));
@@ -39,9 +39,9 @@ R.checkAlarms(an(10, 0));
 esit('switched-off alarm: silent', bild.length, 1);
 R.set({ alarmsCheckedTo: +an(7, 29) });
 R.checkAlarms(an(7, 30));
-esit('daily alarm rings, stays on', [bild.at(-1)?.text, R.S.alarmlar[0].acik], ['Kalk', true]);
+esit('daily alarm rings, stays on', [bild.at(-1)?.text, R.S.alarms[0].acik], ['Kalk', true]);
 // do-not-disturb during focus does not hold an alarm
-R.S.ayar.rahatsiz = true;
+R.S.settings.rahatsiz = true;
 R.set({ focusRound: { mod: 'calisma', kalan: 600, bitis: Date.now() + 6e5 } });
 bild.length = 0;
 R.set({ alarmsCheckedTo: +an(7, 29) });
@@ -66,7 +66,7 @@ esit('clock moved back: nothing', bild.length, 0);
 // next alarm line: only active and valid ones
 R.drawAlarmInfo();
 esit('next alarm', [q('#sAlarm').hidden, q('#sAlarm').textContent.startsWith('⏰ ')], [false, true]);
-R.S.alarmlar = [];
+R.S.alarms = [];
 R.drawAlarmInfo();
 esit('no alarms: line hidden', q('#sAlarm').hidden, true);
 // the alarm window adds one
@@ -75,10 +75,10 @@ R.alarmWindow();
 await bek(50);
 q('#sor [data-ae]').click();
 await bek(80);
-esit('added from the window', R.S.alarmlar, [{ s: '06:45', ad: 'Koşu', tekrar: true, acik: true }]);
+esit('added from the window', R.S.alarms, [{ s: '06:45', ad: 'Koşu', tekrar: true, acik: true }]);
 q('#sor [data-aa="0"]').click();
 await bek(50);
-esit('switch turns it off', R.S.alarmlar[0].acik, false);
+esit('switch turns it off', R.S.alarms[0].acik, false);
 esit('switch named by its alarm', q('#sor [data-aa="0"]').getAttribute('aria-label'), '06:45 Koşu');
 // the clock texts are not rewritten when unchanged
 let n = 0;

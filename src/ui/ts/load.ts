@@ -97,17 +97,17 @@ export function saveName(a: string | null | undefined) {
   a = String(a || '')
     .trim()
     .slice(0, 40);
-  S.ayar.ad = a;
+  S.settings.ad = a;
   setCachedName(a);
   saveCache();
   save();
   tick();
   drawProfile();
 }
-// A few tips, once (S.ayar.tur); people updating from an older version see them once too
+// A few tips, once (S.settings.tur); people updating from an older version see them once too
 export function showTour() {
   if (!S || setting('tur') || locked || $('#sor').open) return;
-  S.ayar.tur = 1;
+  S.settings.tur = 1;
   save();
   openWindow(
     `<div class="ic"><h1>${L('A few tips')}</h1><ul class="tur">${[

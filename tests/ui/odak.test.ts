@@ -12,12 +12,12 @@ const f0 = window.fetch;
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 const bugun = R.dayStr(new Date());
-R.S.ayar.rahatsiz = false;
-R.S.ayar.odakOto = false;
+R.S.settings.rahatsiz = false;
+R.S.settings.odakOto = false;
 // ended while closed: before the data loads nothing moves, then it is counted without a late notification
 {
   const s0 = R.S;
-  R.S.odak[bugun] = 0;
+  R.S.focusDays[bugun] = 0;
   R.set({ S: null });
   R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 36e5 } });
   R.drawFocus();
@@ -25,18 +25,18 @@ R.S.ayar.odakOto = false;
   R.set({ S: s0 });
   bild.length = 0;
   R.drawFocus();
-  esit('then counted, no late notification', [R.S.odak[bugun], R.focusRound.mod, bild.length], [1, 'mola', 0]);
+  esit('then counted, no late notification', [R.S.focusDays[bugun], R.focusRound.mod, bild.length], [1, 'mola', 0]);
 }
 // a fresh end notifies; the 4th round of the day gets the long break
-R.S.ayar.uzunMola = 15;
-R.S.ayar.uzunAralik = 4;
-R.S.odak[bugun] = 3;
+R.S.settings.uzunMola = 15;
+R.S.settings.uzunAralik = 4;
+R.S.focusDays[bugun] = 3;
 bild.length = 0;
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 esit(
   '4th round: long break',
-  [R.S.odak[bugun], R.focusRound.mod, R.focusRound.uzun, R.focusRound.kalan, q('#mod').textContent],
+  [R.S.focusDays[bugun], R.focusRound.mod, R.focusRound.uzun, R.focusRound.kalan, q('#mod').textContent],
   [4, 'mola', 1, 900, 'Uzun mola'],
 );
 dogru('notification names it', bild[0]?.text.includes('Uzun mola: 15 dakika'));
@@ -48,8 +48,8 @@ esit(
   [R.focusRound.mod, R.focusRound.uzun, R.focusRound.kalan],
   ['mola', undefined, R.focusSeconds('mola')],
 );
-R.S.ayar.uzunMola = 0;
-R.S.odak[bugun] = 7;
+R.S.settings.uzunMola = 0;
+R.S.focusDays[bugun] = 7;
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 esit('long break off (0)', [R.focusRound.uzun, R.focusRound.kalan], [undefined, R.focusSeconds('mola')]);
@@ -62,7 +62,7 @@ R.set({
     bitis: Date.now() + R.focusSeconds('calisma') * 1000,
   },
 });
-const n0 = R.S.odak[bugun];
+const n0 = R.S.focusDays[bugun];
 q('.halka').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 30, clientY: 30 }));
 await bek(50);
 esit(
@@ -73,7 +73,7 @@ esit(
 sec('Turu atla').click();
 esit(
   'skipped: break running, not counted',
-  [R.focusRound.mod, R.focusRound.bitis > Date.now(), R.S.odak[bugun]],
+  [R.focusRound.mod, R.focusRound.bitis > Date.now(), R.S.focusDays[bugun]],
   ['mola', true, n0],
 );
 R.focusMenu(10, 10);
@@ -95,11 +95,11 @@ const inp = q('#sor [data-a="uzunMola"]');
 inp.value = '0';
 inp.dispatchEvent(new Event('change', { bubbles: true }));
 await bek(100);
-esit('0 is saved', R.S.ayar.uzunMola, 0);
+esit('0 is saved', R.S.settings.uzunMola, 0);
 inp.value = '';
 inp.dispatchEvent(new Event('change', { bubbles: true }));
 await bek(100);
-esit('empty: the value stays', R.S.ayar.uzunMola, 0);
+esit('empty: the value stays', R.S.settings.uzunMola, 0);
 
 // +5 on an idle timer: reset is offered
 R.set({ focusRound: { mod: 'calisma', kalan: R.focusSeconds('calisma'), bitis: 0 } });
@@ -111,9 +111,9 @@ dogru('idle +5: reset offered', !!sec('Sıfırla'));
 q('#menu').hidePopover();
 // a waiting long break takes a new length; 0 makes it a normal break
 R.set({ focusRound: { mod: 'mola', uzun: 1, kalan: 900, bitis: 0 } });
-R.S.ayar.uzunMola = 20;
+R.S.settings.uzunMola = 20;
 R.AFTER_CHANGE.uzunMola();
 esit('waiting long break: new length', [R.focusRound.kalan, q('#sure').textContent], [1200, '20:00']);
-R.S.ayar.uzunMola = 0;
+R.S.settings.uzunMola = 0;
 R.AFTER_CHANGE.uzunMola();
 esit('0: normal break', [R.focusRound.uzun, R.focusRound.kalan], [undefined, R.focusSeconds('mola')]);

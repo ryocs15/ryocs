@@ -283,7 +283,7 @@ export function initSetup() {
     )
       return;
     await api('/api/mail/remove', { email: s });
-    if (setting('mailHesap') === s) delete S.ayar.mailHesap;
+    if (setting('mailHesap') === s) delete S.settings.mailHesap;
     drawSettings();
     loadMail(true);
   };
@@ -291,7 +291,7 @@ export function initSetup() {
     const v = (e.target as HTMLInputElement).value,
       r = await api('/api/shortcut', { i: v === 'yok' ? null : +v });
     if (r.status === 'ok') {
-      S.ayar.kisayol = v === 'yok' ? 'yok' : (+v as unknown as string);
+      S.settings.kisayol = v === 'yok' ? 'yok' : (+v as unknown as string);
       save();
       toast(v === 'yok' ? L('Shortcut turned off') : L('Shortcut: ') + r.data);
     } else toast(String(r.status).slice(0, 120));

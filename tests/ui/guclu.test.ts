@@ -14,14 +14,14 @@ const giden = [],
   return f0(p, a);
 };
 R.focusRound.mod = '';
-R.S.ayar.kurListe = 'USD, EUR';
-R.S.ayar.kurTur = '';
-delete R.S.ayar.kurAlarm;
+R.S.settings.kurListe = 'USD, EUR';
+R.S.settings.kurTur = '';
+delete R.S.settings.kurAlarm;
 R.set({ rates: R.parseTcmb(xml('40.00'), 3000, null) });
 R.set({ ratesError: false });
 R.drawRates();
 dogru('rows carry their code', !!q('#kur [data-c="USD"]') && !!q('#kur [data-c="EUR"]'));
-R.S.ayar.kurAlarm = { USD: { y: '>', v: 41, b: 'TRY' } };
+R.S.settings.kurAlarm = { USD: { y: '>', v: 41, b: 'TRY' } };
 R.drawRates();
 dogru('bell on the row with an alert', !!q('#kur [data-c="USD"] .kurA') && !q('#kur [data-c="EUR"] .kurA'));
 esit('not crossed: no notification', giden.length, 0);
@@ -31,19 +31,19 @@ esit('crossed: one notification', giden.length, 1);
 dogru('alert removed after firing', !R.setting('kurAlarm').USD && !q('#kur .kurA'));
 R.drawRates();
 esit('fires only once', giden.length, 1);
-R.S.ayar.kurAlarm = { EUR: { y: '<', v: 45, b: 'TRY' } };
+R.S.settings.kurAlarm = { EUR: { y: '<', v: 45, b: 'TRY' } };
 R.drawRates();
 esit('below target not reached', giden.length, 1);
 esit('current rate for the dialog', R.rateOf('USD'), 41.2);
 // an alert set in another home currency does not fire and is kept
-R.S.ayar.kurAlarm = { USD: { y: '<', v: 50, b: 'EUR' } };
+R.S.settings.kurAlarm = { USD: { y: '<', v: 50, b: 'EUR' } };
 R.drawRates();
 dogru(
   'other home currency: no bell, no notification, kept',
   !q('#kur .kurA') && giden.length === 1 && !!R.setting('kurAlarm').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
-R.S.ayar.kurAlarm = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
+R.S.settings.kurAlarm = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
 R.drawRates();
 dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b'));
 // replacing all data: no autosave during the request; on failure the data stays
@@ -83,7 +83,7 @@ esit(
   R.S.todos.slice(n0).map((t: any) => t.t),
   ['Faturayı öde'],
 );
-const not = R.S.notlar[R.S.aktifNot],
+const not = R.S.noteList[R.S.activeNote],
   once = not.metin;
 b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 document.querySelectorAll('#menu button')[3].click();
@@ -92,17 +92,21 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
 // damaged entries in a loaded or imported file: the panel still draws
 {
   const eski = R.S;
-  const n = R.normal({
-    links: [null, { u: 'https://a' }, { a: 'A', u: 'https://a' }],
-    uygulamalar: [null, { ad: 'x' }, { ad: 'B', yol: 'C:/b.exe' }],
-    aliskanlik: [null, {}, { ad: 'H' }],
-  });
+  const n = R.normal(
+    R.fromStored({
+      links: [null, { u: 'https://a' }, { a: 'A', u: 'https://a' }],
+      uygulamalar: [null, { ad: 'x' }, { ad: 'B', yol: 'C:/b.exe' }],
+      aliskanlik: [null, {}, { ad: 'H' }],
+    }),
+  );
   esit(
     'damaged links, apps and habits are dropped',
-    [n.links, n.uygulamalar, n.aliskanlik],
+    [n.links, n.apps, n.habits],
     [[{ a: 'A', u: 'https://a' }], [{ ad: 'B', yol: 'C:/b.exe' }], [{ ad: 'H' }]],
   );
-  R.set({ S: R.normal({ todos: [null, { t: 'ok' }, { d: true }], notlar: [{ ad: 'x' }, null, { metin: 'm' }] }) });
+  R.set({
+    S: R.normal(R.fromStored({ todos: [null, { t: 'ok' }, { d: true }], notlar: [{ ad: 'x' }, null, { metin: 'm' }] })),
+  });
   let h = '';
   try {
     R.drawTasks();
@@ -118,7 +122,7 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
   );
   esit(
     'notes get text and a name',
-    R.S.notlar.map((n: any) => [n.ad, n.metin]),
+    R.S.noteList.map((n: any) => [n.ad, n.metin]),
     [
       ['x', ''],
       ['Not', 'm'],
@@ -172,7 +176,7 @@ dogru('PIN and encryption under privacy', q('#aPin').closest('.ayBol').dataset.b
 q('#ayarlar [data-kapat]').click();
 await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing
-R.S.ayar.arka = '';
+R.S.settings.arka = '';
 R.applySettings();
 R.hiddenChanged(true);
 esit('hidden: background paused', getComputedStyle(q('#arka i')).animationPlayState, 'paused');

@@ -94,13 +94,13 @@ export function initContextmenu() {
                   ? [
                       L('Show hidden sources (') + setting('haberGizli')!.length + ')',
                       () => {
-                        delete S.ayar.haberGizli;
+                        delete S.settings.haberGizli;
                         save();
                         drawNews();
                       },
                     ]
                   : 0,
-                [L('Saved for later') + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : '…'), savedNewsWindow],
+                [L('Saved for later') + (S.savedNews?.length ? ` (${S.savedNews.length})…` : '…'), savedNewsWindow],
                 [L('Mark all as read'), markAllRead],
               ]
             : []) as MenuEntry[]),

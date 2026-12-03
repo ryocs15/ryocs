@@ -97,19 +97,19 @@ esit('picker: no network', [cfg, q('#tost span')?.textContent], [null, 'Could no
 idHata = false;
 
 // extra cities: added once, not the main city, up to 4
-R.S.ayar.sehirler = [];
+R.S.settings.sehirler = [];
 await R.addExtraCity(BD);
 await R.addExtraCity(BD);
-esit('extra city added once', R.S.ayar.sehirler, [{ ad: 'Bodrum', bolge: 'Muğla', lat: 37.04, lon: 27.43 }]);
-R.S.ayar.sehirler = [];
+esit('extra city added once', R.S.settings.sehirler, [{ ad: 'Bodrum', bolge: 'Muğla', lat: 37.04, lon: 27.43 }]);
+R.S.settings.sehirler = [];
 await R.addExtraCity(KY); // the demo's main city is Köyceğiz, Muğla
-esit('main city not added as extra', R.S.ayar.sehirler, []);
-R.S.ayar.sehirler = ['A', 'B', 'C', 'D'];
+esit('main city not added as extra', R.S.settings.sehirler, []);
+R.S.settings.sehirler = ['A', 'B', 'C', 'D'];
 await R.addExtraCity(BD);
-esit('extra cities: up to 4', R.S.ayar.sehirler.length, 4);
+esit('extra cities: up to 4', R.S.settings.sehirler.length, 4);
 
 // the button in the weather card settings
-R.S.ayar.sehirler = [];
+R.S.settings.sehirler = [];
 R.cardSettings('hava');
 await bek(300);
 dogru('card settings: list buttons', !!q('#sor [data-liste="sehir"]') && !!q('#sor [data-liste="sehirler"]'));
@@ -122,7 +122,7 @@ q('#sor2 form').requestSubmit();
 await bek(500);
 esit(
   'card settings: extra city from the list',
-  [R.S.ayar.sehirler.map((y: any) => y.ad), q('#sor [data-a="sehirler"]').value],
+  [R.S.settings.sehirler.map((y: any) => y.ad), q('#sor [data-a="sehirler"]').value],
   [['Bodrum'], 'Bodrum (Muğla)'],
 );
 

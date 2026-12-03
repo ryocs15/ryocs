@@ -9,13 +9,13 @@ import { setting, S, save } from './state';
 import { playTransition } from './tasks';
 import { cardOpen } from './cards';
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
-// in the tray too while a daily limit is set. S.ayar.ekranGizli: programs left out; S.ayar.ekranSinir: {program: daily minutes}
+// in the tray too while a daily limit is set. S.settings.ekranGizli: programs left out; S.settings.ekranSinir: {program: daily minutes}
 export let screenData: { days: Record<string, Record<string, number>>; today: string } | null = null,
   screenWarned: { g: string; p: string[]; o: string[]; tp?: boolean; to?: boolean } | null = null,
   screenDay: string | null | undefined = null;
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
 export const screenDuration = (s: number) => (s > 0 && s < 60 ? '<' + durationText(6e4) : durationText(s * 1e3));
-// S.ayar.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
+// S.settings.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
 export const appDisplayName = (p: string) => setting('ekranAd')?.[p] || p;
 export function sumDay(g: string) {
   const o: Record<string, number> = {};
@@ -46,8 +46,8 @@ export function renameApp(p: string, newName: string) {
   if (newNames.length) {
     if (limits[p]) for (const n of newNames) limits[n] ??= limits[p];
     delete limits[p];
-    S.ayar.ekranSinir = limits;
-    if (hidden.includes(p)) S.ayar.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
+    S.settings.ekranSinir = limits;
+    if (hidden.includes(p)) S.settings.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
     // today's notifications follow too: a renamed program does not warn a second time
     if (screenWarned) {
       for (const k of ['p', 'o'] as const)
@@ -58,7 +58,7 @@ export function renameApp(p: string, newName: string) {
       } catch {}
     }
   }
-  S.ayar.ekranAd = names;
+  S.settings.ekranAd = names;
   save();
   drawScreenTime();
 }
@@ -188,8 +188,8 @@ export function warnScreenTime(today: Record<string, number>, limits: Record<str
 // total daily limit in minutes, 0 removes it; a changed limit may warn again today
 export function saveTotalLimit(min: number) {
   if (min === (+setting('ekranToplam')! || 0)) return;
-  if (min) S.ayar.ekranToplam = min;
-  else delete S.ayar.ekranToplam;
+  if (min) S.settings.ekranToplam = min;
+  else delete S.settings.ekranToplam;
   if (screenWarned) screenWarned.tp = screenWarned.to = false;
   save();
   drawScreenTime();
@@ -208,7 +208,7 @@ export function saveAppLimit(p: string, min: number) {
   const o = { ...setting('ekranSinir') };
   if (min) o[p] = min;
   else delete o[p];
-  S.ayar.ekranSinir = o;
+  S.settings.ekranSinir = o;
   if (screenWarned) {
     screenWarned.p = screenWarned.p.filter((x) => x !== p);
     screenWarned.o = (screenWarned.o || []).filter((x) => x !== p);
@@ -220,8 +220,8 @@ export function saveAppLimit(p: string, min: number) {
 export function hiddenAppItems() {
   const hidden = setting('ekranGizli') || [],
     write = (l: string[]) => {
-      if (l.length) S.ayar.ekranGizli = l;
-      else delete S.ayar.ekranGizli;
+      if (l.length) S.settings.ekranGizli = l;
+      else delete S.settings.ekranGizli;
       save();
       drawScreenTime();
     };
@@ -261,7 +261,7 @@ export function screenTimeMenu(x: number, y: number, p: string) {
       [
         L('Hide from the list'),
         () => {
-          S.ayar.ekranGizli = [...(setting('ekranGizli') || []), p];
+          S.settings.ekranGizli = [...(setting('ekranGizli') || []), p];
           save();
           drawScreenTime();
         },

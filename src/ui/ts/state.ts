@@ -27,7 +27,7 @@ export const save = () => {
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(saveNow, 300);
 };
-export const setting = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.ayar?.[k];
+export const setting = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.settings?.[k];
 export const searchText = () => $('#ara').value.trim().toLocaleLowerCase(LOC);
 export const matchesSearch = (s: string) => {
   const q = fold(searchText());
@@ -41,7 +41,7 @@ export function normal(v: any): State {
     listOrEmpty = (x: unknown): any[] => (Array.isArray(x) ? x : []),
     objectOrEmpty = (x: unknown): any => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   // a damaged entry (hand-edited or cut-off file) must not stop the whole panel from drawing: tasks without text are dropped, notes get text
-  const notes = listOrEmpty(o.notlar)
+  const notes = listOrEmpty(o.noteList)
     .filter((x) => x && typeof x === 'object')
     .map((x) => ({
       ...x,
@@ -61,33 +61,33 @@ export function normal(v: any): State {
         return subs.length ? { ...r, alt: subs } : r;
       }),
     links: listOrEmpty(o.links).filter((x) => typeof x?.a === 'string' && typeof x.u === 'string'),
-    uygulamalar: listOrEmpty(o.uygulamalar).filter((x) => typeof x?.ad === 'string' && typeof x.yol === 'string'),
-    aliskanlik: listOrEmpty(o.aliskanlik).filter((x) => typeof x?.ad === 'string'),
-    haberKayit: listOrEmpty(o.haberKayit).filter((x) => typeof x?.l === 'string' && typeof x.b === 'string'),
-    ayar: objectOrEmpty(o.ayar),
-    odak: objectOrEmpty(o.odak),
-    biten: objectOrEmpty(o.biten),
-    notlar: notes.length ? notes : [{ ad: L('Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
+    apps: listOrEmpty(o.apps).filter((x) => typeof x?.ad === 'string' && typeof x.yol === 'string'),
+    habits: listOrEmpty(o.habits).filter((x) => typeof x?.ad === 'string'),
+    savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.l === 'string' && typeof x.b === 'string'),
+    settings: objectOrEmpty(o.settings),
+    focusDays: objectOrEmpty(o.focusDays),
+    doneDays: objectOrEmpty(o.doneDays),
+    noteList: notes.length ? notes : [{ ad: L('Note'), metin: typeof o.notes === 'string' ? o.notes : '' }],
   }; // the old single-note format is migrated
   delete n.notes;
-  // Format steps, oldest first; each runs once for saves older than its number (a save without "surum" is format 0)
-  const s = +o.surum || 0;
+  // Format steps, oldest first; each runs once for saves older than its number (a save without "version" is format 0)
+  const s = +o.version || 0;
   if (s < 1) {
     // the second clock used to default to Warsaw: existing saves keep it, new installs start with it off
-    if (n.ayar.saat2 === undefined && Object.keys(n.ayar).length) n.ayar.saat2 = 'Europe/Warsaw';
+    if (n.settings.saat2 === undefined && Object.keys(n.settings).length) n.settings.saat2 = 'Europe/Warsaw';
   }
-  n.surum = Math.max(s, DATA_VERSION); // a save from a newer RYOCS keeps its number
+  n.version = Math.max(s, DATA_VERSION); // a save from a newer RYOCS keeps its number
   // a new card unknown to an old save is marked "closed" once; if the user opens it, it stays open
-  const knownCards = listOrEmpty(n.ayar.kartBilinen),
+  const knownCards = listOrEmpty(n.settings.kartBilinen),
     newCards = ['kur', 'sistem', 'pano', 'mail', 'ekran'].filter((k) => !knownCards.includes(k));
   if (newCards.length) {
-    n.ayar.kartKapali = [...new Set([...listOrEmpty(n.ayar.kartKapali), ...newCards])];
-    n.ayar.kartBilinen = [...knownCards, ...newCards];
+    n.settings.kartKapali = [...new Set([...listOrEmpty(n.settings.kartKapali), ...newCards])];
+    n.settings.kartBilinen = [...knownCards, ...newCards];
   }
-  n.aktifNot = Math.min(Math.max(0, +o.aktifNot || 0), n.notlar.length - 1);
+  n.activeNote = Math.min(Math.max(0, +o.activeNote || 0), n.noteList.length - 1);
   const oldest = dayStr(new Date(Date.now() - 90 * 864e5));
-  for (const o of [n.odak, n.biten]) for (const k in o) if (k < oldest) delete o[k];
-  n.odakLog = listOrEmpty(o.odakLog).filter((x) => x && typeof x.g === 'string' && x.g >= oldest && x.dk > 0); // finished work rounds {g, dk, ne}, 90 days
+  for (const o of [n.focusDays, n.doneDays]) for (const k in o) if (k < oldest) delete o[k];
+  n.focusLog = listOrEmpty(o.focusLog).filter((x) => x && typeof x.g === 'string' && x.g >= oldest && x.dk > 0); // finished work rounds {g, dk, ne}, 90 days
   return n;
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace

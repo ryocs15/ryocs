@@ -60,7 +60,7 @@ export const SECOND_CLOCKS: Record<string, string> = {
   'Pacific/Auckland': 'Auckland',
 };
 // Card settings: each card has its own dialog (right-click empty space on the card, or Settings → Cards).
-// ayar: [key (S.ayar), name, type, options, default]; gizle: [id, name, selector] — a turned-off part is hidden (S.ayar.kartGizle[card]).
+// ayar: [key (S.settings), name, type, options, default]; gizle: [id, name, selector] — a turned-off part is hidden (S.settings.kartGizle[card]).
 // Those without a selector (note list, large cover) are turned off by fitExtra not adding the class.
 export const CARD_NAMES: Record<string, string> = {
   saat: L('Clock'),
@@ -115,7 +115,7 @@ export const NEWS_CATEGORIES: Record<string, string> =
             en_science: 'Science',
             en_sport: 'Sport',
           }; // English: BBC News RSS // sondakika: TRT Haber RSS, the others Bundle (same as the Rust allow list)
-// Public holidays: Google's holiday calendar of a country (S.ayar.tatil: a key below or 'yok'; missing: by the system's region)
+// Public holidays: Google's holiday calendar of a country (S.settings.tatil: a key below or 'yok'; missing: by the system's region)
 export const HOLIDAY_PLACES: Record<string, string> = {
   turkish: L('Turkey'),
   usa: L('United States'),

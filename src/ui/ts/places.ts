@@ -6,7 +6,7 @@ import { setting, S, save } from './state';
 import { fold } from './search';
 import { setters } from './test';
 import type { DialogEl, GeoItem, Place, Reply, Weather } from './types';
-// Extra weather cities (S.ayar.sehirler, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
+// Extra weather cities (S.settings.sehirler, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
 // alerts and the greeting use the main city (weatherData); the clock card and the top line follow the shown city (topPlace). weatherCity / weatherCache are keyed by placeKey.
 export let weatherCity = '',
   weatherCache: Record<string, { t: number; v: Weather }> = {},
@@ -20,7 +20,7 @@ export const setWeatherCity = (v: string) => {
   setWeatherLoading = (v: boolean) => {
     weatherLoading = v;
   }; // other modules assign through these (an imported binding is read-only)
-// Units: S.ayar.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.unit from the server).
+// Units: S.settings.birim 'c' | 'f'; missing: °F for the US. The labels follow the data's own unit (w.unit from the server).
 export const fahrenheit = () => {
   const b = setting('birim');
   return b === 'f' || (!b && /-(US|LR|MM)$/i.test(LOC));
@@ -168,7 +168,7 @@ export async function pickFromLists() {
     (c) => (d.onDone = (v) => c(v === 'ok' ? districtSel.value || provinceSel.value : null)),
   );
   if (!id) return null;
-  S.ayar.yerUlke = countrySel.value;
+  S.settings.yerUlke = countrySel.value;
   save();
   const r = await api('/api/places?id=' + encodeURIComponent(id));
   return r.status === 'ok' ? r.data : { error: String(r.status) };
@@ -186,7 +186,7 @@ export async function addExtraCity(y: Place) {
   if (k(y) === k({ ad: weatherData?.city || '', bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
     return toast(L('Already in the list: ') + placeLabel(y));
   if (l.length >= 4) return toast(L('Up to 4 cities can be added'));
-  S.ayar.sehirler = [
+  S.settings.sehirler = [
     ...(Array.isArray(setting('sehirler')) ? (setting('sehirler') as (Place | string)[]) : []),
     { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon },
   ];
@@ -239,8 +239,8 @@ export async function saveCities(v: any) {
       weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
     } else missing.push(t);
   }
-  if (ok.length) S.ayar.sehirler = ok;
-  else delete S.ayar.sehirler;
+  if (ok.length) S.settings.sehirler = ok;
+  else delete S.settings.sehirler;
   save();
   loadOtherWeather();
   if (missing.length) toast(L('Could not add: ') + missing.join(', '));

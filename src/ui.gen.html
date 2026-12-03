@@ -5555,7 +5555,7 @@ const savedSun = () => {
       d.setDate(d.getDate() - 6 + k);
       return d;
     });
-    const html = S.aliskanlik.map(
+    const html = S.habits.map(
       (h, i) => !matchesSearch(h.ad) ? "" : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.ad)}">${esc(h.ad)}</span><span class="hafta7">${days.map((d) => {
         const g = dayStr(d), on = !!h.g?.[g];
         return `<button class="gn${on ? " on" : ""}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.ad)}, ${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}" title="${d.toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" })}"></button>`;
@@ -5567,7 +5567,7 @@ const savedSun = () => {
     drawTaskCount();
   }
   var habitMenu = (x, y, i) => {
-    const h = S.aliskanlik[i];
+    const h = S.habits[i];
     showMenu(x, y, [
       [
         L("Rename…"),
@@ -5584,11 +5584,11 @@ const savedSun = () => {
       [
         L("Delete"),
         () => {
-          S.aliskanlik.splice(i, 1);
+          S.habits.splice(i, 1);
           drawTasks();
           save();
           toast(`"${h.ad}" ${L("deleted")}`, L("Undo"), () => {
-            S.aliskanlik.splice(i, 0, h);
+            S.habits.splice(i, 0, h);
             drawTasks();
             save();
           });
@@ -5667,7 +5667,7 @@ const savedSun = () => {
   var letterColor = (a) => COLORS[[...a].reduce((t, c) => t + c.charCodeAt(0), 0) % COLORS.length];
   var appIcon = (u) => u.simge ? `<img src="${esc(u.simge)}" alt="">` : `<i style="--c:${letterColor(u.ad)}">${esc((u.ad[0] || "?").toLocaleUpperCase(LOC))}</i>`;
   function drawApps() {
-    const l = S.uygulamalar;
+    const l = S.apps;
     $("#uyglar").innerHTML = l.length ? l.map(
       (u, i) => `<button class="uygB" data-u="${i}" draggable="true" title="${esc(u.ad)}${i < 9 ? ` (Alt+${i + 1})` : ""}${L(' — open (right-click: edit, drag: reorder)">')}${appIcon(u)}<span>${esc(u.ad)}</span></button>`
     ).join("") + `${L('<button class="uygB yeni" data-u="+" title="Add an app or game"><i>+</i><span>Add</span></button>')}` : `${L('<div class="uygBos"><p class="m">Add the apps and games you use most; open them with one click.</p><button class="btn ana" data-u="+">Add app</button></div>')}`;
@@ -5683,14 +5683,14 @@ const savedSun = () => {
   function filterApps() {
     const q = fold($("#uygAra").value.trim());
     for (const b of document.querySelectorAll("#uyglar [data-u],#uygSon [data-u]"))
-      if (b.dataset.u !== "+") b.hidden = !!q && !fold(S.uygulamalar[+b.dataset.u]?.ad).includes(q);
+      if (b.dataset.u !== "+") b.hidden = !!q && !fold(S.apps[+b.dataset.u]?.ad).includes(q);
   }
   var timeAgo = (t) => {
     const min = Math.floor((Date.now() - t) / 6e4);
     return min < 1 ? L("just now") : min < 60 ? Lf("{0} min ago", min) : min < 1440 ? Lf("{0} h ago", Math.floor(min / 60)) : new Date(t).toLocaleDateString(LOC, { day: "numeric", month: "short" });
   };
   async function openApp(i, asAdmin) {
-    const u = S.uygulamalar[i];
+    const u = S.apps[i];
     if (!u) return;
     $(`#uyglar [data-u="${i}"]`)?.classList.remove("acil");
     void document.body.offsetWidth;
@@ -5699,9 +5699,9 @@ const savedSun = () => {
     if (r.status === "ok") toast(u.ad + L(" opening…"));
     else
       toast(u.ad + L(" could not be opened: ") + String(r.status).slice(0, 120), L("Remove"), () => {
-        const k = S.uygulamalar.indexOf(u);
+        const k = S.apps.indexOf(u);
         if (k >= 0) {
-          S.uygulamalar.splice(k, 1);
+          S.apps.splice(k, 1);
           drawApps();
           save();
         }
@@ -5715,7 +5715,7 @@ const savedSun = () => {
   }
   var draggedApp = -1;
   var appMenu = (x, y, i) => {
-    const l = S.uygulamalar, u = l[i];
+    const l = S.apps, u = l[i];
     showMenu(x, y, [
       [L("Open"), () => openApp(i)],
       /\.exe$/i.test(u.yol) ? [L("Open as administrator"), () => openApp(i, true)] : 0,
@@ -5774,7 +5774,7 @@ const savedSun = () => {
       `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
       true
     );
-    const known = new Set(S.uygulamalar.map((u) => u.yol.toLocaleLowerCase(LOC))), selected = /* @__PURE__ */ new Map();
+    const known = new Set(S.apps.map((u) => u.yol.toLocaleLowerCase(LOC))), selected = /* @__PURE__ */ new Map();
     const updateOk = () => {
       const b = d.querySelector("#uygTamam");
       b.disabled = !selected.size;
@@ -5782,7 +5782,7 @@ const savedSun = () => {
     };
     const add = async (l2) => {
       const r2 = await api("/api/apps/icons", { paths: l2.map((u) => u.path) }), icons2 = r2.status === "ok" ? r2.data : {};
-      for (const u of l2) S.uygulamalar.push({ ad: u.name.slice(0, 60), yol: u.path, simge: icons2[u.path] || "" });
+      for (const u of l2) S.apps.push({ ad: u.name.slice(0, 60), yol: u.path, simge: icons2[u.path] || "" });
       drawApps();
       save();
       toast(l2.length > 1 ? l2.length + Ln(" apps added", l2.length, " app added") : l2[0].name + L(" added"));
@@ -5864,7 +5864,7 @@ const savedSun = () => {
       const b = e.target.closest?.("[data-u]");
       if (draggedApp < 0 || !b || b.dataset.u === "+") return;
       e.preventDefault();
-      const k = +b.dataset.u, l = S.uygulamalar;
+      const k = +b.dataset.u, l = S.apps;
       if (k !== draggedApp) {
         l.splice(k, 0, l.splice(draggedApp, 1)[0]);
         save();
@@ -5880,7 +5880,7 @@ const savedSun = () => {
       if (!S || !e.altKey || e.ctrlKey || e.shiftKey || !/^Digit[1-9]$/.test(e.code) || e.target.closest?.("input,textarea") || document.querySelector("dialog[open]"))
         return;
       const i = +e.code.slice(5) - 1;
-      if (S.uygulamalar[i]) {
+      if (S.apps[i]) {
         e.preventDefault();
         openApp(i);
       }
@@ -5889,29 +5889,29 @@ const savedSun = () => {
 
   // src/ui/ts/notes.ts
   function drawNotes() {
-    $("#nsek").innerHTML = S.notlar.map(
-      (n, i) => `<button class="sek" data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`
+    $("#nsek").innerHTML = S.noteList.map(
+      (n, i) => `<button class="sek" data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}${L(' (double-click: rename)">')}${esc(n.ad)}</button>`
     ).join("") + `<button class="sek" data-n="+" aria-label="${L("New note")}" title="${L("New note")}">${SVG(ICONS.plus)}</button>`;
-    $("#not").value = S.notlar[S.aktifNot].metin;
+    $("#not").value = S.noteList[S.activeNote].metin;
     drawNoteCount();
     drawNoteList();
   }
-  var noteFirstLine = () => S.aktifNot + "|" + S.notlar[S.aktifNot].metin.trim().split("\n", 1)[0].slice(0, 80);
-  var drawNoteList = () => (drawNoteList.first = noteFirstLine(), $("#nliste").innerHTML = S.notlar.map(
-    (n, i) => `<button data-n="${i}" aria-pressed="${i === S.aktifNot}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split("\n")[0].slice(0, 80)) || L("Empty note")}</small></button>`
+  var noteFirstLine = () => S.activeNote + "|" + S.noteList[S.activeNote].metin.trim().split("\n", 1)[0].slice(0, 80);
+  var drawNoteList = () => (drawNoteList.first = noteFirstLine(), $("#nliste").innerHTML = S.noteList.map(
+    (n, i) => `<button data-n="${i}" aria-pressed="${i === S.activeNote}" title="${esc(n.ad)}"><b>${esc(n.ad)}</b><small>${esc(n.metin.trim().split("\n")[0].slice(0, 80)) || L("Empty note")}</small></button>`
   ).join("") + `${L('<button data-n="+" title="New note"><b>+ New note</b></button>')}`);
   function noteInfo() {
-    const n = S.notlar[S.aktifNot], m = n.metin.trim();
+    const n = S.noteList[S.activeNote], m = n.metin.trim();
     setHtml(
       "#notEk",
       m ? `<p>${m.split(/\s+/).length}${Ln(" words · ", m.split(/\s+/).length, " word · ")}${n.metin.length}${Ln(" characters", n.metin.length, " character")}${n.t ? " · " + timeAgo(n.t) + L(" edited") : ""}</p>` : ""
     );
   }
   function drawNoteCount() {
-    const q = searchText(), m = S.notlar[S.aktifNot].metin;
+    const q = searchText(), m = S.noteList[S.activeNote].metin;
     let t = "";
     if (q) {
-      const n = S.notlar.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
+      const n = S.noteList.reduce((a, x) => a + x.metin.toLocaleLowerCase(LOC).split(q).length - 1, 0);
       t = n + Ln(" matches", n, " match") + (n ? L(" · Enter to go") : "");
     } else {
       const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
@@ -5921,15 +5921,15 @@ const savedSun = () => {
     noteInfo();
   }
   var selectNote = (i) => {
-    const d = i !== S.aktifNot;
-    S.aktifNot = i;
+    const d = i !== S.activeNote;
+    S.activeNote = i;
     setNoteSearchPos(0);
     drawNotes();
     save();
     if (d) playTransition("#not");
   };
   async function renameNote(i) {
-    const n = S.notlar[i], v = await askForm(L("Note name"), [{ label: L("Name"), v: n.ad, required: 1 }]);
+    const n = S.noteList[i], v = await askForm(L("Note name"), [{ label: L("Name"), v: n.ad, required: 1 }]);
     if (v?.[0]) {
       n.ad = v[0].slice(0, 40);
       drawNotes();
@@ -5952,14 +5952,14 @@ const savedSun = () => {
     return o.join("\n");
   }
   var moveNote = (i, j) => {
-    const l = S.notlar, a = l[S.aktifNot];
+    const l = S.noteList, a = l[S.activeNote];
     l.splice(j, 0, l.splice(i, 1)[0]);
-    S.aktifNot = l.indexOf(a);
+    S.activeNote = l.indexOf(a);
     drawNotes();
     save();
   };
   var noteMenu = (x, y, i) => {
-    const n = S.notlar[i], hasChecked = /^\s*- \[[xX]\]/m.test(n.metin);
+    const n = S.noteList[i], hasChecked = /^\s*- \[[xX]\]/m.test(n.metin);
     showMenu(x, y, [
       [L("Rename…"), () => renameNote(i)],
       [
@@ -5987,19 +5987,19 @@ const savedSun = () => {
       ...menuGroup(
         L("Order"),
         i > 0 && [L("Move left"), () => moveNote(i, i - 1)],
-        i < S.notlar.length - 1 && [L("Move right"), () => moveNote(i, i + 1)]
+        i < S.noteList.length - 1 && [L("Move right"), () => moveNote(i, i + 1)]
       ),
-      S.notlar.length > 1 ? null : 0,
-      S.notlar.length > 1 ? [
+      S.noteList.length > 1 ? null : 0,
+      S.noteList.length > 1 ? [
         L("Delete"),
         () => {
-          const n2 = S.notlar.splice(i, 1)[0];
-          S.aktifNot = i < S.aktifNot ? S.aktifNot - 1 : Math.min(S.aktifNot, S.notlar.length - 1);
+          const n2 = S.noteList.splice(i, 1)[0];
+          S.activeNote = i < S.activeNote ? S.activeNote - 1 : Math.min(S.activeNote, S.noteList.length - 1);
           drawNotes();
           save();
           toast(`"${n2.ad}" ${L("deleted")}`, L("Undo"), () => {
-            S.notlar.splice(i, 0, n2);
-            S.aktifNot = i;
+            S.noteList.splice(i, 0, n2);
+            S.activeNote = i;
             drawNotes();
             save();
           });
@@ -6015,8 +6015,8 @@ const savedSun = () => {
       const n = e.target.dataset.n;
       if (n === void 0 || !S) return;
       if (n !== "+") return selectNote(+n);
-      S.notlar.push({ ad: L("Note ") + (S.notlar.length + 1), metin: "" });
-      selectNote(S.notlar.length - 1);
+      S.noteList.push({ ad: L("Note ") + (S.noteList.length + 1), metin: "" });
+      selectNote(S.noteList.length - 1);
       $("#not").focus();
     };
     $("#nsek").ondblclick = (e) => {
@@ -6027,7 +6027,7 @@ const savedSun = () => {
     $("#nliste").ondblclick = (e) => $("#nsek").ondblclick(e);
     $("#not").oninput = (e) => {
       if (S) {
-        const n = S.notlar[S.aktifNot];
+        const n = S.noteList[S.activeNote];
         n.metin = e.target.value;
         n.t = Date.now();
         save();
@@ -6098,7 +6098,7 @@ const savedSun = () => {
     if (taskTab === "gorev" && S.todos.length) {
       const todayStr = dayStr(/* @__PURE__ */ new Date()), dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr), l = dueToday.length ? dueToday : S.todos, done = l.filter((t) => t.d).length;
       const late = S.todos.filter((t) => !t.d && t.due && new Date(t.due) < /* @__PURE__ */ new Date()).length;
-      h = `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done / l.length * 100} 100"/></svg><div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L("tasks done")}</small>${late && taskFilter !== "geciken" ? `<button class="cip" data-gec>${late}${Ln(" overdue tasks</button>", late, " overdue task</button>")}` : ""}</div></div>${L("<div><h3>Completed in the last 7 days</h3>")}${weekBars(S.biten, L("tasks"))}</div>`;
+      h = `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done / l.length * 100} 100"/></svg><div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L("tasks done")}</small>${late && taskFilter !== "geciken" ? `<button class="cip" data-gec>${late}${Ln(" overdue tasks</button>", late, " overdue task</button>")}` : ""}</div></div>${L("<div><h3>Completed in the last 7 days</h3>")}${weekBars(S.doneDays, L("tasks"))}</div>`;
     }
     setHtml("#gorevEk", h);
   }
@@ -6146,7 +6146,7 @@ const savedSun = () => {
     setTimeout(fn, animMs(220));
   }
   function drawTaskCount() {
-    const e = $("#sayac"), y = taskTab === "gorev" ? S.todos.length ? S.todos.filter((t) => t.d).length + "/" + S.todos.length : "" : S.aliskanlik.length ? L("today ") + S.aliskanlik.filter((h) => h.g?.[dayStr(/* @__PURE__ */ new Date())]).length + "/" + S.aliskanlik.length : "";
+    const e = $("#sayac"), y = taskTab === "gorev" ? S.todos.length ? S.todos.filter((t) => t.d).length + "/" + S.todos.length : "" : S.habits.length ? L("today ") + S.habits.filter((h) => h.g?.[dayStr(/* @__PURE__ */ new Date())]).length + "/" + S.habits.length : "";
     if (e.textContent === y) return;
     const before = e.textContent;
     e.textContent = y;
@@ -6154,7 +6154,7 @@ const savedSun = () => {
   }
   var countDone = (d) => {
     const g = dayStr(/* @__PURE__ */ new Date());
-    S.biten[g] = Math.max(0, (S.biten[g] || 0) + d);
+    S.doneDays[g] = Math.max(0, (S.doneDays[g] || 0) + d);
   };
   function toggleTask(i) {
     const t = S.todos[i], r = $(`#todos [data-r="${i}"]`);
@@ -6347,7 +6347,7 @@ const savedSun = () => {
       }
       const { i, x, h, gun: day } = e.target.dataset;
       if (day !== void 0) {
-        const a = S.aliskanlik[h];
+        const a = S.habits[h];
         a.g = a.g || {};
         if (a.g[day]) delete a.g[day];
         else a.g[day] = 1;
@@ -6481,7 +6481,7 @@ const savedSun = () => {
       const t = $("#yeni").value.trim(), due = $("#son").value;
       if (!t || !S) return;
       if (taskTab === "aliskanlik") {
-        S.aliskanlik.push({ ad: t.slice(0, 100), g: {} });
+        S.habits.push({ ad: t.slice(0, 100), g: {} });
         $("#yeni").value = "";
         drawTasks();
         save();
@@ -6623,7 +6623,7 @@ const savedSun = () => {
       (c) => d.onDone = (v) => c(v === "ok" ? districtSel.value || provinceSel.value : null)
     );
     if (!id) return null;
-    S.ayar.yerUlke = countrySel.value;
+    S.settings.yerUlke = countrySel.value;
     save();
     const r = await api("/api/places?id=" + encodeURIComponent(id));
     return r.status === "ok" ? r.data : { error: String(r.status) };
@@ -6639,7 +6639,7 @@ const savedSun = () => {
     if (k(y) === k({ ad: weatherData?.city || "", bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
       return toast(L("Already in the list: ") + placeLabel(y));
     if (l.length >= 4) return toast(L("Up to 4 cities can be added"));
-    S.ayar.sehirler = [
+    S.settings.sehirler = [
       ...Array.isArray(setting("sehirler")) ? setting("sehirler") : [],
       { ad: y.ad, bolge: y.bolge || "", lat: y.lat, lon: y.lon }
     ];
@@ -6682,8 +6682,8 @@ const savedSun = () => {
         weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
       } else missing.push(t);
     }
-    if (ok.length) S.ayar.sehirler = ok;
-    else delete S.ayar.sehirler;
+    if (ok.length) S.settings.sehirler = ok;
+    else delete S.settings.sehirler;
     save();
     loadOtherWeather();
     if (missing.length) toast(L("Could not add: ") + missing.join(", "));
@@ -6789,7 +6789,7 @@ const savedSun = () => {
       k.style.cssText = "";
       sizeCards();
     });
-    S.ayar.yerlesim = Object.fromEntries(
+    S.settings.yerlesim = Object.fromEntries(
       Object.entries(COLUMNS).map(([n2, sel]) => [
         n2,
         [...$(sel).children].map((x) => x.dataset.kart).filter(Boolean)
@@ -6958,16 +6958,16 @@ const savedSun = () => {
   function changeCardSize(k, factor) {
     const el = $(`[data-kart="${k}"]`), old = [setting("kartBoy")?.[k] ?? null, setting("kartMin")?.[k] ?? null], h0 = el.getBoundingClientRect().height;
     withSlide(() => {
-      const mins = S.ayar.kartMin ??= {};
+      const mins = S.settings.kartMin ??= {};
       delete mins[k];
-      (S.ayar.kartBoy ??= {})[k] = factor ? Math.min(8, Math.max(0.1, sizeWeight(k) * factor)) : 1;
-      if (!factor) delete S.ayar.kartBoy[k];
+      (S.settings.kartBoy ??= {})[k] = factor ? Math.min(8, Math.max(0.1, sizeWeight(k) * factor)) : 1;
+      if (!factor) delete S.settings.kartBoy[k];
       sizeCards();
       if (factor && h0 * factor > el.getBoundingClientRect().height + 1) {
         mins[k] = Math.round(h0 * factor);
         sizeCards();
       }
-      if (!Object.keys(mins).length) delete S.ayar.kartMin;
+      if (!Object.keys(mins).length) delete S.settings.kartMin;
     });
     save();
     toast(
@@ -6975,8 +6975,8 @@ const savedSun = () => {
       L("Undo"),
       () => {
         const [b, m] = old;
-        b === null ? delete S.ayar.kartBoy?.[k] : (S.ayar.kartBoy ??= {})[k] = b;
-        m === null ? delete S.ayar.kartMin?.[k] : (S.ayar.kartMin ??= {})[k] = m;
+        b === null ? delete S.settings.kartBoy?.[k] : (S.settings.kartBoy ??= {})[k] = b;
+        m === null ? delete S.settings.kartMin?.[k] : (S.settings.kartMin ??= {})[k] = m;
         withSlide(sizeCards);
         save();
       }
@@ -7017,7 +7017,7 @@ const savedSun = () => {
   };
   var validMin = (v) => typeof v === "number" && v >= 40 && v <= 4e3;
   function applyMin(b) {
-    const mins = S.ayar.kartMin ??= {};
+    const mins = S.settings.kartMin ??= {};
     for (const el2 of b.upper) {
       delete mins[cardName(el2)];
       el2.style.minHeight = "";
@@ -7030,7 +7030,7 @@ const savedSun = () => {
         e.style.minHeight = px + "px";
       }
     }
-    if (!Object.keys(mins).length) delete S.ayar.kartMin;
+    if (!Object.keys(mins).length) delete S.settings.kartMin;
   }
   var sizeDrag = null;
   function endSizeDrag(cancel) {
@@ -7039,10 +7039,10 @@ const savedSun = () => {
     sizeDrag = null;
     K.classList.remove("boyutlaniyor");
     const restore = () => {
-      oldWeights ? S.ayar.kartBoy = oldWeights : delete S.ayar.kartBoy;
-      oldWidths ? S.ayar.sutunEn = oldWidths : delete S.ayar.sutunEn;
-      oldRatios ? S.ayar.yanOran = oldRatios : delete S.ayar.yanOran;
-      oldMins ? S.ayar.kartMin = oldMins : delete S.ayar.kartMin;
+      oldWeights ? S.settings.kartBoy = oldWeights : delete S.settings.kartBoy;
+      oldWidths ? S.settings.sutunEn = oldWidths : delete S.settings.sutunEn;
+      oldRatios ? S.settings.yanOran = oldRatios : delete S.settings.yanOran;
+      oldMins ? S.settings.kartMin = oldMins : delete S.settings.kartMin;
       sizeCards();
       save();
     };
@@ -7162,13 +7162,13 @@ const savedSun = () => {
       if (!sizeDrag || e.pointerId !== sizeDrag.id) return;
       const b = sizeDrag;
       if (b.pairs)
-        (S.ayar.yanOran ??= {})[pairName(b.pairs)] = +Math.min(
+        (S.settings.yanOran ??= {})[pairName(b.pairs)] = +Math.min(
           0.7,
           Math.max(0.3, (b.aW + e.clientX - b.x) / (b.aW + b.bW))
         ).toFixed(3);
       else if (b.side) {
         const m = document.querySelector("main"), otherWidth = $(COLUMNS[b.side === "sol" ? "sag" : "sol"]).getBoundingClientRect().width - 12;
-        (S.ayar.sutunEn ??= {})[b.side] = Math.round(
+        (S.settings.sutunEn ??= {})[b.side] = Math.round(
           Math.max(
             240,
             Math.min(
@@ -7180,9 +7180,9 @@ const savedSun = () => {
         );
       } else {
         const f = Math.min(0.92, Math.max(0.08, (b.hU + e.clientY - b.y) / (b.hU + b.hA))), u = Math.min(8, Math.max(0.1, b.top * f)), a = Math.min(8, Math.max(0.1, b.top - u));
-        S.ayar.kartBoy ??= {};
-        for (const el of b.upper) S.ayar.kartBoy[cardName(el)] = +u.toFixed(3);
-        for (const el of b.lower) S.ayar.kartBoy[cardName(el)] = +a.toFixed(3);
+        S.settings.kartBoy ??= {};
+        for (const el of b.upper) S.settings.kartBoy[cardName(el)] = +u.toFixed(3);
+        for (const el of b.lower) S.settings.kartBoy[cardName(el)] = +a.toFixed(3);
       }
       b.dy = e.clientY - b.y;
       b.raf ||= requestAnimationFrame(() => {
@@ -7200,14 +7200,14 @@ const savedSun = () => {
       e.preventDefault();
       const k = cardName(el), side = Object.keys(COLUMNS).find((x) => (x === "sol" || x === "sag") && el.parentElement === $(COLUMNS[x]));
       if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        (S.ayar.kartBoy ??= {})[k] = +Math.min(
+        (S.settings.kartBoy ??= {})[k] = +Math.min(
           8,
           Math.max(0.1, sizeWeight(k) + (e.key === "ArrowUp" ? 0.25 : -0.25))
         ).toFixed(3);
-        delete S.ayar.kartMin?.[k];
+        delete S.settings.kartMin?.[k];
       } else if (side) {
         const width = $(COLUMNS[side]).getBoundingClientRect().width - 12, d = e.key === "ArrowRight" === (side === "sol") ? 20 : -20;
-        (S.ayar.sutunEn ??= {})[side] = Math.round(Math.max(240, Math.min(420, width + d)));
+        (S.settings.sutunEn ??= {})[side] = Math.round(Math.max(240, Math.min(420, width + d)));
       } else return;
       sizeCards();
       save();
@@ -7292,9 +7292,9 @@ const savedSun = () => {
     end.setHours(20, 0, 0, 0);
     if (end > n) end.setDate(end.getDate() - 7);
     const k = dayStr(end);
-    if (S.haftaOzet === k) return;
-    const first = S.haftaOzet === void 0;
-    S.haftaOzet = k;
+    if (S.weekSummaryDay === k) return;
+    const first = S.weekSummaryDay === void 0;
+    S.weekSummaryDay = k;
     save();
     if (first || n - end > 28 * 36e5) return;
     const start = mondayOf(end);
@@ -7338,7 +7338,7 @@ const savedSun = () => {
   }
   function warnWeather() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n), d = weatherData?.daily;
-    if (!S || setting("havaUyari") === false || S.havaUyari === g || n.getHours() < 5 || n.getHours() >= 12 || d?.time?.[0] !== g)
+    if (!S || setting("havaUyari") === false || S.weatherAlertDay === g || n.getHours() < 5 || n.getHours() >= 12 || d?.time?.[0] !== g)
       return;
     const f = weatherData.unit === "f", y = d.precipitation_probability_max?.[0], mn = d.temperature_2m_min?.[0], mx = d.temperature_2m_max?.[0], gust = d.wind_gusts_10m_max?.[0], kind = weatherKind(d.weather_code?.[0]), aq = weatherData.air_quality?.european_aqi, u = [];
     if (kind === "firtina") u.push(L("thunderstorms"));
@@ -7348,16 +7348,16 @@ const savedSun = () => {
     if (gust >= (f ? 37 : 60)) u.push(L("strong gusts (") + Math.round(gust) + speedUnit(weatherData) + ")");
     if (mx >= (f ? 95 : 35)) u.push(`${L("extreme heat (high ")}${Math.round(mx)}°)`);
     if (aq > 60) u.push(L("air quality ") + aqiName(aq).toLocaleLowerCase(LOC));
-    S.havaUyari = g;
+    S.weatherAlertDay = g;
     save();
     if (u.length) notify(L("Weather alert"), L("Today ") + u.join(", ") + ".");
   }
   function eveningWeather() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n), d = weatherData?.daily;
-    if (!S || setting("havaAksam") === false || S.havaAksam === g || n.getHours() < 18 || d?.time?.[0] !== g || !d.time[1])
+    if (!S || setting("havaAksam") === false || S.eveningWeatherDay === g || n.getHours() < 18 || d?.time?.[0] !== g || !d.time[1])
       return;
     const y = d.precipitation_probability_max?.[1] ?? 0;
-    S.havaAksam = g;
+    S.eveningWeatherDay = g;
     save();
     notify(
       L("Tomorrow · ") + weatherData.city,
@@ -7410,7 +7410,7 @@ const savedSun = () => {
     return s < 7 || s >= 19;
   };
   function targetTheme() {
-    const t = S?.tema || "";
+    const t = S?.theme || "";
     if (t !== "auto" && t !== "gunes") return THEMES[t] ? t : "";
     const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("temaGece") ?? "dark" : setting("temaGunduz") ?? "";
     return THEMES[v] ? v : night ? "dark" : "";
@@ -7563,7 +7563,7 @@ const savedSun = () => {
     );
   }
   function saveStyle(group, k, v) {
-    const styles = S.ayar.stil ??= {};
+    const styles = S.settings.stil ??= {};
     const o = styles[group] ??= {};
     if (v === "sifir") delete o[k];
     else {
@@ -8147,10 +8147,10 @@ const savedSun = () => {
       ])
     );
   }
-  var isSaved = (x) => (S.haberKayit || []).some((y) => y.l === x.l);
+  var isSaved = (x) => (S.savedNews || []).some((y) => y.l === x.l);
   function newsMenu(x, y, h) {
     const ok = /^https?:\/\//i.test(h.l);
-    if (!ok && !h.k && !S.haberKayit?.length) return;
+    if (!ok && !h.k && !S.savedNews?.length) return;
     showMenu(
       x,
       y,
@@ -8158,7 +8158,7 @@ const savedSun = () => {
         ok ? [
           isSaved(h) ? L("Remove from saved") : L("Save for later"),
           () => {
-            S.haberKayit = isSaved(h) ? S.haberKayit.filter((y2) => y2.l !== h.l) : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...S.haberKayit || []].slice(0, 50);
+            S.savedNews = isSaved(h) ? S.savedNews.filter((y2) => y2.l !== h.l) : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...S.savedNews || []].slice(0, 50);
             save();
             toast(isSaved(h) ? L("Saved for later@done") : L("Removed from saved"));
           }
@@ -8173,8 +8173,8 @@ const savedSun = () => {
         ...sourceItems(h),
         h.k ? null : 0,
         h.k ? [h.k + L(" – hide its news"), () => hideSource(h.k)] : 0,
-        S.haberKayit?.length ? null : 0,
-        S.haberKayit?.length ? [L("Saved for later") + ` (${S.haberKayit.length})…`, savedNewsWindow] : 0,
+        S.savedNews?.length ? null : 0,
+        S.savedNews?.length ? [L("Saved for later") + ` (${S.savedNews.length})…`, savedNewsWindow] : 0,
         null,
         cardSubmenu("haber")
       ].filter((o) => o !== 0)
@@ -8185,7 +8185,7 @@ const savedSun = () => {
     return k.length > 2 ? [null, [L("Open at source"), k.map((d) => [d.k, ack(d)])]] : menuGroup(L("Open at source"), ...k.map((d) => [L("Open at ") + d.k, ack(d)]));
   }
   function savedNewsWindow() {
-    const l = S.haberKayit || [];
+    const l = S.savedNews || [];
     const d = openWindow(
       `<div class="ic"><div class="dh"><h1>${L("Saved for later")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(
         (x, i) => `<div class="ar"><span>${esc(x.b)}<small>${esc(x.k)}${x.k ? " · " : ""}${L("saved ")}${timeAgo(x.t)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L("Open")}</button><button class="btn k tehb" data-ks="${i}">${L("Remove")}</button></div></div>`
@@ -8199,7 +8199,7 @@ const savedSun = () => {
         return;
       }
       if (s !== void 0) {
-        S.haberKayit = l.filter((_, i) => i !== +s);
+        S.savedNews = l.filter((_, i) => i !== +s);
         save();
         savedNewsWindow();
       }
@@ -8225,11 +8225,11 @@ const savedSun = () => {
     );
   }
   function confirmHideSource(k) {
-    S.ayar.haberGizli = [.../* @__PURE__ */ new Set([...setting("haberGizli") || [], k])];
+    S.settings.haberGizli = [.../* @__PURE__ */ new Set([...setting("haberGizli") || [], k])];
     save();
     drawNews();
     toast(k + L(" news hidden"), L("Undo"), () => {
-      S.ayar.haberGizli = (setting("haberGizli") || []).filter((x) => x !== k);
+      S.settings.haberGizli = (setting("haberGizli") || []).filter((x) => x !== k);
       save();
       drawNews();
     });
@@ -8248,7 +8248,7 @@ const savedSun = () => {
     $("#hKat").onclick = (e) => {
       const v = e.target.dataset.v;
       if (!v || !S || v === newsCategory()) return;
-      S.ayar.haberKat = v;
+      S.settings.haberKat = v;
       save();
       $("#haberler").scrollTop = 0;
       loadNews();
@@ -8366,7 +8366,7 @@ const savedSun = () => {
       [
         L("Add to note"),
         () => {
-          const n = S.notlar[S.aktifNot];
+          const n = S.noteList[S.activeNote];
           n.metin += (n.metin && !n.metin.endsWith("\n") ? "\n" : "") + m;
           n.t = Date.now();
           drawNotes();
@@ -8431,7 +8431,25 @@ const savedSun = () => {
       })
     );
   }
-  var SHAPE = objectOf({});
+  var SHAPE = objectOf({
+    surum: ["version"],
+    notlar: ["noteList"],
+    aktifNot: ["activeNote"],
+    uygulamalar: ["apps"],
+    aliskanlik: ["habits"],
+    haberKayit: ["savedNews"],
+    ayar: ["settings"],
+    odak: ["focusDays"],
+    biten: ["doneDays"],
+    odakLog: ["focusLog"],
+    alarmlar: ["alarms"],
+    sayimlar: ["countdowns"],
+    tema: ["theme"],
+    ozet: ["summaryDay"],
+    haftaOzet: ["weekSummaryDay"],
+    havaUyari: ["weatherAlertDay"],
+    havaAksam: ["eveningWeatherDay"]
+  });
   var fromStored = (v) => translate(SHAPE, v);
   var toStored = (v) => translate(SHAPE, v, true);
   var EVENTS = objectOf({
@@ -8699,14 +8717,14 @@ const savedSun = () => {
       ))
         return;
       await api("/api/mail/remove", { email: s });
-      if (setting("mailHesap") === s) delete S.ayar.mailHesap;
+      if (setting("mailHesap") === s) delete S.settings.mailHesap;
       drawSettings();
       loadMail(true);
     };
     $("#aKbd").onchange = async (e) => {
       const v = e.target.value, r = await api("/api/shortcut", { i: v === "yok" ? null : +v });
       if (r.status === "ok") {
-        S.ayar.kisayol = v === "yok" ? "yok" : +v;
+        S.settings.kisayol = v === "yok" ? "yok" : +v;
         save();
         toast(v === "yok" ? L("Shortcut turned off") : L("Shortcut: ") + r.data);
       } else toast(String(r.status).slice(0, 120));
@@ -8769,7 +8787,9 @@ const savedSun = () => {
     "kartGizle"
   ];
   var currentLayout = () => JSON.parse(
-    JSON.stringify(Object.fromEntries(LAYOUT_KEYS.filter((k) => S.ayar[k] !== void 0).map((k) => [k, S.ayar[k]])))
+    JSON.stringify(
+      Object.fromEntries(LAYOUT_KEYS.filter((k) => S.settings[k] !== void 0).map((k) => [k, S.settings[k]]))
+    )
   );
   function drawPresets() {
     const l = (Array.isArray(setting("yerYedek")) ? setting("yerYedek") : []).filter(
@@ -8789,7 +8809,7 @@ const savedSun = () => {
       );
       const name = a?.[0]?.trim().slice(0, 40);
       if (!name) return;
-      S.ayar.yerYedek = [
+      S.settings.yerYedek = [
         { ad: name, t: Date.now(), v: currentLayout() },
         ...drawPresets().filter((y) => y.ad !== name)
       ].slice(0, 10);
@@ -8802,15 +8822,15 @@ const savedSun = () => {
       if (!y) return;
       const before = { ad: L("Previous layout (automatic)"), t: Date.now(), v: currentLayout() };
       for (const k of LAYOUT_KEYS)
-        y.v[k] === void 0 ? delete S.ayar[k] : S.ayar[k] = JSON.parse(JSON.stringify(y.v[k]));
-      S.ayar.yerYedek = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
+        y.v[k] === void 0 ? delete S.settings[k] : S.settings[k] = JSON.parse(JSON.stringify(y.v[k]));
+      S.settings.yerYedek = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
       await saveNow();
       location.reload();
     };
     $("#aYerSilB").onclick = () => {
       const l = drawPresets(), i = +$("#aYerSec").value;
       if (!l[i]) return;
-      S.ayar.yerYedek = l.filter((_, j) => j !== i);
+      S.settings.yerYedek = l.filter((_, j) => j !== i);
       save();
       drawPresets();
       toast(L("Backup deleted"));
@@ -8991,7 +9011,7 @@ const savedSun = () => {
   var deleteRateAlarm = (c) => {
     const a = { ...setting("kurAlarm") };
     delete a[c];
-    S.ayar.kurAlarm = a;
+    S.settings.kurAlarm = a;
     save();
   };
   async function editRateAlarm(c) {
@@ -9013,7 +9033,7 @@ const savedSun = () => {
     const h = +v[0].replace(/\s/g, "").replace(",", ".");
     if (!(h > 0)) return toast(L("Enter a valid number"));
     if (h === current) return toast(L("The target must differ from the current rate"));
-    S.ayar.kurAlarm = {
+    S.settings.kurAlarm = {
       ...setting("kurAlarm"),
       [c]: { y: h >= current ? ">" : "<", v: h, b: homeCurrency(), ...METALS[c] ? { u: goldUnit() } : {} }
     };
@@ -9148,10 +9168,10 @@ const savedSun = () => {
     $("#kurCev").oninput = $("#kurCev").onchange = () => drawConverter();
     $("#kurCevB").onclick = () => {
       if (!S) return;
-      S.ayar.kurCevir = setting("kurCevir") !== true;
+      S.settings.kurCevir = setting("kurCevir") !== true;
       save();
       drawConverter();
-      if (S.ayar.kurCevir) $("#kurCev input")?.focus();
+      if (S.settings.kurCevir) $("#kurCev input")?.focus();
     };
     $("#kurCev").onclick = (e) => {
       if (e.target.closest("[data-yon]")) {
@@ -9187,8 +9207,8 @@ const savedSun = () => {
     if (newNames.length) {
       if (limits[p]) for (const n of newNames) limits[n] ??= limits[p];
       delete limits[p];
-      S.ayar.ekranSinir = limits;
-      if (hidden.includes(p)) S.ayar.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
+      S.settings.ekranSinir = limits;
+      if (hidden.includes(p)) S.settings.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
       if (screenWarned) {
         for (const k of ["p", "o"])
           if (screenWarned[k]?.includes(p))
@@ -9199,7 +9219,7 @@ const savedSun = () => {
         }
       }
     }
-    S.ayar.ekranAd = names2;
+    S.settings.ekranAd = names2;
     save();
     drawScreenTime();
   }
@@ -9295,8 +9315,8 @@ const savedSun = () => {
   }
   function saveTotalLimit(min) {
     if (min === (+setting("ekranToplam") || 0)) return;
-    if (min) S.ayar.ekranToplam = min;
-    else delete S.ayar.ekranToplam;
+    if (min) S.settings.ekranToplam = min;
+    else delete S.settings.ekranToplam;
     if (screenWarned) screenWarned.tp = screenWarned.to = false;
     save();
     drawScreenTime();
@@ -9314,7 +9334,7 @@ const savedSun = () => {
     const o = { ...setting("ekranSinir") };
     if (min) o[p] = min;
     else delete o[p];
-    S.ayar.ekranSinir = o;
+    S.settings.ekranSinir = o;
     if (screenWarned) {
       screenWarned.p = screenWarned.p.filter((x) => x !== p);
       screenWarned.o = (screenWarned.o || []).filter((x) => x !== p);
@@ -9324,8 +9344,8 @@ const savedSun = () => {
   }
   function hiddenAppItems() {
     const hidden = setting("ekranGizli") || [], write = (l) => {
-      if (l.length) S.ayar.ekranGizli = l;
-      else delete S.ayar.ekranGizli;
+      if (l.length) S.settings.ekranGizli = l;
+      else delete S.settings.ekranGizli;
       save();
       drawScreenTime();
     };
@@ -9364,7 +9384,7 @@ const savedSun = () => {
         [
           L("Hide from the list"),
           () => {
-            S.ayar.ekranGizli = [...setting("ekranGizli") || [], p];
+            S.settings.ekranGizli = [...setting("ekranGizli") || [], p];
             save();
             drawScreenTime();
           }
@@ -9434,7 +9454,7 @@ const savedSun = () => {
   }
   function saveName(a) {
     a = String(a || "").trim().slice(0, 40);
-    S.ayar.ad = a;
+    S.settings.ad = a;
     setCachedName(a);
     saveCache();
     save();
@@ -9443,7 +9463,7 @@ const savedSun = () => {
   }
   function showTour() {
     if (!S || setting("tur") || locked || $("#sor").open) return;
-    S.ayar.tur = 1;
+    S.settings.tur = 1;
     save();
     openWindow(
       `<div class="ic"><h1>${L("A few tips")}</h1><ul class="tur">${[
@@ -9674,12 +9694,12 @@ const savedSun = () => {
   var BASE_THEMES = ["", "dark"];
   var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
   function drawThemes() {
-    const auto = ["auto", "gunes"].includes(S.tema), now = targetTheme();
-    const k = ([v, t]) => `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.tema || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
+    const auto = ["auto", "gunes"].includes(S.theme), now = targetTheme();
+    const k = ([v, t]) => `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.theme || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
     $("#aTemaTemel").innerHTML = themeList((v) => BASE_THEMES.includes(v)).map(k).join("");
     $("#aTemaDiger").innerHTML = L("<small>Light</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && !t.k).map(k).join("") + L("<small>Dark</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && t.k).map(k).join("");
     for (const b of $("#aOto").children)
-      b.setAttribute("aria-pressed", (auto ? S.tema : "") === b.dataset.v);
+      b.setAttribute("aria-pressed", (auto ? S.theme : "") === b.dataset.v);
     $("#aTemaCift").hidden = !auto;
     $("#aGunduz").value = setting("temaGunduz") ?? "";
     $("#aGece").value = setting("temaGece") ?? "dark";
@@ -9704,7 +9724,7 @@ const savedSun = () => {
     ).join("") + `<label class="renkB ozel" style="--c:${custom ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
   }
   var pickAccent = (c) => {
-    S.ayar.vurgu = c;
+    S.settings.vurgu = c;
     applySettings();
     save();
     drawAccents();
@@ -9715,7 +9735,7 @@ const savedSun = () => {
       if (!id) return;
       const g = hiddenCalendars().filter((x) => x !== id);
       if (e.target.getAttribute("aria-checked") === "true") g.push(id);
-      S.ayar.gizliTakvim = g;
+      S.settings.gizliTakvim = g;
       e.target.setAttribute("aria-checked", !g.includes(id));
       save();
       const a = viewRange(), c = calendarCache.get(rangeKey(a.start, a.end));
@@ -9768,7 +9788,7 @@ const savedSun = () => {
     $("#aTemaAlan").onclick = (e) => {
       const b = e.target.closest("[data-t]");
       if (!b) return;
-      S.tema = b.dataset.t;
+      S.theme = b.dataset.t;
       themeTransition(...themeFrom(b));
       save();
       drawThemes();
@@ -9776,8 +9796,8 @@ const savedSun = () => {
     $("#aKartYuk").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
-      if (v) S.ayar.kartYuk = v;
-      else delete S.ayar.kartYuk;
+      if (v) S.settings.kartYuk = v;
+      else delete S.settings.kartYuk;
       withSlide(sizeCards);
       drawCardHeight();
       save();
@@ -9785,19 +9805,19 @@ const savedSun = () => {
     $("#aOto").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
-      S.tema = v || targetTheme();
+      S.theme = v || targetTheme();
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
     };
     $("#aGunduz").onchange = (e) => {
-      S.ayar.temaGunduz = e.target.value;
+      S.settings.temaGunduz = e.target.value;
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
     };
     $("#aGece").onchange = (e) => {
-      S.ayar.temaGece = e.target.value;
+      S.settings.temaGece = e.target.value;
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
@@ -9805,7 +9825,7 @@ const savedSun = () => {
     $("#aUyg").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
-      S.ayar.uygBoyut = v;
+      S.settings.uygBoyut = v;
       applySettings();
       save();
       for (const b of $("#aUyg").children)
@@ -9819,38 +9839,38 @@ const savedSun = () => {
       if (e.target.type === "color") pickAccent(e.target.value);
     };
     $("#aArka").onchange = (e) => {
-      S.ayar.arka = e.target.value;
+      S.settings.arka = e.target.value;
       applySettings();
       save();
     };
     $("#aYerSifir").onclick = () => {
-      delete S.ayar.yerlesim;
-      delete S.ayar.kartBoy;
-      delete S.ayar.sutunEn;
-      delete S.ayar.yanOran;
-      delete S.ayar.kartMin;
+      delete S.settings.yerlesim;
+      delete S.settings.kartBoy;
+      delete S.settings.sutunEn;
+      delete S.settings.yanOran;
+      delete S.settings.kartMin;
       withSlide(applyLayout);
       save();
       toast(L("Cards are back in their default places and sizes"));
     };
     wireSwitch("#aAnim", (on) => {
-      S.ayar.anim = on;
+      S.settings.anim = on;
       applySettings();
       save();
     });
     wireSwitch("#aCam", (on) => {
-      S.ayar.cam = on;
+      S.settings.cam = on;
       const k = $("#aCam").getBoundingClientRect();
       themeTransition(k.left + k.width / 2, k.top + k.height / 2);
       save();
       if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
     });
     wireSwitch("#aEtk", (on) => {
-      S.ayar.etk = on;
+      S.settings.etk = on;
       save();
     });
     wireSwitch("#aGelis", (on) => {
-      S.ayar.gelistirici = on;
+      S.settings.gelistirici = on;
       $("#aGelisAlan").hidden = !on;
       save();
     });
@@ -9863,27 +9883,27 @@ const savedSun = () => {
       measureLayout();
     };
     wireSwitch("#aOzet", (on) => {
-      S.ayar.ozet = on;
+      S.settings.ozet = on;
       save();
     });
     wireSwitch("#aHaftaOzet", (on) => {
-      S.ayar.haftaOzet = on;
+      S.settings.haftaOzet = on;
       save();
     });
     wireSwitch("#aHavaUy", (on) => {
-      S.ayar.havaUyari = on;
+      S.settings.havaUyari = on;
       save();
     });
     wireSwitch("#aHavaAksam", (on) => {
-      S.ayar.havaAksam = on;
+      S.settings.havaAksam = on;
       save();
     });
     wireSwitch("#aRahatsiz", (on) => {
-      S.ayar.rahatsiz = on;
+      S.settings.rahatsiz = on;
       save();
     });
     $("#aSaat2").onchange = (e) => {
-      S.ayar.saat2 = e.target.value;
+      S.settings.saat2 = e.target.value;
       save();
       setTopbarLast("");
     };
@@ -9901,14 +9921,14 @@ const savedSun = () => {
     };
     $("#aHedef").onchange = (e) => {
       const n = Math.min(20, Math.max(1, Math.round(+e.target.value) || 4));
-      e.target.value = S.ayar.hedef = n;
+      e.target.value = S.settings.hedef = n;
       save();
       drawFocusStats();
     };
     for (const k of ["calisma", "mola"])
       $(k === "mola" ? "#aMola" : "#aCal").onchange = (e) => {
         const n = Math.min(180, Math.max(1, Math.round(+e.target.value) || FOCUS_DEFAULTS[k]));
-        e.target.value = S.ayar[k] = n;
+        e.target.value = S.settings[k] = n;
         if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
         drawFocus();
         save();
@@ -9940,7 +9960,7 @@ const savedSun = () => {
         v ? localStorage.dil = v : localStorage.removeItem("dil");
       } catch {
       }
-      v ? S.ayar.dil = v : delete S.ayar.dil;
+      v ? S.settings.dil = v : delete S.settings.dil;
       await saveNow();
       location.reload();
     };
@@ -10004,7 +10024,7 @@ const savedSun = () => {
   async function pickMailColor(e) {
     const v = await askForm(L("Account colour"), [{ label: e, type: "color", v: mailColor(e) }], L("Save"));
     if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-    S.ayar.mailRenk = { ...setting("mailRenk"), [e]: v[0].toLowerCase() };
+    S.settings.mailRenk = { ...setting("mailRenk"), [e]: v[0].toLowerCase() };
     save();
     drawMail();
     if ($("#ayarlar").open) drawSettings();
@@ -10012,8 +10032,8 @@ const savedSun = () => {
   function resetMailColor(e) {
     const o = { ...setting("mailRenk") };
     delete o[e];
-    if (Object.keys(o).length) S.ayar.mailRenk = o;
-    else delete S.ayar.mailRenk;
+    if (Object.keys(o).length) S.settings.mailRenk = o;
+    else delete S.settings.mailRenk;
     save();
     drawMail();
     if ($("#ayarlar").open) drawSettings();
@@ -10136,8 +10156,8 @@ const savedSun = () => {
     $("#mail").onclick = (e) => {
       const h = e.target.closest("[data-mh]");
       if (h) {
-        if (h.dataset.mh) S.ayar.mailHesap = h.dataset.mh;
-        else delete S.ayar.mailHesap;
+        if (h.dataset.mh) S.settings.mailHesap = h.dataset.mh;
+        else delete S.settings.mailHesap;
         save();
         drawMail();
         return playTransition("#mail .hb");
@@ -10200,7 +10220,7 @@ const savedSun = () => {
     refreshBackground();
     for (const d of document.querySelectorAll("dialog[open]")) closeDialog(d);
     if (S && !setting("tepsiBilgi")) {
-      S.ayar.tepsiBilgi = true;
+      S.settings.tepsiBilgi = true;
       api("/api/config").then(
         (c) => notify(
           L("RYOCS is running in the background"),
@@ -10484,7 +10504,7 @@ const savedSun = () => {
   var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
   function nextRound(counted) {
     if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-    const n = S?.odak[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
+    const n = S?.focusDays[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
     return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
   }
   function focusSilent() {
@@ -10501,8 +10521,8 @@ const savedSun = () => {
       if (!focusRound.kalan && S) {
         if (focusRound.mod === "calisma") {
           const g = dayStr(new Date(focusRound.bitis));
-          S.odak[g] = (S.odak[g] || 0) + 1;
-          (S.odakLog ??= []).push(
+          S.focusDays[g] = (S.focusDays[g] || 0) + 1;
+          (S.focusLog ??= []).push(
             setting("odakNe") ? { g, dk: focusMinutes("calisma"), ne: setting("odakNe") } : { g, dk: focusMinutes("calisma") }
           );
           save();
@@ -10554,7 +10574,7 @@ const savedSun = () => {
     const g = [...Array(7)].map((_, k) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, S.odak[dayStr(d)] || 0];
+      return [d, S.focusDays[dayStr(d)] || 0];
     }), max = Math.max(4, ...g.map((x) => x[1]));
     $("#odakIst").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
     $("#odakIst").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
@@ -10564,17 +10584,17 @@ const savedSun = () => {
     const todayRounds = g[6][1], goal = setting("hedef") || 4;
     let streak2 = 0;
     for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
-      if (S.odak[dayStr(d)]) streak2++;
+      if (S.focusDays[dayStr(d)]) streak2++;
       else if (k) break;
     }
     setHtml(
       "#odakEk",
-      `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="cizgi"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.odak, L("rounds"))}</div>` + drawFocusTopics()
+      `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="cizgi"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
     );
   }
   function drawFocusTopics() {
     const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
-    for (const x of S.odakLog || [])
+    for (const x of S.focusLog || [])
       if (x.g >= start) {
         const k = x.ne || L("No note");
         t[k] = (t[k] || 0) + x.dk;
@@ -10783,8 +10803,8 @@ const savedSun = () => {
         L("Shows on the card and in the notification when a round ends. Leave it empty to remove it.")
       );
       if (!v) return;
-      if (v[0]) S.ayar.odakNe = v[0].slice(0, 60);
-      else delete S.ayar.odakNe;
+      if (v[0]) S.settings.odakNe = v[0].slice(0, 60);
+      else delete S.settings.odakNe;
       save();
       drawFocusNote();
     };
@@ -10803,7 +10823,7 @@ const savedSun = () => {
   function setCardOpen(k, on) {
     const l = new Set(setting("kartKapali") || []);
     on ? l.delete(k) : l.add(k);
-    S.ayar.kartKapali = [...l];
+    S.settings.kartKapali = [...l];
     save();
     withSlide(() => {
       applyCardSettings();
@@ -10909,7 +10929,7 @@ const savedSun = () => {
       ).join("") + L('<p class="m kaIpucu">You can also open this window by right-clicking an empty spot on the card.</p></div>')
     );
     const card = $(`main [data-kart="${k}"]`), write = (key, v) => {
-      S.ayar[key] = v;
+      S.settings[key] = v;
       save();
       AFTER_CHANGE[key]?.(v);
       fitExtra(card);
@@ -10934,7 +10954,7 @@ const savedSun = () => {
         const on = b.getAttribute("aria-checked") !== "true", l = new Set(setting("kartGizle")?.[k] || []);
         b.setAttribute("aria-checked", on);
         on ? l.delete(b.dataset.g) : l.add(b.dataset.g);
-        (S.ayar.kartGizle ??= {})[k] = [...l];
+        (S.settings.kartGizle ??= {})[k] = [...l];
         save();
         applyCardSettings();
         if (k === "uygulamalar" && !on) {
@@ -11001,19 +11021,18 @@ const savedSun = () => {
     const lastWeek = dayList(prevStart, n);
     const sumOf = (o, g) => g.reduce((t, k) => t + (+o?.[k] || 0), 0), r = {};
     if (cardOpen("odak")) {
-      const log = S.odakLog || [], min = (g) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0), byTopic = {};
+      const log = S.focusLog || [], min = (g) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0), byTopic = {};
       for (const x of log) if (thisWeek.includes(x.g) && x.ne) byTopic[x.ne] = (byTopic[x.ne] || 0) + x.dk;
       r.focus = {
-        n: sumOf(S.odak, thisWeek),
-        n0: sumOf(S.odak, lastWeek),
+        n: sumOf(S.focusDays, thisWeek),
+        n0: sumOf(S.focusDays, lastWeek),
         dk: min(thisWeek),
         top: Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0]
       };
     }
     if (cardOpen("gorevler")) {
-      r.tasks = { n: sumOf(S.biten, thisWeek), n0: sumOf(S.biten, lastWeek) };
-      if (S.aliskanlik.length)
-        r.habits = S.aliskanlik.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
+      r.tasks = { n: sumOf(S.doneDays, thisWeek), n0: sumOf(S.doneDays, lastWeek) };
+      if (S.habits.length) r.habits = S.habits.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
     }
     if (cardOpen("ekran")) {
       const v = await api("/api/screentime", {}), hidden = setting("ekranGizli") || [];
@@ -11082,7 +11101,8 @@ const savedSun = () => {
   }
   function showSummary() {
     const n = /* @__PURE__ */ new Date(), g = dayStr(n);
-    if (!S || setting("ozet") === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !calendarTried) return;
+    if (!S || setting("ozet") === false || S.summaryDay === g || n.getHours() < 5 || !weatherTried || !calendarTried)
+      return;
     const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g), lateCount = dueTasks.filter((t) => new Date(t.due) < n).length, p = [], c = [];
     p.push(
       dueTasks.length ? `${dueTasks.length}${Ln(" tasks", dueTasks.length, " task")}${lateCount ? ` (${lateCount}${Ln(" overdue)", lateCount)}` : ""}` : L("No tasks for today")
@@ -11121,7 +11141,7 @@ const savedSun = () => {
       p.join(" · "),
       sentence && sentence[0].toLocaleUpperCase(LOC) + sentence.slice(1) + "."
     );
-    S.ozet = g;
+    S.summaryDay = g;
     save();
   }
 
@@ -11259,7 +11279,7 @@ const savedSun = () => {
         dark ? L("Switch to light theme") : L("Switch to dark theme"),
         L("theme night day"),
         () => {
-          S.tema = dark ? "" : "dark";
+          S.theme = dark ? "" : "dark";
           const k = $("#ara").getBoundingClientRect();
           themeTransition(k.left + k.width / 2, k.top + k.height / 2);
           save();
@@ -11269,7 +11289,7 @@ const savedSun = () => {
         setting("cam") ? L("Turn off glass look") : L("Turn on glass look"),
         L("glass theme skin"),
         () => {
-          S.ayar.cam = !setting("cam");
+          S.settings.cam = !setting("cam");
           themeTransition();
           save();
         }
@@ -11297,7 +11317,7 @@ const savedSun = () => {
     };
     group(
       L("Apps"),
-      S.uygulamalar.map((u, i) => ({
+      S.apps.map((u, i) => ({
         p: score(u.ad),
         icon: u.simge ? `<img class="si" src="${esc(u.simge)}" alt="">` : `<i class="si" style="background:${letterColor(u.ad)};color:#fff">${esc((u.ad[0] || "?").toLocaleUpperCase(LOC))}</i>`,
         title: markMatch(u.ad, q),
@@ -11331,7 +11351,7 @@ const savedSun = () => {
     );
     group(
       L("Habits"),
-      S.aliskanlik.map((h, i) => ({
+      S.habits.map((h, i) => ({
         p: score(h.ad),
         icon: searchIcon("aliskanlik"),
         title: markMatch(h.ad, q),
@@ -11342,7 +11362,7 @@ const savedSun = () => {
     );
     group(
       L("Notes"),
-      S.notlar.map((n, k) => {
+      S.noteList.map((n, k) => {
         const nameScore = score(n.ad), textScore = fold(n.metin).includes(q) ? 1 : -1;
         return {
           p: Math.max(nameScore, textScore),
@@ -11421,7 +11441,7 @@ const savedSun = () => {
     o.fn(q);
   }
   function findInNote(k, q) {
-    if (k !== S.aktifNot) selectNote(k);
+    if (k !== S.activeNote) selectNote(k);
     const ta = $("#not"), i = fold(ta.value).indexOf(q);
     ta.focus();
     if (i >= 0) {
@@ -11480,14 +11500,14 @@ const savedSun = () => {
       const q = searchText();
       if (e.key !== "Enter" || !q || !S) return;
       const matches = [];
-      S.notlar.forEach((n, k2) => {
+      S.noteList.forEach((n, k2) => {
         const m = n.metin.toLocaleLowerCase(LOC);
         for (let i2 = m.indexOf(q); i2 >= 0; i2 = m.indexOf(q, i2 + 1)) matches.push([k2, i2]);
       });
       if (!matches.length) return;
-      const [k, i] = matches.find(([k2, i2]) => k2 > S.aktifNot || k2 === S.aktifNot && i2 >= noteSearchPos) || matches[0];
-      if (k !== S.aktifNot) {
-        S.aktifNot = k;
+      const [k, i] = matches.find(([k2, i2]) => k2 > S.activeNote || k2 === S.activeNote && i2 >= noteSearchPos) || matches[0];
+      if (k !== S.activeNote) {
+        S.activeNote = k;
         drawNotes();
         save();
       }
@@ -11521,7 +11541,7 @@ const savedSun = () => {
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(saveNow, 300);
   };
-  var setting = (k) => S?.ayar?.[k];
+  var setting = (k) => S?.settings?.[k];
   var searchText = () => $("#ara").value.trim().toLocaleLowerCase(LOC);
   var matchesSearch = (s) => {
     const q = fold(searchText());
@@ -11530,7 +11550,7 @@ const savedSun = () => {
   var DATA_VERSION = 1;
   function normal(v) {
     const o = v && typeof v === "object" && !Array.isArray(v) ? v : {}, listOrEmpty = (x) => Array.isArray(x) ? x : [], objectOrEmpty = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
-    const notes = listOrEmpty(o.notlar).filter((x) => x && typeof x === "object").map((x) => ({
+    const notes = listOrEmpty(o.noteList).filter((x) => x && typeof x === "object").map((x) => ({
       ...x,
       ad: typeof x.ad === "string" && x.ad ? x.ad : L("Note"),
       metin: typeof x.metin === "string" ? x.metin : ""
@@ -11544,29 +11564,29 @@ const savedSun = () => {
         return subs.length ? { ...r, alt: subs } : r;
       }),
       links: listOrEmpty(o.links).filter((x) => typeof x?.a === "string" && typeof x.u === "string"),
-      uygulamalar: listOrEmpty(o.uygulamalar).filter((x) => typeof x?.ad === "string" && typeof x.yol === "string"),
-      aliskanlik: listOrEmpty(o.aliskanlik).filter((x) => typeof x?.ad === "string"),
-      haberKayit: listOrEmpty(o.haberKayit).filter((x) => typeof x?.l === "string" && typeof x.b === "string"),
-      ayar: objectOrEmpty(o.ayar),
-      odak: objectOrEmpty(o.odak),
-      biten: objectOrEmpty(o.biten),
-      notlar: notes.length ? notes : [{ ad: L("Note"), metin: typeof o.notes === "string" ? o.notes : "" }]
+      apps: listOrEmpty(o.apps).filter((x) => typeof x?.ad === "string" && typeof x.yol === "string"),
+      habits: listOrEmpty(o.habits).filter((x) => typeof x?.ad === "string"),
+      savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.l === "string" && typeof x.b === "string"),
+      settings: objectOrEmpty(o.settings),
+      focusDays: objectOrEmpty(o.focusDays),
+      doneDays: objectOrEmpty(o.doneDays),
+      noteList: notes.length ? notes : [{ ad: L("Note"), metin: typeof o.notes === "string" ? o.notes : "" }]
     };
     delete n.notes;
-    const s = +o.surum || 0;
+    const s = +o.version || 0;
     if (s < 1) {
-      if (n.ayar.saat2 === void 0 && Object.keys(n.ayar).length) n.ayar.saat2 = "Europe/Warsaw";
+      if (n.settings.saat2 === void 0 && Object.keys(n.settings).length) n.settings.saat2 = "Europe/Warsaw";
     }
-    n.surum = Math.max(s, DATA_VERSION);
-    const knownCards = listOrEmpty(n.ayar.kartBilinen), newCards = ["kur", "sistem", "pano", "mail", "ekran"].filter((k) => !knownCards.includes(k));
+    n.version = Math.max(s, DATA_VERSION);
+    const knownCards = listOrEmpty(n.settings.kartBilinen), newCards = ["kur", "sistem", "pano", "mail", "ekran"].filter((k) => !knownCards.includes(k));
     if (newCards.length) {
-      n.ayar.kartKapali = [.../* @__PURE__ */ new Set([...listOrEmpty(n.ayar.kartKapali), ...newCards])];
-      n.ayar.kartBilinen = [...knownCards, ...newCards];
+      n.settings.kartKapali = [.../* @__PURE__ */ new Set([...listOrEmpty(n.settings.kartKapali), ...newCards])];
+      n.settings.kartBilinen = [...knownCards, ...newCards];
     }
-    n.aktifNot = Math.min(Math.max(0, +o.aktifNot || 0), n.notlar.length - 1);
+    n.activeNote = Math.min(Math.max(0, +o.activeNote || 0), n.noteList.length - 1);
     const oldest = dayStr(new Date(Date.now() - 90 * 864e5));
-    for (const o2 of [n.odak, n.biten]) for (const k in o2) if (k < oldest) delete o2[k];
-    n.odakLog = listOrEmpty(o.odakLog).filter((x) => x && typeof x.g === "string" && x.g >= oldest && x.dk > 0);
+    for (const o2 of [n.focusDays, n.doneDays]) for (const k in o2) if (k < oldest) delete o2[k];
+    n.focusLog = listOrEmpty(o.focusLog).filter((x) => x && typeof x.g === "string" && x.g >= oldest && x.dk > 0);
     return n;
   }
 
@@ -12200,7 +12220,7 @@ const savedSun = () => {
       if (!v || v === calendarView) return;
       calendarView = v;
       if (S) {
-        S.ayar.gorunum = v;
+        S.settings.gorunum = v;
         save();
       }
       const n = /* @__PURE__ */ new Date();
@@ -12624,7 +12644,7 @@ const savedSun = () => {
       const v = e.target.dataset.hg;
       if (v === void 0 || !S) return;
       weatherDay = null;
-      S.ayar.havaGun = !!v;
+      S.settings.havaGun = !!v;
       save();
       drawWeather();
     };
@@ -12697,7 +12717,7 @@ const savedSun = () => {
         const b = await createImageBitmap(f), k = Math.min(b.width, b.height), c = document.createElement("canvas");
         c.width = c.height = 128;
         c.getContext("2d").drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
-        S.ayar.foto = c.toDataURL("image/jpeg", 0.85);
+        S.settings.foto = c.toDataURL("image/jpeg", 0.85);
         save();
         drawProfile();
       } catch {
@@ -12705,7 +12725,7 @@ const savedSun = () => {
       }
     };
     $("#aFotoSil").onclick = () => {
-      delete S.ayar.foto;
+      delete S.settings.foto;
       save();
       drawProfile();
     };
@@ -12724,14 +12744,14 @@ const savedSun = () => {
       if (!/^\d{4,8}$/.test(v[0])) return toast(L("The PIN must be 4–8 digits"));
       if (v[0] !== v[1]) return toast(L("The PINs do not match"));
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
-      S.ayar.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
+      S.settings.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
       save();
       drawProfile();
       toast(L("PIN lock is on"));
     };
     $("#aPinSil").onclick = async () => {
       if (!await askPin(L("Remove PIN lock"))) return;
-      delete S.ayar.pin;
+      delete S.settings.pin;
       save();
       drawProfile();
       toast(L("PIN lock removed"));
@@ -12880,14 +12900,14 @@ const savedSun = () => {
         drawNews();
       }
     }
-    if (newMinute && S?.tema === "gunes" && targetTheme() !== K.dataset.palet) themeTransition();
+    if (newMinute && S?.theme === "gunes" && targetTheme() !== K.dataset.palet) themeTransition();
   }
   var setText = (selector, t) => {
     const e = $(selector);
     if (e && e.textContent !== t) e.textContent = t;
   };
   var validAlarm = (x) => x && typeof x.ad === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.s);
-  var alarms = () => (Array.isArray(S?.alarmlar) ? S.alarmlar : []).filter(validAlarm);
+  var alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(validAlarm);
   var alarmsCheckedTo = 0;
   function checkAlarms(d) {
     if (!S) return;
@@ -12928,7 +12948,7 @@ const savedSun = () => {
   function alarmWindow() {
     const l = alarms().sort((a, b) => a.s < b.s ? -1 : 1);
     const row = (a) => {
-      const i = S.alarmlar.indexOf(a);
+      const i = S.alarms.indexOf(a);
       return `<div class="ar"><span>${formatTimeStr(a.s)} · ${esc(a.ad || L("Alarm"))}<small>${a.tekrar ? L("every day") : L("once")}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.acik !== false}" aria-label="${formatTimeStr(a.s)} ${esc(a.ad || L("Alarm"))}"></button><button class="btn k" data-ad="${i}">${L("Edit")}</button><button class="btn k tehb" data-as="${i}">${L("Delete")}</button></div></div>`;
     };
     const d = openWindow(
@@ -12938,24 +12958,24 @@ const savedSun = () => {
       const b = e.target.closest("[data-aa],[data-ad],[data-as],[data-ae]");
       if (!b) return;
       if (b.dataset.aa !== void 0) {
-        const a = S.alarmlar[+b.dataset.aa];
+        const a = S.alarms[+b.dataset.aa];
         a.acik = a.acik === false;
         save();
         drawAlarmInfo();
         return alarmWindow();
       }
       if (b.dataset.as !== void 0) {
-        const [x2] = S.alarmlar.splice(+b.dataset.as, 1);
+        const [x2] = S.alarms.splice(+b.dataset.as, 1);
         save();
         drawAlarmInfo();
         alarmWindow();
         return toast(L("Alarm deleted"), L("Undo"), () => {
-          S.alarmlar.push(x2);
+          S.alarms.push(x2);
           save();
           drawAlarmInfo();
         });
       }
-      const x = b.dataset.ad !== void 0 ? S.alarmlar[+b.dataset.ad] : null;
+      const x = b.dataset.ad !== void 0 ? S.alarms[+b.dataset.ad] : null;
       const v = await askForm(x ? L("Edit alarm") : L("Add alarm"), [
         { label: L("Time"), type: "time", v: x?.s || "", required: 1 },
         { label: L("Name"), v: x?.ad || "", hint: L("e.g. Wake up") },
@@ -12967,8 +12987,8 @@ const savedSun = () => {
       ]);
       if (v && validAlarm({ ad: "", s: v[0] })) {
         const y = { s: v[0], ad: String(v[1] || "").slice(0, 60), tekrar: v[2] === "her", acik: true };
-        if (!Array.isArray(S.alarmlar)) S.alarmlar = [];
-        x ? Object.assign(x, y) : S.alarmlar.push(y);
+        if (!Array.isArray(S.alarms)) S.alarms = [];
+        x ? Object.assign(x, y) : S.alarms.push(y);
         save();
         drawAlarmInfo();
       }
@@ -13059,7 +13079,7 @@ const savedSun = () => {
   };
   function clockMenu(x, y) {
     const m = CLOCK_MODELS[setting("saatModel")] ? setting("saatModel") : "sade", pick = (k, v) => () => {
-      S.ayar[k] = v;
+      S.settings[k] = v;
       drawDial();
       tick();
       save();
@@ -13096,7 +13116,7 @@ const savedSun = () => {
     ]);
   }
   var validCountdown = (x) => x && typeof x.ad === "string" && /^\d{4}-\d\d-\d\d$/.test(x.t);
-  var sortedCountdowns = () => (Array.isArray(S?.sayimlar) ? S.sayimlar : []).filter(validCountdown).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+  var sortedCountdowns = () => (Array.isArray(S?.countdowns) ? S.countdowns : []).filter(validCountdown).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
   var countdownText = (t, today) => {
     const f = Math.round(
       (/* @__PURE__ */ new Date(t + "T00:00") - /* @__PURE__ */ new Date(today + "T00:00")) / 864e5
@@ -13107,7 +13127,7 @@ const savedSun = () => {
     const today = dayStr(/* @__PURE__ */ new Date()), l = sortedCountdowns(), longDay = (t) => (/* @__PURE__ */ new Date(t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
     const row = (x, i) => `<div class="ar"${x.t < today ? ' style="opacity:.55"' : ""}><span>${esc(x.ad)}<small>${longDay(x.t)}${i < 0 ? L(" · from calendar") : ""}</small></span><div class="grp"><b>${countdownText(x.t, today)}</b>` + (i < 0 ? "" : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k tehb" data-ss="')}${i}${L('">Delete</button>')}`) + "</div></div>";
     const sorted = [
-      ...l.map((x) => [x, S.sayimlar.indexOf(x)]),
+      ...l.map((x) => [x, S.countdowns.indexOf(x)]),
       ...calendarCountdowns.map((x) => [x, -1])
     ].sort(
       (a, b) => (a[0].t < today) - (b[0].t < today) || (a[0].t < today ? a[0].t < b[0].t ? 1 : -1 : a[0].t < b[0].t ? -1 : 1)
@@ -13119,27 +13139,27 @@ const savedSun = () => {
       const b = e.target.closest("[data-sd],[data-ss],[data-se]");
       if (!b) return;
       if (b.dataset.ss !== void 0) {
-        const [x2] = S.sayimlar.splice(+b.dataset.ss, 1);
+        const [x2] = S.countdowns.splice(+b.dataset.ss, 1);
         save();
         setTopbarLast("");
         drawTopbar();
         countdownWindow();
         return toast(L("Countdown deleted"), L("Undo"), () => {
-          S.sayimlar.push(x2);
+          S.countdowns.push(x2);
           save();
           setTopbarLast("");
           drawTopbar();
         });
       }
-      const x = b.dataset.sd !== void 0 ? S.sayimlar[+b.dataset.sd] : null;
+      const x = b.dataset.sd !== void 0 ? S.countdowns[+b.dataset.sd] : null;
       const v = await askForm(x ? L("Edit countdown") : L("Add countdown"), [
         { label: L("Name"), v: x?.ad || "", required: 1 },
         { label: L("Date"), type: "date", v: x?.t || "", required: 1 }
       ]);
       if (v && v[0] && validCountdown({ ad: v[0], t: v[1] })) {
         const y = { ad: v[0].slice(0, 60), t: v[1] };
-        if (!Array.isArray(S.sayimlar)) S.sayimlar = [];
-        x ? Object.assign(x, y) : S.sayimlar.push(y);
+        if (!Array.isArray(S.countdowns)) S.countdowns = [];
+        x ? Object.assign(x, y) : S.countdowns.push(y);
         save();
         setTopbarLast("");
         drawTopbar();
@@ -13511,12 +13531,12 @@ const savedSun = () => {
               setting("haberGizli")?.length ? [
                 L("Show hidden sources (") + setting("haberGizli").length + ")",
                 () => {
-                  delete S.ayar.haberGizli;
+                  delete S.settings.haberGizli;
                   save();
                   drawNews();
                 }
               ] : 0,
-              [L("Saved for later") + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : "…"), savedNewsWindow],
+              [L("Saved for later") + (S.savedNews?.length ? ` (${S.savedNews.length})…` : "…"), savedNewsWindow],
               [L("Mark all as read"), markAllRead]
             ] : [],
             ...k2 === "ekran" ? [

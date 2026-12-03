@@ -13,7 +13,7 @@ esit(
   ],
   [false, '18:05', 1, 'Pzt', false, 'tr.turkish#holiday@group.v.calendar.google.com'],
 );
-R.S.ayar.saatBicim = 'h12';
+R.S.settings.saatBicim = 'h12';
 esit('12 h in Turkish', R.formatTime(new Date(2026, 10, 4, 18, 5)), '6:05 ÖS');
 
 // Bundle news times are UTC without a zone: they get a Z so "… ago" is right

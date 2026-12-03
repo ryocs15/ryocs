@@ -90,7 +90,7 @@ export function clipboardMenu(x: number, y: number, m: string) {
     [
       L('Add to note'),
       () => {
-        const n = S.notlar[S.aktifNot];
+        const n = S.noteList[S.activeNote];
         n.metin += (n.metin && !n.metin.endsWith('\n') ? '\n' : '') + m;
         n.t = Date.now();
         drawNotes();

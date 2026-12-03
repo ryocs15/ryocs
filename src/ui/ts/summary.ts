@@ -40,21 +40,20 @@ export async function loadWeek(start: Date | number | string, n: number) {
       g.reduce((t, k) => t + (+(o?.[k] as number) || 0), 0),
     r: WeekData = {};
   if (cardOpen('odak')) {
-    const log = S.odakLog || [],
+    const log = S.focusLog || [],
       min = (g: string[]) => log.filter((x) => g.includes(x.g)).reduce((t, x) => t + x.dk, 0),
       byTopic: Record<string, number> = {};
     for (const x of log) if (thisWeek.includes(x.g) && x.ne) byTopic[x.ne] = (byTopic[x.ne] || 0) + x.dk;
     r.focus = {
-      n: sumOf(S.odak, thisWeek),
-      n0: sumOf(S.odak, lastWeek),
+      n: sumOf(S.focusDays, thisWeek),
+      n0: sumOf(S.focusDays, lastWeek),
       dk: min(thisWeek),
       top: Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0],
     };
   }
   if (cardOpen('gorevler')) {
-    r.tasks = { n: sumOf(S.biten, thisWeek), n0: sumOf(S.biten, lastWeek) };
-    if (S.aliskanlik.length)
-      r.habits = S.aliskanlik.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
+    r.tasks = { n: sumOf(S.doneDays, thisWeek), n0: sumOf(S.doneDays, lastWeek) };
+    if (S.habits.length) r.habits = S.habits.map((h) => ({ name: h.ad, n: thisWeek.filter((g) => h.g?.[g]).length }));
   }
   if (cardOpen('ekran')) {
     const v = await api('/api/screentime', {}),
@@ -139,7 +138,8 @@ export async function showWeek(start?: Date, full = false) {
 export function showSummary() {
   const n = new Date(),
     g = dayStr(n);
-  if (!S || setting('ozet') === false || S.ozet === g || n.getHours() < 5 || !weatherTried || !calendarTried) return;
+  if (!S || setting('ozet') === false || S.summaryDay === g || n.getHours() < 5 || !weatherTried || !calendarTried)
+    return;
   const dueTasks = S.todos.filter((t) => !t.d && t.due && t.due.slice(0, 10) <= g),
     lateCount = dueTasks.filter((t) => new Date(t.due!) < n).length,
     p: string[] = [],
@@ -193,6 +193,6 @@ export function showSummary() {
     p.join(' · '),
     sentence && sentence[0].toLocaleUpperCase(LOC) + sentence.slice(1) + '.',
   );
-  S.ozet = g;
+  S.summaryDay = g;
   save();
 }

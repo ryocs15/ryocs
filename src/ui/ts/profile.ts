@@ -78,7 +78,7 @@ export function initProfile() {
         c = document.createElement('canvas');
       c.width = c.height = 128; // crop square, scale to 128 px: keep data.json small
       c.getContext('2d')!.drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, 128, 128);
-      S.ayar.foto = c.toDataURL('image/jpeg', 0.85);
+      S.settings.foto = c.toDataURL('image/jpeg', 0.85);
       save();
       drawProfile();
     } catch {
@@ -86,7 +86,7 @@ export function initProfile() {
     }
   };
   $('#aFotoSil').onclick = () => {
-    delete S.ayar.foto;
+    delete S.settings.foto;
     save();
     drawProfile();
   };
@@ -105,14 +105,14 @@ export function initProfile() {
     if (!/^\d{4,8}$/.test(v[0])) return toast(L('The PIN must be 4–8 digits'));
     if (v[0] !== v[1]) return toast(L('The PINs do not match'));
     const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    S.ayar.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
+    S.settings.pin = { tuz: salt, oz: await pinHash(v[0], salt) };
     save();
     drawProfile();
     toast(L('PIN lock is on'));
   };
   $('#aPinSil').onclick = async () => {
     if (!(await askPin(L('Remove PIN lock')))) return;
-    delete S.ayar.pin;
+    delete S.settings.pin;
     save();
     drawProfile();
     toast(L('PIN lock removed'));

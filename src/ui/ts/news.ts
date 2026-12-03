@@ -262,11 +262,11 @@ export function drawNews() {
     ]),
   );
 }
-// Saved for later: S.haberKayit = [{b,l,k,t}] (newest first, at most 50); read from the card's menu
-export const isSaved = (x: { l: string }) => (S.haberKayit || []).some((y) => y.l === x.l);
+// Saved for later: S.savedNews = [{b,l,k,t}] (newest first, at most 50); read from the card's menu
+export const isSaved = (x: { l: string }) => (S.savedNews || []).some((y) => y.l === x.l);
 export function newsMenu(x: number, y: number, h: News) {
   const ok = /^https?:\/\//i.test(h.l);
-  if (!ok && !h.k && !S.haberKayit?.length) return; // nothing to offer: no empty menu
+  if (!ok && !h.k && !S.savedNews?.length) return; // nothing to offer: no empty menu
   showMenu(
     x,
     y,
@@ -276,9 +276,9 @@ export function newsMenu(x: number, y: number, h: News) {
           ? [
               isSaved(h) ? L('Remove from saved') : L('Save for later'),
               () => {
-                S.haberKayit = isSaved(h)
-                  ? S.haberKayit.filter((y) => y.l !== h.l)
-                  : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...(S.haberKayit || [])].slice(0, 50);
+                S.savedNews = isSaved(h)
+                  ? S.savedNews.filter((y) => y.l !== h.l)
+                  : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...(S.savedNews || [])].slice(0, 50);
                 save();
                 toast(isSaved(h) ? L('Saved for later@done') : L('Removed from saved'));
               },
@@ -297,8 +297,8 @@ export function newsMenu(x: number, y: number, h: News) {
         ...sourceItems(h),
         h.k ? null : 0,
         h.k ? [h.k + L(' – hide its news'), () => hideSource(h.k)] : 0,
-        S.haberKayit?.length ? null : 0,
-        S.haberKayit?.length ? [L('Saved for later') + ` (${S.haberKayit.length})…`, savedNewsWindow] : 0,
+        S.savedNews?.length ? null : 0,
+        S.savedNews?.length ? [L('Saved for later') + ` (${S.savedNews.length})…`, savedNewsWindow] : 0,
         null,
         cardSubmenu('haber'),
       ] as MenuEntry[]
@@ -314,7 +314,7 @@ export function sourceItems(h: News): MenuEntry[] {
     : menuGroup(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
 }
 export function savedNewsWindow() {
-  const l = S.haberKayit || [];
+  const l = S.savedNews || [];
   const d = openWindow(
     `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       (l
@@ -334,7 +334,7 @@ export function savedNewsWindow() {
       return;
     }
     if (s !== undefined) {
-      S.haberKayit = l.filter((_, i) => i !== +s);
+      S.savedNews = l.filter((_, i) => i !== +s);
       save();
       savedNewsWindow();
     }
@@ -361,11 +361,11 @@ export function hideSource(k: string) {
   );
 }
 export function confirmHideSource(k: string) {
-  S.ayar.haberGizli = [...new Set([...(setting('haberGizli') || []), k])];
+  S.settings.haberGizli = [...new Set([...(setting('haberGizli') || []), k])];
   save();
   drawNews();
   toast(k + L(' news hidden'), L('Undo'), () => {
-    S.ayar.haberGizli = (setting('haberGizli') || []).filter((x) => x !== k);
+    S.settings.haberGizli = (setting('haberGizli') || []).filter((x) => x !== k);
     save();
     drawNews();
   });
@@ -389,7 +389,7 @@ export function initNews() {
   $('#hKat').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (!v || !S || v === newsCategory()) return;
-    S.ayar.haberKat = v;
+    S.settings.haberKat = v;
     save();
     $('#haberler').scrollTop = 0;
     loadNews();

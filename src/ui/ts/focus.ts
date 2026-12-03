@@ -34,7 +34,7 @@ export const roundSeconds = () =>
 // the next round after the current one ends or is skipped; a finished work round counts toward the long break
 export function nextRound(counted: boolean): FocusRound {
   if (focusRound.mod === 'mola') return { mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 };
-  const n = S?.odak[dayStr(new Date())] || 0,
+  const n = S?.focusDays[dayStr(new Date())] || 0,
     isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
   return isLong
     ? { mod: 'mola', uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 }
@@ -66,8 +66,8 @@ export function drawFocus() {
     if (!focusRound.kalan && S) {
       if (focusRound.mod === 'calisma') {
         const g = dayStr(new Date(focusRound.bitis));
-        S.odak[g] = (S.odak[g] || 0) + 1;
-        (S.odakLog ??= []).push(
+        S.focusDays[g] = (S.focusDays[g] || 0) + 1;
+        (S.focusLog ??= []).push(
           setting('odakNe')
             ? { g, dk: focusMinutes('calisma'), ne: setting('odakNe') }
             : { g, dk: focusMinutes('calisma') },
@@ -125,7 +125,7 @@ export function drawFocusStats() {
   const g = [...Array(7)].map((_, k): [Date, number] => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, S.odak[dayStr(d)] || 0];
+      return [d, S.focusDays[dayStr(d)] || 0];
     }),
     max = Math.max(4, ...g.map((x) => x[1]));
   $('#odakIst').innerHTML =
@@ -139,14 +139,14 @@ export function drawFocusStats() {
     goal = setting('hedef') || 4;
   let streak = 0;
   for (let d = new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
-    if (S.odak[dayStr(d)]) streak++;
+    if (S.focusDays[dayStr(d)]) streak++;
     else if (k) break;
   }
   setHtml(
     '#odakEk',
     `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayRounds * focusMinutes('calisma')}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
       `<div class="cizgi"><i style="width:${Math.min(100, (todayRounds / goal) * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? ' ✓' : ''}</span></div></div>` +
-      `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.odak, L('rounds'))}</div>` +
+      `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.focusDays, L('rounds'))}</div>` +
       drawFocusTopics(),
   );
 }
@@ -154,7 +154,7 @@ export function drawFocusStats() {
 export function drawFocusTopics() {
   const start = dayStr(new Date(Date.now() - 6 * 864e5)),
     t: Record<string, number> = {};
-  for (const x of S.odakLog || [])
+  for (const x of S.focusLog || [])
     if (x.g >= start) {
       const k = x.ne || L('No note');
       t[k] = (t[k] || 0) + x.dk;
@@ -384,8 +384,8 @@ export function initFocus() {
       L('Shows on the card and in the notification when a round ends. Leave it empty to remove it.'),
     );
     if (!v) return;
-    if (v[0]) S.ayar.odakNe = v[0].slice(0, 60);
-    else delete S.ayar.odakNe;
+    if (v[0]) S.settings.odakNe = v[0].slice(0, 60);
+    else delete S.settings.odakNe;
     save();
     drawFocusNote();
   };
