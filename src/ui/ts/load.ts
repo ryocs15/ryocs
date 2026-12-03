@@ -117,9 +117,9 @@ export function showTour() {
       L('Connect Google Calendar, Gmail and Spotify in Settings → Accounts.'),
     ]
       .map((t) => `<li>${t}</li>`)
-      .join('')}</ul><div class="db"><button class="btn primary" data-kapat>${L('Got it')}</button></div></div>`,
+      .join('')}</ul><div class="db"><button class="btn primary" data-close>${L('Got it')}</button></div></div>`,
   );
-  $('#ask [data-kapat]')!.focus();
+  $('#ask [data-close]')!.focus();
 }
 export async function askName() {
   const v = await askForm(

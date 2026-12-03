@@ -8,7 +8,7 @@ delete R.S.settings.cardMinHeights;
 R.sizeCards();
 dogru(
   'default: something fills the space',
-  [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('grow')),
+  [...document.querySelectorAll('main [data-card]')].some((e) => e.classList.contains('grow')),
 );
 R.openSettings();
 await bek(80);
@@ -19,9 +19,9 @@ dogru('switch shows it', q('#setCardHeight [data-v="content"]').getAttribute('ar
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit(
   'no open card grows',
-  [...document.querySelectorAll('main [data-kart]')]
+  [...document.querySelectorAll('main [data-card]')]
     .filter((e) => !e.hidden && (e.classList.contains('grow') || e.style.flexGrow))
-    .map((e) => e.dataset.kart),
+    .map((e) => e.dataset.card),
   [],
 );
 dogru(
@@ -40,13 +40,13 @@ R.newsByCategory[R.newsCategory()] = [...Array(30)].map((_, i) => ({
 }));
 R.drawNews();
 await bek(80);
-const h = q('[data-kart=haber]').getBoundingClientRect().height;
+const h = q('[data-card=haber]').getBoundingClientRect().height;
 dogru('list card capped at 50vh', h <= innerHeight / 2 + 1 && h > 100);
 // a size set by hand stays
 R.S.settings.cardMinHeights = { odak: 420 };
 R.sizeCards();
 await bek(30);
-dogru('kartMin kept', q('[data-kart=odak]').getBoundingClientRect().height >= 419);
+dogru('kartMin kept', q('[data-card=odak]').getBoundingClientRect().height >= 419);
 // back to filling
 delete R.S.settings.cardMinHeights;
 R.openSettings();
@@ -54,8 +54,8 @@ await bek(80);
 q('#setCardHeight [data-v=""]').click();
 await bek(80);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-esit('default again', [R.S.settings.cardHeight, R.K.dataset.kartYuk], [undefined, '']);
+esit('default again', [R.S.settings.cardHeight, R.K.dataset.cardHeight], [undefined, '']);
 dogru(
   'fills again',
-  [...document.querySelectorAll('main [data-kart]')].some((e) => e.classList.contains('grow')),
+  [...document.querySelectorAll('main [data-card]')].some((e) => e.classList.contains('grow')),
 );

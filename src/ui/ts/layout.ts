@@ -14,7 +14,7 @@ export const DEFAULT_LAYOUT: Record<string, string[]> = {
 export const GROWING = new Set(['takvim', 'gorevler', 'notlar', 'spotify', 'odak', 'haber', 'pano', 'mail']); // cards whose content scrolls or is centred
 export const WIDE = new Set(['uygulamalar', 'takvim']); // a row of its own in the middle
 export const cardName = (el: HTMLElement): string =>
-  (el.classList.contains('dragged') || el.hidden ? undefined : el.dataset.kart || el.dataset.yer) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
+  (el.classList.contains('dragged') || el.hidden ? undefined : el.dataset.card || el.dataset.place) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)
 export function getLayout() {
   const y = setting('layout') as Record<string, unknown> | undefined,
     seen = new Set<string>(),
@@ -31,7 +31,7 @@ export function getLayout() {
 }
 export function applyLayout() {
   const y = getLayout();
-  for (const k in y) for (const id of y[k]) $(COLUMNS[k])!.append($(`[data-kart="${id}"]`)!);
+  for (const k in y) for (const id of y[k]) $(COLUMNS[k])!.append($(`[data-card="${id}"]`)!);
   sizeCards();
 }
 // Card size: S.settings.cardWeights[card] is the share weight of a growing card (a ratio, not pixels; missing → 1, so old saves look the same),
@@ -55,7 +55,7 @@ export function applyColumns() {
       : '';
 }
 export function changeCardSize(k: string, factor: number) {
-  const el = $(`[data-kart="${k}"]`)!,
+  const el = $(`[data-card="${k}"]`)!,
     old = [setting('cardWeights')?.[k] ?? null, setting('cardMinHeights')?.[k] ?? null],
     h0 = el.getBoundingClientRect().height;
   withSlide(() => {
@@ -211,7 +211,7 @@ type SizeCardsEx = typeof sizeCards & { pairs?: HTMLElement[][]; narrow?: boolea
 export function sizeCards() {
   // "Fit content" (S.settings.cardHeight='content'): no card stretches into free space; it stays at the bottom of the column. Sizes set by hand (cardMinHeights) still count.
   const byContent = setting('cardHeight') === 'content';
-  K.dataset.kartYuk = byContent ? 'content' : '';
+  K.dataset.cardHeight = byContent ? 'content' : '';
   for (const k of ['left', 'right']) {
     const l = ([...$(COLUMNS[k])!.children] as HTMLElement[]).filter(cardName),
       anyGrowing = l.some((e) => isGrowing(cardName(e)));
@@ -221,8 +221,8 @@ export function sizeCards() {
       e.style.flexGrow = b ? (sizeWeight(cardName(e)) as unknown as string) : '';
     });
   }
-  for (const e of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
-    const v = setting('cardMinHeights')?.[e.dataset.kart!];
+  for (const e of document.querySelectorAll<HTMLElement>('main [data-card]')) {
+    const v = setting('cardMinHeights')?.[e.dataset.card!];
     e.style.minHeight = validMin(v) ? v + 'px' : '';
   }
   const o = $(COLUMNS.middle)!,
@@ -373,7 +373,7 @@ export function initLayout() {
   // Keyboard: Alt+Shift+↑/↓ makes the focused card taller/shorter, Alt+Shift+←/→ the side column narrower/wider (same settings as dragging)
   addEventListener('keydown', (e) => {
     if (!S || !e.altKey || !e.shiftKey || e.ctrlKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
-    const el = document.activeElement?.closest?.('main [data-kart]') as HTMLElement | null | undefined;
+    const el = document.activeElement?.closest?.('main [data-card]') as HTMLElement | null | undefined;
     if (!el) return;
     e.preventDefault();
     const k = cardName(el),
@@ -397,5 +397,5 @@ export function initLayout() {
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sizeDrag) endSizeDrag(true);
   });
-  document.querySelectorAll('main [data-kart]').forEach((k) => extraObserver.observe(k));
+  document.querySelectorAll('main [data-card]').forEach((k) => extraObserver.observe(k));
 }

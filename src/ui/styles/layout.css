@@ -41,7 +41,7 @@ main {
   min-width: 0;
   grid-column: span 50;
 }
-.middle > [data-kart] {
+.middle > [data-card] {
   min-height: auto;
 }
 .middle > .whole {
@@ -56,24 +56,24 @@ main {
   flex: 1 1 0;
   min-height: auto;
 } /* at least as tall as its content (the calendar is not squeezed); if it does not fit, the column scrolls */
-:where(main) [data-kart] {
+:where(main) [data-card] {
   display: flex;
   flex-direction: column;
 }
 /* "Fit content": cards keep their content height; list cards up to half the window, then they scroll inside; a short card next to a
    tall one in the middle does not stretch. The lists drop contain:size so their content gives the card its height. */
-:root[data-kart-yuk='content'] .middle > [data-kart] {
+:root[data-card-height='content'] .middle > [data-card] {
   align-self: start;
 }
-:root[data-kart-yuk='content']
+:root[data-card-height='content']
   main
-  :is([data-kart='haber'], [data-kart='pano'], [data-kart='mail'], [data-kart='gorevler'], [data-kart='notlar']) {
+  :is([data-card='haber'], [data-card='pano'], [data-card='mail'], [data-card='gorevler'], [data-card='notlar']) {
   max-height: 50vh;
 }
-:root[data-kart-yuk='content'] :is(#newsList, #clips, #mail) {
+:root[data-card-height='content'] :is(#newsList, #clips, #mail) {
   contain: none;
 }
-:root[data-kart-yuk='content'] #note {
+:root[data-card-height='content'] #note {
   min-height: 12em;
 }
 /* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; fitExtra hides a block that does not fit */

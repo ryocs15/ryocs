@@ -176,7 +176,7 @@ q('#setWeatherAlert').click();
 q('#setQuiet').click();
 esit('and back', [R.setting('weatherAlert'), R.setting('doNotDisturb')], [true, true]);
 dogru('PIN and encryption under privacy', q('#setPin').closest('.settingsPart').dataset.b === 'gizlilik');
-q('#settings [data-kapat]').click();
+q('#settings [data-close]').click();
 await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing
 R.S.settings.background = '';

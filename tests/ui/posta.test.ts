@@ -96,7 +96,7 @@ esit('action carries the account', islem.at(-1), { id: 'b', action: 'read', acco
 esit('its count went down', [q('#mailCount').textContent, cipler()[2]], ['', 'is']);
 // a disconnected account: reconnect offered
 q('#mail [data-mh="eski@gmail.com"]').click();
-dogru('reconnect offered', q('#mail').textContent.includes('bağlantısı koptu') && !!q('#mail [data-mbagla]'));
+dogru('reconnect offered', q('#mail').textContent.includes('bağlantısı koptu') && !!q('#mail [data-mail-connect]'));
 q('#mail [data-mh=""]').click();
 esit('back to all', R.S.settings.mailAccount, undefined);
 // new mail notification names the account
@@ -220,7 +220,7 @@ ayar.data.mail_accounts.push({ email: 'yeni@outlook.com', type: 'microsoft', sta
 await bek(1700);
 dogru('the new one is', q('#ask').textContent.includes('yeni@outlook.com eklendi'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-dogru('card is called Mail', q('[data-kart=mail] h2').textContent.startsWith('Mail'));
+dogru('card is called Mail', q('[data-card=mail] h2').textContent.startsWith('Mail'));
 // one account only (older answer without "accounts"): no chips, as before
 cevap = {
   status: 'ok',

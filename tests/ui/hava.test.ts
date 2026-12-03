@@ -338,8 +338,8 @@ esit(
   R.set({ themeTransition: () => n++ });
   R.S.theme = 'sun';
   const hedef = R.targetTheme(),
-    p0 = R.K.dataset.palet;
-  R.K.dataset.palet = hedef + 'x';
+    p0 = R.K.dataset.palette;
+  R.K.dataset.palette = hedef + 'x';
   R.set({ lastMinute: Math.floor(Date.now() / 6e4) - 1 });
   R.tick();
   esit('sun theme: switched on a new minute', n, 1);
@@ -347,7 +347,7 @@ esit(
   esit('sun theme: once a minute', n, 1);
   R.set({ themeTransition: tg });
   R.S.theme = t0;
-  R.K.dataset.palet = p0;
+  R.K.dataset.palette = p0;
 }
 
 // while locked the city question waits for the PIN (it would open on top of the lock screen)

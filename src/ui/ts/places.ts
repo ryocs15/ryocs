@@ -118,7 +118,7 @@ export async function pickFromLists() {
       ]
         .map(([n, name]) => `<label>${name}<select class="in" name="${n}"></select></label>`)
         .join('') +
-      `<div class="db"><button class="btn" type="button" data-kapat>${L('Cancel')}</button><button class="btn primary">${L('Choose')}</button></div></form>`,
+      `<div class="db"><button class="btn" type="button" data-close>${L('Cancel')}</button><button class="btn primary">${L('Choose')}</button></div></form>`,
     false,
     $('#ask2'),
   );
@@ -130,7 +130,7 @@ export async function pickFromLists() {
         (blank ? `<option value="">${blank}</option>` : '') +
         l
           .map(
-            (y: GeoItem) => `<option value="${esc(y.id ?? y.code)}" data-kod="${esc(y.code)}">${esc(y.name)}</option>`,
+            (y: GeoItem) => `<option value="${esc(y.id ?? y.code)}" data-code="${esc(y.code)}">${esc(y.name)}</option>`,
           )
           .join('');
     };
@@ -141,7 +141,7 @@ export async function pickFromLists() {
     districtReq = 0; // only the newest list of each kind is drawn (a slow answer for an earlier choice is dropped)
   const loadDistricts = async () => {
     const k = ++districtReq,
-      code = provinceSel.selectedOptions[0]?.dataset.kod,
+      code = provinceSel.selectedOptions[0]?.dataset.code,
       r = code
         ? await api(`/api/places?country=${encodeURIComponent(countrySel.value)}&province=${encodeURIComponent(code)}`)
         : { data: [] };

@@ -20,7 +20,7 @@ dogru(
 // empty space of a card
 const bos = (k: any) => {
   document
-    .querySelector(`main [data-kart=${k}]`)
+    .querySelector(`main [data-card=${k}]`)
     .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5, clientY: 5 }));
   return R.lastMenu();
 };

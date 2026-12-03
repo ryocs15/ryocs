@@ -142,8 +142,8 @@ R.drawRates();
 dogru('retry on rates error', R.$('#rates button[onclick="refreshAll()"]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)
 {
-  const el = [...document.querySelectorAll('main [data-kart] button')].find((b) => b.offsetParent && !b.disabled);
-  const k = R.cardName(el.closest('[data-kart]'));
+  const el = [...document.querySelectorAll('main [data-card] button')].find((b) => b.offsetParent && !b.disabled);
+  const k = R.cardName(el.closest('[data-card]'));
   el.focus();
   dogru('focused', document.activeElement === el);
   const once = R.sizeWeight(k);

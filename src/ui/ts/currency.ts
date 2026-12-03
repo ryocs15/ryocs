@@ -337,12 +337,12 @@ export function drawConverter() {
     // rebuilt only when the codes or the direction change: typing keeps its focus
     const n = el.querySelector('input')?.value || '100',
       selected = el.querySelector('select')?.value,
-      focused = document.activeElement?.closest?.('#rateConvert [data-yon]');
+      focused = document.activeElement?.closest?.('#rateConvert [data-swap]');
     el.dataset.i = signature;
     const s = `<select class="in" aria-label="${L('Currency')}">${codes.map((c) => `<option${c === selected ? ' selected' : ''}>${c}</option>`).join('')}</select>`,
       b = `<span>${B}</span>`;
-    el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n)}" aria-label="${L('Amount')}">${convertDirection ? b : s}<button class="mb" data-yon title="${L('Swap direction')}" aria-label="${L('Swap direction')}">⇄</button><b></b>${convertDirection ? s : b}`;
-    if (focused) el.querySelector<HTMLElement>('[data-yon]')!.focus();
+    el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n)}" aria-label="${L('Amount')}">${convertDirection ? b : s}<button class="mb" data-swap title="${L('Swap direction')}" aria-label="${L('Swap direction')}">⇄</button><b></b>${convertDirection ? s : b}`;
+    if (focused) el.querySelector<HTMLElement>('[data-swap]')!.focus();
   }
   const c = el.querySelector('select')!.value,
     n = +el.querySelector('input')!.value.replace(/\s/g, '').replace(',', '.'),
@@ -375,7 +375,7 @@ export function initCurrency() {
     if (S.settings.converterOpen) $('#rateConvert input')?.focus();
   };
   $('#rateConvert').onclick = (e) => {
-    if ((e.target as Element).closest<HTMLElement>('[data-yon]')) {
+    if ((e.target as Element).closest<HTMLElement>('[data-swap]')) {
       convertDirection ^= 1;
       drawConverter();
     }

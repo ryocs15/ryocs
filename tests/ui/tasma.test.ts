@@ -20,7 +20,7 @@ const bak = (yer: any, kok: any) => {
     const pr = e.parentElement.getBoundingClientRect(),
       er = e.getBoundingClientRect();
     if (er.right > pr.right + 2) bulunan.add(`${yer}: "${t}" sticks out of its box`); // "Umiarkowana" ran out of its weather tile
-    const c = e.closest('dialog[open],.kart,[data-kart]');
+    const c = e.closest('dialog[open],.kart,[data-card]');
     if (!c) continue;
     const r = e.getBoundingClientRect(),
       cr = c.getBoundingClientRect();
@@ -42,7 +42,7 @@ await bek(800);
   const g = document.createElement('div');
   g.className = 'wxDetails';
   g.style.width = '260px';
-  document.querySelector('[data-kart=hava]').append(g);
+  document.querySelector('[data-card=hava]').append(g);
   for (const v of [10, 30, 50, 70, 90, 120]) {
     g.innerHTML = R.airQuality({ european_aqi: v, pm2_5: 5 });
     bak('air quality ' + v, g);

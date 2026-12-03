@@ -80,7 +80,7 @@ esit(
   [secenek('i'), q('#ask2 [name=c]').closest('label').hidden],
   [['Bayern'], true],
 );
-q('#ask2 [data-kapat]').click();
+q('#ask2 [data-close]').click();
 await p;
 esit(
   'picker: cancel saves nothing, country remembered',
@@ -117,8 +117,8 @@ esit('extra cities: up to 4', R.S.settings.cities.length, 4);
 R.S.settings.cities = [];
 R.cardSettings('hava');
 await bek(300);
-dogru('card settings: list buttons', !!q('#ask [data-liste="city"]') && !!q('#ask [data-liste="cities"]'));
-q('#ask [data-liste="cities"]').click();
+dogru('card settings: list buttons', !!q('#ask [data-list="city"]') && !!q('#ask [data-list="cities"]'));
+q('#ask [data-list="cities"]').click();
 await bek(300);
 sec('i', '304183');
 await bek(200);
@@ -138,7 +138,7 @@ esit(
   const once = q('#ask2').innerHTML;
   const r = await Promise.race([R.pickPlace(false).then(() => 'bitti'), bek(300).then(() => 'bekliyor')]);
   esit('picker: an open question is not replaced', [r, q('#ask2').innerHTML === once], ['bitti', true]);
-  q('#ask2 [data-kapat]')?.click();
+  q('#ask2 [data-close]')?.click();
   await y;
 }
 
@@ -156,7 +156,7 @@ esit(
   sec('i', '304183');
   await bek(500);
   esit('picker: country and provinces match', [q('#ask2 [name=u]').value, secenek('i')], ['DE', ['Bayern']]);
-  q('#ask2 [data-kapat]').click();
+  q('#ask2 [data-close]').click();
   await p;
   (window as any).fetch = f1;
 }

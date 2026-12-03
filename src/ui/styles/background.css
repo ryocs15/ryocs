@@ -46,7 +46,7 @@
   --sparkle: rgb(235 240 255/0.7);
 }
 /* cards were transparent in the neumorphic theme: the pattern must not pass under the text, it shows only between cards */
-:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-arka='none']) :is(.card, nav) {
+:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-background='none']) :is(.card, nav) {
   background: var(--bg);
 }
 #backdrop i {
@@ -63,19 +63,19 @@
   animation-play-state: paused !important;
 }
 /* Light: two layers of blobs drift at different speeds */
-:root[data-arka='light'] #backdrop i:nth-child(-n + 2) {
+:root[data-background='light'] #backdrop i:nth-child(-n + 2) {
   display: block;
   inset: -20%;
   --an: light;
   --t: 22s;
 }
-:root[data-arka='light'] #backdrop i:nth-child(1) {
+:root[data-background='light'] #backdrop i:nth-child(1) {
   background:
     radial-gradient(38% 46% at 10% 14%, var(--c1), transparent 70%),
     radial-gradient(44% 50% at 78% 92%, var(--c3), transparent 70%),
     radial-gradient(30% 34% at 52% 48%, var(--c5), transparent 70%);
 }
-:root[data-arka='light'] #backdrop i:nth-child(2) {
+:root[data-background='light'] #backdrop i:nth-child(2) {
   --t: 16s;
   background:
     radial-gradient(34% 44% at 90% 10%, var(--c2), transparent 70%),
@@ -129,7 +129,7 @@
   --t: 23s;
   --g: -19s;
 }
-:root:is([data-arka='bubbles'], [data-arka='geometry'], [data-arka='bokeh']) #backdrop i {
+:root:is([data-background='bubbles'], [data-background='geometry'], [data-background='bokeh']) #backdrop i {
   display: block;
   left: var(--x);
   top: var(--y);
@@ -138,14 +138,14 @@
   border-radius: 50%;
 }
 /* Bubbles: soap bubbles with coloured edges wander across the screen */
-:root[data-arka='bubbles'] #backdrop i {
+:root[data-background='bubbles'] #backdrop i {
   --an: bubbles;
   background:
     radial-gradient(circle at 32% 28%, rgb(255 255 255 / calc(var(--a) * 1.5)), transparent 20%),
     radial-gradient(circle, transparent 48%, var(--c) 64%, rgb(255 255 255 / var(--a)) 69%, transparent 70.7%);
 }
 /* Geometry: hollow shapes leaving trails rotate and grow and shrink (Mystify-inspired) */
-:root[data-arka='geometry'] #backdrop i {
+:root[data-background='geometry'] #backdrop i {
   --an: geometry;
   width: calc(var(--s) * 1.5);
   height: calc(var(--s) * 1.5);
@@ -154,26 +154,26 @@
   outline-offset: 14px;
   border-radius: 0;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(2) {
+:root[data-background='geometry'] #backdrop i:nth-child(2) {
   border-radius: 50% 0;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(3) {
+:root[data-background='geometry'] #backdrop i:nth-child(3) {
   border-radius: 30%;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(5) {
+:root[data-background='geometry'] #backdrop i:nth-child(5) {
   border-radius: 0 50%;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(6) {
+:root[data-background='geometry'] #backdrop i:nth-child(6) {
   border-radius: 50%;
 }
 /* Bokeh: out-of-focus light circles twinkle in place */
-:root[data-arka='bokeh'] #backdrop i {
+:root[data-background='bokeh'] #backdrop i {
   --an: bokeh;
   animation-duration: calc(var(--t) * 0.45);
   background: radial-gradient(circle, var(--c) 0 50%, transparent 70%);
 }
 /* Wave: large rounded squares rotate from the bottom drawing a wave crest */
-:root[data-arka='waves'] #backdrop i:nth-child(-n + 4) {
+:root[data-background='waves'] #backdrop i:nth-child(-n + 4) {
   display: block;
   width: 160vmax;
   height: 160vmax;
@@ -183,24 +183,24 @@
   background: var(--c);
   --an: wave;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(1) {
+:root[data-background='waves'] #backdrop i:nth-child(1) {
   --y: 70%;
   --c: var(--c2);
   --t: 40s;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(2) {
+:root[data-background='waves'] #backdrop i:nth-child(2) {
   --y: 75%;
   --c: var(--c1);
   --t: 52s;
   border-radius: 40%;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(3) {
+:root[data-background='waves'] #backdrop i:nth-child(3) {
   --y: 80%;
   --c: var(--c5);
   --t: 46s;
   border-radius: 45%;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(4) {
+:root[data-background='waves'] #backdrop i:nth-child(4) {
   --y: 86%;
   --c: var(--c4);
   --t: 58s;
@@ -208,7 +208,7 @@
 }
 /* Stars: three layers of scattered dots drift at different speeds and twinkle */
 /* four-pointed sparkle stars: an SVG tile is the mask, the colour comes from the theme (--sparkle) */
-:root[data-arka='stars'] #backdrop i:nth-child(-n + 3) {
+:root[data-background='stars'] #backdrop i:nth-child(-n + 3) {
   display: block;
   inset: -10%;
   --an: stars;
@@ -216,20 +216,20 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3Cpath id='y' d='M0-1L.18-.18 1 0 .18.18 0 1-.18.18-1 0-.18-.18Z'/%3E%3C/defs%3E%3Cuse href='%23y' transform='translate(34 46) scale(9)'/%3E%3Cuse href='%23y' transform='translate(128 140) scale(12)'/%3E%3Cuse href='%23y' transform='translate(164 26) scale(6)'/%3E%3Cuse href='%23y' transform='translate(76 178) scale(7)'/%3E%3Cuse href='%23y' transform='translate(186 98) scale(5)'/%3E%3Cuse href='%23y' transform='translate(16 122) scale(4)'/%3E%3Cuse href='%23y' transform='translate(100 82) scale(3.5)'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
-:root[data-arka='stars'] #backdrop i:nth-child(1) {
+:root[data-background='stars'] #backdrop i:nth-child(1) {
   --s: 173px;
   --t: 9s;
 }
-:root[data-arka='stars'] #backdrop i:nth-child(2) {
+:root[data-background='stars'] #backdrop i:nth-child(2) {
   --s: 229px;
   --t: 13s;
 }
-:root[data-arka='stars'] #backdrop i:nth-child(3) {
+:root[data-background='stars'] #backdrop i:nth-child(3) {
   --s: 311px;
   --t: 17s;
 }
 /* Ribbon: thin coloured ribbons curl and drift */
-:root[data-arka='ribbon'] #backdrop i:nth-child(-n + 4) {
+:root[data-background='ribbon'] #backdrop i:nth-child(-n + 4) {
   display: block;
   left: -30%;
   width: 160%;
@@ -239,27 +239,27 @@
   --an: ribbon;
   background: linear-gradient(90deg, transparent 4%, var(--c) 30%, var(--c2) 55%, var(--c) 78%, transparent 96%);
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(1) {
+:root[data-background='ribbon'] #backdrop i:nth-child(1) {
   --y: 20%;
   --s: 5vh;
   --c: var(--c1);
   --t: 19s;
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(2) {
+:root[data-background='ribbon'] #backdrop i:nth-child(2) {
   --y: 35%;
   --s: 2.5vh;
   --c: var(--c3);
   --t: 24s;
   --g: -8s;
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(3) {
+:root[data-background='ribbon'] #backdrop i:nth-child(3) {
   --y: 10%;
   --s: 7vh;
   --c: var(--c5);
   --t: 31s;
   --g: -14s;
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(4) {
+:root[data-background='ribbon'] #backdrop i:nth-child(4) {
   --y: 50%;
   --s: 3.5vh;
   --c: var(--c4);
@@ -267,7 +267,7 @@
   --g: -5s;
 }
 /* Aurora: rippling northern-light curtains hanging from the top */
-:root[data-arka='aurora'] #backdrop i:nth-child(-n + 3) {
+:root[data-background='aurora'] #backdrop i:nth-child(-n + 3) {
   display: block;
   left: -25%;
   width: 150%;
@@ -279,17 +279,17 @@
   border-radius: 0 0 50% 50%;
   background: linear-gradient(180deg, transparent, var(--c) 45%, var(--c2) 70%, transparent);
 }
-:root[data-arka='aurora'] #backdrop i:nth-child(1) {
+:root[data-background='aurora'] #backdrop i:nth-child(1) {
   --c: var(--c1);
   --t: 14s;
 }
-:root[data-arka='aurora'] #backdrop i:nth-child(2) {
+:root[data-background='aurora'] #backdrop i:nth-child(2) {
   --c: var(--c5);
   --t: 19s;
   --g: -6s;
   top: -5%;
 }
-:root[data-arka='aurora'] #backdrop i:nth-child(3) {
+:root[data-background='aurora'] #backdrop i:nth-child(3) {
   --c: var(--c1);
   --t: 23s;
   --g: -12s;
@@ -297,11 +297,11 @@
   opacity: 0.7;
 }
 /* Lava lamp: soft blobs rise slowly from a warm glow at the bottom, stretch on the way up, squash at the top and sink back */
-:root:root:root[data-arka='lava'] #backdrop {
+:root:root:root[data-background='lava'] #backdrop {
   --a: 0.75;
   background: radial-gradient(70% 34% at 50% 108%, var(--c4), transparent 70%);
 }
-:root[data-arka='lava'] #backdrop i {
+:root[data-background='lava'] #backdrop i {
   display: block;
   left: var(--x);
   top: calc(100% - var(--s) * 0.5);
@@ -313,15 +313,15 @@
   border-radius: 46% 54% 52% 48%/58% 50% 50% 42%;
   background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--c), #fff 30%), var(--c) 52%, transparent 71%);
 }
-:root[data-arka='lava'] #backdrop i:nth-child(odd) {
+:root[data-background='lava'] #backdrop i:nth-child(odd) {
   --c: var(--c4);
 }
-:root[data-arka='lava'] #backdrop i:nth-child(3) {
+:root[data-background='lava'] #backdrop i:nth-child(3) {
   --c: var(--c3);
   left: 40%;
 }
 /* Snow: two layers of flakes fall at different speeds */
-:root[data-arka='snow'] #backdrop i:nth-child(-n + 2) {
+:root[data-background='snow'] #backdrop i:nth-child(-n + 2) {
   display: block;
   left: 0;
   right: 0;
@@ -334,17 +334,17 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='30' cy='40' r='3'/%3E%3Ccircle cx='120' cy='20' r='2'/%3E%3Ccircle cx='170' cy='90' r='3.5'/%3E%3Ccircle cx='80' cy='110' r='2.5'/%3E%3Ccircle cx='20' cy='160' r='2'/%3E%3Ccircle cx='140' cy='170' r='3'/%3E%3Ccircle cx='100' cy='60' r='1.5'/%3E%3Ccircle cx='60' cy='190' r='1.5'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
-:root[data-arka='snow'] #backdrop i:nth-child(1) {
+:root[data-background='snow'] #backdrop i:nth-child(1) {
   --s: 190px;
   --t: 16s;
 }
-:root[data-arka='snow'] #backdrop i:nth-child(2) {
+:root[data-background='snow'] #backdrop i:nth-child(2) {
   --s: 280px;
   --t: 24s;
   opacity: 0.7;
 }
 /* Fireflies: small warm lights wander and blink */
-:root[data-arka='fireflies'] #backdrop i {
+:root[data-background='fireflies'] #backdrop i {
   display: block;
   left: var(--x);
   top: var(--y);

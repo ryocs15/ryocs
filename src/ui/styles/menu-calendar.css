@@ -946,7 +946,7 @@
   display: none;
 }
 .settingsPart.settingsFound::before {
-  content: attr(data-ad);
+  content: attr(data-edit-alarm);
   display: block;
   font-size: 11px;
   letter-spacing: 1.5px;

@@ -129,7 +129,7 @@ export async function showWeek(start?: Date, full = false) {
     );
   const date = (d: Date) => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   openWindow(
-    `<div class="inner"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${L('Weekly summary')}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       `<p class="m">${date(start)} – ${date(end)}${n < 7 ? L(' · so far, against the same days of last week') : ''}</p>` +
       (h || `<p class="m">${L('Nothing to show: the focus, tasks or screen time card is not open.')}</p>`) +
       '</div>',

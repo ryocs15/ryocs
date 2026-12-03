@@ -80,7 +80,7 @@ R.set({ taskTab: 'aliskanlik' });
 R.drawTasks();
 q('#newTask').value = 'New habit';
 q('#tform').requestSubmit();
-q('#todos [data-gun]')?.click();
+q('#todos [data-day]')?.click();
 // notes, links, apps
 q('#noteTabs [data-n="+"]').click();
 q('#note').value = 'typed';

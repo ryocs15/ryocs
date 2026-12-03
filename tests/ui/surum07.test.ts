@@ -159,7 +159,7 @@ esit(
   [q('#ask h1')?.textContent, q('#ask').querySelectorAll('.tips li').length, R.S.settings.tipsShown],
   ['A few tips', 4, 1],
 );
-q('#ask [data-kapat]').click();
+q('#ask [data-close]').click();
 await bek(300);
 R.showTour();
 await bek(100);

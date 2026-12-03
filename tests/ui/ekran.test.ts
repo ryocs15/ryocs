@@ -156,7 +156,7 @@ R.drawScreenTime();
 
 // total daily limit (today 5 sa 41 dk): a bar under the total, orange near the limit, red and a red card edge once passed,
 // one notification 10 minutes before and one at the limit
-const kart = q('[data-kart=ekran]'),
+const kart = q('[data-card=ekran]'),
   sn = () => q('#screenTime .scrApp');
 dogru('no limit, no bar', !sn() && !kart.classList.contains('scrOver'));
 let n0 = bildirim.length;

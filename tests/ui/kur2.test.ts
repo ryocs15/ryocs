@@ -77,7 +77,7 @@ inp.value = '1000';
 inp.dispatchEvent(new Event('input', { bubbles: true }));
 c.querySelector('select').value = 'USD';
 c.querySelector('select').dispatchEvent(new Event('change', { bubbles: true }));
-c.querySelector('[data-yon]').click();
+c.querySelector('[data-swap]').click();
 esit(
   'reversed',
   [c.querySelector('b').textContent, c.querySelector('input').value, c.querySelector('select').value],

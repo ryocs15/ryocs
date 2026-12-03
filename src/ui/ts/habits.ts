@@ -30,7 +30,7 @@ export function drawHabits() {
             .map((d) => {
               const g = dayStr(d),
                 on = !!h.days?.[g];
-              return `<button class="habitDay${on ? ' on' : ''}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}" title="${d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}"></button>`;
+              return `<button class="habitDay${on ? ' on' : ''}" data-h="${i}" data-day="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}" title="${d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}"></button>`;
             })
             .join(
               '',

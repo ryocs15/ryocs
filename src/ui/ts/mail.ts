@@ -145,7 +145,7 @@ export function drawMail() {
           .join('')}</div>`
       : '';
   const error = account?.error
-    ? `<div><p class="m">${esc(selected)}${account.error === 'not_connected' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mbagla>${L('Connect again')}</button></div>`
+    ? `<div><p class="m">${esc(selected)}${account.error === 'not_connected' ? L(' was disconnected. Connect it again.') : L(' could not be read: ') + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mail-connect>${L('Connect again')}</button></div>`
     : '';
   const l = mailData!.list
     .map((m, i): [MailItem, number] => [m, i])
@@ -258,7 +258,7 @@ export function initMail() {
       drawMail();
       return playTransition('#mail .feedItem');
     }
-    if ((e.target as Element).closest<HTMLElement>('[data-mbagla]')) return addMailAccount();
+    if ((e.target as Element).closest<HTMLElement>('[data-mail-connect]')) return addMailAccount();
     const b = (e.target as Element).closest<HTMLElement>('[data-m]');
     openMail(b && mailData?.list[+b.dataset.m!]);
   };

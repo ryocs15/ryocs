@@ -192,6 +192,6 @@ Date.prototype.getHours = gh;
 
 // a block ending at the bottom of the card extra keeps its shadow and focus ring: the extra clips 14px outside its box, not at the edge
 {
-  const c = getComputedStyle(q('[data-kart=hava] .extra'));
+  const c = getComputedStyle(q('[data-card=hava] .extra'));
   esit('extra keeps shadows of its last block', [c.overflowY, c.overflowClipMargin], ['clip', '14px']);
 }

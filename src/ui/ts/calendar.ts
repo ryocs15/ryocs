@@ -274,9 +274,9 @@ export async function loadCalendar(force?: boolean) {
     request = calendarView + start.getTime(),
     c = calendarCache.get(rangeKey(start, end));
   $('#monthName').textContent = title;
-  if ($('#grid').dataset.ay !== request) {
+  if ($('#grid').dataset.month !== request) {
     events = [];
-    $('#grid').dataset.ay = request;
+    $('#grid').dataset.month = request;
     if (c) drawCalendar(c.r, start, end);
     else {
       drawGrid();
@@ -400,7 +400,7 @@ export function initCalendar() {
   $('#dateText').onclick = $('#dayName').onclick = () => {
     if (!cardOpen('takvim')) return;
     goMonth(0);
-    $('[data-kart=takvim]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('[data-card=takvim]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   $('#clockAlarm').onclick = () => S && alarmWindow();
   $('#clockAlarm').onkeydown = (e) => {

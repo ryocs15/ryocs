@@ -65,7 +65,7 @@ export function drawTaskExtra() {
     const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < new Date()).length;
     h =
       `<div class="taskSummary"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
-      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="chip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
+      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="chip" data-late>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
       `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.doneDays, L('tasks'))}</div>`;
   }
   setHtml('#taskExtra', h);
@@ -340,7 +340,7 @@ export function revealTask(t: string, i: number) {
 // wiring, run once by main.ts at startup
 export function initTasks() {
   $('#taskExtra').onclick = (e) => {
-    if ((e.target as Element).closest<HTMLElement>('[data-gec]')) {
+    if ((e.target as Element).closest<HTMLElement>('[data-late]')) {
       taskFilter = 'late';
       drawTasks();
     }

@@ -122,7 +122,7 @@ q('#sp .tr span').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, c
 await bek(80);
 esit('right-click on the player: player menu', ogeler()[0], 'Karışık çalmayı kapat');
 q('#menu').hidePopover();
-q('[data-kart=spotify] h2').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: 20 }));
+q('[data-card=spotify] h2').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: 20 }));
 await bek(80);
 esit('right-click on the title: card menu', ogeler()[0], 'Spotify ayarları…');
 q('#menu').hidePopover();

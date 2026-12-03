@@ -319,7 +319,7 @@ export function sourceItems(h: News): MenuEntry[] {
 export function savedNewsWindow() {
   const l = S.savedNews || [];
   const d = openWindow(
-    `<div class="inner"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       (l
         .map(
           (x, i) =>

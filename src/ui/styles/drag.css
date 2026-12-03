@@ -1,5 +1,5 @@
 /* dragging */
-main [data-kart] > h2,
+main [data-card] > h2,
 main .head h1,
 main .clock {
   cursor: grab;
@@ -19,7 +19,7 @@ main .clock {
   user-select: none !important;
   transition: none !important;
 }
-.resizing main [data-kart] {
+.resizing main [data-card] {
   pointer-events: none;
 }
 .dragged {
@@ -109,12 +109,12 @@ html.dragging * {
   margin: -8px;
   align-content: start;
 }
-:root[data-uyg='small'] #apps {
+:root[data-app-size='small'] #apps {
   --appTile: 64px;
   --appIcon: 26px;
   gap: 10px;
 }
-:root[data-uyg='large'] #apps {
+:root[data-app-size='large'] #apps {
   --appTile: 98px;
   --appIcon: 42px;
   gap: 14px;
@@ -233,7 +233,7 @@ html.dragging * {
   white-space: nowrap;
   font-size: 13px;
 }
-[data-kart='odak'] .focusBody {
+[data-card='odak'] .focusBody {
   justify-content: center;
 }
 

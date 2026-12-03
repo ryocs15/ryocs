@@ -42,11 +42,11 @@ export function applySettings() {
   const T = targetTheme(),
     dark = !!THEMES[T].k;
   K.dataset.theme = dark ? 'dark' : '';
-  K.dataset.palet = T;
+  K.dataset.palette = T;
   K.dataset.anim = (setting('animations') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
   K.dataset.skin = setting('glass') ? 'cam' : '';
-  K.dataset.uyg = setting('appSize') || '';
-  K.dataset.arka = setting('background') === 'random' ? pickBackground() : setting('background') || 'light';
+  K.dataset.appSize = setting('appSize') || '';
+  K.dataset.background = setting('background') === 'random' ? pickBackground() : setting('background') || 'light';
   if (setting('accent')) K.style.setProperty('--accent', setting('accent')!);
   else K.style.removeProperty('--accent');
   accentTextColor();
@@ -62,7 +62,7 @@ export function applySettings() {
 }
 // Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
 export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
-  const look = () => K.dataset.theme + '|' + K.dataset.skin + '|' + K.dataset.palet,
+  const look = () => K.dataset.theme + '|' + K.dataset.skin + '|' + K.dataset.palette,
     before = look();
   if (!document.startViewTransition || K.dataset.anim === 'off') return applySettings();
   K.classList.add('themeSwitch');

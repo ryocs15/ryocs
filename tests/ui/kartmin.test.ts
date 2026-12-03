@@ -13,7 +13,7 @@ for (const ky of ['content', undefined])
     else delete R.S.settings.cardHeight;
     R.applyLayout();
     await bek(300);
-    const a = q('[data-kart=takvim]').getBoundingClientRect(),
-      b = q('[data-kart=notlar]').getBoundingClientRect();
+    const a = q('[data-card=takvim]').getBoundingClientRect(),
+      b = q('[data-card=notlar]').getBoundingClientRect();
     esit(`${ky || 'normal'} min${m}: the card below starts after the calendar`, b.top >= a.bottom, true);
   }

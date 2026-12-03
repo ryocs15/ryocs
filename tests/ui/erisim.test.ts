@@ -72,7 +72,7 @@ for (const k of Object.keys(R.CARD_NAMES)) {
   R.cardSettings(k);
   await bek(60);
   tara('card settings ' + k);
-  q('dialog[open] [data-kapat]')?.click();
+  q('dialog[open] [data-close]')?.click();
   await bek(250);
 }
 R.openSettings();

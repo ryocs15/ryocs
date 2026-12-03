@@ -56,12 +56,12 @@ const tara = (etiket: any) => {
 for (const k of ['kur', 'sistem', 'pano', 'mail']) R.setCardOpen(k, true);
 await bek(300);
 tara('main');
-document.querySelectorAll('main [data-kart]').forEach((k) => k.classList.add('wide'));
+document.querySelectorAll('main [data-card]').forEach((k) => k.classList.add('wide'));
 for (const k of Object.keys(R.CARD_NAMES)) {
   R.cardSettings(k);
   await bek(60);
   tara('card settings: ' + k);
-  q('dialog[open] [data-kapat]')?.click();
+  q('dialog[open] [data-close]')?.click();
   await bek(30);
 }
 R.openSettings();
@@ -83,7 +83,7 @@ for (const v of ['a', 'zzqx']) {
 ara.value = '';
 ara.dispatchEvent(new Event('input', { bubbles: true }));
 for (const k of Object.keys(R.CARD_NAMES)) {
-  const el = q(`[data-kart="${k}"]`);
+  const el = q(`[data-card="${k}"]`);
   if (!el) continue;
   const r = el.getBoundingClientRect();
   el.dispatchEvent(

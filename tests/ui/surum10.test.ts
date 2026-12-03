@@ -29,7 +29,7 @@ R.S.theme = 'plum';
 R.applySettings();
 esit(
   'the theme for the next splash is kept in the saved word',
-  [R.K.dataset.palet, localStorage.palet],
+  [R.K.dataset.palette, localStorage.palet],
   ['plum', 'erik'],
 );
 R.S.theme = '';
@@ -75,7 +75,7 @@ esit(
   ],
   ['Language and region', true, true, false],
 );
-q('#settings [data-kapat]').click();
+q('#settings [data-close]').click();
 await bek(300);
 q('#avatar').click();
 await bek(200);

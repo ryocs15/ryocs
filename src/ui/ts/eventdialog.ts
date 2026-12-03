@@ -68,38 +68,38 @@ export function eventDetails(i: number) {
       ? ''
       : e.recurringEventId
         ? L(
-            '<button class="btn dangerBtn" data-sil="tek">Delete only this</button><button class="btn dangerBtn" data-sil="seri">Delete all repeats</button>',
+            '<button class="btn dangerBtn" data-delete="tek">Delete only this</button><button class="btn dangerBtn" data-delete="seri">Delete all repeats</button>',
           )
-        : L('<button class="btn dangerBtn" data-sil="tek">Delete</button>');
+        : L('<button class="btn dangerBtn" data-delete="tek">Delete</button>');
   const d =
-    openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
+    openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ''}
     <div class="db">${meet ? `<button class="btn primary" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eMap">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
-  d.querySelector<HTMLElement>('[data-kapat]')!.focus();
+  d.querySelector<HTMLElement>('[data-close]')!.focus();
   d.querySelector<HTMLElement>('#eStyle')!.onclick = () => editEventStyle(e);
   d.querySelector('#eEdit')?.addEventListener('click', () => editEvent(e));
   d.querySelector('#eOpen')?.addEventListener('click', () => api('/api/open', { url: e.htmlLink }));
   d.querySelector('#eMeet')?.addEventListener('click', () => api('/api/open', { url: meet }));
   d.querySelector('#eMap')?.addEventListener('click', () => api('/api/open', { url: mapUrl }));
   d.querySelector<HTMLElement>('.db')!.addEventListener('click', async (ev) => {
-    const b = (ev.target as Element).closest<HTMLButtonElement>('[data-sil]');
+    const b = (ev.target as Element).closest<HTMLButtonElement>('[data-delete]');
     if (!b) return;
-    if (!b.dataset.onay) {
-      b.dataset.onay = 1 as unknown as string;
+    if (!b.dataset.confirm) {
+      b.dataset.confirm = 1 as unknown as string;
       b.textContent = L('Delete permanently? Click again');
       return;
     } // Google has no undo
     b.disabled = true;
     const r = await api('/api/calendar/delete', {
       calendar: e._t,
-      id: b.dataset.sil === 'seri' ? e.recurringEventId : e.id,
+      id: b.dataset.delete === 'seri' ? e.recurringEventId : e.id,
     });
     if (r.status !== 'ok') {
       b.disabled = false;
       return toast(L('Could not delete: ') + String(r.status).slice(0, 120));
     }
     closeDialog(d);
-    toast(b.dataset.sil === 'seri' ? L('All repeats deleted') : L('Event deleted'));
+    toast(b.dataset.delete === 'seri' ? L('All repeats deleted') : L('Event deleted'));
     reloadCalendar();
   });
 }

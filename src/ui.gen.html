@@ -174,14 +174,14 @@ document.head.insertAdjacentHTML(
   "beforeend",
   "<style>" + Object.entries(THEMES).filter(([v]) => v && v !== "dark").map(([v, t]) => {
     const [bg, light, dark, textColor, muted, line, accent] = t.r, accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(" ");
-    return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ";--glassBase:" + t.glass : ""}${t.vars ? ";" + t.vars : ""}}`;
+    return `:root:root[data-palette=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ";--glassBase:" + t.glass : ""}${t.vars ? ";" + t.vars : ""}}`;
   }).join("") + "</style>"
 );
 try {
   const t = localStorage[STORAGE.theme];
   document.documentElement.dataset.theme = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "";
   const palette = localStorage[STORAGE.palette] || "";
-  document.documentElement.dataset.palet = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
+  document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || "";
   document.documentElement.dataset.skin = localStorage[STORAGE.skin] || "";
 } catch {
@@ -877,7 +877,7 @@ main {
   min-width: 0;
   grid-column: span 50;
 }
-.middle > [data-kart] {
+.middle > [data-card] {
   min-height: auto;
 }
 .middle > .whole {
@@ -892,24 +892,24 @@ main {
   flex: 1 1 0;
   min-height: auto;
 } /* at least as tall as its content (the calendar is not squeezed); if it does not fit, the column scrolls */
-:where(main) [data-kart] {
+:where(main) [data-card] {
   display: flex;
   flex-direction: column;
 }
 /* "Fit content": cards keep their content height; list cards up to half the window, then they scroll inside; a short card next to a
    tall one in the middle does not stretch. The lists drop contain:size so their content gives the card its height. */
-:root[data-kart-yuk='content'] .middle > [data-kart] {
+:root[data-card-height='content'] .middle > [data-card] {
   align-self: start;
 }
-:root[data-kart-yuk='content']
+:root[data-card-height='content']
   main
-  :is([data-kart='haber'], [data-kart='pano'], [data-kart='mail'], [data-kart='gorevler'], [data-kart='notlar']) {
+  :is([data-card='haber'], [data-card='pano'], [data-card='mail'], [data-card='gorevler'], [data-card='notlar']) {
   max-height: 50vh;
 }
-:root[data-kart-yuk='content'] :is(#newsList, #clips, #mail) {
+:root[data-card-height='content'] :is(#newsList, #clips, #mail) {
   contain: none;
 }
-:root[data-kart-yuk='content'] #note {
+:root[data-card-height='content'] #note {
   min-height: 12em;
 }
 /* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; fitExtra hides a block that does not fit */
@@ -1096,13 +1096,13 @@ main {
   color: var(--mu);
   pointer-events: none;
 }
-.panel.wide:not([data-gizle~='ad']) .grid button:has(em) .dayDots {
+.panel.wide:not([data-hide~='ad']) .grid button:has(em) .dayDots {
   display: none;
 } /* if the name is hidden, the dots remain */
-[data-kart='notlar'][data-yazi='small'] #note {
+[data-card='notlar'][data-text-size='small'] #note {
   font-size: 12px;
 }
-[data-kart='notlar'][data-yazi='large'] #note {
+[data-card='notlar'][data-text-size='large'] #note {
   font-size: 16px;
   line-height: 1.55;
 }
@@ -1110,7 +1110,7 @@ main {
   margin-top: 14px;
   font-size: 12px;
 }
-main [data-kart][hidden] {
+main [data-card][hidden] {
   display: none !important;
 } /* a closed card (the card layout sets display:flex; it must not override hidden) */
 .panel.wide .grid button[data-hf]::after {
@@ -1229,19 +1229,19 @@ main [data-kart][hidden] {
   text-overflow: ellipsis;
 }
 /* Spotify: large cover on a tall card, up next in the extra */
-[data-kart='spotify'].tall #sp {
+[data-card='spotify'].tall #sp {
   flex: none;
   flex-direction: column;
   align-items: stretch;
   text-align: center;
 }
-[data-kart='spotify'].tall #sp img,
-[data-kart='spotify'].tall #sp .noart {
+[data-card='spotify'].tall #sp img,
+[data-card='spotify'].tall #sp .noart {
   width: 150px;
   height: 150px;
   align-self: center;
 }
-[data-kart='spotify'].tall #sp .ctl {
+[data-card='spotify'].tall #sp .ctl {
   justify-content: center;
 }
 .spQueue img {
@@ -1745,7 +1745,7 @@ main [data-kart][hidden] {
   opacity: 0.8;
 }
 /* dragging */
-main [data-kart] > h2,
+main [data-card] > h2,
 main .head h1,
 main .clock {
   cursor: grab;
@@ -1765,7 +1765,7 @@ main .clock {
   user-select: none !important;
   transition: none !important;
 }
-.resizing main [data-kart] {
+.resizing main [data-card] {
   pointer-events: none;
 }
 .dragged {
@@ -1855,12 +1855,12 @@ html.dragging * {
   margin: -8px;
   align-content: start;
 }
-:root[data-uyg='small'] #apps {
+:root[data-app-size='small'] #apps {
   --appTile: 64px;
   --appIcon: 26px;
   gap: 10px;
 }
-:root[data-uyg='large'] #apps {
+:root[data-app-size='large'] #apps {
   --appTile: 98px;
   --appIcon: 42px;
   gap: 14px;
@@ -1979,7 +1979,7 @@ html.dragging * {
   white-space: nowrap;
   font-size: 13px;
 }
-[data-kart='odak'] .focusBody {
+[data-card='odak'] .focusBody {
   justify-content: center;
 }
 
@@ -3349,7 +3349,7 @@ button.dot:hover {
   display: none;
 }
 .settingsPart.settingsFound::before {
-  content: attr(data-ad);
+  content: attr(data-edit-alarm);
   display: block;
   font-size: 11px;
   letter-spacing: 1.5px;
@@ -4363,7 +4363,7 @@ kbd {
   --sparkle: rgb(235 240 255/0.7);
 }
 /* cards were transparent in the neumorphic theme: the pattern must not pass under the text, it shows only between cards */
-:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-arka='none']) :is(.card, nav) {
+:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-background='none']) :is(.card, nav) {
   background: var(--bg);
 }
 #backdrop i {
@@ -4380,19 +4380,19 @@ kbd {
   animation-play-state: paused !important;
 }
 /* Light: two layers of blobs drift at different speeds */
-:root[data-arka='light'] #backdrop i:nth-child(-n + 2) {
+:root[data-background='light'] #backdrop i:nth-child(-n + 2) {
   display: block;
   inset: -20%;
   --an: light;
   --t: 22s;
 }
-:root[data-arka='light'] #backdrop i:nth-child(1) {
+:root[data-background='light'] #backdrop i:nth-child(1) {
   background:
     radial-gradient(38% 46% at 10% 14%, var(--c1), transparent 70%),
     radial-gradient(44% 50% at 78% 92%, var(--c3), transparent 70%),
     radial-gradient(30% 34% at 52% 48%, var(--c5), transparent 70%);
 }
-:root[data-arka='light'] #backdrop i:nth-child(2) {
+:root[data-background='light'] #backdrop i:nth-child(2) {
   --t: 16s;
   background:
     radial-gradient(34% 44% at 90% 10%, var(--c2), transparent 70%),
@@ -4446,7 +4446,7 @@ kbd {
   --t: 23s;
   --g: -19s;
 }
-:root:is([data-arka='bubbles'], [data-arka='geometry'], [data-arka='bokeh']) #backdrop i {
+:root:is([data-background='bubbles'], [data-background='geometry'], [data-background='bokeh']) #backdrop i {
   display: block;
   left: var(--x);
   top: var(--y);
@@ -4455,14 +4455,14 @@ kbd {
   border-radius: 50%;
 }
 /* Bubbles: soap bubbles with coloured edges wander across the screen */
-:root[data-arka='bubbles'] #backdrop i {
+:root[data-background='bubbles'] #backdrop i {
   --an: bubbles;
   background:
     radial-gradient(circle at 32% 28%, rgb(255 255 255 / calc(var(--a) * 1.5)), transparent 20%),
     radial-gradient(circle, transparent 48%, var(--c) 64%, rgb(255 255 255 / var(--a)) 69%, transparent 70.7%);
 }
 /* Geometry: hollow shapes leaving trails rotate and grow and shrink (Mystify-inspired) */
-:root[data-arka='geometry'] #backdrop i {
+:root[data-background='geometry'] #backdrop i {
   --an: geometry;
   width: calc(var(--s) * 1.5);
   height: calc(var(--s) * 1.5);
@@ -4471,26 +4471,26 @@ kbd {
   outline-offset: 14px;
   border-radius: 0;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(2) {
+:root[data-background='geometry'] #backdrop i:nth-child(2) {
   border-radius: 50% 0;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(3) {
+:root[data-background='geometry'] #backdrop i:nth-child(3) {
   border-radius: 30%;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(5) {
+:root[data-background='geometry'] #backdrop i:nth-child(5) {
   border-radius: 0 50%;
 }
-:root[data-arka='geometry'] #backdrop i:nth-child(6) {
+:root[data-background='geometry'] #backdrop i:nth-child(6) {
   border-radius: 50%;
 }
 /* Bokeh: out-of-focus light circles twinkle in place */
-:root[data-arka='bokeh'] #backdrop i {
+:root[data-background='bokeh'] #backdrop i {
   --an: bokeh;
   animation-duration: calc(var(--t) * 0.45);
   background: radial-gradient(circle, var(--c) 0 50%, transparent 70%);
 }
 /* Wave: large rounded squares rotate from the bottom drawing a wave crest */
-:root[data-arka='waves'] #backdrop i:nth-child(-n + 4) {
+:root[data-background='waves'] #backdrop i:nth-child(-n + 4) {
   display: block;
   width: 160vmax;
   height: 160vmax;
@@ -4500,24 +4500,24 @@ kbd {
   background: var(--c);
   --an: wave;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(1) {
+:root[data-background='waves'] #backdrop i:nth-child(1) {
   --y: 70%;
   --c: var(--c2);
   --t: 40s;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(2) {
+:root[data-background='waves'] #backdrop i:nth-child(2) {
   --y: 75%;
   --c: var(--c1);
   --t: 52s;
   border-radius: 40%;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(3) {
+:root[data-background='waves'] #backdrop i:nth-child(3) {
   --y: 80%;
   --c: var(--c5);
   --t: 46s;
   border-radius: 45%;
 }
-:root[data-arka='waves'] #backdrop i:nth-child(4) {
+:root[data-background='waves'] #backdrop i:nth-child(4) {
   --y: 86%;
   --c: var(--c4);
   --t: 58s;
@@ -4525,7 +4525,7 @@ kbd {
 }
 /* Stars: three layers of scattered dots drift at different speeds and twinkle */
 /* four-pointed sparkle stars: an SVG tile is the mask, the colour comes from the theme (--sparkle) */
-:root[data-arka='stars'] #backdrop i:nth-child(-n + 3) {
+:root[data-background='stars'] #backdrop i:nth-child(-n + 3) {
   display: block;
   inset: -10%;
   --an: stars;
@@ -4533,20 +4533,20 @@ kbd {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3Cpath id='y' d='M0-1L.18-.18 1 0 .18.18 0 1-.18.18-1 0-.18-.18Z'/%3E%3C/defs%3E%3Cuse href='%23y' transform='translate(34 46) scale(9)'/%3E%3Cuse href='%23y' transform='translate(128 140) scale(12)'/%3E%3Cuse href='%23y' transform='translate(164 26) scale(6)'/%3E%3Cuse href='%23y' transform='translate(76 178) scale(7)'/%3E%3Cuse href='%23y' transform='translate(186 98) scale(5)'/%3E%3Cuse href='%23y' transform='translate(16 122) scale(4)'/%3E%3Cuse href='%23y' transform='translate(100 82) scale(3.5)'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
-:root[data-arka='stars'] #backdrop i:nth-child(1) {
+:root[data-background='stars'] #backdrop i:nth-child(1) {
   --s: 173px;
   --t: 9s;
 }
-:root[data-arka='stars'] #backdrop i:nth-child(2) {
+:root[data-background='stars'] #backdrop i:nth-child(2) {
   --s: 229px;
   --t: 13s;
 }
-:root[data-arka='stars'] #backdrop i:nth-child(3) {
+:root[data-background='stars'] #backdrop i:nth-child(3) {
   --s: 311px;
   --t: 17s;
 }
 /* Ribbon: thin coloured ribbons curl and drift */
-:root[data-arka='ribbon'] #backdrop i:nth-child(-n + 4) {
+:root[data-background='ribbon'] #backdrop i:nth-child(-n + 4) {
   display: block;
   left: -30%;
   width: 160%;
@@ -4556,27 +4556,27 @@ kbd {
   --an: ribbon;
   background: linear-gradient(90deg, transparent 4%, var(--c) 30%, var(--c2) 55%, var(--c) 78%, transparent 96%);
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(1) {
+:root[data-background='ribbon'] #backdrop i:nth-child(1) {
   --y: 20%;
   --s: 5vh;
   --c: var(--c1);
   --t: 19s;
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(2) {
+:root[data-background='ribbon'] #backdrop i:nth-child(2) {
   --y: 35%;
   --s: 2.5vh;
   --c: var(--c3);
   --t: 24s;
   --g: -8s;
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(3) {
+:root[data-background='ribbon'] #backdrop i:nth-child(3) {
   --y: 10%;
   --s: 7vh;
   --c: var(--c5);
   --t: 31s;
   --g: -14s;
 }
-:root[data-arka='ribbon'] #backdrop i:nth-child(4) {
+:root[data-background='ribbon'] #backdrop i:nth-child(4) {
   --y: 50%;
   --s: 3.5vh;
   --c: var(--c4);
@@ -4584,7 +4584,7 @@ kbd {
   --g: -5s;
 }
 /* Aurora: rippling northern-light curtains hanging from the top */
-:root[data-arka='aurora'] #backdrop i:nth-child(-n + 3) {
+:root[data-background='aurora'] #backdrop i:nth-child(-n + 3) {
   display: block;
   left: -25%;
   width: 150%;
@@ -4596,17 +4596,17 @@ kbd {
   border-radius: 0 0 50% 50%;
   background: linear-gradient(180deg, transparent, var(--c) 45%, var(--c2) 70%, transparent);
 }
-:root[data-arka='aurora'] #backdrop i:nth-child(1) {
+:root[data-background='aurora'] #backdrop i:nth-child(1) {
   --c: var(--c1);
   --t: 14s;
 }
-:root[data-arka='aurora'] #backdrop i:nth-child(2) {
+:root[data-background='aurora'] #backdrop i:nth-child(2) {
   --c: var(--c5);
   --t: 19s;
   --g: -6s;
   top: -5%;
 }
-:root[data-arka='aurora'] #backdrop i:nth-child(3) {
+:root[data-background='aurora'] #backdrop i:nth-child(3) {
   --c: var(--c1);
   --t: 23s;
   --g: -12s;
@@ -4614,11 +4614,11 @@ kbd {
   opacity: 0.7;
 }
 /* Lava lamp: soft blobs rise slowly from a warm glow at the bottom, stretch on the way up, squash at the top and sink back */
-:root:root:root[data-arka='lava'] #backdrop {
+:root:root:root[data-background='lava'] #backdrop {
   --a: 0.75;
   background: radial-gradient(70% 34% at 50% 108%, var(--c4), transparent 70%);
 }
-:root[data-arka='lava'] #backdrop i {
+:root[data-background='lava'] #backdrop i {
   display: block;
   left: var(--x);
   top: calc(100% - var(--s) * 0.5);
@@ -4630,15 +4630,15 @@ kbd {
   border-radius: 46% 54% 52% 48%/58% 50% 50% 42%;
   background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--c), #fff 30%), var(--c) 52%, transparent 71%);
 }
-:root[data-arka='lava'] #backdrop i:nth-child(odd) {
+:root[data-background='lava'] #backdrop i:nth-child(odd) {
   --c: var(--c4);
 }
-:root[data-arka='lava'] #backdrop i:nth-child(3) {
+:root[data-background='lava'] #backdrop i:nth-child(3) {
   --c: var(--c3);
   left: 40%;
 }
 /* Snow: two layers of flakes fall at different speeds */
-:root[data-arka='snow'] #backdrop i:nth-child(-n + 2) {
+:root[data-background='snow'] #backdrop i:nth-child(-n + 2) {
   display: block;
   left: 0;
   right: 0;
@@ -4651,17 +4651,17 @@ kbd {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='30' cy='40' r='3'/%3E%3Ccircle cx='120' cy='20' r='2'/%3E%3Ccircle cx='170' cy='90' r='3.5'/%3E%3Ccircle cx='80' cy='110' r='2.5'/%3E%3Ccircle cx='20' cy='160' r='2'/%3E%3Ccircle cx='140' cy='170' r='3'/%3E%3Ccircle cx='100' cy='60' r='1.5'/%3E%3Ccircle cx='60' cy='190' r='1.5'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
-:root[data-arka='snow'] #backdrop i:nth-child(1) {
+:root[data-background='snow'] #backdrop i:nth-child(1) {
   --s: 190px;
   --t: 16s;
 }
-:root[data-arka='snow'] #backdrop i:nth-child(2) {
+:root[data-background='snow'] #backdrop i:nth-child(2) {
   --s: 280px;
   --t: 24s;
   opacity: 0.7;
 }
 /* Fireflies: small warm lights wander and blink */
-:root[data-arka='fireflies'] #backdrop i {
+:root[data-background='fireflies'] #backdrop i {
   display: block;
   left: var(--x);
   top: var(--y);
@@ -5143,7 +5143,7 @@ const savedSun = () => {
   </nav>
   <main>
     <div class="left">
-      <section class="card clock" data-kart="saat" aria-label="Clock"><div class="clockTop">
+      <section class="card clock" data-card="saat" aria-label="Clock"><div class="clockTop">
         <div class="dial"><svg viewBox="0 0 100 100">
           <g id="dialFace" class="ticks" stroke-linecap="round"></g>
           <g class="hd" stroke-linecap="round">
@@ -5155,7 +5155,7 @@ const savedSun = () => {
         <div class="clockFoot"><span id="countdown" role="button" tabindex="0"></span><span id="sunTimes"></span></div><div id="clockTimers"></div></div>
         <div class="extra" id="clockExtra"></div>
       </section>
-      <section class="card panel" data-kart="takvim" aria-label="Calendar">
+      <section class="card panel" data-card="takvim" aria-label="Calendar">
       <div class="head">
         <h1 id="monthName"></h1>
         <div class="seg k" id="calView" role="group" aria-label="Calendar view"><button data-v="month">Month</button><button data-v="week">Week</button></div>
@@ -5168,13 +5168,13 @@ const savedSun = () => {
       </section>
     </div>
     <div class="middle">
-      <section class="card appsCard" data-kart="uygulamalar" aria-label="Apps and games">
+      <section class="card appsCard" data-card="uygulamalar" aria-label="Apps and games">
         <h2>Apps and games<span><button class="mb" id="appAdd" aria-label="Add app" title="Add an app or game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></span></h2>
         <div id="apps"></div>
         <input class="in" id="appSearch" type="search" placeholder="Search apps…  Enter: open the first" aria-label="Search apps" autocomplete="off">
         <div class="appRecent" id="appRecent"></div>
       </section>
-      <section class="card todo" data-kart="gorevler" aria-label="Tasks and habits">
+      <section class="card todo" data-card="gorevler" aria-label="Tasks and habits">
         <h2><div class="seg k" id="taskTabs" role="group" aria-label="List"><button data-v="gorev">Tasks</button><button data-v="aliskanlik">Habits</button></div>
           <span><button class="chip" id="taskFilter" hidden title="Remove filter"></button><span id="taskCount"></span><button class="mb" id="taskMenu" aria-label="List options" title="List options" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z"/></svg></button></span></h2>
         <div id="todos"></div>
@@ -5186,13 +5186,13 @@ const savedSun = () => {
           <input class="in" id="taskDue" type="datetime-local" hidden aria-label="Reminder time" title="Reminder time">
         </form>
       </section>
-      <section class="card noteCard" data-kart="notlar" aria-label="Notes"><h2><div id="noteTabs" aria-label="Notes"></div><span id="noteCount"></span></h2><div id="noteList" aria-label="Note list"></div><textarea class="in" id="note" placeholder="Write what's on your mind…  Ctrl+Enter: checkbox" aria-label="Note"></textarea><div class="extra" id="noteExtra"></div></section>
-      <section class="card newsCard" data-kart="haber" aria-label="News"><h2>News<button class="rb" id="newsRefresh" aria-label="Refresh news" title="Refresh"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><div class="seg k" id="newsTabs" role="group" aria-label="News category"></div></h2><div id="newsList"></div><small class="feedSource" id="newsFoot">Bundle</small></section>
+      <section class="card noteCard" data-card="notlar" aria-label="Notes"><h2><div id="noteTabs" aria-label="Notes"></div><span id="noteCount"></span></h2><div id="noteList" aria-label="Note list"></div><textarea class="in" id="note" placeholder="Write what's on your mind…  Ctrl+Enter: checkbox" aria-label="Note"></textarea><div class="extra" id="noteExtra"></div></section>
+      <section class="card newsCard" data-card="haber" aria-label="News"><h2>News<button class="rb" id="newsRefresh" aria-label="Refresh news" title="Refresh"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><div class="seg k" id="newsTabs" role="group" aria-label="News category"></div></h2><div id="newsList"></div><small class="feedSource" id="newsFoot">Bundle</small></section>
     </div>
     <div class="rightCol">
-      <section class="card" data-kart="hava" aria-label="Weather" id="weather"><p class="m loading">Loading weather…</p></section>
-      <section class="card" data-kart="spotify" aria-label="Spotify"><h2>Spotify<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input type="range" id="volume" min="0" max="100" hidden aria-label="Volume" title="Volume"></h2><div id="sp"></div><div class="extra" id="spExtra"></div></section>
-      <section class="card" data-kart="odak" aria-label="Focus"><h2>Focus <span id="focusStats"></span></h2>
+      <section class="card" data-card="hava" aria-label="Weather" id="weather"><p class="m loading">Loading weather…</p></section>
+      <section class="card" data-card="spotify" aria-label="Spotify"><h2>Spotify<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input type="range" id="volume" min="0" max="100" hidden aria-label="Volume" title="Volume"></h2><div id="sp"></div><div class="extra" id="spExtra"></div></section>
+      <section class="card" data-card="odak" aria-label="Focus"><h2>Focus <span id="focusStats"></span></h2>
           <div class="focusBody">
             <div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ln)" stroke-width="6"/><circle id="ringProgress" cx="55" cy="55" r="46" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><b id="focusTime">25:00</b><small id="focusMode"></small></div>
             <div class="ctl"><button class="rb" id="focusStart" aria-label="Start" title="Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button class="rb" id="focusReset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button></div>
@@ -5201,11 +5201,11 @@ const savedSun = () => {
           <div id="freeTimer"></div>
           <div class="extra" id="focusExtra"></div>
       </section>
-      <section class="card" data-kart="kur" aria-label="Currency and gold"><h2>Currency and gold<button class="rb" id="rateConvertBtn" aria-pressed="false" aria-label="Converter" title="Converter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2><div id="rates"></div><div class="rateConvert" id="rateConvert" hidden></div><small class="feedSource" id="ratesFoot"></small></section>
-      <section class="card" data-kart="sistem" aria-label="System"><h2>System</h2><div id="system"></div></section>
-      <section class="card" data-kart="ekran" aria-label="Screen time"><h2>Screen time</h2><div id="screenTime"></div></section>
-      <section class="card mailCard" data-kart="mail" aria-label="Mail"><h2>Mail<span id="mailCount"></span><button class="rb" id="mailRefresh" aria-label="Refresh mail" title="Refresh"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></h2><div id="mail"></div><small class="feedSource" id="mailFoot"></small></section>
-      <section class="card clipCard" data-kart="pano" aria-label="Clipboard history"><h2>Clipboard<span><button class="btn k" id="clipPause"></button><button class="btn k" id="clipClear" title="Clear history">Clear</button></span></h2><div id="clips"></div></section>
+      <section class="card" data-card="kur" aria-label="Currency and gold"><h2>Currency and gold<button class="rb" id="rateConvertBtn" aria-pressed="false" aria-label="Converter" title="Converter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2><div id="rates"></div><div class="rateConvert" id="rateConvert" hidden></div><small class="feedSource" id="ratesFoot"></small></section>
+      <section class="card" data-card="sistem" aria-label="System"><h2>System</h2><div id="system"></div></section>
+      <section class="card" data-card="ekran" aria-label="Screen time"><h2>Screen time</h2><div id="screenTime"></div></section>
+      <section class="card mailCard" data-card="mail" aria-label="Mail"><h2>Mail<span id="mailCount"></span><button class="rb" id="mailRefresh" aria-label="Refresh mail" title="Refresh"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></h2><div id="mail"></div><small class="feedSource" id="mailFoot"></small></section>
+      <section class="card clipCard" data-card="pano" aria-label="Clipboard history"><h2>Clipboard<span><button class="btn k" id="clipPause"></button><button class="btn k" id="clipClear" title="Clear history">Clear</button></span></h2><div id="clips"></div></section>
     </div>
   </main>
 </div>
@@ -5213,7 +5213,7 @@ const savedSun = () => {
 <dialog id="settings" aria-labelledby="settingsTitle"><div class="settingsFrame">
   <nav class="settingsNav" role="tablist" aria-label="Settings categories" aria-orientation="vertical"><h1 id="settingsTitle">Settings</h1><input class="in settingsSearch" id="settingsSearch" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off"><p class="settingsGroup" role="presentation">Personal</p><button role="tab" data-b="profil" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>Profile</button><button role="tab" data-b="gorunum" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Appearance</button><button role="tab" data-b="kartlar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zm9 0h7v5h-7zm0 7h7v9h-7zM4 15h7v5H4z"/></svg>Cards and layout</button><p class="settingsGroup" role="presentation">Features</p><button role="tab" data-b="bildirim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg>Notifications</button><button role="tab" data-b="takvim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5z"/></svg>Calendar</button><button role="tab" data-b="odak" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1h6v2H9zm10 6.4 1.4-1.4L19 4.6l-1.5 1.5A9 9 0 1 0 21 13a9 9 0 0 0-2-5.6zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm-1-12h2v6h-2z"/></svg>Focus</button><button role="tab" data-b="bolge" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6H16a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2H8c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg>Language and region</button><p class="settingsGroup" role="presentation">App</p><button role="tab" data-b="genel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H7v-2h3v-2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v10h16V6z"/></svg>System</button><button role="tab" data-b="hesaplar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12A3.1 3.1 0 0 1 7 8.9h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>Accounts</button><button role="tab" data-b="gizlilik" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11V5zm0 5a2.5 2.5 0 0 1 2.5 2.5V11h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h.5V9.5A2.5 2.5 0 0 1 12 7zm0 1.5a1 1 0 0 0-1 1V11h2V9.5a1 1 0 0 0-1-1z"/></svg>Privacy and security</button><button role="tab" data-b="veri" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v5H3zm1 6h16v12H4zm5 3v2h6v-2z"/></svg>Data and backups</button></nav>
   <div class="inner settingsBody">
-  <div class="dh"><h2 class="settingsHead" id="settingsHead">Appearance</h2><button class="rb" data-kapat aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button></div>
+  <div class="dh"><h2 class="settingsHead" id="settingsHead">Appearance</h2><button class="rb" data-close aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button></div>
   <section class="settingsPart" data-b="profil" role="tabpanel" aria-label="Profile">
   <div class="setRow"><label for="setName">Your name<small>greetings use your name</small></label><input class="in" id="setName" maxlength="40" placeholder="Name"></div>
   <div class="setRow"><span>Profile picture<small>your initial is shown if empty</small></span><div class="grp"><span class="avatar" id="setAvatar" aria-hidden="true"></span><button class="btn" id="setPhotoPick">Choose</button><button class="btn" id="setPhotoRemove">Remove</button><input type="file" id="setPhoto" accept="image/*" hidden></div></div>
@@ -5601,7 +5601,7 @@ const savedSun = () => {
     const html = S.habits.map(
       (h, i) => !matchesSearch(h.name) ? "" : `<div class="row" data-h="${i}"><span class="dot" style="--c:${COLORS[i % 4]}"></span><span title="${esc(h.name)}">${esc(h.name)}</span><span class="week7">${days.map((d) => {
         const g = dayStr(d), on = !!h.days?.[g];
-        return `<button class="habitDay${on ? " on" : ""}" data-h="${i}" data-gun="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}" title="${d.toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" })}"></button>`;
+        return `<button class="habitDay${on ? " on" : ""}" data-h="${i}" data-day="${g}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" })}" title="${d.toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" })}"></button>`;
       }).join(
         ""
       )}</span><small title="${L("Days in a row")}">${streak(h)}${Ln(" days</small></div>", streak(h), " day</small></div>")}`
@@ -5814,7 +5814,7 @@ const savedSun = () => {
   };
   async function addApps() {
     const d = openWindow(
-      `${L('<div class="inner"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="pickList" id="appPick"><p class="m loading">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn primary" id="appOk" disabled>Add</button></div></div>')}`,
+      `${L('<div class="inner"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="pickList" id="appPick"><p class="m loading">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-close>Cancel</button><button class="btn primary" id="appOk" disabled>Add</button></div></div>')}`,
       true
     );
     const known = new Set(S.apps.map((u) => u.path.toLocaleLowerCase(LOC))), selected = /* @__PURE__ */ new Map();
@@ -6141,7 +6141,7 @@ const savedSun = () => {
     if (taskTab === "gorev" && S.todos.length) {
       const todayStr = dayStr(/* @__PURE__ */ new Date()), dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr), l = dueToday.length ? dueToday : S.todos, done = l.filter((t) => t.done).length;
       const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < /* @__PURE__ */ new Date()).length;
-      h = `<div class="taskSummary"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done / l.length * 100} 100"/></svg><div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L("tasks done")}</small>${late && taskFilter !== "late" ? `<button class="chip" data-gec>${late}${Ln(" overdue tasks</button>", late, " overdue task</button>")}` : ""}</div></div>${L("<div><h3>Completed in the last 7 days</h3>")}${weekBars(S.doneDays, L("tasks"))}</div>`;
+      h = `<div class="taskSummary"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done / l.length * 100} 100"/></svg><div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L("tasks done")}</small>${late && taskFilter !== "late" ? `<button class="chip" data-late>${late}${Ln(" overdue tasks</button>", late, " overdue task</button>")}` : ""}</div></div>${L("<div><h3>Completed in the last 7 days</h3>")}${weekBars(S.doneDays, L("tasks"))}</div>`;
     }
     setHtml("#taskExtra", h);
   }
@@ -6377,7 +6377,7 @@ const savedSun = () => {
   }
   function initTasks() {
     $("#taskExtra").onclick = (e) => {
-      if (e.target.closest("[data-gec]")) {
+      if (e.target.closest("[data-late]")) {
         taskFilter = "late";
         drawTasks();
       }
@@ -6632,7 +6632,7 @@ const savedSun = () => {
         ["u", L("Country")],
         ["i", L("Province")],
         ["c", L("District")]
-      ].map(([n, name]) => `<label>${name}<select class="in" name="${n}"></select></label>`).join("") + `<div class="db"><button class="btn" type="button" data-kapat>${L("Cancel")}</button><button class="btn primary">${L("Choose")}</button></div></form>`,
+      ].map(([n, name]) => `<label>${name}<select class="in" name="${n}"></select></label>`).join("") + `<div class="db"><button class="btn" type="button" data-close>${L("Cancel")}</button><button class="btn primary">${L("Choose")}</button></div></form>`,
       false,
       $("#ask2")
     );
@@ -6640,7 +6640,7 @@ const savedSun = () => {
       (n) => d.querySelector(`[name=${n}]`)
     ), fill = (s, l, blank) => {
       s.innerHTML = (blank ? `<option value="">${blank}</option>` : "") + l.map(
-        (y) => `<option value="${esc(y.id ?? y.code)}" data-kod="${esc(y.code)}">${esc(y.name)}</option>`
+        (y) => `<option value="${esc(y.id ?? y.code)}" data-code="${esc(y.code)}">${esc(y.name)}</option>`
       ).join("");
     };
     fill(countrySel, sortByName(countries.data.map((k) => ({ code: k, id: k, name: countryName(k) }))));
@@ -6648,7 +6648,7 @@ const savedSun = () => {
     if (!countrySel.value) countrySel.selectedIndex = 0;
     let provinceReq = 0, districtReq = 0;
     const loadDistricts = async () => {
-      const k = ++districtReq, code = provinceSel.selectedOptions[0]?.dataset.kod, r2 = code ? await api(`/api/places?country=${encodeURIComponent(countrySel.value)}&province=${encodeURIComponent(code)}`) : { data: [] };
+      const k = ++districtReq, code = provinceSel.selectedOptions[0]?.dataset.code, r2 = code ? await api(`/api/places?country=${encodeURIComponent(countrySel.value)}&province=${encodeURIComponent(code)}`) : { data: [] };
       if (k !== districtReq) return;
       const l = Array.isArray(r2.data) ? r2.data : [];
       fill(districtSel, sortByName(l), "—");
@@ -6800,7 +6800,7 @@ const savedSun = () => {
 
   // src/ui/ts/drag.ts
   function withSlide(fn) {
-    const els = [...document.querySelectorAll("main [data-kart],main .cardSpot")].filter(
+    const els = [...document.querySelectorAll("main [data-card],main .cardSpot")].filter(
       (e) => !e.classList.contains("dragged")
     );
     const before = new Map(els.map((e) => [e, e.getBoundingClientRect()]));
@@ -6840,7 +6840,7 @@ const savedSun = () => {
     S.settings.layout = Object.fromEntries(
       Object.entries(COLUMNS).map(([n2, sel]) => [
         n2,
-        [...$(sel).children].map((x) => x.dataset.kart).filter(Boolean)
+        [...$(sel).children].map((x) => x.dataset.card).filter(Boolean)
       ])
     );
     save();
@@ -6856,7 +6856,7 @@ const savedSun = () => {
   var cardDragEnded = 0;
   function initDrag() {
     document.querySelector("main").addEventListener("pointerdown", (e) => {
-      const k = e.target.closest("[data-kart]");
+      const k = e.target.closest("[data-card]");
       if (e.button || !k || !S || !draggable(e, k)) return;
       cardDrag = { k, x: e.clientX, y: e.clientY, started: false, id: e.pointerId };
     });
@@ -6871,7 +6871,7 @@ const savedSun = () => {
         cardDrag.r = r;
         const placeholder = document.createElement("div");
         placeholder.className = "cardSpot" + (k.classList.contains("whole") ? " whole" : "") + (k.classList.contains("grow") ? " grow" : "");
-        placeholder.dataset.yer = k.dataset.kart;
+        placeholder.dataset.place = k.dataset.card;
         if (!k.classList.contains("grow")) placeholder.style.height = r.height + "px";
         cardDrag.placeholder = placeholder;
         cardDrag.startColumn = k.parentElement;
@@ -6888,7 +6888,7 @@ const savedSun = () => {
       }
       k.style.translate = `${e.clientX - cardDrag.x}px ${e.clientY - cardDrag.y}px`;
       const columns = Object.values(COLUMNS).map((x) => $(x)), mx = e.clientX, my = e.clientY;
-      const below = document.elementFromPoint(mx, my)?.closest("main [data-kart]");
+      const below = document.elementFromPoint(mx, my)?.closest("main [data-card]");
       let swapWith = null;
       if (below && below !== k) {
         const r = below.getBoundingClientRect(), py = Math.min(r.height * 0.25, 60);
@@ -6923,7 +6923,7 @@ const savedSun = () => {
         },
         null
       ).c;
-      const isMiddle = column === $(COLUMNS.middle), l = [...column.children].filter((x) => x.dataset.kart && x !== k && !x.hidden);
+      const isMiddle = column === $(COLUMNS.middle), l = [...column.children].filter((x) => x.dataset.card && x !== k && !x.hidden);
       const before = l.filter((x) => {
         const r = x.getBoundingClientRect();
         if (!isMiddle || x.classList.contains("whole")) return my > r.top + r.height / 2;
@@ -6974,7 +6974,7 @@ const savedSun = () => {
   };
   var GROWING = /* @__PURE__ */ new Set(["takvim", "gorevler", "notlar", "spotify", "odak", "haber", "pano", "mail"]);
   var WIDE = /* @__PURE__ */ new Set(["uygulamalar", "takvim"]);
-  var cardName = (el) => el.classList.contains("dragged") || el.hidden ? void 0 : el.dataset.kart || el.dataset.yer;
+  var cardName = (el) => el.classList.contains("dragged") || el.hidden ? void 0 : el.dataset.card || el.dataset.place;
   function getLayout() {
     const y = setting("layout"), seen = /* @__PURE__ */ new Set(), o = { left: [], middle: [], right: [] };
     if (y && typeof y === "object") {
@@ -6990,7 +6990,7 @@ const savedSun = () => {
   }
   function applyLayout() {
     const y = getLayout();
-    for (const k in y) for (const id of y[k]) $(COLUMNS[k]).append($(`[data-kart="${id}"]`));
+    for (const k in y) for (const id of y[k]) $(COLUMNS[k]).append($(`[data-card="${id}"]`));
     sizeCards();
   }
   var isGrowing = (k) => GROWING.has(k) || typeof setting("cardWeights")?.[k] === "number";
@@ -7004,7 +7004,7 @@ const savedSun = () => {
     m.style.gridTemplateColumns = (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 28 >= 400 ? `${left || defaults[0]}px minmax(0,1fr) ${right || defaults[1]}px` : "";
   }
   function changeCardSize(k, factor) {
-    const el = $(`[data-kart="${k}"]`), old = [setting("cardWeights")?.[k] ?? null, setting("cardMinHeights")?.[k] ?? null], h0 = el.getBoundingClientRect().height;
+    const el = $(`[data-card="${k}"]`), old = [setting("cardWeights")?.[k] ?? null, setting("cardMinHeights")?.[k] ?? null], h0 = el.getBoundingClientRect().height;
     withSlide(() => {
       const mins = S.settings.cardMinHeights ??= {};
       delete mins[k];
@@ -7108,7 +7108,7 @@ const savedSun = () => {
   }
   function sizeCards() {
     const byContent = setting("cardHeight") === "content";
-    K.dataset.kartYuk = byContent ? "content" : "";
+    K.dataset.cardHeight = byContent ? "content" : "";
     for (const k of ["left", "right"]) {
       const l2 = [...$(COLUMNS[k]).children].filter(cardName), anyGrowing2 = l2.some((e) => isGrowing(cardName(e)));
       l2.forEach((e, i) => {
@@ -7117,8 +7117,8 @@ const savedSun = () => {
         e.style.flexGrow = b ? sizeWeight(cardName(e)) : "";
       });
     }
-    for (const e of document.querySelectorAll("main [data-kart]")) {
-      const v = setting("cardMinHeights")?.[e.dataset.kart];
+    for (const e of document.querySelectorAll("main [data-card]")) {
+      const v = setting("cardMinHeights")?.[e.dataset.card];
       e.style.minHeight = validMin(v) ? v + "px" : "";
     }
     const o = $(COLUMNS.middle), l = [...o.children].filter(cardName), rows = [];
@@ -7243,7 +7243,7 @@ const savedSun = () => {
     });
     addEventListener("keydown", (e) => {
       if (!S || !e.altKey || !e.shiftKey || e.ctrlKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
-      const el = document.activeElement?.closest?.("main [data-kart]");
+      const el = document.activeElement?.closest?.("main [data-card]");
       if (!el) return;
       e.preventDefault();
       const k = cardName(el), side = Object.keys(COLUMNS).find((x) => (x === "left" || x === "right") && el.parentElement === $(COLUMNS[x]));
@@ -7265,7 +7265,7 @@ const savedSun = () => {
     addEventListener("keydown", (e) => {
       if (e.key === "Escape" && sizeDrag) endSizeDrag(true);
     });
-    document.querySelectorAll("main [data-kart]").forEach((k) => extraObserver.observe(k));
+    document.querySelectorAll("main [data-card]").forEach((k) => extraObserver.observe(k));
   }
 
   // src/ui/ts/diagnostics.ts
@@ -7299,10 +7299,10 @@ const savedSun = () => {
       if (p) battery = ` · ${L("battery")} ${Math.round(p.level * 100)}%${p.charging ? L(" (charging)") : ""}`;
     } catch {
     }
-    const m = `${a.fps} fps (${L("longest frame")} ${a.long} ms) · ${L("background hidden")}: ${b.fps} fps (${b.long} ms) · ${L("glass")}: ${setting("glass") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.arka || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
+    const m = `${a.fps} fps (${L("longest frame")} ${a.long} ms) · ${L("background hidden")}: ${b.fps} fps (${b.long} ms) · ${L("glass")}: ${setting("glass") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.background || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
     api("/api/log", { message: "frames: " + m });
     openWindow(
-      `<div class="inner"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
+      `<div class="inner"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
     );
   }
   function measureLayout() {
@@ -7329,7 +7329,7 @@ const savedSun = () => {
 ` + lines.join("\n");
     api("/api/log", { message: "layout: " + m.replace(/\n/g, " | ") });
     openWindow(
-      `<div class="inner"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
+      `<div class="inner"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
       true
     );
   }
@@ -7696,7 +7696,7 @@ const savedSun = () => {
   }
   var refreshBackground = () => {
     randomBackground = "";
-    if (S && setting("background") === "random") K.dataset.arka = pickBackground();
+    if (S && setting("background") === "random") K.dataset.background = pickBackground();
   };
 
   // src/ui/ts/theme.ts
@@ -7725,11 +7725,11 @@ const savedSun = () => {
   function applySettings() {
     const T = targetTheme(), dark = !!THEMES[T].k;
     K.dataset.theme = dark ? "dark" : "";
-    K.dataset.palet = T;
+    K.dataset.palette = T;
     K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
     K.dataset.skin = setting("glass") ? "cam" : "";
-    K.dataset.uyg = setting("appSize") || "";
-    K.dataset.arka = setting("background") === "random" ? pickBackground() : setting("background") || "light";
+    K.dataset.appSize = setting("appSize") || "";
+    K.dataset.background = setting("background") === "random" ? pickBackground() : setting("background") || "light";
     if (setting("accent")) K.style.setProperty("--accent", setting("accent"));
     else K.style.removeProperty("--accent");
     accentTextColor();
@@ -7745,7 +7745,7 @@ const savedSun = () => {
     sendTitleColor();
   }
   function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
-    const look = () => K.dataset.theme + "|" + K.dataset.skin + "|" + K.dataset.palet, before = look();
+    const look = () => K.dataset.theme + "|" + K.dataset.skin + "|" + K.dataset.palette, before = look();
     if (!document.startViewTransition || K.dataset.anim === "off") return applySettings();
     K.classList.add("themeSwitch");
     const t = document.startViewTransition(applySettings);
@@ -7833,7 +7833,7 @@ const savedSun = () => {
   function pickStyle(title, s, sample) {
     let c = s.color, i = s.icon;
     const d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row preview"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="swatches">')}${PALETTE.map((p) => `<button class="swatch" data-c="${p}" style="--c:${p}" aria-label="${L("Color")} ${p}"></button>`).join("")}${L('</div>\n    <h3>Icon</h3><div class="icons">')}${ICON_CHOICES.map((x) => `<button class="iconBtn" data-i="${x}" aria-label="${x ? L("Icon ") + x : L("No icon")}"${x ? "" : L(' title="No icon"')}>${x || "—"}</button>`).join("")}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn primary" data-tamam>Save</button></div></div>')}`
+      `<div class="inner"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row preview"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="swatches">')}${PALETTE.map((p) => `<button class="swatch" data-c="${p}" style="--c:${p}" aria-label="${L("Color")} ${p}"></button>`).join("")}${L('</div>\n    <h3>Icon</h3><div class="icons">')}${ICON_CHOICES.map((x) => `<button class="iconBtn" data-i="${x}" aria-label="${x ? L("Icon ") + x : L("No icon")}"${x ? "" : L(' title="No icon"')}>${x || "—"}</button>`).join("")}${L('</div>\n    <div class="db"><button class="btn" data-reset>Reset to default</button><button class="btn primary" data-ok>Save</button></div></div>')}`
     );
     const draw = () => {
       const r = c || sample.c, icon = i !== void 0 ? i : sample.i;
@@ -7843,14 +7843,14 @@ const savedSun = () => {
       for (const b of d.querySelectorAll(".iconBtn")) b.setAttribute("aria-pressed", b.dataset.i === icon);
     };
     draw();
-    d.querySelector("[data-tamam]").focus();
+    d.querySelector("[data-ok]").focus();
     d.onclick = (e) => {
       const b = e.target.closest("button");
-      if (!b || b.dataset.kapat !== void 0) return;
+      if (!b || b.dataset.close !== void 0) return;
       if (b.dataset.c) c = b.dataset.c;
       else if (b.dataset.i !== void 0) i = b.dataset.i;
-      else if (b.dataset.sifir !== void 0) return closeDialog(d, "reset");
-      else if (b.dataset.tamam !== void 0) return closeDialog(d, "ok");
+      else if (b.dataset.reset !== void 0) return closeDialog(d, "reset");
+      else if (b.dataset.ok !== void 0) return closeDialog(d, "ok");
       draw();
     };
     return new Promise(
@@ -7928,36 +7928,36 @@ const savedSun = () => {
     const mapUrl = e.location ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.location) : "";
     const description = (e.description || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").slice(0, 2e3);
     const removeButton = info.writable === false ? "" : e.recurringEventId ? L(
-      '<button class="btn dangerBtn" data-sil="tek">Delete only this</button><button class="btn dangerBtn" data-sil="seri">Delete all repeats</button>'
-    ) : L('<button class="btn dangerBtn" data-sil="tek">Delete</button>');
-    const d = openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>
+      '<button class="btn dangerBtn" data-delete="tek">Delete only this</button><button class="btn dangerBtn" data-delete="seri">Delete all repeats</button>'
+    ) : L('<button class="btn dangerBtn" data-delete="tek">Delete</button>');
+    const d = openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L("Place")}: ${esc(e.location)}</p>` : ""}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ""}
     <div class="db">${meet ? `<button class="btn primary" id="eMeet">${L("Join the meeting")}</button>` : ""}${mapUrl ? `<button class="btn" id="eMap">${L("Open in Maps")}</button>` : ""}${info.writable === false ? "" : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ""}${removeButton}</div></div>`);
-    d.querySelector("[data-kapat]").focus();
+    d.querySelector("[data-close]").focus();
     d.querySelector("#eStyle").onclick = () => editEventStyle(e);
     d.querySelector("#eEdit")?.addEventListener("click", () => editEvent(e));
     d.querySelector("#eOpen")?.addEventListener("click", () => api("/api/open", { url: e.htmlLink }));
     d.querySelector("#eMeet")?.addEventListener("click", () => api("/api/open", { url: meet }));
     d.querySelector("#eMap")?.addEventListener("click", () => api("/api/open", { url: mapUrl }));
     d.querySelector(".db").addEventListener("click", async (ev) => {
-      const b = ev.target.closest("[data-sil]");
+      const b = ev.target.closest("[data-delete]");
       if (!b) return;
-      if (!b.dataset.onay) {
-        b.dataset.onay = 1;
+      if (!b.dataset.confirm) {
+        b.dataset.confirm = 1;
         b.textContent = L("Delete permanently? Click again");
         return;
       }
       b.disabled = true;
       const r = await api("/api/calendar/delete", {
         calendar: e._t,
-        id: b.dataset.sil === "seri" ? e.recurringEventId : e.id
+        id: b.dataset.delete === "seri" ? e.recurringEventId : e.id
       });
       if (r.status !== "ok") {
         b.disabled = false;
         return toast(L("Could not delete: ") + String(r.status).slice(0, 120));
       }
       closeDialog(d);
-      toast(b.dataset.sil === "seri" ? L("All repeats deleted") : L("Event deleted"));
+      toast(b.dataset.delete === "seri" ? L("All repeats deleted") : L("Event deleted"));
       reloadCalendar();
     });
   }
@@ -8491,7 +8491,7 @@ const savedSun = () => {
   function savedNewsWindow() {
     const l = S.savedNews || [];
     const d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${L("Saved for later")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(
+      `<div class="inner"><div class="dh"><h1>${L("Saved for later")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(
         (x, i) => `<div class="setRow"><span>${esc(x.title)}<small>${esc(x.source)}${x.source ? " · " : ""}${L("saved ")}${timeAgo(x.t)}</small></span><div class="grp"><button class="btn k" data-ka="${i}">${L("Open")}</button><button class="btn k dangerBtn" data-ks="${i}">${L("Remove")}</button></div></div>`
       ).join("") || `<p class="m">${L("Nothing saved. Right-click a story → Save for later.")}</p>`) + "</div>"
     );
@@ -8789,10 +8789,10 @@ const savedSun = () => {
   async function setupService(p) {
     const k = SERVICES[p], c = await api("/api/config"), id = c.data?.[p + "_id"] || "", installed = !!id;
     const d = openWindow(
-      `<form class="inner"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="steps">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ""}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ""}</li>`).join("")}</ol>
+      `<form class="inner"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="steps">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ""}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-copy="${copyText}${L('">Copy</button>')}` : ""}</li>`).join("")}</ol>
     ${k.secret ? L('<button type="button" class="btn k" id="credJson">Choose the downloaded JSON file…</button><input type="file" id="credFile" accept=".json,application/json" hidden>') : ""}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.hint}" required autocomplete="off" spellcheck="false"></label>
     ${k.secret ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L("leave empty to keep the current one") : "GOCSPX-…"}"${installed ? "" : " required"}></label>` : ""}
-    <p class="m small">${k.note}${L('</p><p class="errorText" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn primary">Save and connect</button></div></form>')}`,
+    <p class="m small">${k.note}${L('</p><p class="errorText" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary">Save and connect</button></div></form>')}`,
       true
     );
     const f = d.firstChild, showError = (m) => f.querySelector(".errorText").textContent = m || "", field = (n) => f.querySelector(`[name=${n}]`);
@@ -8800,12 +8800,12 @@ const savedSun = () => {
     f.onclick = (e) => {
       const b = e.target;
       if (b.dataset.ac) api("/api/open", { url: b.dataset.ac });
-      if (b.dataset.kopya) {
+      if (b.dataset.copy) {
         const checkForm = () => {
           b.textContent = L("Copied ✓");
           setTimeout(() => b.textContent = L("Copy"), 1500);
         };
-        navigator.clipboard.writeText(b.dataset.kopya).then(checkForm, () => {
+        navigator.clipboard.writeText(b.dataset.copy).then(checkForm, () => {
           const s = getSelection();
           s.selectAllChildren(b.previousElementSibling.querySelector("code"));
           if (document.execCommand("copy")) checkForm();
@@ -8871,7 +8871,7 @@ const savedSun = () => {
   function waitMailAccount(kind, start) {
     const ms = kind === "microsoft";
     const d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${ms ? "Outlook" : "Gmail"}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><div class="status" aria-live="polite"><span class="spinner"></span><p>${L("Choose the account to add in your browser and allow access.")}<br><small class="m">${ms ? L("If Microsoft says the app is unverified, you can accept: you registered it yourself.") : L("The account must be a test user in Google Cloud.")}</small></p></div><div class="db"><button class="btn" id="credRetry">${L("Open the browser again")}</button><button class="btn" data-kapat>${L("Close")}</button></div></div>`
+      `<div class="inner"><div class="dh"><h1>${ms ? "Outlook" : "Gmail"}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><div class="status" aria-live="polite"><span class="spinner"></span><p>${L("Choose the account to add in your browser and allow access.")}<br><small class="m">${ms ? L("If Microsoft says the app is unverified, you can accept: you registered it yourself.") : L("The account must be a test user in Google Cloud.")}</small></p></div><div class="db"><button class="btn" id="credRetry">${L("Open the browser again")}</button><button class="btn" data-close>${L("Close")}</button></div></div>`
     );
     d.querySelector("#credRetry").onclick = () => api("/api/connect/" + kind, {});
     d.pollTimer = setInterval(async () => {
@@ -8895,7 +8895,7 @@ const savedSun = () => {
   }
   function waitConnect(p) {
     const k = SERVICES[p], d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${k.name}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="status" aria-live="polite"><span class="spinner"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`
+      `<div class="inner"><div class="dh"><h1>${k.name}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="status" aria-live="polite"><span class="spinner"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-close>Close</button></div></div>')}`
     );
     d.querySelector("#credRetry").onclick = () => api("/api/connect/" + p, {});
     d.pollTimer = setInterval(async () => {
@@ -9096,7 +9096,7 @@ const savedSun = () => {
   }
   async function askSyncConflict() {
     const d = openWindow(
-      `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-kapat>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn primary" data-es="yerel">This computer's</button></div></div>`)}`
+      `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn primary" data-es="yerel">This computer's</button></div></div>`)}`
     );
     d.onclick = async (e) => {
       const s = e.target.dataset?.es;
@@ -9367,11 +9367,11 @@ const savedSun = () => {
     if (el.hidden) return;
     const signature = B + codes.join() + convertDirection;
     if (el.dataset.i !== signature) {
-      const n2 = el.querySelector("input")?.value || "100", selected = el.querySelector("select")?.value, focused = document.activeElement?.closest?.("#rateConvert [data-yon]");
+      const n2 = el.querySelector("input")?.value || "100", selected = el.querySelector("select")?.value, focused = document.activeElement?.closest?.("#rateConvert [data-swap]");
       el.dataset.i = signature;
       const s = `<select class="in" aria-label="${L("Currency")}">${codes.map((c2) => `<option${c2 === selected ? " selected" : ""}>${c2}</option>`).join("")}</select>`, b2 = `<span>${B}</span>`;
-      el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n2)}" aria-label="${L("Amount")}">${convertDirection ? b2 : s}<button class="mb" data-yon title="${L("Swap direction")}" aria-label="${L("Swap direction")}">⇄</button><b></b>${convertDirection ? s : b2}`;
-      if (focused) el.querySelector("[data-yon]").focus();
+      el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n2)}" aria-label="${L("Amount")}">${convertDirection ? b2 : s}<button class="mb" data-swap title="${L("Swap direction")}" aria-label="${L("Swap direction")}">⇄</button><b></b>${convertDirection ? s : b2}`;
+      if (focused) el.querySelector("[data-swap]").focus();
     }
     const c = el.querySelector("select").value, n = +el.querySelector("input").value.replace(/\s/g, "").replace(",", "."), r = rateOf(c), x = convertDirection ? n / r : n * r;
     el.querySelector("b").textContent = "= " + (n >= 0 && r > 0 ? x.toLocaleString(LOC, { maximumFractionDigits: x && Math.abs(x) < 1 ? 4 : 2 }) : "—");
@@ -9399,7 +9399,7 @@ const savedSun = () => {
       if (S.settings.converterOpen) $("#rateConvert input")?.focus();
     };
     $("#rateConvert").onclick = (e) => {
-      if (e.target.closest("[data-yon]")) {
+      if (e.target.closest("[data-swap]")) {
         convertDirection ^= 1;
         drawConverter();
       }
@@ -9476,7 +9476,7 @@ const savedSun = () => {
     }), maxDay = Math.max(...week.map((g) => g.t), 1);
     const totalLimit = +setting("screenTimeLimit") > 0 ? +setting("screenTimeLimit") * 60 : 0, todayTotal = week[6].t, state = !totalLimit ? "" : todayTotal >= totalLimit * 0.9 ? "over" : todayTotal >= totalLimit * 0.75 ? "near" : "", reached = totalLimit && todayTotal >= totalLimit;
     warnScreenTime(sumDay(screenData.today), limits, totalLimit && todayTotal);
-    $("[data-kart=ekran]").classList.toggle("scrOver", !!reached);
+    $("[data-card=ekran]").classList.toggle("scrOver", !!reached);
     const shown = week.find((x) => x.g === screenDay) || week[6];
     if (shown === week[6]) screenDay = null;
     const l = countOf(shown.g).sort((a, b) => b[1] - a[1]), total = shown.t, max = l[0]?.[1] || 1;
@@ -9697,9 +9697,9 @@ const savedSun = () => {
         L("Press Ctrl+F to search apps, tasks, notes, events and commands."),
         L("Right-click an empty spot on a card to open its settings."),
         L("Connect Google Calendar, Gmail and Spotify in Settings → Accounts.")
-      ].map((t) => `<li>${t}</li>`).join("")}</ul><div class="db"><button class="btn primary" data-kapat>${L("Got it")}</button></div></div>`
+      ].map((t) => `<li>${t}</li>`).join("")}</ul><div class="db"><button class="btn primary" data-close>${L("Got it")}</button></div></div>`
     );
-    $("#ask [data-kapat]").focus();
+    $("#ask [data-close]").focus();
   }
   async function askName() {
     const v = await askForm(
@@ -10000,7 +10000,7 @@ const savedSun = () => {
         s.hidden = !v;
         n += v;
         s.classList.add("settingsFound");
-        s.dataset.ad = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || "";
+        s.dataset.editAlarm = $(`.settingsNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || "";
       }
       for (const t of document.querySelectorAll(".settingsNav [data-b]")) t.setAttribute("aria-selected", "false");
       $("#settingsHead").textContent = n ? L("Search results") : L("No results");
@@ -10293,7 +10293,7 @@ const savedSun = () => {
       const n = h.email ? +h.unread || 0 : +mailData.unread || 0;
       return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mailDot" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
     }).join("")}</div>` : "";
-    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mbagla>${L("Connect again")}</button></div>` : "";
+    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mail-connect>${L("Connect again")}</button></div>` : "";
     const l = mailData.list.map((m, i) => [m, i]).filter(([m]) => !selected || m.account === selected);
     setHtml(
       "#mail",
@@ -10388,7 +10388,7 @@ const savedSun = () => {
         drawMail();
         return playTransition("#mail .feedItem");
       }
-      if (e.target.closest("[data-mbagla]")) return addMailAccount();
+      if (e.target.closest("[data-mail-connect]")) return addMailAccount();
       const b = e.target.closest("[data-m]");
       openMail(b && mailData?.list[+b.dataset.m]);
     };
@@ -10515,7 +10515,7 @@ const savedSun = () => {
     const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
     spState = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", device: v.device?.name || "", url } : null;
     spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
-    $("[data-kart=spotify]").classList.toggle("playing", !!spPos?.on);
+    $("[data-card=spotify]").classList.toggle("playing", !!spPos?.on);
     const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(error || (it ? subText : L("Open Spotify on a device")))}</span>` + (it ? `<div class="seek" id="spSeek" role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div><div class="spFoot"><small id="spTime"></small><button class="spDevice" title="${L("Device, shuffle and repeat")}">${esc(spDeviceText())}</button></div>` : "") + `<div class="ctl">${playerButton("previous")}${playerButton(v && v.is_playing ? "pause" : "play")}${playerButton("next")}${it?.uri ? `<button class="rb spLike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
     if (h !== spLastHtml) el.innerHTML = spLastHtml = h;
     if ((it?.id ?? null) !== queueTrackId) {
@@ -10677,7 +10677,7 @@ const savedSun = () => {
       const c = b.dataset.c;
       if (spPos && (c === "play" || c === "pause")) {
         spPos = { ...progressNow(), on: c === "play" };
-        $("[data-kart=spotify]").classList.toggle("playing", c === "play");
+        $("[data-card=spotify]").classList.toggle("playing", c === "play");
         b.dataset.c = c === "play" ? "pause" : "play";
         b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
         b.querySelector("path").setAttribute("d", PLAYER_ICONS[b.dataset.c]);
@@ -11037,12 +11037,12 @@ const savedSun = () => {
   }
 
   // src/ui/ts/cards.ts
-  var partHidden = (el, id) => (el.dataset.gizle || "").split(" ").includes(id);
+  var partHidden = (el, id) => (el.dataset.hide || "").split(" ").includes(id);
   function applyCardSettings() {
-    for (const el of document.querySelectorAll("main [data-kart]")) {
-      el.dataset.gizle = (setting("hiddenParts")?.[el.dataset.kart] || []).join(" ");
-      if (el.dataset.kart === "notlar") el.dataset.yazi = setting("noteSize") || "";
-      el.hidden = (setting("closedCards") || []).includes(el.dataset.kart);
+    for (const el of document.querySelectorAll("main [data-card]")) {
+      el.dataset.hide = (setting("hiddenParts")?.[el.dataset.card] || []).join(" ");
+      if (el.dataset.card === "notlar") el.dataset.textSize = setting("noteSize") || "";
+      el.hidden = (setting("closedCards") || []).includes(el.dataset.card);
     }
   }
   var cardOpen = (k) => !(setting("closedCards") || []).includes(k);
@@ -11077,12 +11077,12 @@ const savedSun = () => {
       drawTasks();
       setWeatherStrip("");
       drawWeather();
-      $("#grid").dataset.ay = "";
+      $("#grid").dataset.month = "";
       loadCalendar();
     },
     weekStart: () => {
       setSelectedDate(null);
-      $("#grid").dataset.ay = "";
+      $("#grid").dataset.month = "";
       loadCalendar();
     },
     units: () => {
@@ -11147,23 +11147,23 @@ const savedSun = () => {
     const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ name: weatherData.city, region: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
     const settingRow = ([key, name, kind, choices, fallback]) => {
       const v = valueFor(key, fallback), s = v === true ? "days" : v === false ? "" : String(v);
-      return `<div class="setRow"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "select" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "number" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
+      return `<div class="setRow"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "select" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "number" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
     };
     const d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.settings.map(settingRow).join("") + (a.parts.length ? L("<h3>Show on card</h3>") : "") + a.parts.map(
+      `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.settings.map(settingRow).join("") + (a.parts.length ? L("<h3>Show on card</h3>") : "") + a.parts.map(
         ([id, name]) => `<div class="setRow"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`
       ).join("") + L('<p class="m cardHint">You can also open this window by right-clicking an empty spot on the card.</p></div>')
     );
-    const card = $(`main [data-kart="${k}"]`), write = (key, v) => {
+    const card = $(`main [data-card="${k}"]`), write = (key, v) => {
       S.settings[key] = v;
       save();
       AFTER_CHANGE[key]?.(v);
       fitExtra(card);
     };
     d.onclick = (e) => {
-      const listButton = e.target.closest("[data-liste]");
+      const listButton = e.target.closest("[data-list]");
       if (listButton) {
-        const key = listButton.dataset.liste, x = d.querySelector(`input[data-a="${key}"]`);
+        const key = listButton.dataset.list, x = d.querySelector(`input[data-a="${key}"]`);
         return pickPlace(key === "cities").then(() => {
           x.value = valueFor(key, "");
         });
@@ -11218,7 +11218,7 @@ const savedSun = () => {
     document.head.insertAdjacentHTML(
       "beforeend",
       "<style>" + Object.entries(CARD_OPTIONS).flatMap(
-        ([k, a]) => a.parts.filter((g) => g[2]).map(([id, , sel]) => `[data-kart=${k}][data-gizle~=${id}] ${sel}{display:none!important}`)
+        ([k, a]) => a.parts.filter((g) => g[2]).map(([id, , sel]) => `[data-card=${k}][data-hide~=${id}] ${sel}{display:none!important}`)
       ).join("") + "</style>"
     );
     $("#setCards").onclick = (e) => {
@@ -11323,7 +11323,7 @@ const savedSun = () => {
       );
     const date = (d) => d.toLocaleDateString(LOC, { day: "numeric", month: "long" });
     openWindow(
-      `<div class="inner"><div class="dh"><h1>${L("Weekly summary")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><p class="m">${date(start)} – ${date(end)}${n < 7 ? L(" · so far, against the same days of last week") : ""}</p>` + (h || `<p class="m">${L("Nothing to show: the focus, tasks or screen time card is not open.")}</p>`) + "</div>"
+      `<div class="inner"><div class="dh"><h1>${L("Weekly summary")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><p class="m">${date(start)} – ${date(end)}${n < 7 ? L(" · so far, against the same days of last week") : ""}</p>` + (h || `<p class="m">${L("Nothing to show: the focus, tasks or screen time card is not open.")}</p>`) + "</div>"
     );
   }
   function showSummary() {
@@ -12347,9 +12347,9 @@ const savedSun = () => {
   async function loadCalendar(force) {
     const { start, end, title } = viewRange(), request = calendarView + start.getTime(), c = calendarCache.get(rangeKey(start, end));
     $("#monthName").textContent = title;
-    if ($("#grid").dataset.ay !== request) {
+    if ($("#grid").dataset.month !== request) {
       events = [];
-      $("#grid").dataset.ay = request;
+      $("#grid").dataset.month = request;
       if (c) drawCalendar(c.r, start, end);
       else {
         drawGrid();
@@ -12445,7 +12445,7 @@ const savedSun = () => {
     $("#dateText").onclick = $("#dayName").onclick = () => {
       if (!cardOpen("takvim")) return;
       goMonth(0);
-      $("[data-kart=takvim]").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      $("[data-card=takvim]").scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     $("#clockAlarm").onclick = () => S && alarmWindow();
     $("#clockAlarm").onkeydown = (e) => {
@@ -12469,9 +12469,9 @@ const savedSun = () => {
 
   // src/ui/ts/extras.ts
   function fitExtra(k) {
-    k.classList.toggle("wide", k.clientWidth >= 600 && !(k.dataset.kart === "notlar" && partHidden(k, "liste")));
-    k.classList.toggle("tall", k.clientHeight >= 400 && !(k.dataset.kart === "spotify" && partHidden(k, "kapak")));
-    if (k.dataset.kart === "uygulamalar" && !k.classList.contains("grow") && $("#appSearch").value) {
+    k.classList.toggle("wide", k.clientWidth >= 600 && !(k.dataset.card === "notlar" && partHidden(k, "liste")));
+    k.classList.toggle("tall", k.clientHeight >= 400 && !(k.dataset.card === "spotify" && partHidden(k, "kapak")));
+    if (k.dataset.card === "uygulamalar" && !k.classList.contains("grow") && $("#appSearch").value) {
       $("#appSearch").value = "";
       filterApps();
     }
@@ -12534,7 +12534,7 @@ const savedSun = () => {
     }
   }
   function refreshExtra(selector) {
-    const k = $(selector)?.closest("[data-kart]");
+    const k = $(selector)?.closest("[data-card]");
     if (k) fitExtra(k);
   }
   function setHtml(selector, h) {
@@ -13059,7 +13059,7 @@ const savedSun = () => {
         (a, i) => `<label>${a.label}${a.options ? `<select class="in" name="a${i}">${Object.entries(a.options).map(
           ([k, v]) => `<option value="${k}"${k === String(a.v ?? "") ? " selected" : ""}>${esc(v)}</option>`
         ).join("")}</select>` : `<input class="in" name="a${i}" type="${a.type === "pin" ? "password" : a.type || "text"}" value="${esc(a.v)}" placeholder="${a.hint || ""}"${a.required ? " required" : ""}${a.type === "pin" ? ' inputmode="numeric" maxlength="8" autocomplete="off"' : ' maxlength="300"'}>`}</label>`
-      ).join("") + `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${danger ? "dangerBtn" : "primary"}">${okText}</button></div></form>`,
+      ).join("") + `${L('<div class="db"><button class="btn" type="button" data-close>Cancel</button><button class="btn ')}${danger ? "dangerBtn" : "primary"}">${okText}</button></div></form>`,
       false,
       dlg
     );
@@ -13086,7 +13086,7 @@ const savedSun = () => {
         if (e.target === d) closeDialog(d);
       });
       d.addEventListener("click", (e) => {
-        if (e.target.closest("[data-kapat]")) closeDialog(d);
+        if (e.target.closest("[data-close]")) closeDialog(d);
       });
     }
   }
@@ -13136,7 +13136,7 @@ const savedSun = () => {
         drawNews();
       }
     }
-    if (newMinute && S?.theme === "sun" && targetTheme() !== K.dataset.palet) themeTransition();
+    if (newMinute && S?.theme === "sun" && targetTheme() !== K.dataset.palette) themeTransition();
   }
   var setText = (selector, t) => {
     const e = $(selector);
@@ -13185,13 +13185,13 @@ const savedSun = () => {
     const l = alarms().sort((a, b) => a.time < b.time ? -1 : 1);
     const row = (a) => {
       const i = S.alarms.indexOf(a);
-      return `<div class="setRow"><span>${formatTimeStr(a.time)} · ${esc(a.name || L("Alarm"))}<small>${a.daily ? L("every day") : L("once")}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.on !== false}" aria-label="${formatTimeStr(a.time)} ${esc(a.name || L("Alarm"))}"></button><button class="btn k" data-ad="${i}">${L("Edit")}</button><button class="btn k dangerBtn" data-as="${i}">${L("Delete")}</button></div></div>`;
+      return `<div class="setRow"><span>${formatTimeStr(a.time)} · ${esc(a.name || L("Alarm"))}<small>${a.daily ? L("every day") : L("once")}</small></span><div class="grp"><button class="sw" role="switch" data-aa="${i}" aria-checked="${a.on !== false}" aria-label="${formatTimeStr(a.time)} ${esc(a.name || L("Alarm"))}"></button><button class="btn k" data-edit-alarm="${i}">${L("Edit")}</button><button class="btn k dangerBtn" data-as="${i}">${L("Delete")}</button></div></div>`;
     };
     const d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${L("Alarms")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(row).join("") || `<p class="m">${L("No alarms yet. They ring while RYOCS is running (in the tray too).")}</p>`) + `<div class="db"><button class="btn primary" data-ae>${SVG(ICONS.plus)}${L("Add alarm")}</button></div></div>`
+      `<div class="inner"><div class="dh"><h1>${L("Alarms")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>` + (l.map(row).join("") || `<p class="m">${L("No alarms yet. They ring while RYOCS is running (in the tray too).")}</p>`) + `<div class="db"><button class="btn primary" data-ae>${SVG(ICONS.plus)}${L("Add alarm")}</button></div></div>`
     );
     d.onclick = async (e) => {
-      const b = e.target.closest("[data-aa],[data-ad],[data-as],[data-ae]");
+      const b = e.target.closest("[data-aa],[data-edit-alarm],[data-as],[data-ae]");
       if (!b) return;
       if (b.dataset.aa !== void 0) {
         const a = S.alarms[+b.dataset.aa];
@@ -13211,7 +13211,7 @@ const savedSun = () => {
           drawAlarmInfo();
         });
       }
-      const x = b.dataset.ad !== void 0 ? S.alarms[+b.dataset.ad] : null;
+      const x = b.dataset.editAlarm !== void 0 ? S.alarms[+b.dataset.editAlarm] : null;
       const v = await askForm(x ? L("Edit alarm") : L("Add alarm"), [
         { label: L("Time"), type: "time", v: x?.time || "", required: 1 },
         { label: L("Name"), v: x?.name || "", hint: L("e.g. Wake up") },
@@ -13369,7 +13369,7 @@ const savedSun = () => {
       (a, b) => (a[0].date < today) - (b[0].date < today) || (a[0].date < today ? a[0].date < b[0].date ? 1 : -1 : a[0].date < b[0].date ? -1 : 1)
     );
     const d = openWindow(
-      `${L('<div class="inner"><div class="dh"><h1>Countdowns</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` + (sorted.map(([x, i]) => row(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn primary" data-se>${SVG(ICONS.plus)}${L("Add date</button></div></div>")}`
+      `${L('<div class="inner"><div class="dh"><h1>Countdowns</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` + (sorted.map(([x, i]) => row(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn primary" data-se>${SVG(ICONS.plus)}${L("Add date</button></div></div>")}`
     );
     d.onclick = async (e) => {
       const b = e.target.closest("[data-sd],[data-ss],[data-se]");
@@ -13713,7 +13713,7 @@ const savedSun = () => {
         const r = focusEl.getBoundingClientRect();
         return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
-      const clockCard = e.target.closest("[data-kart=saat]");
+      const clockCard = e.target.closest("[data-card=saat]");
       if (clockCard) {
         const r = clockCard.getBoundingClientRect();
         return clockMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
@@ -13760,9 +13760,9 @@ const savedSun = () => {
       }
       const el = e.target.closest("[data-r],.row[data-h],[data-l],[data-n],[data-u]");
       if (!el) {
-        const cardEl = e.target.closest("main [data-kart]");
+        const cardEl = e.target.closest("main [data-card]");
         if (cardEl) {
-          const r = cardEl.getBoundingClientRect(), k2 = cardEl.dataset.kart;
+          const r = cardEl.getBoundingClientRect(), k2 = cardEl.dataset.card;
           showMenu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
             L("Card"),
             ...cardMenuItems(k2),

@@ -55,7 +55,7 @@ export function askForm(
             }</label>`,
         )
         .join('') +
-      `${L('<div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ')}${danger ? 'dangerBtn' : 'primary'}">${okText}</button></div></form>`,
+      `${L('<div class="db"><button class="btn" type="button" data-close>Cancel</button><button class="btn ')}${danger ? 'dangerBtn' : 'primary'}">${okText}</button></div></form>`,
     false,
     dlg,
   );
@@ -85,7 +85,7 @@ export function initDialog() {
       if (e.target === d) closeDialog(d);
     }); // mousedown: a drag that leaves the dialog while selecting text must not close it
     d.addEventListener('click', (e) => {
-      if ((e.target as Element).closest('[data-kapat]')) closeDialog(d);
+      if ((e.target as Element).closest('[data-close]')) closeDialog(d);
     });
   }
 }

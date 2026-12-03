@@ -101,7 +101,7 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
     state = !totalLimit ? '' : todayTotal >= totalLimit * 0.9 ? 'over' : todayTotal >= totalLimit * 0.75 ? 'near' : '',
     reached = totalLimit && todayTotal >= totalLimit;
   warnScreenTime(sumDay(screenData!.today), limits, totalLimit && todayTotal);
-  $('[data-kart=ekran]')!.classList.toggle('scrOver', !!reached);
+  $('[data-card=ekran]')!.classList.toggle('scrOver', !!reached);
   // a clicked bar shows that day; today when nothing is picked or the picked day left the last 7
   const shown = week.find((x) => x.g === screenDay) || week[6];
   if (shown === week[6]) screenDay = null;

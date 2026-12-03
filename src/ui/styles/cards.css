@@ -91,13 +91,13 @@
   color: var(--mu);
   pointer-events: none;
 }
-.panel.wide:not([data-gizle~='ad']) .grid button:has(em) .dayDots {
+.panel.wide:not([data-hide~='ad']) .grid button:has(em) .dayDots {
   display: none;
 } /* if the name is hidden, the dots remain */
-[data-kart='notlar'][data-yazi='small'] #note {
+[data-card='notlar'][data-text-size='small'] #note {
   font-size: 12px;
 }
-[data-kart='notlar'][data-yazi='large'] #note {
+[data-card='notlar'][data-text-size='large'] #note {
   font-size: 16px;
   line-height: 1.55;
 }
@@ -105,7 +105,7 @@
   margin-top: 14px;
   font-size: 12px;
 }
-main [data-kart][hidden] {
+main [data-card][hidden] {
   display: none !important;
 } /* a closed card (the card layout sets display:flex; it must not override hidden) */
 .panel.wide .grid button[data-hf]::after {
@@ -224,19 +224,19 @@ main [data-kart][hidden] {
   text-overflow: ellipsis;
 }
 /* Spotify: large cover on a tall card, up next in the extra */
-[data-kart='spotify'].tall #sp {
+[data-card='spotify'].tall #sp {
   flex: none;
   flex-direction: column;
   align-items: stretch;
   text-align: center;
 }
-[data-kart='spotify'].tall #sp img,
-[data-kart='spotify'].tall #sp .noart {
+[data-card='spotify'].tall #sp img,
+[data-card='spotify'].tall #sp .noart {
   width: 150px;
   height: 150px;
   align-self: center;
 }
-[data-kart='spotify'].tall #sp .ctl {
+[data-card='spotify'].tall #sp .ctl {
   justify-content: center;
 }
 .spQueue img {

@@ -64,7 +64,7 @@ export function drawSpotify(r: Reply, error?: boolean | string) {
     ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || 'off', device: v.device?.name || '', url }
     : null;
   spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
-  $('[data-kart=spotify]')!.classList.toggle('playing', !!spPos?.on); // sound wave in the title
+  $('[data-card=spotify]')!.classList.toggle('playing', !!spPos?.on); // sound wave in the title
   const h =
     (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') +
     `<div class="tr"><b${url ? ` data-u title="${L('Open in Spotify')}"` : ''}>${esc(it ? it.name : L('Nothing is playing right now'))}</b><span>${esc(error || (it ? subText : L('Open Spotify on a device')))}</span>` +
@@ -259,7 +259,7 @@ export function initSpotify() {
     const c = b.dataset.c;
     if (spPos && (c === 'play' || c === 'pause')) {
       spPos = { ...progressNow(), on: c === 'play' };
-      $('[data-kart=spotify]')!.classList.toggle('playing', c === 'play');
+      $('[data-card=spotify]')!.classList.toggle('playing', c === 'play');
       b.dataset.c = c === 'play' ? 'pause' : 'play';
       b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
       b.querySelector('path')!.setAttribute('d', PLAYER_ICONS[b.dataset.c]);

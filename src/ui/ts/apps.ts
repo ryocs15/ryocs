@@ -160,7 +160,7 @@ export const appMenu = (x: number, y: number, i: number) => {
 // Add dialog: pick a desktop shortcut or find a file with Browse
 export async function addApps() {
   const d = openWindow(
-    `${L('<div class="inner"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="pickList" id="appPick"><p class="m loading">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn primary" id="appOk" disabled>Add</button></div></div>')}`,
+    `${L('<div class="inner"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="pickList" id="appPick"><p class="m loading">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-close>Cancel</button><button class="btn primary" id="appOk" disabled>Add</button></div></div>')}`,
     true,
   );
   const known = new Set(S.apps.map((u) => u.path.toLocaleLowerCase(LOC))),

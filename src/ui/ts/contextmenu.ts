@@ -29,7 +29,7 @@ export function initContextmenu() {
       const r = focusEl.getBoundingClientRect();
       return focusMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
-    const clockCard = (e.target as Element).closest<HTMLElement>('[data-kart=saat]');
+    const clockCard = (e.target as Element).closest<HTMLElement>('[data-card=saat]');
     if (clockCard) {
       const r = clockCard.getBoundingClientRect();
       return clockMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
@@ -80,10 +80,10 @@ export function initContextmenu() {
     }
     const el = (e.target as Element).closest<HTMLElement>('[data-r],.row[data-h],[data-l],[data-n],[data-u]');
     if (!el) {
-      const cardEl = (e.target as Element).closest<HTMLElement>('main [data-kart]');
+      const cardEl = (e.target as Element).closest<HTMLElement>('main [data-card]');
       if (cardEl) {
         const r = cardEl.getBoundingClientRect(),
-          k = cardEl.dataset.kart!;
+          k = cardEl.dataset.card!;
         showMenu(e.clientX || r.left + 12, e.clientY || r.top + 12, [
           L('Card'),
           ...cardMenuItems(k),

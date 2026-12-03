@@ -21,12 +21,12 @@ import { applyClipboard } from './clipboard';
 import { loadMail } from './mail';
 import { sizeCards } from './layout';
 import { withSlide } from './drag';
-export const partHidden = (el: HTMLElement, id: string) => (el.dataset.gizle || '').split(' ').includes(id);
+export const partHidden = (el: HTMLElement, id: string) => (el.dataset.hide || '').split(' ').includes(id);
 export function applyCardSettings() {
-  for (const el of document.querySelectorAll<HTMLElement>('main [data-kart]')) {
-    el.dataset.gizle = (setting('hiddenParts')?.[el.dataset.kart!] || []).join(' ');
-    if (el.dataset.kart === 'notlar') el.dataset.yazi = setting('noteSize') || '';
-    el.hidden = (setting('closedCards') || []).includes(el.dataset.kart!);
+  for (const el of document.querySelectorAll<HTMLElement>('main [data-card]')) {
+    el.dataset.hide = (setting('hiddenParts')?.[el.dataset.card!] || []).join(' ');
+    if (el.dataset.card === 'notlar') el.dataset.textSize = setting('noteSize') || '';
+    el.hidden = (setting('closedCards') || []).includes(el.dataset.card!);
   }
 } // a closed card keeps its place in the layout and returns there when opened
 export const cardOpen = (k: string) => !(setting('closedCards') || []).includes(k);
@@ -67,12 +67,12 @@ export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
     drawTasks();
     setWeatherStrip('');
     drawWeather();
-    $('#grid').dataset.ay = '';
+    $('#grid').dataset.month = '';
     loadCalendar();
   },
   weekStart: () => {
     setSelectedDate(null);
-    $('#grid').dataset.ay = '';
+    $('#grid').dataset.month = '';
     loadCalendar();
   },
   units: () => {
@@ -164,13 +164,13 @@ export function cardSettings(k: string) {
             : kind === 'number'
               ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">`
               : key === 'city' || key === 'cities'
-                ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L('Pick from list')}</button></div>`
+                ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L('Pick from list')}</button></div>`
                 : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) +
       '</div>'
     );
   };
   const d = openWindow(
-    `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
       `${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` +
       a.settings.map(settingRow).join('') +
       (a.parts.length ? L('<h3>Show on card</h3>') : '') +
@@ -182,7 +182,7 @@ export function cardSettings(k: string) {
         .join('') +
       L('<p class="m cardHint">You can also open this window by right-clicking an empty spot on the card.</p></div>'),
   );
-  const card = $(`main [data-kart="${k}"]`),
+  const card = $(`main [data-card="${k}"]`),
     write = (key: CardKey, v: unknown) => {
       (S.settings as Record<CardKey, unknown>)[key] = v;
       save();
@@ -190,9 +190,9 @@ export function cardSettings(k: string) {
       fitExtra(card!);
     };
   d.onclick = (e) => {
-    const listButton = (e.target as Element).closest<HTMLElement>('[data-liste]');
+    const listButton = (e.target as Element).closest<HTMLElement>('[data-list]');
     if (listButton) {
-      const key = listButton.dataset.liste as CardKey,
+      const key = listButton.dataset.list as CardKey,
         x = d.querySelector<HTMLInputElement>(`input[data-a="${key}"]`)!;
       return pickPlace(key === 'cities').then(() => {
         x.value = valueFor(key, '') as string;
@@ -257,7 +257,7 @@ export function initCards() {
         .flatMap(([k, a]) =>
           a.parts
             .filter((g) => g[2])
-            .map(([id, , sel]) => `[data-kart=${k}][data-gizle~=${id}] ${sel}{display:none!important}`),
+            .map(([id, , sel]) => `[data-card=${k}][data-hide~=${id}] ${sel}{display:none!important}`),
         )
         .join('') +
       '</style>',

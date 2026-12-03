@@ -195,7 +195,7 @@ document.head.insertAdjacentHTML(
       .map(([v, t]) => {
         const [bg, light, dark, textColor, muted, line, accent] = t.r,
           accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
-        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ';--glassBase:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
+        return `:root:root[data-palette=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ';--glassBase:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
       })
       .join('') +
     '</style>',
@@ -207,7 +207,7 @@ try {
     ? 'dark'
     : '';
   const palette = localStorage[STORAGE.palette] || ''; // kept in the saved words
-  document.documentElement.dataset.palet = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
+  document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || '';
   document.documentElement.dataset.skin = localStorage[STORAGE.skin] || '';
 } catch {}

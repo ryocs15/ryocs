@@ -8,9 +8,9 @@ import { partHidden } from './cards';
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
 export function fitExtra(k: HTMLElement) {
   // if turned off in the card settings, the wide note list / large cover layout is not used
-  k.classList.toggle('wide', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && partHidden(k, 'liste')));
-  k.classList.toggle('tall', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && partHidden(k, 'kapak')));
-  if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('grow') && $('#appSearch').value) {
+  k.classList.toggle('wide', k.clientWidth >= 600 && !(k.dataset.card === 'notlar' && partHidden(k, 'liste')));
+  k.classList.toggle('tall', k.clientHeight >= 400 && !(k.dataset.card === 'spotify' && partHidden(k, 'kapak')));
+  if (k.dataset.card === 'uygulamalar' && !k.classList.contains('grow') && $('#appSearch').value) {
     $('#appSearch').value = '';
     filterApps();
   } // when search is hidden, no filter should remain
@@ -82,7 +82,7 @@ export function fitExtra(k: HTMLElement) {
   }
 }
 export function refreshExtra(selector: string) {
-  const k = $(selector)?.closest<HTMLElement>('[data-kart]');
+  const k = $(selector)?.closest<HTMLElement>('[data-card]');
   if (k) fitExtra(k);
 }
 export function setHtml(selector: string, h: string) {

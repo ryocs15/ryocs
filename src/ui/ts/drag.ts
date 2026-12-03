@@ -4,7 +4,7 @@ import { planSliders } from './slider';
 import { COLUMNS, sizeCards, applyLayout } from './layout';
 // FLIP: cards that change place slide in from their old positions
 export function withSlide(fn: () => void) {
-  const els = [...document.querySelectorAll<HTMLElement>('main [data-kart],main .cardSpot')].filter(
+  const els = [...document.querySelectorAll<HTMLElement>('main [data-card],main .cardSpot')].filter(
     (e) => !e.classList.contains('dragged'),
   );
   const before = new Map(els.map((e) => [e, e.getBoundingClientRect()]));
@@ -64,7 +64,7 @@ export const endCardDrag = (e?: PointerEvent) => {
   S.settings.layout = Object.fromEntries(
     Object.entries(COLUMNS).map(([n, sel]) => [
       n,
-      ([...$(sel)!.children] as HTMLElement[]).map((x) => x.dataset.kart).filter(Boolean) as string[],
+      ([...$(sel)!.children] as HTMLElement[]).map((x) => x.dataset.card).filter(Boolean) as string[],
     ]),
   );
   save();
@@ -81,7 +81,7 @@ export let cardDragEnded = 0;
 // wiring, run once by main.ts at startup
 export function initDrag() {
   document.querySelector<HTMLElement>('main')!.addEventListener('pointerdown', (e) => {
-    const k = (e.target as Element).closest<HTMLElement>('[data-kart]');
+    const k = (e.target as Element).closest<HTMLElement>('[data-card]');
     if (e.button || !k || !S || !draggable(e, k)) return;
     cardDrag = { k, x: e.clientX, y: e.clientY, started: false, id: e.pointerId } as CardDrag;
   });
@@ -97,7 +97,7 @@ export function initDrag() {
       const placeholder = document.createElement('div');
       placeholder.className =
         'cardSpot' + (k.classList.contains('whole') ? ' whole' : '') + (k.classList.contains('grow') ? ' grow' : '');
-      placeholder.dataset.yer = k.dataset.kart;
+      placeholder.dataset.place = k.dataset.card;
       if (!k.classList.contains('grow')) placeholder.style.height = r.height + 'px';
       cardDrag!.placeholder = placeholder;
       cardDrag!.startColumn = k.parentElement;
@@ -118,7 +118,7 @@ export function initDrag() {
       mx = e.clientX,
       my = e.clientY;
     // over the middle of another card: on drop it swaps with that card (near its edges it is inserted between)
-    const below = document.elementFromPoint(mx, my)?.closest<HTMLElement>('main [data-kart]');
+    const below = document.elementFromPoint(mx, my)?.closest<HTMLElement>('main [data-card]');
     let swapWith: HTMLElement | null = null;
     if (below && below !== k) {
       const r = below.getBoundingClientRect(),
@@ -166,7 +166,7 @@ export function initDrag() {
         null as { c: HTMLElement; d: number } | null,
       )!.c;
     const isMiddle = column === $(COLUMNS.middle),
-      l = ([...column.children] as HTMLElement[]).filter((x) => x.dataset.kart && x !== k && !x.hidden);
+      l = ([...column.children] as HTMLElement[]).filter((x) => x.dataset.card && x !== k && !x.hidden);
     // cards before the cursor: by vertical midpoint in the sides, by left/right half within a row in the middle
     const before = l.filter((x) => {
       const r = x.getBoundingClientRect();

@@ -110,10 +110,10 @@ export async function setupService(p: string) {
     id = c.data?.[(p + '_id') as 'google_id'] || '',
     installed = !!id;
   const d = openWindow(
-    `<form class="inner"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="steps">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
+    `<form class="inner"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="steps">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-copy="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
     ${k.secret ? L('<button type="button" class="btn k" id="credJson">Choose the downloaded JSON file…</button><input type="file" id="credFile" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.hint}" required autocomplete="off" spellcheck="false"></label>
     ${k.secret ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${installed ? '' : ' required'}></label>` : ''}
-    <p class="m small">${k.note}${L('</p><p class="errorText" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn primary">Save and connect</button></div></form>')}`,
+    <p class="m small">${k.note}${L('</p><p class="errorText" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary">Save and connect</button></div></form>')}`,
     true,
   );
   const f = d.firstChild as HTMLFormElement,
@@ -123,13 +123,13 @@ export async function setupService(p: string) {
   f.onclick = (e) => {
     const b = e.target as HTMLElement;
     if (b.dataset.ac) api('/api/open', { url: b.dataset.ac });
-    if (b.dataset.kopya) {
+    if (b.dataset.copy) {
       const checkForm = () => {
         b.textContent = L('Copied ✓');
         setTimeout(() => (b.textContent = L('Copy')), 1500);
       };
       // if the clipboard API is not allowed, the old way: select the text and copy
-      navigator.clipboard.writeText(b.dataset.kopya).then(checkForm, () => {
+      navigator.clipboard.writeText(b.dataset.copy).then(checkForm, () => {
         const s = getSelection()!;
         s.selectAllChildren(b.previousElementSibling!.querySelector('code')!);
         if (document.execCommand('copy')) checkForm();
@@ -200,9 +200,9 @@ export async function addMailAccount(kind = 'gmail') {
 export function waitMailAccount(kind: string, start: number) {
   const ms = kind === 'microsoft';
   const d = openWindow(
-    `<div class="inner"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
+    `<div class="inner"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       `<div class="status" aria-live="polite"><span class="spinner"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
-      `<div class="db"><button class="btn" id="credRetry">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
+      `<div class="db"><button class="btn" id="credRetry">${L('Open the browser again')}</button><button class="btn" data-close>${L('Close')}</button></div></div>`,
   );
   d.querySelector<HTMLElement>('#credRetry')!.onclick = () => api('/api/connect/' + kind, {});
   d.pollTimer = setInterval(async () => {
@@ -231,7 +231,7 @@ export async function connectService(p: string) {
 export function waitConnect(p: string) {
   const k = SERVICES[p],
     d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${k.name}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="status" aria-live="polite"><span class="spinner"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
+      `<div class="inner"><div class="dh"><h1>${k.name}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="status" aria-live="polite"><span class="spinner"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-close>Close</button></div></div>')}`,
     );
   d.querySelector<HTMLElement>('#credRetry')!.onclick = () => api('/api/connect/' + p, {});
   d.pollTimer = setInterval(async () => {

@@ -87,7 +87,7 @@ export function pickStyle(
   let c = s.color,
     i = s.icon;
   const d: DialogEl = openWindow(
-    `<div class="inner"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row preview"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="swatches">')}${PALETTE.map((p) => `<button class="swatch" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="icons">')}${ICON_CHOICES.map((x) => `<button class="iconBtn" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-sifir>Reset to default</button><button class="btn primary" data-tamam>Save</button></div></div>')}`,
+    `<div class="inner"><div class="dh"><h1>${esc(title)}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="row preview"><span class="dot"></span><span></span></div>\n    <h3>Color</h3><div class="swatches">')}${PALETTE.map((p) => `<button class="swatch" data-c="${p}" style="--c:${p}" aria-label="${L('Color')} ${p}"></button>`).join('')}${L('</div>\n    <h3>Icon</h3><div class="icons">')}${ICON_CHOICES.map((x) => `<button class="iconBtn" data-i="${x}" aria-label="${x ? L('Icon ') + x : L('No icon')}"${x ? '' : L(' title="No icon"')}>${x || '—'}</button>`).join('')}${L('</div>\n    <div class="db"><button class="btn" data-reset>Reset to default</button><button class="btn primary" data-ok>Save</button></div></div>')}`,
   );
   const draw = () => {
     const r = c || sample.c,
@@ -98,14 +98,14 @@ export function pickStyle(
     for (const b of d.querySelectorAll<HTMLElement>('.iconBtn')) b.setAttribute('aria-pressed', b.dataset.i === icon);
   };
   draw();
-  d.querySelector<HTMLElement>('[data-tamam]')!.focus();
+  d.querySelector<HTMLElement>('[data-ok]')!.focus();
   d.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');
-    if (!b || b.dataset.kapat !== undefined) return;
+    if (!b || b.dataset.close !== undefined) return;
     if (b.dataset.c) c = b.dataset.c;
     else if (b.dataset.i !== undefined) i = b.dataset.i;
-    else if (b.dataset.sifir !== undefined) return closeDialog(d, 'reset');
-    else if (b.dataset.tamam !== undefined) return closeDialog(d, 'ok');
+    else if (b.dataset.reset !== undefined) return closeDialog(d, 'reset');
+    else if (b.dataset.ok !== undefined) return closeDialog(d, 'ok');
     draw();
   };
   return new Promise<EventStyle | 'reset' | null>(
