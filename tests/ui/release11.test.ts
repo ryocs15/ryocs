@@ -1,12 +1,12 @@
-// dil: tr
+// lang: tr
 // 1.1: cache in the encrypted file, recovery screen, retry buttons, keyboard resize, moved-event reminder
-const { esit, dogru } = RT;
+const { equal, truthy } = RT;
 // The cache moves from localStorage (plain text) into onbellek.json once, and is saved there
 {
   const f = window.fetch,
-    gonder: any = [];
+    sent: any = [];
   (window as any).fetch = (p: any, o: any) => {
-    if (p === '/api/cache' && o?.body) gonder.push(JSON.parse(o.body));
+    if (p === '/api/cache' && o?.body) sent.push(JSON.parse(o.body));
     return p === '/api/cache' && !o?.body
       ? Promise.resolve({ json: async () => ({ status: 'ok', data: {} }) })
       : f(p, o);
@@ -16,7 +16,7 @@ const { esit, dogru } = RT;
   localStorage.bekleyen = '["Hatırlatıcı: çay"]';
   R.set({ heldNotices: [] });
   await R.loadCache();
-  esit(
+  equal(
     'moved from localStorage',
     [
       R.upcoming[0]?.summary,
@@ -28,14 +28,14 @@ const { esit, dogru } = RT;
     ],
     ['Eski önbellek', true, ['Hatırlatıcı: çay'], undefined, undefined, undefined],
   );
-  await RT.bek(700);
+  await RT.wait(700);
   (window as any).fetch = f;
-  esit(
+  equal(
     'written to the encrypted file',
-    gonder.at(-1) && [
-      gonder.at(-1).ileri[0].summary,
-      Array.isArray(gonder.at(-1).tCache),
-      Array.isArray(gonder.at(-1).bekleyen),
+    sent.at(-1) && [
+      sent.at(-1).ileri[0].summary,
+      Array.isArray(sent.at(-1).tCache),
+      Array.isArray(sent.at(-1).bekleyen),
     ],
     ['Eski önbellek', true, true],
   );
@@ -64,16 +64,16 @@ const { esit, dogru } = RT;
       sp: { durum: 'ok', veri: { item: { id: 't9', name: 'Şarkı', artists: [] }, is_playing: false } },
       ad: '',
     };
-  let gonder: any = null;
+  let sent: any = null;
   (window as any).fetch = (p: any, o: any) => {
     if (p !== '/api/cache') return f(p, o);
-    if (o?.body) gonder = JSON.parse(o.body);
+    if (o?.body) sent = JSON.parse(o.body);
     return Promise.resolve({ json: async () => ({ status: 'ok', data: o?.body ? null : disk }) });
   };
   R.set({ heldNotices: [], cachedWeather: null, cachedTrack: null, cachedName: '', spLastHtml: '' });
   R.calendarCache.clear();
   await R.loadCache();
-  esit(
+  equal(
     'the cache of 1.2.5 is read',
     [
       R.upcoming[0]?.id,
@@ -94,9 +94,9 @@ const { esit, dogru } = RT;
       { city: 'Muğla', region: 'Ege', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 } },
     ],
   );
-  await RT.bek(700);
+  await RT.wait(700);
   (window as any).fetch = f;
-  esit('and written with the same names', gonder, disk);
+  equal('and written with the same names', sent, disk);
   R.set({ heldNotices: [], cachedTrack: null, cachedWeather: null });
   R.calendarCache.clear();
 }
@@ -123,43 +123,43 @@ const { esit, dogru } = RT;
   });
   R.remind();
   (window as any).fetch = f;
-  esit('once per start time', once.length, 2);
+  equal('once per start time', once.length, 2);
 }
 // No data: a recovery screen with the backups, import and folder
 await R.recoverData('Veri dosyası bu Windows hesabında açılamıyor');
-esit(
+equal(
   'recovery screen',
   [...document.querySelectorAll('#recover [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'backup'),
   ['folder', 'import'],
 );
 R.closeDialog(R.$('#ask'));
-await RT.bek(800);
+await RT.wait(800);
 // Retry button on a failed card
 R.set({ rates: null });
 R.set({ ratesError: true });
 R.setCardOpen('kur', true);
 R.drawRates();
-dogru('retry on rates error', R.$('#rates button[onclick="refreshAll()"]'));
+truthy('retry on rates error', R.$('#rates button[onclick="refreshAll()"]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)
 {
   const el = [...document.querySelectorAll('main [data-card] button')].find((b) => b.offsetParent && !b.disabled);
   const k = R.cardName(el.closest('[data-card]'));
   el.focus();
-  dogru('focused', document.activeElement === el);
+  truthy('focused', document.activeElement === el);
   const once = R.sizeWeight(k);
   dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, shiftKey: true }));
-  esit('keyboard resize', +(R.sizeWeight(k) - once).toFixed(2), 0.25);
+  equal('keyboard resize', +(R.sizeWeight(k) - once).toFixed(2), 0.25);
 }
 // OneDrive: the password button only with sync on; the state text says whether the copy is encrypted
 R.showSync({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD', password: false } });
-esit(
+equal(
   'unencrypted copy is mentioned',
   [R.$('#setSyncPassword').hidden, /şifresiz/.test(R.$('#setSyncStatus').textContent)],
   [false, true],
 );
 R.showSync({ status: 'ok', data: { status: 'password', on: true, folder: 'D:\\OD', password: false } });
-dogru('asks for the password', /parolayı gir/.test(R.$('#setSyncStatus').textContent));
-for (const [durum, metin] of [
+truthy('asks for the password', /parolayı gir/.test(R.$('#setSyncStatus').textContent));
+for (const [status, text] of [
   ['off', 'kapalı · D:\\OD'],
   ['updated', 'açık · D:\\OD'],
   ['remote_newer', 'daha yeni'],
@@ -167,32 +167,32 @@ for (const [durum, metin] of [
   ['no_folder', 'bulunamadı'],
   ['conflict', 'bekliyor'],
 ])
-  (R.showSync({ status: 'ok', data: { status: durum, on: true, folder: 'D:\\OD', password: true } }),
-    dogru('OneDrive state: ' + durum, R.$('#setSyncStatus').textContent.includes(metin)));
-dogru('conflict: solve button', !R.$('#setSyncSolve').hidden);
+  (R.showSync({ status: 'ok', data: { status: status, on: true, folder: 'D:\\OD', password: true } }),
+    truthy('OneDrive state: ' + status, R.$('#setSyncStatus').textContent.includes(text)));
+truthy('conflict: solve button', !R.$('#setSyncSolve').hidden);
 // conflict: this computer's data is kept
 {
   const f = window.fetch;
-  let govde: any = null;
+  let body: any = null;
   (window as any).fetch = (p: any, o: any) => {
     if (p !== '/api/sync') return f(p, o);
-    govde = JSON.parse(o.body);
+    body = JSON.parse(o.body);
     return Promise.resolve({
       json: async () => ({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD' } }),
     });
   };
   R.askSyncConflict();
   R.$('#ask [data-es="local"]').click();
-  await RT.bek(300);
+  await RT.wait(300);
   (window as any).fetch = f;
-  esit('conflict: keeps this one', [govde, R.$('#setSyncSolve').hidden], [{ keep: 'local' }, true]);
+  equal('conflict: keeps this one', [body, R.$('#setSyncSolve').hidden], [{ keep: 'local' }, true]);
 }
 // Weather, the last track and the name leave plain localStorage; only sunrise/sunset stays there for the splash screen
 {
   const f = window.fetch;
-  let gonder: any = null;
+  let sent: any = null;
   (window as any).fetch = (p: any, o: any) => {
-    if (p === '/api/cache' && o?.body) gonder = JSON.parse(o.body);
+    if (p === '/api/cache' && o?.body) sent = JSON.parse(o.body);
     return p === '/api/cache' && !o?.body
       ? Promise.resolve({ json: async () => ({ status: 'ok', data: {} }) })
       : f(p, o);
@@ -210,9 +210,9 @@ dogru('conflict: solve button', !R.$('#setSyncSolve').hidden);
   localStorage.sp = '{"durum":"ok","veri":{"item":{"id":"t1"}}}';
   R.set({ cachedWeather: null, cachedTrack: null, cachedName: '' });
   await R.loadCache();
-  await RT.bek(700);
+  await RT.wait(700);
   (window as any).fetch = f;
-  esit(
+  equal(
     'moved and removed',
     [
       R.cachedWeather?.v?.city,
@@ -224,13 +224,13 @@ dogru('conflict: solve button', !R.$('#setSyncSolve').hidden);
     ],
     ['Köyceğiz', 't1', 'Deneme', undefined, undefined, undefined],
   );
-  esit(
+  equal(
     'written to the encrypted cache',
-    [gonder?.hava?.v?.latitude, gonder?.sp?.veri?.item?.id, gonder?.ad],
+    [sent?.hava?.v?.latitude, sent?.sp?.veri?.item?.id, sent?.ad],
     [36.9, 't1', 'Deneme'],
   );
   await R.loadWeather(true);
-  esit(
+  equal(
     'plain storage: only sunrise/sunset',
     [localStorage.hava, Object.keys(JSON.parse(localStorage.gunes || '{}'))],
     [undefined, ['time', 'sunrise', 'sunset']],

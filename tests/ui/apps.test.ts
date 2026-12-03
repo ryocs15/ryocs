@@ -1,13 +1,13 @@
-// dil: tr
+// lang: tr
 // Apps card: drag to reorder, Alt+1…9, open as administrator, remove offered when an app cannot be opened
-const { esit, dogru, q, bek } = RT;
-const istek: any = [];
-let cevap = { status: 'ok' };
+const { equal, truthy, q, wait } = RT;
+const requests: any = [];
+let reply = { status: 'ok' };
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/apps/open') {
-    istek.push(JSON.parse(a.body));
-    return { json: async () => cevap };
+    requests.push(JSON.parse(a.body));
+    return { json: async () => reply };
   }
   return f0(p, a);
 };
@@ -18,68 +18,68 @@ R.S.apps = [
   { name: 'Üç', path: 'C:\\a\\uc.exe' },
 ];
 R.drawApps();
-const adlar = () => R.S.apps.map((u: any) => u.name);
+const names = () => R.S.apps.map((u: any) => u.name);
 // drag "Üç" onto "Bir": it goes first
 const dt = new DataTransfer(),
   b = (i: any) => q(`#apps [data-u="${i}"]`);
 b(2).dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
 b(0).dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
 b(0).dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-esit('dragged to the front', adlar(), ['Üç', 'Bir', 'İki']);
-dogru('titles show the shortcut', b(0).title.includes('(Alt+1)'));
+equal('dragged to the front', names(), ['Üç', 'Bir', 'İki']);
+truthy('titles show the shortcut', b(0).title.includes('(Alt+1)'));
 // Alt+2 opens the second; typing in a field does not
 dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit2', key: '2', altKey: true, bubbles: true }));
-await bek(30);
-esit('Alt+2', istek.at(-1), { path: 'C:\\a\\bir.exe', admin: false });
-istek.length = 0;
+await wait(30);
+equal('Alt+2', requests.at(-1), { path: 'C:\\a\\bir.exe', admin: false });
+requests.length = 0;
 q('#search').focus();
 q('#search').dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', key: '1', altKey: true, bubbles: true }));
-await bek(30);
-esit('in a text field: nothing', istek.length, 0);
+await wait(30);
+equal('in a text field: nothing', requests.length, 0);
 q('#search').blur();
 // administrator: only for .exe
 R.appMenu(10, 10, 0);
-await bek(20);
-const ogeler = () => [...q('#menu').querySelectorAll('button')].map((x) => x.textContent);
-dogru('exe: open as administrator offered', ogeler().includes('Yönetici olarak aç'));
+await wait(20);
+const items = () => [...q('#menu').querySelectorAll('button')].map((x) => x.textContent);
+truthy('exe: open as administrator offered', items().includes('Yönetici olarak aç'));
 [...q('#menu').querySelectorAll('button')].find((x) => x.textContent === 'Yönetici olarak aç').click();
-await bek(30);
-esit('sent as administrator', istek.at(-1), { path: 'C:\\a\\uc.exe', admin: true });
+await wait(30);
+equal('sent as administrator', requests.at(-1), { path: 'C:\\a\\uc.exe', admin: true });
 R.appMenu(10, 10, 2);
-await bek(20);
-dogru('shortcut: not offered', !ogeler().includes('Yönetici olarak aç'));
+await wait(20);
+truthy('shortcut: not offered', !items().includes('Yönetici olarak aç'));
 q('#menu').hidePopover();
 // cannot be opened: the message offers to remove it
-cevap = { status: 'Dosya bulunamadı' };
+reply = { status: 'Dosya bulunamadı' };
 await R.openApp(1);
-dogru(
+truthy(
   'message with remove',
   q('#toast').textContent.startsWith('Bir açılamadı') && q('#toast button')?.textContent === 'Kaldır',
 );
 q('#toast button').click();
-esit('removed', adlar(), ['Üç', 'İki']);
+equal('removed', names(), ['Üç', 'İki']);
 // the picker lists the desktop shortcuts and saves a picked one with its icon
 {
   const f1 = window.fetch,
-    ikon = 'data:image/png;base64,AA';
-  let yollar: any = null;
+    icon = 'data:image/png;base64,AA';
+  let asked: any = null;
   (window as any).fetch = async (p: any, a: any) => {
     if (p !== '/api/apps/icons') return f1(p, a);
-    yollar = JSON.parse(a.body).paths;
-    return { json: async () => ({ status: 'ok', data: { 'C:/t.url': ikon } }) };
+    asked = JSON.parse(a.body).paths;
+    return { json: async () => ({ status: 'ok', data: { 'C:/t.url': icon } }) };
   };
   R.S.apps = [];
   R.addApps();
-  await bek(80);
+  await wait(80);
   const l = [...q('#appPick').querySelectorAll('[data-k]')];
-  esit(
+  equal(
     'picker: names and icons',
-    [l.map((x) => x.textContent), yollar, l[1].querySelector('img')?.getAttribute('src')],
-    [['GIMP 3.2.4', 'Tetris® Effect Connected'], ['C:/g.lnk', 'C:/t.url'], ikon],
+    [l.map((x) => x.textContent), asked, l[1].querySelector('img')?.getAttribute('src')],
+    [['GIMP 3.2.4', 'Tetris® Effect Connected'], ['C:/g.lnk', 'C:/t.url'], icon],
   );
   l[1].click();
   q('#appOk').click();
-  await bek(80);
-  esit('picked: saved', R.S.apps, [{ name: 'Tetris® Effect Connected', path: 'C:/t.url', icon: ikon }]);
+  await wait(80);
+  equal('picked: saved', R.S.apps, [{ name: 'Tetris® Effect Connected', path: 'C:/t.url', icon: icon }]);
   (window as any).fetch = f1;
 }

@@ -1,25 +1,25 @@
-// dil: en
-// sure: 20000
+// lang: en
+// time: 20000
 // 1.0: every background animation shows moving objects, new themes are offered, every settings category has its panel
-const { esit, dogru, q, bek } = RT;
+const { equal, truthy, q, wait } = RT;
 R.S.settings.animations = true;
 R.applySettings();
-const bos = [];
+const empty = [];
 for (const o of q('#setBackground').options) {
   if (o.value === 'none') continue;
   R.S.settings.background = o.value;
   R.applySettings();
-  await bek(30);
+  await wait(30);
   const g = [...document.querySelectorAll('#backdrop i')].filter(
     (i) => getComputedStyle(i).display !== 'none' && getComputedStyle(i).animationName !== 'none',
   );
-  if (!g.length) bos.push(o.value || 'light');
+  if (!g.length) empty.push(o.value || 'light');
 }
-esit('every background has animated objects', bos, []);
+equal('every background has animated objects', empty, []);
 R.S.settings.background = 'lava';
 R.applySettings();
-await bek(30);
-dogru(
+await wait(30);
+truthy(
   'lava lamp: blobs start at the bottom and rise',
   [...document.querySelectorAll('#backdrop i')].every(
     (i) => getComputedStyle(i).animationName === 'lava' && parseFloat(getComputedStyle(i).top) > innerHeight * 0.5,
@@ -27,7 +27,7 @@ dogru(
 );
 R.S.theme = 'plum';
 R.applySettings();
-esit(
+equal(
   'the theme for the next splash is kept in the saved word',
   [R.K.dataset.palette, localStorage.palet],
   ['plum', 'erik'],
@@ -35,8 +35,8 @@ esit(
 R.S.theme = '';
 R.applySettings();
 R.openSettings();
-await bek(200);
-dogru(
+await wait(200);
+truthy(
   'new themes in the picker',
   ['mint', 'peach', 'ocean', 'plum'].every(
     (v) =>
@@ -44,8 +44,8 @@ dogru(
       q('#setThemeOthers').innerHTML.includes(THEMES[v].name),
   ),
 );
-const kat = [...document.querySelectorAll('.settingsNav [data-b]')].map((b) => b.dataset.b);
-esit('categories', kat, [
+const categories = [...document.querySelectorAll('.settingsNav [data-b]')].map((b) => b.dataset.b);
+equal('categories', categories, [
   'profil',
   'gorunum',
   'kartlar',
@@ -58,14 +58,14 @@ esit('categories', kat, [
   'gizlilik',
   'veri',
 ]);
-esit(
+equal(
   'each category has one panel',
-  kat.filter((b) => document.querySelectorAll(`.settingsPart[data-b="${b}"]`).length !== 1),
+  categories.filter((b) => document.querySelectorAll(`.settingsPart[data-b="${b}"]`).length !== 1),
   [],
 );
 q('.settingsNav [data-b="bolge"]').click();
-await bek(50);
-esit(
+await wait(50);
+equal(
   'language and region',
   [
     q('#settingsHead').textContent.trim(),
@@ -76,10 +76,10 @@ esit(
   ['Language and region', true, true, false],
 );
 q('#settings [data-close]').click();
-await bek(300);
+await wait(300);
 q('#avatar').click();
-await bek(200);
-esit(
+await wait(200);
+equal(
   'avatar opens the profile',
   [q('#settingsHead').textContent.trim(), !!q('#setName').offsetParent],
   ['Profile', true],

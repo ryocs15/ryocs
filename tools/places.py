@@ -8,39 +8,39 @@ Coordinates are not stored: the app looks the chosen place up by its geonameid.
 import os
 import sys
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EKLER = (' İlçesi', ' District')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SUFFIXES = (' İlçesi', ' District')
 
 
-def ad(s):
+def clean(s):
     s = s.strip()
-    for e in EKLER:
+    for e in SUFFIXES:
         if s.endswith(e):
             s = s[:-len(e)]
     return s.replace('\t', ' ')
 
 
-def main(klasor):
-    satir = []
-    for dosya, parca in (('admin1CodesASCII.txt', 2), ('admin2Codes.txt', 3)):
-        for l in open(os.path.join(klasor, dosya), encoding='utf-8'):
+def main(folder):
+    rows = []
+    for file, parts in (('admin1CodesASCII.txt', 2), ('admin2Codes.txt', 3)):
+        for l in open(os.path.join(folder, file), encoding='utf-8'):
             k = l.rstrip('\n').split('\t')
             if len(k) < 4 or not k[3].isdigit():
                 continue
-            kod = k[0].split('.')
-            if len(kod) != parca or not ad(k[1]):
+            codes = k[0].split('.')
+            if len(codes) != parts or not clean(k[1]):
                 continue
-            satir.append((kod[0], kod[1], kod[2] if parca == 3 else '', k[3], ad(k[1])))
-    satir.sort()
-    hedef = os.path.join(KOK, 'data', 'places.tsv')
-    os.makedirs(os.path.dirname(hedef), exist_ok=True)
-    with open(hedef, 'w', encoding='utf-8', newline='\n') as f:
-        f.writelines('\t'.join(r) + '\n' for r in satir)
+            rows.append((codes[0], codes[1], codes[2] if parts == 3 else '', k[3], clean(k[1])))
+    rows.sort()
+    target = os.path.join(ROOT, 'data', 'places.tsv')
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, 'w', encoding='utf-8', newline='\n') as f:
+        f.writelines('\t'.join(r) + '\n' for r in rows)
     # self-check: the case that started this (Köyceğiz in Muğla, not the village in Şırnak)
-    assert ('TR', '48', '', '304183', 'Muğla') in satir
-    assert ('TR', '48', '8631961', '8631961', 'Köyceğiz') in satir
-    assert not any(r[4].endswith(EKLER) for r in satir)
-    print('OK', len(satir), os.path.getsize(hedef), 'bytes')
+    assert ('TR', '48', '', '304183', 'Muğla') in rows
+    assert ('TR', '48', '8631961', '8631961', 'Köyceğiz') in rows
+    assert not any(r[4].endswith(SUFFIXES) for r in rows)
+    print('OK', len(rows), os.path.getsize(target), 'bytes')
 
 
 if __name__ == '__main__':

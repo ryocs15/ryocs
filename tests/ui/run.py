@@ -4,10 +4,10 @@ Builds the page with stubbed /api answers and demo data, then runs every tests/u
 Usage:  python tests/ui/run.py [name ...]     (no names: all tests; the JS syntax and the bundler's export check run with node first)
 
 A test file is the body of an async function. Helpers on window.RT:
-  RT.esit(name, actual, expected)   deep equality through JSON
-  RT.dogru(name, value)             truthy
-  RT.bek(ms), RT.q(selector), RT.FIX (tests/fixtures/*.json by file name without .json)
-First-line options:  // dil: tr|en|pl|es, or several as pl,es (runs once per language; default en)     // sure: <virtual ms>   (default 15000)
+  RT.equal(name, actual, expected)   deep equality through JSON
+  RT.truthy(name, value)             truthy
+  RT.wait(ms), RT.q(selector), RT.FIX (tests/fixtures/*.json by file name without .json)
+First-line options:  // lang: tr|en|pl|es, or several as pl,es (runs once per language; default en)     // time: <virtual ms>   (default 15000)
   // bundle: shipped   runs on the shipped src/ui.gen.html instead of the test build target/ui.test.html (which has window.R)
 Also on RT: NAMES (functions that must be on window: Rust's and the inline handlers'), SHIPPED (shipped page text; only if the test uses it).
 The test build is made once with npm run build:test before the tests. Tests read the page's state through window.R and set it with R.set({...}).
@@ -23,8 +23,8 @@ import subprocess
 import sys
 import tempfile
 
-KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BURA = os.path.join(KOK, 'tests', 'ui')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.join(ROOT, 'tests', 'ui')
 EDGE = next((p for p in (os.path.expandvars(r'%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe'),
                          os.path.expandvars(r'%ProgramFiles%\Microsoft\Edge\Application\msedge.exe')) if os.path.exists(p)), None)
 
@@ -58,102 +58,102 @@ def js(v):
     return json.dumps(v, ensure_ascii=False).replace('</', '<\\/')
 
 
-def doldur(kalip, *degerler):
+def fill(template, *values):
     """Fills %s slots in order (not the % operator: tests and data may contain % signs)."""
-    p = kalip.split('%s')
-    assert len(p) == len(degerler) + 1
-    return ''.join(x + y for x, y in zip(p, list(degerler) + ['']))
+    p = template.split('%s')
+    assert len(p) == len(values) + 1
+    return ''.join(x + y for x, y in zip(p, list(values) + ['']))
 
 
-SHIPPED = os.path.join(KOK, 'src', 'ui.gen.html')
-TEST_BUILD = os.path.join(KOK, 'target', 'ui.test.html')
+SHIPPED = os.path.join(ROOT, 'src', 'ui.gen.html')
+TEST_BUILD = os.path.join(ROOT, 'target', 'ui.test.html')
 
 
 def published_names():
     """Functions called from outside the bundle: by Rust (src/main.rs evaluate_script) and by inline on…="f(…)" handlers in the sources."""
-    k = ''.join(open(f, encoding='utf-8').read() for f in [os.path.join(KOK, 'src', 'ui', 'index.html')]
-                + glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
+    k = ''.join(open(f, encoding='utf-8').read() for f in [os.path.join(ROOT, 'src', 'ui', 'index.html')]
+                + glob.glob(os.path.join(ROOT, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
     return sorted({'hiddenChanged', 'windowClosed', 'saveNow', 'windowState'} | set(re.findall(r'\bon\w+="(\w+)\(', k)))
 
 
-def sayfa(test, dil):
+def page_html(test, lang):
     s = open(SHIPPED if re.search(r'^//\s*bundle:\s*shipped', test, re.M) else TEST_BUILD, encoding='utf-8').read()
     # the dictionaries go in as the server does (src/main.rs dict_js)
-    soz = {d: json.load(open(os.path.join(KOK, 'src', 'lang', d + '.json'), encoding='utf-8')) for d in ('tr', 'pl', 'es')}
-    s = s.replace('__DICT__', js(soz), 1)
+    dictionaries = {d: json.load(open(os.path.join(ROOT, 'src', 'lang', d + '.json'), encoding='utf-8')) for d in ('tr', 'pl', 'es')}
+    s = s.replace('__DICT__', js(dictionaries), 1)
     st, hv, ev, ks, hb = demo()
-    fix = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(KOK, 'tests', 'fixtures', '*.json'))}
-    eski = os.path.join(KOK, 'tests', 'fixtures', 'v1.2.5')  # what the released 1.2.5 knows: names of data.json and its normal()
-    fix['v1.2.5'] = {'names': json.load(open(os.path.join(eski, 'names.json'), encoding='utf-8')), 'normal': open(os.path.join(eski, 'normal.js'), encoding='utf-8').read()}
-    on = ("<script>window.HATA=[];addEventListener('error',e=>HATA.push(e.message+' @'+e.lineno));"
-          f"try{{localStorage.dil='{dil}'}}catch{{}}"
+    fix = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(ROOT, 'tests', 'fixtures', '*.json'))}
+    released = os.path.join(ROOT, 'tests', 'fixtures', 'v1.2.5')  # what the released 1.2.5 knows: names of data.json and its normal()
+    fix['v1.2.5'] = {'names': json.load(open(os.path.join(released, 'names.json'), encoding='utf-8')), 'normal': open(os.path.join(released, 'normal.js'), encoding='utf-8').read()}
+    head = ("<script>window.ERRORS=[];addEventListener('error',e=>ERRORS.push(e.message+' @'+e.lineno));"
+          f"try{{localStorage.dil='{lang}'}}catch{{}}"
           "window.fetch=async p=>({json:async()=>p==='/api/state'?{status:'ok',data:%s}:p.split('?')[0]==='/api/weather'?{status:'ok',data:%s}:p.startsWith('/api/calendar')?{status:'ok',data:{items:%s,calendars:[{id:'primary',name:'Ana',color:'#8fb996',writable:true}]}}:p==='/api/apps/desktop'?{status:'ok',data:%s}:p==='/api/apps/icons'?{status:'ok',data:{}}:p==='/api/news'?{status:'ok',data:%s}:p==='/api/apps/open'?{status:'ok'}:{status:'no_credentials'}});"
           "window.RT={ok:0,fail:[],FIX:%s,NAMES:%s,SHIPPED:%s,"
-          "esit(a,g,b){const x=JSON.stringify(g),y=JSON.stringify(b);if(x===y)this.ok++;else this.fail.push(a+': '+x+' != '+y)},"
-          "dogru(a,v){if(v)this.ok++;else this.fail.push(a)},bek:ms=>new Promise(r=>setTimeout(r,ms)),q:s=>document.querySelector(s)};"
-          "RT.esit=RT.esit.bind(RT);RT.dogru=RT.dogru.bind(RT);</script>")
-    on = doldur(on, js(st), js(hv), js(ev), js(ks), js(hb), js(fix), js(published_names()),
+          "equal(a,g,b){const x=JSON.stringify(g),y=JSON.stringify(b);if(x===y)this.ok++;else this.fail.push(a+': '+x+' != '+y)},"
+          "truthy(a,v){if(v)this.ok++;else this.fail.push(a)},wait:ms=>new Promise(r=>setTimeout(r,ms)),q:s=>document.querySelector(s)};"
+          "RT.equal=RT.equal.bind(RT);RT.truthy=RT.truthy.bind(RT);</script>")
+    head = fill(head, js(st), js(hv), js(ev), js(ks), js(hb), js(fix), js(published_names()),
                 js(open(SHIPPED, encoding='utf-8').read() if 'RT.SHIPPED' in test else ''))
-    son = ("<script>setTimeout(async()=>{try{\n%s\n}catch(e){RT.fail.push('exception: '+(e.stack||e))}"
-           "const h=HATA.filter(m=>!/ResizeObserver loop/.test(m));for(const m of h)RT.fail.push('window error: '+m);"
-           "const p=document.createElement('pre');p.id='SONUC';p.textContent=JSON.stringify({ok:RT.ok,fail:RT.fail});document.body.append(p)},2500)</script>")
-    son = doldur(son, test)
+    tail = ("<script>setTimeout(async()=>{try{\n%s\n}catch(e){RT.fail.push('exception: '+(e.stack||e))}"
+           "const h=ERRORS.filter(m=>!/ResizeObserver loop/.test(m));for(const m of h)RT.fail.push('window error: '+m);"
+           "const p=document.createElement('pre');p.id='RESULT';p.textContent=JSON.stringify({ok:RT.ok,fail:RT.fail});document.body.append(p)},2500)</script>")
+    tail = fill(tail, test)
     i = s.index('<script')
-    return s[:i] + on + s[i:].replace('</body>', son + '</body>', 1)
+    return s[:i] + head + s[i:].replace('</body>', tail + '</body>', 1)
 
 
-def strip_types(kaynak):
+def strip_types(source):
     """TypeScript -> JavaScript with esbuild (types are checked separately by tsc -p tsconfig.test.json)."""
-    r = subprocess.run([os.path.join(KOK, 'node_modules', '.bin', 'esbuild.cmd'), '--loader=ts', '--target=esnext'], input=kaynak, capture_output=True, text=True, encoding='utf-8')
+    r = subprocess.run([os.path.join(ROOT, 'node_modules', '.bin', 'esbuild.cmd'), '--loader=ts', '--target=esnext'], input=source, capture_output=True, text=True, encoding='utf-8')
     assert r.returncode == 0, r.stderr
     return r.stdout
 
 
-def calistir(yol, dil):
-    test = open(yol, encoding='utf-8').read()
-    secenek = dict(re.findall(r'^//\s*(dil|sure):\s*(\S+)', test, re.M))
+def run_test(file, lang):
+    test = open(file, encoding='utf-8').read()
+    options = dict(re.findall(r'^//\s*(lang|time):\s*(\S+)', test, re.M))
     # esbuild drops line comments: keep the option the page builder reads (// bundle:) from the original text
     test = ''.join(l + '\n' for l in re.findall(r'^//\s*bundle:.*$', test, re.M)) + strip_types(test)
-    gecici = tempfile.mkdtemp(prefix='ryocs-ui-')
+    folder = tempfile.mkdtemp(prefix='ryocs-ui-')
     try:
-        html = os.path.join(gecici, 'sayfa.html')
-        open(html, 'w', encoding='utf-8').write(sayfa(test, dil))
-        r = subprocess.run([EDGE, '--headless=new', '--disable-gpu', '--no-first-run', '--lang=' + ('tr-TR' if dil == 'tr' else 'en-US'),
-                            '--user-data-dir=' + os.path.join(gecici, 'profil'), '--window-size=1456,819',
-                            '--virtual-time-budget=' + secenek.get('sure', '15000'), '--dump-dom', 'file:///' + html.replace('\\', '/')],
+        html = os.path.join(folder, 'page.html')
+        open(html, 'w', encoding='utf-8').write(page_html(test, lang))
+        r = subprocess.run([EDGE, '--headless=new', '--disable-gpu', '--no-first-run', '--lang=' + ('tr-TR' if lang == 'tr' else 'en-US'),
+                            '--user-data-dir=' + os.path.join(folder, 'profile'), '--window-size=1456,819',
+                            '--virtual-time-budget=' + options.get('time', '15000'), '--dump-dom', 'file:///' + html.replace('\\', '/')],
                            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=180)
-        m = re.search(r'<pre id="SONUC">(.*?)</pre>', r.stdout, re.S)
+        m = re.search(r'<pre id="RESULT">(.*?)</pre>', r.stdout, re.S)
         if not m:
             return 0, ['no result (the test did not finish within the virtual time budget, or the page crashed)']
         v = json.loads(m.group(1).replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"'))
         return v['ok'], v['fail']
     finally:
-        shutil.rmtree(gecici, ignore_errors=True)
+        shutil.rmtree(folder, ignore_errors=True)
 
 
-def sozdizimi():
+def syntax_check():
     """node --check on the page's scripts (catches syntax errors the browser would only log)."""
     if not shutil.which('node'):
         print('SKIP js syntax (node not found)')
         return True
-    s = open(os.path.join(KOK, 'src', 'ui.gen.html'), encoding='utf-8').read()
+    s = open(os.path.join(ROOT, 'src', 'ui.gen.html'), encoding='utf-8').read()
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
         f.write('\n'.join(re.findall(r'<script>(.*?)</script>', s, re.S)))
     r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
     os.remove(f.name)
     # a line comment that ran into the next statement silently disables it (the hourly update check and the weather refresh were lost this way)
     # read from the sources: the bundler drops comments
-    s = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(KOK, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
-    yutulan = [m.group(0)[:120] for m in re.finditer(r'(?<![:"\'\\])//[^\n]*?(?:setInterval|setTimeout|addEventListener)\(', s)]
-    for y in yutulan:
-        print('FAIL code inside a // comment: ' + y)
+    s = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(ROOT, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True))
+    swallowed = [m.group(0)[:120] for m in re.finditer(r'(?<![:"\'\\])//[^\n]*?(?:setInterval|setTimeout|addEventListener)\(', s)]
+    for x in swallowed:
+        print('FAIL code inside a // comment: ' + x)
     print('PASS js syntax' if r.returncode == 0 else 'FAIL js syntax\n' + r.stderr)
-    return r.returncode == 0 and not yutulan
+    return r.returncode == 0 and not swallowed
 
 
 def export_check():
     """The bundler refuses a name exported by two modules (tests/exports.test.mjs)."""
-    r = subprocess.run(['node', os.path.join(KOK, 'tests', 'exports.test.mjs')], capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(ROOT, 'tests', 'exports.test.mjs')], capture_output=True, text=True)
     print('PASS exports' if r.returncode == 0 else 'FAIL exports\n' + r.stdout + r.stderr)
     return r.returncode == 0
 
@@ -162,24 +162,24 @@ def main():
     if not EDGE:
         print('SKIP ui tests: Microsoft Edge not found')
         return 0
-    subprocess.run('npm run build:test', shell=True, cwd=KOK, check=True)
-    ok = sozdizimi()
+    subprocess.run('npm run build:test', shell=True, cwd=ROOT, check=True)
+    ok = syntax_check()
     ok = export_check() and ok
-    sys.path.insert(0, os.path.join(KOK, 'tools'))
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import translations
-    ok = translations.denetle() and ok
-    adlar = sys.argv[1:]
-    for yol in sorted(glob.glob(os.path.join(BURA, '*.test.ts'))):
-        ad = os.path.basename(yol)[:-8]
-        if adlar and ad not in adlar:
+    ok = translations.report() and ok
+    names = sys.argv[1:]
+    for file in sorted(glob.glob(os.path.join(HERE, '*.test.ts'))):
+        name = os.path.basename(file)[:-8]
+        if names and name not in names:
             continue
-        diller = (re.search(r'^//\s*dil:\s*(\S+)', open(yol, encoding='utf-8').read(), re.M) or [0, 'en'])[1].split(',')
-        for dil in diller:
-            n, hatalar = calistir(yol, dil)
-            print(('PASS' if not hatalar else 'FAIL') + f' {ad}' + (f' [{dil}]' if len(diller) > 1 else '') + f' ({n} checks)')
-            for h in hatalar:
-                print('   - ' + h)
-            ok = ok and not hatalar
+        langs = (re.search(r'^//\s*lang:\s*(\S+)', open(file, encoding='utf-8').read(), re.M) or [0, 'en'])[1].split(',')
+        for lang in langs:
+            n, errors = run_test(file, lang)
+            print(('PASS' if not errors else 'FAIL') + f' {name}' + (f' [{lang}]' if len(langs) > 1 else '') + f' ({n} checks)')
+            for e in errors:
+                print('   - ' + e)
+            ok = ok and not errors
     return 0 if ok else 1
 
 

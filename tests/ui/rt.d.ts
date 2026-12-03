@@ -2,7 +2,7 @@
 type AppModules = typeof import('../../src/ui/ts/all');
 
 // R reads every module's exports live. Keys are checked against the modules; values stay `any` because the tests set up
-// partial state and fixtures (typing R from the module types gives ~100 errors in the test files; see the Task 5 report).
+// partial state and fixtures (typing R from the module types gives about 100 errors in the test files).
 type AppNamespace = { [K in keyof AppModules]: any } & {
   set(o: Record<string, any>): void;
   lastMenu(): any[];
@@ -14,9 +14,9 @@ interface TestHelpers {
   FIX: Record<string, any>;
   NAMES: string[];
   SHIPPED: string;
-  esit(label: string, got: unknown, want: unknown): void;
-  dogru(label: string, value: unknown): void;
-  bek(ms: number): Promise<void>;
+  equal(label: string, got: unknown, want: unknown): void;
+  truthy(label: string, value: unknown): void;
+  wait(ms: number): Promise<void>;
   q(selector: string): any;
 }
 

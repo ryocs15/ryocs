@@ -1,7 +1,7 @@
-// dil: en
-// sure: 60000
+// lang: en
+// time: 60000
 // data.json end to end: a full 1.2 save is loaded, the page is used all over, and what it saves has only names and words of version 1.2.5
-const { esit, dogru, q, bek } = RT;
+const { equal, truthy, q, wait } = RT;
 const { names, normal } = RT.FIX['v1.2.5'];
 const normal125 = new Function(normal)();
 const save125 = () => JSON.parse(JSON.stringify(RT.FIX['data-1.2']));
@@ -46,17 +46,17 @@ const saved = async () => {
   return posted;
 };
 closeAll();
-await bek(300);
+await wait(300);
 document.body.insertAdjacentHTML('beforeend', '<div id="splash"></div>'); // the splash of this second load
 await R.loadData();
-await bek(100);
+await wait(100);
 R.set({ locked: false });
 closeAll();
 
 // nothing done: the file stays as it was
 // (reminders shown and the day of the summary are the page's own work at start)
 const still = (v: any) => ({ ...v, ozet: 0, haftaOzet: 0, todos: v.todos.map((t: any) => ({ ...t, n: 0 })) });
-esit('saved without a change', still(await saved()), still(normal125(save125())));
+equal('saved without a change', still(await saved()), still(normal125(save125())));
 
 // tasks, habits
 R.set({ taskTab: 'task' });
@@ -91,35 +91,35 @@ answer('New link', 'example.org');
 await R.editLink(99);
 await R.editLink(0);
 R.addApps();
-await bek(80);
+await wait(80);
 [...q('#appPick').querySelectorAll('[data-k]')][1].click();
 q('#appOk').click();
-await bek(80);
+await wait(80);
 await R.openApp(0);
 // alarm, countdown
 R.alarmWindow();
-await bek(30);
+await wait(30);
 answer('06:45', 'Run', 'daily');
 q('#ask [data-ae]').click();
-await bek(60);
+await wait(60);
 q('#ask [data-aa="0"]').click();
 R.countdownWindow();
-await bek(30);
+await wait(30);
 answer('Exam', '2030-05-05');
 q('#ask [data-se]').click();
-await bek(60);
+await wait(60);
 closeAll();
 // a focus round that ended, a saved story
 R.S.settings.focusTask = 'Essay';
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 R.newsMenu(1, 1, { b: 'A story', l: 'https://example.com/1', k: 'Example News', lg: '', g: '', t: '' });
-await bek(30);
+await wait(30);
 [...document.querySelectorAll('#menu button')].find((b) => b.textContent.trim() === 'Save for later')?.click();
 // card settings: every control of every card
 for (const k of Object.keys(R.CARD_OPTIONS)) {
   R.cardSettings(k);
-  await bek(20);
+  await wait(20);
   const d = q('#ask');
   for (const b of d.querySelectorAll('button.sw[data-a], button.sw[data-g]')) b.click();
   for (const s of d.querySelectorAll('.seg')) s.lastElementChild.click();
@@ -142,7 +142,7 @@ R.set({ askForm: async () => ['0'] });
 await R.saveCities('Sampleton');
 // settings window: every switch and segment, then the lists
 R.openSettings();
-await bek(100);
+await wait(100);
 for (const id of [
   '#setAnim',
   '#setGlass',
@@ -170,9 +170,9 @@ for (const [id, v] of [
   q(id).value = v;
   q(id).dispatchEvent(new Event('change'));
 }
-await bek(100);
+await wait(100);
 const themed = await saved();
-esit('automatic theme', themed.tema, 'gunes');
+equal('automatic theme', themed.tema, 'gunes');
 q('#setThemeOthers [data-t=plum]').click();
 answer('My layout');
 await q('#setLayoutSave').onclick();
@@ -199,16 +199,16 @@ delete R.S.settings.pin;
 answer('1234', '1234');
 await q('#setPin').onclick();
 R.windowClosed();
-await bek(50);
+await wait(50);
 R.set({ locked: false });
 closeAll();
 
 const out = await saved();
-dogru('something was posted', out && Object.keys(out).length > 10);
-esit('only names and words of 1.2.5', strange(out, names), []);
+truthy('something was posted', out && Object.keys(out).length > 10);
+equal('only names and words of 1.2.5', strange(out, names), []);
 const a = out.ayar,
   last = (l: any[]) => l[l.length - 1];
-esit(
+equal(
   'tasks',
   [
     out.todos[0].t,
@@ -222,34 +222,38 @@ esit(
   ],
   ['Edited', 2, 'isgunu', { t: 'Two', d: false }, 'ay', 31, 'g:1,3', { t: 'New task', d: true }],
 );
-dogru('reminder sent', out.todos[4].n === true);
-esit('habit', last(out.aliskanlik).ad, 'New habit');
-dogru('habit day clicked', Object.keys(out.aliskanlik[0].g).length !== 2); // the fixture has 2 days; the click adds or removes one
-esit('note', [last(out.notlar).metin, out.notlar[0].ad, typeof last(out.notlar).t], ['typed', 'New name', 'number']);
-esit('link', out.links, [
+truthy('reminder sent', out.todos[4].n === true);
+equal('habit', last(out.aliskanlik).ad, 'New habit');
+truthy('habit day clicked', Object.keys(out.aliskanlik[0].g).length !== 2); // the fixture has 2 days; the click adds or removes one
+equal('note', [last(out.notlar).metin, out.notlar[0].ad, typeof last(out.notlar).t], ['typed', 'New name', 'number']);
+equal('link', out.links, [
   { a: 'New link', u: 'https://example.org' },
   { a: 'New link', u: 'https://example.org' },
 ]);
-esit('app', [last(out.uygulamalar).yol, last(out.uygulamalar).simge], ['C:/t.url', 'data:image/png;base64,AA']);
-dogru('app opened', out.uygulamalar[0].n === 4 && out.uygulamalar[0].son > 1796200000000);
-esit('alarm', [last(out.alarmlar), out.alarmlar[0].acik], [{ s: '06:45', ad: 'Run', tekrar: true, acik: true }, false]);
-esit('countdown', last(out.sayimlar), { ad: 'Exam', t: '2030-05-05' });
-esit(
+equal('app', [last(out.uygulamalar).yol, last(out.uygulamalar).simge], ['C:/t.url', 'data:image/png;base64,AA']);
+truthy('app opened', out.uygulamalar[0].n === 4 && out.uygulamalar[0].son > 1796200000000);
+equal(
+  'alarm',
+  [last(out.alarmlar), out.alarmlar[0].acik],
+  [{ s: '06:45', ad: 'Run', tekrar: true, acik: true }, false],
+);
+equal('countdown', last(out.sayimlar), { ad: 'Exam', t: '2030-05-05' });
+equal(
   'focus round',
   [last(out.odakLog).ne, typeof last(out.odakLog).dk, Object.keys(last(out.odakLog))],
   ['Essay', 'number', ['g', 'dk', 'ne']],
 );
-esit(
+equal(
   'saved story',
   [out.haberKayit[0].b, out.haberKayit[0].l, out.haberKayit[0].k],
   ['A story', 'https://example.com/1', 'Example News'],
 );
-esit(
+equal(
   'settings window',
   [out.tema, a.ad, a.hedef, a.calisma, a.mola, a.kartYuk, a.uygBoyut, a.arka, a.temaGunduz, a.kisayol],
   ['erik', 'Alex', 7, 40, 8, 'icerik', 'buyuk', 'rastgele', 'erik', 'yok'],
 );
-esit(
+equal(
   'card settings',
   [
     a.saatModel,
@@ -267,16 +271,16 @@ esit(
   ],
   ['gumus', 'h12', 'paz', 'brazilian', 'ay', 'buyuk', 'f', true, 'ef', 50, 60, 'typed'],
 );
-dogru('closed cards', a.kartKapali.includes('mail') && !a.kartKapali.includes('pano'));
-dogru('hidden parts', a.kartGizle.odak?.length > 0 && a.kartGizle.hava?.length > 0);
-esit('city', a.sehirler, [{ ad: 'Sampleton', bolge: 'Example County', lat: 37.5, lon: 29.75 }]);
-esit(
+truthy('closed cards', a.kartKapali.includes('mail') && !a.kartKapali.includes('pano'));
+truthy('hidden parts', a.kartGizle.odak?.length > 0 && a.kartGizle.hava?.length > 0);
+equal('city', a.sehirler, [{ ad: 'Sampleton', bolge: 'Example County', lat: 37.5, lon: 29.75 }]);
+equal(
   'layout backup',
   [a.yerYedek[0].ad, Object.keys(a.yerYedek[0].v).filter((k) => !(k in names.ayar))],
   ['My layout', []],
 );
-esit('columns', [Object.keys(a.yerlesim), a.sutunEn], [['sol', 'orta', 'sag'], { sol: 300, sag: 290 }]);
-esit(
+equal('columns', [Object.keys(a.yerlesim), a.sutunEn], [['sol', 'orta', 'sag'], { sol: 300, sag: 290 }]);
+equal(
   'currency alerts',
   [a.kurAlarm.XAU, a.kurAlarm.USD],
   [
@@ -284,7 +288,7 @@ esit(
     { y: '>', v: 2500, b: 'EUR' },
   ],
 );
-esit(
+equal(
   'event styles',
   [a.stil.tur.sinav, a.stil.ev.event9],
   [
@@ -292,19 +296,19 @@ esit(
     { c: '#445566', i: '' },
   ],
 );
-esit('PIN', [Object.keys(a.pin), a.pin.oz.length], [['tuz', 'oz'], 64]);
-esit(
+equal('PIN', [Object.keys(a.pin), a.pin.oz.length], [['tuz', 'oz'], 64]);
+equal(
   'what 1.2.5 does not know stays',
   [out.futureField, a.futureSetting],
   ['kept as is', { ad: 'ad', dil: ['gun', null, 5] }],
 );
 // going back to 1.2.5: it reads the same data, and this version reads it again
-esit('1.2.5 keeps everything', normal125(JSON.parse(JSON.stringify(out))), out);
-esit('and back', R.toStored(R.normal(R.fromStored(JSON.parse(JSON.stringify(out))))), out);
+equal('1.2.5 keeps everything', normal125(JSON.parse(JSON.stringify(out))), out);
+equal('and back', R.toStored(R.normal(R.fromStored(JSON.parse(JSON.stringify(out))))), out);
 // the check itself: an English name or word is seen
-esit('check works', strange({ todos: [{ text: 'x', tek: 'day' }], ayar: { kartMin: { saat: 1 }, name: 'x' } }, names), [
-  '.todos[0].text',
-  '.todos[0].tek = day',
-  '.ayar.name',
-]);
+equal(
+  'check works',
+  strange({ todos: [{ text: 'x', tek: 'day' }], ayar: { kartMin: { saat: 1 }, name: 'x' } }, names),
+  ['.todos[0].text', '.todos[0].tek = day', '.ayar.name'],
+);
 (window as any).fetch = f0;

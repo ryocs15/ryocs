@@ -1,19 +1,19 @@
-// dil: tr
+// lang: tr
 // Next 7 days lists only days with events; an empty week shows no block
-const { esit } = RT;
-const bu = R.dayStr(new Date());
+const { equal } = RT;
+const today = R.dayStr(new Date());
 R.set({
-  upcoming: [{ start: { date: bu }, end: { date: R.dayStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }],
+  upcoming: [{ start: { date: today }, end: { date: R.dayStr(new Date(Date.now() + 864e5)) }, summary: 'Toplantı' }],
 });
 R.drawCalendarExtra();
-esit(
+equal(
   'only the day with an event',
   [...document.querySelectorAll('#calendarExtra .next7>div')].map((d) => d.textContent),
   ['BugünToplantı'],
 );
 R.set({ upcoming: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });
 R.drawCalendarExtra();
-esit('empty week: no block', document.querySelector('#calendarExtra')?.innerHTML, '');
+equal('empty week: no block', document.querySelector('#calendarExtra')?.innerHTML, '');
 // Quick links show the site icon when one is known, otherwise the letter
 R.S.links = [
   { name: 'GitHub', url: 'https://github.com/x' },
@@ -21,7 +21,7 @@ R.S.links = [
 ];
 R.set({ FAVICONS: { 'github.com': { v: 'data:image/png;base64,iVBORw0KGgo=', t: Date.now() } } });
 R.drawLinks();
-esit(
+equal(
   'icon and letter',
   [...document.querySelectorAll('#links [data-l]:not([data-l="+"])')].map((b) => [
     !!b.querySelector('img'),
@@ -32,10 +32,10 @@ esit(
     [false, 'K'],
   ],
 );
-await RT.bek(100);
-RT.dogru('unknown host was asked once and remembered as failed', R.FAVICONS['ornek.test']?.v === '');
+await RT.wait(100);
+RT.truthy('unknown host was asked once and remembered as failed', R.FAVICONS['ornek.test']?.v === '');
 // A timed event ending at 00:00 stays on its own day; an all-day event still ends the day before its end date
-esit(
+equal(
   'ends at midnight',
   [
     R.eventDays({ start: { dateTime: '2026-11-20T22:00:00' }, end: { dateTime: '2026-11-21T00:00:00' } }),
@@ -46,9 +46,9 @@ esit(
 // Currency: silver and world rates are asked for only when the card shows them; every request carries the window key
 {
   const f = window.fetch,
-    yol: any = [];
+    paths: any = [];
   (window as any).fetch = (p: any, o: any) => {
-    yol.push([p, o?.headers?.['X-Ryocs']]);
+    paths.push([p, o?.headers?.['X-Ryocs']]);
     return f(p, o);
   };
   R.setCardOpen('kur', true);
@@ -72,7 +72,7 @@ esit(
         : f1(p, o);
     R.set({ rates: null });
     await R.loadRates(true);
-    esit(
+    equal(
       'rates, gold, silver and cross rates',
       [R.rates?.k.USD.s, R.rates?.ons, R.rates?.ag, R.rates?.w],
       [40, 3000, 41, ['PLN']],
@@ -96,9 +96,9 @@ esit(
   R.S.settings.silverRow = false;
   await R.loadRates(true);
   (window as any).fetch = f; // PLN came as a cross rate last time: still needed
-  esit(
+  equal(
     'only what is shown',
-    yol
+    paths
       .filter(([p]: any) => p.startsWith('/api/rates'))
       .map(([p]: any) => p)
       .slice(-4),
@@ -109,9 +109,9 @@ esit(
       '/api/rates?silver=0&world=1',
     ],
   );
-  esit(
+  equal(
     'key header sent',
-    yol.every(([, h]: any) => h === ''),
+    paths.every(([, h]: any) => h === ''),
     true,
   );
 } // no key in the test page (no Rust window), but the header is always set
@@ -122,10 +122,10 @@ esit(
   R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 864e5 } });
   R.S.settings.focusAuto = true;
   R.drawFocus();
-  esit(
+  equal(
     'round counted on the day it ended, next one not started',
     [R.S.focusDays[g] - once, R.focusRound.mod, R.focusRound.bitis],
     [1, 'mola', 0],
   );
-  esit('stored', JSON.parse(localStorage.odakO), { mod: 'mola', kalan: R.focusSeconds('mola'), bitis: 0 });
+  equal('stored', JSON.parse(localStorage.odakO), { mod: 'mola', kalan: R.focusSeconds('mola'), bitis: 0 });
 }

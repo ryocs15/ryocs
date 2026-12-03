@@ -1,6 +1,6 @@
-// dil: tr
+// lang: tr
 // Mail account chips sit inside the scrolling mail list: the selected chip's frame keeps room from the list's edge (it was cut)
-const { dogru, bek } = RT;
+const { truthy, wait } = RT;
 const f0 = window.fetch;
 const v = {
   unread: 3,
@@ -14,12 +14,12 @@ const v = {
   p.startsWith('/api/mail?') ? { json: async () => ({ status: 'ok', data: v }) } : f0(p, a);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.setCardOpen('mail', true);
-await bek(100);
+await wait(100);
 await R.loadMail(true);
-await bek(100);
+await wait(100);
 const l = R.$('#mail').getBoundingClientRect(),
   c = R.$('#mail .mailAccounts [aria-pressed=true]').getBoundingClientRect();
-dogru(
+truthy(
   `selected chip has room on top and left (${Math.round(c.top - l.top)}, ${Math.round(c.left - l.left)} px)`,
   c.top - l.top >= 4 && c.left - l.left >= 4,
 );

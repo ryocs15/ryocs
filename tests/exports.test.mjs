@@ -8,14 +8,14 @@ import { bundleMain } from '../tools/bundle.mjs';
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ryocs-exports-'));
 try {
-  const yaz = (ad, t) => fs.writeFileSync(path.join(d, ad), t);
-  yaz('a.ts', 'export const x = 1, y = 2;\n');
-  yaz('b.ts', 'export function x() {}\n');
-  yaz('c.ts', 'export let z = 3;\n');
-  yaz('iki.ts', "import { y } from './a';\nimport { x } from './b';\nconsole.log(x, y);\n");
-  yaz('tek.ts', "import { x } from './a';\nimport { z } from './c';\nconsole.log(x, z);\n");
-  await assert.rejects(bundleMain(path.join(d, 'iki.ts'), false), e => /exported by more than one module/.test(e.message) && /\bx: \S*a\.ts, \S*b\.ts/.test(e.message));
-  assert.match(await bundleMain(path.join(d, 'tek.ts'), false), /console\.log/);
+  const write = (name, t) => fs.writeFileSync(path.join(d, name), t);
+  write('a.ts', 'export const x = 1, y = 2;\n');
+  write('b.ts', 'export function x() {}\n');
+  write('c.ts', 'export let z = 3;\n');
+  write('clash.ts', "import { y } from './a';\nimport { x } from './b';\nconsole.log(x, y);\n");
+  write('single.ts', "import { x } from './a';\nimport { z } from './c';\nconsole.log(x, z);\n");
+  await assert.rejects(bundleMain(path.join(d, 'clash.ts'), false), e => /exported by more than one module/.test(e.message) && /\bx: \S*a\.ts, \S*b\.ts/.test(e.message));
+  assert.match(await bundleMain(path.join(d, 'single.ts'), false), /console\.log/);
   console.log('exports: all checks passed');
 } finally {
   fs.rmSync(d, { recursive: true, force: true });

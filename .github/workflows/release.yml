@@ -71,7 +71,7 @@ jobs:
           # the exe reports Cargo.toml's version: a tag that differs would make the app offer the same update forever
           $c = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
           if ($c -ne $v) { throw "tag v$v does not match Cargo.toml version $c" }
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DSurum=$v" installer\ryocs.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVer=$v" installer\ryocs.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Publish release
@@ -87,8 +87,8 @@ jobs:
           $v = "${{ github.ref_name }}".TrimStart("v")
           $m = [regex]::Match((Get-Content CHANGELOG.md -Raw -Encoding utf8), "(?ms)^## $([regex]::Escape($v)) \(.*?\r?\n(.*?)(?=^## |\z)")
           $n = "target\installer\NOTES.md"
-          $govde = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "See the changelog." }
-          [IO.File]::WriteAllText($n, $govde + "`n`n---`n**Download:** ``$($f.Name)`` below (Windows 10/11, 64-bit). Updating keeps your data in ``%APPDATA%\RYOCS``.`n`n[Full changelog](https://github.com/ryocs15/ryocs/blob/main/CHANGELOG.md)`n")
+          $body = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "See the changelog." }
+          [IO.File]::WriteAllText($n, $body + "`n`n---`n**Download:** ``$($f.Name)`` below (Windows 10/11, 64-bit). Updating keeps your data in ``%APPDATA%\RYOCS``.`n`n[Full changelog](https://github.com/ryocs15/ryocs/blob/main/CHANGELOG.md)`n")
           gh release view "${{ github.ref_name }}" 2>$null
           if ($LASTEXITCODE) { gh release create "${{ github.ref_name }}" $f.FullName $s --title "RYOCS ${{ github.ref_name }}" --notes-file $n }
           else { gh release upload "${{ github.ref_name }}" $f.FullName $s --clobber }

@@ -1,40 +1,40 @@
-// dil: tr
+// lang: tr
 // Random background: a real pattern, kept while settings change, a new one each time the window hides, never the same twice
-const { esit, dogru, q } = RT;
-esit('option in the list', q('#setBackground option[value=random]')?.textContent, 'Rastgele');
+const { equal, truthy, q } = RT;
+equal('option in the list', q('#setBackground option[value=random]')?.textContent, 'Rastgele');
 R.S.settings.background = 'random';
 R.applySettings();
 const a = R.K.dataset.background;
-dogru('a real pattern', R.BACKGROUNDS.includes(a));
+truthy('a real pattern', R.BACKGROUNDS.includes(a));
 R.applySettings();
-esit('other settings change: same pattern', R.K.dataset.background, a);
-let onceki = a,
-  tekrar = 0;
-const gorulen = new Set([a]);
+equal('other settings change: same pattern', R.K.dataset.background, a);
+let previous = a,
+  repeats = 0;
+const seen = new Set([a]);
 for (let i = 0; i < 20; i++) {
   i % 2 ? R.windowClosed() : R.hiddenChanged(true);
   const y = R.K.dataset.background;
-  if (y === onceki) tekrar++;
-  onceki = y;
-  gorulen.add(y);
+  if (y === previous) repeats++;
+  previous = y;
+  seen.add(y);
   R.hiddenChanged(false);
 }
-esit('each hide picks another, never the previous one', tekrar, 0);
-dogru('several patterns come up', gorulen.size >= 5);
-let son = '';
+equal('each hide picks another, never the previous one', repeats, 0);
+truthy('several patterns come up', seen.size >= 5);
+let last = '';
 try {
-  son = localStorage.arkaSon;
+  last = localStorage.arkaSon;
 } catch {}
-esit(
+equal(
   'the last one is remembered for the next start, in the saved words',
-  [R.VALUES.background[son], son in R.VALUES.background],
+  [R.VALUES.background[last], last in R.VALUES.background],
   [R.K.dataset.background, true],
 );
-esit('the setting stays random', R.S.settings.background, 'random');
+equal('the setting stays random', R.S.settings.background, 'random');
 R.S.settings.background = 'snow';
 R.applySettings();
 R.hiddenChanged(true);
 R.hiddenChanged(false);
-esit('a chosen pattern does not change', R.K.dataset.background, 'snow');
+equal('a chosen pattern does not change', R.K.dataset.background, 'snow');
 delete R.S.settings.background;
 R.applySettings();

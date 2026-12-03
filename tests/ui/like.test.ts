@@ -1,9 +1,9 @@
 // Spotify like button: liked state asked once per track, toggles with the library calls, goes back when Spotify refuses
-const { esit, dogru, q, bek } = RT;
-const istek: any = [];
-let yanit: any = {};
+const { equal, truthy, q, wait } = RT;
+const requests: any = [];
+let replies: any = {};
 const f0 = window.fetch;
-const parca = (id: any) => ({
+const track = (id: any) => ({
   id,
   uri: 'spotify:track:' + id,
   name: 'Song ' + id,
@@ -12,10 +12,10 @@ const parca = (id: any) => ({
   artists: [{ name: 'Artist' }],
   external_urls: { spotify: 'https://open.spotify.com/track/' + id },
 });
-let durum: any = {
+let state: any = {
   is_playing: true,
   progress_ms: 1000,
-  item: parca('A1'),
+  item: track('A1'),
   shuffle_state: false,
   repeat_state: 'off',
   device: { name: 'PC', volume_percent: 50 },
@@ -23,49 +23,49 @@ let durum: any = {
 (window as any).fetch = async (p: any, a: any) => {
   if (p.startsWith('/api/spotify')) {
     const b = a?.body ? JSON.parse(a.body) : null;
-    istek.push([p, b]);
+    requests.push([p, b]);
     const c = p.slice(13),
       v =
         p === '/api/spotify'
-          ? { status: 'ok', data: durum }
+          ? { status: 'ok', data: state }
           : p === '/api/spotify/queue'
             ? { status: 'ok', data: { queue: [] } }
-            : yanit[c] || { status: 'ok', data: null };
+            : replies[c] || { status: 'ok', data: null };
     return { json: async () => v };
   }
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-const begen = () => q('#sp .spLike')?.getAttribute('aria-pressed'),
-  sor = (c: any) => istek.filter(([p]: any) => p === '/api/spotify/' + c);
-yanit.liked = { status: 'ok', data: [true] };
+const liked = () => q('#sp .spLike')?.getAttribute('aria-pressed'),
+  calls = (c: any) => requests.filter(([p]: any) => p === '/api/spotify/' + c);
+replies.liked = { status: 'ok', data: [true] };
 R.set({ spBusy: false });
 await R.spotify('');
-await bek(50);
-esit(
+await wait(50);
+equal(
   'liked state comes from the library',
-  [begen(), sor('liked').map((x: any) => x[1])],
+  [liked(), calls('liked').map((x: any) => x[1])],
   ['true', [{ uri: 'spotify:track:A1' }]],
 );
 await R.spotify('');
-await bek(50);
-esit('asked once per track, not on every poll', sor('liked').length, 1);
+await wait(50);
+equal('asked once per track, not on every poll', calls('liked').length, 1);
 q('#sp .spLike').click();
-await bek(50);
-esit('click removes it', [begen(), sor('unlike').map((x: any) => x[1].uri)], ['false', ['spotify:track:A1']]);
-yanit.like = { status: 'no_permission' };
+await wait(50);
+equal('click removes it', [liked(), calls('unlike').map((x: any) => x[1].uri)], ['false', ['spotify:track:A1']]);
+replies.like = { status: 'no_permission' };
 q('#sp .spLike').click();
-await bek(50);
-dogru(
+await wait(50);
+truthy(
   'refused: back to not liked, and the user is told to connect again',
-  begen() === 'false' && /connect Spotify again/.test(document.body.innerText),
+  liked() === 'false' && /connect Spotify again/.test(document.body.innerText),
 );
-durum = { ...durum, item: parca('B2') };
-yanit.liked = { status: 'ok', data: [false] };
+state = { ...state, item: track('B2') };
+replies.liked = { status: 'ok', data: [false] };
 await R.spotify('');
-await bek(50);
-esit('next track asks again', [begen(), sor('liked').at(-1)[1].uri], ['false', 'spotify:track:B2']);
-durum = { ...durum, item: null };
+await wait(50);
+equal('next track asks again', [liked(), calls('liked').at(-1)[1].uri], ['false', 'spotify:track:B2']);
+state = { ...state, item: null };
 await R.spotify('');
-await bek(50);
-dogru('no button when nothing is playing', !q('#sp .spLike'));
+await wait(50);
+truthy('no button when nothing is playing', !q('#sp .spLike'));

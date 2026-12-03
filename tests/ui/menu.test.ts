@@ -1,13 +1,13 @@
 // Menu engine: headers, submenus, empty sections, keyboard
-const { esit, dogru, q, bek } = RT;
+const { equal, truthy, q, wait } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 const m = q('#menu'),
-  tus = (k: any) =>
+  press = (k: any) =>
     (document.activeElement as any).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
-let vurulan = '';
+let hit = '';
 R.showMenu(20, 20, [
   'Başlık A',
-  ['Bir', () => (vurulan = 'bir')],
+  ['Bir', () => (hit = 'bir')],
   0,
   'Boş başlık',
   0,
@@ -16,76 +16,80 @@ R.showMenu(20, 20, [
   [
     'Alt',
     [
-      ['X', () => (vurulan = 'x')],
-      ['Y', () => (vurulan = 'y'), 'sel'],
+      ['X', () => (hit = 'x')],
+      ['Y', () => (hit = 'y'), 'sel'],
     ],
   ],
   null,
 ]);
-esit(
+equal(
   'headers drawn only with items under them',
   [...m.querySelectorAll('.menuTitle')].map((b) => b.textContent),
   ['Başlık A'],
 );
-esit('no trailing or double separators', m.querySelectorAll(':scope>hr').length, 1);
-esit('focus skips the header', (document.activeElement as any).textContent, 'Bir');
-tus('ArrowDown');
-const alt = document.activeElement as any;
-esit('submenu button', [alt.getAttribute('aria-haspopup'), alt.getAttribute('aria-expanded')], ['menu', 'false']);
-tus('ArrowRight');
-dogru('ArrowRight opens the submenu inside #menu', m.querySelector('.submenu') && m.matches(':popover-open'));
-esit('focus moves into it', (document.activeElement as any).textContent, 'X');
-tus('ArrowDown');
-esit('checked item', (document.activeElement as any).getAttribute('aria-checked'), 'true');
-tus('ArrowLeft');
-dogru(
+equal('no trailing or double separators', m.querySelectorAll(':scope>hr').length, 1);
+equal('focus skips the header', (document.activeElement as any).textContent, 'Bir');
+press('ArrowDown');
+const parent = document.activeElement as any;
+equal(
+  'submenu button',
+  [parent.getAttribute('aria-haspopup'), parent.getAttribute('aria-expanded')],
+  ['menu', 'false'],
+);
+press('ArrowRight');
+truthy('ArrowRight opens the submenu inside #menu', m.querySelector('.submenu') && m.matches(':popover-open'));
+equal('focus moves into it', (document.activeElement as any).textContent, 'X');
+press('ArrowDown');
+equal('checked item', (document.activeElement as any).getAttribute('aria-checked'), 'true');
+press('ArrowLeft');
+truthy(
   'ArrowLeft closes only the submenu',
-  !m.querySelector('.submenu') && m.matches(':popover-open') && (document.activeElement as any) === alt,
+  !m.querySelector('.submenu') && m.matches(':popover-open') && (document.activeElement as any) === parent,
 );
-tus('ArrowRight');
-tus('Escape');
-dogru(
+press('ArrowRight');
+press('Escape');
+truthy(
   'Escape closes only the submenu',
-  !m.querySelector('.submenu') && m.matches(':popover-open') && (document.activeElement as any) === alt,
+  !m.querySelector('.submenu') && m.matches(':popover-open') && (document.activeElement as any) === parent,
 );
-alt.click();
-esit(
+parent.click();
+equal(
   'click on the submenu button opens it and focuses inside',
   [!!m.querySelector('.submenu'), (document.activeElement as any).textContent],
   [true, 'X'],
 );
 // opened by hover, focus still on the main button: Escape must still close only the submenu
-alt.focus();
-alt.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-await bek(400);
-dogru('hover opened it', !!m.querySelector('.submenu') && (document.activeElement as any) === alt);
-tus('Escape');
-dogru('Escape closes only the hover-opened submenu', !m.querySelector('.submenu') && m.matches(':popover-open'));
-tus('ArrowRight');
+parent.focus();
+parent.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+await wait(400);
+truthy('hover opened it', !!m.querySelector('.submenu') && (document.activeElement as any) === parent);
+press('Escape');
+truthy('Escape closes only the hover-opened submenu', !m.querySelector('.submenu') && m.matches(':popover-open'));
+press('ArrowRight');
 q('.submenu button').click();
-esit('submenu item runs and both close', [vurulan, m.matches(':popover-open')], ['x', false]);
+equal('submenu item runs and both close', [hit, m.matches(':popover-open')], ['x', false]);
 // edge: opened at the bottom-right corner, the submenu stays inside the window
 R.showMenu(innerWidth - 5, innerHeight - 5, [['Alt', [...Array(12)].map((_, i) => ['Öğe ' + i, () => {}])]]);
 m.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 const r = q('.submenu').getBoundingClientRect();
-dogru('submenu fits the window', r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight);
+truthy('submenu fits the window', r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight);
 // hover: passing over another submenu button for less than the delay does not switch
 R.showMenu(20, 20, [
   ['A', [['a1', () => {}]]],
   ['B', [['b1', () => {}]]],
 ]);
-const [ba, bb] = m.querySelectorAll(':scope>button');
-ba.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-await bek(400);
-bb.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-await bek(80);
+const [first, second] = m.querySelectorAll(':scope>button');
+first.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+await wait(400);
+second.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+await wait(80);
 q('.submenu').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-await bek(400);
-esit('crossing B briefly keeps A open', q('.submenu button').textContent, 'a1');
-dogru('submenu lives inside #menu, so one dismiss closes both', m.contains(q('.submenu')));
+await wait(400);
+equal('crossing B briefly keeps A open', q('.submenu button').textContent, 'a1');
+truthy('submenu lives inside #menu, so one dismiss closes both', m.contains(q('.submenu')));
 document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 m.hidePopover();
-dogru('closed together', !m.matches(':popover-open'));
+truthy('closed together', !m.matches(':popover-open'));
 // long labels do not wrap
 R.showMenu(20, 20, [
   [
@@ -97,22 +101,22 @@ R.showMenu(20, 20, [
   ],
 ]);
 m.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-const [k1, k2] = q('.submenu').querySelectorAll('button');
-esit('long submenu label does not wrap', k2.offsetHeight, k1.offsetHeight);
+const [short, long] = q('.submenu').querySelectorAll('button');
+equal('long submenu label does not wrap', long.offsetHeight, short.offsetHeight);
 // hover closing a keyboard-opened submenu must not drop focus to body
 R.showMenu(20, 20, [
   ['A', [['a1', () => {}]]],
   ['Düz', () => {}],
 ]);
 {
-  const [pa, dz] = m.querySelectorAll(':scope>button');
-  pa.focus();
-  tus('ArrowRight');
-  dogru('focus is inside the submenu', !!(document.activeElement as any).closest('.submenu'));
-  dz.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-  await bek(400);
-  dogru('submenu closed by hover', !m.querySelector('.submenu'));
-  dogru('focus returns to the parent button', (document.activeElement as any) === pa);
+  const [opener, plain] = m.querySelectorAll(':scope>button');
+  opener.focus();
+  press('ArrowRight');
+  truthy('focus is inside the submenu', !!(document.activeElement as any).closest('.submenu'));
+  plain.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  await wait(400);
+  truthy('submenu closed by hover', !m.querySelector('.submenu'));
+  truthy('focus returns to the parent button', (document.activeElement as any) === opener);
 }
 // the parent item stays highlighted while its submenu is open
 R.showMenu(20, 20, [
@@ -120,44 +124,47 @@ R.showMenu(20, 20, [
   ['Düz', () => {}],
 ]);
 {
-  const [pa, dz] = m.querySelectorAll(':scope>button');
-  pa.click();
-  dogru(
+  const [opener, plain] = m.querySelectorAll(':scope>button');
+  opener.click();
+  truthy(
     'expanded parent has a highlight background',
-    getComputedStyle(pa).backgroundColor !== getComputedStyle(dz).backgroundColor,
+    getComputedStyle(opener).backgroundColor !== getComputedStyle(plain).backgroundColor,
   );
 }
 // separator pruning for any run of nulls
-const hr = (og: any) => {
-  R.showMenu(10, 10, og);
+const hr = (items: any) => {
+  R.showMenu(10, 10, items);
   return m.querySelectorAll(':scope>hr').length;
 };
 const f = () => {};
-esit('two trailing nulls leave no hr', hr([['a', f], null, null]), 0);
-esit('runs of nulls collapse to one hr', hr([null, null, ['a', f], null, null, ['b', f], null]), 1);
+equal('two trailing nulls leave no hr', hr([['a', f], null, null]), 0);
+equal('runs of nulls collapse to one hr', hr([null, null, ['a', f], null, null, ['b', f], null]), 1);
 // glass skin: the submenu sits in #menu's backdrop root, so it needs its own opaque background
 {
-  const sk = R.K.dataset.skin,
-    th = R.K.dataset.theme;
+  const skin0 = R.K.dataset.skin,
+    theme0 = R.K.dataset.theme;
   R.K.dataset.skin = 'glass';
   delete R.K.dataset.theme;
   R.showMenu(20, 20, [['A', [['a1', f]]]]);
   m.querySelector('button').click();
   const cs = getComputedStyle(q('.submenu'));
-  esit('glass submenu: no backdrop blur', cs.backdropFilter, 'none');
-  const al = cs.backgroundColor.match(/[\d.]+/g)!;
-  dogru('glass submenu: background is near-opaque', (al.length >= 4 && +al[3] >= 0.9) || al.length === 3);
-  R.K.dataset.skin = sk;
-  if (th !== undefined) R.K.dataset.theme = th;
+  equal('glass submenu: no backdrop blur', cs.backdropFilter, 'none');
+  const channels = cs.backgroundColor.match(/[\d.]+/g)!;
+  truthy(
+    'glass submenu: background is near-opaque',
+    (channels.length >= 4 && +channels[3] >= 0.9) || channels.length === 3,
+  );
+  R.K.dataset.skin = skin0;
+  if (theme0 !== undefined) R.K.dataset.theme = theme0;
 }
 // a skipped (0) entry inside a submenu draws no button and does not shift the actions of the buttons after it
-vurulan = '';
-R.showMenu(20, 20, [['Alt', [['X', () => (vurulan = 'x')], 0, ['Z', () => (vurulan = 'z')]]]]);
+hit = '';
+R.showMenu(20, 20, [['Alt', [['X', () => (hit = 'x')], 0, ['Z', () => (hit = 'z')]]]]);
 q('#menu>button').click();
-esit(
+equal(
   '0 inside a submenu is skipped',
   [...m.querySelectorAll('.submenu button')].map((b) => b.textContent),
   ['X', 'Z'],
 );
 ([...m.querySelectorAll('.submenu button')].pop() as HTMLElement).click();
-esit('the button after a skipped entry runs its own action', vurulan, 'z');
+equal('the button after a skipped entry runs its own action', hit, 'z');

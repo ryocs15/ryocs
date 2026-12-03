@@ -1,8 +1,8 @@
-// dil: en,tr,pl,es
+// lang: en,tr,pl,es
 // L, Lf and Ln: the English text is the key, a trailing @context separates English texts with two translations and is never shown
-const { esit, dogru, q } = RT;
+const { equal, truthy, q } = RT;
 const want = (o: Record<string, unknown>) => o[LANG];
-esit(
+equal(
   'one English text, two meanings',
   [L('Clear'), L('Clear@sky')],
   want({
@@ -12,7 +12,7 @@ esit(
     es: ['Borrar', 'Despejado'],
   }),
 );
-esit(
+equal(
   'the other contexts in Turkish',
   LANG === 'tr' && [
     L('Light@theme'),
@@ -35,7 +35,7 @@ esit(
     'Karlı',
   ],
 );
-esit(
+equal(
   'Lf fills the placeholder',
   Lf('{0}° warmer than yesterday', 3),
   want({
@@ -45,7 +45,7 @@ esit(
     es: '3° más cálido que ayer',
   }),
 );
-esit(
+equal(
   'Ln: singular and plural, one form in Turkish',
   [1, 2, 5].map((n) => n + Ln(' tasks', n, ' task')),
   want({
@@ -56,17 +56,17 @@ esit(
   }),
 );
 // a text that is in no dictionary shows in English, without its context
-esit('missing text', [L('No such text'), L('No such text@sky')], ['No such text', 'No such text']);
-esit('missing Lf', Lf('{0} of {1}@sky', 1, 2), '1 of 2');
-esit('missing Ln', [Ln(' none such@sky', 1), Ln(' none suchs', 1, ' none such')], [' none such', ' none such']);
+equal('missing text', [L('No such text'), L('No such text@sky')], ['No such text', 'No such text']);
+equal('missing Lf', Lf('{0} of {1}@sky', 1, 2), '1 of 2');
+equal('missing Ln', [Ln(' none such@sky', 1), Ln(' none suchs', 1, ' none such')], [' none such', ' none such']);
 // only @ and lower-case letters at the end are a context: an e-mail address or a lone @ in a text stays
-esit(
+equal(
   'other @ stay',
   ['name@example.com', 'a @ b', 'x@', 'x@Y', '50@2x'].map((x) => L(x)),
   ['name@example.com', 'a @ b', 'x@', 'x@Y', '50@2x'],
 );
 // the page's own text
-esit(
+equal(
   'static text and attributes',
   [
     q('#settingsTitle').textContent,
@@ -80,5 +80,5 @@ esit(
     es: ['Ajustes', DICT['Minimize'], DICT['Light']],
   }),
 );
-esit('proper names in the page stay', q('#setLanguage').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
-dogru('the theme list has the other Light', THEMES[''].name === L('Light@theme'));
+equal('proper names in the page stay', q('#setLanguage').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
+truthy('the theme list has the other Light', THEMES[''].name === L('Light@theme'));

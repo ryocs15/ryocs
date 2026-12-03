@@ -1,11 +1,11 @@
-// dil: tr
+// lang: tr
 // News: save for later, copy link, mark all read, a clear message when filters hide everything, damaged saved entries
-const { esit, dogru, q, bek } = RT;
-const acilan: any = [];
+const { equal, truthy, q, wait } = RT;
+const opened: any = [];
 const f0 = window.fetch;
 (window as any).fetch = async (p: any, a: any) => {
   if (p === '/api/open') {
-    acilan.push(JSON.parse(a.body).url);
+    opened.push(JSON.parse(a.body).url);
     return { json: async () => ({ status: 'ok' }) };
   }
   return f0(p, a);
@@ -20,24 +20,24 @@ R.S.savedNews = [];
 R.S.settings.hiddenSources = [];
 R.S.settings.hiddenWords = '';
 R.drawNews();
-const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
+const pick = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
 q('#newsList [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
-await bek(30);
-esit(
+await wait(30);
+equal(
   'story menu',
   [...q('#menu').querySelectorAll('button')].map((b) => b.textContent),
   ['Sonra oku', 'Bağlantıyı kopyala', 'Kaynak A haberlerini gizle', 'Kart'],
 );
-sec('Sonra oku').click();
-esit(
+pick('Sonra oku').click();
+equal(
   'saved',
   R.S.savedNews.map((x: any) => [x.title, x.link]),
   [['Birinci haber', 'https://ornek.com/1']],
 );
 R.newsMenu(10, 10, R.newsByCategory[k][0]);
-await bek(20);
-dogru('saved: remove offered', !!sec('Kaydedilenlerden çıkar'));
-dogru('saved list reachable from a story', !!sec('Sonra okunacaklar (1)…'));
+await wait(20);
+truthy('saved: remove offered', !!pick('Kaydedilenlerden çıkar'));
+truthy('saved list reachable from a story', !!pick('Sonra okunacaklar (1)…'));
 q('#menu').hidePopover();
 {
   const s0 = R.S.savedNews;
@@ -48,21 +48,21 @@ q('#menu').hidePopover();
   } catch (e) {
     h = String(e);
   }
-  esit('nothing to offer: no menu, no error', h, '');
+  equal('nothing to offer: no menu, no error', h, '');
   R.S.savedNews = s0;
 }
 R.savedNewsWindow();
-await bek(30);
+await wait(30);
 q('#ask [data-ka="0"]').click();
-esit('opened from the saved list', acilan, ['https://ornek.com/1']);
+equal('opened from the saved list', opened, ['https://ornek.com/1']);
 q('#ask [data-ks="0"]').click();
-await bek(30);
-esit('removed from the saved list', R.S.savedNews, []);
+await wait(30);
+equal('removed from the saved list', R.S.savedNews, []);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // mark all read
 R.set({ readNews: [] });
 R.markAllRead();
-esit(
+equal(
   'all read',
   [...q('#newsList').querySelectorAll('.feedItem')].map((b) => b.classList.contains('read')),
   [true, true],
@@ -70,14 +70,14 @@ esit(
 // filters hide everything: the message says so
 R.S.settings.hiddenWords = 'haber';
 R.drawNews();
-esit(
+equal(
   'all filtered: explained',
   q('#newsList').textContent,
   '2 haberin hepsi gizlenen kaynaklara ya da kelimelere takıldı.',
 );
 R.S.settings.hiddenWords = '';
 // damaged saved entries are dropped when the data is loaded
-esit(
+equal(
   'damaged entries dropped',
   R.normal(R.fromStored({ haberKayit: [null, { l: 1 }, { b: 'x', l: 'https://a' }, 'x'] })).savedNews,
   [{ title: 'x', link: 'https://a' }],

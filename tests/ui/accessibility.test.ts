@@ -1,14 +1,14 @@
-// dil: en
-// sure: 25000
+// lang: en
+// time: 25000
 // Accessibility: contrast in all 16 themes, and every button / field has a name a screen reader can read
-const { esit, q, bek } = RT;
+const { equal, q, wait } = RT;
 const lum = (h: any) => {
   const c = [1, 3, 5]
     .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
     .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
-const kar = (a: any, b: any) => {
+const contrast = (a: any, b: any) => {
   const x = lum(a),
     y = lum(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -23,25 +23,25 @@ const mix = (a: any, b: any) =>
         .padStart(2, '0'),
     )
     .join('');
-const dusuk = [];
+const low = [];
 for (const [v, t] of Object.entries<any>(THEMES)) {
-  const [bg, , , tx, mu, , ye] = t.r.map(hex),
-    cz = t.glass || (v === '' ? '#e9ecf1' : null),
-    ad = v || 'light';
-  if (kar(tx, bg) < 7) dusuk.push(`${ad}: text ${kar(tx, bg).toFixed(2)}`);
+  const [bg, , , tx, mu, , green] = t.r.map(hex),
+    glass = t.glass || (v === '' ? '#e9ecf1' : null),
+    name = v || 'light';
+  if (contrast(tx, bg) < 7) low.push(`${name}: text ${contrast(tx, bg).toFixed(2)}`);
   for (const [n, b] of [
     ['background', bg],
-    ['glass', cz],
+    ['glass', glass],
   ])
-    if ((b && !t.k && kar(mu, b) < 4.5) || (n === 'background' && kar(mu, b) < 4.5))
-      dusuk.push(`${ad}: muted on ${n} ${kar(mu, b).toFixed(2)}`);
-  if (kar(mix(ye, tx), bg) < 3) dusuk.push(`${ad}: focus ring ${kar(mix(ye, tx), bg).toFixed(2)}`);
+    if ((b && !t.k && contrast(mu, b) < 4.5) || (n === 'background' && contrast(mu, b) < 4.5))
+      low.push(`${name}: muted on ${n} ${contrast(mu, b).toFixed(2)}`);
+  if (contrast(mix(green, tx), bg) < 3) low.push(`${name}: focus ring ${contrast(mix(green, tx), bg).toFixed(2)}`);
 }
-esit('contrast in every theme', dusuk, []);
+equal('contrast in every theme', low, []);
 
 // accessible names: visible buttons and fields in the main page, every card's settings and every settings category
-const adsiz = new Set();
-const tara = (etiket: any) => {
+const unnamed = new Set();
+const scan = (label: any) => {
   for (const e of document.querySelectorAll(
     'button,input:not([type=hidden]),select,textarea,[role=button],[role=switch]',
   )) {
@@ -61,26 +61,26 @@ const tara = (etiket: any) => {
     )
       .toString()
       .trim();
-    if (!n) adsiz.add(etiket + ': ' + e.outerHTML.slice(0, 90));
+    if (!n) unnamed.add(label + ': ' + e.outerHTML.slice(0, 90));
   }
 };
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 for (const k of ['kur', 'sistem', 'pano', 'mail']) R.setCardOpen(k, true);
-await bek(300);
-tara('main');
+await wait(300);
+scan('main');
 for (const k of Object.keys(R.CARD_NAMES)) {
   R.cardSettings(k);
-  await bek(60);
-  tara('card settings ' + k);
+  await wait(60);
+  scan('card settings ' + k);
   q('dialog[open] [data-close]')?.click();
-  await bek(250);
+  await wait(250);
 }
 R.openSettings();
-await bek(300);
+await wait(300);
 for (const b of document.querySelectorAll('.settingsNav [data-b]')) {
   b.click();
-  await bek(60);
-  tara('settings ' + b.dataset.b);
+  await wait(60);
+  scan('settings ' + b.dataset.b);
 }
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-esit('every control has a name', [...adsiz], []);
+equal('every control has a name', [...unnamed], []);
