@@ -1,6 +1,6 @@
-"""Builds data/yerler.tsv (country -> province -> district list for the place picker) from GeoNames dumps.
+"""Builds data/places.tsv (country -> province -> district list for the place picker) from GeoNames dumps.
 
-Usage:  python tools/yerler.py <folder with admin1CodesASCII.txt and admin2Codes.txt>
+Usage:  python tools/places.py <folder with admin1CodesASCII.txt and admin2Codes.txt>
         (https://download.geonames.org/export/dump/, CC BY 4.0)
 Row:    country<TAB>province code<TAB>district code (empty for a province)<TAB>geonameid<TAB>name
 Coordinates are not stored: the app looks the chosen place up by its geonameid.
@@ -32,7 +32,7 @@ def main(klasor):
                 continue
             satir.append((kod[0], kod[1], kod[2] if parca == 3 else '', k[3], ad(k[1])))
     satir.sort()
-    hedef = os.path.join(KOK, 'data', 'yerler.tsv')
+    hedef = os.path.join(KOK, 'data', 'places.tsv')
     os.makedirs(os.path.dirname(hedef), exist_ok=True)
     with open(hedef, 'w', encoding='utf-8', newline='\n') as f:
         f.writelines('\t'.join(r) + '\n' for r in satir)

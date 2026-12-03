@@ -1,4 +1,4 @@
-// Self-check for the "next time" calculation of repeating tasks. Run: node tests/sonraki.test.ts
+// Self-check for the "next time" calculation of repeating tasks. Run: node tests/next.test.ts
 // The functions are taken from the sources src/ui/ts/*.ts (the bundled page is reformatted by esbuild), so the tested code is the app's.
 const fs = require('fs'), assert = require('assert'), esbuild = require('esbuild'); // sources are type-stripped (and reformatted) before pieces are cut out
 const d = __dirname + '/../src/ui/ts/';
@@ -47,4 +47,4 @@ assert.strictEqual(repeatDays('week'), null);
 const en = kur('en');
 assert.strictEqual(en.parseRepeatDays('mon, Wed fri'), 'g:1,3,5');
 assert.strictEqual(en.repeatName('g:0,1,5'), 'Every Mon, Fri, Sun');
-console.log('sonraki: all checks passed');
+console.log('next: all checks passed');

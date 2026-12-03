@@ -167,10 +167,10 @@ Requirements: Windows, [Rust](https://rustup.rs) (stable, MSVC toolchain), [Node
 ```bash
 cargo test --release
 cargo build --release
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" kurulum\ryocs.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\ryocs.iss
 ```
 
-The app is `target\release\ryocs.exe`; the installer is written to `target\kurulum\`. The app serves its UI on `127.0.0.1:8765` from one file, `src/ui.gen.html`. That file is generated and committed, so the app builds without Node.js.
+The app is `target\release\ryocs.exe`; the installer is written to `target\installer\`. The app serves its UI on `127.0.0.1:8765` from one file, `src/ui.gen.html`. That file is generated and committed, so the app builds without Node.js.
 
 The UI source is in `src/ui/` (`index.html`, `styles/*.css` and TypeScript in `ts/`). After changing it, rebuild and commit `src/ui.gen.html` too; a push whose generated file does not match the source fails the checks:
 
@@ -188,12 +188,12 @@ Tests (they also run on every push; run `npm ci` once first):
 ```bash
 cargo test --release
 npm run format:check
-node tests/sonraki.test.ts
+node tests/next.test.ts
 node tests/stored.test.ts
-python tests/ui/calis.py
+python tests/ui/run.py
 ```
 
-`tests/ui/calis.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).
+`tests/ui/run.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).
 
 Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attaches it to a release.
 
@@ -210,4 +210,4 @@ Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attach
 
 ## License
 
-[MIT](LICENSE). The bundled Poppins font is under the [SIL Open Font License](assets/yazi/OFL.txt). The country, province and district lists (`data/yerler.tsv`, built by `tools/yerler.py`) come from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[MIT](LICENSE). The bundled Poppins font is under the [SIL Open Font License](assets/fonts/OFL.txt). The country, province and district lists (`data/places.tsv`, built by `tools/places.py`) come from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

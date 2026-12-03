@@ -3,9 +3,9 @@
 The English texts are collected from src/ui/ (ts/*.ts: the first argument of L, Lf and Ln; index.html: its static texts)
 and src/main.rs (the argument of l("en")). A text with two translations gets a context: L('Clear') and L('Clear@sky').
 
-  python tools/ceviri.py            report missing and unused keys per language (exit 1 if any is missing)
-  python tools/ceviri.py eksik pl   print the missing keys of pl as a JSON object with empty values, to translate
-  python tools/ceviri.py temizle    drop unused keys from all files
+  python tools/translations.py            report missing and unused keys per language (exit 1 if any is missing)
+  python tools/translations.py eksik pl   print the missing keys of pl as a JSON object with empty values, to translate
+  python tools/translations.py temizle    drop unused keys from all files
 """
 import json
 import glob
@@ -115,7 +115,7 @@ def denetle():
             ok = False
             print(f'FAIL translations {d}: {len(eksik)} missing, e.g. ' + ' | '.join(eksik[:5]))
         if fazla:
-            print(f'NOTE translations {d}: {len(fazla)} unused (python tools/ceviri.py temizle)')
+            print(f'NOTE translations {d}: {len(fazla)} unused (python tools/translations.py temizle)')
     if ok:
         print(f'PASS translations ({len(k)} texts in {", ".join(DILLER)})')
     return ok

@@ -1,5 +1,5 @@
 ; RYOCS installer. First: cargo build --release
-; Build: "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" kurulum\ryocs.iss  ->  target\kurulum\RYOCS-Setup-<version>.exe
+; Build: "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\ryocs.iss  ->  target\installer\RYOCS-Setup-<version>.exe
 ; CI passes the version with /DSurum=x.y.z
 #ifndef Surum
   #define Surum "1.2.5"
@@ -16,7 +16,7 @@ DisableProgramGroupPage=yes
 DisableDirPage=yes
 ; does not ask for admin rights: installs for this user only
 PrivilegesRequired=lowest
-OutputDir=..\target\kurulum
+OutputDir=..\target\installer
 OutputBaseFilename=RYOCS-Setup-{#Surum}
 SetupIconFile=..\assets\ryocs.ico
 UninstallDisplayIcon={app}\ryocs.exe
@@ -57,7 +57,7 @@ Name: "masaustu"; Description: "{cm:Masaustu}"; Flags: unchecked
 
 [Files]
 Source: "..\target\release\ryocs.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\assets\yazi\OFL.txt"; DestDir: "{app}"; DestName: "Poppins-OFL.txt"; Flags: ignoreversion
+Source: "..\assets\fonts\OFL.txt"; DestDir: "{app}"; DestName: "Poppins-OFL.txt"; Flags: ignoreversion
 ; WebView2 Runtime: Windows 11 has it, some Windows 10 (LTSC, N) do not. CI puts Microsoft's bootstrapper next to the exe;
 ; it downloads and installs the runtime only when it is missing (needs internet). A local build without the file still compiles.
 Source: "..\target\MicrosoftEdgeWebview2Setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall skipifsourcedoesntexist; Check: WebView2Yok

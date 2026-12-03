@@ -583,10 +583,10 @@ fn search_city(q: &str) -> Result<Value, String> {
     Ok(json!(r.iter().map(place).collect::<Vec<_>>()))
 }
 
-/// Country -> province -> district list for the picker (GeoNames, built by tools/yerler.py):
+/// Country -> province -> district list for the picker (GeoNames, built by tools/places.py):
 /// country, province code, district code (empty for a province), geonameid, name.
 static PLACES: LazyLock<Vec<[&'static str; 5]>> = LazyLock::new(|| {
-    include_str!("../data/yerler.tsv")
+    include_str!("../data/places.tsv")
         .lines()
         .filter_map(|l| {
             let k: Vec<&str> = l.trim_end_matches('\r').split('\t').collect(); // a CRLF checkout still parses
@@ -2414,18 +2414,18 @@ fn needs_key(path: &str) -> bool {
     path.starts_with("/api/") && path != "/api/show"
 }
 
-/// Poppins (SIL Open Font License, assets/yazi/OFL.txt) inside the exe: the UI looks the same on a PC without the font.
+/// Poppins (SIL Open Font License, assets/fonts/OFL.txt) inside the exe: the UI looks the same on a PC without the font.
 const FONTS: [(&str, &[u8]); 10] = [
-    ("poppins-300-latin.woff2", include_bytes!("../assets/yazi/poppins-300-latin.woff2")),
-    ("poppins-300-ext.woff2", include_bytes!("../assets/yazi/poppins-300-ext.woff2")),
-    ("poppins-400-latin.woff2", include_bytes!("../assets/yazi/poppins-400-latin.woff2")),
-    ("poppins-400-ext.woff2", include_bytes!("../assets/yazi/poppins-400-ext.woff2")),
-    ("poppins-500-latin.woff2", include_bytes!("../assets/yazi/poppins-500-latin.woff2")),
-    ("poppins-500-ext.woff2", include_bytes!("../assets/yazi/poppins-500-ext.woff2")),
-    ("poppins-600-latin.woff2", include_bytes!("../assets/yazi/poppins-600-latin.woff2")),
-    ("poppins-600-ext.woff2", include_bytes!("../assets/yazi/poppins-600-ext.woff2")),
-    ("poppins-700-latin.woff2", include_bytes!("../assets/yazi/poppins-700-latin.woff2")),
-    ("poppins-700-ext.woff2", include_bytes!("../assets/yazi/poppins-700-ext.woff2")),
+    ("poppins-300-latin.woff2", include_bytes!("../assets/fonts/poppins-300-latin.woff2")),
+    ("poppins-300-ext.woff2", include_bytes!("../assets/fonts/poppins-300-ext.woff2")),
+    ("poppins-400-latin.woff2", include_bytes!("../assets/fonts/poppins-400-latin.woff2")),
+    ("poppins-400-ext.woff2", include_bytes!("../assets/fonts/poppins-400-ext.woff2")),
+    ("poppins-500-latin.woff2", include_bytes!("../assets/fonts/poppins-500-latin.woff2")),
+    ("poppins-500-ext.woff2", include_bytes!("../assets/fonts/poppins-500-ext.woff2")),
+    ("poppins-600-latin.woff2", include_bytes!("../assets/fonts/poppins-600-latin.woff2")),
+    ("poppins-600-ext.woff2", include_bytes!("../assets/fonts/poppins-600-ext.woff2")),
+    ("poppins-700-latin.woff2", include_bytes!("../assets/fonts/poppins-700-latin.woff2")),
+    ("poppins-700-ext.woff2", include_bytes!("../assets/fonts/poppins-700-ext.woff2")),
 ];
 
 fn send(req: Request, code: u16, ctype: &str, text: String) {

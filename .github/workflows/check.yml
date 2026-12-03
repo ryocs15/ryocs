@@ -39,7 +39,7 @@ jobs:
         run: cargo test --release --locked
 
       - name: Repeat logic
-        run: node tests/sonraki.test.ts
+        run: node tests/next.test.ts
 
       - name: Saved data format
         run: node tests/stored.test.ts
@@ -48,4 +48,4 @@ jobs:
         run: node tests/api.test.ts
 
       - name: UI tests (headless Edge)
-        run: python tests/ui/calis.py
+        run: python tests/ui/run.py

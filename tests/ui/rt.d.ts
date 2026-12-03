@@ -1,4 +1,4 @@
-// Globals the page builder (tests/ui/calis.py) injects before each test runs.
+// Globals the page builder (tests/ui/run.py) injects before each test runs.
 type AppModules = typeof import('../../src/ui/ts/all');
 
 // R reads every module's exports live. Keys are checked against the modules; values stay `any` because the tests set up
@@ -23,7 +23,7 @@ interface TestHelpers {
 declare const R: AppNamespace;
 declare const RT: TestHelpers;
 
-// tests/sonraki.test.ts runs under node; @types/node is not a dependency.
+// tests/next.test.ts runs under node; @types/node is not a dependency.
 declare const require: (id: string) => any;
 declare const __dirname: string;
 

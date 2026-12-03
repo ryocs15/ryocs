@@ -1,7 +1,7 @@
 """Headless UI tests for src/ui.gen.html.
 
 Builds the page with stubbed /api answers and demo data, then runs every tests/ui/*.test.ts (types stripped by esbuild) in headless Edge.
-Usage:  python tests/ui/calis.py [name ...]     (no names: all tests; the JS syntax and the bundler's export check run with node first)
+Usage:  python tests/ui/run.py [name ...]     (no names: all tests; the JS syntax and the bundler's export check run with node first)
 
 A test file is the body of an async function. Helpers on window.RT:
   RT.esit(name, actual, expected)   deep equality through JSON
@@ -166,8 +166,8 @@ def main():
     ok = sozdizimi()
     ok = export_check() and ok
     sys.path.insert(0, os.path.join(KOK, 'tools'))
-    import ceviri
-    ok = ceviri.denetle() and ok
+    import translations
+    ok = translations.denetle() and ok
     adlar = sys.argv[1:]
     for yol in sorted(glob.glob(os.path.join(BURA, '*.test.ts'))):
         ad = os.path.basename(yol)[:-8]

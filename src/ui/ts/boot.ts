@@ -85,7 +85,7 @@ function translateStatic(root: Element) {
 }
 // Themes in one place: r = [background, light shadow, dark shadow, text, muted text, line, accent]; k: dark; glass: glass background; vars: extra variables.
 // '' (Light) and dark (Dark) are the base themes and come from the :root rules in CSS; the rules of the others are generated here.
-// Contrast (tests/ui/erisim.test.ts): text ≥ 7:1, muted text ≥ 4.5:1 on the background and the glass background, focus ring ≥ 3:1.
+// Contrast (tests/ui/accessibility.test.ts): text ≥ 7:1, muted text ≥ 4.5:1 on the background and the glass background, focus ring ≥ 3:1.
 interface Theme {
   stored?: string; // the name in saved files, when it differs
   name: string;
