@@ -6,14 +6,14 @@ import type { Reply } from './types';
 // "Update" installs it in one click: Rust downloads and checks the installer, runs it silently, RYOCS quits and starts again.
 export let updateInfo: { newer: boolean; latest: string; version: string } | null = null;
 export const showUpdate = (m?: string) => {
-  $('#aGunD').textContent =
+  $('#setUpdateStatus').textContent =
     m ||
     (updateInfo
       ? updateInfo.newer
         ? L('new version available: ') + updateInfo.latest
         : L('up to date · ') + updateInfo.version
       : '');
-  $('#aGunB').textContent = updateInfo?.newer ? L('Update') : L('Check now');
+  $('#setUpdateBtn').textContent = updateInfo?.newer ? L('Update') : L('Check now');
 };
 export let updating = false;
 export async function installUpdate() {
@@ -58,7 +58,7 @@ export const checkUpdateDaily = () => {
 };
 // wiring, run once by main.ts at startup
 export function initUpdate() {
-  $('#aGunB').onclick = () => (updateInfo?.newer ? installUpdate() : checkUpdate(true));
+  $('#setUpdateBtn').onclick = () => (updateInfo?.newer ? installUpdate() : checkUpdate(true));
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

@@ -21,13 +21,13 @@ export function avatarHtml() {
 }
 export function drawProfile() {
   const h = avatarHtml();
-  $('#avatar').innerHTML = $('#aAvatar').innerHTML = $('#kilit .avatar')!.innerHTML = h;
+  $('#avatar').innerHTML = $('#setAvatar').innerHTML = $('#lock .avatar')!.innerHTML = h;
   $('#avatar').title = setting('name') || L('Profile');
   const p = !!setting('pin');
-  $('#aPinD').textContent = p ? L('on: the PIN is asked at startup and when restoring from the tray') : L('off');
-  $('#aPin').textContent = p ? L('Change') : L('Set PIN');
-  $('#aPinSil').hidden = !p;
-  $('#aFotoSil').hidden = !setting('photo');
+  $('#setPinStatus').textContent = p ? L('on: the PIN is asked at startup and when restoring from the tray') : L('off');
+  $('#setPin').textContent = p ? L('Change') : L('Set PIN');
+  $('#setPinRemove').hidden = !p;
+  $('#setPhotoRemove').hidden = !setting('photo');
 }
 export async function pinHash(pin: string, salt: string) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
@@ -47,17 +47,17 @@ export let wrongPins = 0;
 export function lockScreen() {
   if (locked) return;
   for (const d of document.querySelectorAll<DialogEl>('dialog[open]'))
-    if (d.id !== 'kilit') {
+    if (d.id !== 'lock') {
       d.classList.remove('kapan');
       d.close();
       d.onDone?.('');
     }
   locked = true;
-  $('#kilitB').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('name'));
-  $('#kilitHata').textContent = '';
-  $('#kilitPin').value = '';
-  $('#kilit').showModal();
-  $('#kilitPin').focus();
+  $('#lockTitle').textContent = greetName(greeting(new Date(), weatherData?.daily), setting('name'));
+  $('#lockError').textContent = '';
+  $('#lockPin').value = '';
+  $('#lock').showModal();
+  $('#lockPin').focus();
 }
 // wiring, run once by main.ts at startup
 export function initProfile() {
@@ -67,8 +67,8 @@ export function initProfile() {
     } catch {}
     openSettings();
   };
-  $('#aFotoSec').onclick = () => $('#aFoto').click();
-  $('#aFoto').onchange = async (e) => {
+  $('#setPhotoPick').onclick = () => $('#setPhoto').click();
+  $('#setPhoto').onchange = async (e) => {
     const f = (e.target as HTMLInputElement).files![0];
     (e.target as HTMLInputElement).value = '';
     if (!f) return;
@@ -85,12 +85,12 @@ export function initProfile() {
       toast(L('Could not open this image'));
     }
   };
-  $('#aFotoSil').onclick = () => {
+  $('#setPhotoRemove').onclick = () => {
     delete S.settings.photo;
     save();
     drawProfile();
   };
-  $('#aPin').onclick = async () => {
+  $('#setPin').onclick = async () => {
     if (setting('pin') && !(await askPin(L('Change PIN')))) return;
     const v = await askForm(
       L('Set PIN'),
@@ -110,7 +110,7 @@ export function initProfile() {
     drawProfile();
     toast(L('PIN lock is on'));
   };
-  $('#aPinSil').onclick = async () => {
+  $('#setPinRemove').onclick = async () => {
     if (!(await askPin(L('Remove PIN lock')))) return;
     delete S.settings.pin;
     save();
@@ -121,15 +121,15 @@ export function initProfile() {
     const i = e.target as HTMLInputElement;
     if (i.inputMode === 'numeric' && /\D/.test(i.value)) i.value = i.value.replace(/\D/g, '');
   });
-  $('#kilit').addEventListener('keydown', (e) => e.stopPropagation()); // global shortcuts (Ctrl+N etc.) must not work while locked
-  $('#kilit form')!.onsubmit = async (e) => {
+  $('#lock').addEventListener('keydown', (e) => e.stopPropagation()); // global shortcuts (Ctrl+N etc.) must not work while locked
+  $('#lock form')!.onsubmit = async (e) => {
     e.preventDefault();
-    const i = $('#kilitPin');
+    const i = $('#lockPin');
     if (i.disabled) return;
     if (await pinMatches(i.value)) {
       wrongPins = 0;
       locked = false;
-      $('#kilit').close();
+      $('#lock').close();
       checkPlace();
       if (setting('name') === undefined) askName();
       else {
@@ -140,14 +140,14 @@ export function initProfile() {
     }
     wrongPins++;
     i.value = '';
-    $('#kilitHata').textContent = L('Wrong PIN');
+    $('#lockError').textContent = L('Wrong PIN');
     if (wrongPins >= 5) {
       i.disabled = true;
-      $('#kilitHata').textContent = L('Too many attempts, wait 30 s');
+      $('#lockError').textContent = L('Too many attempts, wait 30 s');
       setTimeout(() => {
         i.disabled = false;
         i.focus();
-        $('#kilitHata').textContent = '';
+        $('#lockError').textContent = '';
       }, 30e3);
     }
   };

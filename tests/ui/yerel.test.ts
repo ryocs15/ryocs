@@ -43,7 +43,7 @@ if (R.SECOND_CLOCKS[yerelTz] !== undefined) {
   R.drawTopbar();
   dogru(
     'own zone not repeated',
-    q('#saat2').hidden || !q('#saat2').textContent.startsWith(R.SECOND_CLOCKS[yerelTz] + ' '),
+    q('#clockTime2').hidden || !q('#clockTime2').textContent.startsWith(R.SECOND_CLOCKS[yerelTz] + ' '),
   );
 }
 
@@ -74,14 +74,14 @@ dogru(
   'weather asked in °F',
   istek.some((x: any) => x.startsWith('/api/weather?unit=f ')),
 );
-dogru('mph shown', q('#hava .now').textContent.includes('6 mph'));
-dogru('inch shown', q('#havaEk')?.textContent.includes('0.01 in') ?? true);
+dogru('mph shown', q('#weather .now').textContent.includes('6 mph'));
+dogru('inch shown', q('#weatherExtra')?.textContent.includes('0.01 in') ?? true);
 R.S.settings.units = 'c';
 istek.length = 0;
 await R.loadWeather();
 dogru(
   'metric when chosen',
-  istek.some((x: any) => x.startsWith('/api/weather ')) && q('#hava .now').textContent.includes('km/h'),
+  istek.some((x: any) => x.startsWith('/api/weather ')) && q('#weather .now').textContent.includes('km/h'),
 );
 delete R.S.settings.units;
 
@@ -104,13 +104,13 @@ delete R.S.settings.holidays;
 // the new settings exist in the card dialogs
 R.cardSettings('saat');
 await bek(100);
-dogru('clock: time format setting', !!q('#sor [data-a="timeFormat"]'));
+dogru('clock: time format setting', !!q('#ask [data-a="timeFormat"]'));
 R.cardSettings('takvim');
 await bek(100);
 dogru(
   'calendar: week start and holidays',
-  !!q('#sor [data-a="weekStart"]') && q('#sor select[data-a="holidays"]')?.options.length === 19,
+  !!q('#ask [data-a="weekStart"]') && q('#ask select[data-a="holidays"]')?.options.length === 19,
 );
 R.cardSettings('hava');
 await bek(100);
-dogru('weather: units', !!q('#sor [data-a="units"]'));
+dogru('weather: units', !!q('#ask [data-a="units"]'));

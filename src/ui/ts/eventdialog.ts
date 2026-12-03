@@ -16,7 +16,7 @@ import {
 } from './calendar';
 import { KIND_ICONS, editEventStyle, eventColor, calendarInfo } from './eventstyles';
 export function drawEventForm() {
-  const f = $('#etk');
+  const f = $('#events');
   if (!f) return;
   // events of the selected day (past days included): click opens details; the new event form is below
   const selectedDay = selectedDate && dayStr(selectedDate),
@@ -31,9 +31,9 @@ export function drawEventForm() {
             `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}">${esc(eventName(e))}</span><small>${e.start.dateTime ? formatTime(eventStart(e)) : eventDays(e).length > 1 ? progressText(e) : L('all day')}</small></div>`,
         )
         .join('') +
-      `${L('<p class="m">New event</p>\n      <input class="in" id="etkAd" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="etkSaat" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="etkEkle">Add</button>')}`
+      `${L('<p class="m">New event</p>\n      <input class="in" id="eventName" placeholder="Title" aria-label="Event title" maxlength="200">\n      <input class="in" id="eventTime" type="time" aria-label="Time (empty for all day)" title="Time (empty for all day)">\n      <button class="btn" id="eventAdd">Add</button>')}`
     : L('<p class="m">Click a day in the calendar to see its events.</p>');
-  refreshExtra('#olay'); // when the form opens, the extra below makes room
+  refreshExtra('#dayEvents'); // when the form opens, the extra below makes room
 }
 export function eventDetails(i: number) {
   const e = events[i];
@@ -74,13 +74,13 @@ export function eventDetails(i: number) {
   const d =
     openWindow(`<div class="ic"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="aciklama">${esc(description.trim())}</div>` : ''}
-    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eHarita">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eDuz">Edit</button>')}<button class="btn" id="eStil"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eAc">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
+    <div class="db">${meet ? `<button class="btn ana" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eMap">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
   d.querySelector<HTMLElement>('[data-kapat]')!.focus();
-  d.querySelector<HTMLElement>('#eStil')!.onclick = () => editEventStyle(e);
-  d.querySelector('#eDuz')?.addEventListener('click', () => editEvent(e));
-  d.querySelector('#eAc')?.addEventListener('click', () => api('/api/open', { url: e.htmlLink }));
+  d.querySelector<HTMLElement>('#eStyle')!.onclick = () => editEventStyle(e);
+  d.querySelector('#eEdit')?.addEventListener('click', () => editEvent(e));
+  d.querySelector('#eOpen')?.addEventListener('click', () => api('/api/open', { url: e.htmlLink }));
   d.querySelector('#eMeet')?.addEventListener('click', () => api('/api/open', { url: meet }));
-  d.querySelector('#eHarita')?.addEventListener('click', () => api('/api/open', { url: mapUrl }));
+  d.querySelector('#eMap')?.addEventListener('click', () => api('/api/open', { url: mapUrl }));
   d.querySelector<HTMLElement>('.db')!.addEventListener('click', async (ev) => {
     const b = (ev.target as Element).closest<HTMLButtonElement>('[data-sil]');
     if (!b) return;
@@ -208,14 +208,14 @@ export async function addSpecialDay(day?: string | null) {
 }
 // wiring, run once by main.ts at startup
 export function initEventdialog() {
-  $('#olay').addEventListener('click', async (e) => {
+  $('#dayEvents').addEventListener('click', async (e) => {
     const row = (e.target as Element).closest<HTMLElement>('[data-e]');
     if (row) return eventDetails(+row.dataset.e!);
-    if ((e.target as HTMLElement).id === 'onemliEkle') return addSpecialDay(selectedDate && dayStr(selectedDate));
-    if ((e.target as HTMLElement).id !== 'etkEkle') return;
-    const name = $<HTMLInputElement>('#etkAd')!.value.trim(),
-      time = $<HTMLInputElement>('#etkSaat')!.value;
-    if (!name) return $('#etkAd')!.focus();
+    if ((e.target as HTMLElement).id === 'specialAdd') return addSpecialDay(selectedDate && dayStr(selectedDate));
+    if ((e.target as HTMLElement).id !== 'eventAdd') return;
+    const name = $<HTMLInputElement>('#eventName')!.value.trim(),
+      time = $<HTMLInputElement>('#eventTime')!.value;
+    if (!name) return $('#eventName')!.focus();
     let start: Record<string, string>, end: Record<string, string>;
     if (time) {
       const [h, m] = time.split(':'),
@@ -241,8 +241,8 @@ export function initEventdialog() {
     (document.activeElement as HTMLElement).blur();
     reloadCalendar();
   });
-  $('#olay').addEventListener('keydown', (e) => {
-    if ((e.target as HTMLElement).id === 'etkAd' && e.key === 'Enter') $('#etkEkle')!.click();
+  $('#dayEvents').addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).id === 'eventName' && e.key === 'Enter') $('#eventAdd')!.click();
     if (e.key === 'Enter' && (e.target as HTMLElement).dataset.e !== undefined)
       eventDetails(+(e.target as HTMLElement).dataset.e!);
     if (e.key === 'Escape' && selectedDate) {

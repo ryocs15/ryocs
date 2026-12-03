@@ -241,7 +241,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
     parts: [
       ['alt', L('Countdown and sun times'), '.saatalt'],
-      ['ek', L('Daylight and long date (when the card is large)'), '#saatEk'],
+      ['ek', L('Daylight and long date (when the card is large)'), '#clockExtra'],
     ],
   },
   takvim: {
@@ -253,7 +253,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
       ['eventNoticeMinutes', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
     ],
     parts: [
-      ['yedi', L('Next 7 days'), '#takvimEk'],
+      ['yedi', L('Next 7 days'), '#calendarExtra'],
       ['ad', L('Event names in cells (wide card)'), '.grid em'],
       ['hf', L('Week numbers (wide card)'), '.grid button[data-hf]::after'],
     ],
@@ -261,20 +261,20 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   uygulamalar: {
     settings: [['appSize', L('Icon size'), 'seg', SIZES, '']],
     parts: [
-      ['ara', L('Search box (when the card is large)'), '#uygAra'],
+      ['ara', L('Search box (when the card is large)'), '#appSearch'],
       ['son', L('Recently opened'), '.uygBol>div:first-child'],
       ['cok', L('Most opened'), '.uygBol>div:nth-child(2)'],
     ],
   },
   gorevler: {
     settings: [['hideDone', L('Hide completed tasks'), 'sw', 0, false]],
-    parts: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#gorevEk']],
+    parts: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#taskExtra']],
   },
   notlar: {
     settings: [['noteSize', L('Font size'), 'seg', SIZES, '']],
     parts: [
       ['liste', L('Note list on wide card'), null],
-      ['ek', L('Word and character count'), '#notEk'],
+      ['ek', L('Word and character count'), '#noteExtra'],
     ],
   },
   hava: {
@@ -299,22 +299,22 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
       ['hiddenWords', L('Words to hide (comma separated)'), 'text', 0, ''],
     ],
     parts: [
-      ['kat', L('Category buttons'), '#hKat'],
+      ['kat', L('Category buttons'), '#newsTabs'],
       ['logo', L('Source logos'), '.hbLogo'],
       ['gorsel', L('News images (wide card)'), '.hbGorsel'],
       ...Object.entries(NEWS_CATEGORIES).map(([v, name]): [string, string, string] => [
         'k' + v,
         Lf('{0} tab', name),
-        `#hKat [data-v=${v}]`,
+        `#newsTabs [data-v=${v}]`,
       ]),
     ],
   },
   spotify: {
     settings: [],
     parts: [
-      ['ses', L('Volume slider'), '#ses'],
+      ['ses', L('Volume slider'), '#volume'],
       ['kapak', L('Large cover (when the card is tall)'), null],
-      ['sira', L('Up next (when the card is large)'), '#spEk'],
+      ['sira', L('Up next (when the card is large)'), '#spExtra'],
     ],
   },
   kur: {
@@ -340,7 +340,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
     parts: [
       ['altin', L('Gold and silver rows'), '.kurAltin'],
-      ['kaynak', L('Source and update line'), '#kurAlt'],
+      ['kaynak', L('Source and update line'), '#ratesFoot'],
     ],
   },
   sistem: { settings: [], parts: [] },
@@ -372,11 +372,11 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
       ],
     ],
     parts: [
-      ['ne', L('What you are working on'), '#odakNe'],
+      ['ne', L('What you are working on'), '#focusWhat'],
       ['hafta', L('This week by task (when the card is large)'), '.odNe'],
-      ['sayac', L('Free timer'), '#serbest'],
-      ['spark', L('7-day mini chart in the title'), '#odakIst .spark'],
-      ['ek', L('Today, streak, goal and chart (when the card is large)'), '#odakEk'],
+      ['sayac', L('Free timer'), '#freeTimer'],
+      ['spark', L('7-day mini chart in the title'), '#focusStats .spark'],
+      ['ek', L('Today, streak, goal and chart (when the card is large)'), '#focusExtra'],
     ],
   },
 };

@@ -46,12 +46,12 @@ export function setCardOpen(k: string, on: boolean) {
   if (on && k === 'mail') loadMail(true);
   if (k === 'pano') applyClipboard();
   if (k === 'ekran') applyScreenTime();
-  if ($('#ayarlar').open) drawCardList();
+  if ($('#settings').open) drawCardList();
   if (!on) toast(CARD_NAMES[k] + L(' card closed'), L('Undo'), () => setCardOpen(k, true));
 }
 // Settings → Cards: an on/off switch and own settings for each card
 export function drawCardList() {
-  $('#aKartlar').innerHTML = Object.entries(CARD_NAMES)
+  $('#setCards').innerHTML = Object.entries(CARD_NAMES)
     .map(
       ([k, name]) =>
         `<div class="ar"><span>${name}</span><div class="grp"><button class="btn" data-ka="${k}${L('">Settings</button><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${name}${L(' card"></button></div></div>')}`,
@@ -102,7 +102,7 @@ export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
   threeDayWeather: () => drawWeather(),
   dailyGoal: () => drawFocusStats(),
   newsCategory: () => {
-    $('#haberler').scrollTop = 0;
+    $('#newsList').scrollTop = 0;
     loadNews();
   },
   hiddenWords: () => drawNews(),
@@ -215,7 +215,7 @@ export function cardSettings(k: string) {
       save();
       applyCardSettings();
       if (k === 'uygulamalar' && !on) {
-        $('#uygAra').value = '';
+        $('#appSearch').value = '';
         filterApps();
       }
       if (k === 'haber') loadNews();
@@ -262,7 +262,7 @@ export function initCards() {
         .join('') +
       '</style>',
   );
-  $('#aKartlar').onclick = (e) => {
+  $('#setCards').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-ka],[data-kg]');
     if (!b) return;
     if (b.dataset.ka) return cardSettings(b.dataset.ka!);

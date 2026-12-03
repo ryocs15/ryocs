@@ -80,12 +80,12 @@ const satir = () => [...q('#mail').querySelectorAll('.hb b')].map((b) => b.textC
 esit('chips with counts', cipler(), ['Tümü · 3', 'ben · 2', 'is · 1', 'eski !']);
 esit('all: merged, newest first', satir(), ['İş 1', 'Ana 1', 'İş 2', 'Ana 2']);
 dogru('all: a colour dot per account', q('#mail .hb .mhN') !== null);
-esit('badge: total', q('#mailSay').textContent, '3');
+esit('badge: total', q('#mailCount').textContent, '3');
 // one account
 q('#mail [data-mh="is@gmail.com"]').click();
 esit(
   'one account',
-  [satir(), q('#mailSay').textContent, R.S.settings.mailAccount],
+  [satir(), q('#mailCount').textContent, R.S.settings.mailAccount],
   [['İş 1', 'İş 2'], '1', 'is@gmail.com'],
 );
 // opening uses that account; marking read carries the account and lowers its count
@@ -93,7 +93,7 @@ q('#mail .hb').click();
 await bek(30);
 esit('opens in that account', acilan, 'https://mail.google.com/mail/u/is%40gmail.com/#inbox/zb');
 esit('action carries the account', islem.at(-1), { id: 'b', action: 'read', account: 'is@gmail.com' });
-esit('its count went down', [q('#mailSay').textContent, cipler()[2]], ['', 'is']);
+esit('its count went down', [q('#mailCount').textContent, cipler()[2]], ['', 'is']);
 // a disconnected account: reconnect offered
 q('#mail [data-mh="eski@gmail.com"]').click();
 dogru('reconnect offered', q('#mail').textContent.includes('bağlantısı koptu') && !!q('#mail [data-mbagla]'));
@@ -120,13 +120,13 @@ R.openSettings();
 await bek(150);
 esit(
   'settings list',
-  [...q('#aPosta').querySelectorAll('.ar>span')].map((s) => s.childNodes[1].textContent),
+  [...q('#setMail').querySelectorAll('.ar>span')].map((s) => s.childNodes[1].textContent),
   ['is@gmail.com', 'eski@gmail.com'],
 );
-dogru('reconnect button for the broken one', q('#aPosta [data-pb]') !== null);
-q('#aPosta [data-ps="is@gmail.com"]').click();
+dogru('reconnect button for the broken one', q('#setMail [data-pb]') !== null);
+q('#setMail [data-ps="is@gmail.com"]').click();
 await bek(80);
-q('#sor form')?.requestSubmit();
+q('#ask form')?.requestSubmit();
 await bek(80);
 esit('removed', silinen, ['is@gmail.com']);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
@@ -189,8 +189,8 @@ q('#mail [data-mh="ben@outlook.com"]').dispatchEvent(
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Rengini değiştir…').click();
 await bek(60);
-q('#sor input[name=a0]').value = '#123abc';
-q('#sor form').requestSubmit();
+q('#ask input[name=a0]').value = '#123abc';
+q('#ask form').requestSubmit();
 await bek(60);
 esit('colour saved', R.S.settings.mailColors, { 'ben@outlook.com': '#123abc' });
 dogru('chip uses it', q('#mail [data-mh="ben@outlook.com"] .mhN').style.getPropertyValue('--c') === '#123abc');
@@ -204,21 +204,21 @@ delete R.S.settings.mailAccount;
 ayar.data.microsoft = 'no_credentials';
 await R.addMailAccount('microsoft');
 await bek(80);
-dogru('guide with the redirect address', q('#sor').textContent.includes('http://localhost:8765/callback/microsoft'));
-q('#sor input[name=id]').value = 'yanlis';
-q('#sor form').requestSubmit();
+dogru('guide with the redirect address', q('#ask').textContent.includes('http://localhost:8765/callback/microsoft'));
+q('#ask input[name=id]').value = 'yanlis';
+q('#ask form').requestSubmit();
 await bek(30);
-dogru('wrong ID refused', q('#sor .hata').textContent.startsWith('Uygulama (istemci) kimliği'));
+dogru('wrong ID refused', q('#ask .hata').textContent.startsWith('Uygulama (istemci) kimliği'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // waiting for a sign-in: an account that was already connected does not count, one added after the dialog opened does
 const bas = Math.floor(Date.now() / 1000);
 ayar.data.mail_accounts = [{ email: 'eski@outlook.com', type: 'microsoft', status: 'ok', added: bas - 500 }];
 R.waitMailAccount('microsoft', bas);
 await bek(1700);
-dogru('an old account is not taken as the new one', !q('#sor').textContent.includes('eklendi'));
+dogru('an old account is not taken as the new one', !q('#ask').textContent.includes('eklendi'));
 ayar.data.mail_accounts.push({ email: 'yeni@outlook.com', type: 'microsoft', status: 'ok', added: bas + 1 });
 await bek(1700);
-dogru('the new one is', q('#sor').textContent.includes('yeni@outlook.com eklendi'));
+dogru('the new one is', q('#ask').textContent.includes('yeni@outlook.com eklendi'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 dogru('card is called Mail', q('[data-kart=mail] h2').textContent.startsWith('Mail'));
 // one account only (older answer without "accounts"): no chips, as before

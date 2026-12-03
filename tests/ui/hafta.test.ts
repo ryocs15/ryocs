@@ -49,14 +49,14 @@ for (const k of ['odak', 'gorevler', 'ekran']) R.setCardOpen(k, true);
 await bek(100);
 await R.showWeek(bas, true);
 await bek(50);
-const sat = () => [...q('#sor').querySelectorAll('.haftaS')].map((s) => s.textContent);
+const sat = () => [...q('#ask').querySelectorAll('.haftaS')].map((s) => s.textContent);
 esit('lines', sat(), [
   'Odak 5 tur · 1 sa 15 dkEn çok: Sunum (50 dk)↑ 1 tur',
   'Görevler 4 tamamlandı↓ 2',
   'Alışkanlıklar Spor 2/7 · Okuma 7/7 🔥',
   'Ekran süresi 4 sa 30 dk · günde ort. 39 dkCode · Steam · Edge↓ 30 dk',
 ]);
-dogru('date range in the header', q('#sor p.m').textContent.includes('–'));
+dogru('date range in the header', q('#ask p.m').textContent.includes('–'));
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.setCardOpen('ekran', false);
 await bek(50);
@@ -71,8 +71,8 @@ const gun = new Date().getDay();
 dogru(
   'so far, or last week on Monday / a full week on Sunday',
   gun === 0 || gun === 1
-    ? !q('#sor p.m').textContent.includes('şimdiye kadar')
-    : q('#sor p.m').textContent.includes('şimdiye kadar'),
+    ? !q('#ask p.m').textContent.includes('şimdiye kadar')
+    : q('#ask p.m').textContent.includes('şimdiye kadar'),
 );
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // notification: Sunday 20:30 of this week

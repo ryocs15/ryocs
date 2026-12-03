@@ -41,8 +41,8 @@ dogru('closed by default for an older save', !R.cardOpen('ekran'));
 R.setCardOpen('ekran', true);
 await bek(200);
 esit('opening the card starts measuring', giden.at(-1), { on: true });
-const satir = () => [...q('#ekran').querySelectorAll('[data-e] .sisS')].map((s) => s.textContent);
-esit('total today', q('#ekran .ekTop b').textContent, '5 sa 41 dk');
+const satir = () => [...q('#screenTime').querySelectorAll('[data-e] .sisS')].map((s) => s.textContent);
+esit('total today', q('#screenTime .ekTop b').textContent, '5 sa 41 dk');
 esit('top six, longest first, name escaped', satir(), [
   'Microsoft Edge3 sa',
   'Visual Studio Code2 sa 10 dk',
@@ -53,37 +53,41 @@ esit('top six, longest first, name escaped', satir(), [
 ]);
 esit(
   'seven day bars, today highlighted',
-  [q('#ekran .ekHafta').children.length, q('#ekran .ekHafta button:last-child').classList.contains('bu')],
+  [q('#screenTime .ekHafta').children.length, q('#screenTime .ekHafta button:last-child').classList.contains('bu')],
   [7, true],
 );
 dogru(
   'bars are named for screen readers',
-  q('#ekran .ekHafta button:last-child').getAttribute('aria-label').endsWith(': 5 sa 41 dk'),
+  q('#screenTime .ekHafta button:last-child').getAttribute('aria-label').endsWith(': 5 sa 41 dk'),
 );
 // daily average of the days before today that have time (only yesterday here: 1 h)
-esit('average line', q('#ekran .ekOrt').textContent, 'Günlük ort. 1 sa · ortalamadan 4 sa 41 dk fazla');
+esit('average line', q('#screenTime .ekOrt').textContent, 'Günlük ort. 1 sa · ortalamadan 4 sa 41 dk fazla');
 // click yesterday's bar: the list and the total show that day; clicking it again goes back to today
-q(`#ekran [data-g="${dun}"]`).click();
+q(`#screenTime [data-g="${dun}"]`).click();
 esit(
   'a past day',
-  [satir(), q('#ekran .ekTop b').textContent, q(`#ekran [data-g="${dun}"]`).getAttribute('aria-pressed')],
+  [satir(), q('#screenTime .ekTop b').textContent, q(`#screenTime [data-g="${dun}"]`).getAttribute('aria-pressed')],
   [['Microsoft Edge1 sa'], '1 sa', 'true'],
 );
-dogru('day named in the header', q('#ekran .ekTop small').textContent !== 'bugün');
-q(`#ekran [data-g="${dun}"]`).click();
-esit('back to today', [q('#ekran .ekTop small').textContent, satir().length], ['bugün', 6]);
+dogru('day named in the header', q('#screenTime .ekTop small').textContent !== 'bugün');
+q(`#screenTime [data-g="${dun}"]`).click();
+esit('back to today', [q('#screenTime .ekTop small').textContent, satir().length], ['bugün', 6]);
 
 // hide a program: it leaves the list and the total
 R.S.settings.hiddenPrograms = ['Microsoft Edge'];
 R.drawScreenTime();
-esit('hidden program', [satir()[0], q('#ekran .ekTop b').textContent], ['Visual Studio Code2 sa 10 dk', '2 sa 41 dk']);
+esit(
+  'hidden program',
+  [satir()[0], q('#screenTime .ekTop b').textContent],
+  ['Visual Studio Code2 sa 10 dk', '2 sa 41 dk'],
+);
 delete R.S.settings.hiddenPrograms;
 
 // daily limit: passed → warning colour and one notification; the next poll does not repeat it
 R.saveAppLimit('Microsoft Edge', 120);
 await bek(50);
 esit('limit shown', satir()[0], 'Microsoft Edge3 sa / 2 sa');
-dogru('passed limit in warning colour', q('#ekran [data-e="Microsoft Edge"] .cizgi').classList.contains('dolu'));
+dogru('passed limit in warning colour', q('#screenTime [data-e="Microsoft Edge"] .cizgi').classList.contains('dolu'));
 await R.pollScreenTime();
 await R.pollScreenTime();
 await bek(50);
@@ -128,7 +132,7 @@ await bek(50);
 dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.text.startsWith('Sohbet:')));
 R.renameApp('Visual Studio Code', 'Sohbet');
 esit('same name merges', satir()[1], 'Sohbet2 sa 40 dk / 10 dk');
-esit('total unchanged', q('#ekran .ekTop b').textContent, '5 sa 41 dk');
+esit('total unchanged', q('#screenTime .ekTop b').textContent, '5 sa 41 dk');
 R.saveAppLimit('Sohbet', 10);
 await bek(50); // setting the limit again allows a new warning, under the new name
 esit('notification uses the new name', bildirim.at(-1).text.startsWith('Sohbet: bugünkü 10 dk'), true);
@@ -150,7 +154,7 @@ R.drawScreenTime();
 // total daily limit (today 5 sa 41 dk): a bar under the total, orange near the limit, red and a red card edge once passed,
 // one notification 10 minutes before and one at the limit
 const kart = q('[data-kart=ekran]'),
-  sn = () => q('#ekran .ekSn');
+  sn = () => q('#screenTime .ekSn');
 dogru('no limit, no bar', !sn() && !kart.classList.contains('ekAsti'));
 let n0 = bildirim.length;
 R.saveTotalLimit(500);
@@ -189,28 +193,28 @@ R.drawScreenTime();
 R.drawScreenTime();
 R.saveTotalLimit(300);
 esit('only once a day, also when the same limit is saved again', bildirim.length, n1);
-dogru("today's total is red", q('#ekran .ekTop').classList.contains('asti'));
-q(`#ekran [data-g="${dun}"]`).click();
+dogru("today's total is red", q('#screenTime .ekTop').classList.contains('asti'));
+q(`#screenTime [data-g="${dun}"]`).click();
 dogru(
   'a past day: no limit bar, its total not red, the card edge stays for today',
-  !sn() && !q('#ekran .ekTop').classList.contains('asti') && kart.classList.contains('ekAsti'),
+  !sn() && !q('#screenTime .ekTop').classList.contains('asti') && kart.classList.contains('ekAsti'),
 );
-q(`#ekran [data-g="${dun}"]`).click();
+q(`#screenTime [data-g="${dun}"]`).click();
 // the card menu sets it in hours and minutes, and removes it
-q('#ekran').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+q('#screenTime').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Günlük toplam sınırı değiştir…').click();
 await bek(60);
-q('#sor input[name=a0]').value = '7';
-q('#sor input[name=a1]').value = '30';
-q('#sor form').requestSubmit();
+q('#ask input[name=a0]').value = '7';
+q('#ask input[name=a1]').value = '30';
+q('#ask form').requestSubmit();
 await bek(60);
 esit(
   'set from the menu',
   [R.setting('screenTimeLimit'), kart.classList.contains('ekAsti'), sn().className],
   [450, false, 'ekSn yakin'],
 );
-q('#ekran').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+q('#screenTime').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Toplam sınırı kaldır').click();
 await bek(30);
@@ -218,13 +222,13 @@ dogru('removed', R.setting('screenTimeLimit') === undefined && !sn());
 
 // a broken answer does not break the card
 R.drawScreenTime({ status: 'hata' });
-esit('error text', q('#ekran').textContent, 'Ekran süresi okunamadı.');
+esit('error text', q('#screenTime').textContent, 'Ekran süresi okunamadı.');
 
 // delete measured data
 await R.applyScreenTime(true);
 esit(
   'delete sent and card empty',
-  [giden.at(-1), q('#ekran .ekTop b').textContent, !!q('#ekran p.m')],
+  [giden.at(-1), q('#screenTime .ekTop b').textContent, !!q('#screenTime p.m')],
   [{ on: true, delete: true }, '0 dk', true],
 );
 

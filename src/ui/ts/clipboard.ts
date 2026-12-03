@@ -25,8 +25,8 @@ export async function applyClipboard(clear?: boolean) {
   // closing the card and "Clear" both drop the unpinned copies; pinned ones stay until you unpin or delete them (an undone close
   // must not lose them, nor a start whose data could not load)
   const r = await api('/api/clipboard', { on: open && !clipPaused, ...(!open || clear ? { clear: true } : {}) });
-  $('#panoDur').textContent = clipPaused ? L('Resume') : L('Pause');
-  $('#panoDur').title = clipPaused ? L('Collect copied text again') : L('Stop collecting copied text');
+  $('#clipPause').textContent = clipPaused ? L('Resume') : L('Pause');
+  $('#clipPause').title = clipPaused ? L('Collect copied text again') : L('Stop collecting copied text');
   drawClipboard(r);
 }
 // every 2 s: only the version is exchanged until something changes; the "… ago" times are redrawn once a minute
@@ -35,7 +35,7 @@ export async function pollClipboard() {
 }
 export function drawClipboard(r: Reply<Replies['/api/clipboard']>) {
   if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== clipVersion))
-    return setHtml('#pano', L('<p class="m">Could not read the clipboard.</p>'));
+    return setHtml('#clips', L('<p class="m">Could not read the clipboard.</p>'));
   if (Array.isArray(r.data.list)) {
     clipList = r.data.list
       .map((x: string | { m: string }) => (typeof x === 'string' ? { m: x } : x))
@@ -44,7 +44,7 @@ export function drawClipboard(r: Reply<Replies['/api/clipboard']>) {
   } else if (Date.now() - clipDrawnAt < 6e4) return;
   clipDrawnAt = Date.now();
   setHtml(
-    '#pano',
+    '#clips',
     clipList
       .map(
         ({ m, t, s }, i) =>
@@ -55,7 +55,7 @@ export function drawClipboard(r: Reply<Replies['/api/clipboard']>) {
   );
   markNewRows(
     'pano',
-    [...$('#pano').querySelectorAll<HTMLElement>('[data-p]')].map((b): [HTMLElement, string | undefined] => [
+    [...$('#clips').querySelectorAll<HTMLElement>('[data-p]')].map((b): [HTMLElement, string | undefined] => [
       b,
       clipList[+b.dataset.p!]?.m,
     ]),
@@ -72,7 +72,7 @@ export function clipboardMenu(x: number, y: number, m: string) {
     o
       ? [
           L('Delete'),
-          () => rowsOut([$(`#pano [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
+          () => rowsOut([$(`#clips [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
           'teh',
         ]
       : 0,
@@ -104,7 +104,7 @@ export function clipboardMenu(x: number, y: number, m: string) {
 }
 // wiring, run once by main.ts at startup
 export function initClipboard() {
-  $('#pano').onclick = (e) => {
+  $('#clips').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-p]'),
       m = b && clipList[+b.dataset.p!]?.m;
     if (m)
@@ -113,14 +113,14 @@ export function initClipboard() {
         () => toast(L('Could not copy')),
       );
   };
-  $('#panoDur').onclick = () => {
+  $('#clipPause').onclick = () => {
     clipPaused = !clipPaused;
     try {
       localStorage[STORAGE.clipboardPaused] = clipPaused ? '1' : '';
     } catch {}
     applyClipboard();
   };
-  $('#panoSil').onclick = () => applyClipboard(true);
+  $('#clipClear').onclick = () => applyClipboard(true);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

@@ -65,34 +65,34 @@ R.checkAlarms(an(7, 0));
 esit('clock moved back: nothing', bild.length, 0);
 // next alarm line: only active and valid ones
 R.drawAlarmInfo();
-esit('next alarm', [q('#sAlarm').hidden, q('#sAlarm').textContent.startsWith('⏰ ')], [false, true]);
+esit('next alarm', [q('#clockAlarm').hidden, q('#clockAlarm').textContent.startsWith('⏰ ')], [false, true]);
 R.S.alarms = [];
 R.drawAlarmInfo();
-esit('no alarms: line hidden', q('#sAlarm').hidden, true);
+esit('no alarms: line hidden', q('#clockAlarm').hidden, true);
 // the alarm window adds one
 R.set({ askForm: async () => ['06:45', 'Koşu', 'daily'] });
 R.alarmWindow();
 await bek(50);
-q('#sor [data-ae]').click();
+q('#ask [data-ae]').click();
 await bek(80);
 esit('added from the window', R.S.alarms, [{ time: '06:45', name: 'Koşu', daily: true, on: true }]);
-q('#sor [data-aa="0"]').click();
+q('#ask [data-aa="0"]').click();
 await bek(50);
 esit('switch turns it off', R.S.alarms[0].on, false);
-esit('switch named by its alarm', q('#sor [data-aa="0"]').getAttribute('aria-label'), '06:45 Koşu');
+esit('switch named by its alarm', q('#ask [data-aa="0"]').getAttribute('aria-label'), '06:45 Koşu');
 // the clock texts are not rewritten when unchanged
 let n = 0;
 const ob2 = new MutationObserver((l) => (n += l.length));
 R.tick();
 await bek(20);
-ob2.observe(q('#tarih'), { childList: true, characterData: true, subtree: true });
-ob2.observe(q('#selam'), { childList: true, characterData: true, subtree: true });
+ob2.observe(q('#dateText'), { childList: true, characterData: true, subtree: true });
+ob2.observe(q('#greeting'), { childList: true, characterData: true, subtree: true });
 R.tick();
 R.tick();
 await bek(20);
 esit('no rewrite of the same text', n, 0);
 esit(
   'date in the locale order',
-  q('#tarih').textContent,
+  q('#dateText').textContent,
   new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }),
 );

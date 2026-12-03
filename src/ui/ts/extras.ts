@@ -10,8 +10,8 @@ export function fitExtra(k: HTMLElement) {
   // if turned off in the card settings, the wide note list / large cover layout is not used
   k.classList.toggle('genis', k.clientWidth >= 600 && !(k.dataset.kart === 'notlar' && partHidden(k, 'liste')));
   k.classList.toggle('uzun', k.clientHeight >= 400 && !(k.dataset.kart === 'spotify' && partHidden(k, 'kapak')));
-  if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('buyur') && $('#uygAra').value) {
-    $('#uygAra').value = '';
+  if (k.dataset.kart === 'uygulamalar' && !k.classList.contains('buyur') && $('#appSearch').value) {
+    $('#appSearch').value = '';
     filterApps();
   } // when search is hidden, no filter should remain
   const extra = k.querySelector<ExtraEl & { _n?: number }>(':scope>.ek');
@@ -164,7 +164,7 @@ export function drawClockExtra() {
     daysInYear = Math.round(((new Date(n.getFullYear() + 1, 0, 1) as DateN) - yearStart) / 864e5),
     yearPct = Math.floor(((n - yearStart) / (daysInYear * 864e5)) * 100);
   h += `<div class="gTarih"><b>${n.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</b><small>${Lf('Week {0} · day {1} of the year · ', weekNumber(n), dayOfYear)}${daysInYear - dayOfYear}${Ln(' days left</small><div class="cizgi"><i style="width:', daysInYear - dayOfYear, ' day left</small><div class="cizgi"><i style="width:')}${yearPct}${L('%"></i></div><div class="ekSat"><span>Year</span><span>')}${yearPct}${L('% complete</span></div></div>')}`;
-  setHtml('#saatEk', h);
+  setHtml('#clockExtra', h);
 }
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
 export function drawCalendarExtra() {
@@ -191,5 +191,5 @@ export function drawCalendarExtra() {
       .join(''); // empty days are left out: a column of dashes takes space and says nothing
     if (g) h = L('<div class="yedi"><h3>Next 7 days</h3>') + g + '</div>';
   }
-  setHtml('#takvimEk', h);
+  setHtml('#calendarExtra', h);
 }

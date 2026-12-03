@@ -72,8 +72,8 @@ R.set({ upcoming: [] });
 const ac = async (e: any, set: any) => {
   const s = R.editEvent(e);
   await bek(150);
-  for (const [k, v] of Object.entries(set)) q(`#sor [name=${k}]`).value = v;
-  q('#sor form').requestSubmit();
+  for (const [k, v] of Object.entries(set)) q(`#ask [name=${k}]`).value = v;
+  q('#ask form').requestSubmit();
   await s;
   await bek(50);
   return duzenle.at(-1);
@@ -156,21 +156,21 @@ R.showTour();
 await bek(100);
 esit(
   'tips shown',
-  [q('#sor h1')?.textContent, q('#sor').querySelectorAll('.tur li').length, R.S.settings.tipsShown],
+  [q('#ask h1')?.textContent, q('#ask').querySelectorAll('.tur li').length, R.S.settings.tipsShown],
   ['A few tips', 4, 1],
 );
-q('#sor [data-kapat]').click();
+q('#ask [data-kapat]').click();
 await bek(300);
 R.showTour();
 await bek(100);
-dogru('tips only once', !q('#sor').open);
+dogru('tips only once', !q('#ask').open);
 
 // 0.8.5 settings search
 R.openSettings();
 await bek(300);
 const ara = (v: any) => {
-  q('#ayAra').value = v;
-  q('#ayAra').dispatchEvent(new Event('input'));
+  q('#settingsSearch').value = v;
+  q('#settingsSearch').dispatchEvent(new Event('input'));
 };
 const gorunen = () =>
   [...document.querySelectorAll('.ayBol:not([hidden]) .ar:not(.araGizli)')].map((r) =>
@@ -179,7 +179,7 @@ const gorunen = () =>
 ara('backup');
 esit(
   'search: matching rows from every category',
-  [q('#ayBas').textContent, gorunen()],
+  [q('#settingsHead').textContent, gorunen()],
   ['Search results', ['Layout backupscard ', 'Restore from backup', 'Backup folderOpen f']],
 );
 RT.dogru(
@@ -188,12 +188,12 @@ RT.dogru(
     getComputedStyle(q('.ayBol.ayBulundu:not([hidden])'), '::before').content.includes('Cards'),
 );
 ara('zzqx');
-esit('search: nothing found', [q('#ayBas').textContent, gorunen()], ['No results', []]);
+esit('search: nothing found', [q('#settingsHead').textContent, gorunen()], ['No results', []]);
 q('.ayNav [data-b="genel"]').click();
 await bek(50);
 esit(
   'category click ends the search',
-  [q('#ayAra').value, !!document.querySelector('#ayarlar .araGizli'), q('#ayBas').textContent.trim()],
+  [q('#settingsSearch').value, !!document.querySelector('#settings .araGizli'), q('#settingsHead').textContent.trim()],
   ['', false, 'System'],
 );
 
@@ -202,14 +202,14 @@ await R.drawSettings();
 await bek(100);
 esit(
   'shortcut list',
-  [[...q('#aKbd').options].map((o) => o.textContent), q('#aKbd').value],
+  [[...q('#setHotkey').options].map((o) => o.textContent), q('#setHotkey').value],
   [['Win+Ctrl+R', 'Win+Alt+Y', 'Ctrl+Alt+Shift+R', 'Ctrl+Alt+Space', 'Off'], '1'],
 );
-q('#aKbd').value = '3';
-q('#aKbd').dispatchEvent(new Event('change'));
+q('#setHotkey').value = '3';
+q('#setHotkey').dispatchEvent(new Event('change'));
 await bek(100);
 esit('shortcut changed', [kisayol.at(-1), R.S.settings.shortcut], [{ i: 3 }, 3]);
-q('#aKbd').value = 'off';
-q('#aKbd').dispatchEvent(new Event('change'));
+q('#setHotkey').value = 'off';
+q('#setHotkey').dispatchEvent(new Event('change'));
 await bek(100);
 esit('shortcut off', [kisayol.at(-1), R.S.settings.shortcut], [{ i: null }, 'off']);

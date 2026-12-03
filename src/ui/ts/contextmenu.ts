@@ -34,13 +34,13 @@ export function initContextmenu() {
       const r = clockCard.getBoundingClientRect();
       return clockMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
-    const newsRow = (e.target as Element).closest<HTMLElement>('#haberler [data-h]'),
+    const newsRow = (e.target as Element).closest<HTMLElement>('#newsList [data-h]'),
       newsItem = newsOfRow(newsRow);
     if (newsItem) {
       const r = newsRow!.getBoundingClientRect();
       return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, newsItem);
     }
-    const clipRow = (e.target as Element).closest<HTMLElement>('#pano [data-p]'),
+    const clipRow = (e.target as Element).closest<HTMLElement>('#clips [data-p]'),
       clipText = clipRow && clipList[+clipRow.dataset.p!]?.m;
     if (clipText?.trim()) {
       const r = clipRow!.getBoundingClientRect();
@@ -68,12 +68,12 @@ export function initContextmenu() {
         [i, j] = subtaskEl.dataset.ao!.split(':');
       return subtaskMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +i, +j);
     }
-    const appRow = (e.target as Element).closest<HTMLElement>('#ekran [data-e]');
+    const appRow = (e.target as Element).closest<HTMLElement>('#screenTime [data-e]');
     if (appRow) {
       const r = appRow.getBoundingClientRect();
       return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, appRow.dataset.e!);
     }
-    const rateRow = (e.target as Element).closest<HTMLElement>('#kur [data-c]');
+    const rateRow = (e.target as Element).closest<HTMLElement>('#rates [data-c]');
     if (rateRow) {
       const r = rateRow.getBoundingClientRect();
       return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, rateRow.dataset.c!);

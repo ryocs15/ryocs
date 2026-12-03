@@ -1,5 +1,5 @@
 // The title bar is on screen before the main script runs: translated here, before its first paint
-translateStatic(document.getElementById('baslik')!);
+translateStatic(document.getElementById('titlebar')!);
 // Greeting follows the sun: Good morning from 1 h before sunrise, Good afternoon after 12, Good evening from 30 min before sunset, Good night from 3 h after sunset.
 // d: the daily part of the weather data (sunrise/sunset); if missing or for another day, fixed hours are used.
 const greetName = (s: string, a: string | undefined) => (a ? s + ', ' + a : s); // the user's name is added to the greeting if set
@@ -44,8 +44,8 @@ const savedSun = () => {
 };
 {
   const n = new Date();
-  document.getElementById('acSelam')!.textContent = greetName(greeting(n, savedSun()), '');
-  document.getElementById('acTarih')!.textContent = n.toLocaleDateString(LOC, {
+  document.getElementById('splashHello')!.textContent = greetName(greeting(n, savedSun()), '');
+  document.getElementById('splashDate')!.textContent = n.toLocaleDateString(LOC, {
     day: 'numeric',
     month: 'long',
     weekday: 'long',

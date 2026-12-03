@@ -28,7 +28,7 @@ export const save = () => {
   saveTimeout = setTimeout(saveNow, 300);
 };
 export const setting = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.settings?.[k];
-export const searchText = () => $('#ara').value.trim().toLocaleLowerCase(LOC);
+export const searchText = () => $('#search').value.trim().toLocaleLowerCase(LOC);
 export const matchesSearch = (s: string) => {
   const q = fold(searchText());
   return !q || fold(s).includes(q);

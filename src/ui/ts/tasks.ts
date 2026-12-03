@@ -40,15 +40,15 @@ export function taskVisible(t: Todo) {
   return true;
 }
 export function drawTasks() {
-  for (const b of $('#sekme').children as HTMLCollectionOf<HTMLElement>)
+  for (const b of $('#taskTabs').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === taskTab);
   const g = taskTab === 'gorev';
-  $('#suzEt').hidden = !g || taskFilter === 'all';
-  $('#suzEt').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.close);
-  $('#sonBtn').hidden = !g;
+  $('#taskFilter').hidden = !g || taskFilter === 'all';
+  $('#taskFilter').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.close);
+  $('#taskDueBtn').hidden = !g;
   if (!g) showDue(false);
-  $('#yeni').placeholder = g ? L('New task (Ctrl+N)') : L('New habit (Ctrl+N)');
-  $('#yeni').setAttribute('aria-label', g ? L('New task') : L('New habit'));
+  $('#newTask').placeholder = g ? L('New task (Ctrl+N)') : L('New habit (Ctrl+N)');
+  $('#newTask').setAttribute('aria-label', g ? L('New task') : L('New habit'));
   if (g) drawTaskList();
   else drawHabits();
   drawNoteCount();
@@ -68,7 +68,7 @@ export function drawTaskExtra() {
       `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
       `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.doneDays, L('tasks'))}</div>`;
   }
-  setHtml('#gorevEk', h);
+  setHtml('#taskExtra', h);
 }
 export function drawTaskList() {
   const now = new Date(),
@@ -131,7 +131,7 @@ export function rowsOut(els: (Element | null)[], fn: () => void) {
   setTimeout(fn, animMs(220));
 }
 export function drawTaskCount() {
-  const e = $('#sayac'),
+  const e = $('#taskCount'),
     y =
       taskTab === 'gorev'
         ? S.todos.length
@@ -318,14 +318,14 @@ export const FILTER_TEXT: Record<string, string> = {
   late: L('Overdue'),
 };
 export function showDue(open: boolean) {
-  $('#son').hidden = !open;
-  $('#sonBtn').setAttribute('aria-expanded', open);
-  if (!open) $('#son').value = '';
-  $('#sonBtn').classList.toggle('dolu', open && !!$('#son').value);
+  $('#taskDue').hidden = !open;
+  $('#taskDueBtn').setAttribute('aria-expanded', open);
+  if (!open) $('#taskDue').value = '';
+  $('#taskDueBtn').classList.toggle('dolu', open && !!$('#taskDue').value);
 }
 // Shows a task/habit in its list: switches tab, removes the filter, scrolls to the row and highlights it
 export function revealTask(t: string, i: number) {
-  if (taskTab !== t) $(`#sekme [data-v=${t}]`)!.click();
+  if (taskTab !== t) $(`#taskTabs [data-v=${t}]`)!.click();
   if (taskFilter !== 'all') {
     taskFilter = 'all';
     drawTasks();
@@ -339,7 +339,7 @@ export function revealTask(t: string, i: number) {
 }
 // wiring, run once by main.ts at startup
 export function initTasks() {
-  $('#gorevEk').onclick = (e) => {
+  $('#taskExtra').onclick = (e) => {
     if ((e.target as Element).closest<HTMLElement>('[data-gec]')) {
       taskFilter = 'late';
       drawTasks();
@@ -402,7 +402,7 @@ export function initTasks() {
     draggedTask = null;
     drawTasks();
   };
-  $('#sekme').onclick = (e) => {
+  $('#taskTabs').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v && S && v !== taskTab) {
       taskTab = v;
@@ -410,14 +410,15 @@ export function initTasks() {
       playTransition('#todos');
     }
   };
-  $('#suzEt').onclick = () => {
+  $('#taskFilter').onclick = () => {
     taskFilter = 'all';
     drawTasks();
   };
-  $('#tmenu').onclick = (e) => {
+  $('#taskMenu').onclick = (e) => {
     if (!S) return;
     const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (taskTab !== 'gorev') return showMenu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#yeni').focus()]]);
+    if (taskTab !== 'gorev')
+      return showMenu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#newTask').focus()]]);
     const old = S.todos,
       doneCount = old.filter((t) => t.done).length;
     showMenu(b.right - 190, b.bottom + 6, [
@@ -479,20 +480,20 @@ export function initTasks() {
       ],
     ]);
   };
-  $('#sonBtn').onclick = () => {
-    const open = $('#son').hidden;
+  $('#taskDueBtn').onclick = () => {
+    const open = $('#taskDue').hidden;
     showDue(open as boolean);
-    if (open) $('#son').focus();
+    if (open) $('#taskDue').focus();
   };
-  $('#son').oninput = () => $('#sonBtn').classList.toggle('dolu', !!$('#son').value);
+  $('#taskDue').oninput = () => $('#taskDueBtn').classList.toggle('dolu', !!$('#taskDue').value);
   $('#tform').onsubmit = (e) => {
     e.preventDefault();
-    const t = $('#yeni').value.trim(),
-      due = $('#son').value;
+    const t = $('#newTask').value.trim(),
+      due = $('#taskDue').value;
     if (!t || !S) return;
     if (taskTab === 'aliskanlik') {
       S.habits.push({ name: t.slice(0, 100), days: {} });
-      $('#yeni').value = '';
+      $('#newTask').value = '';
       drawTasks();
       save();
       return;
@@ -507,7 +508,7 @@ export function initTasks() {
           : { text: t, done: false }),
     );
     if (c.due) toast(L('Reminder: ') + shortDate(new Date(c.due)));
-    $('#yeni').value = '';
+    $('#newTask').value = '';
     showDue(false);
     drawTasks();
     save();

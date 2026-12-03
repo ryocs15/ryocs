@@ -32,10 +32,10 @@ for (const gen of ['', 400]) {
     d.close();
   }
   R.openSettings();
-  const d = R.$('#ayarlar');
+  const d = R.$('#settings');
   if (gen) d.style.width = (gen as number) + 200 + 'px'; // settings has its 200 px category list beside the rows
   await bek(50);
-  for (const b of document.querySelectorAll('#ayarlar .ayNav [role=tab]')) {
+  for (const b of document.querySelectorAll('#settings .ayNav [role=tab]')) {
     b.click();
     await bek(30);
     bak('ayar/' + b.dataset.b + gen);

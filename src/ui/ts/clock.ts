@@ -74,23 +74,23 @@ export function tick() {
   $('#mh').style.transform = `rotate(${secOfDay / 10}deg)`;
   $('#sh').style.transform = `rotate(${secOfDay * 6}deg)`;
   // text is written only when it changes: rewriting the same text every second still costs a style and layout pass
-  setText('#gun', d.toLocaleDateString(LOC, { weekday: 'long' }));
-  setText('#tarih', d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' })); // 21.11 / 21/11 / 11/21: the locale's order
-  setText('#saat', formatTime(d));
+  setText('#dayName', d.toLocaleDateString(LOC, { weekday: 'long' }));
+  setText('#dateText', d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' })); // 21.11 / 21/11 / 11/21: the locale's order
+  setText('#clockTime', formatTime(d));
   if ($('.dial')!.dataset.m === 'digital')
-    $('#dijital').innerHTML =
+    $('#digital').innerHTML =
       (is12h() ? (d.getHours() % 12 || 12) + ':' + pad2(d.getMinutes()) : time24(d)) +
       '<small>' +
       pad2(d.getSeconds()) +
       (is12h() ? ' ' + ampm(d.getHours()) : '') +
       '</small>';
-  setText('#selam', greetName(greeting(d, weatherData?.daily), setting('name')));
+  setText('#greeting', greetName(greeting(d, weatherData?.daily), setting('name')));
   drawProgress();
   drawTopbar();
   // a new minute, not second 0: the 1 s timer drifts and is slowed down behind other windows, so second 0 is often skipped
   const newMinute = Math.floor((d as unknown as number) / 6e4) !== lastMinute;
   lastMinute = Math.floor((d as unknown as number) / 6e4);
-  if (newMinute || !$('#saatEk')._h) {
+  if (newMinute || !$('#clockExtra')._h) {
     drawClockExtra();
     drawCalendarExtra();
     drawAlarmInfo();
@@ -151,7 +151,7 @@ export function drawAlarmInfo() {
       .map((a) => a.time)
       .sort(),
     s = l.find((x) => x > n) || l[0],
-    e = $('#sAlarm');
+    e = $('#clockAlarm');
   e.hidden = !s;
   e.textContent = s ? '⏰ ' + formatTimeStr(s) : '';
   e.title = L('Next alarm · click: alarms');
@@ -319,7 +319,7 @@ export function drawDial() {
       )
       .join('');
   const w7 = WIN7_DIALS.has(m),
-    y = $('#yuz');
+    y = $('#dialFace');
   y.innerHTML = w7 ? win7Dial(m) : h;
   y.setAttribute('class', w7 ? '' : 'tk' + (m.startsWith('roman') ? ' romen' : ''));
   const d = $('.dial')!;

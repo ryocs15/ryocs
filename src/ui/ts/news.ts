@@ -153,7 +153,7 @@ export function trackSeen(k: string) {
 export async function loadNews(force?: boolean) {
   if (!S || !cardOpen('haber')) return;
   const k = newsCategory(); // no request for a closed card
-  for (const b of $('#hKat').children as HTMLCollectionOf<HTMLElement>)
+  for (const b of $('#newsTabs').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === k);
   if (!newsByCategory[k])
     try {
@@ -161,11 +161,11 @@ export async function loadNews(force?: boolean) {
       if (o) newsByCategory[k] = o;
     } catch {}
   if (newsByCategory[k]) drawNews();
-  else setHtml('#haberler', L('<p class="m yuk">Loading news…</p>'));
+  else setHtml('#newsList', L('<p class="m yuk">Loading news…</p>'));
   if (!force && Date.now() - (newsTime[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
-  $('#hYenile').classList.add('don');
+  $('#newsRefresh').classList.add('don');
   const r = await api('/api/news', { category: k });
-  $('#hYenile').classList.remove('don');
+  $('#newsRefresh').classList.remove('don');
   if (k !== newsCategory()) return; // the category changed in the meantime
   const l = (
     r.status !== 'ok'
@@ -200,7 +200,7 @@ export async function loadNews(force?: boolean) {
     } catch {}
   } else if (!newsByCategory[k])
     return setHtml(
-      '#haberler',
+      '#newsList',
       r.status === OFFLINE
         ? offlineHtml()
         : `${L('<p class="m">Could not load the news. ')}${newsSource(k)}${L(' feed may have changed.</p>')}${retryButton()}`,
@@ -219,7 +219,7 @@ export function drawNews() {
     l = newsByCategory[k],
     hidden = setting('hiddenSources') || [],
     words = mutedWords();
-  $('#hbAlt').textContent =
+  $('#newsFoot').textContent =
     newsSource(k) +
     (newsTime[k] ? ' · ' + Lf('updated {0}', timeAgo(newsTime[k])) : '') +
     (newsError[k] && newsByCategory[k] ? L(' · could not refresh') : '');
@@ -231,7 +231,7 @@ export function drawNews() {
   const seen = new Set(seenNews[k]);
   if (!isHidden()) pendingSeen[k] = new Set(l.map((x) => x.l));
   setHtml(
-    '#haberler',
+    '#newsList',
     l
       .map((y, i) => {
         const x = showNewsItem(y, hidden);
@@ -256,7 +256,7 @@ export function drawNews() {
   );
   markNewRows(
     'haber:' + k,
-    [...$('#haberler').querySelectorAll<HTMLElement>('[data-h]')].map((b): [HTMLElement, string] => [
+    [...$('#newsList').querySelectorAll<HTMLElement>('[data-h]')].map((b): [HTMLElement, string] => [
       b,
       l[+b.dataset.h!].l,
     ]),
@@ -356,7 +356,7 @@ export function hideSource(k: string) {
   const hidden = setting('hiddenSources') || [],
     l = newsByCategory[newsCategory()] || [];
   rowsOut(
-    [...$('#haberler').querySelectorAll<HTMLElement>('[data-h]')].filter((b) => {
+    [...$('#newsList').querySelectorAll<HTMLElement>('[data-h]')].filter((b) => {
       const y = l[+b.dataset.h!];
       return y && showNewsItem(y, hidden)?.k === k;
     }),
@@ -381,24 +381,24 @@ export const newsOfRow = (b: HTMLElement | null) => {
 export function initNews() {
   // News (Bundle feed through Rust /api/news): per category in memory and the last fetched in localStorage; refreshed every 15 min.
   // Clicking a row opens the story at its original source in the browser.
-  $('#hKat').innerHTML = Object.entries(NEWS_CATEGORIES)
+  $('#newsTabs').innerHTML = Object.entries(NEWS_CATEGORIES)
     .map(([v, name]) => `<button data-v="${v}">${name}</button>`)
     .join('');
-  markOverflow($('#hKat'));
-  $('#hYenile').onclick = () => {
-    $('#haberler').scrollTop = 0;
+  markOverflow($('#newsTabs'));
+  $('#newsRefresh').onclick = () => {
+    $('#newsList').scrollTop = 0;
     loadNews(true);
   };
-  $('#hKat').onclick = (e) => {
+  $('#newsTabs').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (!v || !S || v === newsCategory()) return;
     S.settings.newsCategory = v;
     save();
-    $('#haberler').scrollTop = 0;
+    $('#newsList').scrollTop = 0;
     loadNews();
-    playTransition('#haberler');
+    playTransition('#newsList');
   };
-  $('#haberler').onclick = (e) => {
+  $('#newsList').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-h]'),
       x = newsOfRow(b);
     if (!x || !/^https?:\/\//i.test(x.l)) return;

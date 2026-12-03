@@ -51,7 +51,7 @@ sec('Arşivle').click();
 await bek(30);
 esit(
   'archived',
-  [istek.at(-1), R.mailData.list.map((m: any) => m.id), q('#mailSay').textContent],
+  [istek.at(-1), R.mailData.list.map((m: any) => m.id), q('#mailCount').textContent],
   [{ id: 'a', action: 'archive', account: '' }, ['b'], ''],
 );
 // a refresh that started before the archive still has it: it stays out, the count does not come back
@@ -59,7 +59,7 @@ cevap = { status: 'ok', data: { unread: 1, list: liste() } };
 await R.loadMail(true);
 esit(
   'late refresh: archived mail stays out',
-  [R.mailData.list.map((m: any) => m.id), q('#mailSay').textContent],
+  [R.mailData.list.map((m: any) => m.id), q('#mailCount').textContent],
   [['b'], ''],
 );
 cevap = { status: 'ok', data: { unread: 0, list: [liste()[1]] } };
@@ -71,7 +71,7 @@ sec('Okunmadı olarak işaretle').click();
 await bek(30);
 esit(
   'unread',
-  [istek.at(-1), R.mailData.list[0].unread, q('#mailSay').textContent],
+  [istek.at(-1), R.mailData.list[0].unread, q('#mailCount').textContent],
   [{ id: 'b', action: 'unread', account: '' }, true, '1'],
 );
 // a refused archive puts the mail back in its place
@@ -81,7 +81,11 @@ sec('Arşivle').click();
 await bek(50);
 esit(
   'refused archive: back',
-  [R.mailData.list.map((m: any) => m.id), q('#mailSay').textContent, q('#tost').textContent.startsWith('Yapılamadı')],
+  [
+    R.mailData.list.map((m: any) => m.id),
+    q('#mailCount').textContent,
+    q('#toast').textContent.startsWith('Yapılamadı'),
+  ],
   [['b'], '1', true],
 );
 islemCevap = { status: 'ok' };

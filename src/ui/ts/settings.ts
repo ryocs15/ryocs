@@ -57,58 +57,58 @@ export const backupName = (a: string) =>
         });
 export async function drawSettings() {
   drawThemes();
-  $('#aAnim').setAttribute('aria-checked', K.dataset.anim !== 'off');
-  $('#aCam').setAttribute('aria-checked', !!setting('glass'));
-  for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
+  $('#setAnim').setAttribute('aria-checked', K.dataset.anim !== 'off');
+  $('#setGlass').setAttribute('aria-checked', !!setting('glass'));
+  for (const b of $('#setAppSize').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (setting('appSize') || '') === b.dataset.v);
-  $('#aArka').value = setting('background') || '';
+  $('#setBackground').value = setting('background') || '';
   drawAccents();
   drawCardHeight();
   drawCardList();
   drawPresets();
-  $('#aDil').value = setting('language') || '';
-  $('#aEtk').setAttribute('aria-checked', setting('eventNotices') !== false);
-  $('#aGelis').setAttribute('aria-checked', !!setting('developer'));
-  $('#aGelisAlan').hidden = !setting('developer');
-  $('#aOzet').setAttribute('aria-checked', setting('morningSummary') !== false);
-  $('#aHaftaOzet').setAttribute('aria-checked', setting('weekSummary') !== false);
-  $('#aHavaUy').setAttribute('aria-checked', setting('weatherAlert') !== false);
-  $('#aHavaAksam').setAttribute('aria-checked', setting('eveningWeather') !== false);
-  $('#aRahatsiz').setAttribute('aria-checked', setting('doNotDisturb') !== false);
-  if (document.activeElement !== $('#aAd')) $('#aAd').value = setting('name') || '';
+  $('#setLanguage').value = setting('language') || '';
+  $('#setEventNotify').setAttribute('aria-checked', setting('eventNotices') !== false);
+  $('#setDeveloper').setAttribute('aria-checked', !!setting('developer'));
+  $('#setDeveloperArea').hidden = !setting('developer');
+  $('#setSummary').setAttribute('aria-checked', setting('morningSummary') !== false);
+  $('#setWeekSummary').setAttribute('aria-checked', setting('weekSummary') !== false);
+  $('#setWeatherAlert').setAttribute('aria-checked', setting('weatherAlert') !== false);
+  $('#setWeatherEvening').setAttribute('aria-checked', setting('eveningWeather') !== false);
+  $('#setQuiet').setAttribute('aria-checked', setting('doNotDisturb') !== false);
+  if (document.activeElement !== $('#setName')) $('#setName').value = setting('name') || '';
   drawProfile();
   drawStyleSettings();
-  $('#aSaat2').innerHTML = Object.entries(SECOND_CLOCKS)
+  $('#setClock2').innerHTML = Object.entries(SECOND_CLOCKS)
     .map(([k, v]) => `<option value="${k}"${k === (setting('secondClock') ?? '') ? ' selected' : ''}>${v}</option>`)
     .join('');
-  $('#aCal').value = focusMinutes('calisma') as unknown as string;
-  $('#aMola').value = focusMinutes('mola') as unknown as string;
-  $('#aHedef').value = (setting('dailyGoal') || 4) as unknown as string;
+  $('#setWork').value = focusMinutes('calisma') as unknown as string;
+  $('#setBreak').value = focusMinutes('mola') as unknown as string;
+  $('#setGoal').value = (setting('dailyGoal') || 4) as unknown as string;
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
-  if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
+  if (b.status === 'ok') $('#setAutostart').setAttribute('aria-checked', b.data);
   if (y.status === 'ok') {
     api('/api/sync', {}).then(showSync);
-    $('#aYedekSec').innerHTML =
+    $('#setBackupPick').innerHTML =
       y.data.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('') ||
       L('<option value="">No backups yet</option>');
-    $('#aGeri').disabled = !y.data.length;
+    $('#setRestore').disabled = !y.data.length;
   }
   if (c.status !== 'ok') return;
-  if (document.activeElement !== $('#aSehir')) $('#aSehir').value = c.data.city;
+  if (document.activeElement !== $('#setCity')) $('#setCity').value = c.data.city;
   const shortcuts = c.data.shortcuts || [];
-  $('#aKbd').innerHTML =
+  $('#setHotkey').innerHTML =
     shortcuts.map((k: string, i: number) => `<option value="${i}">${k}</option>`).join('') +
     `<option value="off">${L('Off')}</option>`;
-  $('#aKbd').value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : 'off';
-  $('#aKisa').textContent = c.data.shortcut
+  $('#setHotkey').value = c.data.shortcut ? String(shortcuts.indexOf(c.data.shortcut)) : 'off';
+  $('#setHotkeyNote').textContent = c.data.shortcut
     ? L('anywhere')
     : setting('shortcut') === 'off'
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
-  $('#surum').textContent = 'RYOCS ' + c.data.version;
+  $('#version').textContent = 'RYOCS ' + c.data.version;
   showUpdate();
   const accounts = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
-  $('#aPosta').innerHTML = accounts
+  $('#setMail').innerHTML = accounts
     .map((h: { type?: string; email: string; status: string }) => {
       const kind = h.type === 'microsoft' ? 'microsoft' : 'gmail';
       return `<div class="ar alt2"><span><button class="renkNokta" data-pr="${esc(h.email)}" style="--c:${mailColor(h.email)}" aria-label="${L('Colour: ')}${esc(h.email)}" title="${L('Change its colour')}"></button>${esc(h.email)}<small>${kind === 'microsoft' ? 'Outlook' : 'Gmail'} · ${h.status === 'ok' ? L('connected') : L('disconnected: connect again')}</small></span><div class="grp">${h.status === 'ok' ? '' : `<button class="btn" data-pb="${kind}">${L('Connect again')}</button>`}<button class="btn" data-ps="${esc(h.email)}">${L('Remove')}</button></div></div>`;
@@ -126,8 +126,8 @@ export async function drawSettings() {
   }
 }
 export function drawCalendarSettings() {
-  $('#aTkB').hidden = !calendars.length;
-  $('#aTk').innerHTML = calendars
+  $('#setCalendarsTitle').hidden = !calendars.length;
+  $('#setCalendars').innerHTML = calendars
     .map(
       (t) =>
         `<div class="ar"><span><span class="dot" style="--c:${esc(t.color)}"></span>${esc(t.name)}</span><button class="sw" role="switch" data-tk="${esc(t.id)}" aria-checked="${!hiddenCalendars().includes(t.id)}" aria-label="${esc(t.name)}${L(' show"></button></div>')}`,
@@ -137,8 +137,8 @@ export function drawCalendarSettings() {
 // Settings categories: one category at a time; the last one opened is remembered. ↑/↓ moves between categories.
 export function settingsTab(b: string) {
   if (!$(`.ayNav [data-b="${b}"]`)) b = 'profil';
-  $('#ayAra').value = '';
-  for (const x of document.querySelectorAll('#ayarlar .araGizli')) x.classList.remove('araGizli');
+  $('#settingsSearch').value = '';
+  for (const x of document.querySelectorAll('#settings .araGizli')) x.classList.remove('araGizli');
   for (const x of document.querySelectorAll('.ayBol.ayBulundu')) x.classList.remove('ayBulundu'); // a category click ends the search
   for (const t of document.querySelectorAll<HTMLElement>('.ayNav [data-b]')) {
     const s = t.dataset.b === b;
@@ -146,7 +146,7 @@ export function settingsTab(b: string) {
     t.tabIndex = s ? 0 : -1;
   }
   for (const s of document.querySelectorAll<HTMLElement>('.ayBol')) s.hidden = s.dataset.b !== b;
-  $('#ayBas').textContent = $(`.ayNav [data-b="${b}"]`)!.textContent;
+  $('#settingsHead').textContent = $(`.ayNav [data-b="${b}"]`)!.textContent;
   $('.ayIc')!.scrollTop = 0;
   try {
     localStorage[STORAGE.settingsTab] = b;
@@ -161,7 +161,7 @@ export const openSettings = () => {
   settingsTab(k || 'profil');
   drawSettings();
   drawCalendarSettings();
-  openDialog($('#ayarlar'));
+  openDialog($('#settings'));
 };
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.
@@ -172,10 +172,10 @@ export function drawThemes() {
     now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
     `<button class="temaK" data-t="${v}" aria-pressed="${!auto && (S.theme || '') === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L('<small> · now</small>') : ''}</span></button>`;
-  $('#aTemaTemel').innerHTML = themeList((v) => BASE_THEMES.includes(v))
+  $('#setThemeBase').innerHTML = themeList((v) => BASE_THEMES.includes(v))
     .map(k)
     .join('');
-  $('#aTemaDiger').innerHTML =
+  $('#setThemeOthers').innerHTML =
     L('<small>Light</small>') +
     themeList((v, t) => !BASE_THEMES.includes(v) && !t.k)
       .map(k)
@@ -184,18 +184,18 @@ export function drawThemes() {
     themeList((v, t) => !BASE_THEMES.includes(v) && t.k)
       .map(k)
       .join('');
-  for (const b of $('#aOto').children as HTMLCollectionOf<HTMLElement>)
+  for (const b of $('#setAuto').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (auto ? S.theme : '') === b.dataset.v);
-  $('#aTemaCift').hidden = !auto;
-  $('#aGunduz').value = setting('dayTheme') ?? '';
-  $('#aGece').value = setting('nightTheme') ?? 'dark';
+  $('#setThemePair').hidden = !auto;
+  $('#setDay').value = setting('dayTheme') ?? '';
+  $('#setNight').value = setting('nightTheme') ?? 'dark';
 }
 export const themeFrom = (el: HTMLElement) => {
   const k = el.getBoundingClientRect();
   return [k.left + k.width / 2, k.top + k.height / 2];
 }; // the reveal starts from the chosen tile
 export const drawCardHeight = () => {
-  for (const b of $('#aKartYuk').children as HTMLCollectionOf<HTMLElement>)
+  for (const b of $('#setCardHeight').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (setting('cardHeight') === 'content' ? 'content' : '') === b.dataset.v);
 };
 export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
@@ -208,7 +208,7 @@ export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
 export function drawAccents() {
   const v = setting('accent') || '',
     custom = !!v && !PALETTE.includes(v);
-  $('#aVurgu').innerHTML =
+  $('#setAccent').innerHTML =
     `<button class="renkB tema" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
     PALETTE.map(
       (c) =>
@@ -224,7 +224,7 @@ export const pickAccent = (c: string) => {
 };
 // wiring, run once by main.ts at startup
 export function initSettings() {
-  $('#aTk').onclick = (e) => {
+  $('#setCalendars').onclick = (e) => {
     const id = (e.target as HTMLElement).dataset.tk;
     if (!id) return;
     const g = hiddenCalendars().filter((x) => x !== id);
@@ -251,7 +251,7 @@ export function initSettings() {
     n.focus();
   };
   // Search across all categories: rows (.ar) whose text matches stay, sections without a match are hidden
-  $('#ayAra').oninput = (e) => {
+  $('#settingsSearch').oninput = (e) => {
     const q = fold((e.target as HTMLInputElement).value.trim());
     if (!q) {
       let k;
@@ -274,19 +274,19 @@ export function initSettings() {
       s.dataset.ad = $(`.ayNav [data-b="${s.dataset.b}"]`)?.textContent.trim() || '';
     } // headings and help texts give way to the category name
     for (const t of document.querySelectorAll('.ayNav [data-b]')) t.setAttribute('aria-selected', 'false');
-    $('#ayBas').textContent = n ? L('Search results') : L('No results');
+    $('#settingsHead').textContent = n ? L('Search results') : L('No results');
     $('.ayIc')!.scrollTop = 0;
   };
-  $('#ayar').onclick = openSettings;
+  $('#settingsBtn').onclick = openSettings;
   {
     const themeOptions = (f: (v: string, t: Theme) => unknown) =>
       themeList(f)
         .map(([v, t]) => `<option value="${v}">${t.name}</option>`)
         .join('');
-    $('#aGunduz').innerHTML = $('#aGece').innerHTML =
+    $('#setDay').innerHTML = $('#setNight').innerHTML =
       `<optgroup label="${L('Basic')}">${themeOptions((v) => BASE_THEMES.includes(v))}</optgroup><optgroup label="${L('Light@theme')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && !t.k)}</optgroup><optgroup label="${L('Dark')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && t.k)}</optgroup>`;
   }
-  $('#aTemaAlan').onclick = (e) => {
+  $('#setThemeArea').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
     if (!b) return;
     S.theme = b.dataset.t;
@@ -294,7 +294,7 @@ export function initSettings() {
     save();
     drawThemes();
   };
-  $('#aKartYuk').onclick = (e) => {
+  $('#setCardHeight').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
     if (v) S.settings.cardHeight = v;
@@ -303,7 +303,7 @@ export function initSettings() {
     drawCardHeight();
     save();
   };
-  $('#aOto').onclick = (e) => {
+  $('#setAuto').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
     S.theme = v || targetTheme();
@@ -311,40 +311,40 @@ export function initSettings() {
     save();
     drawThemes();
   };
-  $('#aGunduz').onchange = (e) => {
+  $('#setDay').onchange = (e) => {
     S.settings.dayTheme = (e.target as HTMLInputElement).value;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
-  $('#aGece').onchange = (e) => {
+  $('#setNight').onchange = (e) => {
     S.settings.nightTheme = (e.target as HTMLInputElement).value;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
-  $('#aUyg').onclick = (e) => {
+  $('#setAppSize').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
     S.settings.appSize = v;
     applySettings();
     save();
-    for (const b of $('#aUyg').children as HTMLCollectionOf<HTMLElement>)
+    for (const b of $('#setAppSize').children as HTMLCollectionOf<HTMLElement>)
       b.setAttribute('aria-pressed', v === b.dataset.v);
   };
-  $('#aVurgu').onclick = (e) => {
+  $('#setAccent').onclick = (e) => {
     const c = (e.target as HTMLElement).dataset.c;
     if (c !== undefined) pickAccent(c);
   };
-  $('#aVurgu').onchange = (e) => {
+  $('#setAccent').onchange = (e) => {
     if ((e.target as HTMLInputElement).type === 'color') pickAccent((e.target as HTMLInputElement).value);
   };
-  $('#aArka').onchange = (e) => {
+  $('#setBackground').onchange = (e) => {
     S.settings.background = (e.target as HTMLInputElement).value;
     applySettings();
     save();
   };
-  $('#aYerSifir').onclick = () => {
+  $('#setLayoutReset').onclick = () => {
     delete S.settings.layout;
     delete S.settings.cardWeights;
     delete S.settings.columnWidths;
@@ -354,80 +354,80 @@ export function initSettings() {
     save();
     toast(L('Cards are back in their default places and sizes'));
   };
-  wireSwitch('#aAnim', (on) => {
+  wireSwitch('#setAnim', (on) => {
     S.settings.animations = on;
     applySettings();
     save();
   });
-  wireSwitch('#aCam', (on) => {
+  wireSwitch('#setGlass', (on) => {
     S.settings.glass = on;
-    const k = $('#aCam').getBoundingClientRect();
+    const k = $('#setGlass').getBoundingClientRect();
     themeTransition(k.left + k.width / 2, k.top + k.height / 2);
     save();
     if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
-  wireSwitch('#aEtk', (on) => {
+  wireSwitch('#setEventNotify', (on) => {
     S.settings.eventNotices = on;
     save();
   });
-  wireSwitch('#aGelis', (on) => {
+  wireSwitch('#setDeveloper', (on) => {
     S.settings.developer = on;
-    $('#aGelisAlan').hidden = !on;
+    $('#setDeveloperArea').hidden = !on;
     save();
   });
-  $('#aKare').onclick = () => {
-    $('#ayarlar').close();
+  $('#setFrames').onclick = () => {
+    $('#settings').close();
     measureFrames();
   };
-  $('#aYerOlc').onclick = () => {
-    $('#ayarlar').close();
+  $('#setLayoutMeasure').onclick = () => {
+    $('#settings').close();
     measureLayout();
   };
-  wireSwitch('#aOzet', (on) => {
+  wireSwitch('#setSummary', (on) => {
     S.settings.morningSummary = on;
     save();
   });
-  wireSwitch('#aHaftaOzet', (on) => {
+  wireSwitch('#setWeekSummary', (on) => {
     S.settings.weekSummary = on;
     save();
   });
-  wireSwitch('#aHavaUy', (on) => {
+  wireSwitch('#setWeatherAlert', (on) => {
     S.settings.weatherAlert = on;
     save();
   });
-  wireSwitch('#aHavaAksam', (on) => {
+  wireSwitch('#setWeatherEvening', (on) => {
     S.settings.eveningWeather = on;
     save();
   });
-  wireSwitch('#aRahatsiz', (on) => {
+  wireSwitch('#setQuiet', (on) => {
     S.settings.doNotDisturb = on;
     save();
   });
-  $('#aSaat2').onchange = (e) => {
+  $('#setClock2').onchange = (e) => {
     S.settings.secondClock = (e.target as HTMLInputElement).value;
     save();
     setTopbarLast('');
   };
-  wireSwitch('#aBaslat', async (on) => {
+  wireSwitch('#setAutostart', async (on) => {
     const r = await api('/api/autostart', { on });
-    $('#aBaslat').setAttribute('aria-checked', r.status === 'ok' && r.data === true);
+    $('#setAutostart').setAttribute('aria-checked', r.status === 'ok' && r.data === true);
     if (r.status !== 'ok' || r.data !== on) toast(L('Could not change the setting'));
   });
-  $('#aAd').onchange = (e) => saveName((e.target as HTMLInputElement).value);
-  $('#aSehirL').onclick = () => pickPlace(false).then(drawSettings);
-  $('#aSehir').onchange = (e) => {
+  $('#setName').onchange = (e) => saveName((e.target as HTMLInputElement).value);
+  $('#setCityList').onclick = () => pickPlace(false).then(drawSettings);
+  $('#setCity').onchange = (e) => {
     const city = (e.target as HTMLInputElement).value.trim();
     if (!city) return drawSettings();
     saveCity(city);
   };
-  $('#aHedef').onchange = (e) => {
+  $('#setGoal').onchange = (e) => {
     const n = Math.min(20, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || 4));
     (e.target as HTMLInputElement).value = (S.settings.dailyGoal = n) as unknown as string;
     save();
     drawFocusStats();
   };
   for (const k of ['calisma', 'mola'] as const)
-    $(k === 'mola' ? '#aMola' : '#aCal').onchange = (e) => {
+    $(k === 'mola' ? '#setBreak' : '#setWork').onchange = (e) => {
       const n = Math.min(180, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || FOCUS_DEFAULTS[k]));
       (e.target as HTMLInputElement).value = (S.settings[k === 'mola' ? 'breakMinutes' : 'workMinutes'] =
         n) as unknown as string;
@@ -458,7 +458,7 @@ export function initSettings() {
       spotify();
     };
   }
-  $('#aDil').onchange = async (e) => {
+  $('#setLanguage').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value;
     try {
       v ? (localStorage[STORAGE.language] = v) : localStorage.removeItem(STORAGE.language);

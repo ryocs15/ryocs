@@ -37,18 +37,18 @@ const KY = { name: 'Köyceğiz', region: 'Muğla', country: 'Türkiye', lat: 36.
 };
 await bek(300);
 const sec = (n: any, v: any) => {
-  const s = q(`#sor2 [name=${n}]`);
+  const s = q(`#ask2 [name=${n}]`);
   s.value = v;
   s.dispatchEvent(new Event('change'));
 };
-const secenek = (n: any) => [...q(`#sor2 [name=${n}]`).options].map((o) => o.textContent);
+const secenek = (n: any) => [...q(`#ask2 [name=${n}]`).options].map((o) => o.textContent);
 
 // main city: Türkiye is the default, provinces sorted, districts after a province
 let p = R.pickPlace(false);
 await bek(300);
 esit(
   'picker: Türkiye default',
-  [q('#sor2 [name=u]').value, /^(Turkey|Türkiye)$/.test(q('#sor2 [name=u]').selectedOptions[0].textContent)],
+  [q('#ask2 [name=u]').value, /^(Turkey|Türkiye)$/.test(q('#ask2 [name=u]').selectedOptions[0].textContent)],
   ['TR', true],
 );
 esit('picker: provinces sorted', secenek('i'), ['Antalya', 'Muğla']);
@@ -56,7 +56,7 @@ sec('i', '304183');
 await bek(200);
 esit('picker: districts of the province', secenek('c'), ['—', 'Bodrum', 'Köyceğiz']);
 sec('c', '8631961');
-q('#sor2 form').requestSubmit();
+q('#ask2 form').requestSubmit();
 await p;
 esit('picker: main city saved', cfg?.place, KY);
 
@@ -66,7 +66,7 @@ p = R.pickPlace(false);
 await bek(300);
 sec('i', '323776');
 await bek(200);
-q('#sor2 form').requestSubmit();
+q('#ask2 form').requestSubmit();
 await p;
 esit('picker: province alone', cfg?.place?.name, 'Antalya');
 
@@ -77,10 +77,10 @@ sec('u', 'DE');
 await bek(300);
 esit(
   'picker: no districts, row hidden',
-  [secenek('i'), q('#sor2 [name=c]').closest('label').hidden],
+  [secenek('i'), q('#ask2 [name=c]').closest('label').hidden],
   [['Bayern'], true],
 );
-q('#sor2 [data-kapat]').click();
+q('#ask2 [data-kapat]').click();
 await p;
 esit(
   'picker: cancel saves nothing, country remembered',
@@ -96,9 +96,9 @@ await bek(300);
 sec('i', '304183');
 await bek(200);
 sec('c', '8631961');
-q('#sor2 form').requestSubmit();
+q('#ask2 form').requestSubmit();
 await p;
-esit('picker: no network', [cfg, q('#tost span')?.textContent], [null, 'Could not reach the server']);
+esit('picker: no network', [cfg, q('#toast span')?.textContent], [null, 'Could not reach the server']);
 idHata = false;
 
 // extra cities: added once, not the main city, up to 4
@@ -117,28 +117,28 @@ esit('extra cities: up to 4', R.S.settings.cities.length, 4);
 R.S.settings.cities = [];
 R.cardSettings('hava');
 await bek(300);
-dogru('card settings: list buttons', !!q('#sor [data-liste="city"]') && !!q('#sor [data-liste="cities"]'));
-q('#sor [data-liste="cities"]').click();
+dogru('card settings: list buttons', !!q('#ask [data-liste="city"]') && !!q('#ask [data-liste="cities"]'));
+q('#ask [data-liste="cities"]').click();
 await bek(300);
 sec('i', '304183');
 await bek(200);
 sec('c', '7733242');
-q('#sor2 form').requestSubmit();
+q('#ask2 form').requestSubmit();
 await bek(500);
 esit(
   'card settings: extra city from the list',
-  [R.S.settings.cities.map((y: any) => y.name), q('#sor [data-a="cities"]').value],
+  [R.S.settings.cities.map((y: any) => y.name), q('#ask [data-a="cities"]').value],
   [['Bodrum'], 'Bodrum (Muğla)'],
 );
 
 // a "which one?" question is open (typed into the box, then clicked the button): the list does not replace it
 {
-  const y = R.askForm('Bodrum: which one?', [], 'Choose', '', false, R.$('#sor2'));
+  const y = R.askForm('Bodrum: which one?', [], 'Choose', '', false, R.$('#ask2'));
   await bek(50);
-  const once = q('#sor2').innerHTML;
+  const once = q('#ask2').innerHTML;
   const r = await Promise.race([R.pickPlace(false).then(() => 'bitti'), bek(300).then(() => 'bekliyor')]);
-  esit('picker: an open question is not replaced', [r, q('#sor2').innerHTML === once], ['bitti', true]);
-  q('#sor2 [data-kapat]')?.click();
+  esit('picker: an open question is not replaced', [r, q('#ask2').innerHTML === once], ['bitti', true]);
+  q('#ask2 [data-kapat]')?.click();
   await y;
 }
 
@@ -155,8 +155,8 @@ esit(
   await bek(20);
   sec('i', '304183');
   await bek(500);
-  esit('picker: country and provinces match', [q('#sor2 [name=u]').value, secenek('i')], ['DE', ['Bayern']]);
-  q('#sor2 [data-kapat]').click();
+  esit('picker: country and provinces match', [q('#ask2 [name=u]').value, secenek('i')], ['DE', ['Bayern']]);
+  q('#ask2 [data-kapat]').click();
   await p;
   (window as any).fetch = f1;
 }

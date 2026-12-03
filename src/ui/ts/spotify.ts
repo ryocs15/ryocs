@@ -49,9 +49,9 @@ export function drawSpotify(r: Reply, error?: boolean | string) {
   if (connectPrompt(el, r, 'Spotify', 'spotify')) {
     spLastHtml = '';
     spPos = null;
-    $('#ses').hidden = true;
+    $('#volume').hidden = true;
     queueTrackId = null;
-    setHtml('#spEk', '');
+    setHtml('#spExtra', '');
     return;
   }
   // a podcast episode has the show instead of an album and artists
@@ -69,8 +69,8 @@ export function drawSpotify(r: Reply, error?: boolean | string) {
     (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') +
     `<div class="tr"><b${url ? ` data-u title="${L('Open in Spotify')}"` : ''}>${esc(it ? it.name : L('Nothing is playing right now'))}</b><span>${esc(error || (it ? subText : L('Open Spotify on a device')))}</span>` +
     (it
-      ? `<div class="ilerle" id="spIlerle" role="slider" tabindex="0" aria-label="${L('Position in the track')}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div>` +
-        `<div class="spAlt"><small id="spZaman"></small><button class="spCihaz" title="${L('Device, shuffle and repeat')}">${esc(spDeviceText())}</button></div>`
+      ? `<div class="ilerle" id="spSeek" role="slider" tabindex="0" aria-label="${L('Position in the track')}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div>` +
+        `<div class="spAlt"><small id="spTime"></small><button class="spCihaz" title="${L('Device, shuffle and repeat')}">${esc(spDeviceText())}</button></div>`
       : '') +
     `<div class="ctl">${playerButton('previous')}${playerButton(v && v.is_playing ? 'pause' : 'play')}${playerButton('next')}${it?.uri ? `<button class="rb spBegen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ''}</div></div>`;
   if (h !== spLastHtml) el.innerHTML = spLastHtml = h; // do not touch if unchanged: the cover must not flicker
@@ -81,7 +81,7 @@ export function drawSpotify(r: Reply, error?: boolean | string) {
   if ((it?.uri ?? null) !== spLiked.uri) readLiked(it?.uri ?? null);
   else drawLiked();
   const volume = v?.device?.volume_percent,
-    s = $('#ses');
+    s = $('#volume');
   s.hidden = volume == null;
   if (volume != null && document.activeElement !== s && Date.now() > volumeHold) {
     s.value = volume;
@@ -113,7 +113,7 @@ export async function drawQueue() {
         '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="connectService(\'spotify\')">Reconnect</button></p>',
       );
   }
-  setHtml('#spEk', h);
+  setHtml('#spExtra', h);
 }
 export const progressNow = () => ({
   ...spPos!,
@@ -125,8 +125,8 @@ export function drawProgress() {
   if (!spPos || !b) return;
   const p = progressNow().p;
   b.style.width = (spPos.d ? (p / spPos.d) * 100 : 0) + '%';
-  $('#spZaman')!.textContent = minSec(p) + ' / ' + minSec(spPos.d);
-  const s = $('#spIlerle')!;
+  $('#spTime')!.textContent = minSec(p) + ' / ' + minSec(spPos.d);
+  const s = $('#spSeek')!;
   s.ariaValueNow = Math.round(p / 1e3) as unknown as string;
   s.ariaValueText = minSec(p);
   // the track ends before the next 5 s poll: ask once right after it, so the next track shows at once
@@ -241,7 +241,7 @@ export async function toggleLiked() {
 export function initSpotify() {
   $('#sp').onclick = async (e) => {
     if ((e.target as Element).closest<HTMLElement>('.spBegen')) return toggleLiked();
-    const progressBar = (e.target as Element).closest<HTMLElement>('#spIlerle');
+    const progressBar = (e.target as Element).closest<HTMLElement>('#spSeek');
     if (progressBar && spPos) {
       const k = progressBar.getBoundingClientRect();
       return spSeek(((e.clientX - k.left) / k.width) * spPos.d);
@@ -277,7 +277,7 @@ export function initSpotify() {
     }
   };
   $('#sp').addEventListener('keydown', (e) => {
-    if ((e.target as HTMLElement).id !== 'spIlerle' || !spPos) return;
+    if ((e.target as HTMLElement).id !== 'spSeek' || !spPos) return;
     const a = ({ ArrowRight: 1e4, ArrowLeft: -1e4, ArrowUp: 1e4, ArrowDown: -1e4 } as Record<string, number>)[e.key];
     if (a) {
       e.preventDefault();
@@ -287,9 +287,9 @@ export function initSpotify() {
       spSeek(0);
     }
   });
-  $('#ses').oninput = (e) =>
+  $('#volume').oninput = (e) =>
     ((e.target as HTMLInputElement).title = L('Volume: ') + pct((e.target as HTMLInputElement).value));
-  $('#ses').onchange = async (e) => {
+  $('#volume').onchange = async (e) => {
     volumeHold = Date.now() + 3000; // Spotify can take a few seconds to report the new value: the slider must not jump back
     const r = await api('/api/spotify/volume', { v: +(e.target as HTMLInputElement).value });
     if (r.status !== 'ok') toast(L('Could not change the volume (needs Premium and a device that supports it)'));

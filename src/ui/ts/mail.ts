@@ -92,7 +92,7 @@ export async function pickMailColor(e: string) {
   S.settings.mailColors = { ...setting('mailColors'), [e]: v[0].toLowerCase() };
   save();
   drawMail();
-  if ($('#ayarlar').open) drawSettings();
+  if ($('#settings').open) drawSettings();
 }
 export function resetMailColor(e: string) {
   const o = { ...setting('mailColors') };
@@ -101,7 +101,7 @@ export function resetMailColor(e: string) {
   else delete S.settings.mailColors;
   save();
   drawMail();
-  if ($('#ayarlar').open) drawSettings();
+  if ($('#settings').open) drawSettings();
 }
 export function mailAccountMenu(x: number, y: number, e: string) {
   showMenu(x, y, [
@@ -122,7 +122,7 @@ export function drawMail() {
     accounts = mailAccounts(),
     account = accounts.find((x) => x.email === selected),
     unreadCount = selected ? +account?.unread! || 0 : +mailData?.unread! || 0;
-  $('#mailSay').textContent = (!mailError && unreadCount > 0 ? unreadCount : '') as string;
+  $('#mailCount').textContent = (!mailError && unreadCount > 0 ? unreadCount : '') as string;
   if (mailError === 'no_permission')
     return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="connectService(\'google\')">Update permission</button></div>')}`);
   if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
@@ -169,7 +169,7 @@ export function drawMail() {
       mailData!.list[+b.dataset.m!]?.id ?? b.title,
     ]),
   );
-  $('#mailAlt').textContent =
+  $('#mailFoot').textContent =
     'Mail · ' + Lf('updated {0}', timeAgo(mailTime)) + (mailError ? L(' · could not refresh') : '');
 }
 // The card changes at once; a failed request puts it back (opening the mail in Gmail marks it read anyway, so a click stays quiet)
@@ -262,7 +262,7 @@ export function initMail() {
     const b = (e.target as Element).closest<HTMLElement>('[data-m]');
     openMail(b && mailData?.list[+b.dataset.m!]);
   };
-  $('#mailYenile').onclick = () => loadMail(true);
+  $('#mailRefresh').onclick = () => loadMail(true);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

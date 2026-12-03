@@ -2,7 +2,7 @@
 // starts from the last position of the same set, so it slides on every click.
 export const lastSlider = new Map<string, number[]>();
 export function updateSliders() {
-  for (const g of document.querySelectorAll<HTMLElement>('.seg,#nsek')) {
+  for (const g of document.querySelectorAll<HTMLElement>('.seg,#noteTabs')) {
     const a = g.querySelector<HTMLElement>('[aria-pressed=true]'),
       k = g.id || g.getAttribute('aria-label') || '';
     if (!a || !a.offsetWidth) {

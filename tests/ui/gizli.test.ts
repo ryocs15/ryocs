@@ -11,12 +11,12 @@ const f0 = window.fetch,
   return f0(p, a);
 };
 R.windowClosed();
-q('#saat').textContent = 'x';
+q('#clockTime').textContent = 'x';
 istek.length = 0;
 await bek(6500);
 esit(
   'hidden: clock not redrawn, Spotify not polled',
-  [q('#saat').textContent, istek.filter((p: any) => p === '/api/spotify').length],
+  [q('#clockTime').textContent, istek.filter((p: any) => p === '/api/spotify').length],
   ['x', 0],
 );
 R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
@@ -25,4 +25,4 @@ await bek(50);
 dogru('hidden: the focus round still ends', R.focusRound.mod === 'mola' && istek.includes('/api/notify'));
 R.hiddenChanged(false);
 await bek(100);
-dogru('shown again: redrawn and polled', q('#saat').textContent !== 'x' && istek.includes('/api/spotify'));
+dogru('shown again: redrawn and polled', q('#clockTime').textContent !== 'x' && istek.includes('/api/spotify'));

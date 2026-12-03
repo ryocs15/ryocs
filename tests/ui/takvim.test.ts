@@ -62,14 +62,14 @@ R.set({
 R.eventDetails(0);
 await bek(50);
 q('#eMeet').click();
-q('#eHarita').click();
+q('#eMap').click();
 esit('meeting and map opened', acilan, [
   'https://meet.google.com/abc-defg-hij',
   'https://www.google.com/maps/search/?api=1&query=K%C4%B1z%C4%B1lay%2C%20Ankara',
 ]);
 R.eventDetails(1);
 await bek(50);
-esit('not https: no join button, no map without a place', [!!q('#eMeet'), !!q('#eHarita')], [false, false]);
+esit('not https: no join button, no map without a place', [!!q('#eMeet'), !!q('#eMap')], [false, false]);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // arrow keys: next day, a week down, past the end of the month the next month opens
 R.set({ calendarView: 'month' });
@@ -105,14 +105,14 @@ esit(
     };
   R.S.settings.hiddenCalendars = [];
   R.drawCalendar(cizili, bas, son);
-  RT.dogru('old permission: update offered', !!q('#olay .bilgi'));
+  RT.dogru('old permission: update offered', !!q('#dayEvents .bilgi'));
   R.eventDetails(0);
-  RT.dogru('event: calendar name, no editing', q('#sor').textContent.includes('Okul') && !q('#sor #eDuz'));
-  R.closeDialog(q('#sor'));
+  RT.dogru('event: calendar name, no editing', q('#ask').textContent.includes('Okul') && !q('#ask #eEdit'));
+  R.closeDialog(q('#ask'));
   R.drawCalendarSettings();
   RT.dogru(
     'settings: name and colour',
-    q('#aTk').textContent.includes('Okul') && q('#aTk').innerHTML.includes('#123456'),
+    q('#setCalendars').textContent.includes('Okul') && q('#setCalendars').innerHTML.includes('#123456'),
   );
   delete R.S.settings.hiddenCalendars;
 }

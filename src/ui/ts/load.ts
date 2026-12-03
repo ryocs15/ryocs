@@ -34,9 +34,9 @@ export async function recoverData(m: string) {
   const y = await api('/api/backups/list?openable=1'),
     l = y.status === 'ok' ? y.data : []; // only backups that open here (after a Windows reinstall none do)
   const d = openWindow(
-    `<div class="ic" id="kurtar"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
+    `<div class="ic" id="recover"><h1>${L('Could not open the data')}</h1><p class="m">${esc(m)}</p>` +
       (l.length
-        ? `<label>${L('Restore from backup')}<select class="in" id="kurtarSec">${l.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('')}</select></label>`
+        ? `<label>${L('Restore from backup')}<select class="in" id="recoverPick">${l.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('')}</select></label>`
         : `<p class="m">${L('No backup opens in this Windows account. If you have an exported file, import it.')}</p>`) +
       `<div class="db"><button class="btn" data-k="klasor">${L('Open folder')}</button><button class="btn" data-k="ice">${L('Import a file')}</button>` +
       (l.length ? `<button class="btn ana" data-k="yedek">${L('Restore')}</button>` : '') +
@@ -45,8 +45,8 @@ export async function recoverData(m: string) {
   d.onclick = (e) => {
     const k = (e.target as HTMLElement).dataset?.k;
     if (k === 'klasor') api('/api/folder', {});
-    else if (k === 'ice') $('#aDosya').click();
-    else if (k === 'yedek') replaceData('/api/backups/restore', { name: $<HTMLSelectElement>('#kurtarSec')!.value });
+    else if (k === 'ice') $('#setFile').click();
+    else if (k === 'yedek') replaceData('/api/backups/restore', { name: $<HTMLSelectElement>('#recoverPick')!.value });
   };
 }
 export async function loadData() {
@@ -82,8 +82,8 @@ export async function loadData() {
   setTimeout(
     () => {
       K.classList.add('hazir');
-      $('#acilis')!.classList.add('bitti');
-      setTimeout(() => $('#acilis')!.remove(), 600);
+      $('#splash')!.classList.add('bitti');
+      setTimeout(() => $('#splash')!.remove(), 600);
       if (S && setting('name') === undefined && !locked) askName();
       else if (S && !locked) {
         notifySync();
@@ -106,7 +106,7 @@ export function saveName(a: string | null | undefined) {
 }
 // A few tips, once (S.settings.tipsShown); people updating from an older version see them once too
 export function showTour() {
-  if (!S || setting('tipsShown') || locked || $('#sor').open) return;
+  if (!S || setting('tipsShown') || locked || $('#ask').open) return;
   S.settings.tipsShown = 1;
   save();
   openWindow(
@@ -119,7 +119,7 @@ export function showTour() {
       .map((t) => `<li>${t}</li>`)
       .join('')}</ul><div class="db"><button class="btn ana" data-kapat>${L('Got it')}</button></div></div>`,
   );
-  $('#sor [data-kapat]')!.focus();
+  $('#ask [data-kapat]')!.focus();
 }
 export async function askName() {
   const v = await askForm(
@@ -132,7 +132,7 @@ export async function askName() {
   setTimeout(showTour, animMs(200));
 }
 export async function refreshAll() {
-  const b = $('#yenile');
+  const b = $('#refresh');
   b.classList.add('don');
   applyClipboard();
   drawSystem();
@@ -153,7 +153,7 @@ export async function refreshAll() {
 }
 // wiring, run once by main.ts at startup
 export function initLoad() {
-  $('#yenile').onclick = refreshAll;
+  $('#refresh').onclick = refreshAll;
   addEventListener('keydown', (e) => {
     if (e.key === 'F5') {
       e.preventDefault();
@@ -163,11 +163,11 @@ export function initLoad() {
     const k = e.key.toLowerCase();
     if (k === 'f') {
       e.preventDefault();
-      $('#ara').focus();
-      $('#ara').select();
+      $('#search').focus();
+      $('#search').select();
     } else if (k === 'n') {
       e.preventDefault();
-      $('#yeni').focus();
+      $('#newTask').focus();
     } else if (k === ',') {
       e.preventDefault();
       openSettings();
@@ -176,7 +176,7 @@ export function initLoad() {
   addEventListener('focus', () => {
     loadCalendar();
     spotify();
-    if ($('#ayarlar').open) drawSettings();
+    if ($('#settings').open) drawSettings();
   }); // cards refresh after returning from the OAuth consent in the browser
   addEventListener('pagehide', saveNow);
 }

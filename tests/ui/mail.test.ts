@@ -62,7 +62,7 @@ esit(
   [...q('#mail').querySelectorAll('.hb')].map((b) => b.textContent),
   ['Toplantı <b>notu</b>Ali Veli · 1 h ago', '(no subject)yalniz@ornek.com', 'Eskix@y'],
 );
-esit('unread badge', q('#mailSay').textContent, '42');
+esit('unread badge', q('#mailCount').textContent, '42');
 esit(
   'read mail is not bold',
   [...q('#mail').querySelectorAll('.hb')].map((b) => b.classList.contains('yeni')),
@@ -74,7 +74,7 @@ esit('opens the thread', acilan, 'https://mail.google.com/mail/u/0/#inbox/18c2ab
 await bek(50);
 esit(
   'click marks it read',
-  [okundu, q('#mail .hb').classList.contains('yeni'), q('#mailSay').textContent],
+  [okundu, q('#mail .hb').classList.contains('yeni'), q('#mailCount').textContent],
   [['a1'], false, '41'],
 );
 acilan = null;
@@ -89,8 +89,8 @@ esit(
   [
     okundu.at(-1),
     R.mailData.list[1].unread,
-    q('#mailSay').textContent,
-    q('#tost').textContent.startsWith('Update the Google permission'),
+    q('#mailCount').textContent,
+    q('#toast').textContent.startsWith('Update the Google permission'),
   ],
   ['b2', true, '41', true],
 );
@@ -98,7 +98,7 @@ okCevap = { status: 'ok' };
 R.mailMenu(10, 10, R.mailData.list[1]);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Mark as read').click();
 await bek(50);
-esit('menu: marked read', [R.mailData.list[1].unread, q('#mailSay').textContent], [false, '40']);
+esit('menu: marked read', [R.mailData.list[1].unread, q('#mailCount').textContent], [false, '40']);
 cevap = {
   status: 'ok',
   data: {
@@ -113,7 +113,7 @@ cevap = {
 await R.loadMail(true);
 esit(
   'older refresh: marked mails stay read',
-  [R.mailData.list.map((m: any) => m.unread), q('#mailSay').textContent],
+  [R.mailData.list.map((m: any) => m.unread), q('#mailCount').textContent],
   [[false, false, false], '40'],
 );
 cevap = {
@@ -131,7 +131,7 @@ await R.loadMail(true);
 cevap.data.unread = 41;
 cevap.data.list[0].unread = true;
 await R.loadMail(true);
-esit('made unread again in Gmail: bold again', [R.mailData.list[0].unread, q('#mailSay').textContent], [true, '41']);
+esit('made unread again in Gmail: bold again', [R.mailData.list[0].unread, q('#mailCount').textContent], [true, '41']);
 R.mailMenu(10, 10, R.mailData.list[2]);
 esit(
   'read mail: unread and archive offered',
@@ -143,20 +143,20 @@ cevap = { status: 'İnternete bağlanılamadı' };
 await R.loadMail(true);
 esit(
   'error keeps the last list',
-  [q('#mail').querySelectorAll('.hb').length, q('#mailAlt').textContent.endsWith(' · could not refresh')],
+  [q('#mail').querySelectorAll('.hb').length, q('#mailFoot').textContent.endsWith(' · could not refresh')],
   [3, true],
 );
 cevap = { status: 'ok', data: { unread: 0, list: [] } };
 await R.loadMail(true);
-esit('empty inbox', [q('#mail').textContent, q('#mailSay').textContent], ['The inbox is empty.', '']);
+esit('empty inbox', [q('#mail').textContent, q('#mailCount').textContent], ['The inbox is empty.', '']);
 
 // layout backups
 R.drawPresets();
-esit('no backups yet', [q('#aYerSec').textContent, q('#aYerYukle').disabled], ['No saved layouts', true]);
+esit('no backups yet', [q('#setLayoutPick').textContent, q('#setLayoutLoad').disabled], ['No saved layouts', true]);
 R.set({ askForm: async () => ['Çalışma düzeni'] });
 R.S.settings.cardWeights = { takvim: 2 };
 R.S.settings.layout = { left: ['saat'], middle: ['takvim'], right: ['hava'] };
-await q('#aYerKaydet').onclick();
+await q('#setLayoutSave').onclick();
 esit(
   'backup saved',
   R.S.settings.layoutBackups.map((y: any) => [y.name, Object.keys(y.v)]),
@@ -165,8 +165,8 @@ esit(
 R.S.settings.cardWeights = { takvim: 0.5 };
 R.S.settings.layout = { left: ['hava'], middle: ['saat'], right: ['takvim'] };
 R.S.settings.sideRatios = { 'a|b': 0.6 };
-q('#aYerSec').value = '0';
-q('#aYerYukle').onclick();
+q('#setLayoutPick').value = '0';
+q('#setLayoutLoad').onclick();
 await bek(100);
 esit(
   'backup applied',

@@ -22,16 +22,16 @@ export function drawPresets() {
   const l = (Array.isArray(setting('layoutBackups')) ? (setting('layoutBackups') as LayoutBackup[]) : []).filter(
     (y) => y && typeof y.name === 'string' && y.v && typeof y.v === 'object',
   );
-  $('#aYerSec').innerHTML =
+  $('#setLayoutPick').innerHTML =
     l
       .map((y, i) => `<option value="${i}">${esc(y.name)} · ${new Date(y.t).toLocaleDateString(LOC)}</option>`)
       .join('') || L('<option value="">No saved layouts</option>');
-  $('#aYerYukle').disabled = $('#aYerSilB').disabled = !l.length;
+  $('#setLayoutLoad').disabled = $('#setLayoutDelete').disabled = !l.length;
   return l;
 }
 // wiring, run once by main.ts at startup
 export function initPresets() {
-  $('#aYerKaydet').onclick = async () => {
+  $('#setLayoutSave').onclick = async () => {
     const a = await askForm(
       L('Save layout'),
       [{ label: L('Name'), hint: L('e.g. Work layout'), required: 1 }],
@@ -48,9 +48,9 @@ export function initPresets() {
     drawPresets();
     toast(L('Layout saved: ') + name);
   };
-  $('#aYerYukle').onclick = async () => {
+  $('#setLayoutLoad').onclick = async () => {
     const l = drawPresets(),
-      y = l[+$('#aYerSec').value];
+      y = l[+$('#setLayoutPick').value];
     if (!y) return;
     const before = { name: L('Previous layout (automatic)'), t: Date.now(), v: currentLayout() };
     for (const k of LAYOUT_KEYS)
@@ -59,9 +59,9 @@ export function initPresets() {
     await saveNow();
     location.reload(); // cards, sizes and open/closed state are rebuilt from scratch
   };
-  $('#aYerSilB').onclick = () => {
+  $('#setLayoutDelete').onclick = () => {
     const l = drawPresets(),
-      i = +$('#aYerSec').value;
+      i = +$('#setLayoutPick').value;
     if (!l[i]) return;
     S.settings.layoutBackups = l.filter((_, j) => j !== i);
     save();

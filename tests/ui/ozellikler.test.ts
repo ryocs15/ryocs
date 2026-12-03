@@ -28,22 +28,26 @@ esit('second clock: all zones known', bilinmeyen, []);
 R.S.settings.secondClock = 'Asia/Tokyo';
 R.set({ topbarLast: '' });
 R.drawTopbar();
-dogru('second clock shows Tokyo', q('#saat2').textContent.startsWith('Tokyo '));
+dogru('second clock shows Tokyo', q('#clockTime2').textContent.startsWith('Tokyo '));
 
 // focus: own labels and the "working on" note
-esit('focus: default label', q('#mod').textContent, 'Work');
+esit('focus: default label', q('#focusMode').textContent, 'Work');
 R.S.settings.workLabel = 'Study';
 R.S.settings.breakLabel = 'Tea';
 R.drawFocus();
-esit('focus: own label', q('#mod').textContent, 'Study');
+esit('focus: own label', q('#focusMode').textContent, 'Study');
 esit(
   'focus: note placeholder',
-  [q('#odakNe').textContent, q('#odakNe').classList.contains('bos')],
+  [q('#focusWhat').textContent, q('#focusWhat').classList.contains('bos')],
   ['+ What are you working on?', true],
 );
 R.S.settings.focusTask = 'Math homework';
 R.drawFocus();
-esit('focus: note shown', [q('#odakNe').textContent, q('#odakNe').classList.contains('bos')], ['Math homework', false]);
+esit(
+  'focus: note shown',
+  [q('#focusWhat').textContent, q('#focusWhat').classList.contains('bos')],
+  ['Math homework', false],
+);
 esit(
   'focus: round end texts',
   [R.focusText('mola'), R.focusText('calisma')],
@@ -51,16 +55,16 @@ esit(
 );
 R.S.settings.workLabel = '   ';
 R.drawFocus();
-esit('focus: blank label falls back', q('#mod').textContent, 'Work');
+esit('focus: blank label falls back', q('#focusMode').textContent, 'Work');
 
 // update check
 await R.checkUpdate(true);
 esit(
   'update: settings row',
-  [q('#aGunD').textContent, q('#aGunB').textContent],
+  [q('#setUpdateStatus').textContent, q('#setUpdateBtn').textContent],
   ['new version available: 0.5.0', 'Update'],
 );
-dogru('update: toast', q('#tost').textContent.startsWith('A new version is available: RYOCS 0.5.0'));
-q('#aGunB').click();
+dogru('update: toast', q('#toast').textContent.startsWith('A new version is available: RYOCS 0.5.0'));
+q('#setUpdateBtn').click();
 await bek(50);
 esit('update: one click installs in the app, no web page', acilan, null);

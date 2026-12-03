@@ -75,7 +75,8 @@ export async function pollScreenTime() {
 }
 export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
   if (r) {
-    if (r.status !== 'ok' || !r.data?.days) return setHtml('#ekran', L('<p class="m">Could not read screen time.</p>'));
+    if (r.status !== 'ok' || !r.data?.days)
+      return setHtml('#screenTime', L('<p class="m">Could not read screen time.</p>'));
     screenData = r.data;
   }
   if (!screenData) return;
@@ -112,7 +113,7 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
     average = earlier.length ? earlier.reduce((t, g) => t + g.t, 0) / earlier.length : 0,
     diff = total - average;
   setHtml(
-    '#ekran',
+    '#screenTime',
     `<div class="ekTop${reached && !screenDay ? ' asti' : ''}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.long) : L('today')}</small></div>` +
       (totalLimit && !screenDay
         ? `<div class="ekSn ${state}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * todayTotal) / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(' · limit reached') : ''}</small></div>`
@@ -134,12 +135,12 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
         : '') +
       '</div>',
   );
-  $('#ekran .ekHafta')!.onclick = (e) => {
+  $('#screenTime .ekHafta')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-g]');
     if (b) {
       screenDay = b.dataset.g === screenDay || b.dataset.g === screenData!.today ? null : b.dataset.g;
       drawScreenTime();
-      playTransition('#ekran :is(.ekTop,[data-e],p.m)');
+      playTransition('#screenTime :is(.ekTop,[data-e],p.m)');
     }
   };
 }

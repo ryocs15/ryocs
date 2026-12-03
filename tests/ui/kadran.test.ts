@@ -6,7 +6,7 @@ for (const k of W7) {
   R.drawDial();
   R.tick();
   const d = q('.dial'),
-    y = q('#yuz');
+    y = q('#dialFace');
   dogru(k + ': body drawn', y.querySelectorAll('circle,path,ellipse').length >= 2);
   esit(k + ': model + w7 class', [d.dataset.m, d.classList.contains('w7')], [k, true]);
   dogru(k + ': no theme shadow', getComputedStyle(d).boxShadow === 'none');

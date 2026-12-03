@@ -177,10 +177,10 @@ export function drawWeather() {
           })
           .join('')}</div>`
       : '';
-  const head = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
+  const head = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="weatherExtra"></div>`;
   const noteText = weatherNote(w);
   const body = `<div class="now">${weatherIcon(c.weather_code, c.is_day === 0)}<b>${T(c.temperature_2m)}</b><span class="m">${esc(WMO[c.weather_code] || '')}${L(' · feels like ')}${T(c.apparent_temperature)}${L('<br>wind ')}${Math.round(c.wind_speed_10m)}${speedUnit(w)}${rainChance >= 30 ? L(' · rain today ') + pct(rainChance) : ''}${noteText ? `<br><span class="hvNot">${esc(noteText)}</span>` : ''}</span></div>`;
-  const el = $('#hava');
+  const el = $('#weather');
   if (weatherLastHtml !== head || !el.querySelector('.havaGovde')) {
     el.innerHTML = weatherLastHtml = head;
     weatherStrip = '';
@@ -222,16 +222,16 @@ export function drawWeather() {
     if (old && !switching) g.querySelector('.saatlik')?.classList.add('degisti');
   }
   // the clock card and the top line follow the shown city at once, fading in with the card (opacity only: nothing moves or jumps)
-  const tops = [$('#gunOzet'), $('#gunes'), $('#saatEk')],
+  const tops = [$('#daySummary'), $('#sunTimes'), $('#clockExtra')],
     before = tops.map((x) => x?.innerHTML);
-  setHtml('#havaEk', weatherExtra(w));
+  setHtml('#weatherExtra', weatherExtra(w));
   drawClockExtra();
   if (switching) {
     setTopbarLast('');
     drawTopbar();
   }
   if (switching && K.dataset.anim !== 'off') {
-    for (const x of [name, g, el.querySelector('#havaEk')])
+    for (const x of [name, g, el.querySelector('#weatherExtra')])
       x?.animate(
         [
           { opacity: 0, transform: `translateX(${direction * 14}px)` },
@@ -435,11 +435,11 @@ export async function loadWeather() {
   if (weatherData) return; // network error: keep the last known forecast
   const h = `${L('<h2>Weather</h2>')}${r.status === OFFLINE ? offlineHtml() : `<p class="m">${esc(String(r.status).slice(0, 200))}</p>`}`;
   weatherStrip = '';
-  if (h !== weatherLastHtml) $('#hava').innerHTML = weatherLastHtml = h;
+  if (h !== weatherLastHtml) $('#weather').innerHTML = weatherLastHtml = h;
 }
 // wiring, run once by main.ts at startup
 export function initWeather() {
-  $('#hava').onclick = async (e) => {
+  $('#weather').onclick = async (e) => {
     const g7 = (e.target as Element).closest<HTMLElement>('[data-g7]'),
       w = shownWeather();
     if (g7 && w) {
@@ -450,8 +450,8 @@ export function initWeather() {
       drawWeather(); // the same day again: back to the normal strip
       // redrawn: keyboard focus stays on the row; the 3-day strip is replaced by the hours, so focus goes to "3 days" (which goes back)
       return (
-        $('#hava').querySelector<HTMLElement>(`${rowSelector} [data-g7="${g7.dataset.g7}"]`) ||
-        $('#hava').querySelector<HTMLElement>('[data-hg="1"]')
+        $('#weather').querySelector<HTMLElement>(`${rowSelector} [data-g7="${g7.dataset.g7}"]`) ||
+        $('#weather').querySelector<HTMLElement>('[data-hg="1"]')
       )?.focus();
     }
     const hs = (e.target as Element).closest<HTMLElement>('[data-hs]');
@@ -479,7 +479,7 @@ export function initWeather() {
     save();
     drawWeather();
   };
-  $('#hava').addEventListener('keydown', (e) => {
+  $('#weather').addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[data-g7]')) {
       e.preventDefault();
       (e.target as HTMLElement).click();

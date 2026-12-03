@@ -20,15 +20,15 @@ delete R.S.settings.rateAlarms;
 R.set({ rates: R.parseTcmb(xml('40.00'), 3000, null) });
 R.set({ ratesError: false });
 R.drawRates();
-dogru('rows carry their code', !!q('#kur [data-c="USD"]') && !!q('#kur [data-c="EUR"]'));
+dogru('rows carry their code', !!q('#rates [data-c="USD"]') && !!q('#rates [data-c="EUR"]'));
 R.S.settings.rateAlarms = { USD: { when: '>', v: 41, base: 'TRY' } };
 R.drawRates();
-dogru('bell on the row with an alert', !!q('#kur [data-c="USD"] .kurA') && !q('#kur [data-c="EUR"] .kurA'));
+dogru('bell on the row with an alert', !!q('#rates [data-c="USD"] .kurA') && !q('#rates [data-c="EUR"] .kurA'));
 esit('not crossed: no notification', giden.length, 0);
 R.set({ rates: R.parseTcmb(xml('41.20'), 3000, null) });
 R.drawRates();
 esit('crossed: one notification', giden.length, 1);
-dogru('alert removed after firing', !R.setting('rateAlarms').USD && !q('#kur .kurA'));
+dogru('alert removed after firing', !R.setting('rateAlarms').USD && !q('#rates .kurA'));
 R.drawRates();
 esit('fires only once', giden.length, 1);
 R.S.settings.rateAlarms = { EUR: { when: '<', v: 45, base: 'TRY' } };
@@ -40,12 +40,12 @@ R.S.settings.rateAlarms = { USD: { when: '<', v: 50, base: 'EUR' } };
 R.drawRates();
 dogru(
   'other home currency: no bell, no notification, kept',
-  !q('#kur .kurA') && giden.length === 1 && !!R.setting('rateAlarms').USD,
+  !q('#rates .kurA') && giden.length === 1 && !!R.setting('rateAlarms').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
 R.S.settings.rateAlarms = { USD: { when: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { when: '>', v: '<b>x</b>' } };
 R.drawRates();
-dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b'));
+dogru('bad alerts ignored', !q('#rates .kurA') && !q('#rates img') && !q('#rates b b'));
 // replacing all data: no autosave during the request; on failure the data stays
 {
   const f1 = window.fetch,
@@ -65,11 +65,11 @@ dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b')
 }
 // a rate that is not available: no dialog, so no alert with a guessed direction
 await R.editRateAlarm('XYZ');
-dogru('unknown rate: no alert dialog', !q('#sor').textContent.includes('XYZ'));
+dogru('unknown rate: no alert dialog', !q('#ask').textContent.includes('XYZ'));
 // clipboard row → task / note
 R.drawClipboard({ status: 'ok', data: { list: ['Faturayı öde\nikinci satır', 'x'] } });
 const n0 = R.S.todos.length,
-  b = q('#pano [data-p="0"]');
+  b = q('#clips [data-p="0"]');
 b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 const m = [...document.querySelectorAll('#menu button')];
 esit(
@@ -145,7 +145,7 @@ dogru('appended to the current note', not.text.startsWith(once) && not.text.ends
   };
   cevap = { status: 'HTTP 404' } as any;
   await R.installUpdate();
-  dogru('failure shown', q('#aGunD').textContent.includes('HTTP 404'));
+  dogru('failure shown', q('#setUpdateStatus').textContent.includes('HTTP 404'));
   cevap = { status: 'ok', data: '9.9.9' };
   await R.installUpdate();
   (window as any).fetch = f1;
@@ -164,22 +164,22 @@ q('.ayNav [data-b="bildirim"]').click();
 await RT.bek(50);
 dogru(
   'notification switches together',
-  ['aEtk', 'aHavaUy', 'aOzet', 'aRahatsiz'].every((i) => !!q('#' + i).offsetParent),
+  ['setEventNotify', 'setWeatherAlert', 'setSummary', 'setQuiet'].every((i) => !!q('#' + i).offsetParent),
 );
-q('#aHavaUy').click();
-q('#aRahatsiz').click();
+q('#setWeatherAlert').click();
+q('#setQuiet').click();
 esit('switches write the card keys', [R.setting('weatherAlert'), R.setting('doNotDisturb')], [false, false]);
-q('#aHavaUy').click();
-q('#aRahatsiz').click();
+q('#setWeatherAlert').click();
+q('#setQuiet').click();
 esit('and back', [R.setting('weatherAlert'), R.setting('doNotDisturb')], [true, true]);
-dogru('PIN and encryption under privacy', q('#aPin').closest('.ayBol').dataset.b === 'gizlilik');
-q('#ayarlar [data-kapat]').click();
+dogru('PIN and encryption under privacy', q('#setPin').closest('.ayBol').dataset.b === 'gizlilik');
+q('#settings [data-kapat]').click();
 await RT.bek(300);
 // hidden in the tray: the background pattern and the Spotify bars stop drawing
 R.S.settings.background = '';
 R.applySettings();
 R.hiddenChanged(true);
-esit('hidden: background paused', getComputedStyle(q('#arka i')).animationPlayState, 'paused');
+esit('hidden: background paused', getComputedStyle(q('#backdrop i')).animationPlayState, 'paused');
 R.hiddenChanged(false);
 // an update never runs after a failed save (the installer closes RYOCS)
 {
@@ -196,7 +196,7 @@ R.hiddenChanged(false);
   (window as any).fetch = f1;
   dogru(
     'failed save: no install',
-    !yol.includes('/api/update/install') && q('#aGunD').textContent.includes('kaydedilemedi'),
+    !yol.includes('/api/update/install') && q('#setUpdateStatus').textContent.includes('kaydedilemedi'),
   );
   R.set({ updating: false });
 }

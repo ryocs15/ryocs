@@ -14,7 +14,7 @@ export const appIcon = (u: AppEntry) =>
     : `<i style="--c:${letterColor(u.name)}">${esc((u.name[0] || '?').toLocaleUpperCase(LOC))}</i>`;
 export function drawApps() {
   const l = S.apps;
-  $('#uyglar').innerHTML = l.length
+  $('#apps').innerHTML = l.length
     ? l
         .map(
           (u, i) =>
@@ -35,7 +35,7 @@ export function drawApps() {
       .sort((a, b) => b[0].opens! - a[0].opens!)
       .slice(0, 6),
     max = mostUsed[0]?.[0].opens || 1;
-  $('#uygSon').innerHTML = l.length
+  $('#appRecent').innerHTML = l.length
     ? L('<div class="uygBol"><div><h3>Recently opened</h3>') +
       (recent.length
         ? recent
@@ -60,8 +60,8 @@ export function drawApps() {
 }
 // App search (visible when the card is large): filters icons and lists, Enter opens the first
 export function filterApps() {
-  const q = fold($('#uygAra').value.trim());
-  for (const b of document.querySelectorAll<HTMLElement>('#uyglar [data-u],#uygSon [data-u]'))
+  const q = fold($('#appSearch').value.trim());
+  for (const b of document.querySelectorAll<HTMLElement>('#apps [data-u],#appRecent [data-u]'))
     if (b.dataset.u !== '+') b.hidden = !!q && !fold(S.apps[+b.dataset.u!]?.name).includes(q);
 }
 export const timeAgo = (t: number) => {
@@ -77,9 +77,9 @@ export const timeAgo = (t: number) => {
 export async function openApp(i: number, asAdmin?: boolean) {
   const u = S.apps[i];
   if (!u) return;
-  $(`#uyglar [data-u="${i}"]`)?.classList.remove('acil');
+  $(`#apps [data-u="${i}"]`)?.classList.remove('acil');
   void document.body.offsetWidth;
-  $(`#uyglar [data-u="${i}"]`)?.classList.add('acil');
+  $(`#apps [data-u="${i}"]`)?.classList.add('acil');
   const r = await api('/api/apps/open', { path: u.path, admin: !!asAdmin });
   // a moved or uninstalled app: removing it is offered right in the message
   if (r.status === 'ok') toast(u.name + L(' opening…'));
@@ -160,13 +160,13 @@ export const appMenu = (x: number, y: number, i: number) => {
 // Add dialog: pick a desktop shortcut or find a file with Browse
 export async function addApps() {
   const d = openWindow(
-    `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="uygSec"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="uygGozat">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="uygTamam" disabled>Add</button></div></div>')}`,
+    `${L('<div class="ic"><div class="dh"><h1>Add an app or game</h1><button class="rb" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">Pick from your desktop shortcuts or find an app on your computer (.exe, .lnk, Steam shortcut).</p>\n    <div class="secList" id="appPick"><p class="m yuk">Reading desktop shortcuts…</p></div>\n    <div class="db"><button class="btn" id="appBrowse">Browse…</button><button class="btn" data-kapat>Cancel</button><button class="btn ana" id="appOk" disabled>Add</button></div></div>')}`,
     true,
   );
   const known = new Set(S.apps.map((u) => u.path.toLocaleLowerCase(LOC))),
     selected = new Map<string, { name: string; path: string }>();
   const updateOk = () => {
-    const b = d.querySelector<HTMLButtonElement>('#uygTamam')!;
+    const b = d.querySelector<HTMLButtonElement>('#appOk')!;
     b.disabled = !selected.size;
     b.textContent = selected.size > 1 ? selected.size + Ln(' apps to add', selected.size, ' app to add') : L('Add');
   };
@@ -178,7 +178,7 @@ export async function addApps() {
     save();
     toast(l.length > 1 ? l.length + Ln(' apps added', l.length, ' app added') : l[0].name + L(' added'));
   };
-  d.querySelector<HTMLElement>('#uygGozat')!.onclick = async () => {
+  d.querySelector<HTMLElement>('#appBrowse')!.onclick = async () => {
     const r = await api('/api/apps/browse', {});
     if (r.status !== 'ok' || !r.data) return;
     const path = r.data,
@@ -190,7 +190,7 @@ export async function addApps() {
     closeDialog(d);
     add([{ name, path }]);
   };
-  d.querySelector<HTMLElement>('#uygTamam')!.onclick = () => {
+  d.querySelector<HTMLElement>('#appOk')!.onclick = () => {
     const l = [...selected.values()];
     closeDialog(d);
     add(l);
@@ -198,7 +198,7 @@ export async function addApps() {
   const r = await api('/api/apps/desktop');
   if (!d.open) return;
   const l: { name: string; path: string }[] = r.status === 'ok' ? r.data : [],
-    box = d.querySelector<HTMLElement>('#uygSec')!;
+    box = d.querySelector<HTMLElement>('#appPick')!;
   if (!l.length) {
     box.innerHTML = L('<p class="m">No shortcuts found on the desktop. Use Browse to add one.</p>');
     return;
@@ -227,10 +227,10 @@ export async function addApps() {
 }
 // wiring, run once by main.ts at startup
 export function initApps() {
-  $('#uygAra').oninput = filterApps;
-  $('#uygAra').onkeydown = (e) => {
+  $('#appSearch').oninput = filterApps;
+  $('#appSearch').onkeydown = (e) => {
     if (e.key === 'Enter') {
-      const b = $('#uyglar [data-u]:not([hidden]):not([data-u="+"])');
+      const b = $('#apps [data-u]:not([hidden]):not([data-u="+"])');
       if (b) openApp(+b.dataset.u!);
     } else if (e.key === 'Escape' && (e.target as HTMLInputElement).value) {
       e.stopPropagation();
@@ -238,14 +238,14 @@ export function initApps() {
       filterApps();
     }
   };
-  $('#uyglar').onclick = $('#uygSon').onclick = (e) => {
+  $('#apps').onclick = $('#appRecent').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-u]');
     if (!b || !S) return;
     if (b.dataset.u === '+') addApps();
     else openApp(+b.dataset.u!);
   };
-  $('#uygEkle').onclick = () => S && addApps();
-  $('#uyglar').addEventListener('dragstart', (e) => {
+  $('#appAdd').onclick = () => S && addApps();
+  $('#apps').addEventListener('dragstart', (e) => {
     const b = (e.target as Element).closest?.('[data-u]') as HTMLElement | null | undefined;
     if (!b || b.dataset.u === '+') return e.preventDefault();
     draggedApp = +b.dataset.u!;
@@ -253,14 +253,14 @@ export function initApps() {
     e.dataTransfer!.setData('text/plain', '');
     b.classList.add('surukle');
   });
-  $('#uyglar').addEventListener('dragover', (e) => {
+  $('#apps').addEventListener('dragover', (e) => {
     const b = (e.target as Element).closest?.('[data-u]') as HTMLElement | null | undefined;
     if (draggedApp < 0 || !b || b.dataset.u === '+') return;
     e.preventDefault();
-    for (const x of $('#uyglar').querySelectorAll('.hedef')) x.classList.toggle('hedef', x === b);
+    for (const x of $('#apps').querySelectorAll('.hedef')) x.classList.toggle('hedef', x === b);
     b.classList.add('hedef');
   });
-  $('#uyglar').addEventListener('drop', (e) => {
+  $('#apps').addEventListener('drop', (e) => {
     const b = (e.target as Element).closest?.('[data-u]') as HTMLElement | null | undefined;
     if (draggedApp < 0 || !b || b.dataset.u === '+') return;
     e.preventDefault();
@@ -273,9 +273,9 @@ export function initApps() {
     draggedApp = -1;
     drawApps();
   });
-  $('#uyglar').addEventListener('dragend', () => {
+  $('#apps').addEventListener('dragend', () => {
     draggedApp = -1;
-    for (const x of $('#uyglar').querySelectorAll('.surukle,.hedef')) x.classList.remove('surukle', 'hedef');
+    for (const x of $('#apps').querySelectorAll('.surukle,.hedef')) x.classList.remove('surukle', 'hedef');
   });
   // Alt+1…9: the first nine apps (while RYOCS has the focus, not while typing or in a dialog)
   addEventListener('keydown', (e) => {

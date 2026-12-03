@@ -40,17 +40,17 @@ R.set({ clipVersion: 0 });
 await R.pollClipboard();
 esit(
   'rows with times',
-  [...q('#pano').querySelectorAll('.pn')].map((b) => b.textContent),
+  [...q('#clips').querySelectorAll('.pn')].map((b) => b.textContent),
   ['birinci2 dk önce', 'ikinciaz önce'],
 );
 // nothing changed: the request carries the version, the answer has no list, the card is not redrawn
 istek.length = 0;
-const once = q('#pano').innerHTML;
+const once = q('#clips').innerHTML;
 await R.pollClipboard();
-esit('same version: no list', [istek[0], q('#pano').innerHTML === once], [{ version: 6 }, true]);
+esit('same version: no list', [istek[0], q('#clips').innerHTML === once], [{ version: 6 }, true]);
 // pin from the menu: moves to the top with a pin
 const ac = (i: any) =>
-  q(`#pano [data-p="${i}"]`).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+  q(`#clips [data-p="${i}"]`).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
 ac(1);
 await bek(30);
@@ -58,7 +58,7 @@ sec('Sabitle').click();
 await bek(50);
 esit(
   'pinned on top',
-  [...q('#pano').querySelectorAll('.pn')].map((b) => [
+  [...q('#clips').querySelectorAll('.pn')].map((b) => [
     b.textContent.startsWith('📌 ikinci'),
     b.classList.contains('sabit'),
   ]),
@@ -78,7 +78,7 @@ sec('Sil').click();
 await bek(50);
 esit(
   'deleted',
-  [...q('#pano').querySelectorAll('.pn span')].map((s) => s.textContent),
+  [...q('#clips').querySelectorAll('.pn span')].map((s) => s.textContent),
   ['📌 ikinci'],
 );
 // "Clear" and closing the card keep the pinned ones (an undone close must not lose them)

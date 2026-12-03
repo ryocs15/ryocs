@@ -25,7 +25,7 @@ export const favHost = (u: string) => {
   },
   askedIcons = new Set();
 export function drawLinks() {
-  $('#linkler').innerHTML =
+  $('#links').innerHTML =
     S.links
       .map((l, i) => {
         const f = FAVICONS[favHost(l.url)]?.v;
@@ -33,7 +33,7 @@ export function drawLinks() {
       })
       .join('') +
     `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.plus)}</button>`;
-  markOverflow($('#linkler'));
+  markOverflow($('#links'));
   for (const l of S.links) {
     const h = favHost(l.url),
       o = FAVICONS[h];
@@ -125,11 +125,11 @@ export function smoothScroll(el: HTMLElement, horizontal: boolean, px: number) {
 }
 // wiring, run once by main.ts at startup
 export function initLinks() {
-  for (const s of ['#linkler', '#hKat']) {
+  for (const s of ['#links', '#newsTabs']) {
     overflowObserver.observe($(s)!);
     $(s)!.addEventListener('scroll', (e) => markOverflow(e.currentTarget as HTMLElement));
   }
-  for (const s of ['#linkler', '#nsek', '#hKat'])
+  for (const s of ['#links', '#noteTabs', '#newsTabs'])
     $(s)!.addEventListener(
       'wheel',
       (e) => {
@@ -168,7 +168,7 @@ export function initLinks() {
     },
     { passive: false },
   );
-  $('#linkler').onclick = (e) => {
+  $('#links').onclick = (e) => {
     const l = (e.target as HTMLElement).dataset.l;
     if (l === undefined || !S) return;
     if (l !== '+') return openLink(+l);
@@ -178,8 +178,8 @@ export function initLinks() {
       [
         L('Add task'),
         () => {
-          if (taskTab !== 'gorev') $('#sekme [data-v=gorev]')!.click();
-          $('#yeni').focus();
+          if (taskTab !== 'gorev') $('#taskTabs [data-v=gorev]')!.click();
+          $('#newTask').focus();
         },
       ],
       [
@@ -191,11 +191,11 @@ export function initLinks() {
           selectedDate!.setHours(0, 0, 0, 0);
           drawGrid();
           drawEventForm();
-          $('#etkAd')?.focus();
+          $('#eventName')?.focus();
         },
       ],
       [L('Add important date'), () => (googleConnected ? addSpecialDay() : toast(L('Connect Google Calendar first')))],
-      [L('New note'), () => $('#nsek [data-n="+"]')!.click()],
+      [L('New note'), () => $('#noteTabs [data-n="+"]')!.click()],
       null,
       [L('Add quick link…'), () => editLink(-1)],
     ]);

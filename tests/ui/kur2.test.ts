@@ -42,7 +42,7 @@ esit(
 // gold: daily change in TRY, clickable for an alert; the alert keeps its unit
 R.set({ rates: taze() });
 R.drawRates();
-const altin = [...document.querySelectorAll('#kur .kurS')].find((s) => s.textContent.startsWith('Altın'));
+const altin = [...document.querySelectorAll('#rates .kurS')].find((s) => s.textContent.startsWith('Altın'));
 dogru('gold change: ▲ 3,68%', altin.textContent.includes('▲ 3,68%'));
 esit('gold row opens the alert menu', altin.dataset.c, 'XAU');
 R.set({ askForm: async () => ['4100'] });
@@ -60,14 +60,14 @@ R.S.settings.converterOpen = false;
 R.set({ rates: taze() });
 R.drawRates();
 await bek(20);
-dogru('closed by default', q('#kurCev').hidden);
-q('#kurCevB').click();
+dogru('closed by default', q('#rateConvert').hidden);
+q('#rateConvertBtn').click();
 esit(
   'title button opens it, remembered',
-  [q('#kurCev').hidden, R.S.settings.converterOpen, q('#kurCevB').getAttribute('aria-pressed')],
+  [q('#rateConvert').hidden, R.S.settings.converterOpen, q('#rateConvertBtn').getAttribute('aria-pressed')],
   [false, true, 'true'],
 );
-const c = q('#kurCev');
+const c = q('#rateConvert');
 esit('converter built', c.querySelector('b')?.textContent, '= 4.000');
 c.querySelector('select').value = 'EUR';
 c.querySelector('select').dispatchEvent(new Event('change', { bubbles: true }));
@@ -84,14 +84,14 @@ esit(
   ['= 25', '1000', 'USD'],
 );
 R.drawRates();
-esit('redraw keeps the same input', c.querySelector('input') === q('#kurCev input'), true);
+esit('redraw keeps the same input', c.querySelector('input') === q('#rateConvert input'), true);
 // another home currency since yesterday: no gold change; a missing rate with an alert stays clickable
 R.set({ rates: taze() });
 R.rates.mDun.b = 'EUR';
 R.drawRates();
 dogru(
   'gold change hidden after a currency switch',
-  ![...document.querySelectorAll('#kur .kurS')]
+  ![...document.querySelectorAll('#rates .kurS')]
     .find((s) => s.textContent.startsWith('Altın'))
     .textContent.includes('%'),
 );
@@ -100,7 +100,7 @@ R.S.settings.rateAlarms = { PLN: { when: '>', v: 12, base: 'TRY' } };
 R.set({ rates: taze() });
 R.rates.k.PLN = { s: 0, a: 0, e: 0 };
 R.drawRates();
-esit('missing rate with an alert: still clickable', q('#kur [data-c="PLN"]')?.textContent.includes('—'), true);
+esit('missing rate with an alert: still clickable', q('#rates [data-c="PLN"]')?.textContent.includes('—'), true);
 R.S.settings.rateAlarms = {};
 R.drawRates();
-esit('missing rate without an alert: not clickable', q('#kur [data-c="PLN"]'), null);
+esit('missing rate without an alert: not clickable', q('#rates [data-c="PLN"]'), null);

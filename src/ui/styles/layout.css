@@ -70,10 +70,10 @@ main {
   :is([data-kart='haber'], [data-kart='pano'], [data-kart='mail'], [data-kart='gorevler'], [data-kart='notlar']) {
   max-height: 50vh;
 }
-:root[data-kart-yuk='content'] :is(#haberler, #pano, #mail) {
+:root[data-kart-yuk='content'] :is(#newsList, #clips, #mail) {
   contain: none;
 }
-:root[data-kart-yuk='content'] #not {
+:root[data-kart-yuk='content'] #note {
   min-height: 12em;
 }
 /* Extra info: shows in the empty space when a card grows. contain:size: does not raise the card's minimum size; fitExtra hides a block that does not fit */

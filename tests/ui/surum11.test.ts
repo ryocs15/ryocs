@@ -129,17 +129,17 @@ const { esit, dogru } = RT;
 await R.recoverData('Veri dosyası bu Windows hesabında açılamıyor');
 esit(
   'recovery screen',
-  [...document.querySelectorAll('#kurtar [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'yedek'),
+  [...document.querySelectorAll('#recover [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'yedek'),
   ['klasor', 'ice'],
 );
-R.closeDialog(R.$('#sor'));
+R.closeDialog(R.$('#ask'));
 await RT.bek(800);
 // Retry button on a failed card
 R.set({ rates: null });
 R.set({ ratesError: true });
 R.setCardOpen('kur', true);
 R.drawRates();
-dogru('retry on rates error', R.$('#kur button[onclick="refreshAll()"]'));
+dogru('retry on rates error', R.$('#rates button[onclick="refreshAll()"]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)
 {
   const el = [...document.querySelectorAll('main [data-kart] button')].find((b) => b.offsetParent && !b.disabled);
@@ -154,11 +154,11 @@ dogru('retry on rates error', R.$('#kur button[onclick="refreshAll()"]'));
 R.showSync({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD', password: false } });
 esit(
   'unencrypted copy is mentioned',
-  [R.$('#aEsPar').hidden, /şifresiz/.test(R.$('#aEsD').textContent)],
+  [R.$('#setSyncPassword').hidden, /şifresiz/.test(R.$('#setSyncStatus').textContent)],
   [false, true],
 );
 R.showSync({ status: 'ok', data: { status: 'password', on: true, folder: 'D:\\OD', password: false } });
-dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
+dogru('asks for the password', /parolayı gir/.test(R.$('#setSyncStatus').textContent));
 for (const [durum, metin] of [
   ['off', 'kapalı · D:\\OD'],
   ['updated', 'açık · D:\\OD'],
@@ -168,8 +168,8 @@ for (const [durum, metin] of [
   ['conflict', 'bekliyor'],
 ])
   (R.showSync({ status: 'ok', data: { status: durum, on: true, folder: 'D:\\OD', password: true } }),
-    dogru('OneDrive state: ' + durum, R.$('#aEsD').textContent.includes(metin)));
-dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
+    dogru('OneDrive state: ' + durum, R.$('#setSyncStatus').textContent.includes(metin)));
+dogru('conflict: solve button', !R.$('#setSyncSolve').hidden);
 // conflict: this computer's data is kept
 {
   const f = window.fetch;
@@ -182,10 +182,10 @@ dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
     });
   };
   R.askSyncConflict();
-  R.$('#sor [data-es="yerel"]').click();
+  R.$('#ask [data-es="yerel"]').click();
   await RT.bek(300);
   (window as any).fetch = f;
-  esit('conflict: keeps this one', [govde, R.$('#aEsCoz').hidden], [{ keep: 'local' }, true]);
+  esit('conflict: keeps this one', [govde, R.$('#setSyncSolve').hidden], [{ keep: 'local' }, true]);
 }
 // Weather, the last track and the name leave plain localStorage; only sunrise/sunset stays there for the splash screen
 {

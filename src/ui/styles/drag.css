@@ -40,7 +40,7 @@ html.tasiyor * {
   cursor: grabbing !important;
   user-select: none;
 }
-.uyg:not(.buyur) #uygSon {
+.uyg:not(.buyur) #appRecent {
   display: none;
 } /* short compared with the icons; recently opened shows while the card fills empty space */
 .uygSon {
@@ -96,7 +96,7 @@ html.tasiyor * {
   font-size: 11px;
   white-space: nowrap;
 }
-#uyglar {
+#apps {
   --appTile: 80px;
   --appIcon: 32px;
   flex: none;
@@ -109,12 +109,12 @@ html.tasiyor * {
   margin: -8px;
   align-content: start;
 }
-:root[data-uyg='small'] #uyglar {
+:root[data-uyg='small'] #apps {
   --appTile: 64px;
   --appIcon: 26px;
   gap: 10px;
 }
-:root[data-uyg='large'] #uyglar {
+:root[data-uyg='large'] #apps {
   --appTile: 98px;
   --appIcon: 42px;
   gap: 14px;
@@ -264,22 +264,22 @@ html.tasiyor * {
 .dial line {
   transform-origin: 50px 50px;
 }
-/* Clock styles (right-click): dial marks are drawn into #yuz */
+/* Clock styles (right-click): dial marks are drawn into #dialFace */
 .dial {
   position: relative;
   container-type: inline-size;
 }
-.dial:not(.w7) #yuz :is(line, path) {
+.dial:not(.w7) #dialFace :is(line, path) {
   stroke: var(--mu);
 }
-.dial:not(.w7) #yuz circle {
+.dial:not(.w7) #dialFace circle {
   fill: var(--mu);
 }
-#yuz text {
+#dialFace text {
   text-anchor: middle;
   dominant-baseline: central;
 }
-.dial:not(.w7) #yuz text {
+.dial:not(.w7) #dialFace text {
   fill: var(--tx);
   stroke: none;
   font:
@@ -287,15 +287,15 @@ html.tasiyor * {
     'Segoe UI',
     sans-serif;
 }
-#yuz.romen text {
+#dialFace.romen text {
   font-size: 6.6px;
   letter-spacing: -0.2px;
 }
-#yuz.kucuk text {
+#dialFace.kucuk text {
   font-size: 6.4px;
   fill: var(--mu);
 }
-#dijital {
+#digital {
   display: none;
   position: absolute;
   inset: 0;
@@ -307,7 +307,7 @@ html.tasiyor * {
     sans-serif;
   letter-spacing: 1px;
 }
-#dijital small {
+#digital small {
   display: block;
   font-size: 10cqw;
   color: var(--mu);
@@ -317,7 +317,7 @@ html.tasiyor * {
 .dial[data-m='digital'] svg {
   display: none;
 }
-.dial[data-m='digital'] #dijital {
+.dial[data-m='digital'] #digital {
   display: grid;
 }
 .dial.saniyesiz #sh {
@@ -412,7 +412,7 @@ html.tasiyor * {
 .date {
   text-align: right;
 }
-.saatalt #geriSay {
+.saatalt #countdown {
   cursor: pointer;
 }
 .saatalt {
@@ -424,7 +424,7 @@ html.tasiyor * {
   color: var(--mu);
   min-width: 0;
 }
-#saatSay {
+#clockTimers {
   flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
@@ -432,11 +432,11 @@ html.tasiyor * {
   font-size: 12px;
   color: var(--mu);
 }
-#saatSay:empty {
+#clockTimers:empty {
   display: none;
 }
-#saatSay b,
-#serbest b[data-sy] {
+#clockTimers b,
+#freeTimer b[data-sy] {
   font-weight: 500;
   color: var(--tx);
   font-variant-numeric: tabular-nums;
@@ -444,7 +444,7 @@ html.tasiyor * {
   border-radius: 6px;
   padding: 1px 4px;
 }
-:is(#saatSay, #serbest) b.durdu {
+:is(#clockTimers, #freeTimer) b.durdu {
   color: var(--mu);
   animation: pulse 1.6s ease-in-out infinite;
 }
@@ -459,17 +459,17 @@ html.tasiyor * {
   text-overflow: ellipsis;
   min-width: 0;
 }
-#gunes {
+#sunTimes {
   flex-shrink: 0;
   display: flex;
   gap: 9px;
 }
-#gunes span {
+#sunTimes span {
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
-#gunes svg {
+#sunTimes svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -478,7 +478,7 @@ html.tasiyor * {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#gunes span + span svg {
+#sunTimes span + span svg {
   stroke: var(--blue);
 }
 .saatalt b {
@@ -509,17 +509,17 @@ html.tasiyor * {
 .selam small:empty {
   display: none;
 }
-#siradaki {
+#nextEvent {
   max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 0 1 auto;
 }
-#yenile {
+#refresh {
   position: relative;
 }
-#yenile.cevrim::after {
+#refresh.cevrim::after {
   content: '';
   position: absolute;
   top: 3px;
@@ -535,11 +535,11 @@ html.tasiyor * {
   color: var(--mu);
   font-size: 13px;
 }
-#tarih,
-#gun {
+#dateText,
+#dayName {
   cursor: pointer;
 }
-#sAlarm {
+#clockAlarm {
   cursor: pointer;
   font-size: 12px;
 }

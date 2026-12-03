@@ -12,10 +12,10 @@ dogru(
 );
 R.openSettings();
 await bek(80);
-q('#aKartYuk [data-v="content"]').click();
+q('#setCardHeight [data-v="content"]').click();
 await bek(80);
 esit('saved', R.S.settings.cardHeight, 'content');
-dogru('switch shows it', q('#aKartYuk [data-v="content"]').getAttribute('aria-pressed') === 'true');
+dogru('switch shows it', q('#setCardHeight [data-v="content"]').getAttribute('aria-pressed') === 'true');
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit(
   'no open card grows',
@@ -51,7 +51,7 @@ dogru('kartMin kept', q('[data-kart=odak]').getBoundingClientRect().height >= 41
 delete R.S.settings.cardMinHeights;
 R.openSettings();
 await bek(80);
-q('#aKartYuk [data-v=""]').click();
+q('#setCardHeight [data-v=""]').click();
 await bek(80);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 esit('default again', [R.S.settings.cardHeight, R.K.dataset.kartYuk], [undefined, '']);

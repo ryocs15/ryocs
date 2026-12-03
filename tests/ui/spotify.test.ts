@@ -65,7 +65,7 @@ q('#sp .tr b').click();
 await bek(20);
 esit('title opens Spotify', istek[0], ['/api/open', { url: 'https://open.spotify.com/episode/e1' }]);
 // seek: click in the middle, then the arrow key
-const il = q('#spIlerle'),
+const il = q('#spSeek'),
   k = il.getBoundingClientRect();
 istek.length = 0;
 il.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: k.left + k.width / 2, clientY: k.top + 5 }));
@@ -77,7 +77,7 @@ await bek(700);
 istek.length = 0;
 R.set({ spPos: { p: 90000, d: 180000, t: Date.now(), on: false } });
 for (let i = 0; i < 5; i++)
-  q('#spIlerle').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  q('#spSeek').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 await bek(450);
 esit(
   'held arrow key: one request, +50 s',
@@ -138,7 +138,7 @@ q('#menu').hidePopover();
   await bek(700);
   esit(
     'refused seek: bar back',
-    [Math.round(parseFloat(q('#spBar').style.width)), q('#tost').textContent.startsWith('Komut reddedildi')],
+    [Math.round(parseFloat(q('#spBar').style.width)), q('#toast').textContent.startsWith('Komut reddedildi')],
     [10, true],
   );
   (window as any).fetch = f1;

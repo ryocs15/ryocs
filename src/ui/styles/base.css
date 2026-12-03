@@ -162,7 +162,7 @@ body {
     color 0.3s;
 }
 /* Custom title bar: window drag area + neumorphic (glass in glass look) window buttons */
-#baslik {
+#titlebar {
   position: relative;
   z-index: 60;
   display: flex;
@@ -175,15 +175,15 @@ body {
   font-size: 12px;
   letter-spacing: 0.5px;
 }
-#baslik svg.lg {
+#titlebar svg.lg {
   width: 16px;
   height: 16px;
 }
-#baslik .sp {
+#titlebar .sp {
   flex: 1;
   align-self: stretch;
 }
-#baslik .pd {
+#titlebar .pd {
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -196,7 +196,7 @@ body {
     background-color 0.15s,
     color 0.15s;
 }
-#baslik .pd svg {
+#titlebar .pd svg {
   width: 12px;
   height: 12px;
   fill: none;
@@ -204,15 +204,15 @@ body {
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-#baslik .pd:hover {
+#titlebar .pd:hover {
   transform: translateY(-1px);
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
-#baslik .pd:active {
+#titlebar .pd:active {
   box-shadow: var(--in);
   transform: none;
 }
-#baslik .pd.kap:hover {
+#titlebar .pd.kap:hover {
   background: var(--red);
   color: #fff;
 }
@@ -223,7 +223,7 @@ html.kenar * {
 html:not(.hazir) .frame {
   opacity: 0;
 } /* the panel must not show before the data loads; the splash screen shows meanwhile */
-#acilis {
+#splash {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -234,35 +234,35 @@ html:not(.hazir) .frame {
     opacity 0.5s ease,
     visibility 0.5s;
 }
-#acilis.bitti {
+#splash.bitti {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-#acilis .ic {
+#splash .ic {
   display: grid;
   justify-items: center;
   gap: 6px;
   text-align: center;
 }
-#acilis svg {
+#splash svg {
   width: 120px;
   height: 120px;
   margin-bottom: 10px;
   overflow: visible;
 }
-#acilis ellipse {
+#splash ellipse {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: stoneDrop 0.6s cubic-bezier(0.3, 1.5, 0.6, 1) both;
 }
-#acilis .t2 {
+#splash .t2 {
   animation-delay: 0.15s;
 }
-#acilis .t3 {
+#splash .t3 {
   animation-delay: 0.3s;
 }
-#acilis .t4 {
+#splash .t4 {
   animation-delay: 0.45s;
 }
 @keyframes stoneDrop {
@@ -275,7 +275,7 @@ html:not(.hazir) .frame {
     transform: none;
   }
 }
-#acilis b {
+#splash b {
   font:
     300 30px 'Segoe UI Variable Display',
     'Segoe UI',
@@ -284,14 +284,14 @@ html:not(.hazir) .frame {
   padding-left: 9px;
   animation: rise 0.6s 0.55s ease both;
 }
-#acilis span {
+#splash span {
   font:
     300 22px 'Segoe UI Variable Display',
     'Segoe UI',
     sans-serif;
   animation: rise 0.6s 0.75s ease both;
 }
-#acilis small {
+#splash small {
   color: var(--mu);
   font-size: 13px;
   animation: rise 0.6s 0.9s ease both;
@@ -517,12 +517,12 @@ textarea::placeholder {
 }
 /* Sliding selection: the selected segment's background slides from the previous selection (JS positions: --slideX --slideW --slideY --slideH) */
 .seg,
-#nsek {
+#noteTabs {
   position: relative;
   isolation: isolate;
 }
 .seg::before,
-#nsek::before {
+#noteTabs::before {
   content: '';
   position: absolute;
   left: 0;
@@ -547,17 +547,17 @@ textarea::placeholder {
 .seg.k::before {
   border-radius: 10px;
 }
-#nsek::before {
+#noteTabs::before {
   border-radius: 10px;
   background: none;
   box-shadow: var(--in);
 }
 .seg.kayan::before,
-#nsek.kayan::before {
+#noteTabs.kayan::before {
   opacity: 1;
-} /* the #nsek id selector beats the shared rule */
+} /* the #noteTabs id selector beats the shared rule */
 .seg.kayan.ilk::before,
-#nsek.kayan.ilk::before {
+#noteTabs.kayan.ilk::before {
   transition: none;
 }
 .kayan [aria-pressed='true'] {
@@ -599,13 +599,13 @@ nav .logo {
 nav .sp {
   flex: 1;
 }
-nav #ara {
+nav #search {
   flex: 0 1 280px;
   min-width: 150px;
   border-radius: 20px;
   padding: 10px 18px;
 }
-#linkler {
+#links {
   display: flex;
   gap: 10px;
   overflow-x: auto;
@@ -615,32 +615,32 @@ nav #ara {
   min-width: 0;
   flex: 0 1 auto;
 }
-#linkler::-webkit-scrollbar {
+#links::-webkit-scrollbar {
   display: none;
 }
-#linkler.tasar,
-#hKat.tasar {
+#links.tasar,
+#newsTabs.tasar {
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 } /* links or news tabs that do not fit show that they can be scrolled */
-#linkler .rb {
+#links .rb {
   width: 34px;
   height: 34px;
   font-size: 13px;
   font-weight: 400;
 }
-#linkler .rb img {
+#links .rb img {
   width: 18px;
   height: 18px;
   border-radius: 4px;
   object-fit: contain;
 }
-#linkler .rb img + span {
+#links .rb img + span {
   display: none;
 }
-#yenile.don svg,
-#hYenile.don svg {
+#refresh.don svg,
+#newsRefresh.don svg {
   animation: spin 0.8s linear infinite;
 }
-#ayar:hover svg {
+#settingsBtn:hover svg {
   transform: rotate(60deg);
 }

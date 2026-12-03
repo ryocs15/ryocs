@@ -47,8 +47,8 @@ for (let h = 0; h < 24 * 7; h++) {
 }
 w.air_quality = { european_aqi: 35, pm2_5: 12.4, grass_pollen: 22, birch_pollen: 3 };
 ciz(w);
-dogru('current icon: moon at night', !!q('#hava .now>svg.hi-ay'));
-const not = q('#hava .hvNot')?.textContent || '';
+dogru('current icon: moon at night', !!q('#weather .now>svg.hi-ay'));
+const not = q('#weather .hvNot')?.textContent || '';
 dogru('rain starts', /^Yağmur \S+ civarı başlıyor/.test(not));
 dogru('yesterday', not.endsWith('Dünden 4° daha soğuk'));
 // raining now: when it stops
@@ -57,7 +57,7 @@ w.hourly.precipitation_probability = w.hourly.precipitation_probability.map((v: 
   new Date(w.hourly.time[k]) < new Date(Date.now() + 2.5 * 36e5) ? 90 : 10,
 );
 ciz(w);
-dogru('rain stops', /^Yağış \S+ civarı diniyor/.test(q('#hava .hvNot').textContent));
+dogru('rain stops', /^Yağış \S+ civarı diniyor/.test(q('#weather .hvNot').textContent));
 {
   const pp = w.hourly.precipitation_probability,
     wc = w.hourly.weather_code,
@@ -66,19 +66,19 @@ dogru('rain stops', /^Yağış \S+ civarı diniyor/.test(q('#hava .hvNot').textC
   w.hourly.precipitation_probability = pp.map((v: any, k: any) => (k === i ? 70 : 0));
   w.hourly.weather_code = wc.map((v: any, k: any) => (k === i ? 61 : 1));
   ciz(w);
-  dogru('rain within this hour: soon', q('#hava .hvNot').textContent.startsWith('Yağmur yakında başlıyor'));
+  dogru('rain within this hour: soon', q('#weather .hvNot').textContent.startsWith('Yağmur yakında başlıyor'));
   w.hourly.precipitation_probability = pp;
   w.hourly.weather_code = wc;
   w.current.precipitation = 1.2;
 }
 w.yesterday = 12;
 ciz(w);
-dogru('same as yesterday', q('#hava .hvNot').textContent.endsWith('Dünle aynı'));
+dogru('same as yesterday', q('#weather .hvNot').textContent.endsWith('Dünle aynı'));
 delete w.yesterday;
 w.current.precipitation = 0;
 w.hourly.precipitation_probability = w.hourly.precipitation_probability.map(() => 0);
 ciz(w);
-esit('nothing to say: no line', q('#hava .hvNot'), null);
+esit('nothing to say: no line', q('#weather .hvNot'), null);
 // air quality and pollen (in the details block)
 const ek = R.weatherExtra(w);
 dogru(
@@ -90,14 +90,14 @@ dogru('no data: no block', !R.weatherExtra({ ...w, air_quality: null }).includes
 esit('index names', [R.aqiName(10), R.aqiName(55), R.aqiName(120)], ['İyi', 'Orta', 'Aşırı kötü']);
 // a day's hours: the 7-day row and the 3-day strip open it, the same day again closes it
 for (const x of document.querySelectorAll('dialog[open]')) x.close(); // the welcome dialog makes the page inert
-q('#hava').style.minHeight = '1100px';
+q('#weather').style.minHeight = '1100px';
 ciz(w);
 await bek(300);
-const satir = q('#hava .hv7 [data-g7="2"]');
+const satir = q('#weather .hv7 [data-g7="2"]');
 dogru('7-day row is a button', satir?.getAttribute('role') === 'button');
 satir.click();
 await bek(50);
-const gs = q('#hava .saatlik.gunSaat');
+const gs = q('#weather .saatlik.gunSaat');
 esit(
   'day hours',
   [!!gs, gs?.querySelector('small').textContent, gs?.querySelectorAll(':scope>div').length],
@@ -108,37 +108,37 @@ esit(
   [
     (document.activeElement as any)?.dataset.g7,
     (document.activeElement as any)?.closest('.hv7') != null,
-    q('#hava .hv7 [data-g7="2"]').getAttribute('aria-pressed'),
-    q('#hava .hv7 [data-g7="3"]').getAttribute('aria-pressed'),
+    q('#weather .hv7 [data-g7="2"]').getAttribute('aria-pressed'),
+    q('#weather .hv7 [data-g7="3"]').getAttribute('aria-pressed'),
   ],
   ['2', true, 'true', 'false'],
 );
 esit(
   'buttons: none pressed, row marked',
   [
-    [...q('#hava').querySelectorAll('[data-hg]')].map((b) => b.getAttribute('aria-pressed')),
-    q('#hava .hv7 [data-g7="2"]').classList.contains('sec'),
+    [...q('#weather').querySelectorAll('[data-hg]')].map((b) => b.getAttribute('aria-pressed')),
+    q('#weather .hv7 [data-g7="2"]').classList.contains('sec'),
   ],
   [['false', 'false'], true],
 );
-q('#hava .hv7 [data-g7="2"]').click();
+q('#weather .hv7 [data-g7="2"]').click();
 await bek(50);
-dogru('same day again: back', !q('#hava .gunSaat') && !!q('#hava .saatlik'));
-q('#hava .hv7 [data-g7="3"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+dogru('same day again: back', !q('#weather .gunSaat') && !!q('#weather .saatlik'));
+q('#weather .hv7 [data-g7="3"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 await bek(50);
-dogru('keyboard opens it', !!q('#hava .gunSaat'));
-q('#hava [data-hg="1"]').click();
+dogru('keyboard opens it', !!q('#weather .gunSaat'));
+q('#weather [data-hg="1"]').click();
 await bek(50);
-dogru('3 days: strip back', !!q('#hava .saatlik.gunluk') && !q('#hava .gunSaat'));
-q('#hava .saatlik.gunluk [data-g7="1"]').click();
+dogru('3 days: strip back', !!q('#weather .saatlik.gunluk') && !q('#weather .gunSaat'));
+q('#weather .saatlik.gunluk [data-g7="1"]').click();
 await bek(50);
-dogru('3-day strip opens a day', !!q('#hava .gunSaat'));
+dogru('3-day strip opens a day', !!q('#weather .gunSaat'));
 esit('strip gone: focus on "3 days"', (document.activeElement as any)?.dataset.hg, '1');
 R.set({ weatherDay: { k: 'baska', g: w.daily.time[1] } });
 ciz(w);
 R.set({ weatherDay: { k: 'baska', g: w.daily.time[1] } });
 R.drawWeather();
-dogru('another city: dropped', !q('#hava .gunSaat'));
+dogru('another city: dropped', !q('#weather .gunSaat'));
 // morning alert and evening note (the clock is moved for the test)
 const gh = Date.prototype.getHours,
   saatYap = (h: any) =>

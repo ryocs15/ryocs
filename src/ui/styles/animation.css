@@ -134,23 +134,23 @@
   }
 }
 /* weather icons: animate when hovering the card */
-#hava svg {
+#weather svg {
   transform-origin: 50% 50%;
   overflow: visible;
 }
-#hava:hover svg.hi-gunes {
+#weather:hover svg.hi-gunes {
   animation: spin 9s linear infinite;
 }
-#hava:hover :is(svg.hi-bulut, svg.hi-parcali, svg.hi-sis) {
+#weather:hover :is(svg.hi-bulut, svg.hi-parcali, svg.hi-sis) {
   animation: sway 3s ease-in-out infinite;
 }
-#hava:hover :is(svg.hi-yagmur, svg.hi-kar) path + path {
+#weather:hover :is(svg.hi-yagmur, svg.hi-kar) path + path {
   animation: drop 1.1s linear infinite;
 }
-#hava:hover svg.hi-kar path + path {
+#weather:hover svg.hi-kar path + path {
   animation-duration: 2.2s;
 }
-#hava:hover svg.hi-firtina path + path {
+#weather:hover svg.hi-firtina path + path {
   animation: lightning 1.6s steps(1) infinite;
 }
 @keyframes sway {

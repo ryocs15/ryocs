@@ -83,14 +83,14 @@ export async function choosePlace(text: string) {
     L('Choose'),
     L('There is more than one place with this name. Choose the right one.'),
     false,
-    $('#sor2'),
+    $('#ask2'),
   );
   return v ? l[+v[0]] : null;
 }
 // Country → province → district picker: the lists are in the app (GeoNames), the chosen place's coordinates come from the
 // weather service by its public id. Returns {name,region,lat,lon} | {error} | null (cancelled).
 export async function pickFromLists() {
-  if ($('#sor2').open) return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
+  if ($('#ask2').open) return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
   const countries = await api('/api/places');
   if (countries.status !== 'ok') return { error: String(countries.status) };
   const regionNames = (() => {
@@ -120,7 +120,7 @@ export async function pickFromLists() {
         .join('') +
       `<div class="db"><button class="btn" type="button" data-kapat>${L('Cancel')}</button><button class="btn ana">${L('Choose')}</button></div></form>`,
     false,
-    $('#sor2'),
+    $('#ask2'),
   );
   const [countrySel, provinceSel, districtSel] = ['u', 'i', 'c'].map((n) =>
       d.querySelector<HTMLSelectElement>(`[name=${n}]`)!,

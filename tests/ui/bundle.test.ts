@@ -21,7 +21,7 @@ const pub = main.k.indexOf('publish({'),
 dogru('publish runs before the first startup statement', pub > 0 && start > 0 && pub < start);
 dogru(
   'title bar translated before the frame exists',
-  opening.k.includes('translateStatic(document.getElementById("baslik"))') &&
+  opening.k.includes('translateStatic(document.getElementById("titlebar"))') &&
     opening.i < s.indexOf('<div class="frame">'),
 );
 esit('__REGION__ once', s.split('__REGION__').length - 1, 1);

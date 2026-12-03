@@ -163,10 +163,10 @@ export function drawTopbar() {
     sunText = d?.sunrise?.[0]
       ? `<span title="${L('Sunrise')}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3-3 3 3"/></svg>${formatTimeStr(d.sunrise[0].slice(11, 16))}</span><span title="${L('Sunset')}${placeText}"><svg viewBox="0 0 24 24"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 3.5v6M9 6.5l3 3 3-3"/></svg>${formatTimeStr(d.sunset![0].slice(11, 16))}</span>`
       : '';
-  const offline = !navigator.onLine || calendarWarned || !!document.querySelector('#hava .ag,#olay .ag');
+  const offline = !navigator.onLine || calendarWarned || !!document.querySelector('#weather .ag,#dayEvents .ag');
   if (lastUpdated) {
     const min = Math.floor((Date.now() - lastUpdated) / 6e4);
-    $('#yenile').title =
+    $('#refresh').title =
       (offline ? L('Offline: showing the last known data. ') : '') +
       L('Last updated: ') +
       (min < 1 ? L('just now') : Lf('{0} min ago', min)) +
@@ -182,19 +182,19 @@ export function drawTopbar() {
   ]);
   if (signature === topbarLast) return;
   topbarLast = signature;
-  const c = $('#siradaki');
+  const c = $('#nextEvent');
   c.hidden = !nextChip;
   c.textContent = nextChip || '';
   c.title = nextChip ? nextChip + L(' · click for details') : '';
   c.onclick = () => chipEvent && openEvent(chipEvent);
-  $('#gunOzet').textContent = summaryParts;
-  $('#geriSay').innerHTML = special;
-  $('#geriSay').tabIndex = special ? 0 : -1;
-  $('#geriSay').title = specialTitle && specialTitle + L(' · click for all countdowns');
-  $('#saat2').hidden = !tz;
-  $('#saat2').textContent = tz ? name + ' ' + timeInZone(tz, n) : '';
-  $('#gunes').innerHTML = sunText;
-  $('#yenile').classList.toggle('cevrim', offline);
+  $('#daySummary').textContent = summaryParts;
+  $('#countdown').innerHTML = special;
+  $('#countdown').tabIndex = special ? 0 : -1;
+  $('#countdown').title = specialTitle && specialTitle + L(' · click for all countdowns');
+  $('#clockTime2').hidden = !tz;
+  $('#clockTime2').textContent = tz ? name + ' ' + timeInZone(tz, n) : '';
+  $('#sunTimes').innerHTML = sunText;
+  $('#refresh').classList.toggle('cevrim', offline);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

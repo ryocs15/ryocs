@@ -18,8 +18,8 @@ const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b
 R.noteMenu(10, 10, 0);
 await bek(20);
 sec('İşaretlenenleri temizle').click();
-esit('cleared, shown in the editor', [R.S.noteList[0].text, q('#not').value], ['- [ ] kaldı', '- [ ] kaldı']);
-q('#tost button').click();
+esit('cleared, shown in the editor', [R.S.noteList[0].text, q('#note').value], ['- [ ] kaldı', '- [ ] kaldı']);
+q('#toast button').click();
 esit('undo', R.S.noteList[0].text, '- [x] bitti\n- [ ] kaldı');
 R.noteMenu(10, 10, 1);
 await bek(20);
@@ -33,8 +33,8 @@ esit(
 // typing: the list is redrawn only when the first line changes
 let n = 0;
 const ob = new MutationObserver(() => n++);
-ob.observe(q('#nliste'), { childList: true, subtree: true });
-const ta = q('#not');
+ob.observe(q('#noteList'), { childList: true, subtree: true });
+const ta = q('#note');
 ta.value = R.S.noteList[0].text + '\nyeni satır';
 ta.dispatchEvent(new Event('input'));
 await bek(20);
@@ -42,4 +42,4 @@ esit('later line typed: list not redrawn', n, 0);
 ta.value = 'Yeni başlık\n' + ta.value;
 ta.dispatchEvent(new Event('input'));
 await bek(20);
-dogru('first line typed: list updated', n > 0 && q('#nliste').textContent.includes('Yeni başlık'));
+dogru('first line typed: list updated', n > 0 && q('#noteList').textContent.includes('Yeni başlık'));

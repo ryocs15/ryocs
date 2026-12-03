@@ -10,14 +10,14 @@
   opacity: 0;
   transform: translateY(-4px) scale(0.98);
 }
-#tost {
+#toast {
   transition:
     opacity 0.2s,
     transform 0.2s,
     display 0.2s allow-discrete,
     overlay 0.2s allow-discrete;
 }
-#tost:not(:popover-open) {
+#toast:not(:popover-open) {
   opacity: 0;
   transform: translateY(10px);
 }
@@ -187,7 +187,7 @@
     'Segoe UI',
     sans-serif;
 }
-#hava > * {
+#weather > * {
   animation: fade 0.4s;
 }
 .saatlik {
@@ -243,7 +243,7 @@
 .hv7 > div:hover {
   background: var(--ln);
 }
-#hava h2 .seg.k button {
+#weather h2 .seg.k button {
   padding: 2px 8px;
   font-size: 11px;
 }
@@ -306,17 +306,17 @@
   margin-top: 10px;
   align-items: center;
 }
-.ekle #son {
+.ekle #taskDue {
   grid-column: 1/-1;
 }
 .rb.k {
   width: 36px;
   height: 36px;
 }
-#sonBtn.dolu {
+#taskDueBtn.dolu {
   box-shadow: var(--in);
 }
-#sonBtn.dolu svg {
+#taskDueBtn.dolu svg {
   fill: var(--accent);
 }
 
@@ -345,7 +345,7 @@
 .head h1::first-letter {
   text-transform: uppercase;
 } /* only the first letter: capitalize also raised the Spanish "de" (Noviembre De 2026) */
-.head #gor {
+.head #calView {
   margin-right: auto;
 }
 .head .btn {
@@ -498,7 +498,7 @@
 .grid .ev:hover .nk span {
   transform: scale(1.25);
 }
-#olay h2 {
+#dayEvents h2 {
   flex-wrap: wrap;
 }
 .bilgi {
@@ -557,7 +557,7 @@
   -webkit-box-orient: vertical;
   box-shadow: var(--up-s);
 } /* at most two lines */
-#olay {
+#dayEvents {
   flex: 1;
   overflow: auto;
   overflow-x: hidden;
@@ -568,48 +568,48 @@
 } /* contain: a long list and the 7-day calendar must not stretch the card, they scroll in the remaining space */
 /* scrolling lists: the focus ring (4px outside the item) must not be clipped at the edge. Content stays in place, the clip edge moves 5px out;
    a background line instead of a border so the top line keeps its old width */
-#olay,
+#dayEvents,
 #todos,
 .uygSon,
-#haberler {
+#newsList {
   padding-inline: 5px;
   margin-inline: -5px;
   padding-bottom: 5px;
 }
-#olay,
+#dayEvents,
 .uygSon {
   background: linear-gradient(var(--ln), var(--ln)) 5px 0 / calc(100% - 10px) 1px no-repeat;
 }
-#olay.yukleniyor {
+#dayEvents.yukleniyor {
   opacity: 0.45;
 }
-#olay .row[data-e] {
+#dayEvents .row[data-e] {
   cursor: pointer;
   border-radius: 10px;
   padding-inline: 6px;
   transition: background-color 0.2s;
 }
-#olay .row[data-e]:hover {
+#dayEvents .row[data-e]:hover {
   background: var(--ln);
 }
-#etk {
+#events {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 8px;
   padding: 4px;
-} /* in a narrow column the time and the button wrap to the next line; padding: keeps the focus ring (clipped at the #olay edge) inside */
-#etkAd {
+} /* in a narrow column the time and the button wrap to the next line; padding: keeps the focus ring (clipped at the #dayEvents edge) inside */
+#eventName {
   flex: 1 1 150px;
   min-width: 0;
 }
-#etkSaat {
+#eventTime {
   flex: 0 0 118px;
 }
-#etk .btn {
+#events .btn {
   flex: 0 0 auto;
 }
-#aStil {
+#setStyles {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -634,14 +634,14 @@
 .palet {
   gap: 6px;
 }
-#aVurgu {
+#setAccent {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 7px;
   max-width: 240px;
 }
-#aVurgu .renkB {
+#setAccent .renkB {
   width: 22px;
   height: 22px;
 }
@@ -703,20 +703,20 @@
   border: 0;
   margin-top: 6px;
 }
-#etk p {
+#events p {
   flex-basis: 100%;
   margin: 0;
 }
-#etk .row {
+#events .row {
   flex-basis: 100%;
   cursor: pointer;
   border-radius: 10px;
   padding-inline: 6px;
 }
-#etk .row:hover {
+#events .row:hover {
   background: var(--ln);
 }
-#ses {
+#volume {
   width: 96px;
   accent-color: var(--accent);
   margin: 0;
@@ -792,7 +792,7 @@
   gap: 8px;
   margin-top: -2px;
 }
-#spZaman {
+#spTime {
   display: block;
   color: var(--mu);
   font-size: 11px;
@@ -834,7 +834,7 @@
   fill: var(--accent);
   stroke: var(--accent);
 }
-#serbest {
+#freeTimer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -844,7 +844,7 @@
   min-height: 28px;
   color: var(--mu);
 }
-#serbest b {
+#freeTimer b {
   color: var(--tx);
   font-variant-numeric: tabular-nums;
 }
@@ -941,7 +941,7 @@
   padding: 8px 12px;
   font-size: 13px;
 }
-#ayarlar .araGizli,
+#settings .araGizli,
 .ayBol.ayBulundu > :is(h3, p) {
   display: none;
 }
@@ -968,7 +968,7 @@
     box-shadow 0.2s,
     color 0.2s;
 }
-#ilerleme {
+#ringProgress {
   transition:
     stroke-dashoffset 1s linear,
     stroke 0.3s;
@@ -994,7 +994,7 @@
 .spark i:last-child {
   background: var(--orange);
 }
-#nsek {
+#noteTabs {
   display: flex;
   gap: 6px;
   overflow-x: auto;
@@ -1003,7 +1003,7 @@
   padding: 4px;
   margin: -4px;
 }
-#nsek::-webkit-scrollbar {
+#noteTabs::-webkit-scrollbar {
   display: none;
 }
 .sek {
@@ -1024,7 +1024,7 @@
   fill: currentColor;
   vertical-align: -1px;
 }
-#linkler .rb svg {
+#links .rb svg {
   width: 14px;
   height: 14px;
 }

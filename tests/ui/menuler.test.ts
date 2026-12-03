@@ -221,7 +221,7 @@ sonKart('screen', o, 'ekran');
 R.S.settings.programLimits = es;
 R.S.settings.programNames = ea;
 // plus menu
-document.querySelector('#linkler [data-l="+"]')?.click();
+document.querySelector('#links [data-l="+"]')?.click();
 o = R.lastMenu();
 hep('plus menu', o, ['Add task', 'Add event', 'Add important date', 'New note', 'Add quick link…']);
 esit('plus menu: Add header', bas(o), [L('Add')]);

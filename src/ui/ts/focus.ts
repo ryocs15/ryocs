@@ -105,16 +105,16 @@ export function drawFocus() {
       localStorage[STORAGE.focusRound] = roundJson;
     } catch {}
   } // written only when it changes (not every second while paused)
-  $('#sure').textContent = pad2((focusRound.kalan / 60) | 0) + ':' + pad2(focusRound.kalan % 60);
-  $('#ilerleme').style.strokeDashoffset = (289 *
+  $('#focusTime').textContent = pad2((focusRound.kalan / 60) | 0) + ':' + pad2(focusRound.kalan % 60);
+  $('#ringProgress').style.strokeDashoffset = (289 *
     (1 - Math.min(1, focusRound.kalan / roundSeconds()))) as unknown as string;
-  $('#ilerleme').style.stroke = focusRound.mod === 'calisma' ? 'var(--accent)' : '#e9a25b';
-  $('#mod').textContent = modeName(focusRound.mod, focusRound.uzun);
+  $('#ringProgress').style.stroke = focusRound.mod === 'calisma' ? 'var(--accent)' : '#e9a25b';
+  $('#focusMode').textContent = modeName(focusRound.mod, focusRound.uzun);
   $('.halka')!.title =
     modeName(focusRound.mod, focusRound.uzun) + ' · ' + roundSeconds() / 60 + L(' min · right-click: skip, +5 min');
   drawFocusNote();
   const label = focusRound.bitis ? L('Pause') : focusRound.kalan < roundSeconds() ? L('Resume') : L('Start'),
-    mainButton = $('#obas');
+    mainButton = $('#focusStart');
   if (mainButton.title !== label) {
     mainButton.title = label;
     mainButton.setAttribute('aria-label', label);
@@ -129,11 +129,11 @@ export function drawFocusStats() {
       return [d, S.focusDays[dayStr(d)] || 0];
     }),
     max = Math.max(4, ...g.map((x) => x[1]));
-  $('#odakIst').innerHTML =
+  $('#focusStats').innerHTML =
     `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + n).join(', ')}">${g.map(([d, n]) => `<i style="height:${Math.max(2, (n / max) * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: 'long' })}: ${n}${Ln(' rounds', n, ' round')}"></i>`).join('')}</span>${g[6][1]}${Ln(' rounds', g[6][1], ' round')}`;
-  $('#odakIst').title = `${L('Today ')}${g[6][1]}${Ln(' focus rounds', g[6][1], ' focus round')}`;
+  $('#focusStats').title = `${L('Today ')}${g[6][1]}${Ln(' focus rounds', g[6][1], ' focus round')}`;
   if ((drawFocusStats as FocusStatsEx).last !== undefined && (drawFocusStats as FocusStatsEx).last! < g[6][1])
-    popNumber($('#odakIst'));
+    popNumber($('#focusStats'));
   (drawFocusStats as FocusStatsEx).last = g[6][1];
   // extra (on a tall card): today, streak, daily goal, the large 7-day chart
   const todayRounds = g[6][1],
@@ -144,7 +144,7 @@ export function drawFocusStats() {
     else if (k) break;
   }
   setHtml(
-    '#odakEk',
+    '#focusExtra',
     `${L('<div><div class="ekSat" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayRounds * focusMinutes('calisma')}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
       `<div class="cizgi"><i style="width:${Math.min(100, (todayRounds / goal) * 100)}${L('%"></i></div><div class="ekSat"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? ' ✓' : ''}</span></div></div>` +
       `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.focusDays, L('rounds'))}</div>` +
@@ -209,7 +209,7 @@ export function drawFreeTimer() {
     cancelText = L('Cancel timer'),
     pauseText = paused ? L('Resume@timer') : L('Pause');
   setHtml(
-    '#serbest',
+    '#freeTimer',
     timer
       ? `<span>${esc(timer.ad)} · <b class="${paused ? 'durdu' : ''}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>`
       : `<button class="btn k" data-sy="yeni" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(ICONS.plus)}${L('Timer</button>')}`,
@@ -276,7 +276,7 @@ export function drawClockTimers() {
   const p = (name: string, cls: string, timeText: string, stopped: boolean, dataName: string) =>
     `<span class="ssOge ${cls}"><b class="${stopped ? 'durdu' : ''}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L('Resume@timer') : L('Pause')}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
   setHtml(
-    '#saatSay',
+    '#clockTimers',
     (timer ? p('⏳ ' + esc(timer.ad) + ' · ', 'sy', setTimerLength(timerLeft()), timer.dur! > 0, 'sy') : '') +
       (stopwatch ? p('⏱ ', 'kr', setTimerLength(seconds), !stopwatch.bas, 'kr') : ''),
   );
@@ -302,13 +302,13 @@ export function focusMenu(x: number, y: number) {
       },
     ],
     focusRound.bitis || focusRound.kalan !== roundSeconds() || focusRound.mod !== 'calisma'
-      ? [L('Reset'), () => $('#osif').click()]
+      ? [L('Reset'), () => $('#focusReset').click()]
       : 0,
   ]);
 }
 // "What are you working on?": stays until changed (several rounds on the same thing are common)
 export function drawFocusNote() {
-  const b = $('#odakNe'),
+  const b = $('#focusWhat'),
     t = setting('focusTask') || '',
     y = t || L('+ What are you working on?');
   if (b.textContent !== y) {
@@ -327,11 +327,11 @@ export function initFocus() {
       focusRestored = true;
     }
   } catch {}
-  $('#obas').onclick = () => {
+  $('#focusStart').onclick = () => {
     focusRound.bitis = focusRound.bitis ? 0 : Date.now() + focusRound.kalan * 1000;
     drawFocus();
   };
-  $('#saatSay').onclick = (e) => {
+  $('#clockTimers').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-ss]');
     if (!b) return;
     (
@@ -347,14 +347,14 @@ export function initFocus() {
       }) as Record<string, () => void>
     )[b.dataset.ss as string]?.();
   };
-  $('#saatSay').onkeydown = (e) => {
+  $('#clockTimers').onkeydown = (e) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).dataset.ss) (e.target as HTMLElement).click();
   };
-  $('#geriSay').onclick = () => S && countdownWindow();
-  $('#geriSay').onkeydown = (e) => {
+  $('#countdown').onclick = () => S && countdownWindow();
+  $('#countdown').onkeydown = (e) => {
     if (e.key === 'Enter' && S) countdownWindow();
   };
-  $('#serbest').onclick = (e) => {
+  $('#freeTimer').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-sy]');
     if (!b) return;
     if (b.dataset.sy === 'x') {
@@ -365,14 +365,14 @@ export function initFocus() {
     if (b.dataset.sy === 'd') return pauseTimer();
     startTimer();
   };
-  $('#serbest').onkeydown = (e) => {
+  $('#freeTimer').onkeydown = (e) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).dataset.sy === 'd') pauseTimer();
   };
-  $('#osif').onclick = () => {
+  $('#focusReset').onclick = () => {
     focusRound = { mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 };
     drawFocus();
   };
-  $('#odakNe').onclick = async () => {
+  $('#focusWhat').onclick = async () => {
     if (!S) return;
     const v = await askForm(
       L('What you are working on@prompt'),

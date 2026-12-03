@@ -130,7 +130,7 @@ export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle 
     c = calendarCache.get(rangeKey(a.start, a.end));
   if (c) drawCalendar(c.r, a.start, a.end);
   setTopbarLast('');
-  if ($('#ayarlar').open) drawStyleSettings();
+  if ($('#settings').open) drawStyleSettings();
 }
 export async function editEventStyle(e: CalEvent) {
   const kindStyle = setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'] || {};
@@ -144,7 +144,7 @@ export async function editEventStyle(e: CalEvent) {
   if (i >= 0) eventDetails(i);
 }
 export function drawStyleSettings() {
-  $('#aStil').innerHTML = Object.entries(KIND_NAMES)
+  $('#setStyles').innerHTML = Object.entries(KIND_NAMES)
     .map(([t, name]) => {
       const s = setting('eventStyles')?.byKind?.[t] || {},
         icon = s.icon !== undefined ? s.icon : KIND_ICONS[t] || '';
@@ -154,7 +154,7 @@ export function drawStyleSettings() {
 }
 // wiring, run once by main.ts at startup
 export function initEventstyles() {
-  $('#aStil').onclick = async (e) => {
+  $('#setStyles').onclick = async (e) => {
     const t = (e.target as Element).closest<HTMLElement>('[data-t]')?.dataset.t;
     if (!t) return;
     const v = await pickStyle(KIND_NAMES[t], setting('eventStyles')?.byKind?.[t] || {}, {

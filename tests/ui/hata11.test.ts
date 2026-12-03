@@ -8,12 +8,12 @@ R.set({
 R.drawCalendarExtra();
 esit(
   'only the day with an event',
-  [...document.querySelectorAll('#takvimEk .yedi>div')].map((d) => d.textContent),
+  [...document.querySelectorAll('#calendarExtra .yedi>div')].map((d) => d.textContent),
   ['BugünToplantı'],
 );
 R.set({ upcoming: [{ start: { date: '2000-01-01' }, end: { date: '2000-01-02' }, summary: 'Eski' }] });
 R.drawCalendarExtra();
-esit('empty week: no block', document.querySelector('#takvimEk')?.innerHTML, '');
+esit('empty week: no block', document.querySelector('#calendarExtra')?.innerHTML, '');
 // Quick links show the site icon when one is known, otherwise the letter
 R.S.links = [
   { name: 'GitHub', url: 'https://github.com/x' },
@@ -23,7 +23,7 @@ R.set({ FAVICONS: { 'github.com': { v: 'data:image/png;base64,iVBORw0KGgo=', t: 
 R.drawLinks();
 esit(
   'icon and letter',
-  [...document.querySelectorAll('#linkler [data-l]:not([data-l="+"])')].map((b) => [
+  [...document.querySelectorAll('#links [data-l]:not([data-l="+"])')].map((b) => [
     !!b.querySelector('img'),
     b.querySelector('span').textContent,
   ]),

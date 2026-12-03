@@ -21,7 +21,7 @@ R.drawApps();
 const adlar = () => R.S.apps.map((u: any) => u.name);
 // drag "Üç" onto "Bir": it goes first
 const dt = new DataTransfer(),
-  b = (i: any) => q(`#uyglar [data-u="${i}"]`);
+  b = (i: any) => q(`#apps [data-u="${i}"]`);
 b(2).dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
 b(0).dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
 b(0).dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
@@ -32,11 +32,11 @@ dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit2', key: '2', altKey: t
 await bek(30);
 esit('Alt+2', istek.at(-1), { path: 'C:\\a\\bir.exe', admin: false });
 istek.length = 0;
-q('#ara').focus();
-q('#ara').dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', key: '1', altKey: true, bubbles: true }));
+q('#search').focus();
+q('#search').dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', key: '1', altKey: true, bubbles: true }));
 await bek(30);
 esit('in a text field: nothing', istek.length, 0);
-q('#ara').blur();
+q('#search').blur();
 // administrator: only for .exe
 R.appMenu(10, 10, 0);
 await bek(20);
@@ -54,9 +54,9 @@ cevap = { status: 'Dosya bulunamadı' };
 await R.openApp(1);
 dogru(
   'message with remove',
-  q('#tost').textContent.startsWith('Bir açılamadı') && q('#tost button')?.textContent === 'Kaldır',
+  q('#toast').textContent.startsWith('Bir açılamadı') && q('#toast button')?.textContent === 'Kaldır',
 );
-q('#tost button').click();
+q('#toast button').click();
 esit('removed', adlar(), ['Üç', 'İki']);
 // the picker lists the desktop shortcuts and saves a picked one with its icon
 {
@@ -71,14 +71,14 @@ esit('removed', adlar(), ['Üç', 'İki']);
   R.S.apps = [];
   R.addApps();
   await bek(80);
-  const l = [...q('#uygSec').querySelectorAll('[data-k]')];
+  const l = [...q('#appPick').querySelectorAll('[data-k]')];
   esit(
     'picker: names and icons',
     [l.map((x) => x.textContent), yollar, l[1].querySelector('img')?.getAttribute('src')],
     [['GIMP 3.2.4', 'Tetris® Effect Connected'], ['C:/g.lnk', 'C:/t.url'], ikon],
   );
   l[1].click();
-  q('#uygTamam').click();
+  q('#appOk').click();
   await bek(80);
   esit('picked: saved', R.S.apps, [{ name: 'Tetris® Effect Connected', path: 'C:/t.url', icon: ikon }]);
   (window as any).fetch = f1;

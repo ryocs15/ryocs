@@ -21,7 +21,7 @@ R.S.settings.hiddenSources = [];
 R.S.settings.hiddenWords = '';
 R.drawNews();
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
-q('#haberler [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+q('#newsList [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
 esit(
   'story menu',
@@ -53,9 +53,9 @@ q('#menu').hidePopover();
 }
 R.savedNewsWindow();
 await bek(30);
-q('#sor [data-ka="0"]').click();
+q('#ask [data-ka="0"]').click();
 esit('opened from the saved list', acilan, ['https://ornek.com/1']);
-q('#sor [data-ks="0"]').click();
+q('#ask [data-ks="0"]').click();
 await bek(30);
 esit('removed from the saved list', R.S.savedNews, []);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
@@ -64,7 +64,7 @@ R.set({ readNews: [] });
 R.markAllRead();
 esit(
   'all read',
-  [...q('#haberler').querySelectorAll('.hb')].map((b) => b.classList.contains('okundu')),
+  [...q('#newsList').querySelectorAll('.hb')].map((b) => b.classList.contains('okundu')),
   [true, true],
 );
 // filters hide everything: the message says so
@@ -72,7 +72,7 @@ R.S.settings.hiddenWords = 'haber';
 R.drawNews();
 esit(
   'all filtered: explained',
-  q('#haberler').textContent,
+  q('#newsList').textContent,
   '2 haberin hepsi gizlenen kaynaklara ya da kelimelere takıldı.',
 );
 R.S.settings.hiddenWords = '';

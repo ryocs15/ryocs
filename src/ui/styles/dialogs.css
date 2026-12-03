@@ -19,22 +19,22 @@ dialog::backdrop {
 dialog.kapan {
   animation: popOut 0.15s forwards;
 }
-#kilit {
+#lock {
   width: min(340px, calc(100vw - 48px));
   text-align: center;
 }
-#kilit::backdrop,
-:root[data-skin='cam'] #kilit::backdrop {
+#lock::backdrop,
+:root[data-skin='cam'] #lock::backdrop {
   background: var(--bg);
   backdrop-filter: none;
 }
-#kilit .avatar {
+#lock .avatar {
   width: 72px;
   height: 72px;
   font-size: 28px;
   margin: 0 auto 10px;
 }
-#kilit .in {
+#lock .in {
   width: 100%;
   text-align: center;
   letter-spacing: 6px;
@@ -80,7 +80,7 @@ dialog.kapan::backdrop {
   max-height: calc(100vh - 48px);
 }
 /* Settings: categories on the left, only the selected category on the right (to avoid clutter) */
-#ayarlar {
+#settings {
   width: min(840px, calc(100vw - 48px));
 }
 .ayKap {
@@ -390,18 +390,18 @@ kbd {
   border-radius: 6px;
   box-shadow: var(--up-s);
 }
-#sor,
-#sor2 {
+#ask,
+#ask2 {
   width: min(420px, calc(100vw - 48px));
 }
-:is(#sor, #sor2) label {
+:is(#ask, #ask2) label {
   display: grid;
   gap: 6px;
   margin-top: 14px;
   color: var(--mu);
   font-size: 13px;
 }
-:is(#sor, #sor2) .in {
+:is(#ask, #ask2) .in {
   color: var(--tx);
   font-size: 14px;
 }
@@ -424,7 +424,7 @@ kbd {
   gap: 10px;
   margin-top: 22px;
 }
-#sor.genis {
+#ask.genis {
   width: min(580px, calc(100vw - 48px));
 }
 .btn.k {
@@ -477,7 +477,7 @@ kbd {
   border-radius: 8px;
   box-shadow: var(--in);
 }
-#kJson {
+#credJson {
   margin-top: 14px;
 }
 .hata {
@@ -587,7 +587,7 @@ kbd {
   border-top: 1px solid var(--ln);
   margin: 4px 8px;
 }
-#tost {
+#toast {
   inset: auto auto 30px 50%;
   translate: -50% 0;
   margin: 0;
@@ -601,11 +601,11 @@ kbd {
   gap: 14px;
   max-width: calc(100vw - 48px);
 }
-#tost:popover-open {
+#toast:popover-open {
   display: flex;
   animation: toastIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-#tost button {
+#toast button {
   background: none;
   color: inherit;
   text-decoration: underline;

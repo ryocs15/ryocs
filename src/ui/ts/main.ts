@@ -55,7 +55,7 @@ publish({
 });
 // Translate the page's static text once; the title bar was done before it was painted (splash.ts). Dynamic text uses L().
 if (LANG !== 'en')
-  for (const e of document.body.children) if (!e.matches('#baslik, #acilis, script')) translateStatic(e);
+  for (const e of document.body.children) if (!e.matches('#titlebar, #splash, script')) translateStatic(e);
 // the window is shown at once (on hidden start Rust does not show it): the user sees the splash screen in the first frame
 sendTitleColor();
 window.ipc?.postMessage('ready');

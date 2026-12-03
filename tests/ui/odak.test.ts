@@ -36,7 +36,7 @@ R.set({ focusRound: { mod: 'calisma', kalan: 0, bitis: Date.now() - 1000 } });
 R.drawFocus();
 esit(
   '4th round: long break',
-  [R.S.focusDays[bugun], R.focusRound.mod, R.focusRound.uzun, R.focusRound.kalan, q('#mod').textContent],
+  [R.S.focusDays[bugun], R.focusRound.mod, R.focusRound.uzun, R.focusRound.kalan, q('#focusMode').textContent],
   [4, 'mola', 1, 900, 'Uzun mola'],
 );
 dogru('notification names it', bild[0]?.text.includes('Uzun mola: 15 dakika'));
@@ -91,7 +91,7 @@ q('#menu').hidePopover();
 // a 0 in a number setting stays 0 (long break off)
 R.cardSettings('odak');
 await bek(300);
-const inp = q('#sor [data-a="longBreak"]');
+const inp = q('#ask [data-a="longBreak"]');
 inp.value = '0';
 inp.dispatchEvent(new Event('change', { bubbles: true }));
 await bek(100);
@@ -113,7 +113,7 @@ q('#menu').hidePopover();
 R.set({ focusRound: { mod: 'mola', uzun: 1, kalan: 900, bitis: 0 } });
 R.S.settings.longBreak = 20;
 R.AFTER_CHANGE.longBreak();
-esit('waiting long break: new length', [R.focusRound.kalan, q('#sure').textContent], [1200, '20:00']);
+esit('waiting long break: new length', [R.focusRound.kalan, q('#focusTime').textContent], [1200, '20:00']);
 R.S.settings.longBreak = 0;
 R.AFTER_CHANGE.longBreak();
 esit('0: normal break', [R.focusRound.uzun, R.focusRound.kalan], [undefined, R.focusSeconds('mola')]);

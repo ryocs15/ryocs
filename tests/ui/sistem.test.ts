@@ -21,7 +21,7 @@ cevap = {
 R.set({ cpuHistory: [] });
 R.set({ cpuLastTime: 0 });
 await R.drawSystem();
-const satir = () => [...q('#sistem').querySelectorAll('.sisS')].map((s) => s.textContent);
+const satir = () => [...q('#system').querySelectorAll('.sisS')].map((s) => s.textContent);
 esit('rows', satir(), [
   'İşlemci%12',
   'Bellek10 / 16 GB',
@@ -31,23 +31,23 @@ esit('rows', satir(), [
 ]);
 esit(
   'full disk in the warning colour',
-  [...q('#sistem').querySelectorAll('.cizgi')].map((c) => c.classList.contains('dolu')),
+  [...q('#system').querySelectorAll('.cizgi')].map((c) => c.classList.contains('dolu')),
   [false, false, true, false, false],
 );
-esit('uptime', q('#sistem .sisAcik').textContent, 'Açık kalma süresi: 3 gün 5 sa');
-dogru('one reading: no line yet', !q('#sistem .sisEgri'));
+esit('uptime', q('#system .sisAcik').textContent, 'Açık kalma süresi: 3 gün 5 sa');
+dogru('one reading: no line yet', !q('#system .sisEgri'));
 cevap = { ...cevap, cpu: 40 };
 await R.drawSystem();
 esit(
   'two readings: a line with two points',
-  q('#sistem .sisEgri polyline')?.getAttribute('points').split(' ').length,
+  q('#system .sisEgri polyline')?.getAttribute('points').split(' ').length,
   2,
 );
 // a pause (window hidden) clears the line
 R.set({ cpuLastTime: Date.now() - 6e4 });
 cevap = { ...cevap, cpu: 5 };
 await R.drawSystem();
-dogru('after a pause: the line starts again', !q('#sistem .sisEgri'));
+dogru('after a pause: the line starts again', !q('#system .sisEgri'));
 // charging: no time left; an older answer with one disk still works
 cevap = {
   cpu: null,

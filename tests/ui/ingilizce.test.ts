@@ -72,7 +72,7 @@ for (const b of document.querySelectorAll('.ayNav button')) {
   tara('settings: ' + b.textContent);
 }
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-const ara = q('#ara');
+const ara = q('#search');
 ara.focus();
 for (const v of ['a', 'zzqx']) {
   ara.value = v;

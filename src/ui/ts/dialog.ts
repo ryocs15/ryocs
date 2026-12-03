@@ -12,7 +12,7 @@ export const openDialog = (d: HTMLDialogElement) => {
   }
 };
 export function closeDialog(d: DialogEl, v = '') {
-  if (!d.open || d.classList.contains('kapan') || d.id === 'kilit') return;
+  if (!d.open || d.classList.contains('kapan') || d.id === 'lock') return;
   // the browser's 'close' event waits for the next frame; the result is reported directly from here
   d.classList.add('kapan');
   setTimeout(() => {
@@ -21,7 +21,7 @@ export function closeDialog(d: DialogEl, v = '') {
     d.onDone?.(v);
   }, animMs(150));
 }
-export function openWindow(html: string, wide?: boolean, d: DialogEl = $('#sor')) {
+export function openWindow(html: string, wide?: boolean, d: DialogEl = $('#ask')) {
   d.onDone = null;
   clearInterval(d.pollTimer);
   d.classList.toggle('genis', !!wide);

@@ -209,7 +209,7 @@ export function drawRates() {
     V = ratesUsable(rates) ? rates : null;
   if (!V)
     return setHtml(
-      '#kur',
+      '#rates',
       ratesError === 'ag'
         ? offlineHtml()
         : ratesError
@@ -219,8 +219,8 @@ export function drawRates() {
   const fromTcmb = !V.ecb,
     k = V.k;
   if (!fromTcmb && !(k[B] > 0)) {
-    $('#kurAlt').textContent = '';
-    return setHtml('#kur', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
+    $('#ratesFoot').textContent = '';
+    return setHtml('#rates', `<p class="m">${L('Home currency not found: ')}${esc(B)}</p>`);
   }
   const rateKind = fromTcmb ? setting('rateType') || '' : '',
     perGram = (setting('goldUnit') || DEFAULT_GOLD_UNIT) === 'gram',
@@ -291,7 +291,7 @@ export function drawRates() {
   h += metalRow(V.ons, V.mDun?.ons, METALS.XAU, 'XAU');
   if (setting('silverRow')) h += metalRow(V.ag, V.mDun?.ag, METALS.XAG, 'XAG');
   rateOf = (c: string) => (c === 'XAU' ? metal(V.ons) : c === 'XAG' ? metal(V.ag) : valueOf(k, c));
-  setHtml('#kur', h);
+  setHtml('#rates', h);
   drawConverter();
   // alerts only on rates fetched in the last hour: rates cached from days ago must not fire (and remove) an alert at startup
   if (Date.now() - V.t < 36e5)
@@ -310,7 +310,7 @@ export function drawRates() {
       (cross ? L(' · cross rates by ExchangeRate-API') : '') +
       (missing.length ? L(' · not found: ') + missing.join(', ') : ''),
     notRefreshed = ratesError ? L(' · could not refresh') : '';
-  $('#kurAlt').textContent =
+  $('#ratesFoot').textContent =
     (fromTcmb
       ? `TCMB ${V.tarih} ` +
         (rateKind === 'buying'
@@ -323,11 +323,11 @@ export function drawRates() {
 // Converter (opened with ⇄ in the title, remembered): an amount in one of the shown currencies ⇄ the home currency (the card's rates)
 export let convertDirection = 0; // 0: currency → home, 1: home → currency
 export function drawConverter() {
-  const el = $('#kurCev'),
+  const el = $('#rateConvert'),
     B = homeCurrency(),
     codes = rateCodes().filter((c) => rateOf(c) > 0);
   const open = setting('converterOpen') === true,
-    b = $('#kurCevB');
+    b = $('#rateConvertBtn');
   b.setAttribute('aria-pressed', open);
   b.title = b.ariaLabel = open ? L('Close the converter') : L('Converter');
   el.hidden = !open || !codes.length;
@@ -337,7 +337,7 @@ export function drawConverter() {
     // rebuilt only when the codes or the direction change: typing keeps its focus
     const n = el.querySelector('input')?.value || '100',
       selected = el.querySelector('select')?.value,
-      focused = document.activeElement?.closest?.('#kurCev [data-yon]');
+      focused = document.activeElement?.closest?.('#rateConvert [data-yon]');
     el.dataset.i = signature;
     const s = `<select class="in" aria-label="${L('Currency')}">${codes.map((c) => `<option${c === selected ? ' selected' : ''}>${c}</option>`).join('')}</select>`,
       b = `<span>${B}</span>`;
@@ -353,28 +353,28 @@ export function drawConverter() {
 }
 // wiring, run once by main.ts at startup
 export function initCurrency() {
-  $('#kur').onclick = (e) => {
+  $('#rates').onclick = (e) => {
     const r = (e.target as Element).closest<HTMLElement>('[data-c]');
     if (r) {
       const b = r.getBoundingClientRect();
       rateAlarmMenu(b.left + 20, b.bottom, r.dataset.c!);
     }
   };
-  $('#kur').onkeydown = (e) => {
+  $('#rates').onkeydown = (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).dataset.c) {
       e.preventDefault();
       (e.target as HTMLElement).click();
     }
   };
-  $('#kurCev').oninput = $('#kurCev').onchange = () => drawConverter();
-  $('#kurCevB').onclick = () => {
+  $('#rateConvert').oninput = $('#rateConvert').onchange = () => drawConverter();
+  $('#rateConvertBtn').onclick = () => {
     if (!S) return;
     S.settings.converterOpen = setting('converterOpen') !== true;
     save();
     drawConverter();
-    if (S.settings.converterOpen) $('#kurCev input')?.focus();
+    if (S.settings.converterOpen) $('#rateConvert input')?.focus();
   };
-  $('#kurCev').onclick = (e) => {
+  $('#rateConvert').onclick = (e) => {
     if ((e.target as Element).closest<HTMLElement>('[data-yon]')) {
       convertDirection ^= 1;
       drawConverter();

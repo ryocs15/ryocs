@@ -30,7 +30,7 @@ esit('only a date word: kept as text', c('yarın'), ['yarın', null]);
 esit('pazar is not pazartesi', c('Pazar kahvaltısı pazartesi'), ['Pazar kahvaltısı', '2026-11-23T09:00']);
 // quick add through the form
 const n0 = R.S.todos.length;
-q('#yeni').value = 'Fatura öde yarın 12:00';
+q('#newTask').value = 'Fatura öde yarın 12:00';
 q('#tform').requestSubmit();
 await bek(30);
 const t = R.S.todos.at(-1);
@@ -56,7 +56,7 @@ const g = R.dayStr(new Date()),
   b0 = R.S.doneDays[g] || 0;
 R.set({ taskTab: 'gorev' });
 R.drawTasks();
-q('#tmenu').click();
+q('#taskMenu').click();
 await bek(30);
 [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === 'Tümünü tamamla').click();
 esit(

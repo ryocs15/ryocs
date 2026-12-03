@@ -9,7 +9,8 @@ const dun = R.parseTcmb(xml('18.11.2026'), 3000, null);
 R.set({ rates: R.parseTcmb(xml('19.11.2026'), 3110.35, 40) });
 R.rates.dun = dun.k;
 R.set({ ratesError: false });
-const satir = () => [...document.querySelectorAll('#kur .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
+const satir = () =>
+  [...document.querySelectorAll('#rates .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
 esit('JPY per unit', R.rates.k.JPY.s, 0.26);
 R.drawRates();
 esit('default: dollar, euro, gold', satir().length, 3);
@@ -26,7 +27,7 @@ esit(
 dogru('buying JPY', satir()[0].includes('₺0,2500'));
 dogru(
   'missing code named, buying in source line',
-  q('#kurAlt').textContent.includes('bulunamadı: XYZ') && q('#kurAlt').textContent.includes('alış kuru'),
+  q('#ratesFoot').textContent.includes('bulunamadı: XYZ') && q('#ratesFoot').textContent.includes('alış kuru'),
 );
 R.S.settings.currencies = 'EUR';
 R.S.settings.rateType = 'banknote';
@@ -37,7 +38,7 @@ R.S.settings.goldUnit = 'ounce';
 R.S.settings.silverRow = true;
 R.S.settings.rateType = '';
 R.drawRates();
-dogru('no change arrow', !q('#kur .kurD'));
+dogru('no change arrow', !q('#rates .kurD'));
 dogru(
   'ounce gold and silver',
   satir()[1].includes('₺124.725,04') && satir()[2].startsWith('Gümüş') && satir()[2].includes('₺1.604,00'),
@@ -61,6 +62,6 @@ dogru('PLN = 40.10 ÷ 4, marked cross', satir()[0].includes('₺10,03') && satir
 dogru(
   'EUR from TCMB, attribution shown',
   satir()[1].includes('₺46,00') &&
-    q('#kurAlt').textContent.includes('ExchangeRate-API') &&
-    q('#kurAlt').textContent.includes('bulunamadı: XYZ'),
+    q('#ratesFoot').textContent.includes('ExchangeRate-API') &&
+    q('#ratesFoot').textContent.includes('bulunamadı: XYZ'),
 );

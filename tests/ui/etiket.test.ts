@@ -9,5 +9,5 @@ for (const k of Object.keys(R.CARD_OPTIONS || {}))
 await RT.bek(300);
 const l = [...document.querySelectorAll('button,[role=button],[role=switch]')]
   .filter((b) => !b.closest('[hidden]') && !ad(b))
-  .map((b) => b.outerHTML.slice(0, 140)); // a hidden button is not read out (e.g. #siradaki with no upcoming event)
+  .map((b) => b.outerHTML.slice(0, 140)); // a hidden button is not read out (e.g. #nextEvent with no upcoming event)
 RT.esit('unnamed', l, []);

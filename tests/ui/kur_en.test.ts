@@ -9,7 +9,8 @@ R.set({
   ),
 });
 R.set({ ratesError: false });
-const satir = () => [...document.querySelectorAll('#kur .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
+const satir = () =>
+  [...document.querySelectorAll('#rates .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
 R.S.settings.currencies = 'USD, EUR, GBP, JPY';
 R.drawRates();
 esit('rows', satir().length, 4);
@@ -54,10 +55,10 @@ dogru(
 dogru('gold in PLN (ounce)', satir()[2].includes('16,000.00'));
 R.S.settings.homeCurrency = 'XXX';
 R.drawRates();
-dogru('unknown home currency', RT.q('#kur').textContent.includes('Home currency not found: XXX'));
+dogru('unknown home currency', RT.q('#rates').textContent.includes('Home currency not found: XXX'));
 R.S.settings.homeCurrency = 'TRY';
 R.drawRates();
-dogru('TRY home waits for TCMB rates', RT.q('#kur').textContent.includes('Loading'));
+dogru('TRY home waits for TCMB rates', RT.q('#rates').textContent.includes('Loading'));
 esit(
   'defaults from the country (US)',
   [R.DEFAULT_HOME, R.DEFAULT_GOLD_UNIT, R.defaultCodes('USD'), R.defaultCodes('EUR')],

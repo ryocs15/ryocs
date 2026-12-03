@@ -3,11 +3,11 @@
 const { esit, dogru, q } = RT;
 const ara = () => R.commands().map((k: any) => k[0]);
 R.drawSettings();
-dogru('off by default: tools hidden', q('#aGelisAlan').hidden);
+dogru('off by default: tools hidden', q('#setDeveloperArea').hidden);
 dogru('off by default: no diagnostic commands', !ara().includes('Kare hızını ölç'));
-q('#aGelis').click();
+q('#setDeveloper').click();
 esit('switch saved', R.S.settings.developer, true);
-dogru('on: tools shown', !q('#aGelisAlan').hidden);
+dogru('on: tools shown', !q('#setDeveloperArea').hidden);
 dogru('on: commands in Ctrl+F', ara().includes('Kare hızını ölç') && ara().includes('Yerleşimi denetle'));
-q('#aGelis').click();
-dogru('off again: hidden', q('#aGelisAlan').hidden && !ara().includes('Yerleşimi denetle'));
+q('#setDeveloper').click();
+dogru('off again: hidden', q('#setDeveloperArea').hidden && !ara().includes('Yerleşimi denetle'));

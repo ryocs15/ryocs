@@ -47,7 +47,7 @@ const saved = async () => {
 };
 closeAll();
 await bek(300);
-document.body.insertAdjacentHTML('beforeend', '<div id="acilis"></div>'); // the splash of this second load
+document.body.insertAdjacentHTML('beforeend', '<div id="splash"></div>'); // the splash of this second load
 await R.loadData();
 await bek(100);
 R.set({ locked: false });
@@ -61,7 +61,7 @@ esit('saved without a change', still(await saved()), still(normal125(save125()))
 // tasks, habits
 R.set({ taskTab: 'gorev' });
 R.drawTasks();
-q('#yeni').value = 'New task';
+q('#newTask').value = 'New task';
 q('#tform').requestSubmit();
 answer('Edited', '2030-01-31T10:00', '2', 'workday', '');
 await R.editTask(0);
@@ -78,13 +78,13 @@ R.S.todos[4].due = '2020-01-01T09:00';
 R.remind();
 R.set({ taskTab: 'aliskanlik' });
 R.drawTasks();
-q('#yeni').value = 'New habit';
+q('#newTask').value = 'New habit';
 q('#tform').requestSubmit();
 q('#todos [data-gun]')?.click();
 // notes, links, apps
-q('#nsek [data-n="+"]').click();
-q('#not').value = 'typed';
-q('#not').dispatchEvent(new Event('input'));
+q('#noteTabs [data-n="+"]').click();
+q('#note').value = 'typed';
+q('#note').dispatchEvent(new Event('input'));
 answer('New name');
 await R.renameNote(0);
 answer('New link', 'example.org');
@@ -92,21 +92,21 @@ await R.editLink(99);
 await R.editLink(0);
 R.addApps();
 await bek(80);
-[...q('#uygSec').querySelectorAll('[data-k]')][1].click();
-q('#uygTamam').click();
+[...q('#appPick').querySelectorAll('[data-k]')][1].click();
+q('#appOk').click();
 await bek(80);
 await R.openApp(0);
 // alarm, countdown
 R.alarmWindow();
 await bek(30);
 answer('06:45', 'Run', 'daily');
-q('#sor [data-ae]').click();
+q('#ask [data-ae]').click();
 await bek(60);
-q('#sor [data-aa="0"]').click();
+q('#ask [data-aa="0"]').click();
 R.countdownWindow();
 await bek(30);
 answer('Exam', '2030-05-05');
-q('#sor [data-se]').click();
+q('#ask [data-se]').click();
 await bek(60);
 closeAll();
 // a focus round that ended, a saved story
@@ -120,7 +120,7 @@ await bek(30);
 for (const k of Object.keys(R.CARD_OPTIONS)) {
   R.cardSettings(k);
   await bek(20);
-  const d = q('#sor');
+  const d = q('#ask');
   for (const b of d.querySelectorAll('button.sw[data-a], button.sw[data-g]')) b.click();
   for (const s of d.querySelectorAll('.seg')) s.lastElementChild.click();
   for (const x of d.querySelectorAll('select[data-a]')) {
@@ -144,28 +144,28 @@ await R.saveCities('Sampleton');
 R.openSettings();
 await bek(100);
 for (const id of [
-  '#aAnim',
-  '#aCam',
-  '#aEtk',
-  '#aGelis',
-  '#aOzet',
-  '#aHaftaOzet',
-  '#aHavaUy',
-  '#aHavaAksam',
-  '#aRahatsiz',
+  '#setAnim',
+  '#setGlass',
+  '#setEventNotify',
+  '#setDeveloper',
+  '#setSummary',
+  '#setWeekSummary',
+  '#setWeatherAlert',
+  '#setWeatherEvening',
+  '#setQuiet',
 ])
   q(id).click();
-for (const id of ['#aKartYuk', '#aUyg', '#aOto']) q(id).lastElementChild.click();
-for (const id of ['#aGunduz', '#aGece', '#aArka', '#aSaat2', '#aKbd']) {
+for (const id of ['#setCardHeight', '#setAppSize', '#setAuto']) q(id).lastElementChild.click();
+for (const id of ['#setDay', '#setNight', '#setBackground', '#setClock2', '#setHotkey']) {
   q(id).value = q(id).options[q(id).options.length - 1].value;
   q(id).dispatchEvent(new Event('change'));
 }
-q('#aVurgu [data-c="#8fb996"], #aVurgu [data-c]:nth-child(2)').click();
+q('#setAccent [data-c="#8fb996"], #setAccent [data-c]:nth-child(2)').click();
 for (const [id, v] of [
-  ['#aAd', 'Alex'],
-  ['#aHedef', '7'],
-  ['#aCal', '40'],
-  ['#aMola', '8'],
+  ['#setName', 'Alex'],
+  ['#setGoal', '7'],
+  ['#setWork', '40'],
+  ['#setBreak', '8'],
 ]) {
   q(id).value = v;
   q(id).dispatchEvent(new Event('change'));
@@ -173,9 +173,9 @@ for (const [id, v] of [
 await bek(100);
 const themed = await saved();
 esit('automatic theme', themed.tema, 'gunes');
-q('#aTemaDiger [data-t=plum]').click();
+q('#setThemeOthers [data-t=plum]').click();
 answer('My layout');
-await q('#aYerKaydet').onclick();
+await q('#setLayoutSave').onclick();
 // layout: a card moved, column widths
 R.S.settings.columnWidths = { left: 300, right: 290 };
 R.S.settings.layout = R.getLayout();
@@ -190,14 +190,14 @@ await R.editRateAlarm('XAU');
 await R.editRateAlarm('USD');
 R.saveStyle('byKind', 'sinav', { color: '#112233', icon: '★' });
 R.saveStyle('byEvent', 'event9', { color: '#445566', icon: '' });
-q('#gor [data-v=week]').click();
-q('#gor [data-v=month]').click();
+q('#calView [data-v=week]').click();
+q('#calView [data-v=month]').click();
 R.S.settings.mailColors = { 'a@example.com': '#112233' };
 R.hideSource('Other News');
 // PIN
 delete R.S.settings.pin;
 answer('1234', '1234');
-await q('#aPin').onclick();
+await q('#setPin').onclick();
 R.windowClosed();
 await bek(50);
 R.set({ locked: false });

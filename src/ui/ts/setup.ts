@@ -111,7 +111,7 @@ export async function setupService(p: string) {
     installed = !!id;
   const d = openWindow(
     `<form class="ic"><div class="dh"><h1>${k.name}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.steps.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
-    ${k.secret ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.hint}" required autocomplete="off" spellcheck="false"></label>
+    ${k.secret ? L('<button type="button" class="btn k" id="credJson">Choose the downloaded JSON file…</button><input type="file" id="credFile" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.hint}" required autocomplete="off" spellcheck="false"></label>
     ${k.secret ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${installed ? '' : ' required'}></label>` : ''}
     <p class="m kucuk">${k.note}${L('</p><p class="hata" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ana">Save and connect</button></div></form>')}`,
     true,
@@ -137,10 +137,10 @@ export async function setupService(p: string) {
         s.removeAllRanges();
       });
     }
-    if (b.id === 'kJson') f.querySelector<HTMLElement>('#kDosya')!.click();
+    if (b.id === 'credJson') f.querySelector<HTMLElement>('#credFile')!.click();
   };
   // The client_secret_….json Google downloads: {"installed":{"client_id","client_secret"}}
-  f.querySelector<HTMLElement>('#kDosya')?.addEventListener('change', async (e) => {
+  f.querySelector<HTMLElement>('#credFile')?.addEventListener('change', async (e) => {
     const file = (e.target as HTMLInputElement).files![0];
     (e.target as HTMLInputElement).value = '';
     if (!file) return;
@@ -202,9 +202,9 @@ export function waitMailAccount(kind: string, start: number) {
   const d = openWindow(
     `<div class="ic"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>` +
       `<div class="durum" aria-live="polite"><span class="cark"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
-      `<div class="db"><button class="btn" id="kTekrar">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
+      `<div class="db"><button class="btn" id="credRetry">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
   );
-  d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + kind, {});
+  d.querySelector<HTMLElement>('#credRetry')!.onclick = () => api('/api/connect/' + kind, {});
   d.pollTimer = setInterval(async () => {
     const c = await api('/api/config'),
       y = (c.data?.mail_accounts || []).find(
@@ -215,9 +215,9 @@ export function waitMailAccount(kind: string, start: number) {
     clearInterval(d.pollTimer);
     d.querySelector<HTMLElement>('.durum')!.innerHTML =
       `<span class="tamam">✓</span><p>${esc(y.email)}${L(' added.')}</p>`;
-    d.querySelector<HTMLElement>('#kTekrar')!.remove();
+    d.querySelector<HTMLElement>('#credRetry')!.remove();
     loadMail(true);
-    if ($('#ayarlar').open) drawSettings();
+    if ($('#settings').open) drawSettings();
     setTimeout(() => closeDialog(d), animMs(1400) + 300);
   }, 1500);
 }
@@ -231,19 +231,19 @@ export async function connectService(p: string) {
 export function waitConnect(p: string) {
   const k = SERVICES[p],
     d = openWindow(
-      `<div class="ic"><div class="dh"><h1>${k.name}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
+      `<div class="ic"><div class="dh"><h1>${k.name}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="credRetry">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
     );
-  d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + p, {});
+  d.querySelector<HTMLElement>('#credRetry')!.onclick = () => api('/api/connect/' + p, {});
   d.pollTimer = setInterval(async () => {
     const c = await api('/api/config');
     if (!d.open || c.data?.[p as 'google'] !== 'ok' || (p === 'google' && !c.data.google_permission)) return;
     clearInterval(d.pollTimer);
     d.querySelector<HTMLElement>('.durum')!.innerHTML =
       `<span class="tamam">✓</span><p>${k.name}${L(' connected.</p>')}`;
-    d.querySelector<HTMLElement>('#kTekrar')!.remove();
+    d.querySelector<HTMLElement>('#credRetry')!.remove();
     reloadCalendar();
     spotify();
-    if ($('#ayarlar').open) drawSettings();
+    if ($('#settings').open) drawSettings();
     setTimeout(() => closeDialog(d), animMs(1400) + 300);
   }, 1500);
 }
@@ -262,10 +262,10 @@ export async function replaceData(path: string, body: unknown) {
 }
 // wiring, run once by main.ts at startup
 export function initSetup() {
-  $('#b_posta').onclick = () => addMailAccount('gmail');
+  $('#b_mail').onclick = () => addMailAccount('gmail');
   $('#b_outlook').onclick = () => addMailAccount('microsoft');
   $('#k_microsoft').onclick = () => setupService('microsoft');
-  $('#aPosta').onclick = async (e) => {
+  $('#setMail').onclick = async (e) => {
     const pb = (e.target as Element).closest<HTMLElement>('[data-pb]');
     if (pb) return addMailAccount(pb.dataset.pb);
     const pr = (e.target as Element).closest<HTMLElement>('[data-pr]');
@@ -287,7 +287,7 @@ export function initSetup() {
     drawSettings();
     loadMail(true);
   };
-  $('#aKbd').onchange = async (e) => {
+  $('#setHotkey').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value,
       r = await api('/api/shortcut', { i: v === 'off' ? null : +v });
     if (r.status === 'ok') {
@@ -297,19 +297,19 @@ export function initSetup() {
     } else toast(String(r.status).slice(0, 120));
     drawSettings();
   };
-  $('#aCfg').onclick = () => api('/api/config/open', {});
-  $('#aLog').onclick = () => api('/api/log/open', {});
-  $('#aYedek').onclick = async () => {
+  $('#setConfig').onclick = () => api('/api/config/open', {});
+  $('#setLog').onclick = () => api('/api/log/open', {});
+  $('#setBackup').onclick = async () => {
     await saveNow();
     api('/api/backups', {});
   };
-  $('#aDis').onclick = async () => {
+  $('#setExport').onclick = async () => {
     await saveNow();
     const r = await api('/api/export', {});
     toast(r.status === 'ok' ? L('Saved to the Downloads folder (not encrypted)') : String(r.status).slice(0, 120));
   };
-  $('#aGeri').onclick = async () => {
-    const name = $('#aYedekSec').value;
+  $('#setRestore').onclick = async () => {
+    const name = $('#setBackupPick').value;
     if (!name) return;
     if (
       await askForm(
@@ -322,8 +322,8 @@ export function initSetup() {
     )
       replaceData('/api/backups/restore', { name });
   };
-  $('#aIc').onclick = () => $('#aDosya').click();
-  $('#aDosya').onchange = async (e) => {
+  $('#setImport').onclick = () => $('#setFile').click();
+  $('#setFile').onchange = async (e) => {
     const f = (e.target as HTMLInputElement).files![0];
     (e.target as HTMLInputElement).value = '';
     if (!f) return;

@@ -23,7 +23,7 @@ export const countFrames = (ms: number) =>
 export async function measureFrames() {
   toast(L('Measuring the frame rate (6 s), keep the window in front…'));
   const a = await countFrames(3000),
-    backgroundEl = $('#arka');
+    backgroundEl = $('#backdrop');
   backgroundEl.style.display = 'none';
   const b = await countFrames(3000);
   backgroundEl.style.display = '';

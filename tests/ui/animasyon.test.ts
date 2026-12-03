@@ -13,31 +13,31 @@ R.newsByCategory[k] = [
   { b: 'İki', l: 'https://x/2', k: 'A', t: '' },
 ];
 R.drawNews();
-esit('first drawing: no row animates', q('#haberler').querySelectorAll('.satirGir').length, 0);
+esit('first drawing: no row animates', q('#newsList').querySelectorAll('.satirGir').length, 0);
 R.newsByCategory[k] = [{ b: 'Yeni', l: 'https://x/3', k: 'A', t: '' }, ...R.newsByCategory[k]];
 R.drawNews();
 esit(
   'only the new row animates',
-  [...q('#haberler').querySelectorAll('.satirGir')].map((b) => b.querySelector('b').textContent),
+  [...q('#newsList').querySelectorAll('.satirGir')].map((b) => b.querySelector('b').textContent),
   ['Yeni'],
 );
 // switching the task tab fades the list in
 R.set({ taskTab: 'gorev' });
 R.drawTasks();
-q('#sekme [data-v="aliskanlik"]').click();
+q('#taskTabs [data-v="aliskanlik"]').click();
 dogru('tab switch: content fades in', q('#todos').classList.contains('gecis'));
-q('#sekme [data-v="gorev"]').click();
+q('#taskTabs [data-v="gorev"]').click();
 // hiding a source: its rows shrink away first, then the list is redrawn without them
 R.S.settings.hiddenSources = [];
 R.drawNews();
 R.hideSource('A');
-dogru('rows leave with an animation', q('#haberler').querySelectorAll('.hb.cik').length === 3);
+dogru('rows leave with an animation', q('#newsList').querySelectorAll('.hb.cik').length === 3);
 await bek(400);
 esit(
   'then hidden',
   [
     R.setting('hiddenSources'),
-    [...q('#haberler').querySelectorAll('.hb')].filter((b) => b.title.endsWith('— A')).length,
+    [...q('#newsList').querySelectorAll('.hb')].filter((b) => b.title.endsWith('— A')).length,
   ],
   [['A'], 0],
 );
@@ -48,12 +48,12 @@ dogru(
   getComputedStyle(q('#menu')).transitionProperty.includes('opacity') &&
     /allow-discrete/.test(getComputedStyle(q('#menu')).transitionBehavior),
 );
-dogru('toast closes with a transition', getComputedStyle(q('#tost')).transitionProperty.includes('opacity'));
+dogru('toast closes with a transition', getComputedStyle(q('#toast')).transitionProperty.includes('opacity'));
 // animations off: nothing is added
 R.K.dataset.anim = 'off';
 R.newsByCategory[k] = [{ b: 'Başka', l: 'https://x/4', k: 'B', t: '' }, ...R.newsByCategory[k]];
 R.drawNews();
-esit('off: no slide-in', q('#haberler').querySelectorAll('.satirGir').length, 0);
+esit('off: no slide-in', q('#newsList').querySelectorAll('.satirGir').length, 0);
 q('#todos').classList.remove('gecis');
 R.playTransition('#todos');
 dogru('off: no fade', !q('#todos').classList.contains('gecis'));

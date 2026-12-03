@@ -86,7 +86,7 @@ export async function loadCache() {
   } // the last track shows without waiting
   if (typeof o.name === 'string' && !cachedName) {
     cachedName = o.name;
-    const e = $('#acSelam');
+    const e = $('#splashHello');
     if (e && cachedName) e.textContent = greetName(greeting(new Date(), savedSun()), cachedName);
   } // splash greeting with the name
   if (Array.isArray(o.upcoming)) setUpcoming(o.upcoming);
@@ -216,7 +216,7 @@ export function connectPrompt(el: HTMLElement, r: Pick<Reply, 'status'>, name: s
 // Toast bar (with one optional action: "Undo")
 export let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function toast(text: string, action?: string, fn?: () => void) {
-  const t = $('#tost');
+  const t = $('#toast');
   clearTimeout(toastTimer);
   t.innerHTML = `<span>${esc(text)}</span>` + (action ? `<button>${action}</button>` : '');
   if (action)

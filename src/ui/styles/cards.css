@@ -11,7 +11,7 @@
   background: var(--orange);
   box-shadow: 0 0 6px var(--orange);
 }
-:is(#uyglar, #uygSon) [hidden] {
+:is(#apps, #appRecent) [hidden] {
   display: none !important;
 }
 .spSira small {
@@ -31,15 +31,15 @@
   margin: 2px 0 8px;
 }
 /* Calendar: next 7 days (at the end of the event list, when the card is tall); on a wide card event names and week numbers in the cells */
-.panel:not(.uzun) #takvimEk {
+.panel:not(.uzun) #calendarExtra {
   display: none;
 }
-#takvimEk .yedi {
+#calendarExtra .yedi {
   margin: 4px 0 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--ln);
 }
-#takvimEk h3 {
+#calendarExtra h3 {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -94,10 +94,10 @@
 .panel.genis:not([data-gizle~='ad']) .grid button:has(em) .nk {
   display: none;
 } /* if the name is hidden, the dots remain */
-[data-kart='notlar'][data-yazi='small'] #not {
+[data-kart='notlar'][data-yazi='small'] #note {
   font-size: 12px;
 }
-[data-kart='notlar'][data-yazi='large'] #not {
+[data-kart='notlar'][data-yazi='large'] #note {
   font-size: 16px;
   line-height: 1.55;
 }
@@ -117,11 +117,11 @@ main [data-kart][hidden] {
   color: var(--mu);
 }
 /* Apps: search and most opened (when the card is large) */
-#uygAra {
+#appSearch {
   margin-top: 14px;
   flex: none;
 }
-.uyg:not(.buyur) #uygAra {
+.uyg:not(.buyur) #appSearch {
   display: none;
 }
 .uygBol {
@@ -164,7 +164,7 @@ main [data-kart][hidden] {
   color: var(--red);
 }
 /* Notes: a list on the left on a wide card */
-#nliste {
+#noteList {
   display: none;
 }
 .notk.genis {
@@ -173,7 +173,7 @@ main [data-kart][hidden] {
   grid-template-rows: auto minmax(0, 1fr) auto;
   column-gap: 16px;
 }
-.notk.genis #nliste {
+.notk.genis #noteList {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -183,39 +183,39 @@ main [data-kart][hidden] {
   padding: 4px;
   margin: -4px;
 }
-.notk.genis > :not(#nliste) {
+.notk.genis > :not(#noteList) {
   grid-column: 2;
 }
-.notk.genis #nsek {
+.notk.genis #noteTabs {
   visibility: hidden;
 }
 .notk.genis > .ek {
   contain: none;
 }
-#nliste button {
+#noteList button {
   text-align: left;
   padding: 8px 10px;
   border-radius: 12px;
   min-width: 0;
 }
-#nliste button > * {
+#noteList button > * {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
 }
-#nliste button small {
+#noteList button small {
   color: var(--mu);
   font-size: 11px;
 }
-#nliste [aria-pressed='true'] {
+#noteList [aria-pressed='true'] {
   box-shadow: var(--in);
 }
-#nliste button:hover {
+#noteList button:hover {
   box-shadow: var(--up-s);
 }
-#notEk p {
+#noteExtra p {
   margin: 0;
   font-size: 11px;
   color: var(--mu);
@@ -399,22 +399,22 @@ main [data-kart][hidden] {
   flex-wrap: wrap;
   row-gap: 6px;
 }
-#hYenile {
+#newsRefresh {
   width: 28px;
   height: 28px;
   margin-right: auto;
 } /* stays next to the title, categories to the right */
-#hYenile svg {
+#newsRefresh svg {
   width: 14px;
   height: 14px;
 }
-#hKat {
+#newsTabs {
   flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
-#hKat button {
+#newsTabs button {
   white-space: nowrap;
   flex: none;
 } /* "Breaking" must not wrap onto two lines: a tab that does not fit scrolls sideways */ /* 6 tabs do not fit on a narrow card: they scroll sideways */
@@ -431,7 +431,7 @@ main [data-kart][hidden] {
   vertical-align: 2px;
   animation: dotPop 0.5s ease-out;
 }
-#haberler {
+#newsList {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -559,14 +559,14 @@ main [data-kart][hidden] {
   color: var(--mu);
   font-size: 11px;
 }
-#sistem .cizgi {
+#system .cizgi {
   margin-bottom: 6px;
 }
-#sistem .cizgi.dolu i,
-#ekran .cizgi.dolu i {
+#system .cizgi.dolu i,
+#screenTime .cizgi.dolu i {
   background: #e58f9a;
 }
-#ekran .cizgi {
+#screenTime .cizgi {
   margin-bottom: 6px;
 }
 .ekSn {
@@ -581,10 +581,10 @@ main [data-kart][hidden] {
 .ekSn .cizgi {
   margin: 0;
 }
-#ekran .ekSn.yakin i {
+#screenTime .ekSn.yakin i {
   background: var(--orange);
 }
-#ekran .ekSn.asti i {
+#screenTime .ekSn.asti i {
   background: var(--red);
 }
 .ekSn.asti small,
@@ -660,7 +660,7 @@ main [data-kart][hidden] {
   font-size: 11px;
   margin-top: 2px;
 }
-#pano,
+#clips,
 #mail {
   flex: 1;
   min-height: 0;
@@ -671,7 +671,7 @@ main [data-kart][hidden] {
   contain: size;
   min-height: 90px;
 }
-#mailSay:not(:empty) {
+#mailCount:not(:empty) {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 10px;
@@ -680,8 +680,8 @@ main [data-kart][hidden] {
   font-size: 11px;
   font-weight: 600;
 }
-#mailYenile,
-#kurCevB {
+#mailRefresh,
+#rateConvertBtn {
   width: 28px;
   height: 28px;
   margin-left: auto;

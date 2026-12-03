@@ -10,7 +10,7 @@ import { timeAgo } from './apps';
 
 // Notes: tabs, checklist boxes
 export function drawNotes() {
-  $('#nsek').innerHTML =
+  $('#noteTabs').innerHTML =
     S.noteList
       .map(
         (n, i) =>
@@ -18,7 +18,7 @@ export function drawNotes() {
       )
       .join('') +
     `<button class="sek" data-n="+" aria-label="${L('New note')}" title="${L('New note')}">${SVG(ICONS.plus)}</button>`;
-  $('#not').value = S.noteList[S.activeNote].text;
+  $('#note').value = S.noteList[S.activeNote].text;
   drawNoteCount();
   drawNoteList();
 }
@@ -27,7 +27,7 @@ export const noteFirstLine = () =>
   S.activeNote + '|' + S.noteList[S.activeNote].text.trim().split('\n', 1)[0].slice(0, 80); // what the list shows of the open note
 export const drawNoteList: (() => string) & { first?: string } = () => (
   (drawNoteList.first = noteFirstLine()),
-  ($('#nliste').innerHTML =
+  ($('#noteList').innerHTML =
     S.noteList
       .map(
         (n, i) =>
@@ -40,7 +40,7 @@ export function noteInfo() {
   const n = S.noteList[S.activeNote],
     m = n.text.trim();
   setHtml(
-    '#notEk',
+    '#noteExtra',
     m
       ? `<p>${m.split(/\s+/).length}${Ln(' words · ', m.split(/\s+/).length, ' word · ')}${n.text.length}${Ln(' characters', n.text.length, ' character')}${n.t ? ' · ' + timeAgo(n.t) + L(' edited') : ''}</p>`
       : '',
@@ -57,7 +57,7 @@ export function drawNoteCount() {
     const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
     if (k) t = (m.match(/^\s*- \[[xX]\]/gm) || []).length + '/' + k + ' ✓';
   }
-  $('#nsay').textContent = t;
+  $('#noteCount').textContent = t;
   noteInfo();
 }
 export const selectNote = (i: number) => {
@@ -66,7 +66,7 @@ export const selectNote = (i: number) => {
   setNoteSearchPos(0);
   drawNotes();
   save();
-  if (d) playTransition('#not');
+  if (d) playTransition('#note');
 };
 export async function renameNote(i: number) {
   const n = S.noteList[i],
@@ -162,22 +162,22 @@ export const noteMenu = (x: number, y: number, i: number) => {
 };
 // wiring, run once by main.ts at startup
 export function initNotes() {
-  $('#nsek').onclick = (e) => {
+  $('#noteTabs').onclick = (e) => {
     const n = (e.target as HTMLElement).dataset.n;
     if (n === undefined || !S) return;
     if (n !== '+') return selectNote(+n);
     S.noteList.push({ name: L('Note ') + (S.noteList.length + 1), text: '' });
     selectNote(S.noteList.length - 1);
-    $('#not').focus();
+    $('#note').focus();
   };
-  $('#nsek').ondblclick = (e) => {
+  $('#noteTabs').ondblclick = (e) => {
     const n = (e.target as HTMLElement).dataset.n;
     if (n !== undefined && n !== '+') renameNote(+n);
   };
-  $('#nliste').onclick = (e) => $('#nsek').onclick!(e);
-  $('#nliste').ondblclick = (e) => $('#nsek').ondblclick!(e);
+  $('#noteList').onclick = (e) => $('#noteTabs').onclick!(e);
+  $('#noteList').ondblclick = (e) => $('#noteTabs').ondblclick!(e);
   // typing: the note list (name + first line) is redrawn only when the first line changes, not on every key
-  $('#not').oninput = (e) => {
+  $('#note').oninput = (e) => {
     if (S) {
       const n = S.noteList[S.activeNote];
       n.text = (e.target as HTMLTextAreaElement).value;
@@ -188,7 +188,7 @@ export function initNotes() {
     }
   };
   // execCommand('insertText') is used so Ctrl+Z can undo it
-  $('#not').onkeydown = (e) => {
+  $('#note').onkeydown = (e) => {
     if (e.key !== 'Enter' || e.altKey || e.shiftKey) return;
     const ta = e.target as HTMLTextAreaElement,
       v = ta.value,

@@ -60,10 +60,10 @@ for (const gen of ['', 420]) {
     d.close();
   }
   R.openSettings();
-  const d = R.$('#ayarlar');
+  const d = R.$('#settings');
   if (gen) d.style.width = (gen as number) + 200 + 'px';
   await bek(50);
-  for (const b of document.querySelectorAll('#ayarlar .ayNav [role=tab]')) {
+  for (const b of document.querySelectorAll('#settings .ayNav [role=tab]')) {
     b.click();
     await bek(30);
     bak('settings/' + b.dataset.b + (gen && ' ' + gen), d);

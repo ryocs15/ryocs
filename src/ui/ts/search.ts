@@ -105,11 +105,11 @@ export function commands(): [string, string, () => unknown][] {
       L('New task'),
       L('add task todo'),
       () => {
-        if (taskTab !== 'gorev') $('#sekme [data-v=gorev]')!.click();
-        $('#yeni').focus();
+        if (taskTab !== 'gorev') $('#taskTabs [data-v=gorev]')!.click();
+        $('#newTask').focus();
       },
     ],
-    [L('New note'), L('add note'), () => $('#nsek [data-n="+"]')!.click()],
+    [L('New note'), L('add note'), () => $('#noteTabs [data-n="+"]')!.click()],
     [
       L('Add event'),
       L('calendar event'),
@@ -120,7 +120,7 @@ export function commands(): [string, string, () => unknown][] {
               selectedDate!.setHours(0, 0, 0, 0);
               drawGrid();
               drawEventForm();
-              $('#etkAd')?.focus();
+              $('#eventName')?.focus();
             })
           : toast(L('Connect Google Calendar first')),
     ],
@@ -136,7 +136,7 @@ export function commands(): [string, string, () => unknown][] {
       L('theme night day'),
       () => {
         S.theme = dark ? '' : 'dark';
-        const k = $('#ara').getBoundingClientRect();
+        const k = $('#search').getBoundingClientRect();
         themeTransition(k.left + k.width / 2, k.top + k.height / 2);
         save();
       },
@@ -150,7 +150,7 @@ export function commands(): [string, string, () => unknown][] {
         save();
       },
     ],
-    [focusRound.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#obas').click()],
+    [focusRound.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#focusStart').click()],
     [L('Weekly summary'), L('summary week report stats'), () => showWeek()],
     ...((setting('developer')
       ? [
@@ -285,11 +285,11 @@ export function findAll(rawQuery: string) {
 }
 type DrawSearchEx = typeof drawSearch & { q?: string };
 export function drawSearch() {
-  const box = $('#araSonuc'),
-    q = $('#ara').value.trim();
-  if (!q || !S || document.activeElement !== $('#ara')) {
+  const box = $('#searchResults'),
+    q = $('#search').value.trim();
+  if (!q || !S || document.activeElement !== $('#search')) {
     box.hidden = true;
-    $('#ara').setAttribute('aria-expanded', 'false');
+    $('#search').setAttribute('aria-expanded', 'false');
     return;
   }
   const g = findAll(q);
@@ -307,7 +307,7 @@ export function drawSearch() {
               l
                 .map(
                   (o: SearchHit) =>
-                    `<button role="option" id="ar${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === searchIndex}">${o.icon}<b>${o.title}</b><small>${o.sub}</small></button>`,
+                    `<button role="option" id="hit${n}" data-ar="${n}" style="--i:${n}" aria-selected="${n++ === searchIndex}">${o.icon}<b>${o.title}</b><small>${o.sub}</small></button>`,
                 )
                 .join(''),
           )
@@ -316,29 +316,29 @@ export function drawSearch() {
     L(
       '<div class="ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>',
     );
-  const r = $('#ara').getBoundingClientRect();
+  const r = $('#search').getBoundingClientRect();
   box.style.top = r.bottom + 8 + 'px';
   box.style.left = Math.max(8, Math.min(r.right - 420, innerWidth - 428)) + 'px';
   box.hidden = false;
-  $('#ara').setAttribute('aria-expanded', 'true');
-  $('#ara').setAttribute('aria-activedescendant', 'ar' + searchIndex);
+  $('#search').setAttribute('aria-expanded', 'true');
+  $('#search').setAttribute('aria-activedescendant', 'hit' + searchIndex);
 }
 export function runHit(i: number) {
   const o = searchHits[i];
   if (!o) return;
-  const q = $('#ara').value;
-  $('#ara').value = '';
+  const q = $('#search').value;
+  $('#search').value = '';
   noteSearchPos = 0;
   searchIndex = 0;
-  $('#araSonuc').hidden = true;
+  $('#searchResults').hidden = true;
   if (S) drawTasks();
-  $('#ara').blur();
+  $('#search').blur();
   o.fn(q);
 }
 // Opens the note and selects the searched place
 export function findInNote(k: number, q: string) {
   if (k !== S.activeNote) selectNote(k);
-  const ta = $('#not'),
+  const ta = $('#note'),
     i = fold(ta.value).indexOf(q);
   ta.focus();
   if (i >= 0) {
@@ -353,17 +353,17 @@ export const setNoteSearchPos = (v: number) => {
 }; // other modules assign through these (an imported binding is read-only)
 // wiring, run once by main.ts at startup
 export function initSearch() {
-  $('#araSonuc').addEventListener('mousedown', (e) => e.preventDefault()); // the search box must not lose focus on click
-  $('#araSonuc').onclick = (e) => {
+  $('#searchResults').addEventListener('mousedown', (e) => e.preventDefault()); // the search box must not lose focus on click
+  $('#searchResults').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-ar]');
     if (b) runHit(+b.dataset.ar!);
   };
-  $('#ara').addEventListener('focus', drawSearch);
-  $('#ara').addEventListener('blur', () => setTimeout(drawSearch, 0));
+  $('#search').addEventListener('focus', drawSearch);
+  $('#search').addEventListener('blur', () => setTimeout(drawSearch, 0));
   addEventListener('resize', () => {
-    if (!$('#araSonuc').hidden) drawSearch();
+    if (!$('#searchResults').hidden) drawSearch();
   });
-  $('#ara').oninput = () => {
+  $('#search').oninput = () => {
     noteSearchPos = 0;
     searchIndex = 0;
     if (S) {
@@ -371,27 +371,27 @@ export function initSearch() {
       drawSearch();
     }
   };
-  $('#ara').onkeydown = (e) => {
-    if (!$('#araSonuc').hidden && searchHits.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+  $('#search').onkeydown = (e) => {
+    if (!$('#searchResults').hidden && searchHits.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
       searchIndex = (searchIndex + (e.key === 'ArrowDown' ? 1 : -1) + searchHits.length) % searchHits.length;
       drawSearch();
-      $('#ar' + searchIndex) && startMarquee({ target: $('#ar' + searchIndex) });
-      $('#ar' + searchIndex)?.scrollIntoView({ block: 'nearest' });
+      $('#hit' + searchIndex) && startMarquee({ target: $('#hit' + searchIndex) });
+      $('#hit' + searchIndex)?.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (e.key === 'Escape') {
-      if ($('#ara').value) {
+      if ($('#search').value) {
         e.preventDefault();
         e.stopPropagation();
-        $('#ara').value = '';
+        $('#search').value = '';
         noteSearchPos = 0;
         if (S) drawTasks();
         drawSearch();
-      } else $('#ara').blur();
+      } else $('#search').blur();
       return;
     }
-    if (e.key === 'Enter' && !$('#araSonuc').hidden && searchHits.length) {
+    if (e.key === 'Enter' && !$('#searchResults').hidden && searchHits.length) {
       e.preventDefault();
       return runHit(searchIndex);
     }
@@ -410,10 +410,10 @@ export function initSearch() {
       drawNotes();
       save();
     }
-    const ta = $('#not');
+    const ta = $('#note');
     ta.focus();
     ta.setSelectionRange(i, i + q.length);
     noteSearchPos = i + q.length;
-    $('#ara').focus(); // so typing can continue; the selection stays visible in the note
+    $('#search').focus(); // so typing can continue; the selection stays visible in the note
   };
 }

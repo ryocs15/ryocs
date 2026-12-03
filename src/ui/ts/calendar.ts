@@ -160,7 +160,7 @@ export function drawGrid() {
     today = dayStr(new Date()),
     selected = selectedDate && dayStr(selectedDate),
     g = $('#grid');
-  for (const b of $('#gor').children as HTMLCollectionOf<HTMLElement>)
+  for (const b of $('#calView').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === calendarView);
   g.classList.toggle('hafta', calendarView === 'week');
   if (calendarView === 'week') {
@@ -238,7 +238,7 @@ export function drawGrid() {
         singleDay[0] && !label
           ? `<em>${esc(eventName(singleDay[0][0]))}${singleDay.length > 1 ? ' +' + (singleDay.length - 1) : ''}</em>`
           : '';
-    h += `<button data-t="${t}"${weekCell} class="${cls.trim()}"${style}${dayEvents.length ? ` title="${esc(dayEvents.map(([e]) => eventName(e) + (eventDays(e).length > 1 ? ' (' + timeRangeText(e) + ')' : '')).join('\n'))}"` : ''} aria-label="${k} ${$('#ayad').textContent}${dayEvents.length ? ', ' + dayEvents.length + Ln(' events', dayEvents.length, ' event') : ''}">${k}${dayName}${dots}${label}</button>`;
+    h += `<button data-t="${t}"${weekCell} class="${cls.trim()}"${style}${dayEvents.length ? ` title="${esc(dayEvents.map(([e]) => eventName(e) + (eventDays(e).length > 1 ? ' (' + timeRangeText(e) + ')' : '')).join('\n'))}"` : ''} aria-label="${k} ${$('#monthName').textContent}${dayEvents.length ? ', ' + dayEvents.length + Ln(' events', dayEvents.length, ' event') : ''}">${k}${dayName}${dots}${label}</button>`;
   }
   g.innerHTML = h;
 }
@@ -273,19 +273,19 @@ export async function loadCalendar(force?: boolean) {
   const { start, end, title } = viewRange(),
     request = calendarView + start.getTime(),
     c = calendarCache.get(rangeKey(start, end));
-  $('#ayad').textContent = title;
+  $('#monthName').textContent = title;
   if ($('#grid').dataset.ay !== request) {
     events = [];
     $('#grid').dataset.ay = request;
     if (c) drawCalendar(c.r, start, end);
     else {
       drawGrid();
-      $('#olay').classList.add('yukleniyor');
+      $('#dayEvents').classList.add('yukleniyor');
     }
   }
   const r = await fetchCalendar(start, end, force);
   if (calendarView + viewRange().start.getTime() !== request) return; // the view changed in the meantime
-  $('#olay').classList.remove('yukleniyor');
+  $('#dayEvents').classList.remove('yukleniyor');
   if (r.stale) {
     if (!calendarWarned) toast(L('Internet is slow or offline: showing the last known calendar'));
     calendarWarned = true;
@@ -300,7 +300,7 @@ export async function loadCalendar(force?: boolean) {
   }
 }
 export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
-  const el = $('#olay'),
+  const el = $('#dayEvents'),
     now = new Date(),
     isCurrent = start <= now && now < end;
   if (isCurrent) calendarTried = true;
@@ -324,7 +324,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
     .map((e, i): [CalEvent, number] => [e, i])
     .filter(([e]) => new Date(eventDays(e).at(-1) + 'T00:00') >= todayStart || start > todayStart || end <= todayStart); // periods that started but have not ended too
   el.innerHTML =
-    L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') +
+    L('<h2>Events <button class="btn k" id="specialAdd" title="Add a birthday, anniversary or important day">') +
     SVG(ICONS.plus) +
     L('Important date</button></h2>') +
     (missingPermission
@@ -332,7 +332,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
           '<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService(\'google\')">Update</button></div>',
         )
       : '') +
-    '<div id="etk"></div>' +
+    '<div id="events"></div>' +
     (list
       .map(
         ([e, i]) =>
@@ -343,9 +343,9 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
         (calendarView === 'month' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
         '</p>');
   drawEventForm();
-  $('#etk')!.insertAdjacentHTML('afterend', '<div id="takvimEk"></div>');
+  $('#events')!.insertAdjacentHTML('afterend', '<div id="calendarExtra"></div>');
   drawCalendarExtra(); // the 7 days sit right below the form: they do not disappear when the form opens; if space is short the list scrolls
-  if ($('#ayarlar').open) drawCalendarSettings();
+  if ($('#settings').open) drawCalendarSettings();
 }
 // n: -1 previous, 1 next, 0 today; the grid slides in from the direction travelled
 export function goMonth(n: number, target?: Date | string | number) {
@@ -391,22 +391,22 @@ export function initCalendar() {
     selectedDate = new Date(b.dataset.t + 'T00:00');
     drawGrid();
     drawEventForm();
-    $('#etkAd')!.focus();
+    $('#eventName')!.focus();
   };
-  $('#geri').onclick = () => goMonth(-1);
-  $('#ileri').onclick = () => goMonth(1);
-  $('#bugun').onclick = () => goMonth(0);
+  $('#prev').onclick = () => goMonth(-1);
+  $('#next').onclick = () => goMonth(1);
+  $('#todayBtn').onclick = () => goMonth(0);
   // clock card: the date opens today in the calendar, the alarm line opens the alarms
-  $('#tarih').onclick = $('#gun').onclick = () => {
+  $('#dateText').onclick = $('#dayName').onclick = () => {
     if (!cardOpen('takvim')) return;
     goMonth(0);
     $('[data-kart=takvim]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  $('#sAlarm').onclick = () => S && alarmWindow();
-  $('#sAlarm').onkeydown = (e) => {
+  $('#clockAlarm').onclick = () => S && alarmWindow();
+  $('#clockAlarm').onkeydown = (e) => {
     if (e.key === 'Enter' && S) alarmWindow();
   };
-  $('#gor').onclick = (e) => {
+  $('#calView').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (!v || v === calendarView) return;
     calendarView = v;

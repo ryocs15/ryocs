@@ -12,7 +12,7 @@ export async function drawSystem() {
   if (!S || !cardOpen('sistem') || isHidden()) return;
   const r = await api('/api/system'),
     v = r.status === 'ok' && r.data;
-  if (!v) return setHtml('#sistem', L('<p class="m">Could not read system info.</p>'));
+  if (!v) return setHtml('#system', L('<p class="m">Could not read system info.</p>'));
   if (Date.now() - cpuLastTime > 1e4) cpuHistory = [];
   cpuLastTime = Date.now();
   if (typeof v.cpu === 'number') cpuHistory = [...cpuHistory, v.cpu].slice(-20);
@@ -27,7 +27,7 @@ export async function drawSystem() {
   const battery = v.battery,
     remaining = battery?.remaining! > 0 ? ' · ' + durationText(battery!.remaining * 1e3) + L(' left') : '';
   setHtml(
-    '#sistem',
+    '#system',
     (typeof v.cpu === 'number'
       ? bar(L('CPU'), v.cpu, pct(Math.round(v.cpu)), curve)
       : bar(L('CPU'), 0, L('measuring…'))) +

@@ -68,7 +68,11 @@ esit(
 // the page's own text
 esit(
   'static text and attributes',
-  [q('#ayB').textContent, q('#baslik [data-p=minimize]').title, q('#aArka option[value=""]').textContent],
+  [
+    q('#settingsTitle').textContent,
+    q('#titlebar [data-p=minimize]').title,
+    q('#setBackground option[value=""]').textContent,
+  ],
   want({
     en: ['Settings', 'Minimize', 'Light'],
     tr: ['Ayarlar', 'Simge durumuna küçült', 'Işık'],
@@ -76,5 +80,5 @@ esit(
     es: ['Ajustes', DICT['Minimize'], DICT['Light']],
   }),
 );
-esit('proper names in the page stay', q('#aDil').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
+esit('proper names in the page stay', q('#setLanguage').textContent, 'WindowsEnglishEspañolPolskiTürkçe');
 dogru('the theme list has the other Light', THEMES[''].name === L('Light@theme'));

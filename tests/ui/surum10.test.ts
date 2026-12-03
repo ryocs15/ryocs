@@ -5,12 +5,12 @@ const { esit, dogru, q, bek } = RT;
 R.S.settings.animations = true;
 R.applySettings();
 const bos = [];
-for (const o of q('#aArka').options) {
+for (const o of q('#setBackground').options) {
   if (o.value === 'none') continue;
   R.S.settings.background = o.value;
   R.applySettings();
   await bek(30);
-  const g = [...document.querySelectorAll('#arka i')].filter(
+  const g = [...document.querySelectorAll('#backdrop i')].filter(
     (i) => getComputedStyle(i).display !== 'none' && getComputedStyle(i).animationName !== 'none',
   );
   if (!g.length) bos.push(o.value || 'light');
@@ -21,7 +21,7 @@ R.applySettings();
 await bek(30);
 dogru(
   'lava lamp: blobs start at the bottom and rise',
-  [...document.querySelectorAll('#arka i')].every(
+  [...document.querySelectorAll('#backdrop i')].every(
     (i) => getComputedStyle(i).animationName === 'lava' && parseFloat(getComputedStyle(i).top) > innerHeight * 0.5,
   ),
 );
@@ -40,8 +40,8 @@ dogru(
   'new themes in the picker',
   ['mint', 'peach', 'ocean', 'plum'].every(
     (v) =>
-      q(`#aTemaDiger [data-v="${v}"], #aTemaDiger [data-t="${v}"]`) ||
-      q('#aTemaDiger').innerHTML.includes(THEMES[v].name),
+      q(`#setThemeOthers [data-v="${v}"], #setThemeOthers [data-t="${v}"]`) ||
+      q('#setThemeOthers').innerHTML.includes(THEMES[v].name),
   ),
 );
 const kat = [...document.querySelectorAll('.ayNav [data-b]')].map((b) => b.dataset.b);
@@ -67,11 +67,20 @@ q('.ayNav [data-b="bolge"]').click();
 await bek(50);
 esit(
   'language and region',
-  [q('#ayBas').textContent.trim(), !!q('#aDil').offsetParent, !!q('#aSaat2').offsetParent, !!q('#aCal').offsetParent],
+  [
+    q('#settingsHead').textContent.trim(),
+    !!q('#setLanguage').offsetParent,
+    !!q('#setClock2').offsetParent,
+    !!q('#setWork').offsetParent,
+  ],
   ['Language and region', true, true, false],
 );
-q('#ayarlar [data-kapat]').click();
+q('#settings [data-kapat]').click();
 await bek(300);
 q('#avatar').click();
 await bek(200);
-esit('avatar opens the profile', [q('#ayBas').textContent.trim(), !!q('#aAd').offsetParent], ['Profile', true]);
+esit(
+  'avatar opens the profile',
+  [q('#settingsHead').textContent.trim(), !!q('#setName').offsetParent],
+  ['Profile', true],
+);

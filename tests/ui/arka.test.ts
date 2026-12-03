@@ -1,7 +1,7 @@
 // dil: tr
 // Random background: a real pattern, kept while settings change, a new one each time the window hides, never the same twice
 const { esit, dogru, q } = RT;
-esit('option in the list', q('#aArka option[value=random]')?.textContent, 'Rastgele');
+esit('option in the list', q('#setBackground option[value=random]')?.textContent, 'Rastgele');
 R.S.settings.background = 'random';
 R.applySettings();
 const a = R.K.dataset.arka;

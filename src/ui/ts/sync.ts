@@ -12,11 +12,11 @@ export const setSyncStatus = (v: string) => {
 export function showSync(r: Reply<Replies['/api/sync']>) {
   const v = r.status === 'ok' && r.data ? r.data : { status: 'error' };
   syncStatus = v.status;
-  $('#aEs').setAttribute('aria-checked', !!v.on);
-  $('#aEsCoz').hidden = v.status !== 'conflict';
-  $('#aEsPar').hidden = !v.on;
+  $('#setSync').setAttribute('aria-checked', !!v.on);
+  $('#setSyncSolve').hidden = v.status !== 'conflict';
+  $('#setSyncPassword').hidden = !v.on;
   const passwordText = v.password ? L(' · password-encrypted') : L(' · copy not encrypted (Password…)');
-  $('#aEsD').textContent =
+  $('#setSyncStatus').textContent =
     (
       {
         off: L('off') + (v.folder ? ' · ' + v.folder : ''),
@@ -56,9 +56,9 @@ export async function askSyncConflict() {
 }
 // wiring, run once by main.ts at startup
 export function initSync() {
-  $('#aEsCoz').onclick = askSyncConflict;
+  $('#setSyncSolve').onclick = askSyncConflict;
   // OneDrive copy password: the same on every computer; this PC keeps it encrypted. Empty = the copy is written without encryption again.
-  $('#aEsPar').onclick = async () => {
+  $('#setSyncPassword').onclick = async () => {
     const k = await askForm(
       L('OneDrive password'),
       [
@@ -80,7 +80,7 @@ export function initSync() {
     toast(k[0] ? L('OneDrive password saved') : L('The OneDrive copy is no longer encrypted'));
     if (v.status === 'remote_newer' || v.status === 'conflict') askSyncConflict();
   };
-  wireSwitch('#aEs', async (on: boolean) => {
+  wireSwitch('#setSync', async (on: boolean) => {
     let v = showSync(await api('/api/sync', { on }));
     if (on && v.status === 'no_folder') {
       const k = await askForm(
