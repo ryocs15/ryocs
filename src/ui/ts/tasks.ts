@@ -29,7 +29,7 @@ import type { MenuItem, Todo } from './types';
 export let newTask: Todo | null = null;
 
 // Tasks and habits
-export let taskTab = 'gorev',
+export let taskTab = 'task',
   taskFilter = 'all',
   draggedTask: number | null = null;
 export function taskVisible(t: Todo) {
@@ -42,7 +42,7 @@ export function taskVisible(t: Todo) {
 export function drawTasks() {
   for (const b of $('#taskTabs').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === taskTab);
-  const g = taskTab === 'gorev';
+  const g = taskTab === 'task';
   $('#taskFilter').hidden = !g || taskFilter === 'all';
   $('#taskFilter').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.close);
   $('#taskDueBtn').hidden = !g;
@@ -57,7 +57,7 @@ export function drawTasks() {
 // Tasks extra (when the card is large): today's progress ring, overdue tasks, completed in the last 7 days
 export function drawTaskExtra() {
   let h = '';
-  if (taskTab === 'gorev' && S.todos.length) {
+  if (taskTab === 'task' && S.todos.length) {
     const todayStr = dayStr(new Date()),
       dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr),
       l = dueToday.length ? dueToday : S.todos,
@@ -133,7 +133,7 @@ export function rowsOut(els: (Element | null)[], fn: () => void) {
 export function drawTaskCount() {
   const e = $('#taskCount'),
     y =
-      taskTab === 'gorev'
+      taskTab === 'task'
         ? S.todos.length
           ? S.todos.filter((t) => t.done).length + '/' + S.todos.length
           : ''
@@ -266,8 +266,8 @@ export const taskMenu = (x: number, y: number, i: number) => {
     [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? 'sel' : ''])],
     ...menuGroup(
       L('Reminder'),
-      t.due && !t.done && [L('Snooze 1 hour'), () => snooze(t, 'saat')],
-      t.due && !t.done && [L('Snooze until tomorrow'), () => snooze(t, 'yarin')],
+      t.due && !t.done && [L('Snooze 1 hour'), () => snooze(t, 'hour')],
+      t.due && !t.done && [L('Snooze until tomorrow'), () => snooze(t, 'tomorrow')],
       t.due && [
         L('Remove reminder'),
         () => {
@@ -293,7 +293,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
 // Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again
 export function snooze(t: Todo, what: string) {
   const d =
-    what === 'saat'
+    what === 'hour'
       ? new Date(Date.now() + 36e5)
       : (() => {
           const z = t.due ? new Date(t.due) : new Date();
@@ -330,7 +330,7 @@ export function revealTask(t: string, i: number) {
     taskFilter = 'all';
     drawTasks();
   }
-  const r = $(`#todos [data-${t === 'gorev' ? 'r' : 'h'}="${i}"]`);
+  const r = $(`#todos [data-${t === 'task' ? 'r' : 'h'}="${i}"]`);
   if (!r) return;
   r.scrollIntoView({ block: 'center', behavior: 'smooth' });
   r.classList.remove('flash');
@@ -417,7 +417,7 @@ export function initTasks() {
   $('#taskMenu').onclick = (e) => {
     if (!S) return;
     const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (taskTab !== 'gorev')
+    if (taskTab !== 'task')
       return showMenu(b.right - 190, b.bottom + 6, [[L('New habit'), () => $('#newTask').focus()]]);
     const old = S.todos,
       doneCount = old.filter((t) => t.done).length;
@@ -491,7 +491,7 @@ export function initTasks() {
     const t = $('#newTask').value.trim(),
       due = $('#taskDue').value;
     if (!t || !S) return;
-    if (taskTab === 'aliskanlik') {
+    if (taskTab === 'habit') {
       S.habits.push({ name: t.slice(0, 100), days: {} });
       $('#newTask').value = '';
       drawTasks();

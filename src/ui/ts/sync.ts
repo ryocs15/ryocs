@@ -42,13 +42,13 @@ export function notifySync() {
 export async function askSyncConflict() {
   const d = openWindow(
     `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}` +
-      `${L('<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn primary" data-es="yerel">This computer\'s</button></div></div>')}`,
+      `${L('<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="remote">The OneDrive one</button><button class="btn primary" data-es="local">This computer\'s</button></div></div>')}`,
   );
   d.onclick = async (e) => {
     const s = (e.target as HTMLElement).dataset?.es;
     if (!s) return;
     closeDialog(d);
-    if (s === 'uzak') return replaceData('/api/sync', { keep: 'remote' });
+    if (s === 'remote') return replaceData('/api/sync', { keep: 'remote' });
     await saveNow();
     const v = showSync(await api('/api/sync', { keep: 'local' }));
     toast(v.status === 'ok' ? L("Wrote this computer's data to OneDrive") : L('Could not sync'));

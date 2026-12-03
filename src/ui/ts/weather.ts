@@ -70,40 +70,38 @@ export const WMO: Record<number, string> = {
 };
 // Weather icons (line): WMO code → kind
 export const SKY_ICONS = {
-  ay: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
-  ayBulut:
+  moon: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
+  moonCloud:
     '<path d="M10.6 3.6a4 4 0 0 0 .9 6.9 4 4 0 0 1-5.6-3.6 4 4 0 0 1 4.7-3.3z"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
-  gunes:
-    '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-  parcali:
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  partly:
     '<path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1"/><path d="M5.6 10.6A3 3 0 1 1 10.9 7.6"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
-  bulut: '<path d="M7 19h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 19z"/>',
-  yagmur:
-    '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
-  kar: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M8.5 19h.01M12 20.5h.01M15.5 19h.01"/>',
-  firtina:
+  cloud: '<path d="M7 19h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 19z"/>',
+  rain: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+  snow: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M8.5 19h.01M12 20.5h.01M15.5 19h.01"/>',
+  storm:
     '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M12.5 15.5l-2 3.5h3l-2 3"/>',
-  sis: '<path d="M4 9h16M6 13h12M4 17h16"/>',
+  fog: '<path d="M4 9h16M6 13h12M4 17h16"/>',
 };
-// gece: night (is_day 0): clear and partly cloudy get a moon. Older caches have no is_day: day icons as before.
+// night (is_day 0): clear and partly cloudy get a moon. Older caches have no is_day: day icons as before.
 export const weatherKind = (k: number, night?: boolean) =>
   night && k <= 2
     ? k === 2
-      ? 'ayBulut'
-      : 'ay'
+      ? 'moonCloud'
+      : 'moon'
     : k === 0
-      ? 'gunes'
+      ? 'sun'
       : k <= 2
-        ? 'parcali'
+        ? 'partly'
         : k === 3
-          ? 'bulut'
+          ? 'cloud'
           : k <= 48
-            ? 'sis'
+            ? 'fog'
             : k >= 95
-              ? 'firtina'
+              ? 'storm'
               : (k >= 71 && k <= 77) || k === 85 || k === 86
-                ? 'kar'
-                : 'yagmur';
+                ? 'snow'
+                : 'rain';
 export const weatherIcon = (k: number, night?: boolean) =>
   `<svg class="hi-${weatherKind(k, night)}" viewBox="0 0 24 24" aria-hidden="true">${SKY_ICONS[weatherKind(k, night)]}</svg>`; // class: animates by kind on hover
 export let weatherLastHtml = '',
@@ -253,7 +251,7 @@ export function weatherNote(w: Weather) {
     s = w.hourly,
     p = [],
     rainy = (k: number) =>
-      (s.precipitation_probability[k] ?? 0) >= 50 && /yagmur|kar|firtina/.test(weatherKind(s.weather_code[k]));
+      (s.precipitation_probability[k] ?? 0) >= 50 && /rain|snow|storm/.test(weatherKind(s.weather_code[k]));
   const i = s?.time ? s.time.findIndex((t: string) => t.slice(0, 13) >= placeTime(w)) : -1;
   if (i >= 0) {
     const now = c.precipitation > 0;
@@ -261,7 +259,7 @@ export function weatherNote(w: Weather) {
     for (let k = now ? i + 1 : i; k < Math.min(s.time.length, i + 13); k++) {
       if (now ? (s.precipitation_probability[k] ?? 0) < 30 : rainy(k)) {
         const hourText = k === i ? null : formatTimeStr(s.time[k].slice(11, 16)),
-          snow = weatherKind(s.weather_code[k]) === 'kar';
+          snow = weatherKind(s.weather_code[k]) === 'snow';
         p.push(
           now
             ? Lf('Rain stops around {0}', hourText)

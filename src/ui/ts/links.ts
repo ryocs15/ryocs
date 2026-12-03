@@ -181,7 +181,7 @@ export function initLinks() {
       [
         L('Add task'),
         () => {
-          if (taskTab !== 'gorev') $('#taskTabs [data-v=gorev]')!.click();
+          if (taskTab !== 'task') $('#taskTabs [data-v=task]')!.click();
           $('#newTask').focus();
         },
       ],

@@ -44,7 +44,7 @@ export function applySettings() {
   K.dataset.theme = dark ? 'dark' : '';
   K.dataset.palette = T;
   K.dataset.anim = (setting('animations') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
-  K.dataset.skin = setting('glass') ? 'cam' : '';
+  K.dataset.skin = setting('glass') ? 'glass' : '';
   K.dataset.appSize = setting('appSize') || '';
   K.dataset.background = setting('background') === 'random' ? pickBackground() : setting('background') || 'light';
   if (setting('accent')) K.style.setProperty('--accent', setting('accent')!);
@@ -55,7 +55,7 @@ export function applySettings() {
     localStorage[STORAGE.theme] = dark ? 'dark' : 'light';
     localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
     localStorage[STORAGE.animations] = K.dataset.anim;
-    localStorage[STORAGE.skin] = K.dataset.skin;
+    localStorage[STORAGE.skin] = setting('glass') ? 'cam' : ''; // the saved word
   } catch {}
   drawDial();
   sendTitleColor(); // the window's title bar follows the theme too

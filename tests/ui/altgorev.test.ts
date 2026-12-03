@@ -3,7 +3,7 @@
 // again at the next date (undo brings them back), deleted from their own menu, damaged ones dropped on load
 const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-R.set({ taskTab: 'gorev' });
+R.set({ taskTab: 'task' });
 R.set({ taskFilter: 'all' });
 R.$('#search').value = '';
 R.S.todos = [

@@ -38,12 +38,12 @@ esit('added with a reminder', [R.S.todos.length - n0, t.text, !!t.due], [1, 'Fat
 // snooze
 t.due = '2026-01-01T08:00';
 t.reminded = true;
-R.snooze(t, 'yarin');
+R.snooze(t, 'tomorrow');
 const y = new Date();
 y.setDate(y.getDate() + 1);
 esit('snoozed to tomorrow, same time, reminds again', [t.due, t.reminded], [R.dayStr(y) + 'T08:00', undefined]);
 const once = Date.now();
-R.snooze(t, 'saat');
+R.snooze(t, 'hour');
 dogru('an hour later', Math.abs(+new Date(t.due) - once - 36e5) < 6e4);
 // complete all: counted for the 7-day chart
 R.S.todos = [
@@ -54,7 +54,7 @@ R.S.todos = [
 ];
 const g = R.dayStr(new Date()),
   b0 = R.S.doneDays[g] || 0;
-R.set({ taskTab: 'gorev' });
+R.set({ taskTab: 'task' });
 R.drawTasks();
 q('#taskMenu').click();
 await bek(30);

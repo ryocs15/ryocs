@@ -183,7 +183,7 @@ try {
   const palette = localStorage[STORAGE.palette] || "";
   document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || "";
-  document.documentElement.dataset.skin = localStorage[STORAGE.skin] || "";
+  document.documentElement.dataset.skin = localStorage[STORAGE.skin] ? "glass" : "";
 } catch {
 }
 </script>
@@ -841,7 +841,7 @@ main {
   gap: 14px;
   min-height: 0;
 }
-/* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (boyutla) sets their heights:
+/* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (layout.ts) sets their heights:
    .grow = fills the remaining space, in the middle .whole = spans both columns */
 .left,
 .rightCol {
@@ -1003,7 +1003,7 @@ main {
   font-weight: 500;
   color: var(--tx);
 }
-/* Saat */
+/* Clock */
 .daylight .meter {
   background: linear-gradient(90deg, rgba(233, 162, 91, 0.25), rgba(233, 162, 91, 0.6) 50%, rgba(141, 181, 221, 0.35));
 }
@@ -1254,7 +1254,7 @@ main [data-card][hidden] {
 .spQueue .row {
   padding: 5px 0;
 }
-/* Hava */
+/* Weather */
 .wxDetails {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
@@ -1399,7 +1399,7 @@ main [data-card][hidden] {
 :is(.appsCard, .noteCard, .todo, .newsCard) {
   min-height: 150px;
 }
-/* Haberler */
+/* News */
 .newsCard h2 {
   flex-wrap: wrap;
   row-gap: 6px;
@@ -3470,7 +3470,7 @@ dialog.closing {
   text-align: center;
 }
 #lock::backdrop,
-:root[data-skin='cam'] #lock::backdrop {
+:root[data-skin='glass'] #lock::backdrop {
   background: var(--bg);
   backdrop-filter: none;
 }
@@ -4199,19 +4199,19 @@ kbd {
   transform-origin: 50% 50%;
   overflow: visible;
 }
-#weather:hover svg.hi-gunes {
+#weather:hover svg.hi-sun {
   animation: spin 9s linear infinite;
 }
-#weather:hover :is(svg.hi-bulut, svg.hi-parcali, svg.hi-sis) {
+#weather:hover :is(svg.hi-cloud, svg.hi-partly, svg.hi-fog) {
   animation: sway 3s ease-in-out infinite;
 }
-#weather:hover :is(svg.hi-yagmur, svg.hi-kar) path + path {
+#weather:hover :is(svg.hi-rain, svg.hi-snow) path + path {
   animation: drop 1.1s linear infinite;
 }
-#weather:hover svg.hi-kar path + path {
+#weather:hover svg.hi-snow path + path {
   animation-duration: 2.2s;
 }
-#weather:hover svg.hi-firtina path + path {
+#weather:hover svg.hi-storm path + path {
   animation: lightning 1.6s steps(1) infinite;
 }
 @keyframes sway {
@@ -4316,7 +4316,7 @@ kbd {
   transition: none !important;
 }
 /* Glass look (light theme only): translucent layers, blurred background, a glossy reflection on top, thin white edge, soft shadow */
-:root[data-skin='cam']:not([data-theme='dark']) {
+:root[data-skin='glass']:not([data-theme='dark']) {
   --bg: color-mix(in srgb, var(--glassBase), #fff 30%);
   --hi: rgba(255, 255, 255, 0.9);
   --lo: rgba(60, 72, 96, 0.16);
@@ -4335,7 +4335,7 @@ kbd {
     inset 0 2px 6px rgba(50, 62, 90, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 /* faint colour blobs behind: there must be something to blur so the glass reads */
-:root[data-skin='cam']:not([data-theme='dark']) body {
+:root[data-skin='glass']:not([data-theme='dark']) body {
   background: var(--glassBase);
 } /* in the theme's tone */
 /* Background animation (Settings → Background). --a: intensity by theme; faint in the neumorphic theme because its cards are transparent.
@@ -4355,7 +4355,7 @@ kbd {
   --c5: color-mix(in srgb, rgb(169 155 214/calc(var(--a) * 0.6)), var(--themeTint) 35%);
   --sparkle: rgb(100 115 150/calc(var(--a) * 1.6));
 }
-:root[data-skin='cam']:not([data-theme='dark']) #backdrop {
+:root[data-skin='glass']:not([data-theme='dark']) #backdrop {
   --a: 0.55;
 }
 :root[data-theme='dark'] #backdrop {
@@ -4363,7 +4363,7 @@ kbd {
   --sparkle: rgb(235 240 255/0.7);
 }
 /* cards were transparent in the neumorphic theme: the pattern must not pass under the text, it shows only between cards */
-:where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-background='none']) :is(.card, nav) {
+:where(:root:not([data-skin='glass']), :root[data-theme='dark']):not([data-background='none']) :is(.card, nav) {
   background: var(--bg);
 }
 #backdrop i {
@@ -4793,55 +4793,55 @@ kbd {
     transform: translate(-4%, 9%) rotate(-4deg) scale(0.92);
   }
 }
-:root[data-skin='cam']:not([data-theme='dark']) :is(.frame) {
+:root[data-skin='glass']:not([data-theme='dark']) :is(.frame) {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px) saturate(1.3);
 }
-:root[data-skin='cam']:not([data-theme='dark']) :is(.card, nav) {
+:root[data-skin='glass']:not([data-theme='dark']) :is(.card, nav) {
   background: var(--glass);
   backdrop-filter: blur(22px) saturate(1.6);
 }
-:where(:root[data-skin='cam']:not([data-theme='dark'])) button {
+:where(:root[data-skin='glass']:not([data-theme='dark'])) button {
   background: transparent;
 } /* :where: specificity 0, rules like .dot .swatch win */
-:root[data-skin='cam']:not([data-theme='dark'])
+:root[data-skin='glass']:not([data-theme='dark'])
   :is(.btn, .rb, .ring, .dial, .seg [aria-pressed='true'], .iconBtn, .appBtn, .pickList button) {
   background: var(--glass);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .done .dot {
+:root[data-skin='glass']:not([data-theme='dark']) .done .dot {
   background: rgba(255, 255, 255, 0.3);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .primary {
+:root[data-skin='glass']:not([data-theme='dark']) .primary {
   background:
     radial-gradient(130% 70% at 18% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--accent), #fff 15%), color-mix(in srgb, var(--accent), #000 6%));
 }
-:root[data-skin='cam']:not([data-theme='dark']) :is(.in, .seg, .sw, .chip) {
+:root[data-skin='glass']:not([data-theme='dark']) :is(.in, .seg, .sw, .chip) {
   background: rgba(255, 255, 255, 0.3);
 }
-:root[data-skin='cam']:not([data-theme='dark']) :is(dialog, .menu, .submenu) {
+:root[data-skin='glass']:not([data-theme='dark']) :is(dialog, .menu, .submenu) {
   background: var(--glass), rgba(246, 247, 250, 0.55);
   backdrop-filter: blur(26px) saturate(1.5);
   box-shadow: var(--up);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .submenu {
+:root[data-skin='glass']:not([data-theme='dark']) .submenu {
   backdrop-filter: none;
   background: var(--glass), rgba(246, 247, 250, 0.94);
 } /* #menu is already a backdrop root: a child blur would see nothing */
-:root[data-skin='cam']:not([data-theme='dark']) dialog::backdrop {
+:root[data-skin='glass']:not([data-theme='dark']) dialog::backdrop {
   background: rgba(120, 130, 150, 0.18);
   backdrop-filter: blur(3px);
 }
-:root[data-skin='cam']:not([data-theme='dark']) #splash {
+:root[data-skin='glass']:not([data-theme='dark']) #splash {
   background: inherit;
 }
-:root[data-skin='cam']:not([data-theme='dark']) ::-webkit-scrollbar-thumb {
+:root[data-skin='glass']:not([data-theme='dark']) ::-webkit-scrollbar-thumb {
   background: rgba(60, 72, 96, 0.22);
   border-color: transparent;
   background-clip: padding-box;
 }
-/* cam: kayan zemin de cam */
-:root[data-skin='cam']:not([data-theme='dark']) .seg::before {
+/* glass: the sliding background is glass too */
+:root[data-skin='glass']:not([data-theme='dark']) .seg::before {
   background: var(--glass);
 }
 /* Theme switch: a circular reveal between two snapshots (on the GPU). Meanwhile the elements' own colour/shadow transitions are off:
@@ -4887,7 +4887,7 @@ kbd {
     var(--up-s);
   animation: pop 0.14s var(--spring);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .searchResults {
+:root[data-skin='glass']:not([data-theme='dark']) .searchResults {
   background: var(--glass), rgba(246, 247, 250, 0.7);
   backdrop-filter: blur(26px) saturate(1.5);
 }
@@ -5175,7 +5175,7 @@ const savedSun = () => {
         <div class="appRecent" id="appRecent"></div>
       </section>
       <section class="card todo" data-card="gorevler" aria-label="Tasks and habits">
-        <h2><div class="seg k" id="taskTabs" role="group" aria-label="List"><button data-v="gorev">Tasks</button><button data-v="aliskanlik">Habits</button></div>
+        <h2><div class="seg k" id="taskTabs" role="group" aria-label="List"><button data-v="task">Tasks</button><button data-v="habit">Habits</button></div>
           <span><button class="chip" id="taskFilter" hidden title="Remove filter"></button><span id="taskCount"></span><button class="mb" id="taskMenu" aria-label="List options" title="List options" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z"/></svg></button></span></h2>
         <div id="todos"></div>
         <div class="extra" id="taskExtra"></div>
@@ -6111,7 +6111,7 @@ const savedSun = () => {
 
   // src/ui/ts/tasks.ts
   var newTask = null;
-  var taskTab = "gorev";
+  var taskTab = "task";
   var taskFilter = "all";
   var draggedTask = null;
   function taskVisible(t) {
@@ -6124,7 +6124,7 @@ const savedSun = () => {
   function drawTasks() {
     for (const b of $("#taskTabs").children)
       b.setAttribute("aria-pressed", b.dataset.v === taskTab);
-    const g = taskTab === "gorev";
+    const g = taskTab === "task";
     $("#taskFilter").hidden = !g || taskFilter === "all";
     $("#taskFilter").innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.close);
     $("#taskDueBtn").hidden = !g;
@@ -6138,7 +6138,7 @@ const savedSun = () => {
   }
   function drawTaskExtra() {
     let h = "";
-    if (taskTab === "gorev" && S.todos.length) {
+    if (taskTab === "task" && S.todos.length) {
       const todayStr = dayStr(/* @__PURE__ */ new Date()), dueToday = S.todos.filter((t) => t.due?.slice(0, 10) === todayStr), l = dueToday.length ? dueToday : S.todos, done = l.filter((t) => t.done).length;
       const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < /* @__PURE__ */ new Date()).length;
       h = `<div class="taskSummary"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done / l.length * 100} 100"/></svg><div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L("tasks done")}</small>${late && taskFilter !== "late" ? `<button class="chip" data-late>${late}${Ln(" overdue tasks</button>", late, " overdue task</button>")}` : ""}</div></div>${L("<div><h3>Completed in the last 7 days</h3>")}${weekBars(S.doneDays, L("tasks"))}</div>`;
@@ -6189,7 +6189,7 @@ const savedSun = () => {
     setTimeout(fn, animMs(220));
   }
   function drawTaskCount() {
-    const e = $("#taskCount"), y = taskTab === "gorev" ? S.todos.length ? S.todos.filter((t) => t.done).length + "/" + S.todos.length : "" : S.habits.length ? L("today ") + S.habits.filter((h) => h.days?.[dayStr(/* @__PURE__ */ new Date())]).length + "/" + S.habits.length : "";
+    const e = $("#taskCount"), y = taskTab === "task" ? S.todos.length ? S.todos.filter((t) => t.done).length + "/" + S.todos.length : "" : S.habits.length ? L("today ") + S.habits.filter((h) => h.days?.[dayStr(/* @__PURE__ */ new Date())]).length + "/" + S.habits.length : "";
     if (e.textContent === y) return;
     const before = e.textContent;
     e.textContent = y;
@@ -6312,8 +6312,8 @@ const savedSun = () => {
       [L("Priority"), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? "sel" : ""])],
       ...menuGroup(
         L("Reminder"),
-        t.due && !t.done && [L("Snooze 1 hour"), () => snooze(t, "saat")],
-        t.due && !t.done && [L("Snooze until tomorrow"), () => snooze(t, "yarin")],
+        t.due && !t.done && [L("Snooze 1 hour"), () => snooze(t, "hour")],
+        t.due && !t.done && [L("Snooze until tomorrow"), () => snooze(t, "tomorrow")],
         t.due && [
           L("Remove reminder"),
           () => {
@@ -6337,7 +6337,7 @@ const savedSun = () => {
     ]);
   };
   function snooze(t, what) {
-    const d = what === "saat" ? new Date(Date.now() + 36e5) : (() => {
+    const d = what === "hour" ? new Date(Date.now() + 36e5) : (() => {
       const z = t.due ? new Date(t.due) : /* @__PURE__ */ new Date();
       const y = /* @__PURE__ */ new Date();
       y.setDate(y.getDate() + 1);
@@ -6368,7 +6368,7 @@ const savedSun = () => {
       taskFilter = "all";
       drawTasks();
     }
-    const r = $(`#todos [data-${t === "gorev" ? "r" : "h"}="${i}"]`);
+    const r = $(`#todos [data-${t === "task" ? "r" : "h"}="${i}"]`);
     if (!r) return;
     r.scrollIntoView({ block: "center", behavior: "smooth" });
     r.classList.remove("flash");
@@ -6454,7 +6454,7 @@ const savedSun = () => {
     $("#taskMenu").onclick = (e) => {
       if (!S) return;
       const b = e.currentTarget.getBoundingClientRect();
-      if (taskTab !== "gorev")
+      if (taskTab !== "task")
         return showMenu(b.right - 190, b.bottom + 6, [[L("New habit"), () => $("#newTask").focus()]]);
       const old = S.todos, doneCount = old.filter((t) => t.done).length;
       showMenu(b.right - 190, b.bottom + 6, [
@@ -6526,7 +6526,7 @@ const savedSun = () => {
       e.preventDefault();
       const t = $("#newTask").value.trim(), due = $("#taskDue").value;
       if (!t || !S) return;
-      if (taskTab === "aliskanlik") {
+      if (taskTab === "habit") {
         S.habits.push({ name: t.slice(0, 100), days: {} });
         $("#newTask").value = "";
         drawTasks();
@@ -7389,8 +7389,8 @@ const savedSun = () => {
     if (!S || setting("weatherAlert") === false || S.weatherAlertDay === g || n.getHours() < 5 || n.getHours() >= 12 || d?.time?.[0] !== g)
       return;
     const f = weatherData.unit === "f", y = d.precipitation_probability_max?.[0], mn = d.temperature_2m_min?.[0], mx = d.temperature_2m_max?.[0], gust = d.wind_gusts_10m_max?.[0], kind = weatherKind(d.weather_code?.[0]), aq = weatherData.air_quality?.european_aqi, u = [];
-    if (kind === "firtina") u.push(L("thunderstorms"));
-    else if (kind === "kar") u.push(L("snow"));
+    if (kind === "storm") u.push(L("thunderstorms"));
+    else if (kind === "snow") u.push(L("snow"));
     if (y >= 60) u.push(L("rain chance ") + pct(y));
     if (typeof mn === "number" && mn <= (f ? 32 : 0)) u.push(`${L("frost expected (low ")}${Math.round(mn)}°)`);
     if (gust >= (f ? 37 : 60)) u.push(L("strong gusts (") + Math.round(gust) + speedUnit(weatherData) + ")");
@@ -7727,7 +7727,7 @@ const savedSun = () => {
     K.dataset.theme = dark ? "dark" : "";
     K.dataset.palette = T;
     K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
-    K.dataset.skin = setting("glass") ? "cam" : "";
+    K.dataset.skin = setting("glass") ? "glass" : "";
     K.dataset.appSize = setting("appSize") || "";
     K.dataset.background = setting("background") === "random" ? pickBackground() : setting("background") || "light";
     if (setting("accent")) K.style.setProperty("--accent", setting("accent"));
@@ -7738,7 +7738,7 @@ const savedSun = () => {
       localStorage[STORAGE.theme] = dark ? "dark" : "light";
       localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
       localStorage[STORAGE.animations] = K.dataset.anim;
-      localStorage[STORAGE.skin] = K.dataset.skin;
+      localStorage[STORAGE.skin] = setting("glass") ? "cam" : "";
     } catch {
     }
     drawDial();
@@ -7928,8 +7928,8 @@ const savedSun = () => {
     const mapUrl = e.location ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.location) : "";
     const description = (e.description || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").slice(0, 2e3);
     const removeButton = info.writable === false ? "" : e.recurringEventId ? L(
-      '<button class="btn dangerBtn" data-delete="tek">Delete only this</button><button class="btn dangerBtn" data-delete="seri">Delete all repeats</button>'
-    ) : L('<button class="btn dangerBtn" data-delete="tek">Delete</button>');
+      '<button class="btn dangerBtn" data-delete="one">Delete only this</button><button class="btn dangerBtn" data-delete="series">Delete all repeats</button>'
+    ) : L('<button class="btn dangerBtn" data-delete="one">Delete</button>');
     const d = openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L("Place")}: ${esc(e.location)}</p>` : ""}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ""}
     <div class="db">${meet ? `<button class="btn primary" id="eMeet">${L("Join the meeting")}</button>` : ""}${mapUrl ? `<button class="btn" id="eMap">${L("Open in Maps")}</button>` : ""}${info.writable === false ? "" : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ""}${removeButton}</div></div>`);
@@ -7950,14 +7950,14 @@ const savedSun = () => {
       b.disabled = true;
       const r = await api("/api/calendar/delete", {
         calendar: e._t,
-        id: b.dataset.delete === "seri" ? e.recurringEventId : e.id
+        id: b.dataset.delete === "series" ? e.recurringEventId : e.id
       });
       if (r.status !== "ok") {
         b.disabled = false;
         return toast(L("Could not delete: ") + String(r.status).slice(0, 120));
       }
       closeDialog(d);
-      toast(b.dataset.delete === "seri" ? L("All repeats deleted") : L("Event deleted"));
+      toast(b.dataset.delete === "series" ? L("All repeats deleted") : L("Event deleted"));
       reloadCalendar();
     });
   }
@@ -8029,8 +8029,8 @@ const savedSun = () => {
         },
         {
           label: L("Repeat"),
-          options: { yil: L("Every year"), bir: L("Only once") },
-          v: "yil"
+          options: { yearly: L("Every year"), once: L("Only once") },
+          v: "yearly"
         }
       ],
       L("Add")
@@ -8045,12 +8045,12 @@ const savedSun = () => {
       summary: title.slice(0, 200),
       start: { date },
       end: { date: dayStr(s) },
-      yearly: yearly === "yil",
+      yearly: yearly === "yearly",
       kind: t,
       year: d.getFullYear()
     });
     if (r.status !== "ok") return toast(L("Could not add: ") + String(r.status).slice(0, 120));
-    toast(KIND_ICONS[t] + " " + name + L(" added") + (yearly === "yil" ? L(" (every year)") : ""));
+    toast(KIND_ICONS[t] + " " + name + L(" added") + (yearly === "yearly" ? L(" (every year)") : ""));
     reloadCalendar();
   }
   function initEventdialog() {
@@ -8242,7 +8242,7 @@ const savedSun = () => {
         [
           L("Add task"),
           () => {
-            if (taskTab !== "gorev") $("#taskTabs [data-v=gorev]").click();
+            if (taskTab !== "task") $("#taskTabs [data-v=task]").click();
             $("#newTask").focus();
           }
         ],
@@ -9096,13 +9096,13 @@ const savedSun = () => {
   }
   async function askSyncConflict() {
     const d = openWindow(
-      `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn primary" data-es="yerel">This computer's</button></div></div>`)}`
+      `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="remote">The OneDrive one</button><button class="btn primary" data-es="local">This computer's</button></div></div>`)}`
     );
     d.onclick = async (e) => {
       const s = e.target.dataset?.es;
       if (!s) return;
       closeDialog(d);
-      if (s === "uzak") return replaceData("/api/sync", { keep: "remote" });
+      if (s === "remote") return replaceData("/api/sync", { keep: "remote" });
       await saveNow();
       const v = showSync(await api("/api/sync", { keep: "local" }));
       toast(v.status === "ok" ? L("Wrote this computer's data to OneDrive") : L("Could not sync"));
@@ -9626,13 +9626,13 @@ const savedSun = () => {
     $("#todos").innerHTML = `<p class="m">${esc(m)}</p>`;
     const y = await api("/api/backups/list?openable=1"), l = y.status === "ok" ? y.data : [];
     const d = openWindow(
-      `<div class="inner" id="recover"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="recoverPick">${l.map((a) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="klasor">${L("Open folder")}</button><button class="btn" data-k="ice">${L("Import a file")}</button>` + (l.length ? `<button class="btn primary" data-k="yedek">${L("Restore")}</button>` : "") + "</div></div>"
+      `<div class="inner" id="recover"><h1>${L("Could not open the data")}</h1><p class="m">${esc(m)}</p>` + (l.length ? `<label>${L("Restore from backup")}<select class="in" id="recoverPick">${l.map((a) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join("")}</select></label>` : `<p class="m">${L("No backup opens in this Windows account. If you have an exported file, import it.")}</p>`) + `<div class="db"><button class="btn" data-k="folder">${L("Open folder")}</button><button class="btn" data-k="import">${L("Import a file")}</button>` + (l.length ? `<button class="btn primary" data-k="backup">${L("Restore")}</button>` : "") + "</div></div>"
     );
     d.onclick = (e) => {
       const k = e.target.dataset?.k;
-      if (k === "klasor") api("/api/folder", {});
-      else if (k === "ice") $("#setFile").click();
-      else if (k === "yedek") replaceData("/api/backups/restore", { name: $("#recoverPick").value });
+      if (k === "folder") api("/api/folder", {});
+      else if (k === "import") $("#setFile").click();
+      else if (k === "backup") replaceData("/api/backups/restore", { name: $("#recoverPick").value });
     };
   }
   async function loadData() {
@@ -10866,7 +10866,7 @@ const savedSun = () => {
     const paused = timer?.dur > 0, cancelText = L("Cancel timer"), pauseText = paused ? L("Resume@timer") : L("Pause");
     setHtml(
       "#freeTimer",
-      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "paused" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>` : `<button class="btn k" data-sy="yeni" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.plus)}${L("Timer</button>")}`
+      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "paused" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>` : `<button class="btn k" data-sy="new" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.plus)}${L("Timer</button>")}`
     );
     drawClockTimers();
   }
@@ -11479,7 +11479,7 @@ const savedSun = () => {
         L("New task"),
         L("add task todo"),
         () => {
-          if (taskTab !== "gorev") $("#taskTabs [data-v=gorev]").click();
+          if (taskTab !== "task") $("#taskTabs [data-v=task]").click();
           $("#newTask").focus();
         }
       ],
@@ -11572,7 +11572,7 @@ const savedSun = () => {
           icon: searchIcon("task"),
           title: a ? esc(t.text) : markMatch(t.text, q),
           sub: a ? markMatch(a.text, q) : (t.done ? L("Completed") : "") + (t.due ? (t.done ? " · " : "") + new Date(t.due).toLocaleDateString(LOC, { day: "numeric", month: "short" }) : ""),
-          fn: () => revealTask("gorev", i)
+          fn: () => revealTask("task", i)
         };
       })
     );
@@ -11583,7 +11583,7 @@ const savedSun = () => {
         icon: searchIcon("habit"),
         title: markMatch(h.name, q),
         sub: "",
-        fn: () => revealTask("aliskanlik", i)
+        fn: () => revealTask("habit", i)
       })),
       3
     );
@@ -12636,17 +12636,17 @@ const savedSun = () => {
     99: L("Hail")
   };
   var SKY_ICONS = {
-    ay: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
-    ayBulut: '<path d="M10.6 3.6a4 4 0 0 0 .9 6.9 4 4 0 0 1-5.6-3.6 4 4 0 0 1 4.7-3.3z"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
-    gunes: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-    parcali: '<path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1"/><path d="M5.6 10.6A3 3 0 1 1 10.9 7.6"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
-    bulut: '<path d="M7 19h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 19z"/>',
-    yagmur: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
-    kar: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M8.5 19h.01M12 20.5h.01M15.5 19h.01"/>',
-    firtina: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M12.5 15.5l-2 3.5h3l-2 3"/>',
-    sis: '<path d="M4 9h16M6 13h12M4 17h16"/>'
+    moon: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
+    moonCloud: '<path d="M10.6 3.6a4 4 0 0 0 .9 6.9 4 4 0 0 1-5.6-3.6 4 4 0 0 1 4.7-3.3z"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    partly: '<path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1"/><path d="M5.6 10.6A3 3 0 1 1 10.9 7.6"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 8 19.5z"/>',
+    cloud: '<path d="M7 19h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 19z"/>',
+    rain: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+    snow: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M8.5 19h.01M12 20.5h.01M15.5 19h.01"/>',
+    storm: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 15.5z"/><path d="M12.5 15.5l-2 3.5h3l-2 3"/>',
+    fog: '<path d="M4 9h16M6 13h12M4 17h16"/>'
   };
-  var weatherKind = (k, night) => night && k <= 2 ? k === 2 ? "ayBulut" : "ay" : k === 0 ? "gunes" : k <= 2 ? "parcali" : k === 3 ? "bulut" : k <= 48 ? "sis" : k >= 95 ? "firtina" : k >= 71 && k <= 77 || k === 85 || k === 86 ? "kar" : "yagmur";
+  var weatherKind = (k, night) => night && k <= 2 ? k === 2 ? "moonCloud" : "moon" : k === 0 ? "sun" : k <= 2 ? "partly" : k === 3 ? "cloud" : k <= 48 ? "fog" : k >= 95 ? "storm" : k >= 71 && k <= 77 || k === 85 || k === 86 ? "snow" : "rain";
   var weatherIcon = (k, night) => `<svg class="hi-${weatherKind(k, night)}" viewBox="0 0 24 24" aria-hidden="true">${SKY_ICONS[weatherKind(k, night)]}</svg>`;
   var weatherLastHtml = "";
   var weatherData = null;
@@ -12742,13 +12742,13 @@ const savedSun = () => {
     }
   }
   function weatherNote(w) {
-    const c = w.current, s = w.hourly, p = [], rainy = (k) => (s.precipitation_probability[k] ?? 0) >= 50 && /yagmur|kar|firtina/.test(weatherKind(s.weather_code[k]));
+    const c = w.current, s = w.hourly, p = [], rainy = (k) => (s.precipitation_probability[k] ?? 0) >= 50 && /rain|snow|storm/.test(weatherKind(s.weather_code[k]));
     const i = s?.time ? s.time.findIndex((t) => t.slice(0, 13) >= placeTime(w)) : -1;
     if (i >= 0) {
       const now = c.precipitation > 0;
       for (let k = now ? i + 1 : i; k < Math.min(s.time.length, i + 13); k++) {
         if (now ? (s.precipitation_probability[k] ?? 0) < 30 : rainy(k)) {
-          const hourText = k === i ? null : formatTimeStr(s.time[k].slice(11, 16)), snow = weatherKind(s.weather_code[k]) === "kar";
+          const hourText = k === i ? null : formatTimeStr(s.time[k].slice(11, 16)), snow = weatherKind(s.weather_code[k]) === "snow";
           p.push(
             now ? Lf("Rain stops around {0}", hourText) : !hourText ? snow ? L("Snow starting soon") : L("Rain starting soon") : snow ? Lf("Snow starts around {0}", hourText) : Lf("Rain starts around {0}", hourText)
           );

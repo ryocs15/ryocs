@@ -59,7 +59,7 @@ const still = (v: any) => ({ ...v, ozet: 0, haftaOzet: 0, todos: v.todos.map((t:
 esit('saved without a change', still(await saved()), still(normal125(save125())));
 
 // tasks, habits
-R.set({ taskTab: 'gorev' });
+R.set({ taskTab: 'task' });
 R.drawTasks();
 q('#newTask').value = 'New task';
 q('#tform').requestSubmit();
@@ -76,7 +76,7 @@ R.toggleSubtask(0, 0);
 R.toggleTask(R.S.todos.length - 1);
 R.S.todos[4].due = '2020-01-01T09:00';
 R.remind();
-R.set({ taskTab: 'aliskanlik' });
+R.set({ taskTab: 'habit' });
 R.drawTasks();
 q('#newTask').value = 'New habit';
 q('#tform').requestSubmit();

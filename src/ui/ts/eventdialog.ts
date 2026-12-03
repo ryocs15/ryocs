@@ -68,9 +68,9 @@ export function eventDetails(i: number) {
       ? ''
       : e.recurringEventId
         ? L(
-            '<button class="btn dangerBtn" data-delete="tek">Delete only this</button><button class="btn dangerBtn" data-delete="seri">Delete all repeats</button>',
+            '<button class="btn dangerBtn" data-delete="one">Delete only this</button><button class="btn dangerBtn" data-delete="series">Delete all repeats</button>',
           )
-        : L('<button class="btn dangerBtn" data-delete="tek">Delete</button>');
+        : L('<button class="btn dangerBtn" data-delete="one">Delete</button>');
   const d =
     openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
     <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ''}
@@ -92,14 +92,14 @@ export function eventDetails(i: number) {
     b.disabled = true;
     const r = await api('/api/calendar/delete', {
       calendar: e._t,
-      id: b.dataset.delete === 'seri' ? e.recurringEventId : e.id,
+      id: b.dataset.delete === 'series' ? e.recurringEventId : e.id,
     });
     if (r.status !== 'ok') {
       b.disabled = false;
       return toast(L('Could not delete: ') + String(r.status).slice(0, 120));
     }
     closeDialog(d);
-    toast(b.dataset.delete === 'seri' ? L('All repeats deleted') : L('Event deleted'));
+    toast(b.dataset.delete === 'series' ? L('All repeats deleted') : L('Event deleted'));
     reloadCalendar();
   });
 }
@@ -181,8 +181,8 @@ export async function addSpecialDay(day?: string | null) {
       },
       {
         label: L('Repeat'),
-        options: { yil: L('Every year'), bir: L('Only once') },
-        v: 'yil',
+        options: { yearly: L('Every year'), once: L('Only once') },
+        v: 'yearly',
       },
     ],
     L('Add'),
@@ -198,12 +198,12 @@ export async function addSpecialDay(day?: string | null) {
     summary: title.slice(0, 200),
     start: { date },
     end: { date: dayStr(s) },
-    yearly: yearly === 'yil',
+    yearly: yearly === 'yearly',
     kind: t,
     year: d.getFullYear(),
   });
   if (r.status !== 'ok') return toast(L('Could not add: ') + String(r.status).slice(0, 120));
-  toast(KIND_ICONS[t] + ' ' + name + L(' added') + (yearly === 'yil' ? L(' (every year)') : ''));
+  toast(KIND_ICONS[t] + ' ' + name + L(' added') + (yearly === 'yearly' ? L(' (every year)') : ''));
   reloadCalendar();
 }
 // wiring, run once by main.ts at startup

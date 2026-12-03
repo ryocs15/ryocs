@@ -105,7 +105,7 @@ export function commands(): [string, string, () => unknown][] {
       L('New task'),
       L('add task todo'),
       () => {
-        if (taskTab !== 'gorev') $('#taskTabs [data-v=gorev]')!.click();
+        if (taskTab !== 'task') $('#taskTabs [data-v=task]')!.click();
         $('#newTask').focus();
       },
     ],
@@ -222,7 +222,7 @@ export function findAll(rawQuery: string) {
             (t.due
               ? (t.done ? ' · ' : '') + new Date(t.due).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })
               : ''),
-        fn: () => revealTask('gorev', i),
+        fn: () => revealTask('task', i),
       };
     }),
   );
@@ -233,7 +233,7 @@ export function findAll(rawQuery: string) {
       icon: searchIcon('habit'),
       title: markMatch(h.name, q),
       sub: '',
-      fn: () => revealTask('aliskanlik', i),
+      fn: () => revealTask('habit', i),
     })),
     3,
   );

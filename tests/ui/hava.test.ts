@@ -244,7 +244,7 @@ esit(
     R.weatherKind(0, false),
     R.weatherKind(0, undefined),
   ],
-  ['ay', 'ayBulut', 'bulut', 'gunes', 'gunes'],
+  ['moon', 'moonCloud', 'cloud', 'sun', 'sun'],
 );
 {
   const w = JSON.parse(JSON.stringify(R.weatherData)),
@@ -279,7 +279,7 @@ esit(
       ? String(+saat(-5 * 3600 + 7200).slice(11, 13) % 12 || 12) + R.ampm(+saat(-5 * 3600 + 7200).slice(11, 13))
       : saat(-5 * 3600 + 7200).slice(11, 13),
   );
-  dogru('night hours: moon icons', !!q('#weather .hourly svg.hi-ay'));
+  dogru('night hours: moon icons', !!q('#weather .hourly svg.hi-moon'));
   dogru('rain wording: today', q('#weather .now .m').textContent.includes('rain today 70'));
   R.set({ weatherCity: '' });
   R.drawWeather();

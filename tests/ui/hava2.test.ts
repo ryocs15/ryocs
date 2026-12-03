@@ -47,7 +47,7 @@ for (let h = 0; h < 24 * 7; h++) {
 }
 w.air_quality = { european_aqi: 35, pm2_5: 12.4, grass_pollen: 22, birch_pollen: 3 };
 ciz(w);
-dogru('current icon: moon at night', !!q('#weather .now>svg.hi-ay'));
+dogru('current icon: moon at night', !!q('#weather .now>svg.hi-moon'));
 const not = q('#weather .wxNote')?.textContent || '';
 dogru('rain starts', /^Yağmur \S+ civarı başlıyor/.test(not));
 dogru('yesterday', not.endsWith('Dünden 4° daha soğuk'));

@@ -212,7 +212,7 @@ export function drawFreeTimer() {
     '#freeTimer',
     timer
       ? `<span>${esc(timer.ad)} · <b class="${paused ? 'paused' : ''}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>`
-      : `<button class="btn k" data-sy="yeni" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(ICONS.plus)}${L('Timer</button>')}`,
+      : `<button class="btn k" data-sy="new" title="${L('Start a free timer (e.g. 10 min tea)')}">${SVG(ICONS.plus)}${L('Timer</button>')}`,
   );
   drawClockTimers();
 }

@@ -24,7 +24,7 @@ dialog.closing {
   text-align: center;
 }
 #lock::backdrop,
-:root[data-skin='cam'] #lock::backdrop {
+:root[data-skin='glass'] #lock::backdrop {
   background: var(--bg);
   backdrop-filter: none;
 }

@@ -5,7 +5,7 @@ main {
   gap: 14px;
   min-height: 0;
 }
-/* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (boyutla) sets their heights:
+/* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (layout.ts) sets their heights:
    .grow = fills the remaining space, in the middle .whole = spans both columns */
 .left,
 .rightCol {

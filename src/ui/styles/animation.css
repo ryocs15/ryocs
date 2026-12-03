@@ -138,19 +138,19 @@
   transform-origin: 50% 50%;
   overflow: visible;
 }
-#weather:hover svg.hi-gunes {
+#weather:hover svg.hi-sun {
   animation: spin 9s linear infinite;
 }
-#weather:hover :is(svg.hi-bulut, svg.hi-parcali, svg.hi-sis) {
+#weather:hover :is(svg.hi-cloud, svg.hi-partly, svg.hi-fog) {
   animation: sway 3s ease-in-out infinite;
 }
-#weather:hover :is(svg.hi-yagmur, svg.hi-kar) path + path {
+#weather:hover :is(svg.hi-rain, svg.hi-snow) path + path {
   animation: drop 1.1s linear infinite;
 }
-#weather:hover svg.hi-kar path + path {
+#weather:hover svg.hi-snow path + path {
   animation-duration: 2.2s;
 }
-#weather:hover svg.hi-firtina path + path {
+#weather:hover svg.hi-storm path + path {
   animation: lightning 1.6s steps(1) infinite;
 }
 @keyframes sway {

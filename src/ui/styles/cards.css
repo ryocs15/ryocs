@@ -1,4 +1,4 @@
-/* Saat */
+/* Clock */
 .daylight .meter {
   background: linear-gradient(90deg, rgba(233, 162, 91, 0.25), rgba(233, 162, 91, 0.6) 50%, rgba(141, 181, 221, 0.35));
 }
@@ -249,7 +249,7 @@ main [data-card][hidden] {
 .spQueue .row {
   padding: 5px 0;
 }
-/* Hava */
+/* Weather */
 .wxDetails {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
@@ -394,7 +394,7 @@ main [data-card][hidden] {
 :is(.appsCard, .noteCard, .todo, .newsCard) {
   min-height: 150px;
 }
-/* Haberler */
+/* News */
 .newsCard h2 {
   flex-wrap: wrap;
   row-gap: 6px;

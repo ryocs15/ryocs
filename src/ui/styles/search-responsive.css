@@ -13,7 +13,7 @@
     var(--up-s);
   animation: pop 0.14s var(--spring);
 }
-:root[data-skin='cam']:not([data-theme='dark']) .searchResults {
+:root[data-skin='glass']:not([data-theme='dark']) .searchResults {
   background: var(--glass), rgba(246, 247, 250, 0.7);
   backdrop-filter: blur(26px) saturate(1.5);
 }

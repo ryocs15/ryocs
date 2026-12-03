@@ -139,7 +139,7 @@ esit('runs of nulls collapse to one hr', hr([null, null, ['a', f], null, null, [
 {
   const sk = R.K.dataset.skin,
     th = R.K.dataset.theme;
-  R.K.dataset.skin = 'cam';
+  R.K.dataset.skin = 'glass';
   delete R.K.dataset.theme;
   R.showMenu(20, 20, [['A', [['a1', f]]]]);
   m.querySelector('button').click();

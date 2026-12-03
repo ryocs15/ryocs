@@ -22,11 +22,11 @@ esit(
   ['Yeni'],
 );
 // switching the task tab fades the list in
-R.set({ taskTab: 'gorev' });
+R.set({ taskTab: 'task' });
 R.drawTasks();
-q('#taskTabs [data-v="aliskanlik"]').click();
+q('#taskTabs [data-v="habit"]').click();
 dogru('tab switch: content fades in', q('#todos').classList.contains('fading'));
-q('#taskTabs [data-v="gorev"]').click();
+q('#taskTabs [data-v="task"]').click();
 // hiding a source: its rows shrink away first, then the list is redrawn without them
 R.S.settings.hiddenSources = [];
 R.drawNews();

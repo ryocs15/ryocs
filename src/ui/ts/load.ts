@@ -38,15 +38,15 @@ export async function recoverData(m: string) {
       (l.length
         ? `<label>${L('Restore from backup')}<select class="in" id="recoverPick">${l.map((a: string) => `<option value="${esc(a)}">${esc(backupName(a))}</option>`).join('')}</select></label>`
         : `<p class="m">${L('No backup opens in this Windows account. If you have an exported file, import it.')}</p>`) +
-      `<div class="db"><button class="btn" data-k="klasor">${L('Open folder')}</button><button class="btn" data-k="ice">${L('Import a file')}</button>` +
-      (l.length ? `<button class="btn primary" data-k="yedek">${L('Restore')}</button>` : '') +
+      `<div class="db"><button class="btn" data-k="folder">${L('Open folder')}</button><button class="btn" data-k="import">${L('Import a file')}</button>` +
+      (l.length ? `<button class="btn primary" data-k="backup">${L('Restore')}</button>` : '') +
       '</div></div>',
   );
   d.onclick = (e) => {
     const k = (e.target as HTMLElement).dataset?.k;
-    if (k === 'klasor') api('/api/folder', {});
-    else if (k === 'ice') $('#setFile').click();
-    else if (k === 'yedek') replaceData('/api/backups/restore', { name: $<HTMLSelectElement>('#recoverPick')!.value });
+    if (k === 'folder') api('/api/folder', {});
+    else if (k === 'import') $('#setFile').click();
+    else if (k === 'backup') replaceData('/api/backups/restore', { name: $<HTMLSelectElement>('#recoverPick')!.value });
   };
 }
 export async function loadData() {

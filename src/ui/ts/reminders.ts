@@ -69,8 +69,8 @@ export function warnWeather() {
     kind = weatherKind(d.weather_code?.[0]),
     aq = weatherData!.air_quality?.european_aqi as number,
     u: string[] = [];
-  if (kind === 'firtina') u.push(L('thunderstorms'));
-  else if (kind === 'kar') u.push(L('snow'));
+  if (kind === 'storm') u.push(L('thunderstorms'));
+  else if (kind === 'snow') u.push(L('snow'));
   if (y >= 60) u.push(L('rain chance ') + pct(y));
   if (typeof mn === 'number' && mn <= (f ? 32 : 0)) u.push(`${L('frost expected (low ')}${Math.round(mn)}°)`);
   if (gust >= (f ? 37 : 60)) u.push(L('strong gusts (') + Math.round(gust) + speedUnit(weatherData!) + ')');

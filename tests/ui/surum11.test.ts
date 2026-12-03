@@ -129,8 +129,8 @@ const { esit, dogru } = RT;
 await R.recoverData('Veri dosyası bu Windows hesabında açılamıyor');
 esit(
   'recovery screen',
-  [...document.querySelectorAll('#recover [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'yedek'),
-  ['klasor', 'ice'],
+  [...document.querySelectorAll('#recover [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'backup'),
+  ['folder', 'import'],
 );
 R.closeDialog(R.$('#ask'));
 await RT.bek(800);
@@ -182,7 +182,7 @@ dogru('conflict: solve button', !R.$('#setSyncSolve').hidden);
     });
   };
   R.askSyncConflict();
-  R.$('#ask [data-es="yerel"]').click();
+  R.$('#ask [data-es="local"]').click();
   await RT.bek(300);
   (window as any).fetch = f;
   esit('conflict: keeps this one', [govde, R.$('#setSyncSolve').hidden], [{ keep: 'local' }, true]);
