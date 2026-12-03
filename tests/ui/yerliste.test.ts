@@ -13,8 +13,8 @@ const IL = [
     { code: '8631961', id: '8631961', name: 'Köyceğiz' },
     { code: '7733242', id: '7733242', name: 'Bodrum' },
   ];
-const KY = { ad: 'Köyceğiz', bolge: 'Muğla', ulke: 'Türkiye', lat: 36.978, lon: 28.724 },
-  BD = { ad: 'Bodrum', bolge: 'Muğla', ulke: 'Türkiye', lat: 37.04, lon: 27.43 };
+const KY = { name: 'Köyceğiz', region: 'Muğla', country: 'Türkiye', lat: 36.978, lon: 28.724 },
+  BD = { name: 'Bodrum', region: 'Muğla', country: 'Türkiye', lat: 37.04, lon: 27.43 };
 (window as any).fetch = async (p: any, a: any) => {
   const ok = (v: any) => ({ json: async () => ({ status: 'ok', data: v }) });
   if (p === '/api/places') return ok(['DE', 'TR']);
@@ -25,7 +25,8 @@ const KY = { ad: 'Köyceğiz', bolge: 'Muğla', ulke: 'Türkiye', lat: 36.978, l
   if (p === '/api/places?id=8631961')
     return idHata ? { json: async () => ({ status: 'Could not reach the server' }) } : ok(KY);
   if (p === '/api/places?id=7733242') return ok(BD);
-  if (p === '/api/places?id=323776') return ok({ ad: 'Antalya', bolge: '', ulke: 'Türkiye', lat: 36.9, lon: 30.7 });
+  if (p === '/api/places?id=323776')
+    return ok({ name: 'Antalya', region: '', country: 'Türkiye', lat: 36.9, lon: 30.7 });
   if (p === '/api/config' && a?.method === 'POST') {
     cfg = JSON.parse(a.body);
     return ok(null);
@@ -67,7 +68,7 @@ sec('i', '323776');
 await bek(200);
 q('#sor2 form').requestSubmit();
 await p;
-esit('picker: province alone', cfg?.place?.ad, 'Antalya');
+esit('picker: province alone', cfg?.place?.name, 'Antalya');
 
 // a country without districts: the district row hides
 p = R.pickPlace(false);
@@ -83,7 +84,7 @@ q('#sor2 [data-kapat]').click();
 await p;
 esit(
   'picker: cancel saves nothing, country remembered',
-  [cfg?.place?.ad, R.setting('placeCountry')],
+  [cfg?.place?.name, R.setting('placeCountry')],
   ['Antalya', 'TR'],
 );
 
@@ -104,7 +105,7 @@ idHata = false;
 R.S.settings.cities = [];
 await R.addExtraCity(BD);
 await R.addExtraCity(BD);
-esit('extra city added once', R.S.settings.cities, [{ ad: 'Bodrum', bolge: 'Muğla', lat: 37.04, lon: 27.43 }]);
+esit('extra city added once', R.S.settings.cities, [{ name: 'Bodrum', region: 'Muğla', lat: 37.04, lon: 27.43 }]);
 R.S.settings.cities = [];
 await R.addExtraCity(KY); // the demo's main city is Köyceğiz, Muğla
 esit('main city not added as extra', R.S.settings.cities, []);
@@ -126,7 +127,7 @@ q('#sor2 form').requestSubmit();
 await bek(500);
 esit(
   'card settings: extra city from the list',
-  [R.S.settings.cities.map((y: any) => y.ad), q('#sor [data-a="cities"]').value],
+  [R.S.settings.cities.map((y: any) => y.name), q('#sor [data-a="cities"]').value],
   [['Bodrum'], 'Bodrum (Muğla)'],
 );
 

@@ -6,7 +6,7 @@ import { setting, S, save } from './state';
 import { fold } from './search';
 import { setters } from './test';
 import type { DialogEl, GeoItem, Place, Reply, Weather } from './types';
-// Extra weather cities (S.settings.cities, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
+// Extra weather cities (S.settings.cities, at most 4: {name,region,lat,lon}; older saves: a name string). The card switches between them;
 // alerts and the greeting use the main city (weatherData); the clock card and the top line follow the shown city (topPlace). weatherCity / weatherCache are keyed by placeKey.
 export let weatherCity = '',
   weatherCache: Record<string, { t: number; v: Weather }> = {},
@@ -30,15 +30,15 @@ export const speedUnit = (w: { unit?: string }) => (w.unit === 'f' ? ' mph' : L(
   rainUnit = (w: { unit?: string }) => (w.unit === 'f' ? ' in' : ' mm');
 export const extraCities = () =>
   (Array.isArray(setting('cities')) ? (setting('cities') as (Place | string)[]) : [])
-    .map((s) => (typeof s === 'string' ? { ad: s } : s))
-    .filter((y) => y && typeof y.ad === 'string' && y.ad.trim())
+    .map((s) => (typeof s === 'string' ? { name: s } : s))
+    .filter((y) => y && typeof y.name === 'string' && y.name.trim())
     .slice(0, 4);
-export const placeKey = (y: Place) => (y.lat != null ? y.lat + ',' + y.lon : y.ad);
+export const placeKey = (y: Place) => (y.lat != null ? y.lat + ',' + y.lon : y.name);
 export const placeQuery = (y: Place) =>
   y.lat != null
-    ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.ad)}&region=${encodeURIComponent(y.bolge || '')}`
-    : 'city=' + encodeURIComponent(y.ad);
-export const placeLabel = (y: Place) => y.ad + (y.bolge ? ` (${y.bolge.replaceAll(', ', ' / ')})` : ''); // "Yeşilova (Tufanbeyli / Adana)": no comma, the city list is comma separated
+    ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.name)}&region=${encodeURIComponent(y.region || '')}`
+    : 'city=' + encodeURIComponent(y.name);
+export const placeLabel = (y: Place) => y.name + (y.region ? ` (${y.region.replaceAll(', ', ' / ')})` : ''); // "Yeşilova (Tufanbeyli / Adana)": no comma, the city list is comma separated
 export const shownWeather = () => (weatherCity && weatherCache[weatherCity]?.v) || weatherData!;
 export async function loadOtherWeather(force?: boolean) {
   for (const y of extraCities()) {
@@ -51,7 +51,7 @@ export async function loadOtherWeather(force?: boolean) {
   drawWeather();
 }
 // Place picker: several towns share a name (Köyceğiz, Yeşilova…). One result is taken as is; with more the user chooses.
-// "Name (region)" narrows the search. Returns {ad,bolge,lat,lon} | {error} | null (cancelled).
+// "Name (region)" narrows the search. Returns {name,region,lat,lon} | {error} | null (cancelled).
 export async function choosePlace(text: string) {
   const m = String(text)
       .trim()
@@ -67,7 +67,7 @@ export async function choosePlace(text: string) {
   let l = Array.isArray(r.data) ? r.data : [];
   if (!l.length) return { error: L('Not found: ') + name };
   if (parts.length) {
-    const f = l.filter((y) => parts.every((i) => fold(y.bolge + ', ' + y.ulke).includes(i)));
+    const f = l.filter((y) => parts.every((i) => fold(y.region + ', ' + y.country).includes(i)));
     if (f.length) l = f;
   }
   if (l.length === 1) return l[0];
@@ -76,7 +76,7 @@ export async function choosePlace(text: string) {
     [
       {
         label: L('Place'),
-        options: Object.fromEntries(l.map((y, i) => [i, [y.ad, y.bolge, y.ulke].filter(Boolean).join(', ')])),
+        options: Object.fromEntries(l.map((y, i) => [i, [y.name, y.region, y.country].filter(Boolean).join(', ')])),
         v: '0',
       },
     ],
@@ -88,7 +88,7 @@ export async function choosePlace(text: string) {
   return v ? l[+v[0]] : null;
 }
 // Country → province → district picker: the lists are in the app (GeoNames), the chosen place's coordinates come from the
-// weather service by its public id. Returns {ad,bolge,lat,lon} | {error} | null (cancelled).
+// weather service by its public id. Returns {name,region,lat,lon} | {error} | null (cancelled).
 export async function pickFromLists() {
   if ($('#sor2').open) return null; // a "which one?" question is open (typed into the box, then clicked): answer that first
   const countries = await api('/api/places');
@@ -181,14 +181,14 @@ export async function pickPlace(extra?: boolean) {
   return extra ? addExtraCity(y) : savePlace(y);
 }
 export async function addExtraCity(y: Place) {
-  const k = (x: Place) => fold(x.ad + '|' + (x.bolge || '')),
+  const k = (x: Place) => fold(x.name + '|' + (x.region || '')),
     l = extraCities();
-  if (k(y) === k({ ad: weatherData?.city || '', bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
+  if (k(y) === k({ name: weatherData?.city || '', region: weatherData?.region }) || l.some((x) => k(x) === k(y)))
     return toast(L('Already in the list: ') + placeLabel(y));
   if (l.length >= 4) return toast(L('Up to 4 cities can be added'));
   S.settings.cities = [
     ...(Array.isArray(setting('cities')) ? (setting('cities') as (Place | string)[]) : []),
-    { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon },
+    { name: y.name, region: y.region || '', lat: y.lat, lon: y.lon },
   ];
   save();
   await loadOtherWeather(true);
@@ -207,7 +207,7 @@ export async function checkPlace() {
   const y = await choosePlace(c.data.city);
   if (!y) return placeLog('cancelled (dialog closed)');
   if (y.error) return placeLog('error: ' + y.error);
-  placeLog('picked ' + [y.ad, y.bolge].filter(Boolean).join(', '));
+  placeLog('picked ' + [y.name, y.region].filter(Boolean).join(', '));
   const r = await api('/api/config', { place: y });
   placeLog('saved ' + r.status);
   if (r.status === 'ok') await loadWeather();
@@ -229,12 +229,12 @@ export async function saveCities(v: any) {
       missing.push(t);
       continue;
     }
-    const k = fold(y.ad + '|' + (y.bolge || ''));
+    const k = fold(y.name + '|' + (y.region || ''));
     if (g.has(k)) continue;
     g.add(k);
     const r: Reply<Weather> = await api('/api/weather?' + placeQuery(y) + unitQuery());
     if (r.status === 'ok') {
-      const s = y.lat != null ? { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon } : y.ad;
+      const s = y.lat != null ? { name: y.name, region: y.region || '', lat: y.lat, lon: y.lon } : y.name;
       ok.push(s);
       weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
     } else missing.push(t);

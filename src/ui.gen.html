@@ -6537,10 +6537,10 @@ const savedSun = () => {
   var unitQuery = (first) => fahrenheit() ? (first ? "?" : "&") + "unit=f" : "";
   var speedUnit = (w) => w.unit === "f" ? " mph" : L(" km/h");
   var rainUnit = (w) => w.unit === "f" ? " in" : " mm";
-  var extraCities = () => (Array.isArray(setting("cities")) ? setting("cities") : []).map((s) => typeof s === "string" ? { ad: s } : s).filter((y) => y && typeof y.ad === "string" && y.ad.trim()).slice(0, 4);
-  var placeKey = (y) => y.lat != null ? y.lat + "," + y.lon : y.ad;
-  var placeQuery = (y) => y.lat != null ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.ad)}&region=${encodeURIComponent(y.bolge || "")}` : "city=" + encodeURIComponent(y.ad);
-  var placeLabel = (y) => y.ad + (y.bolge ? ` (${y.bolge.replaceAll(", ", " / ")})` : "");
+  var extraCities = () => (Array.isArray(setting("cities")) ? setting("cities") : []).map((s) => typeof s === "string" ? { name: s } : s).filter((y) => y && typeof y.name === "string" && y.name.trim()).slice(0, 4);
+  var placeKey = (y) => y.lat != null ? y.lat + "," + y.lon : y.name;
+  var placeQuery = (y) => y.lat != null ? `lat=${y.lat}&lon=${y.lon}&name=${encodeURIComponent(y.name)}&region=${encodeURIComponent(y.region || "")}` : "city=" + encodeURIComponent(y.name);
+  var placeLabel = (y) => y.name + (y.region ? ` (${y.region.replaceAll(", ", " / ")})` : "");
   var shownWeather = () => weatherCity && weatherCache[weatherCity]?.v || weatherData;
   async function loadOtherWeather(force) {
     for (const y of extraCities()) {
@@ -6560,7 +6560,7 @@ const savedSun = () => {
     let l = Array.isArray(r.data) ? r.data : [];
     if (!l.length) return { error: L("Not found: ") + name };
     if (parts.length) {
-      const f = l.filter((y) => parts.every((i) => fold(y.bolge + ", " + y.ulke).includes(i)));
+      const f = l.filter((y) => parts.every((i) => fold(y.region + ", " + y.country).includes(i)));
       if (f.length) l = f;
     }
     if (l.length === 1) return l[0];
@@ -6569,7 +6569,7 @@ const savedSun = () => {
       [
         {
           label: L("Place"),
-          options: Object.fromEntries(l.map((y, i) => [i, [y.ad, y.bolge, y.ulke].filter(Boolean).join(", ")])),
+          options: Object.fromEntries(l.map((y, i) => [i, [y.name, y.region, y.country].filter(Boolean).join(", ")])),
           v: "0"
         }
       ],
@@ -6654,13 +6654,13 @@ const savedSun = () => {
     return extra ? addExtraCity(y) : savePlace(y);
   }
   async function addExtraCity(y) {
-    const k = (x) => fold(x.ad + "|" + (x.bolge || "")), l = extraCities();
-    if (k(y) === k({ ad: weatherData?.city || "", bolge: weatherData?.region }) || l.some((x) => k(x) === k(y)))
+    const k = (x) => fold(x.name + "|" + (x.region || "")), l = extraCities();
+    if (k(y) === k({ name: weatherData?.city || "", region: weatherData?.region }) || l.some((x) => k(x) === k(y)))
       return toast(L("Already in the list: ") + placeLabel(y));
     if (l.length >= 4) return toast(L("Up to 4 cities can be added"));
     S.settings.cities = [
       ...Array.isArray(setting("cities")) ? setting("cities") : [],
-      { ad: y.ad, bolge: y.bolge || "", lat: y.lat, lon: y.lon }
+      { name: y.name, region: y.region || "", lat: y.lat, lon: y.lon }
     ];
     save();
     await loadOtherWeather(true);
@@ -6676,7 +6676,7 @@ const savedSun = () => {
     const y = await choosePlace(c.data.city);
     if (!y) return placeLog("cancelled (dialog closed)");
     if (y.error) return placeLog("error: " + y.error);
-    placeLog("picked " + [y.ad, y.bolge].filter(Boolean).join(", "));
+    placeLog("picked " + [y.name, y.region].filter(Boolean).join(", "));
     const r = await api("/api/config", { place: y });
     placeLog("saved " + r.status);
     if (r.status === "ok") await loadWeather();
@@ -6691,12 +6691,12 @@ const savedSun = () => {
         missing.push(t);
         continue;
       }
-      const k = fold(y.ad + "|" + (y.bolge || ""));
+      const k = fold(y.name + "|" + (y.region || ""));
       if (g.has(k)) continue;
       g.add(k);
       const r = await api("/api/weather?" + placeQuery(y) + unitQuery());
       if (r.status === "ok") {
-        const s = y.lat != null ? { ad: y.ad, bolge: y.bolge || "", lat: y.lat, lon: y.lon } : y.ad;
+        const s = y.lat != null ? { name: y.name, region: y.region || "", lat: y.lat, lon: y.lon } : y.name;
         ok.push(s);
         weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
       } else missing.push(t);
@@ -7531,7 +7531,7 @@ const savedSun = () => {
     kartYuk: ["cardHeight", valuesOf(VALUES.cardHeight)],
     yerYedek: ["layoutBackups", listOf(objectOf({ ad: ["name"], v: ["v", objectOf(LAYOUT)] }))],
     uygBoyut: ["appSize", valuesOf(VALUES.size)],
-    sehirler: ["cities"],
+    sehirler: ["cities", listOf(objectOf({ ad: ["name"], bolge: ["region"] }))],
     yerUlke: ["placeCountry"],
     birim: ["units"],
     havaGun: ["threeDayWeather"],
@@ -11108,7 +11108,7 @@ const savedSun = () => {
     }
   };
   function cardSettings(k) {
-    const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ ad: weatherData.city, bolge: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
+    const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ name: weatherData.city, region: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
     const settingRow = ([key, name, kind, choices, fallback]) => {
       const v = valueFor(key, fallback), s = v === true ? "gun" : v === false ? "" : String(v);
       return `<div class="ar"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "sec" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "sayi" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
@@ -12644,9 +12644,9 @@ const savedSun = () => {
       if (i >= 0)
         strip = '<div class="saatlik">' + [0, 2, 4, 6, 8, 10].filter((k) => s.time[i + k]).map((k) => cell(i + k, k ? hourLabel(i + k) : L("Now"))).join("") + "</div>";
     }
-    const cities = extraCities(), mainPlace = { ad: weatherData.city, bolge: weatherData.region }, chips = cities.length ? `<div class="hvSehir" role="group" aria-label="${L("City")}">${[null, ...cities].map((y) => {
+    const cities = extraCities(), mainPlace = { name: weatherData.city, region: weatherData.region }, chips = cities.length ? `<div class="hvSehir" role="group" aria-label="${L("City")}">${[null, ...cities].map((y) => {
       const k = y ? placeKey(y) : "";
-      return `<button data-hs="${esc(k)}" title="${esc(placeLabel(y || mainPlace))}">${esc(y ? weatherCache[k]?.v?.city || y.ad : weatherData.city)}</button>`;
+      return `<button data-hs="${esc(k)}" title="${esc(placeLabel(y || mainPlace))}">${esc(y ? weatherCache[k]?.v?.city || y.name : weatherData.city)}</button>`;
     }).join("")}</div>` : "";
     const head = `<h2><span class="hvAd"></span>${L('<div class="seg k" role="group" aria-label="Forecast"><button data-hg="">Hourly</button><button data-hg="1">3 days</button></div></h2>')}${chips}<div class="havaGovde"></div><div class="ek" id="havaEk"></div>`;
     const noteText = weatherNote(w);
@@ -12835,7 +12835,7 @@ const savedSun = () => {
           const r = await api("/api/weather?" + placeQuery(y) + unitQuery());
           setWeatherLoading(false);
           hs.classList.remove("yuk");
-          if (r.status !== "ok") return toast(L("Could not load the weather: ") + y.ad);
+          if (r.status !== "ok") return toast(L("Could not load the weather: ") + y.name);
           weatherCache[s] = { t: Date.now(), v: r.data };
         }
         setWeatherCity(s);

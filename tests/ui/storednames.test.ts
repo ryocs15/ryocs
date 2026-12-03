@@ -21,7 +21,7 @@ const reply = (data: any) => ({ json: async () => ({ status: 'ok', data }) });
     });
   if (p === '/api/shortcut') return reply('Win+Alt+Y');
   if (p.startsWith('/api/places/search'))
-    return reply([{ ad: 'Sampleton', bolge: 'Example County', ulke: 'GB', lat: 37.5, lon: 29.75 }]);
+    return reply([{ name: 'Sampleton', region: 'Example County', country: 'GB', lat: 37.5, lon: 29.75 }]);
   return f0(p, a);
 };
 const closeAll = () => {

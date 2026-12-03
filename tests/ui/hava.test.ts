@@ -6,8 +6,8 @@ const f0 = window.fetch,
   istek: any = [];
 let cfg: any = null;
 const Y = [
-  { ad: 'Yeşilova', bolge: 'Burdur', ulke: 'Türkiye', lat: 37.5, lon: 29.75 },
-  { ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', ulke: 'Türkiye', lat: 38.2, lon: 36.2 },
+  { name: 'Yeşilova', region: 'Burdur', country: 'Türkiye', lat: 37.5, lon: 29.75 },
+  { name: 'Yeşilova', region: 'Tufanbeyli, Adana', country: 'Türkiye', lat: 38.2, lon: 36.2 },
 ];
 (window as any).fetch = async (p: any, a: any) => {
   if (p.startsWith('/api/places/search?q=')) {
@@ -21,9 +21,9 @@ const Y = [
           k === 'yeşilova'
             ? Y
             : k === 'ankara'
-              ? [{ ad: 'Ankara', bolge: '', ulke: 'Türkiye', lat: 39.9, lon: 32.8 }]
+              ? [{ name: 'Ankara', region: '', country: 'Türkiye', lat: 39.9, lon: 32.8 }]
               : k === 'köyceğiz'
-                ? [{ ad: 'Köyceğiz', bolge: 'Muğla', ulke: 'Türkiye', lat: 36.97, lon: 28.68 }]
+                ? [{ name: 'Köyceğiz', region: 'Muğla', country: 'Türkiye', lat: 36.97, lon: 28.68 }]
                 : [],
       }),
     };
@@ -41,7 +41,7 @@ const Y = [
   }
   if (p === '/api/config' && a?.method === 'POST') {
     cfg = JSON.parse(a.body);
-    return { json: async () => ({ status: 'ok', data: cfg.place?.ad }) };
+    return { json: async () => ({ status: 'ok', data: cfg.place?.name }) };
   }
   if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'ok' }) };
   return f0(p, a);
@@ -73,8 +73,8 @@ q('#sor2 form').requestSubmit();
 await is;
 await bek(400);
 esit('picker: saved with coordinates', R.S.settings.cities, [
-  { ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 },
-  { ad: 'Ankara', bolge: '', lat: 39.9, lon: 32.8 },
+  { name: 'Yeşilova', region: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 },
+  { name: 'Ankara', region: '', lat: 39.9, lon: 32.8 },
 ]);
 esit('picker: unknown city reported', q('#tost span').textContent, 'Could not add: Yokyer');
 esit(
@@ -98,12 +98,12 @@ await R.saveCities('Yeşilova (Burdur)');
 esit(
   'region hint narrows',
   [R.S.settings.cities, q('#sor2').open],
-  [[{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }], false],
+  [[{ name: 'Yeşilova', region: 'Burdur', lat: 37.5, lon: 29.75 }], false],
 );
 await R.saveCities('köyceğiz, YEŞİLOVA (burdur), Yeşilova (Burdur)');
 esit(
   'main city and duplicates skipped',
-  R.S.settings.cities.map((y: any) => y.bolge),
+  R.S.settings.cities.map((y: any) => y.region),
   ['Burdur'],
 );
 
@@ -127,7 +127,7 @@ esit('main city saved with its place', cfg, { place: Y[0] });
 // switching cities: the card is not rebuilt, one slide-in, no number pop
 R.S.settings.animations = true;
 R.applySettings();
-R.S.settings.cities = [{ ad: 'Yeşilova', bolge: 'Burdur', lat: 37.5, lon: 29.75 }];
+R.S.settings.cities = [{ name: 'Yeşilova', region: 'Burdur', lat: 37.5, lon: 29.75 }];
 R.set({ weatherCache: {} });
 R.set({ weatherCity: '' });
 await R.loadOtherWeather(true);
@@ -205,7 +205,7 @@ esit(
 );
 
 // a city not loaded yet: only it is fetched, its button shows loading, extra clicks are ignored
-R.S.settings.cities.push({ ad: 'Yeşilova', bolge: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 });
+R.S.settings.cities.push({ name: 'Yeşilova', region: 'Tufanbeyli, Adana', lat: 38.2, lon: 36.2 });
 delete R.weatherCache['38.2,36.2'];
 R.drawWeather();
 istek.length = 0;
@@ -266,7 +266,7 @@ esit(
   };
   w.daily.precipitation_probability_max[0] = 70;
   R.weatherCache['ny'] = { t: Date.now(), v: w };
-  R.S.settings.cities = [{ ad: 'New York', lat: 40.7, lon: -74 }];
+  R.S.settings.cities = [{ name: 'New York', lat: 40.7, lon: -74 }];
   R.set({ weatherCity: 'ny' });
   R.S.settings.threeDayWeather = false;
   R.drawWeather();
@@ -305,9 +305,9 @@ esit(
   q('#sor2 form').requestSubmit();
   await k;
   esit('name-only city: saved with coordinates', cfg?.place, {
-    ad: 'Yeşilova',
-    bolge: 'Burdur',
-    ulke: 'Türkiye',
+    name: 'Yeşilova',
+    region: 'Burdur',
+    country: 'Türkiye',
     lat: 37.5,
     lon: 29.75,
   });

@@ -170,7 +170,7 @@ const SETTINGS: Shape = objectOf({
   kartYuk: ['cardHeight', valuesOf(VALUES.cardHeight)],
   yerYedek: ['layoutBackups', listOf(objectOf({ ad: ['name'], v: ['v', objectOf(LAYOUT)] }))],
   uygBoyut: ['appSize', valuesOf(VALUES.size)],
-  sehirler: ['cities'],
+  sehirler: ['cities', listOf(objectOf({ ad: ['name'], bolge: ['region'] }))],
   yerUlke: ['placeCountry'],
   birim: ['units'],
   havaGun: ['threeDayWeather'],

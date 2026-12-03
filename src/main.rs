@@ -539,7 +539,6 @@ fn locate(city: &str) -> Result<Value, String> {
 
 /// A place in the short form the UI uses: name, region (district, province / state), country, coordinates.
 fn place(r: &Value) -> Value {
-    use stored::config::{NAME, REGION};
     let name = r["name"].as_str().unwrap_or("");
     let mut b: Vec<&str> = vec![];
     for k in ["admin2", "admin1"] {
@@ -549,18 +548,26 @@ fn place(r: &Value) -> Value {
             }
         }
     }
-    json!({ (NAME): name, (REGION): b.join(", "), "ulke": r["country"], "lat": r["latitude"], "lon": r["longitude"] })
+    json!({ "name": name, "region": b.join(", "), "country": r["country"], "lat": r["latitude"], "lon": r["longitude"] })
 }
 
 /// A place sent by the UI (picker result, saved extra city): coordinates in range, short texts only.
 fn check_place(v: &Value) -> Result<Value, String> {
-    use stored::config::{NAME, REGION};
     let k = |s: &str, n: usize| v[s].as_str().map(|x| x.trim().chars().take(n).collect::<String>()).unwrap_or_default();
-    let name = k(NAME, 80);
+    let name = k("name", 80);
     match (v["lat"].as_f64().filter(|x| x.abs() <= 90.0), v["lon"].as_f64().filter(|x| x.abs() <= 180.0)) {
-        (Some(lat), Some(lon)) if !name.is_empty() => Ok(json!({ (NAME): name, (REGION): k(REGION, 120), "lat": lat, "lon": lon })),
+        (Some(lat), Some(lon)) if !name.is_empty() => Ok(json!({ "name": name, "region": k("region", 120), "lat": lat, "lon": lon })),
         _ => Err(l("Invalid location").into()),
     }
+}
+
+/// The place in config.json, under its stored names; coordinates are checked by check_place.
+fn stored_place(v: &Value) -> Value {
+    json!({ (stored::config::NAME): v["name"], (stored::config::REGION): v["region"], "lat": v["lat"], "lon": v["lon"] })
+}
+
+fn place_from_stored(v: &Value) -> Result<Value, String> {
+    check_place(&json!({ "name": v[stored::config::NAME], "region": v[stored::config::REGION], "lat": v["lat"], "lon": v["lon"] }))
 }
 
 fn city_name(s: &str) -> Result<&str, String> {
@@ -639,11 +646,11 @@ fn weather(q: &HashMap<String, String>) -> Result<Value, String> {
     let cfg = read_json(stored::file::CONFIG);
     let s = |k: &str| q.get(k).cloned().unwrap_or_default();
     let loc = if q.contains_key("lat") {
-        check_place(&json!({ (stored::config::NAME): s("name"), (stored::config::REGION): s("region"), "lat": s("lat").parse::<f64>().ok(), "lon": s("lon").parse::<f64>().ok() }))?
+        check_place(&json!({ "name": s("name"), "region": s("region"), "lat": s("lat").parse::<f64>().ok(), "lon": s("lon").parse::<f64>().ok() }))?
     } else if let Some(c) = q.get("city") {
         locate(city_name(c)?)?
     } else if cfg[stored::config::PLACE].is_object() {
-        check_place(&cfg[stored::config::PLACE])?
+        place_from_stored(&cfg[stored::config::PLACE])?
     } else {
         locate(city_name(cfg[stored::config::CITY].as_str().unwrap_or(default_city()))?)?
     };
@@ -670,8 +677,8 @@ fn weather(q: &HashMap<String, String>) -> Result<Value, String> {
     split_yesterday(&mut w);
     w["air_quality"] = air.join().unwrap_or(Value::Null);
     w["unit"] = json!(if f { "f" } else { "c" });
-    w["city"] = loc[stored::config::NAME].clone();
-    w["region"] = loc[stored::config::REGION].clone();
+    w["city"] = loc["name"].clone();
+    w["region"] = loc["region"].clone();
     Ok(w)
 }
 
@@ -1489,10 +1496,10 @@ fn config_set(b: &str) -> Result<Value, String> {
     // a place chosen in the picker is saved with its coordinates: the name alone can mean several towns
     let y = if r["place"].is_object() { check_place(&r["place"])? } else { locate(city_name(r["city"].as_str().unwrap_or(""))?)? };
     let mut c = read_config()?;
-    c[stored::config::CITY] = y[stored::config::NAME].clone();
-    c[stored::config::PLACE] = y.clone();
+    c[stored::config::CITY] = y["name"].clone();
+    c[stored::config::PLACE] = stored_place(&y);
     write_config(&c)?;
-    Ok(y[stored::config::NAME].clone())
+    Ok(y["name"].clone())
 }
 
 fn disconnect(p: &Provider) -> Result<Value, String> {
@@ -3166,9 +3173,10 @@ mod tests {
         assert_eq!(on_disk("onbellek.json"), cache);
         // config.json: a new place replaces the old one, the rest stays
         put("config.json", r#"{"sehir":"Eski","konum":{"ad":"Eski","bolge":"B","lat":1.0,"lon":2.0},"google":{"client_id":"x.apps.googleusercontent.com","client_secret":"s"},"future":1}"#);
-        assert_eq!(check_place(&read_json("config.json")["konum"]).unwrap(), json!({ "ad": "Eski", "bolge": "B", "lat": 1.0, "lon": 2.0 }));
+        assert_eq!(place_from_stored(&read_json("config.json")["konum"]).unwrap(), json!({ "name": "Eski", "region": "B", "lat": 1.0, "lon": 2.0 }));
+        assert!(place_from_stored(&json!({ "name": "Eski", "lat": 1.0, "lon": 2.0 })).is_err());
         assert_eq!(creds("google").unwrap().1, "s");
-        config_set(r#"{"place":{"ad":"Yeni","bolge":"C","lat":3.0,"lon":4.0}}"#).unwrap();
+        config_set(r#"{"place":{"name":"Yeni","region":"C","country":"X","lat":3.0,"lon":4.0}}"#).unwrap();
         assert_eq!(on_disk("config.json"), json!({ "sehir": "Yeni", "konum": { "ad": "Yeni", "bolge": "C", "lat": 3.0, "lon": 4.0 }, "google": { "client_id": "x.apps.googleusercontent.com", "client_secret": "s" }, "future": 1 }));
         // tokens.json: a renewed token keeps the account's address, kind and date
         put("tokens.json", r#"{"google":{"access_token":"a","refresh_token":"r","eposta":"ben@gmail.com","scope":"s","expires_at":1},"posta":{"is@outlook.com":{"refresh_token":"m","tur":"microsoft","eklendi":100}},"future":1}"#);
@@ -3671,13 +3679,13 @@ mod tests {
     #[test]
     fn place_format_and_check() {
         let y = place(&json!({"name": "Yeşilova", "admin1": "Burdur", "admin2": "Yeşilova İlçesi", "country": "Türkiye", "latitude": 37.5, "longitude": 29.75}));
-        assert_eq!((y["ad"].as_str(), y["bolge"].as_str()), (Some("Yeşilova"), Some("Burdur")));
+        assert_eq!((y["name"].as_str(), y["region"].as_str()), (Some("Yeşilova"), Some("Burdur")));
         let y = place(&json!({"name": "Yeşilova", "admin1": "Adana", "admin2": "Tufanbeyli İlçesi", "latitude": 38.2, "longitude": 36.2}));
-        assert_eq!(y["bolge"], "Tufanbeyli, Adana");
-        assert!(check_place(&json!({"ad": "X", "lat": 91.0, "lon": 0.0})).is_err());
-        assert!(check_place(&json!({"ad": " ", "lat": 1.0, "lon": 1.0})).is_err());
-        assert!(check_place(&json!({"ad": "X", "lat": "1", "lon": 1.0})).is_err());
-        assert_eq!(check_place(&json!({"ad": " X ", "bolge": "B", "lat": 1.5, "lon": -2.0, "fazla": 1})).unwrap(), json!({"ad": "X", "bolge": "B", "lat": 1.5, "lon": -2.0}));
+        assert_eq!(y["region"], "Tufanbeyli, Adana");
+        assert!(check_place(&json!({"name": "X", "lat": 91.0, "lon": 0.0})).is_err());
+        assert!(check_place(&json!({"name": " ", "lat": 1.0, "lon": 1.0})).is_err());
+        assert!(check_place(&json!({"name": "X", "lat": "1", "lon": 1.0})).is_err());
+        assert_eq!(check_place(&json!({"name": " X ", "region": "B", "lat": 1.5, "lon": -2.0, "fazla": 1})).unwrap(), json!({"name": "X", "region": "B", "lat": 1.5, "lon": -2.0}));
         assert!(search_city("  ").is_err());
     }
 

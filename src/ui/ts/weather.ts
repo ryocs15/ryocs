@@ -168,12 +168,12 @@ export function drawWeather() {
   }
   // the title and the Hourly/3 days buttons stay in place (the sliding indicator flickered when redrawn); only the body changes
   const cities = extraCities(),
-    mainPlace = { ad: weatherData.city, bolge: weatherData.region },
+    mainPlace = { name: weatherData.city, region: weatherData.region },
     chips = cities.length
       ? `<div class="hvSehir" role="group" aria-label="${L('City')}">${[null, ...cities]
           .map((y) => {
             const k = y ? placeKey(y) : '';
-            return `<button data-hs="${esc(k)}" title="${esc(placeLabel(y || mainPlace))}">${esc(y ? weatherCache[k]?.v?.city || y.ad : weatherData!.city)}</button>`;
+            return `<button data-hs="${esc(k)}" title="${esc(placeLabel(y || mainPlace))}">${esc(y ? weatherCache[k]?.v?.city || y.name : weatherData!.city)}</button>`;
           })
           .join('')}</div>`
       : '';
@@ -466,7 +466,7 @@ export function initWeather() {
         const r: Reply<Weather> = await api('/api/weather?' + placeQuery(y) + unitQuery());
         setWeatherLoading(false);
         hs.classList.remove('yuk');
-        if (r.status !== 'ok') return toast(L('Could not load the weather: ') + y.ad);
+        if (r.status !== 'ok') return toast(L('Could not load the weather: ') + y.name);
         weatherCache[s] = { t: Date.now(), v: r.data };
       }
       setWeatherCity(s as string);

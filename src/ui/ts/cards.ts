@@ -141,7 +141,7 @@ export function cardSettings(k: string) {
     valueFor = (key: CardKey, fallback: unknown): unknown =>
       key === 'city'
         ? weatherData
-          ? placeLabel({ ad: weatherData.city, bolge: weatherData.region })
+          ? placeLabel({ name: weatherData.city, region: weatherData.region })
           : ''
         : key === 'cities'
           ? extraCities().map(placeLabel).join(', ')

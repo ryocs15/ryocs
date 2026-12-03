@@ -61,8 +61,8 @@ export interface SavedNews {
 }
 
 export interface Place {
-  ad: string;
-  bolge?: string;
+  name: string;
+  region?: string;
   lat?: number;
   lon?: number;
 }
@@ -70,8 +70,6 @@ export interface GeoItem {
   name: string;
   id?: string | number;
   code?: string;
-  bolge?: string;
-  ulke?: string;
 } // an entry of the country / province / district lists
 export interface LayoutBackup {
   name: string;
