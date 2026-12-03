@@ -102,6 +102,8 @@ assert.deepStrictEqual(Object.fromEntries(Object.entries(themes).filter(([k]) =>
 const STORAGE = new Function('return ' + code['boot.ts'].match(/const STORAGE = (\{[\s\S]*?\});/)![1])();
 // the splash reads localStorage.palet before anything else; it holds the saved word, as 1.2.5 writes it
 const bootPalette = (palet:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'THEMES', 'localStorage', 'document', code['boot.ts'].match(/const palette = [\s\S]*?palette;\n/)![0])(STORAGE, themes, { palet }, document); return document.documentElement.dataset.palette; };
+const bootSkin = (skin:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'localStorage', 'document', code['boot.ts'].match(/document\.documentElement\.dataset\.skin = .*/)![0])({ skin: 'skin' }, { skin }, document); return document.documentElement.dataset.skin; };
+assert.deepStrictEqual(['cam', '', undefined, 'other'].map(bootSkin), ['glass', '', '', '']); // only the saved word of the glass look turns it on
 for (const [o, en] of [...Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k)), ['', ''], ['unknown', 'unknown'], [undefined, '']] as any) assert.strictEqual(bootPalette(o), en, 'theme on the splash: ' + o);
 const used:Record<string, { old:string[]; now:string[]; files:string[] }> = {
   repeat: { old: ['gun', 'isgunu', 'hafta', 'ay'], now: [...keysOf(code['core.ts'], 'const REPEATS = '), ...found(all, /repeat === "(\w+)"/g)].filter((w) => !['track', 'context'].includes(w)), files: ['core.ts', 'taskdates.ts', 'tasks.ts'] },

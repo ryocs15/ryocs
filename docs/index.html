@@ -30,7 +30,7 @@ nav a{text-decoration:none;color:var(--mu)}nav a:hover{color:var(--tx)}
 .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;background:var(--bg);box-shadow:var(--up);text-decoration:none;font-weight:600;font-size:15px;transition:box-shadow .2s,transform .2s}
 .btn:hover{transform:translateY(-1px)}.btn:active{box-shadow:var(--in);transform:none}
-.btn.ana{background:var(--ac);color:#fff;box-shadow:0 10px 22px -8px var(--ac)}
+.btn.main{background:var(--ac);color:#fff;box-shadow:0 10px 22px -8px var(--ac)}
 .btn svg{width:18px;height:18px;fill:currentColor}
 .small{font-size:13px;color:var(--mu);margin-top:14px}
 .shot{margin:34px auto 0;border-radius:22px;overflow:hidden;box-shadow:var(--up);background:var(--card);padding:10px}
@@ -53,13 +53,13 @@ h2{font-weight:300;font-size:32px;margin:0 0 8px;text-align:center}
 .steps h3{margin:0 0 4px;font-size:16px}.steps p{margin:0;color:var(--mu);font-size:14.5px}
 code{font-family:"Cascadia Code",Consolas,monospace;font-size:.88em;background:var(--card);box-shadow:var(--in);padding:2px 7px;border-radius:7px}
 footer{padding:60px 0 40px;text-align:center;color:var(--mu);font-size:14px}
-.dil{display:flex;gap:4px;padding:4px;border-radius:999px;box-shadow:var(--in);margin-left:18px}
-.dil button{border:0;background:none;color:var(--mu);font:inherit;font-size:12px;font-weight:600;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer}
-.dil button[aria-pressed=true]{background:var(--bg);color:var(--tx);box-shadow:var(--up)}
+.lang{display:flex;gap:4px;padding:4px;border-radius:999px;box-shadow:var(--in);margin-left:18px}
+.lang button{border:0;background:none;color:var(--mu);font:inherit;font-size:12px;font-weight:600;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--bg);color:var(--tx);box-shadow:var(--up)}
 dialog{border:0;padding:0;background:transparent;max-width:min(1400px,96vw)}
 dialog::backdrop{background:rgba(20,22,26,.75)}
 dialog img{display:block;max-width:100%;max-height:92vh;border-radius:12px}
-@media (max-width:720px){.gal{grid-template-columns:1fr}nav{display:none}.dil{margin-left:auto}.hero{padding-top:20px}
+@media (max-width:720px){.gal{grid-template-columns:1fr}nav{display:none}.lang{margin-left:auto}.hero{padding-top:20px}
   .hero p{font-size:16.5px}.shot{padding:6px;border-radius:16px}.shot img{border-radius:11px}
   section{padding-top:44px}h2{font-size:27px}.lead{margin-bottom:24px}.grid{gap:14px}
   /* phone: the icon sits beside the title, so a card is about half as tall */
@@ -74,7 +74,7 @@ dialog img{display:block;max-width:100%;max-height:92vh;border-radius:12px}
 <header><div class="w">
   <a class="logo" href="#"><img src="img/icon.png" alt="">RYOCS</a>
   <nav><a href="#features" data-tr="Özellikler">Features</a><a href="#screens" data-tr="Görseller">Screenshots</a><a href="#start" data-tr="Başla">Get started</a><a href="https://github.com/ryocs15/ryocs">GitHub</a></nav>
-  <div class="dil" role="group" aria-label="Language / Dil"><button data-dil="en" lang="en">EN</button><button data-dil="tr" lang="tr">TR</button></div>
+  <div class="lang" role="group" aria-label="Language / Dil"><button data-lang="en" lang="en">EN</button><button data-lang="tr" lang="tr">TR</button></div>
 </div></header>
 
 <main>
@@ -82,7 +82,7 @@ dialog img{display:block;max-width:100%;max-height:92vh;border-radius:12px}
   <h1 data-tr="Günün, tek ve sakin bir ekranda">Your day, on one calm screen</h1>
   <p data-tr="RYOCS, Windows için kişisel bir panel. Takvim, görevler, notlar, hava durumu, haberler, müzik ve odak sayacı yan yana; tepside her an bir tık uzağında.">RYOCS is a personal dashboard for Windows. Calendar, tasks, notes, weather, news, music and a focus timer, side by side, always one click away in the tray.</p>
   <div class="btns">
-    <a class="btn ana" href="https://github.com/ryocs15/ryocs/releases/latest"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6V3zM4 19h16v2H4z"/></svg><span data-tr="Windows için indir">Download for Windows</span></a>
+    <a class="btn main" href="https://github.com/ryocs15/ryocs/releases/latest"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6V3zM4 19h16v2H4z"/></svg><span data-tr="Windows için indir">Download for Windows</span></a>
     <a class="btn" href="https://github.com/ryocs15/ryocs"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg><span data-tr="Kaynak kod">Source code</span></a>
   </div>
   <p class="small" data-tr="Ücretsiz ve açık kaynak (MIT) · Windows 10 ve 11 · Türkçe, İngilizce, İspanyolca ve Lehçe">Free and open source (MIT) · Windows 10 and 11 · English, Spanish, Polish and Turkish</p>
@@ -149,18 +149,18 @@ const TR={title:'RYOCS – Windows için kişisel panel',desc:'RYOCS, Windows i�
 const EN={title:document.title,desc:document.querySelector('meta[name=description]').content};
 const el=[...document.querySelectorAll('[data-tr]')].map(e=>[e,e.innerHTML,e.dataset.tr]);
 const im=[...document.querySelectorAll('[data-tr-src]')].map(e=>[e,e.getAttribute('src'),e.dataset.trSrc,e.alt,e.dataset.trAlt]);
-function dil(d){
+function setLang(d){
   const tr=d==='tr';document.documentElement.lang=d;
   for(const [e,en,t] of el)e.innerHTML=tr?t:en;
   for(const [e,s,ts,a,ta] of im){e.src=tr?ts:s;e.alt=tr?ta:a}
   document.title=(tr?TR:EN).title;document.querySelector('meta[name=description]').content=(tr?TR:EN).desc;
-  document.querySelectorAll('[data-dil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dil===d));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===d));
   try{localStorage.dil=d}catch{}
 }
-let ilk='en';try{ilk=localStorage.dil||(/^tr\b/i.test(navigator.language)?'tr':'en')}catch{ilk=/^tr\b/i.test(navigator.language)?'tr':'en'}
-const q=new URLSearchParams(location.search).get('lang');if(q==='tr'||q==='en')ilk=q; // shareable link: ?lang=tr
-dil(ilk);
-document.querySelectorAll('[data-dil]').forEach(b=>b.onclick=()=>dil(b.dataset.dil));
+let first='en';try{first=localStorage.dil||(/^tr\b/i.test(navigator.language)?'tr':'en')}catch{first=/^tr\b/i.test(navigator.language)?'tr':'en'}
+const q=new URLSearchParams(location.search).get('lang');if(q==='tr'||q==='en')first=q; // shareable link: ?lang=tr
+setLang(first);
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 const d=document.getElementById('big'),bi=d.querySelector('img');
 document.querySelectorAll('.gal img,.shot img').forEach(i=>i.addEventListener('click',()=>{bi.src=i.src;bi.alt=i.alt;d.showModal()}));
 d.addEventListener('click',()=>d.close());

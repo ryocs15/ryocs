@@ -7,7 +7,7 @@ import { pickBackground } from './background';
 import { applyCardSettings } from './cards';
 import { setters } from './test';
 
-// Ayarlar
+// Theme
 // S.theme: one of THEMES (<head>) or 'auto' (follows Windows) / 'sun' (follows sunrise–sunset)
 export const isNight = () => {
   const n = new Date(),

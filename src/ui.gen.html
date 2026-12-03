@@ -183,7 +183,7 @@ try {
   const palette = localStorage[STORAGE.palette] || "";
   document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || "";
-  document.documentElement.dataset.skin = localStorage[STORAGE.skin] ? "glass" : "";
+  document.documentElement.dataset.skin = localStorage[STORAGE.skin] === "cam" ? "glass" : "";
 } catch {
 }
 </script>
@@ -9209,7 +9209,7 @@ const savedSun = () => {
     const r = await api(
       (homeIsTRY() ? "/api/rates" : "/api/rates/ecb") + `?silver=${setting("silverRow") ? 1 : 0}&world=${cross ? 1 : 0}`
     ), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? parseTcmb(x.tcmb, x.gold, x.silver, x.world) : typeof x.ecb === "string" ? parseEcb(x.ecb, x.gold, x.silver, x.world) : null;
-    ratesError = !v && (r.status === OFFLINE ? "ag" : true);
+    ratesError = !v && (r.status === OFFLINE ? "network" : true);
     if (v) {
       if (!!v.ecb !== !!rates?.ecb) rates = null;
       v.ons ||= rates?.ons || null;
@@ -9285,7 +9285,7 @@ const savedSun = () => {
     if (!V)
       return setHtml(
         "#rates",
-        ratesError === "ag" ? offlineHtml() : ratesError ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton() : L('<p class="m loading">Loading rates…</p>')
+        ratesError === "network" ? offlineHtml() : ratesError ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton() : L('<p class="m loading">Loading rates…</p>')
       );
     const fromTcmb = !V.ecb, k = V.k;
     if (!fromTcmb && !(k[B] > 0)) {

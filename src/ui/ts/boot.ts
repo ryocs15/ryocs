@@ -209,5 +209,5 @@ try {
   const palette = localStorage[STORAGE.palette] || ''; // kept in the saved words
   document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || '';
-  document.documentElement.dataset.skin = localStorage[STORAGE.skin] ? 'glass' : '';
+  document.documentElement.dataset.skin = localStorage[STORAGE.skin] === 'cam' ? 'glass' : '';
 } catch {}

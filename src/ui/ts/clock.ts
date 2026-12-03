@@ -45,7 +45,7 @@ import { changeCardSize } from './layout';
 import { setters } from './test';
 import type { Alarm, Countdown, MenuEntry, MenuItem } from './types';
 
-// Saat
+// Clock
 export let firstTick = true,
   lastDay: string | undefined,
   lastMinute = -1;

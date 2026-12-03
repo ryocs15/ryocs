@@ -96,7 +96,7 @@ export const rateCodes = () => {
 export async function loadRates(force?: boolean) {
   if (!S || !cardOpen('kur')) return;
   drawRates();
-  if (!force && ratesUsable(rates) && Date.now() - rates!.t < 18e5) return; // 30 dk
+  if (!force && ratesUsable(rates) && Date.now() - rates!.t < 18e5) return; // 30 min
   // world rates are needed if a code (or the home currency) was not in the bank's own feed last time, or nothing was fetched yet
   const b = homeCurrency(),
     last = ratesUsable(rates) ? rates : null,
@@ -114,7 +114,7 @@ export async function loadRates(force?: boolean) {
           : typeof x.ecb === 'string'
             ? parseEcb(x.ecb, x.gold, x.silver, x.world)
             : null;
-  ratesError = !v && (r.status === OFFLINE ? 'ag' : true);
+  ratesError = !v && (r.status === OFFLINE ? 'network' : true);
   if (v) {
     if (!!v.ecb !== !!rates?.ecb) rates = null;
     v.ons ||= rates?.ons || null;
@@ -210,7 +210,7 @@ export function drawRates() {
   if (!V)
     return setHtml(
       '#rates',
-      ratesError === 'ag'
+      ratesError === 'network'
         ? offlineHtml()
         : ratesError
           ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton()
