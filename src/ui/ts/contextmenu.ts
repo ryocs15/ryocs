@@ -11,10 +11,10 @@ import { appMenu } from './apps';
 import { linkMenu } from './links';
 import { odakMenu } from './focus';
 import { spDurum, spMenu } from './spotify';
-import { haberCiz, haberMenu, hbKayitPencere, hbSatir, hbTumOkundu } from './news';
-import { kurAlarmMenu } from './currency';
-import { ekranAyar, ekranGizliOgeler, ekranMenu, ekranToplamSor, ekranToplamYaz } from './screentime';
-import { panoL, panoMenu } from './clipboard';
+import { drawNews, newsMenu, savedNewsWindow, newsOfRow, markAllRead } from './news';
+import { rateAlarmMenu } from './currency';
+import { applyScreenTime, hiddenAppItems, screenTimeMenu, askTotalLimit, saveTotalLimit } from './screentime';
+import { clipList, clipboardMenu } from './clipboard';
 import { mailHesapMenu, mailMenu, mailV } from './mail';
 
 // wiring, run once by main.ts at startup
@@ -35,16 +35,16 @@ export function initContextmenu() {
       return saatMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
     }
     const hb = (e.target as Element).closest<HTMLElement>('#haberler [data-h]'),
-      hx = hbSatir(hb);
+      hx = newsOfRow(hb);
     if (hx) {
       const r = hb!.getBoundingClientRect();
-      return haberMenu(e.clientX || r.left + 12, e.clientY || r.bottom, hx);
+      return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, hx);
     }
     const pb = (e.target as Element).closest<HTMLElement>('#pano [data-p]'),
-      pm = pb && panoL[+pb.dataset.p!]?.m;
+      pm = pb && clipList[+pb.dataset.p!]?.m;
     if (pm?.trim()) {
       const r = pb!.getBoundingClientRect();
-      return panoMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
+      return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
     }
     const sp = (e.target as Element).closest<HTMLElement>('#sp');
     if (sp && spDurum) {
@@ -71,12 +71,12 @@ export function initContextmenu() {
     const eb = (e.target as Element).closest<HTMLElement>('#ekran [data-e]');
     if (eb) {
       const r = eb.getBoundingClientRect();
-      return ekranMenu(e.clientX || r.left + 12, e.clientY || r.bottom, eb.dataset.e!);
+      return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, eb.dataset.e!);
     }
     const kr = (e.target as Element).closest<HTMLElement>('#kur [data-c]');
     if (kr) {
       const r = kr.getBoundingClientRect();
-      return kurAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, kr.dataset.c!);
+      return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, kr.dataset.c!);
     }
     const el = (e.target as Element).closest<HTMLElement>('[data-r],.row[data-h],[data-l],[data-n],[data-u]');
     if (!el) {
@@ -96,12 +96,12 @@ export function initContextmenu() {
                       () => {
                         delete S.ayar.haberGizli;
                         save();
-                        haberCiz();
+                        drawNews();
                       },
                     ]
                   : 0,
-                [L('Saved for later') + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : '…'), hbKayitPencere],
-                [L('Mark all as read'), hbTumOkundu],
+                [L('Saved for later') + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : '…'), savedNewsWindow],
+                [L('Mark all as read'), markAllRead],
               ]
             : []) as MenuEntry[]),
           ...((k === 'ekran'
@@ -109,11 +109,11 @@ export function initContextmenu() {
                 L('Screen time'),
                 [
                   +setting('ekranToplam')! > 0 ? L('Change daily total limit…') : L('Daily total limit…'),
-                  ekranToplamSor,
+                  askTotalLimit,
                 ],
-                +setting('ekranToplam')! > 0 ? [L('Remove total limit'), () => ekranToplamYaz(0)] : 0,
+                +setting('ekranToplam')! > 0 ? [L('Remove total limit'), () => saveTotalLimit(0)] : 0,
                 setting('ekranGizli')?.length
-                  ? [L('Hidden programs (') + setting('ekranGizli')!.length + ')', ekranGizliOgeler()]
+                  ? [L('Hidden programs (') + setting('ekranGizli')!.length + ')', hiddenAppItems()]
                   : 0,
                 [
                   L('Delete measured data…'),
@@ -127,7 +127,7 @@ export function initContextmenu() {
                         true,
                       )
                     )
-                      ekranAyar(true);
+                      applyScreenTime(true);
                   },
                   'teh',
                 ],

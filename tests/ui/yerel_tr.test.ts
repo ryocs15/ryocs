@@ -10,5 +10,5 @@ R.S.ayar.saatBicim = 'h12';
 esit('12 h in Turkish', R.formatTime(new Date(2026, 10, 4, 18, 5)), '6:05 ÖS');
 
 // Bundle news times are UTC without a zone: they get a Z so "… ago" is right
-await R.haber(true);
-RT.dogru('Bundle time read as UTC', R.haberV[R.haberK()]?.[0]?.t.endsWith('Z'));
+await R.loadNews(true);
+RT.dogru('Bundle time read as UTC', R.newsByCategory[R.newsCategory()]?.[0]?.t.endsWith('Z'));

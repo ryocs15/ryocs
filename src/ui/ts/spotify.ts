@@ -110,7 +110,7 @@ export async function spSira() {
           '</div>';
     } else if (/^40[13]/.test(r.status))
       h = L(
-        '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="bagla(\'spotify\')">Reconnect</button></p>',
+        '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="connectService(\'spotify\')">Reconnect</button></p>',
       );
   }
   setHtml('#spEk', h);

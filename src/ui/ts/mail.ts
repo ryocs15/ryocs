@@ -8,7 +8,7 @@ import { playTransition, markNewRows } from './tasks';
 import { timeAgo } from './apps';
 import { ayarCiz } from './settings';
 import { kartAcik } from './cards';
-import { bagla, postaEkle } from './setup';
+import { connectService, addMailAccount } from './setup';
 import { setters } from './test';
 import type { MailAccount, MailData, MailItem, Reply } from './types';
 // Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
@@ -124,7 +124,7 @@ export function mailCiz() {
     say = sec ? +hs?.unread! || 0 : +mailV?.unread! || 0;
   $('#mailSay').textContent = (!mailHata && say > 0 ? say : '') as string;
   if (mailHata === 'no_permission')
-    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla(\'google\')">Update permission</button></div>')}`);
+    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="connectService(\'google\')">Update permission</button></div>')}`);
   if (mailHata && /^403/.test(mailHata) && /Gmail API|accessNotConfigured|has not been used/i.test(mailHata))
     return (el.innerHTML = L(
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',
@@ -208,7 +208,7 @@ export async function mailIslem(m: MailItem, action: string, sessiz?: boolean) {
   }
   mailCiz();
   if (r.status === 'no_permission')
-    toast(L('Update the Google permission for this'), L('Update permission'), () => bagla('google'));
+    toast(L('Update the Google permission for this'), L('Update permission'), () => connectService('google'));
   else toast(L('Could not do it: ') + r.status);
 }
 export const mailOkundu = (m: MailItem, sessiz?: boolean) => mailIslem(m, 'read', sessiz);
@@ -253,7 +253,7 @@ export function initMail() {
       mailCiz();
       return playTransition('#mail .hb');
     }
-    if ((e.target as Element).closest<HTMLElement>('[data-mbagla]')) return postaEkle();
+    if ((e.target as Element).closest<HTMLElement>('[data-mbagla]')) return addMailAccount();
     const b = (e.target as Element).closest<HTMLElement>('[data-m]');
     mailAc(b && mailV?.list[+b.dataset.m!]);
   };

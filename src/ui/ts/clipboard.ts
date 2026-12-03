@@ -12,65 +12,69 @@ import { kartAcik } from './cards';
 import { setters } from './test';
 // Clipboard history: the last 20 texts in memory (cleared when RYOCS closes; pinned ones are kept in pano.json), collected only while the card is open.
 // Copies that password managers mark "exclude from history" are skipped on the Rust side. Clicking a row copies the text again.
-// panoL: [{m: text, t: copied (ms), s: pinned}]; panoSurum: the server's version of the list we have (only a change is sent)
-export let panoL: { m: string; t?: number; s?: boolean }[] = [],
-  panoDurdu = false,
-  panoSurum = 0,
-  panoCizT = 0;
+// clipList: [{m: text, t: copied (ms), s: pinned}]; clipVersion: the server's version of the list we have (only a change is sent)
+export let clipList: { m: string; t?: number; s?: boolean }[] = [],
+  clipPaused = false,
+  clipVersion = 0,
+  clipDrawnAt = 0;
 try {
-  panoDurdu = localStorage.panoDur === '1';
+  clipPaused = localStorage.panoDur === '1';
 } catch {}
-export async function panoAyar(temizle?: boolean) {
-  const acik = !!S && kartAcik('pano');
+export async function applyClipboard(clear?: boolean) {
+  const open = !!S && kartAcik('pano');
   // closing the card and "Clear" both drop the unpinned copies; pinned ones stay until you unpin or delete them (an undone close
   // must not lose them, nor a start whose data could not load)
-  const r = await api('/api/clipboard', { on: acik && !panoDurdu, ...(!acik || temizle ? { clear: true } : {}) });
-  $('#panoDur').textContent = panoDurdu ? L('Resume') : L('Pause');
-  $('#panoDur').title = panoDurdu ? L('Collect copied text again') : L('Stop collecting copied text');
-  panoCiz(r);
+  const r = await api('/api/clipboard', { on: open && !clipPaused, ...(!open || clear ? { clear: true } : {}) });
+  $('#panoDur').textContent = clipPaused ? L('Resume') : L('Pause');
+  $('#panoDur').title = clipPaused ? L('Collect copied text again') : L('Stop collecting copied text');
+  drawClipboard(r);
 }
 // every 2 s: only the version is exchanged until something changes; the "… ago" times are redrawn once a minute
-export async function pano() {
-  if (S && kartAcik('pano') && !gizliMi()) panoCiz(await api('/api/clipboard', { version: panoSurum }));
+export async function pollClipboard() {
+  if (S && kartAcik('pano') && !gizliMi()) drawClipboard(await api('/api/clipboard', { version: clipVersion }));
 }
-export function panoCiz(r: Reply<Replies['/api/clipboard']>) {
-  if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== panoSurum))
+export function drawClipboard(r: Reply<Replies['/api/clipboard']>) {
+  if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== clipVersion))
     return setHtml('#pano', L('<p class="m">Could not read the clipboard.</p>'));
   if (Array.isArray(r.data.list)) {
-    panoL = r.data.list
+    clipList = r.data.list
       .map((x: string | { m: string }) => (typeof x === 'string' ? { m: x } : x))
       .filter((x: { m: string }) => typeof x?.m === 'string');
-    panoSurum = r.data.version || 0;
-  } else if (Date.now() - panoCizT < 6e4) return;
-  panoCizT = Date.now();
+    clipVersion = r.data.version || 0;
+  } else if (Date.now() - clipDrawnAt < 6e4) return;
+  clipDrawnAt = Date.now();
   setHtml(
     '#pano',
-    panoL
+    clipList
       .map(
         ({ m, t, s }, i) =>
           `<button class="pn${s ? ' sabit' : ''}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? '📌 ' : ''}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ''}</button>`,
       )
       .join('') ||
-      `<p class="m">${panoDurdu ? L('Paused: your copies are not being collected.') : L('Text you copy appears here. Cleared when RYOCS closes; what you pin stays.')}</p>`,
+      `<p class="m">${clipPaused ? L('Paused: your copies are not being collected.') : L('Text you copy appears here. Cleared when RYOCS closes; what you pin stays.')}</p>`,
   );
   markNewRows(
     'pano',
     [...$('#pano').querySelectorAll<HTMLElement>('[data-p]')].map((b): [HTMLElement, string | undefined] => [
       b,
-      panoL[+b.dataset.p!]?.m,
+      clipList[+b.dataset.p!]?.m,
     ]),
   );
 }
 // server change from the menu: the answer carries the new list
-export const panoIs = async (b: unknown) => {
-  panoCiz(await api('/api/clipboard', b));
+export const clipboardAction = async (b: unknown) => {
+  drawClipboard(await api('/api/clipboard', b));
 };
-export function panoMenu(x: number, y: number, m: string) {
-  const o = panoL.find((x) => x.m === m);
+export function clipboardMenu(x: number, y: number, m: string) {
+  const o = clipList.find((x) => x.m === m);
   showMenu(x, y, [
-    o ? [o.s ? L('Unpin') : L('Pin'), () => panoIs({ pin: { m, on: !o.s } })] : 0,
+    o ? [o.s ? L('Unpin') : L('Pin'), () => clipboardAction({ pin: { m, on: !o.s } })] : 0,
     o
-      ? [L('Delete'), () => rowsOut([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ delete: m })), 'teh']
+      ? [
+          L('Delete'),
+          () => rowsOut([$(`#pano [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
+          'teh',
+        ]
       : 0,
     null,
     L('Send to'),
@@ -102,7 +106,7 @@ export function panoMenu(x: number, y: number, m: string) {
 export function initClipboard() {
   $('#pano').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-p]'),
-      m = b && panoL[+b.dataset.p!]?.m;
+      m = b && clipList[+b.dataset.p!]?.m;
     if (m)
       navigator.clipboard.writeText(m).then(
         () => toast(L('Copied to clipboard')),
@@ -110,16 +114,16 @@ export function initClipboard() {
       );
   };
   $('#panoDur').onclick = () => {
-    panoDurdu = !panoDurdu;
+    clipPaused = !clipPaused;
     try {
-      localStorage.panoDur = panoDurdu ? '1' : '';
+      localStorage.panoDur = clipPaused ? '1' : '';
     } catch {}
-    panoAyar();
+    applyClipboard();
   };
-  $('#panoSil').onclick = () => panoAyar(true);
+  $('#panoSil').onclick = () => applyClipboard(true);
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  panoL: (v: typeof panoL) => (panoL = v),
-  panoSurum: (v: number) => (panoSurum = v),
+  clipList: (v: typeof clipList) => (clipList = v),
+  clipVersion: (v: number) => (clipVersion = v),
 });

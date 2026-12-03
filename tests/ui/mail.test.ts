@@ -151,7 +151,7 @@ await R.mail(true);
 esit('empty inbox', [q('#mail').textContent, q('#mailSay').textContent], ['The inbox is empty.', '']);
 
 // layout backups
-R.yerListe();
+R.drawPresets();
 esit('no backups yet', [q('#aYerSec').textContent, q('#aYerYukle').disabled], ['No saved layouts', true]);
 R.set({ sor: async () => ['Çalışma düzeni'] });
 R.S.ayar.kartBoy = { takvim: 2 };
@@ -180,4 +180,4 @@ esit(
 );
 esit('previous layout kept', durum?.ayar.yerYedek[0].v.yanOran, { 'a|b': 0.6 });
 R.S.ayar.yerYedek = [{ ad: 'bozuk' }, null, { ad: 'iyi', t: 1, v: {} }];
-esit('broken backups are skipped', R.yerListe().length, 1);
+esit('broken backups are skipped', R.drawPresets().length, 1);

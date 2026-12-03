@@ -2,26 +2,26 @@ import { $, api, toast } from './core';
 import { kapat, pencere, sor } from './dialog';
 import { saveNow } from './state';
 import { dugmeSw } from './settings';
-import { veriDegistir } from './setup';
+import { replaceData } from './setup';
 import type { Replies, Reply } from './types';
 // OneDrive sync (Settings → Data). If both computers have changes, the user is asked which one stays; the loser stays in the backups.
-export let esDurum = '';
-export const setEsDurum = (v: string) => {
-  esDurum = v;
+export let syncStatus = '';
+export const setSyncStatus = (v: string) => {
+  syncStatus = v;
 }; // other modules assign through these (an imported binding is read-only)
-export function esitleYaz(r: Reply<Replies['/api/sync']>) {
+export function showSync(r: Reply<Replies['/api/sync']>) {
   const v = r.status === 'ok' && r.data ? r.data : { status: 'error' };
-  esDurum = v.status;
+  syncStatus = v.status;
   $('#aEs').setAttribute('aria-checked', !!v.on);
   $('#aEsCoz').hidden = v.status !== 'conflict';
   $('#aEsPar').hidden = !v.on;
-  const sif = v.password ? L(' · password-encrypted') : L(' · copy not encrypted (Password…)');
+  const passwordText = v.password ? L(' · password-encrypted') : L(' · copy not encrypted (Password…)');
   $('#aEsD').textContent =
     (
       {
         off: L('off') + (v.folder ? ' · ' + v.folder : ''),
-        ok: L('on · ') + v.folder + '\\RYOCS' + sif,
-        updated: L('on · ') + v.folder + '\\RYOCS' + sif,
+        ok: L('on · ') + v.folder + '\\RYOCS' + passwordText,
+        updated: L('on · ') + v.folder + '\\RYOCS' + passwordText,
         password: L('The OneDrive copy has a password: enter it on this computer'),
         remote_newer: L('OneDrive has newer data; it will be loaded when RYOCS restarts'),
         unreadable: L('The OneDrive copy cannot be read right now: sync is waiting'),
@@ -31,15 +31,15 @@ export function esitleYaz(r: Reply<Replies['/api/sync']>) {
     )[v.status] || L('could not read status: ') + String(r.status).slice(0, 80);
   return v;
 }
-export function esitleBildir() {
-  const d = esDurum;
-  esDurum = '';
+export function notifySync() {
+  const d = syncStatus;
+  syncStatus = '';
   if (d === 'updated') toast(L('Loaded the newer data from OneDrive'));
   else if (d === 'unreadable') toast(L('The OneDrive copy cannot be read right now: sync is waiting'));
-  else if (d === 'conflict') esitleSor();
+  else if (d === 'conflict') askSyncConflict();
   else if (d === 'password') toast(L('The OneDrive copy has a password: Settings → Data and backups → Password…'));
 } // once at startup
-export async function esitleSor() {
+export async function askSyncConflict() {
   const d = pencere(
     `${L('<div class="ic"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}` +
       `${L('<div class="db"><button class="btn" data-kapat>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn ana" data-es="yerel">This computer\'s</button></div></div>')}`,
@@ -48,15 +48,15 @@ export async function esitleSor() {
     const s = (e.target as HTMLElement).dataset?.es;
     if (!s) return;
     kapat(d);
-    if (s === 'uzak') return veriDegistir('/api/sync', { keep: 'remote' });
+    if (s === 'uzak') return replaceData('/api/sync', { keep: 'remote' });
     await saveNow();
-    const v = esitleYaz(await api('/api/sync', { keep: 'local' }));
+    const v = showSync(await api('/api/sync', { keep: 'local' }));
     toast(v.status === 'ok' ? L("Wrote this computer's data to OneDrive") : L('Could not sync'));
   };
 }
 // wiring, run once by main.ts at startup
 export function initSync() {
-  $('#aEsCoz').onclick = esitleSor;
+  $('#aEsCoz').onclick = askSyncConflict;
   // OneDrive copy password: the same on every computer; this PC keeps it encrypted. Empty = the copy is written without encryption again.
   $('#aEsPar').onclick = async () => {
     const k = await sor(
@@ -76,12 +76,12 @@ export function initSync() {
     await saveNow();
     const r = await api('/api/sync', { password: k[0] });
     if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
-    const v = esitleYaz(r);
+    const v = showSync(r);
     toast(k[0] ? L('OneDrive password saved') : L('The OneDrive copy is no longer encrypted'));
-    if (v.status === 'remote_newer' || v.status === 'conflict') esitleSor();
+    if (v.status === 'remote_newer' || v.status === 'conflict') askSyncConflict();
   };
   dugmeSw('#aEs', async (on: boolean) => {
-    let v = esitleYaz(await api('/api/sync', { on }));
+    let v = showSync(await api('/api/sync', { on }));
     if (on && v.status === 'no_folder') {
       const k = await sor(
         L('OneDrive folder'),
@@ -89,9 +89,9 @@ export function initSync() {
         L('Save'),
         L('The OneDrive folder was not found automatically. Type its full path.'),
       );
-      v = esitleYaz(await api('/api/sync', k ? { on: true, folder: k[0] } : { on: false }));
+      v = showSync(await api('/api/sync', k ? { on: true, folder: k[0] } : { on: false }));
       if (k && v.status === 'error') toast(L('Folder not found'));
     }
-    if (v.status === 'conflict') esitleSor();
+    if (v.status === 'conflict') askSyncConflict();
   });
 }

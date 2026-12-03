@@ -29,7 +29,7 @@ import { themeTransition, targetTheme } from './theme';
 import { kartAc, kartAyar } from './cards';
 import { KR, SY, krBaslat, krDurdur, odakCiz, odakIstat, sayacBaslat, serbestCiz, setSY, sySakla } from './focus';
 import { spIlerle } from './spotify';
-import { haberCiz } from './news';
+import { drawNews } from './news';
 import { changeCardSize } from './layout';
 import { setters } from './test';
 import type { Alarm, Countdown, MenuEntry, MenuItem } from './types';
@@ -85,7 +85,7 @@ export function tick() {
     alarmBilgi();
     if (S) {
       noteInfo();
-      haberCiz();
+      drawNews();
     }
   } // once a minute: card extras, news times
   if (yeniDk && S?.tema === 'gunes' && targetTheme() !== K.dataset.palet) themeTransition(); // theme switch at sunrise/sunset (applied on showing too, through tick)

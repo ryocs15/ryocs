@@ -4,8 +4,8 @@ import { weatherData } from './weather';
 import { checkPlace } from './places';
 import { setting, S, save } from './state';
 import { ayarAc } from './settings';
-import { esitleBildir } from './sync';
-import { adSor, turGoster } from './load';
+import { notifySync } from './sync';
+import { askName, showTour } from './load';
 import { setters } from './test';
 import type { DialogEl } from './types';
 // Profile: avatar (photo or initial) and PIN lock.
@@ -131,10 +131,10 @@ export function initProfile() {
       kilitli = false;
       $('#kilit').close();
       checkPlace();
-      if (setting('ad') === undefined) adSor();
+      if (setting('ad') === undefined) askName();
       else {
-        esitleBildir();
-        turGoster();
+        notifySync();
+        showTour();
       }
       return;
     }

@@ -21,16 +21,16 @@ import { initContextmenu } from './contextmenu';
 import { initTheme } from './theme';
 import { initSettings } from './settings';
 import { initCards } from './cards';
-import { bagla, initSetup, kurulum } from './setup';
+import { connectService, initSetup, setupService } from './setup';
 import { initFocus } from './focus';
 import { initEventstyles } from './eventstyles';
 import { initEventdialog } from './eventdialog';
 import { initSpotify, spIstekT, spPos, spotify } from './spotify';
-import { haber, initNews } from './news';
-import { initCurrency, kur } from './currency';
-import { sistem } from './system';
-import { ekran } from './screentime';
-import { initClipboard, pano } from './clipboard';
+import { loadNews, initNews } from './news';
+import { initCurrency, loadRates } from './currency';
+import { drawSystem } from './system';
+import { pollScreenTime } from './screentime';
+import { initClipboard, pollClipboard } from './clipboard';
 import { initMail, mail } from './mail';
 import { initPresets } from './presets';
 import { initSync } from './sync';
@@ -38,13 +38,13 @@ import { initSlider } from './slider';
 import { initMarquee } from './marquee';
 import { initLayout } from './layout';
 import { initDrag } from './drag';
-import { hepsi, initLoad, yukle } from './load';
-import { gunDenetle, initUpdate } from './update';
+import { refreshAll, initLoad, loadData } from './load';
+import { checkUpdateDaily, initUpdate } from './update';
 import { setters } from './test';
 import * as all from './all';
 // Called by Rust (evaluate_script) and by inline on…="f(…)" handlers in generated HTML. Published before the init
 // steps (the imported modules have already run), so a failing step cannot keep kapandi/kaydetSimdi off window (data would not be saved on close); the arrow defers the const.
-publish({ gizlendi, kapandi, windowState, bagla, hepsi, kurulum, kaydetSimdi: () => saveNow() });
+publish({ gizlendi, kapandi, windowState, connectService, refreshAll, setupService, kaydetSimdi: () => saveNow() });
 // Translate the page's static text once; the title bar was done before it was painted (splash.ts). Dynamic text uses L().
 if (LANG !== 'en')
   for (const e of document.body.children) if (!e.matches('#baslik, #acilis, script')) translateStatic(e);
@@ -88,25 +88,25 @@ initLoad();
 initUpdate();
 tick();
 setInterval(tick, 1000);
-setInterval(gunDenetle, 36e5);
-yukle()
+setInterval(checkUpdateDaily, 36e5);
+loadData()
   .then(() => {
     checkPlace();
-    return hepsi();
+    return refreshAll();
   })
-  .then(gunDenetle); // the city question must not wait for (or be lost with) a slow or failing card
-addEventListener('online', hepsi);
+  .then(checkUpdateDaily); // the city question must not wait for (or be lost with) a slow or failing card
+addEventListener('online', refreshAll);
 setInterval(() => {
-  if ($('main .ag')) hepsi();
+  if ($('main .ag')) refreshAll();
 }, 3e4);
-setInterval(sistem, 3000);
-setInterval(ekran, 6e4);
+setInterval(drawSystem, 3000);
+setInterval(pollScreenTime, 6e4);
 setInterval(() => (!gizliMi() || setting('mailBildir') !== false) && mail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
-setInterval(pano, 2000);
-setInterval(kur, 18e5);
+setInterval(pollClipboard, 2000);
+setInterval(loadRates, 18e5);
 setInterval(() => gizliMi() || (!spPos?.on && Date.now() - spIstekT < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s
 setInterval(loadWeather, 9e5);
-setInterval(() => gizliMi() || haber(), 18e4);
+setInterval(() => gizliMi() || loadNews(), 18e4);
 setInterval(() => {
   takvim(true);
   ileriAl();

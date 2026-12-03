@@ -17,34 +17,34 @@ R.O.mod = '';
 R.S.ayar.kurListe = 'USD, EUR';
 R.S.ayar.kurTur = '';
 delete R.S.ayar.kurAlarm;
-R.set({ kurV: R.kurAyir(xml('40.00'), 3000, null) });
-R.set({ kurHata: false });
-R.kurCiz();
+R.set({ rates: R.parseTcmb(xml('40.00'), 3000, null) });
+R.set({ ratesError: false });
+R.drawRates();
 dogru('rows carry their code', !!q('#kur [data-c="USD"]') && !!q('#kur [data-c="EUR"]'));
 R.S.ayar.kurAlarm = { USD: { y: '>', v: 41, b: 'TRY' } };
-R.kurCiz();
+R.drawRates();
 dogru('bell on the row with an alert', !!q('#kur [data-c="USD"] .kurA') && !q('#kur [data-c="EUR"] .kurA'));
 esit('not crossed: no notification', giden.length, 0);
-R.set({ kurV: R.kurAyir(xml('41.20'), 3000, null) });
-R.kurCiz();
+R.set({ rates: R.parseTcmb(xml('41.20'), 3000, null) });
+R.drawRates();
 esit('crossed: one notification', giden.length, 1);
 dogru('alert removed after firing', !R.setting('kurAlarm').USD && !q('#kur .kurA'));
-R.kurCiz();
+R.drawRates();
 esit('fires only once', giden.length, 1);
 R.S.ayar.kurAlarm = { EUR: { y: '<', v: 45, b: 'TRY' } };
-R.kurCiz();
+R.drawRates();
 esit('below target not reached', giden.length, 1);
-esit('current rate for the dialog', R.kurDeg('USD'), 41.2);
+esit('current rate for the dialog', R.rateOf('USD'), 41.2);
 // an alert set in another home currency does not fire and is kept
 R.S.ayar.kurAlarm = { USD: { y: '<', v: 50, b: 'EUR' } };
-R.kurCiz();
+R.drawRates();
 dogru(
   'other home currency: no bell, no notification, kept',
   !q('#kur .kurA') && giden.length === 1 && !!R.setting('kurAlarm').USD,
 );
 // alerts from a damaged or edited copy are ignored, nothing reaches the HTML unescaped
 R.S.ayar.kurAlarm = { USD: { y: '"><img src=x onerror=alert(1)>', v: 1 }, EUR: { y: '>', v: '<b>x</b>' } };
-R.kurCiz();
+R.drawRates();
 dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b'));
 // replacing all data: no autosave during the request; on failure the data stays
 {
@@ -58,16 +58,16 @@ dogru('bad alerts ignored', !q('#kur .kurA') && !q('#kur img') && !q('#kur b b')
     }
     return f1(p, a);
   };
-  await R.veriDegistir('/api/backups/restore', { name: 'x' });
+  await R.replaceData('/api/backups/restore', { name: 'x' });
   (window as any).fetch = f1;
   dogru('S empty during the request', sirada === null);
   dogru('S back after a failure', R.S === eski);
 }
 // a rate that is not available: no dialog, so no alert with a guessed direction
-await R.kurAlarm('XYZ');
+await R.editRateAlarm('XYZ');
 dogru('unknown rate: no alert dialog', !q('#sor').textContent.includes('XYZ'));
 // clipboard row → task / note
-R.panoCiz({ status: 'ok', data: { list: ['Faturayı öde\nikinci satır', 'x'] } });
+R.drawClipboard({ status: 'ok', data: { list: ['Faturayı öde\nikinci satır', 'x'] } });
 const n0 = R.S.todos.length,
   b = q('#pano [data-p="0"]');
 b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
@@ -140,17 +140,17 @@ dogru('appended to the current note', not.metin.startsWith(once) && not.metin.en
     return f1(p, a);
   };
   cevap = { status: 'HTTP 404' } as any;
-  await R.gunKur();
+  await R.installUpdate();
   dogru('failure shown', q('#aGunD').textContent.includes('HTTP 404'));
   cevap = { status: 'ok', data: '9.9.9' };
-  await R.gunKur();
+  await R.installUpdate();
   (window as any).fetch = f1;
   const i = yol.lastIndexOf('/api/update/install');
   dogru('saved before installing', yol.slice(0, i).includes('/api/state'));
   dogru('no web page opened', !yol.includes('/api/open'));
   dogru(
     'second click while installing does nothing',
-    (await R.gunKur(), yol.filter((p: any) => p === '/api/update/install').length === 2),
+    (await R.installUpdate(), yol.filter((p: any) => p === '/api/update/install').length === 2),
   );
 }
 // settings: notifications in one place, the new switches use the same keys as the card settings; PIN under privacy
@@ -181,18 +181,18 @@ R.gizlendi(false);
 {
   const f1 = window.fetch,
     yol: any = [];
-  R.set({ gunKuruyor: false });
+  R.set({ updating: false });
   (window as any).fetch = async (p: any, a: any) => {
     yol.push(p);
     if (p === '/api/state' && a?.method === 'POST') return { json: async () => ({ status: 'disk dolu' }) };
     if (p === '/api/update/install') return { json: async () => ({ status: 'ok' }) };
     return f1(p, a);
   };
-  await R.gunKur();
+  await R.installUpdate();
   (window as any).fetch = f1;
   dogru(
     'failed save: no install',
     !yol.includes('/api/update/install') && q('#aGunD').textContent.includes('kaydedilemedi'),
   );
-  R.set({ gunKuruyor: false });
+  R.set({ updating: false });
 }

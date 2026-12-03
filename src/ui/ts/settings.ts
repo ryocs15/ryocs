@@ -11,17 +11,17 @@ import { measureFrames, measureLayout } from './diagnostics';
 import { katla } from './search';
 import { applySettings, themeTransition, targetTheme } from './theme';
 import { kartListeCiz } from './cards';
-import { KUR, bagla, kurulum } from './setup';
+import { SERVICES, connectService, setupService } from './setup';
 import { O, VARS, dk, odakCiz, odakIstat, setO, sure } from './focus';
 import { PALETTE, drawStyleSettings } from './eventstyles';
 import { spotify } from './spotify';
 import { mailRenk } from './mail';
-import { yerListe } from './presets';
-import { esitleYaz } from './sync';
+import { drawPresets } from './presets';
+import { showSync } from './sync';
 import { sizeCards, applyLayout } from './layout';
 import { withSlide } from './drag';
-import { adKaydet } from './load';
-import { gunYaz } from './update';
+import { saveName } from './load';
+import { showUpdate } from './update';
 export const HESAP: Record<string, string> = {
   ok: L('Connected'),
   not_connected: L('Not connected'),
@@ -48,7 +48,7 @@ export async function ayarCiz() {
   vurguCiz();
   kartYukCiz();
   kartListeCiz();
-  yerListe();
+  drawPresets();
   $('#aDil').value = setting('dil') || '';
   $('#aEtk').setAttribute('aria-checked', setting('etk') !== false);
   $('#aGelis').setAttribute('aria-checked', !!setting('gelistirici'));
@@ -70,7 +70,7 @@ export async function ayarCiz() {
   const [c, b, y] = await Promise.all([api('/api/config'), api('/api/autostart'), api('/api/backups/list')]);
   if (b.status === 'ok') $('#aBaslat').setAttribute('aria-checked', b.data);
   if (y.status === 'ok') {
-    api('/api/sync', {}).then(esitleYaz);
+    api('/api/sync', {}).then(showSync);
     $('#aYedekSec').innerHTML =
       y.data.map((a: string) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join('') ||
       L('<option value="">No backups yet</option>');
@@ -89,7 +89,7 @@ export async function ayarCiz() {
       ? L('off')
       : L('unavailable: every shortcut tried is used by other apps');
   $('#surum').textContent = 'RYOCS ' + c.data.version;
-  gunYaz();
+  showUpdate();
   const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
   $('#aPosta').innerHTML = pl
     .map((h: { type?: string; email: string; status: string }) => {
@@ -396,7 +396,7 @@ export function initSettings() {
     $('#aBaslat').setAttribute('aria-checked', r.status === 'ok' && r.data === true);
     if (r.status !== 'ok' || r.data !== on) toast(L('Could not change the setting'));
   });
-  $('#aAd').onchange = (e) => adKaydet((e.target as HTMLInputElement).value);
+  $('#aAd').onchange = (e) => saveName((e.target as HTMLInputElement).value);
   $('#aSehirL').onclick = () => pickPlace(false).then(ayarCiz);
   $('#aSehir').onchange = (e) => {
     const sehir = (e.target as HTMLInputElement).value.trim();
@@ -418,14 +418,14 @@ export function initSettings() {
       save();
     };
   for (const p of ['google', 'spotify'] as const) {
-    $('#k_' + p)!.onclick = () => kurulum(p);
+    $('#k_' + p)!.onclick = () => setupService(p);
     $('#b_' + p)!.onclick = async (e) => {
       const d = (e.currentTarget as HTMLElement).dataset.d;
-      if (d === 'no_credentials') return kurulum(p);
-      if (d !== 'ok') return bagla(p);
+      if (d === 'no_credentials') return setupService(p);
+      if (d !== 'ok') return connectService(p);
       if (
         !(await sor(
-          KUR[p].ad + L(' – disconnect?'),
+          SERVICES[p].ad + L(' – disconnect?'),
           [],
           L('Disconnect'),
           L('To reconnect you will need to grant permission again in the browser.'),

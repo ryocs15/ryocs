@@ -6,7 +6,7 @@ import type { Settings, State } from './types';
 
 // Persistent state (data.json)
 export let S: State = null!,
-  saveTimeout: ReturnType<typeof setTimeout> | undefined; // S is null until yukle() has loaded data.json; code that can run earlier checks `if(!S)`
+  saveTimeout: ReturnType<typeof setTimeout> | undefined; // S is null until loadData() has loaded data.json; code that can run earlier checks `if(!S)`
 export const setS = (v: State | null) => {
   S = v as State;
 }; // other modules assign through these (an imported binding is read-only)

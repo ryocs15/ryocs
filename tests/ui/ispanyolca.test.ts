@@ -5,7 +5,7 @@ esit('language', [LANG, document.documentElement.lang], ['es', 'es']);
 esit('static text from the table', q('#ayB').textContent, 'Ajustes');
 esit('L()', [R.KART_AD.hava, R.KART_AD.gorevler, L('Save')], ['Tiempo', 'Tareas', 'Guardar']);
 esit('Lf() fills the placeholder', Lf('{0}° warmer than yesterday', 3), '3° más cálido que ayer');
-esit('news tabs', Object.keys(R.HKAT)[0] + ' ' + R.hKaynak('es_top'), 'es_top El País');
+esit('news tabs', Object.keys(R.HKAT)[0] + ' ' + R.newsSource('es_top'), 'es_top El País');
 dogru(
   'language picker has Polish and Spanish',
   ['pl', 'es'].every((v) => q(`#aDil option[value=${v}]`)),
@@ -27,12 +27,12 @@ esit(
   ['hace 5 min', 'hace 3 h'],
 );
 // news tabs that do not fit fade at the right edge (they scroll sideways), and not once scrolled to the end.
-// tasma() is called by hand: headless Edge draws no frames, so the ResizeObserver and scroll events never come
+// markOverflow() is called by hand: headless Edge draws no frames, so the ResizeObserver and scroll events never come
 const hk = q('#hKat');
 hk.style.width = '200px';
-R.tasma(hk);
+R.markOverflow(hk);
 const solar = hk.classList.contains('tasar');
 hk.scrollLeft = hk.scrollWidth;
-R.tasma(hk);
+R.markOverflow(hk);
 esit('news tabs show there are more', [solar, hk.classList.contains('tasar')], [true, false]);
 hk.style.width = '';

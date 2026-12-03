@@ -32,8 +32,13 @@ dogru(
 );
 // a long news list stops at half the window
 R.kartAc('haber', true);
-R.haberV[R.haberK()] = [...Array(30)].map((_, i) => ({ b: 'Haber ' + i, l: 'https://x/' + i, k: 'A', t: '' }));
-R.haberCiz();
+R.newsByCategory[R.newsCategory()] = [...Array(30)].map((_, i) => ({
+  b: 'Haber ' + i,
+  l: 'https://x/' + i,
+  k: 'A',
+  t: '',
+}));
+R.drawNews();
 await bek(80);
 const h = q('[data-kart=haber]').getBoundingClientRect().height;
 dogru('list card capped at 50vh', h <= innerHeight / 2 + 1 && h > 100);

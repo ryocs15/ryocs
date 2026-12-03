@@ -5,19 +5,19 @@ const xml = (g: any) =>
   `<Tarih_Date Tarih="${g}"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexBuying>40.00</ForexBuying><ForexSelling>40.10</ForexSelling><BanknoteSelling>40.20</BanknoteSelling></Currency>` +
   `<Currency CurrencyCode="EUR"><Unit>1</Unit><ForexBuying>46</ForexBuying><ForexSelling>${g === '18.11.2026' ? '45.00' : '46.00'}</ForexSelling><BanknoteSelling></BanknoteSelling></Currency>` +
   `<Currency CurrencyCode="JPY"><Unit>100</Unit><ForexBuying>25</ForexBuying><ForexSelling>26</ForexSelling><BanknoteSelling>27</BanknoteSelling></Currency></Tarih_Date>`;
-const dun = R.kurAyir(xml('18.11.2026'), 3000, null);
-R.set({ kurV: R.kurAyir(xml('19.11.2026'), 3110.35, 40) });
-R.kurV.dun = dun.k;
-R.set({ kurHata: false });
+const dun = R.parseTcmb(xml('18.11.2026'), 3000, null);
+R.set({ rates: R.parseTcmb(xml('19.11.2026'), 3110.35, 40) });
+R.rates.dun = dun.k;
+R.set({ ratesError: false });
 const satir = () => [...document.querySelectorAll('#kur .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
-esit('JPY per unit', R.kurV.k.JPY.s, 0.26);
-R.kurCiz();
+esit('JPY per unit', R.rates.k.JPY.s, 0.26);
+R.drawRates();
 esit('default: dollar, euro, gold', satir().length, 3);
 dogru('euro rose 2.22 %', satir()[1].includes('▲ 2,22%'));
 dogru('gram gold = ounce × dollar ÷ 31.1035', satir()[2].includes('₺4.010,00'));
 R.S.ayar.kurListe = 'jpy, eur xyz,JPY';
 R.S.ayar.kurTur = 'al';
-R.kurCiz();
+R.drawRates();
 esit(
   'typed codes in order, duplicates removed',
   satir().map((s) => s.match(/JPY|EUR|Altın/)?.[0]),
@@ -30,13 +30,13 @@ dogru(
 );
 R.S.ayar.kurListe = 'EUR';
 R.S.ayar.kurTur = 'ef';
-R.kurCiz();
+R.drawRates();
 dogru('empty banknote rate shows a dash', satir()[0].includes('—'));
 R.S.ayar.kurDegisim = false;
 R.S.ayar.altinBirim = 'ons';
 R.S.ayar.gumus = true;
 R.S.ayar.kurTur = '';
-R.kurCiz();
+R.drawRates();
 dogru('no change arrow', !q('#kur .kurD'));
 dogru(
   'ounce gold and silver',
@@ -51,12 +51,12 @@ dogru(
 );
 // codes TCMB lacks come from world rates per dollar; the feed's own value wins; bad entries are ignored
 R.set({
-  kurV: R.kurAyir(xml('19.11.2026'), 3110.35, 40, { USD: 1, PLN: 4, EUR: 2, TRY: 50, pln: 9, XYZ: -1, '<b>': 3 }),
+  rates: R.parseTcmb(xml('19.11.2026'), 3110.35, 40, { USD: 1, PLN: 4, EUR: 2, TRY: 50, pln: 9, XYZ: -1, '<b>': 3 }),
 });
-R.set({ kurHata: false });
+R.set({ ratesError: false });
 R.S.ayar.kurListe = 'PLN, EUR, XYZ';
-R.kurCiz();
-esit('cross codes', R.kurV.w, ['PLN']);
+R.drawRates();
+esit('cross codes', R.rates.w, ['PLN']);
 dogru('PLN = 40.10 ÷ 4, marked cross', satir()[0].includes('₺10,03') && satir()[0].includes('çapraz'));
 dogru(
   'EUR from TCMB, attribution shown',

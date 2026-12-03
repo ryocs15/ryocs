@@ -6,16 +6,16 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.K.dataset.anim = '';
 // news: first drawing still, then only the new story
 R.kartAc('haber', true);
-const k = R.haberK();
+const k = R.newsCategory();
 R.lastRows.delete('haber:' + k);
-R.haberV[k] = [
+R.newsByCategory[k] = [
   { b: 'Bir', l: 'https://x/1', k: 'A', t: '' },
   { b: 'İki', l: 'https://x/2', k: 'A', t: '' },
 ];
-R.haberCiz();
+R.drawNews();
 esit('first drawing: no row animates', q('#haberler').querySelectorAll('.satirGir').length, 0);
-R.haberV[k] = [{ b: 'Yeni', l: 'https://x/3', k: 'A', t: '' }, ...R.haberV[k]];
-R.haberCiz();
+R.newsByCategory[k] = [{ b: 'Yeni', l: 'https://x/3', k: 'A', t: '' }, ...R.newsByCategory[k]];
+R.drawNews();
 esit(
   'only the new row animates',
   [...q('#haberler').querySelectorAll('.satirGir')].map((b) => b.querySelector('b').textContent),
@@ -29,8 +29,8 @@ dogru('tab switch: content fades in', q('#todos').classList.contains('gecis'));
 q('#sekme [data-v="gorev"]').click();
 // hiding a source: its rows shrink away first, then the list is redrawn without them
 R.S.ayar.haberGizli = [];
-R.haberCiz();
-R.hbKaynakGizle('A');
+R.drawNews();
+R.hideSource('A');
 dogru('rows leave with an animation', q('#haberler').querySelectorAll('.hb.cik').length === 3);
 await bek(400);
 esit(
@@ -48,8 +48,8 @@ dogru(
 dogru('toast closes with a transition', getComputedStyle(q('#tost')).transitionProperty.includes('opacity'));
 // animations off: nothing is added
 R.K.dataset.anim = 'off';
-R.haberV[k] = [{ b: 'Başka', l: 'https://x/4', k: 'B', t: '' }, ...R.haberV[k]];
-R.haberCiz();
+R.newsByCategory[k] = [{ b: 'Başka', l: 'https://x/4', k: 'B', t: '' }, ...R.newsByCategory[k]];
+R.drawNews();
 esit('off: no slide-in', q('#haberler').querySelectorAll('.satirGir').length, 0);
 q('#todos').classList.remove('gecis');
 R.playTransition('#todos');

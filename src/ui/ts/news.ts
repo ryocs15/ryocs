@@ -8,21 +8,21 @@ import { setHtml } from './extras';
 import { setting, S, save } from './state';
 import { playTransition, rowsOut, markNewRows } from './tasks';
 import { timeAgo } from './apps';
-import { tasma } from './links';
+import { markOverflow } from './links';
 import { kartAcik } from './cards';
 import { setters } from './test';
 import type { MenuEntry, MenuItem } from './types';
-export const hGizli = (v: string) => (setting('kartGizle')?.haber || []).includes('k' + v);
-export const haberK = () => {
+export const categoryHidden = (v: string) => (setting('kartGizle')?.haber || []).includes('k' + v);
+export const newsCategory = () => {
   const v0 = LANG === 'tr' ? 'gundem' : LANG + '_top',
     k = setting('haberKat') ?? v0;
-  return HKAT[k] && !hGizli(k) ? k : Object.keys(HKAT).find((v) => !hGizli(v)) || v0;
+  return HKAT[k] && !categoryHidden(k) ? k : Object.keys(HKAT).find((v) => !categoryHidden(v)) || v0;
 };
-export const rssMi = (k: string) => k === 'sondakika' || /^(en|es|pl)_/.test(k),
-  hKaynak = (k: string) =>
+export const isRss = (k: string) => k === 'sondakika' || /^(en|es|pl)_/.test(k),
+  newsSource = (k: string) =>
     k === 'sondakika'
-      ? hbKaynakSay
-        ? hbKaynakSay + Ln(' sources', hbKaynakSay, ' source')
+      ? sourceCount
+        ? sourceCount + Ln(' sources', sourceCount, ' source')
         : L('Breaking news sources')
       : k.startsWith('en_')
         ? 'BBC News'
@@ -41,17 +41,17 @@ export interface News {
   t: string;
   d?: { k: string; l: string; t: string }[];
 }
-export let haberV: Record<string, News[]> = {},
-  haberT: Record<string, number> = {},
-  haberHata: Record<string, boolean> = {},
-  hbOkundu: string[] = [],
-  hbKaynakSay = 0;
+export let newsByCategory: Record<string, News[]> = {},
+  newsTime: Record<string, number> = {},
+  newsError: Record<string, boolean> = {},
+  readNews: string[] = [],
+  sourceCount = 0;
 try {
-  haberT = JSON.parse(localStorage.hbT || '{}');
-  hbOkundu = JSON.parse(localStorage.hbOkundu || '[]');
+  newsTime = JSON.parse(localStorage.hbT || '{}');
+  readNews = JSON.parse(localStorage.hbOkundu || '[]');
 } catch {}
 // publication time in ms; a feed that writes Turkish time but labels it GMT (CNN Türk) lands in the future: taken back 3 hours
-export function hbZaman(t: unknown) {
+export function newsTimeText(t: unknown) {
   let v = Date.parse(t as string);
   if (isNaN(v))
     v = Date.parse(
@@ -62,14 +62,14 @@ export function hbZaman(t: unknown) {
   if (isNaN(v)) return 0;
   return v > Date.now() + 3e5 ? v - 108e5 : v;
 }
-export const trtAyir = (s: string, kay = 'TRT Haber'): News[] =>
+export const parseRss = (s: string, source = 'TRT Haber'): News[] =>
   [...new DOMParser().parseFromString(s, 'text/xml').querySelectorAll('item')].map((i) => {
     const g = (n: string) => i.querySelector(n)?.textContent!.trim() || '';
-    const z = hbZaman(g('pubDate'));
+    const z = newsTimeText(g('pubDate'));
     return {
       b: g('title'),
       l: g('link'),
-      k: kay,
+      k: source,
       lg: '',
       g: g('imageUrl') || i.getElementsByTagName('media:thumbnail')[0]?.getAttribute('url') || '',
       t: z ? new Date(z).toISOString() : '',
@@ -78,7 +78,7 @@ export const trtAyir = (s: string, kay = 'TRT Haber'): News[] =>
   });
 // Same story from several outlets: the words of 4+ letters of the two headlines, at least half of the shorter one's (and at least 2)
 // in common, published within 3 hours. The first outlet stays as the row, the others go to d: [{k, l, t}].
-export const HB_BOS = new Set([
+export const STOP_WORDS = new Set([
   'için',
   'olarak',
   'sonra',
@@ -95,85 +95,85 @@ export const HB_BOS = new Set([
   'dedi',
   'geldi',
 ]); // in almost every headline
-export const hbKelimeler = (b: string) =>
+export const newsWords = (b: string) =>
   new Set(
-    trK(b)
+    trLower(b)
       .replace(/son dakika|flaş|haberi|açıklama/g, ' ')
       .replace(/[^\p{L}\p{N}\s]/gu, ' ')
       .split(/\s+/)
-      .filter((w) => w.length >= 4 && !HB_BOS.has(w)),
+      .filter((w) => w.length >= 4 && !STOP_WORDS.has(w)),
   );
-export function hbBirlestir(l: News[]) {
-  const gruplar: { x: News & { d: { k: string; l: string; t: string }[] }; w: Set<string>; z: number }[] = [];
-  for (const x of [...l].sort((a, b) => (hbZaman(a.t) || 0) - (hbZaman(b.t) || 0))) {
-    const w = hbKelimeler(x.b),
-      t = hbZaman(x.t);
+export function mergeNews(l: News[]) {
+  const groups: { x: News & { d: { k: string; l: string; t: string }[] }; w: Set<string>; z: number }[] = [];
+  for (const x of [...l].sort((a, b) => (newsTimeText(a.t) || 0) - (newsTimeText(b.t) || 0))) {
+    const w = newsWords(x.b),
+      t = newsTimeText(x.t);
     const g =
       w.size >= 2 &&
-      gruplar.find((g) => {
+      groups.find((g) => {
         if (Math.abs((g.z || t) - t) > 108e5) return false;
         let o = 0;
         for (const k of w) if (g.w.has(k)) o++;
         return o >= 2 && o >= Math.min(w.size, g.w.size) / 2;
       });
     if (!g) {
-      gruplar.push({ x: { ...x, d: [] }, w, z: t });
+      groups.push({ x: { ...x, d: [] }, w, z: t });
       continue;
     }
     if (g.x.k !== x.k && !g.x.d.some((y) => y.k === x.k)) g.x.d.push({ k: x.k, l: x.l, t: x.t });
   }
-  return gruplar.map((g) => g.x);
+  return groups.map((g) => g.x);
 }
 // what a row shows once hidden sources are left out: the first outlet that is not hidden; null if all are
-export function hbGoster(x: News, gz: string[]) {
-  const l = [x, ...(x.d || [])].filter((y) => !gz.includes(y.k));
+export function showNewsItem(x: News, hidden: string[]) {
+  const l = [x, ...(x.d || [])].filter((y) => !hidden.includes(y.k));
   return l.length ? { ...x, k: l[0].k, l: l[0].l, d: l.slice(1) } : null;
 }
 // "New" dot: a story counts as seen once it was on screen while the window was visible; that is taken into account on the next
-// refresh (or when the window comes back), so the dot stays for that look. hbGor: {category: seen links (500)}, hbBek: shown, not yet counted.
-export let hbGor: Record<string, string[]> = {};
-export const hbBek: Record<string, Set<string>> = {};
+// refresh (or when the window comes back), so the dot stays for that look. seenNews: {category: seen links (500)}, pendingSeen: shown, not yet counted.
+export let seenNews: Record<string, string[]> = {};
+export const pendingSeen: Record<string, Set<string>> = {};
 try {
-  hbGor = JSON.parse(localStorage.hbGorulen || '{}') || {};
+  seenNews = JSON.parse(localStorage.hbGorulen || '{}') || {};
 } catch {}
-export const hbGorYaz = () => {
+export const saveSeenNews = () => {
   try {
-    localStorage.hbGorulen = JSON.stringify(hbGor);
+    localStorage.hbGorulen = JSON.stringify(seenNews);
   } catch {}
 };
-export function hbIsle(k: string) {
-  const b = hbBek[k];
+export function trackSeen(k: string) {
+  const b = pendingSeen[k];
   if (!b?.size) return;
-  hbGor[k] = [...b, ...(hbGor[k] || []).filter((u) => !b.has(u))].slice(0, 500);
-  hbBek[k] = new Set();
-  hbGorYaz();
+  seenNews[k] = [...b, ...(seenNews[k] || []).filter((u) => !b.has(u))].slice(0, 500);
+  pendingSeen[k] = new Set();
+  saveSeenNews();
 }
-export async function haber(zorla?: boolean) {
+export async function loadNews(force?: boolean) {
   if (!S || !kartAcik('haber')) return;
-  const k = haberK(); // no request for a closed card
+  const k = newsCategory(); // no request for a closed card
   for (const b of $('#hKat').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === k);
-  if (!haberV[k])
+  if (!newsByCategory[k])
     try {
       const o = JSON.parse(localStorage['haber_' + k] || 'null');
-      if (o) haberV[k] = o;
+      if (o) newsByCategory[k] = o;
     } catch {}
-  if (haberV[k]) haberCiz();
+  if (newsByCategory[k]) drawNews();
   else setHtml('#haberler', L('<p class="m yuk">Loading news…</p>'));
-  if (!zorla && Date.now() - (haberT[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
+  if (!force && Date.now() - (newsTime[k] || 0) < (k === 'sondakika' ? 18e4 : 9e5)) return; // breaking news 3 min, the others 15 min
   $('#hYenile').classList.add('don');
   const r = await api('/api/news', { category: k });
   $('#hYenile').classList.remove('don');
-  if (k !== haberK()) return; // the category changed in the meantime
+  if (k !== newsCategory()) return; // the category changed in the meantime
   const l = (
     r.status !== 'ok'
       ? null
       : k === 'sondakika'
         ? Array.isArray(r.data) &&
-          ((hbKaynakSay = r.data.length),
-          hbBirlestir(r.data.flatMap((f) => (typeof f?.x === 'string' ? trtAyir(f.x, String(f.k || '')) : []))))
-        : rssMi(k)
-          ? typeof r.data === 'string' && trtAyir(r.data, hKaynak(k))
+          ((sourceCount = r.data.length),
+          mergeNews(r.data.flatMap((f) => (typeof f?.x === 'string' ? parseRss(f.x, String(f.k || '')) : []))))
+        : isRss(k)
+          ? typeof r.data === 'string' && parseRss(r.data, newsSource(k))
           : // why any: raw feed entries from the server (title, link, channelName, ... vary by source)
             Array.isArray(r.data) &&
             r.data.map((x: any) => ({
@@ -185,64 +185,64 @@ export async function haber(zorla?: boolean) {
               t: /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(x.pubDate) ? x.pubDate + 'Z' : x.pubDate || '',
             }))
   ) as News[] | null;
-  haberHata[k] = !l?.length;
+  newsError[k] = !l?.length;
   if (l?.length) {
-    const zt = (x: News) => Date.parse(x.t) || 0;
-    l.sort((a, b) => zt(b) - zt(a));
-    hbIsle(k); // what was on screen until now counts as seen: only what arrived since gets the dot
-    haberT[k] = Date.now();
-    haberV[k] = l.slice(0, 30);
+    const timeOf = (x: News) => Date.parse(x.t) || 0;
+    l.sort((a, b) => timeOf(b) - timeOf(a));
+    trackSeen(k); // what was on screen until now counts as seen: only what arrived since gets the dot
+    newsTime[k] = Date.now();
+    newsByCategory[k] = l.slice(0, 30);
     try {
-      localStorage['haber_' + k] = JSON.stringify(haberV[k]);
-      localStorage.hbT = JSON.stringify(haberT);
+      localStorage['haber_' + k] = JSON.stringify(newsByCategory[k]);
+      localStorage.hbT = JSON.stringify(newsTime);
     } catch {}
-  } else if (!haberV[k])
+  } else if (!newsByCategory[k])
     return setHtml(
       '#haberler',
       r.status === OFFLINE
         ? offlineHtml()
-        : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(' feed may have changed.</p>')}${retryButton()}`,
+        : `${L('<p class="m">Could not load the news. ')}${newsSource(k)}${L(' feed may have changed.</p>')}${retryButton()}`,
     );
-  haberCiz();
+  drawNews();
 }
 // tr-TR lowercasing: İ→i, I→ı; "MAGAZİN" matches "magazin"
-export const trK = (s: unknown) => String(s).toLocaleLowerCase(LOC);
-export const hbKelime = () =>
-  trK(setting('haberKelime') || '')
+export const trLower = (s: unknown) => String(s).toLocaleLowerCase(LOC);
+export const mutedWords = () =>
+  trLower(setting('haberKelime') || '')
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean);
-export function haberCiz() {
-  const k = haberK(),
-    l = haberV[k],
-    gz = setting('haberGizli') || [],
-    kl = hbKelime();
+export function drawNews() {
+  const k = newsCategory(),
+    l = newsByCategory[k],
+    hidden = setting('haberGizli') || [],
+    words = mutedWords();
   $('#hbAlt').textContent =
-    hKaynak(k) +
-    (haberT[k] ? ' · ' + Lf('updated {0}', timeAgo(haberT[k])) : '') +
-    (haberHata[k] && haberV[k] ? L(' · could not refresh') : '');
+    newsSource(k) +
+    (newsTime[k] ? ' · ' + Lf('updated {0}', timeAgo(newsTime[k])) : '') +
+    (newsError[k] && newsByCategory[k] ? L(' · could not refresh') : '');
   if (!l) return;
-  if (!hbGor[k]) {
-    hbGor[k] = l.map((x) => x.l).slice(0, 500);
-    hbGorYaz();
+  if (!seenNews[k]) {
+    seenNews[k] = l.map((x) => x.l).slice(0, 500);
+    saveSeenNews();
   } // first time in this category: nothing is "new"
-  const gor = new Set(hbGor[k]);
-  if (!gizliMi()) hbBek[k] = new Set(l.map((x) => x.l));
+  const seen = new Set(seenNews[k]);
+  if (!gizliMi()) pendingSeen[k] = new Set(l.map((x) => x.l));
   setHtml(
     '#haberler',
     l
       .map((y, i) => {
-        const x = hbGoster(y, gz);
+        const x = showNewsItem(y, hidden);
         if (!x) return '';
-        if (kl.length) {
-          const m = trK(x.b + ' ' + (x.o || ''));
-          if (kl.some((w) => m.includes(w))) return '';
+        if (words.length) {
+          const m = trLower(x.b + ' ' + (x.o || ''));
+          if (words.some((w) => m.includes(w))) return '';
         }
         const t = x.t ? new Date(x.t).getTime() : 0;
         return (
-          `<button class="hb${hbOkundu.includes(x.l) ? ' okundu' : ''}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(', '))}">` +
+          `<button class="hb${readNews.includes(x.l) ? ' okundu' : ''}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(', '))}">` +
           (x.lg ? `<img class="hbLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : '') +
-          `<span><b>${gor.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + timeAgo(t) : ''}</small></span>` +
+          `<span><b>${seen.has(y.l) ? '' : `<i class="hbNokta" role="img" aria-label="${L('new')}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? ' +' + x.d.length + (x.d.length > 1 ? Ln(' sources', x.d.length, ' source') : L(' source')) : ''}${t ? ' · ' + timeAgo(t) : ''}</small></span>` +
           (x.g ? `<img class="hbGorsel" src="${esc(x.g)}" alt="" loading="lazy">` : '') +
           '</button>'
         );
@@ -261,8 +261,8 @@ export function haberCiz() {
   );
 }
 // Saved for later: S.haberKayit = [{b,l,k,t}] (newest first, at most 50); read from the card's menu
-export const hbKayitli = (x: { l: string }) => (S.haberKayit || []).some((y) => y.l === x.l);
-export function haberMenu(x: number, y: number, h: News) {
+export const isSaved = (x: { l: string }) => (S.haberKayit || []).some((y) => y.l === x.l);
+export function newsMenu(x: number, y: number, h: News) {
   const ok = /^https?:\/\//i.test(h.l);
   if (!ok && !h.k && !S.haberKayit?.length) return; // nothing to offer: no empty menu
   showMenu(
@@ -272,13 +272,13 @@ export function haberMenu(x: number, y: number, h: News) {
       [
         ok
           ? [
-              hbKayitli(h) ? L('Remove from saved') : L('Save for later'),
+              isSaved(h) ? L('Remove from saved') : L('Save for later'),
               () => {
-                S.haberKayit = hbKayitli(h)
+                S.haberKayit = isSaved(h)
                   ? S.haberKayit.filter((y) => y.l !== h.l)
                   : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...(S.haberKayit || [])].slice(0, 50);
                 save();
-                toast(hbKayitli(h) ? L('Saved for later@done') : L('Removed from saved'));
+                toast(isSaved(h) ? L('Saved for later@done') : L('Removed from saved'));
               },
             ]
           : 0,
@@ -292,11 +292,11 @@ export function haberMenu(x: number, y: number, h: News) {
                 ),
             ]
           : 0,
-        ...kaynakOgeleri(h),
+        ...sourceItems(h),
         h.k ? null : 0,
-        h.k ? [h.k + L(' – hide its news'), () => hbKaynakGizle(h.k)] : 0,
+        h.k ? [h.k + L(' – hide its news'), () => hideSource(h.k)] : 0,
         S.haberKayit?.length ? null : 0,
-        S.haberKayit?.length ? [L('Saved for later') + ` (${S.haberKayit.length})…`, hbKayitPencere] : 0,
+        S.haberKayit?.length ? [L('Saved for later') + ` (${S.haberKayit.length})…`, savedNewsWindow] : 0,
         null,
         kartAltMenu('haber'),
       ] as MenuEntry[]
@@ -304,14 +304,14 @@ export function haberMenu(x: number, y: number, h: News) {
   );
 }
 // "Open at <source>": up to 2 flat, 3+ in a submenu so the menu stays short
-export function kaynakOgeleri(h: News): MenuEntry[] {
+export function sourceItems(h: News): MenuEntry[] {
   const k = (h.d || []).filter((d) => /^https?:\/\//i.test(d.l)),
     ack = (d: { l: string }) => () => api('/api/open', { url: d.l });
   return k.length > 2
     ? [null, [L('Open at source'), k.map((d): MenuItem => [d.k, ack(d)])]]
     : grup(L('Open at source'), ...k.map((d): MenuItem => [L('Open at ') + d.k, ack(d)]));
 }
-export function hbKayitPencere() {
+export function savedNewsWindow() {
   const l = S.haberKayit || [];
   const d = pencere(
     `<div class="ic"><div class="dh"><h1>${L('Saved for later')}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
@@ -334,74 +334,74 @@ export function hbKayitPencere() {
     if (s !== undefined) {
       S.haberKayit = l.filter((_, i) => i !== +s);
       save();
-      hbKayitPencere();
+      savedNewsWindow();
     }
   };
 }
 // every story of the open category counts as read (the dimmed look); kept to the same 300 as clicks
-export function hbTumOkundu() {
-  const l = (haberV[haberK()] || []).map((x) => x.l).filter((u) => u && !hbOkundu.includes(u));
-  hbOkundu = [...l, ...hbOkundu].slice(0, 300);
+export function markAllRead() {
+  const l = (newsByCategory[newsCategory()] || []).map((x) => x.l).filter((u) => u && !readNews.includes(u));
+  readNews = [...l, ...readNews].slice(0, 300);
   try {
-    localStorage.hbOkundu = JSON.stringify(hbOkundu);
+    localStorage.hbOkundu = JSON.stringify(readNews);
   } catch {}
-  haberCiz();
+  drawNews();
 }
-export function hbKaynakGizle(k: string) {
-  const gz = setting('haberGizli') || [],
-    l = haberV[haberK()] || [];
+export function hideSource(k: string) {
+  const hidden = setting('haberGizli') || [],
+    l = newsByCategory[newsCategory()] || [];
   rowsOut(
     [...$('#haberler').querySelectorAll<HTMLElement>('[data-h]')].filter((b) => {
       const y = l[+b.dataset.h!];
-      return y && hbGoster(y, gz)?.k === k;
+      return y && showNewsItem(y, hidden)?.k === k;
     }),
-    () => hbKaynakGizle2(k),
+    () => confirmHideSource(k),
   );
 }
-export function hbKaynakGizle2(k: string) {
+export function confirmHideSource(k: string) {
   S.ayar.haberGizli = [...new Set([...(setting('haberGizli') || []), k])];
   save();
-  haberCiz();
+  drawNews();
   toast(k + L(' news hidden'), L('Undo'), () => {
     S.ayar.haberGizli = (setting('haberGizli') || []).filter((x) => x !== k);
     save();
-    haberCiz();
+    drawNews();
   });
 }
-export const hbSatir = (b: HTMLElement | null) => {
-  const y = b && haberV[haberK()]?.[+b.dataset.h!];
-  return y && hbGoster(y, setting('haberGizli') || []);
+export const newsOfRow = (b: HTMLElement | null) => {
+  const y = b && newsByCategory[newsCategory()]?.[+b.dataset.h!];
+  return y && showNewsItem(y, setting('haberGizli') || []);
 };
 // wiring, run once by main.ts at startup
 export function initNews() {
   // News (Bundle feed through Rust /api/news): per category in memory and the last fetched in localStorage; refreshed every 15 min.
   // Clicking a row opens the story at its original source in the browser.
   $('#hKat').innerHTML = Object.entries(HKAT)
-    .map(([v, ad]) => `<button data-v="${v}">${ad}</button>`)
+    .map(([v, name]) => `<button data-v="${v}">${name}</button>`)
     .join('');
-  tasma($('#hKat'));
+  markOverflow($('#hKat'));
   $('#hYenile').onclick = () => {
     $('#haberler').scrollTop = 0;
-    haber(true);
+    loadNews(true);
   };
   $('#hKat').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
-    if (!v || !S || v === haberK()) return;
+    if (!v || !S || v === newsCategory()) return;
     S.ayar.haberKat = v;
     save();
     $('#haberler').scrollTop = 0;
-    haber();
+    loadNews();
     playTransition('#haberler');
   };
   $('#haberler').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-h]'),
-      x = hbSatir(b);
+      x = newsOfRow(b);
     if (!x || !/^https?:\/\//i.test(x.l)) return;
     api('/api/open', { url: x.l });
-    if (!hbOkundu.includes(x.l)) {
-      hbOkundu = [x.l, ...hbOkundu].slice(0, 300);
+    if (!readNews.includes(x.l)) {
+      readNews = [x.l, ...readNews].slice(0, 300);
       try {
-        localStorage.hbOkundu = JSON.stringify(hbOkundu);
+        localStorage.hbOkundu = JSON.stringify(readNews);
       } catch {}
       b!.classList.add('okundu');
     }
@@ -409,6 +409,6 @@ export function initNews() {
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  hbGor: (v: typeof hbGor) => (hbGor = v),
-  hbOkundu: (v: string[]) => (hbOkundu = v),
+  seenNews: (v: typeof seenNews) => (seenNews = v),
+  readNews: (v: string[]) => (readNews = v),
 });

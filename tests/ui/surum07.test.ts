@@ -150,7 +150,7 @@ R.set({ O: { mod: 'calisma', kalan: R.sure('calisma'), bitis: 0 } });
 // 0.8.4 tips once
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 delete R.S.ayar.tur;
-R.turGoster();
+R.showTour();
 await bek(100);
 esit(
   'tips shown',
@@ -159,7 +159,7 @@ esit(
 );
 q('#sor [data-kapat]').click();
 await bek(300);
-R.turGoster();
+R.showTour();
 await bek(100);
 dogru('tips only once', !q('#sor').open);
 

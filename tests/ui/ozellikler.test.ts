@@ -54,7 +54,7 @@ R.odakCiz();
 esit('focus: blank label falls back', q('#mod').textContent, 'Work');
 
 // update check
-await R.guncelle(true);
+await R.checkUpdate(true);
 esit(
   'update: settings row',
   [q('#aGunD').textContent, q('#aGunB').textContent],

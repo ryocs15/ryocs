@@ -19,13 +19,13 @@ import { drawNotes, selectNote } from './notes';
 import { haftaOzet } from './summary';
 import { measureFrames, measureLayout } from './diagnostics';
 import { letterColor, openApp, addApps } from './apps';
-import { linkAc } from './links';
+import { openLink } from './links';
 import { themeTransition } from './theme';
 import { ayarAc } from './settings';
 import { O } from './focus';
 import { drawEventForm, addSpecialDay } from './eventdialog';
 import { yaziKaydir } from './marquee';
-import { hepsi } from './load';
+import { refreshAll } from './load';
 
 // Search: searches everywhere as you type (apps, tasks, habits, notes, events, links, commands).
 // ↑/↓ select, Enter open, Esc close. The task and habit lists are still filtered as before.
@@ -159,7 +159,7 @@ export function komutlar(): [string, string, () => unknown][] {
         ]
       : []) as [string, string, () => unknown][]),
     [L('Settings'), L('settings options'), () => ayarAc()],
-    [L('Refresh'), L('update reload'), () => hepsi()],
+    [L('Refresh'), L('update reload'), () => refreshAll()],
   ];
 }
 export interface AraHit {
@@ -277,7 +277,7 @@ export function araHesapla(qHam: string) {
       si: simgeSvg('baglanti'),
       ad: eslesmeIsaretle(l.a, q),
       alt: esc(l.u.replace(/^https?:\/\//, '')),
-      fn: () => linkAc(i),
+      fn: () => openLink(i),
     })),
     3,
   );

@@ -150,7 +150,7 @@ const hh = (n: any) => ({
   k: 'Src',
   d: [...Array(n)].map((_, i) => ({ k: 'S' + i, l: 'https://ornek.com/s' + i })),
 });
-R.haberMenu(1, 1, hh(2));
+R.newsMenu(1, 1, hh(2));
 o = R.lastMenu();
 hep('news 2 sources', o, ['Save for later', 'Copy link', 'Open at S0', 'Open at S1', L('Saved for later') + ' (1)…']);
 dogru(
@@ -162,7 +162,7 @@ dogru(
   bas(o).includes(L('Open at source')) && o.some((x) => x?.[0] === 'Open at S1' && typeof x[1] === 'function'),
 );
 sonKart('news', o, 'haber');
-R.haberMenu(1, 1, hh(3));
+R.newsMenu(1, 1, hh(3));
 o = R.lastMenu();
 dogru(
   'news 3 sources: submenu',
@@ -176,21 +176,21 @@ esit(
 );
 R.S.haberKayit = kay;
 // clipboard
-const pl0 = R.panoL;
+const pl0 = R.clipList;
 R.set({
-  panoL: [
+  clipList: [
     { m: 'metin', t: 1, s: false },
     { m: 'pinli', t: 2, s: true },
   ],
 });
-R.panoMenu(1, 1, 'metin');
+R.clipboardMenu(1, 1, 'metin');
 o = R.lastMenu();
 hep('clipboard', o, ['Pin', 'Delete', 'Add as task', 'Add to note']);
 dogru('clipboard: Send header', bas(o).includes(L('Send to')));
 sonKart('clipboard', o, 'pano');
-R.panoMenu(1, 1, 'pinli');
+R.clipboardMenu(1, 1, 'pinli');
 hep('clipboard pinned', R.lastMenu(), ['Unpin']);
-R.set({ panoL: pl0 });
+R.set({ clipList: pl0 });
 // mail
 R.mailMenu(1, 1, { unread: true, id: '1', e: 'a' });
 o = R.lastMenu();
@@ -201,13 +201,13 @@ hep('mail read', R.lastMenu(), ['Mark as unread']);
 // screen time
 const es = R.S.ayar.ekranSinir,
   ea = R.S.ayar.ekranAd;
-R.ekranMenu(1, 1, 'a.exe');
+R.screenTimeMenu(1, 1, 'a.exe');
 o = R.lastMenu();
 hep('screen no limit', o, ['Set a daily limit…', 'Rename…', 'Hide from the list']);
 dogru('screen no limit: List header, no Limit header', bas(o).includes(L('List')) && !bas(o).includes(L('Limit')));
 R.S.ayar.ekranSinir = { 'a.exe': 30 };
 R.S.ayar.ekranAd = { 'A': 'a.exe' };
-R.ekranMenu(1, 1, 'a.exe');
+R.screenTimeMenu(1, 1, 'a.exe');
 o = R.lastMenu();
 hep('screen with limit and renamed', o, [
   'Change daily limit…',

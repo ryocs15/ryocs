@@ -9,8 +9,8 @@ import { setting, S, save } from './state';
 import { upcomingVisible } from './reminders';
 import { kartAcik } from './cards';
 import { eventKind } from './eventstyles';
-import { trK } from './news';
-import { ekranAdi, ekranSure } from './screentime';
+import { trLower } from './news';
+import { appDisplayName, screenDuration } from './screentime';
 // Weekly summary, Monday to Sunday: focus, tasks, habits, screen time, each compared with the same days of the week before.
 // Lines only for cards in use. Sunday 20:00: one notification (if RYOCS was closed then, at the next start until Monday night).
 export const pztGun = (d: Date | number | string) => {
@@ -63,7 +63,7 @@ export async function haftaVeri(bas: Date | number | string, n: number) {
         const p: Record<string, number> = {};
         for (const d of g)
           for (const [k, s] of Object.entries((v.data.days[d] || {}) as Record<string, number>)) {
-            const a = ekranAdi(k);
+            const a = appDisplayName(k);
             if (!gz.includes(a)) p[a] = (p[a] || 0) + s;
           }
         return p;
@@ -122,7 +122,7 @@ export async function haftaOzet(bas?: Date, tam = false) {
   if (r.ekran)
     h += sat(
       L('Screen time'),
-      `${ekranSure(r.ekran.t)} · ${L('daily avg. ')}${ekranSure(r.ekran.ort)}`,
+      `${screenDuration(r.ekran.t)} · ${L('daily avg. ')}${screenDuration(r.ekran.ort)}`,
       r.ekran.ilk.map(esc).join(' · '),
       fark(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4)),
     );
@@ -179,7 +179,7 @@ export function ozet() {
   // one sentence: first event, weather, waiting tasks; missing parts are skipped
   if (weatherData?.current)
     c.push(
-      `${L('weather')} ${trK(WMO[weatherData.current.weather_code] || '')} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
+      `${L('weather')} ${trLower(WMO[weatherData.current.weather_code] || '')} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
         '  ',
         ' ',
       ),

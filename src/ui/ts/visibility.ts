@@ -8,9 +8,9 @@ import { setting, S, saveNow } from './state';
 import { noteInfo } from './notes';
 import { refreshBackground } from './background';
 import { spotify } from './spotify';
-import { haber, haberCiz, haberK, hbIsle } from './news';
-import { sistem } from './system';
-import { pano } from './clipboard';
+import { loadNews, drawNews, newsCategory, trackSeen } from './news';
+import { drawSystem } from './system';
+import { pollClipboard } from './clipboard';
 import { mail } from './mail';
 import { setters } from './test';
 import type { DialogEl } from './types';
@@ -52,13 +52,13 @@ export function gizlendi(g: boolean) {
     drawClockExtra();
     drawCalendarExtra();
     noteInfo();
-    hbIsle(haberK());
-    haberCiz();
+    trackSeen(newsCategory());
+    drawNews();
     spotify();
-    haber();
+    loadNews();
     mail();
-    sistem();
-    pano();
+    drawSystem();
+    pollClipboard();
   }
 }
 // Rust calls this when the window is closed (hidden to the tray)

@@ -17,8 +17,8 @@ R.S.links = [
   { a: 'GitHub', u: 'https://github.com/x' },
   { a: 'Kitap', u: 'https://ornek.test' },
 ];
-R.set({ FAV: { 'github.com': { v: 'data:image/png;base64,iVBORw0KGgo=', t: Date.now() } } });
-R.linkCiz();
+R.set({ FAVICONS: { 'github.com': { v: 'data:image/png;base64,iVBORw0KGgo=', t: Date.now() } } });
+R.drawLinks();
 esit(
   'icon and letter',
   [...document.querySelectorAll('#linkler [data-l]:not([data-l="+"])')].map((b) => [
@@ -31,7 +31,7 @@ esit(
   ],
 );
 await RT.bek(100);
-RT.dogru('unknown host was asked once and remembered as failed', R.FAV['ornek.test']?.v === '');
+RT.dogru('unknown host was asked once and remembered as failed', R.FAVICONS['ornek.test']?.v === '');
 // A timed event ending at 00:00 stays on its own day; an all-day event still ends the day before its end date
 esit(
   'ends at midnight',
@@ -68,11 +68,11 @@ esit(
             }),
           }
         : f1(p, o);
-    R.set({ kurV: null });
-    await R.kur(true);
+    R.set({ rates: null });
+    await R.loadRates(true);
     esit(
       'rates, gold, silver and cross rates',
-      [R.kurV?.k.USD.s, R.kurV?.ons, R.kurV?.ag, R.kurV?.w],
+      [R.rates?.k.USD.s, R.rates?.ons, R.rates?.ag, R.rates?.w],
       [40, 3000, 41, ['PLN']],
     );
     (window as any).fetch = f1;
@@ -81,18 +81,18 @@ esit(
   R.S.ayar.kurTaban = '';
   const xml =
     '<T Tarih="19.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexSelling>40</ForexSelling></Currency><Currency CurrencyCode="EUR"><Unit>1</Unit><ForexSelling>46</ForexSelling></Currency></T>';
-  R.set({ kurV: null });
-  await R.kur(true); // nothing fetched yet: world rates too
-  R.set({ kurV: R.kurAyir(xml, 3000, null, { PLN: 4 }) });
+  R.set({ rates: null });
+  await R.loadRates(true); // nothing fetched yet: world rates too
+  R.set({ rates: R.parseTcmb(xml, 3000, null, { PLN: 4 }) });
   R.S.ayar.kurListe = 'USD, EUR';
   R.S.ayar.gumus = false;
-  await R.kur(true); // both in the TCMB feed
+  await R.loadRates(true); // both in the TCMB feed
   R.S.ayar.kurListe = 'USD, BGN';
   R.S.ayar.gumus = true;
-  await R.kur(true); // BGN is not in the feed (TCMB dropped it): world rates
+  await R.loadRates(true); // BGN is not in the feed (TCMB dropped it): world rates
   R.S.ayar.kurListe = 'PLN';
   R.S.ayar.gumus = false;
-  await R.kur(true);
+  await R.loadRates(true);
   (window as any).fetch = f; // PLN came as a cross rate last time: still needed
   esit(
     'only what is shown',

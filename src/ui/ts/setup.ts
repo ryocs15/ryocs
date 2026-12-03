@@ -8,7 +8,7 @@ import { spotify } from './spotify';
 import { mail, mailRenkSec } from './mail';
 
 // Account setup: a step-by-step dialog; credentials are written to config.json through the server, no need to open the file by hand
-export const KUR: Record<
+export const SERVICES: Record<
   string,
   { ad: string; gizli: boolean; ipucu: string; adim: [string, (string | null)?, string?][]; not: string }
 > = {
@@ -92,48 +92,48 @@ export const KUR: Record<
     ),
   },
 };
-export const idGecerli = (p: string, v: string) =>
+export const validId = (p: string, v: string) =>
   p === 'google'
     ? /^[\x21-\x7e]{1,200}\.apps\.googleusercontent\.com$/.test(v)
     : p === 'microsoft'
       ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
       : /^[0-9a-f]{32}$/i.test(v);
-export const idHata = (p: string) =>
+export const idError = (p: string) =>
   p === 'google'
     ? L('A Google client ID ends with “.apps.googleusercontent.com”.')
     : p === 'microsoft'
       ? L('An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….')
       : L('A Spotify Client ID is a 32-character code (0-9, a-f).');
-export async function kurulum(p: string) {
-  const k = KUR[p],
+export async function setupService(p: string) {
+  const k = SERVICES[p],
     c = await api('/api/config'),
     id = c.data?.[(p + '_id') as 'google_id'] || '',
-    kurulu = !!id;
+    installed = !!id;
   const d = pencere(
-    `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
+    `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
     ${k.gizli ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ''}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
-    ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${kurulu ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${kurulu ? '' : ' required'}></label>` : ''}
+    ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L('leave empty to keep the current one') : 'GOCSPX-…'}"${installed ? '' : ' required'}></label>` : ''}
     <p class="m kucuk">${k.not}${L('</p><p class="hata" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ana">Save and connect</button></div></form>')}`,
     true,
   );
   const f = d.firstChild as HTMLFormElement,
-    hata = (m?: string) => (f.querySelector('.hata')!.textContent = m || ''),
-    alan = (n: string) => f.querySelector<HTMLInputElement>(`[name=${n}]`)!;
-  alan('id').focus();
+    showError = (m?: string) => (f.querySelector('.hata')!.textContent = m || ''),
+    field = (n: string) => f.querySelector<HTMLInputElement>(`[name=${n}]`)!;
+  field('id').focus();
   f.onclick = (e) => {
     const b = e.target as HTMLElement;
     if (b.dataset.ac) api('/api/open', { url: b.dataset.ac });
     if (b.dataset.kopya) {
-      const tamam = () => {
+      const checkForm = () => {
         b.textContent = L('Copied ✓');
         setTimeout(() => (b.textContent = L('Copy')), 1500);
       };
       // if the clipboard API is not allowed, the old way: select the text and copy
-      navigator.clipboard.writeText(b.dataset.kopya).then(tamam, () => {
+      navigator.clipboard.writeText(b.dataset.kopya).then(checkForm, () => {
         const s = getSelection()!;
         s.selectAllChildren(b.previousElementSibling!.querySelector('code')!);
-        if (document.execCommand('copy')) tamam();
-        else hata(L('Could not copy; select the address and press Ctrl+C.'));
+        if (document.execCommand('copy')) checkForm();
+        else showError(L('Could not copy; select the address and press Ctrl+C.'));
         s.removeAllRanges();
       });
     }
@@ -141,75 +141,75 @@ export async function kurulum(p: string) {
   };
   // The client_secret_….json Google downloads: {"installed":{"client_id","client_secret"}}
   f.querySelector<HTMLElement>('#kDosya')?.addEventListener('change', async (e) => {
-    const fl = (e.target as HTMLInputElement).files![0];
+    const file = (e.target as HTMLInputElement).files![0];
     (e.target as HTMLInputElement).value = '';
-    if (!fl) return;
+    if (!file) return;
     try {
-      const j = JSON.parse(await fl.text()),
+      const j = JSON.parse(await file.text()),
         o = j.installed || j.web || {};
       if (!o.client_id) throw 0;
-      alan('id').value = o.client_id;
-      alan('sec').value = o.client_secret || '';
-      hata('');
-      if (j.web) hata(L('This is a “Web application” client; you need to create a “Desktop app” client.'));
+      field('id').value = o.client_id;
+      field('sec').value = o.client_secret || '';
+      showError('');
+      if (j.web) showError(L('This is a “Web application” client; you need to create a “Desktop app” client.'));
     } catch {
-      hata(L('No Google client ID found in this file.'));
+      showError(L('No Google client ID found in this file.'));
     }
   });
   f.oninput = (e) => {
     if ((e.target as HTMLInputElement).name === 'id') {
       const v = (e.target as HTMLInputElement).value.trim();
-      hata(v && !idGecerli(p, v) ? idHata(p) : '');
+      showError(v && !validId(p, v) ? idError(p) : '');
     }
   };
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const id = alan('id').value.trim();
-    if (!idGecerli(p, id)) {
-      alan('id').focus();
-      return hata(idHata(p));
+    const id = field('id').value.trim();
+    if (!validId(p, id)) {
+      field('id').focus();
+      return showError(idError(p));
     }
     const b = f.querySelector<HTMLButtonElement>('.ana')!;
     b.disabled = true;
     b.textContent = L('Saving…');
-    const bas = Math.floor(Date.now() / 1000) - 2;
-    const r = await api('/api/creds/' + p, { client_id: id, client_secret: alan('sec')?.value.trim() || '' });
+    const start = Math.floor(Date.now() / 1000) - 2;
+    const r = await api('/api/creds/' + p, { client_id: id, client_secret: field('sec')?.value.trim() || '' });
     if (r.status !== 'ok') {
       b.disabled = false;
       b.textContent = L('Save and connect');
-      return hata(String(r.status).slice(0, 200));
+      return showError(String(r.status).slice(0, 200));
     }
-    if (p === 'microsoft') return postaBekle('microsoft', bas); // saving opened the sign-in already
-    bekle(p);
+    if (p === 'microsoft') return waitMailAccount('microsoft', start); // saving opened the sign-in already
+    waitConnect(p);
   };
 }
 // An extra mail account (tur: 'gmail' | 'microsoft'): the service asks which account in the browser; done once the settings
 // list a new connected address. Gmail uses the main Google client (connected first), Outlook its own app registration.
-export async function postaEkle(tur = 'gmail') {
+export async function addMailAccount(kind = 'gmail') {
   const c0 = await api('/api/config');
-  if (tur === 'gmail') {
-    if (c0.data?.google === 'no_credentials') return kurulum('google');
+  if (kind === 'gmail') {
+    if (c0.data?.google === 'no_credentials') return setupService('google');
     if (c0.data?.google !== 'ok') return toast(L('Connect your main Google account first'));
-  } else if (c0.data?.microsoft !== 'ok') return kurulum('microsoft');
-  const bas = Math.floor(Date.now() / 1000) - 2;
-  const r = await api('/api/connect/' + tur, {});
+  } else if (c0.data?.microsoft !== 'ok') return setupService('microsoft');
+  const start = Math.floor(Date.now() / 1000) - 2;
+  const r = await api('/api/connect/' + kind, {});
   if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
-  postaBekle(tur, bas);
+  waitMailAccount(kind, start);
 }
 // waits for an account of this type signed in after bas (seconds): an account already there, or re-added, is told apart by that
-export function postaBekle(tur: string, bas: number) {
-  const ms = tur === 'microsoft';
+export function waitMailAccount(kind: string, start: number) {
+  const ms = kind === 'microsoft';
   const d = pencere(
     `<div class="ic"><div class="dh"><h1>${ms ? 'Outlook' : 'Gmail'}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}</button></div>` +
       `<div class="durum" aria-live="polite"><span class="cark"></span><p>${L('Choose the account to add in your browser and allow access.')}<br><small class="m">${ms ? L('If Microsoft says the app is unverified, you can accept: you registered it yourself.') : L('The account must be a test user in Google Cloud.')}</small></p></div>` +
       `<div class="db"><button class="btn" id="kTekrar">${L('Open the browser again')}</button><button class="btn" data-kapat>${L('Close')}</button></div></div>`,
   );
-  d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + tur, {});
+  d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + kind, {});
   d.yokla = setInterval(async () => {
     const c = await api('/api/config'),
       y = (c.data?.mail_accounts || []).find(
         (h: { status: string; type?: string; added?: number }) =>
-          h.status === 'ok' && (h.type || 'gmail') === tur && (+h.added! || 0) >= bas,
+          h.status === 'ok' && (h.type || 'gmail') === kind && (+h.added! || 0) >= start,
       );
     if (!d.open || !y) return;
     clearInterval(d.yokla);
@@ -221,15 +221,15 @@ export function postaBekle(tur: string, bas: number) {
     setTimeout(() => kapat(d), animMs(1400) + 300);
   }, 1500);
 }
-export async function bagla(p: string) {
+export async function connectService(p: string) {
   const r = await api('/api/connect/' + p, {});
-  if (r.status === 'no_credentials') return kurulum(p);
+  if (r.status === 'no_credentials') return setupService(p);
   if (r.status !== 'ok') return toast(String(r.status).slice(0, 120));
-  bekle(p);
+  waitConnect(p);
 }
 // Waits for permission in the browser; the dialog updates itself once connected
-export function bekle(p: string) {
-  const k = KUR[p],
+export function waitConnect(p: string) {
+  const k = SERVICES[p],
     d = pencere(
       `<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`,
     );
@@ -247,26 +247,26 @@ export function bekle(p: string) {
   }, 1500);
 }
 // Operations that replace all data: the current state is saved first, then the page reloads
-export async function veriDegistir(yol: string, govde: unknown) {
+export async function replaceData(path: string, body: unknown) {
   await saveNow();
   clearTimeout(saveTimeout);
-  const eski = S;
+  const old = S;
   setS(null); // S empty: no autosave during the request or on close writes the old data over the new
-  const r = await api(yol, govde);
+  const r = await api(path, body);
   if (r.status !== 'ok') {
-    setS(eski);
+    setS(old);
     return toast(String(r.status).slice(0, 120));
   }
   location.reload();
 }
 // wiring, run once by main.ts at startup
 export function initSetup() {
-  $('#b_posta').onclick = () => postaEkle('gmail');
-  $('#b_outlook').onclick = () => postaEkle('microsoft');
-  $('#k_microsoft').onclick = () => kurulum('microsoft');
+  $('#b_posta').onclick = () => addMailAccount('gmail');
+  $('#b_outlook').onclick = () => addMailAccount('microsoft');
+  $('#k_microsoft').onclick = () => setupService('microsoft');
   $('#aPosta').onclick = async (e) => {
     const pb = (e.target as Element).closest<HTMLElement>('[data-pb]');
-    if (pb) return postaEkle(pb.dataset.pb);
+    if (pb) return addMailAccount(pb.dataset.pb);
     const pr = (e.target as Element).closest<HTMLElement>('[data-pr]');
     if (pr) return mailRenkSec(pr.dataset.pr!);
     const s = (e.target as Element).closest<HTMLElement>('[data-ps]')?.dataset.ps;
@@ -308,18 +308,18 @@ export function initSetup() {
     toast(r.status === 'ok' ? L('Saved to the Downloads folder (not encrypted)') : String(r.status).slice(0, 120));
   };
   $('#aGeri').onclick = async () => {
-    const ad = $('#aYedekSec').value;
-    if (!ad) return;
+    const name = $('#aYedekSec').value;
+    if (!name) return;
     if (
       await sor(
         L('Restore this backup?'),
         [],
         L('Restore'),
-        `"${yedekAd(ad)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
+        `"${yedekAd(name)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
         true,
       )
     )
-      veriDegistir('/api/backups/restore', { name: ad });
+      replaceData('/api/backups/restore', { name: name });
   };
   $('#aIc').onclick = () => $('#aDosya').click();
   $('#aDosya').onchange = async (e) => {
@@ -342,6 +342,6 @@ export function initSetup() {
         true,
       )
     )
-      veriDegistir('/api/import', { data: v });
+      replaceData('/api/import', { data: v });
   };
 }

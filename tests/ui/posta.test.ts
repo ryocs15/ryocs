@@ -198,7 +198,7 @@ esit('default again', R.S.ayar.mailRenk, undefined);
 delete R.S.ayar.mailHesap;
 // Outlook setup: the guide opens with the redirect address to copy, a wrong ID is refused
 ayar.data.microsoft = 'no_credentials';
-await R.postaEkle('microsoft');
+await R.addMailAccount('microsoft');
 await bek(80);
 dogru('guide with the redirect address', q('#sor').textContent.includes('http://localhost:8765/callback/microsoft'));
 q('#sor input[name=id]').value = 'yanlis';
@@ -209,7 +209,7 @@ for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // waiting for a sign-in: an account that was already connected does not count, one added after the dialog opened does
 const bas = Math.floor(Date.now() / 1000);
 ayar.data.mail_accounts = [{ email: 'eski@outlook.com', type: 'microsoft', status: 'ok', added: bas - 500 }];
-R.postaBekle('microsoft', bas);
+R.waitMailAccount('microsoft', bas);
 await bek(1700);
 dogru('an old account is not taken as the new one', !q('#sor').textContent.includes('eklendi'));
 ayar.data.mail_accounts.push({ email: 'yeni@outlook.com', type: 'microsoft', status: 'ok', added: bas + 1 });

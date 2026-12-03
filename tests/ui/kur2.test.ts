@@ -20,45 +20,45 @@ const xml =
   `<Tarih_Date Tarih="20.11.2026"><Currency CurrencyCode="USD"><Unit>1</Unit><ForexBuying>40</ForexBuying><ForexSelling>40</ForexSelling><BanknoteSelling>40</BanknoteSelling></Currency>` +
   `<Currency CurrencyCode="EUR"><Unit>1</Unit><ForexBuying>46</ForexBuying><ForexSelling>46</ForexSelling><BanknoteSelling>46</BanknoteSelling></Currency></Tarih_Date>`;
 const taze = () => {
-  const v = R.kurAyir(xml, 3110.35, 40);
+  const v = R.parseTcmb(xml, 3110.35, 40);
   v.mDun = { ons: 3000, ag: 40, usd: 40, b: 'TRY' };
   return v;
 };
 // an alert is not fired (nor removed) by rates cached long ago
 R.S.ayar.kurAlarm = { USD: { y: '>', v: 39, b: 'TRY' } };
-R.set({ kurV: taze() });
-R.kurV.t = Date.now() - 3 * 864e5;
-R.set({ kurHata: false });
+R.set({ rates: taze() });
+R.rates.t = Date.now() - 3 * 864e5;
+R.set({ ratesError: false });
 bild.length = 0;
-R.kurCiz();
+R.drawRates();
 esit('old cache: no alert, kept', [bild.length, !!R.S.ayar.kurAlarm.USD], [0, true]);
-R.kurV.t = Date.now();
-R.kurCiz();
+R.rates.t = Date.now();
+R.drawRates();
 esit(
   'fresh rates: alert fires and is removed',
   [bild[0]?.text, !!R.S.ayar.kurAlarm.USD],
   ['USD → TRY: ₺40,00 (> ₺39,00)', false],
 );
 // gold: daily change in TRY, clickable for an alert; the alert keeps its unit
-R.set({ kurV: taze() });
-R.kurCiz();
+R.set({ rates: taze() });
+R.drawRates();
 const altin = [...document.querySelectorAll('#kur .kurS')].find((s) => s.textContent.startsWith('Altın'));
 dogru('gold change: ▲ 3,68%', altin.textContent.includes('▲ 3,68%'));
 esit('gold row opens the alert menu', altin.dataset.c, 'XAU');
 R.set({ sor: async () => ['4100'] });
-await R.kurAlarm('XAU');
+await R.editRateAlarm('XAU');
 esit('gold alert with unit', R.S.ayar.kurAlarm.XAU, { y: '>', v: 4100, b: 'TRY', u: 'gram' });
 R.S.ayar.altinBirim = 'ons';
-esit('per ounce: the gram alert does not count', Object.keys(R.kurAlarmlar()), []);
+esit('per ounce: the gram alert does not count', Object.keys(R.rateAlarms()), []);
 R.S.ayar.altinBirim = 'gram';
-R.kurV.ons = 3200;
+R.rates.ons = 3200;
 bild.length = 0;
-R.kurCiz();
+R.drawRates();
 esit('gold alert fires', [bild[0]?.title, !!R.S.ayar.kurAlarm.XAU], ['Fiyat alarmı', false]);
 // converter: 100 USD = 4.000 TL; reversed: 1.000 TL = 25 USD; typing keeps the input
 R.S.ayar.kurCevir = false;
-R.set({ kurV: taze() });
-R.kurCiz();
+R.set({ rates: taze() });
+R.drawRates();
 await bek(20);
 dogru('closed by default', q('#kurCev').hidden);
 q('#kurCevB').click();
@@ -83,12 +83,12 @@ esit(
   [c.querySelector('b').textContent, c.querySelector('input').value, c.querySelector('select').value],
   ['= 25', '1000', 'USD'],
 );
-R.kurCiz();
+R.drawRates();
 esit('redraw keeps the same input', c.querySelector('input') === q('#kurCev input'), true);
 // another home currency since yesterday: no gold change; a missing rate with an alert stays clickable
-R.set({ kurV: taze() });
-R.kurV.mDun.b = 'EUR';
-R.kurCiz();
+R.set({ rates: taze() });
+R.rates.mDun.b = 'EUR';
+R.drawRates();
 dogru(
   'gold change hidden after a currency switch',
   ![...document.querySelectorAll('#kur .kurS')]
@@ -97,10 +97,10 @@ dogru(
 );
 R.S.ayar.kurListe = 'USD, EUR, PLN';
 R.S.ayar.kurAlarm = { PLN: { y: '>', v: 12, b: 'TRY' } };
-R.set({ kurV: taze() });
-R.kurV.k.PLN = { s: 0, a: 0, e: 0 };
-R.kurCiz();
+R.set({ rates: taze() });
+R.rates.k.PLN = { s: 0, a: 0, e: 0 };
+R.drawRates();
 esit('missing rate with an alert: still clickable', q('#kur [data-c="PLN"]')?.textContent.includes('—'), true);
 R.S.ayar.kurAlarm = {};
-R.kurCiz();
+R.drawRates();
 esit('missing rate without an alert: not clickable', q('#kur [data-c="PLN"]'), null);

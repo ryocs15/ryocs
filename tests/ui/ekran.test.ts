@@ -75,77 +75,77 @@ esit('back to today', [q('#ekran .ekTop small').textContent, satir().length], ['
 
 // hide a program: it leaves the list and the total
 R.S.ayar.ekranGizli = ['Microsoft Edge'];
-R.ekranCiz();
+R.drawScreenTime();
 esit('hidden program', [satir()[0], q('#ekran .ekTop b').textContent], ['Visual Studio Code2 sa 10 dk', '2 sa 41 dk']);
 delete R.S.ayar.ekranGizli;
 
 // daily limit: passed → warning colour and one notification; the next poll does not repeat it
-R.ekranSinirYaz('Microsoft Edge', 120);
+R.saveAppLimit('Microsoft Edge', 120);
 await bek(50);
 esit('limit shown', satir()[0], 'Microsoft Edge3 sa / 2 sa');
 dogru('passed limit in warning colour', q('#ekran [data-e="Microsoft Edge"] .cizgi').classList.contains('dolu'));
-await R.ekran();
-await R.ekran();
+await R.pollScreenTime();
+await R.pollScreenTime();
 await bek(50);
 esit('one notification', bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, 1);
 dogru('notification names the program', bildirim.at(-1).text.startsWith('Microsoft Edge: bugünkü 2 sa'));
 // changing the limit allows a new notification
-R.ekranSinirYaz('Microsoft Edge', 60);
+R.saveAppLimit('Microsoft Edge', 60);
 await bek(50);
 esit('new limit notifies again', bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, 2);
-R.ekranSinirYaz('Microsoft Edge', 0);
+R.saveAppLimit('Microsoft Edge', 0);
 esit('limit removed', [R.setting('ekranSinir'), satir()[0]], [{}, 'Microsoft Edge3 sa']);
 // 10 minutes before a limit: one early notification, not repeated
-R.ekranSinirYaz('Microsoft Edge', 185);
-await R.ekran();
+R.saveAppLimit('Microsoft Edge', 185);
+await R.pollScreenTime();
 await bek(50);
 esit(
   'early warning',
   [bildirim.filter((b: any) => b.title === 'Ekran süresi sınırı').length, bildirim.at(-1).text],
   [3, 'Microsoft Edge: bugünkü sınırına 10 dk kaldı.'],
 );
-R.ekranSinirYaz('Microsoft Edge', 0);
+R.saveAppLimit('Microsoft Edge', 0);
 
 // hidden programs come back one by one, or all at once
 const menuBas = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t).click();
 R.S.ayar.ekranGizli = ['A', 'B'];
-R.ekranCiz();
-R.showMenu(10, 10, R.ekranGizliOgeler());
+R.drawScreenTime();
+R.showMenu(10, 10, R.hiddenAppItems());
 menuBas('Göster: A');
 esit('one comes back', R.setting('ekranGizli'), ['B']);
-R.showMenu(10, 10, R.ekranGizliOgeler());
+R.showMenu(10, 10, R.hiddenAppItems());
 menuBas('Hepsini göster');
 esit('all come back', R.setting('ekranGizli'), undefined);
 
 // rename: the row shows the new name; two programs with the same name share one row and their time adds up
-R.ekranSinirYaz('Discord', 10);
+R.saveAppLimit('Discord', 10);
 R.S.ayar.ekranGizli = ['A'];
-R.ekranAdYaz('Discord', 'Sohbet');
+R.renameApp('Discord', 'Sohbet');
 esit('renamed row', satir()[2], 'Sohbet30 dk / 10 dk');
 esit('limit follows the new name', R.setting('ekranSinir'), { Sohbet: 10 });
-await R.ekran();
+await R.pollScreenTime();
 await bek(50);
 dogru('renamed after warning: no second warning', !bildirim.some((b: any) => b.text.startsWith('Sohbet:')));
-R.ekranAdYaz('Visual Studio Code', 'Sohbet');
+R.renameApp('Visual Studio Code', 'Sohbet');
 esit('same name merges', satir()[1], 'Sohbet2 sa 40 dk / 10 dk');
 esit('total unchanged', q('#ekran .ekTop b').textContent, '5 sa 41 dk');
-R.ekranSinirYaz('Sohbet', 10);
+R.saveAppLimit('Sohbet', 10);
 await bek(50); // setting the limit again allows a new warning, under the new name
 esit('notification uses the new name', bildirim.at(-1).text.startsWith('Sohbet: bugünkü 10 dk'), true);
-R.ekranAdYaz('A', 'Gizli');
+R.renameApp('A', 'Gizli');
 esit('hidden follows the new name', R.setting('ekranGizli'), ['Gizli']);
 // back to the own names: both rows return, each keeps the limit
-R.ekranAdYaz('Sohbet', '');
+R.renameApp('Sohbet', '');
 esit(
   'own names back',
   [R.setting('ekranAd'), satir().slice(1, 3)],
   [{ A: 'Gizli' }, ['Visual Studio Code2 sa 10 dk / 10 dk', 'Discord30 dk / 10 dk']],
 );
-R.ekranAdYaz('Gizli', '  ');
+R.renameApp('Gizli', '  ');
 esit('empty name goes back', [R.setting('ekranAd'), R.setting('ekranGizli')], [{}, ['A']]);
 delete R.S.ayar.ekranSinir;
 delete R.S.ayar.ekranGizli;
-R.ekranCiz();
+R.drawScreenTime();
 
 // total daily limit (today 5 sa 41 dk): a bar under the total, orange near the limit, red and a red card edge once passed,
 // one notification 10 minutes before and one at the limit
@@ -153,27 +153,27 @@ const kart = q('[data-kart=ekran]'),
   sn = () => q('#ekran .ekSn');
 dogru('no limit, no bar', !sn() && !kart.classList.contains('ekAsti'));
 let n0 = bildirim.length;
-R.ekranToplamYaz(500);
+R.saveTotalLimit(500);
 esit(
   'under 75%: plain bar and text',
   [sn().className, sn().querySelector('small').textContent, bildirim.length - n0],
   ['ekSn ', '5 sa 41 dk / 8 sa 20 dk', 0],
 );
-R.ekranToplamYaz(450);
+R.saveTotalLimit(450);
 esit('75%: orange', sn().className, 'ekSn yakin');
-R.ekranToplamYaz(360);
+R.saveTotalLimit(360);
 esit(
   '90%: red, but no card edge before the limit',
   [sn().className, kart.classList.contains('ekAsti'), bildirim.length - n0],
   ['ekSn asti', false, 0],
 );
-R.ekranToplamYaz(345);
+R.saveTotalLimit(345);
 esit(
   '10 minutes before: one warning',
   [bildirim.length - n0, bildirim.at(-1).text],
   [1, 'Bugünkü toplam sınırına 10 dk kaldı.'],
 );
-R.ekranToplamYaz(300);
+R.saveTotalLimit(300);
 esit(
   'passed: red, card edge, notification',
   [
@@ -185,9 +185,9 @@ esit(
   ['ekSn asti', true, true, true],
 );
 const n1 = bildirim.length;
-R.ekranCiz();
-R.ekranCiz();
-R.ekranToplamYaz(300);
+R.drawScreenTime();
+R.drawScreenTime();
+R.saveTotalLimit(300);
 esit('only once a day, also when the same limit is saved again', bildirim.length, n1);
 dogru("today's total is red", q('#ekran .ekTop').classList.contains('asti'));
 q(`#ekran [data-g="${dun}"]`).click();
@@ -217,11 +217,11 @@ await bek(30);
 dogru('removed', R.setting('ekranToplam') === undefined && !sn());
 
 // a broken answer does not break the card
-R.ekranCiz({ status: 'hata' });
+R.drawScreenTime({ status: 'hata' });
 esit('error text', q('#ekran').textContent, 'Ekran süresi okunamadı.');
 
 // delete measured data
-await R.ekranAyar(true);
+await R.applyScreenTime(true);
 esit(
   'delete sent and card empty',
   [giden.at(-1), q('#ekran .ekTop b').textContent, !!q('#ekran p.m')],

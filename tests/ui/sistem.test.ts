@@ -18,9 +18,9 @@ cevap = {
   battery: { percent: 64, charging: false, remaining: 8100 },
   uptime: 3 * 86400 + 5 * 3600,
 };
-R.set({ cpuGecmis: [] });
-R.set({ cpuSonT: 0 });
-await R.sistem();
+R.set({ cpuHistory: [] });
+R.set({ cpuLastTime: 0 });
+await R.drawSystem();
 const satir = () => [...q('#sistem').querySelectorAll('.sisS')].map((s) => s.textContent);
 esit('rows', satir(), [
   'İşlemci%12',
@@ -37,16 +37,16 @@ esit(
 esit('uptime', q('#sistem .sisAcik').textContent, 'Açık kalma süresi: 3 gün 5 sa');
 dogru('one reading: no line yet', !q('#sistem .sisEgri'));
 cevap = { ...cevap, cpu: 40 };
-await R.sistem();
+await R.drawSystem();
 esit(
   'two readings: a line with two points',
   q('#sistem .sisEgri polyline')?.getAttribute('points').split(' ').length,
   2,
 );
 // a pause (window hidden) clears the line
-R.set({ cpuSonT: Date.now() - 6e4 });
+R.set({ cpuLastTime: Date.now() - 6e4 });
 cevap = { ...cevap, cpu: 5 };
-await R.sistem();
+await R.drawSystem();
 dogru('after a pause: the line starts again', !q('#sistem .sisEgri'));
 // charging: no time left; an older answer with one disk still works
 cevap = {
@@ -55,5 +55,5 @@ cevap = {
   disk: { total: 100 * G, free: 50 * G },
   battery: { percent: 80, charging: true, remaining: null },
 };
-await R.sistem();
+await R.drawSystem();
 esit('older answer, charging', satir(), ['İşlemciölçülüyor…', 'Disk50 GB boş / 100 GB', 'Pil%80 · şarjda']);

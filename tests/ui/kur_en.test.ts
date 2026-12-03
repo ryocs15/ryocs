@@ -2,16 +2,16 @@
 // English currency card (ECB, per euro): values in dollars, USD in the list skipped, gold in ounces by default
 const { esit, dogru } = RT;
 R.set({
-  kurV: R.ecbAyir(
+  rates: R.parseEcb(
     '<e><Cube><Cube time="2026-11-19"><Cube currency="USD" rate="1.10"/><Cube currency="GBP" rate="0.88"/><Cube currency="JPY" rate="165"/></Cube></Cube></e>',
     4000,
     null,
   ),
 });
-R.set({ kurHata: false });
+R.set({ ratesError: false });
 const satir = () => [...document.querySelectorAll('#kur .kurS')].map((s) => s.textContent.replace(/\s+/g, ' ').trim());
 R.S.ayar.kurListe = 'USD, EUR, GBP, JPY';
-R.kurCiz();
+R.drawRates();
 esit('rows', satir().length, 4);
 dogru('EUR and GBP in dollars', satir()[0].includes('$1.1000') && satir()[1].includes('$1.2500'));
 dogru(
@@ -19,17 +19,22 @@ dogru(
   satir()[2].includes('$0.006667') && satir()[3].includes('$4,000.00') && satir()[3].includes('ounce'),
 );
 R.set({
-  kurV: R.ecbAyir('<e><Cube><Cube time="2026-11-19"><Cube currency="USD" rate="1.10"/></Cube></Cube></e>', 4000, null, {
-    USD: 1,
-    PLN: 4,
-  }),
+  rates: R.parseEcb(
+    '<e><Cube><Cube time="2026-11-19"><Cube currency="USD" rate="1.10"/></Cube></Cube></e>',
+    4000,
+    null,
+    {
+      USD: 1,
+      PLN: 4,
+    },
+  ),
 });
 R.S.ayar.kurListe = 'PLN';
-R.kurCiz();
+R.drawRates();
 dogru('PLN cross: 1 ÷ 4 dollars', satir()[0].includes('$0.2500') && satir()[0].includes('cross'));
 // any home currency: values are converted into it, gold too; TRY home switches to the TCMB source
 R.set({
-  kurV: R.ecbAyir(
+  rates: R.parseEcb(
     '<e><Cube><Cube time="2026-11-19"><Cube currency="USD" rate="1.10"/><Cube currency="GBP" rate="0.88"/></Cube></Cube></e>',
     4000,
     null,
@@ -38,7 +43,7 @@ R.set({
 });
 R.S.ayar.kurTaban = 'pln';
 R.S.ayar.kurListe = 'EUR, USD, PLN';
-R.kurCiz();
+R.drawRates();
 dogru(
   'EUR in PLN = 4.4, USD in PLN = 4, PLN itself skipped',
   satir().length === 3 &&
@@ -48,10 +53,10 @@ dogru(
 );
 dogru('gold in PLN (ounce)', satir()[2].includes('16,000.00'));
 R.S.ayar.kurTaban = 'XXX';
-R.kurCiz();
+R.drawRates();
 dogru('unknown home currency', RT.q('#kur').textContent.includes('Home currency not found: XXX'));
 R.S.ayar.kurTaban = 'TRY';
-R.kurCiz();
+R.drawRates();
 dogru('TRY home waits for TCMB rates', RT.q('#kur').textContent.includes('Loading'));
 esit(
   'defaults from the country (US)',

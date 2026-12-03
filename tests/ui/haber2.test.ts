@@ -11,15 +11,15 @@ const f0 = window.fetch;
   return f0(p, a);
 };
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
-const k = R.haberK();
-R.haberV[k] = [
+const k = R.newsCategory();
+R.newsByCategory[k] = [
   { b: 'Birinci haber', l: 'https://ornek.com/1', k: 'Kaynak A', t: '' },
   { b: 'İkinci haber', l: 'https://ornek.com/2', k: 'Kaynak B', t: '' },
 ];
 R.S.haberKayit = [];
 R.S.ayar.haberGizli = [];
 R.S.ayar.haberKelime = '';
-R.haberCiz();
+R.drawNews();
 const sec = (t: any) => [...q('#menu').querySelectorAll('button')].find((b) => b.textContent === t);
 q('#haberler [data-h="0"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
 await bek(30);
@@ -34,7 +34,7 @@ esit(
   R.S.haberKayit.map((x: any) => [x.b, x.l]),
   [['Birinci haber', 'https://ornek.com/1']],
 );
-R.haberMenu(10, 10, R.haberV[k][0]);
+R.newsMenu(10, 10, R.newsByCategory[k][0]);
 await bek(20);
 dogru('saved: remove offered', !!sec('Kaydedilenlerden çıkar'));
 dogru('saved list reachable from a story', !!sec('Sonra okunacaklar (1)…'));
@@ -44,14 +44,14 @@ q('#menu').hidePopover();
   R.S.haberKayit = [];
   let h = '';
   try {
-    R.haberMenu(10, 10, { b: 'x', l: '', k: '' });
+    R.newsMenu(10, 10, { b: 'x', l: '', k: '' });
   } catch (e) {
     h = String(e);
   }
   esit('nothing to offer: no menu, no error', h, '');
   R.S.haberKayit = s0;
 }
-R.hbKayitPencere();
+R.savedNewsWindow();
 await bek(30);
 q('#sor [data-ka="0"]').click();
 esit('opened from the saved list', acilan, ['https://ornek.com/1']);
@@ -60,8 +60,8 @@ await bek(30);
 esit('removed from the saved list', R.S.haberKayit, []);
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 // mark all read
-R.set({ hbOkundu: [] });
-R.hbTumOkundu();
+R.set({ readNews: [] });
+R.markAllRead();
 esit(
   'all read',
   [...q('#haberler').querySelectorAll('.hb')].map((b) => b.classList.contains('okundu')),
@@ -69,7 +69,7 @@ esit(
 );
 // filters hide everything: the message says so
 R.S.ayar.haberKelime = 'haber';
-R.haberCiz();
+R.drawNews();
 esit(
   'all filtered: explained',
   q('#haberler').textContent,

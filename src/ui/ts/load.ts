@@ -13,23 +13,23 @@ import { drawNotes } from './notes';
 import { remind } from './reminders';
 import { ozet } from './summary';
 import { drawApps } from './apps';
-import { linkCiz } from './links';
+import { drawLinks } from './links';
 import { applySettings } from './theme';
 import { ayarAc, ayarCiz, yedekAd } from './settings';
-import { veriDegistir } from './setup';
+import { replaceData } from './setup';
 import { O, odakCiz, odakGeri, odakIstat, sure } from './focus';
 import { spotify } from './spotify';
-import { haber } from './news';
-import { kur } from './currency';
-import { sistem } from './system';
-import { ekranAyar } from './screentime';
-import { panoAyar } from './clipboard';
+import { loadNews } from './news';
+import { loadRates } from './currency';
+import { drawSystem } from './system';
+import { applyScreenTime } from './screentime';
+import { applyClipboard } from './clipboard';
 import { mail } from './mail';
-import { esitleBildir, setEsDurum } from './sync';
+import { notifySync, setSyncStatus } from './sync';
 import { applyLayout } from './layout';
 
 // data.json does not open (damaged, locked, or encrypted in another Windows account). Settings need the data, so the way out is offered here.
-export async function veriKurtar(m: string) {
+export async function recoverData(m: string) {
   $('#todos').innerHTML = `<p class="m">${esc(m)}</p>`;
   const y = await api('/api/backups/list?openable=1'),
     l = y.status === 'ok' ? y.data : []; // only backups that open here (after a Windows reinstall none do)
@@ -46,15 +46,15 @@ export async function veriKurtar(m: string) {
     const k = (e.target as HTMLElement).dataset?.k;
     if (k === 'klasor') api('/api/folder', {});
     else if (k === 'ice') $('#aDosya').click();
-    else if (k === 'yedek') veriDegistir('/api/backups/restore', { name: $<HTMLSelectElement>('#kurtarSec')!.value });
+    else if (k === 'yedek') replaceData('/api/backups/restore', { name: $<HTMLSelectElement>('#kurtarSec')!.value });
   };
 }
-export async function yukle() {
-  const es = await api('/api/sync', { startup: true });
-  setEsDurum(es.data?.status || ''); // if sync is off or fails, continue with the local data
+export async function loadData() {
+  const sync = await api('/api/sync', { startup: true });
+  setSyncStatus(sync.data?.status || ''); // if sync is off or fails, continue with the local data
   const [r] = await Promise.all([api('/api/state'), loadCache()]);
   if (r.status !== 'ok')
-    veriKurtar(r.status); // S stays null: do not overwrite data that failed to load
+    recoverData(r.status); // S stays null: do not overwrite data that failed to load
   else {
     setS(normal(fromStored(r.data)));
     if (cachedName !== (setting('ad') || '')) {
@@ -71,7 +71,7 @@ export async function yukle() {
     applyLayout();
     drawTasks();
     drawNotes();
-    linkCiz();
+    drawLinks();
     drawApps();
     applySettings();
     remind();
@@ -84,16 +84,16 @@ export async function yukle() {
       K.classList.add('hazir');
       $('#acilis')!.classList.add('bitti');
       setTimeout(() => $('#acilis')!.remove(), 600);
-      if (S && setting('ad') === undefined && !kilitli) adSor();
+      if (S && setting('ad') === undefined && !kilitli) askName();
       else if (S && !kilitli) {
-        esitleBildir();
-        turGoster();
+        notifySync();
+        showTour();
       }
     },
     Math.max(0, (K.dataset.anim === 'off' ? 300 : 1700) - (performance.now() - openedAt)),
   );
 }
-export function adKaydet(a: string | null | undefined) {
+export function saveName(a: string | null | undefined) {
   a = String(a || '')
     .trim()
     .slice(0, 40);
@@ -105,7 +105,7 @@ export function adKaydet(a: string | null | undefined) {
   profilCiz();
 }
 // A few tips, once (S.ayar.tur); people updating from an older version see them once too
-export function turGoster() {
+export function showTour() {
   if (!S || setting('tur') || kilitli || $('#sor').open) return;
   S.ayar.tur = 1;
   save();
@@ -121,23 +121,23 @@ export function turGoster() {
   );
   $('#sor [data-kapat]')!.focus();
 }
-export async function adSor() {
+export async function askName() {
   const v = await sor(
     L('Welcome'),
     [{ ad: L('Your name'), ipucu: L('What should we call you?') }],
     L('Start@welcome'),
     L('RYOCS will greet you by name. You can change it later in Settings → Profile.'),
   );
-  adKaydet(v?.[0]);
-  setTimeout(turGoster, animMs(200));
+  saveName(v?.[0]);
+  setTimeout(showTour, animMs(200));
 }
-export async function hepsi() {
+export async function refreshAll() {
   const b = $('#yenile');
   b.classList.add('don');
-  panoAyar();
-  sistem();
-  ekranAyar();
-  await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), haber(true), kur(), mail()]);
+  applyClipboard();
+  drawSystem();
+  applyScreenTime();
+  await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), mail()]);
   b.classList.remove('don');
   ozet();
   setSonGuncel(Date.now());
@@ -145,11 +145,11 @@ export async function hepsi() {
 }
 // wiring, run once by main.ts at startup
 export function initLoad() {
-  $('#yenile').onclick = hepsi;
+  $('#yenile').onclick = refreshAll;
   addEventListener('keydown', (e) => {
     if (e.key === 'F5') {
       e.preventDefault();
-      return hepsi();
+      return refreshAll();
     }
     if (!e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();

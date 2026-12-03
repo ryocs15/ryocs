@@ -10,226 +10,228 @@ import { playTransition } from './tasks';
 import { kartAcik } from './cards';
 // Screen time: Rust counts seconds per program while this card is open (ekran.json, this PC only); the card asks once a minute,
 // in the tray too while a daily limit is set. S.ayar.ekranGizli: programs left out; S.ayar.ekranSinir: {program: daily minutes}
-export let ekranV: { days: Record<string, Record<string, number>>; today: string } | null = null,
-  ekranU: { g: string; p: string[]; o: string[]; tp?: boolean; to?: boolean } | null = null,
-  ekranGun: string | null | undefined = null;
+export let screenData: { days: Record<string, Record<string, number>>; today: string } | null = null,
+  screenWarned: { g: string; p: string[]; o: string[]; tp?: boolean; to?: boolean } | null = null,
+  screenDay: string | null | undefined = null;
 // program names come from Rust (the exe's own description); under a minute reads "<1 min", not "0 min"
-export const ekranSure = (s: number) => (s > 0 && s < 60 ? '<' + durationText(6e4) : durationText(s * 1e3));
+export const screenDuration = (s: number) => (s > 0 && s < 60 ? '<' + durationText(6e4) : durationText(s * 1e3));
 // S.ayar.ekranAd: {measured name: name the user gave}; programs given the same name share one row. Hide and limit go by the shown name.
-export const ekranAdi = (p: string) => setting('ekranAd')?.[p] || p;
-export function ekranTopla(g: string) {
+export const appDisplayName = (p: string) => setting('ekranAd')?.[p] || p;
+export function sumDay(g: string) {
   const o: Record<string, number> = {};
-  for (const [p, s] of Object.entries(ekranV!.days[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
+  for (const [p, s] of Object.entries(screenData!.days[g] || {}))
+    o[appDisplayName(p)] = (o[appDisplayName(p)] || 0) + s;
   return o;
 }
 // rename the row shown as p (every measured name behind it); an empty name, or the measured one, goes back to the measured names
-export function ekranAdYaz(p: string, yeni: string) {
-  yeni = String(yeni || '')
+export function renameApp(p: string, newName: string) {
+  newName = String(newName || '')
     .trim()
     .slice(0, 60);
-  const ad = { ...setting('ekranAd') },
-    asil = [
+  const names = { ...setting('ekranAd') },
+    measured = [
       ...new Set(
-        Object.values(ekranV?.days || {})
+        Object.values(screenData?.days || {})
           .flatMap(Object.keys as (o: Record<string, number>) => string[])
           .concat(p),
       ),
-    ].filter((k) => ekranAdi(k) === p);
-  for (const k of asil)
-    if (!yeni || yeni === k) delete ad[k];
-    else ad[k] = yeni;
+    ].filter((k) => appDisplayName(k) === p);
+  for (const k of measured)
+    if (!newName || newName === k) delete names[k];
+    else names[k] = newName;
   // the hide and the limit follow the row to its new name(s)
-  const hedef = [...new Set(asil.map((k) => ad[k] || k))].filter((n) => n !== p),
-    sinir = { ...setting('ekranSinir') },
-    gz = setting('ekranGizli') || [];
-  if (hedef.length) {
-    if (sinir[p]) for (const n of hedef) sinir[n] ??= sinir[p];
-    delete sinir[p];
-    S.ayar.ekranSinir = sinir;
-    if (gz.includes(p)) S.ayar.ekranGizli = [...new Set(gz.filter((x) => x !== p).concat(hedef))];
+  const newNames = [...new Set(measured.map((k) => names[k] || k))].filter((n) => n !== p),
+    limits = { ...setting('ekranSinir') },
+    hidden = setting('ekranGizli') || [];
+  if (newNames.length) {
+    if (limits[p]) for (const n of newNames) limits[n] ??= limits[p];
+    delete limits[p];
+    S.ayar.ekranSinir = limits;
+    if (hidden.includes(p)) S.ayar.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
     // today's notifications follow too: a renamed program does not warn a second time
-    if (ekranU) {
+    if (screenWarned) {
       for (const k of ['p', 'o'] as const)
-        if (ekranU[k]?.includes(p)) ekranU[k] = [...new Set(ekranU[k].filter((x) => x !== p).concat(hedef))];
+        if (screenWarned[k]?.includes(p))
+          screenWarned[k] = [...new Set(screenWarned[k].filter((x) => x !== p).concat(newNames))];
       try {
-        localStorage.ekranUyar = JSON.stringify(ekranU);
+        localStorage.ekranUyar = JSON.stringify(screenWarned);
       } catch {}
     }
   }
-  S.ayar.ekranAd = ad;
+  S.ayar.ekranAd = names;
   save();
-  ekranCiz();
+  drawScreenTime();
 }
-export async function ekranAyar(sil?: boolean) {
-  ekranCiz(await api('/api/screentime', { on: !!S && kartAcik('ekran'), ...(sil ? { delete: true } : {}) }));
+export async function applyScreenTime(erase?: boolean) {
+  drawScreenTime(await api('/api/screentime', { on: !!S && kartAcik('ekran'), ...(erase ? { delete: true } : {}) }));
 }
-export async function ekran() {
+export async function pollScreenTime() {
   if (
     S &&
     kartAcik('ekran') &&
     (!gizliMi() || +setting('ekranToplam')! > 0 || Object.keys(setting('ekranSinir') || {}).length)
   )
-    ekranCiz(await api('/api/screentime', {}));
+    drawScreenTime(await api('/api/screentime', {}));
 }
-export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
+export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
   if (r) {
     if (r.status !== 'ok' || !r.data?.days) return setHtml('#ekran', L('<p class="m">Could not read screen time.</p>'));
-    ekranV = r.data;
+    screenData = r.data;
   }
-  if (!ekranV) return;
-  const gz = Array.isArray(setting('ekranGizli')) ? setting('ekranGizli') : [],
-    sinir = setting('ekranSinir') || {},
-    say = (g: string) => Object.entries(ekranTopla(g)).filter(([p, s]) => !gz!.includes(p) && s > 0);
-  const gun = [...Array(7)].map((_, i) => {
+  if (!screenData) return;
+  const hidden = Array.isArray(setting('ekranGizli')) ? setting('ekranGizli') : [],
+    limits = setting('ekranSinir') || {},
+    countOf = (g: string) => Object.entries(sumDay(g)).filter(([p, s]) => !hidden!.includes(p) && s > 0);
+  const week = [...Array(7)].map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + i);
-      const g = i === 6 ? ekranV!.today : dayStr(d);
+      const g = i === 6 ? screenData!.today : dayStr(d);
       return {
         g,
         ad: d.toLocaleDateString(LOC, { weekday: 'short' }),
         uzun: d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }),
-        t: say(g).reduce((t, x) => t + x[1], 0),
+        t: countOf(g).reduce((t, x) => t + x[1], 0),
       };
     }),
-    enG = Math.max(...gun.map((g) => g.t), 1);
+    maxDay = Math.max(...week.map((g) => g.t), 1);
   // total daily limit (minutes): orange from 75%, red from 90%, a red card edge once passed; counts what the card counts, so hidden programs stay out of it
-  const ts = +setting('ekranToplam')! > 0 ? +setting('ekranToplam')! * 60 : 0,
-    bt = gun[6].t,
-    durum = !ts ? '' : bt >= ts * 0.9 ? 'asti' : bt >= ts * 0.75 ? 'yakin' : '',
-    doldu = ts && bt >= ts;
-  ekranUyar(ekranTopla(ekranV!.today), sinir, ts && bt);
-  $('[data-kart=ekran]')!.classList.toggle('ekAsti', !!doldu);
+  const totalLimit = +setting('ekranToplam')! > 0 ? +setting('ekranToplam')! * 60 : 0,
+    todayTotal = week[6].t,
+    state = !totalLimit ? '' : todayTotal >= totalLimit * 0.9 ? 'asti' : todayTotal >= totalLimit * 0.75 ? 'yakin' : '',
+    reached = totalLimit && todayTotal >= totalLimit;
+  warnScreenTime(sumDay(screenData!.today), limits, totalLimit && todayTotal);
+  $('[data-kart=ekran]')!.classList.toggle('ekAsti', !!reached);
   // a clicked bar shows that day; today when nothing is picked or the picked day left the last 7
-  const sec = gun.find((x) => x.g === ekranGun) || gun[6];
-  if (sec === gun[6]) ekranGun = null;
-  const l = say(sec.g).sort((a, b) => b[1] - a[1]),
-    top = sec.t,
-    en = l[0]?.[1] || 1;
+  const shown = week.find((x) => x.g === screenDay) || week[6];
+  if (shown === week[6]) screenDay = null;
+  const l = countOf(shown.g).sort((a, b) => b[1] - a[1]),
+    total = shown.t,
+    max = l[0]?.[1] || 1;
   // daily average of the 6 days before today that have any time
-  const once = gun.slice(0, 6).filter((g) => g.t > 0),
-    ort = once.length ? once.reduce((t, g) => t + g.t, 0) / once.length : 0,
-    fark = top - ort;
+  const earlier = week.slice(0, 6).filter((g) => g.t > 0),
+    average = earlier.length ? earlier.reduce((t, g) => t + g.t, 0) / earlier.length : 0,
+    diff = total - average;
   setHtml(
     '#ekran',
-    `<div class="ekTop${doldu && !ekranGun ? ' asti' : ''}"><b>${ekranSure(top)}</b><small>${ekranGun ? esc(sec.uzun) : L('today')}</small></div>` +
-      (ts && !ekranGun
-        ? `<div class="ekSn ${durum}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * bt) / ts)}%"></i></div><small>${ekranSure(bt)} / ${durationText(ts * 1e3)}${doldu ? L(' · limit reached') : ''}</small></div>`
+    `<div class="ekTop${reached && !screenDay ? ' asti' : ''}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.uzun) : L('today')}</small></div>` +
+      (totalLimit && !screenDay
+        ? `<div class="ekSn ${state}" title="${L('Daily total limit')}"><div class="cizgi"><i style="width:${Math.min(100, (100 * todayTotal) / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(' · limit reached') : ''}</small></div>`
         : '') +
       (l.length
         ? l
             .slice(0, 6)
             .map(([p, s]) => {
-              const dk = +sinir[p] > 0 ? +sinir[p] : 0;
-              return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${ekranSure(s)}${dk ? ' / ' + durationText(dk * 6e4) : ''}</small></div><div class="cizgi${dk && s >= dk * 60 ? ' dolu' : ''}"><i style="width:${(100 * s) / en}%"></i></div></div>`;
+              const min = +limits[p] > 0 ? +limits[p] : 0;
+              return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${screenDuration(s)}${min ? ' / ' + durationText(min * 6e4) : ''}</small></div><div class="cizgi${min && s >= min * 60 ? ' dolu' : ''}"><i style="width:${(100 * s) / max}%"></i></div></div>`;
             })
             .join('')
-        : ekranGun
+        : screenDay
           ? L('<p class="m">Nothing measured that day.</p>')
           : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) +
-      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${gun.map((g) => `<button type="button" data-g="${g.g}" class="${g === sec ? 'bu' : ''}" aria-pressed="${g === sec}" style="height:${Math.max(6, (100 * g.t) / enG)}%" title="${g.ad}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
-      (ort
-        ? `<small class="ekOrt">${L('Daily avg. ') + ekranSure(ort)}${top && Math.abs(fark) >= 60 ? ' · ' + (fark > 0 ? Lf('{0} above average', ekranSure(fark)) : Lf('{0} below average', ekranSure(-fark))) : ''}</small>`
+      `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L('Last 7 days')}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? 'bu' : ''}" aria-pressed="${g === shown}" style="height:${Math.max(6, (100 * g.t) / maxDay)}%" title="${g.ad}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${durationText(g.t * 1e3)}"></button>`).join('')}</div>` +
+      (average
+        ? `<small class="ekOrt">${L('Daily avg. ') + screenDuration(average)}${total && Math.abs(diff) >= 60 ? ' · ' + (diff > 0 ? Lf('{0} above average', screenDuration(diff)) : Lf('{0} below average', screenDuration(-diff))) : ''}</small>`
         : '') +
       '</div>',
   );
   $('#ekran .ekHafta')!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-g]');
     if (b) {
-      ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV!.today ? null : b.dataset.g;
-      ekranCiz();
+      screenDay = b.dataset.g === screenDay || b.dataset.g === screenData!.today ? null : b.dataset.g;
+      drawScreenTime();
       playTransition('#ekran :is(.ekTop,[data-e],p.m)');
     }
   };
 }
 // a daily limit: one notification 10 minutes before it (limits over 10 minutes) and one when it is passed, per program per day,
-// remembered across restarts (in memory if storage fails). ekranU: {g: day, p: passed, o: warned before}
-export function ekranUyar(bugun: Record<string, number>, sinir: Record<string, number>, top: number) {
-  if (!ekranU)
+// remembered across restarts (in memory if storage fails). screenWarned: {g: day, p: passed, o: warned before}
+export function warnScreenTime(today: Record<string, number>, limits: Record<string, number>, total: number) {
+  if (!screenWarned)
     try {
-      ekranU = JSON.parse(localStorage.ekranUyar || 'null');
+      screenWarned = JSON.parse(localStorage.ekranUyar || 'null');
     } catch {}
-  if (ekranU?.g !== ekranV!.today || !Array.isArray(ekranU!.p))
-    ekranU = { g: ekranV!.today, p: [] } as unknown as NonNullable<typeof ekranU>;
-  if (!Array.isArray(ekranU!.o)) ekranU!.o = [];
-  let yeni = false;
-  for (const [p, dk] of Object.entries(sinir)) {
-    const s = bugun[p] || 0;
-    if (!(+dk > 0)) continue;
-    if (s >= dk * 60 && !ekranU!.p.includes(p)) {
-      ekranU!.p.push(p);
-      yeni = true;
-      notify(L('Screen time limit'), p + L(": today's ") + durationText(dk * 6e4) + L(' limit is reached.'));
-    } else if (dk > 10 && s < dk * 60 && s >= (dk - 10) * 60 && !ekranU!.o.includes(p)) {
-      ekranU!.o.push(p);
-      yeni = true;
+  if (screenWarned?.g !== screenData!.today || !Array.isArray(screenWarned!.p))
+    screenWarned = { g: screenData!.today, p: [] } as unknown as NonNullable<typeof screenWarned>;
+  if (!Array.isArray(screenWarned!.o)) screenWarned!.o = [];
+  let changed = false;
+  for (const [p, min] of Object.entries(limits)) {
+    const s = today[p] || 0;
+    if (!(+min > 0)) continue;
+    if (s >= min * 60 && !screenWarned!.p.includes(p)) {
+      screenWarned!.p.push(p);
+      changed = true;
+      notify(L('Screen time limit'), p + L(": today's ") + durationText(min * 6e4) + L(' limit is reached.'));
+    } else if (min > 10 && s < min * 60 && s >= (min - 10) * 60 && !screenWarned!.o.includes(p)) {
+      screenWarned!.o.push(p);
+      changed = true;
       notify(L('Screen time limit'), p + L(": 10 min left of today's limit."));
     }
   }
-  const dk = +setting('ekranToplam')!;
-  if (top && dk > 0) {
-    if (top >= dk * 60 && !ekranU!.tp) {
-      ekranU!.tp = yeni = true;
+  const min = +setting('ekranToplam')!;
+  if (total && min > 0) {
+    if (total >= min * 60 && !screenWarned!.tp) {
+      screenWarned!.tp = changed = true;
       notify(
         L('Screen time limit'),
-        Lf("Today's total {0} limit is reached. Time for a break?", durationText(dk * 6e4)),
+        Lf("Today's total {0} limit is reached. Time for a break?", durationText(min * 6e4)),
       );
-    } else if (dk > 10 && top < dk * 60 && top >= (dk - 10) * 60 && !ekranU!.to) {
-      ekranU!.to = yeni = true;
+    } else if (min > 10 && total < min * 60 && total >= (min - 10) * 60 && !screenWarned!.to) {
+      screenWarned!.to = changed = true;
       notify(L('Screen time limit'), L("10 min left of today's total limit."));
     }
   }
-  if (yeni)
+  if (changed)
     try {
-      localStorage.ekranUyar = JSON.stringify(ekranU);
+      localStorage.ekranUyar = JSON.stringify(screenWarned);
     } catch {}
 }
 // total daily limit in minutes, 0 removes it; a changed limit may warn again today
-export function ekranToplamYaz(dk: number) {
-  if (dk === (+setting('ekranToplam')! || 0)) return;
-  if (dk) S.ayar.ekranToplam = dk;
+export function saveTotalLimit(min: number) {
+  if (min === (+setting('ekranToplam')! || 0)) return;
+  if (min) S.ayar.ekranToplam = min;
   else delete S.ayar.ekranToplam;
-  if (ekranU) ekranU.tp = ekranU.to = false;
+  if (screenWarned) screenWarned.tp = screenWarned.to = false;
   save();
-  ekranCiz();
+  drawScreenTime();
 }
-export async function ekranToplamSor() {
-  const dk = +setting('ekranToplam')! || 360,
+export async function askTotalLimit() {
+  const min = +setting('ekranToplam')! || 360,
     v = await sor(L('Daily total screen time limit'), [
-      { ad: L('Hours'), tip: 'number', v: Math.floor(dk / 60) },
-      { ad: L('Minutes'), tip: 'number', v: dk % 60 },
+      { ad: L('Hours'), tip: 'number', v: Math.floor(min / 60) },
+      { ad: L('Minutes'), tip: 'number', v: min % 60 },
     ]);
   if (!v) return;
   const m = Math.round(Math.max(0, +v[0] || 0) * 60 + Math.max(0, +v[1] || 0));
-  if (m > 0) ekranToplamYaz(Math.min(1440, m));
+  if (m > 0) saveTotalLimit(Math.min(1440, m));
 }
-export function ekranSinirYaz(p: string, dk: number) {
+export function saveAppLimit(p: string, min: number) {
   const o = { ...setting('ekranSinir') };
-  if (dk) o[p] = dk;
+  if (min) o[p] = min;
   else delete o[p];
   S.ayar.ekranSinir = o;
-  if (ekranU) {
-    ekranU.p = ekranU.p.filter((x) => x !== p);
-    ekranU.o = (ekranU.o || []).filter((x) => x !== p);
+  if (screenWarned) {
+    screenWarned.p = screenWarned.p.filter((x) => x !== p);
+    screenWarned.o = (screenWarned.o || []).filter((x) => x !== p);
   }
   save();
-  ekranCiz();
+  drawScreenTime();
 }
 // hidden programs: bring one back, or all
-export function ekranGizliOgeler() {
-  const gz = setting('ekranGizli') || [],
-    yaz = (l: string[]) => {
+export function hiddenAppItems() {
+  const hidden = setting('ekranGizli') || [],
+    write = (l: string[]) => {
       if (l.length) S.ayar.ekranGizli = l;
       else delete S.ayar.ekranGizli;
       save();
-      ekranCiz();
+      drawScreenTime();
     };
   return [
-    ...gz.map((p) => [L('Show: ') + p, () => yaz(gz.filter((z) => z !== p))]),
+    ...hidden.map((p) => [L('Show: ') + p, () => write(hidden.filter((z) => z !== p))]),
     null,
-    [L('Show all'), () => yaz([])],
+    [L('Show all'), () => write([])],
   ];
 }
-export function ekranMenu(x: number, y: number, p: string) {
+export function screenTimeMenu(x: number, y: number, p: string) {
   const s = setting('ekranSinir') || {};
   showMenu(x, y, [
     ...grup(
@@ -240,11 +242,11 @@ export function ekranMenu(x: number, y: number, p: string) {
           const v = await sor(esc(p) + L(': daily limit'), [
               { ad: L('Minutes'), tip: 'number', v: s[p] || 60, zorunlu: true },
             ]),
-            dk = Math.round(+v?.[0]!);
-          if (v && dk > 0) ekranSinirYaz(p, Math.min(1440, dk));
+            min = Math.round(+v?.[0]!);
+          if (v && min > 0) saveAppLimit(p, Math.min(1440, min));
         },
       ],
-      s[p] && [L('Remove limit'), () => ekranSinirYaz(p, 0)],
+      s[p] && [L('Remove limit'), () => saveAppLimit(p, 0)],
     ),
     ...grup(
       L('List'),
@@ -252,16 +254,16 @@ export function ekranMenu(x: number, y: number, p: string) {
         L('Rename…'),
         async () => {
           const v = await sor(L('Program name'), [{ ad: L('Name'), v: p }]);
-          if (v) ekranAdYaz(p, v[0]);
+          if (v) renameApp(p, v[0]);
         },
       ],
-      Object.values(setting('ekranAd') || {}).includes(p) && [L('Back to its own name'), () => ekranAdYaz(p, '')],
+      Object.values(setting('ekranAd') || {}).includes(p) && [L('Back to its own name'), () => renameApp(p, '')],
       [
         L('Hide from the list'),
         () => {
           S.ayar.ekranGizli = [...(setting('ekranGizli') || []), p];
           save();
-          ekranCiz();
+          drawScreenTime();
         },
       ],
     ),

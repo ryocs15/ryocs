@@ -324,7 +324,7 @@ export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
     L('Important date</button></h2>') +
     (eksikIzin
       ? L(
-          '<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="bagla(\'google\')">Update</button></div>',
+          '<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService(\'google\')">Update</button></div>',
         )
       : '') +
     '<div id="etk"></div>' +

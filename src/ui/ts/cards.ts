@@ -14,11 +14,11 @@ import { filterApps } from './apps';
 import { applySettings } from './theme';
 import { O, odakCiz, odakIstat, setO, sure, uzunDk } from './focus';
 import { spotify } from './spotify';
-import { haber, haberCiz } from './news';
-import { kur, kurCiz, kurKodlar, kurV } from './currency';
-import { sistem } from './system';
-import { ekranAyar } from './screentime';
-import { panoAyar } from './clipboard';
+import { loadNews, drawNews } from './news';
+import { loadRates, drawRates, rateCodes, rates } from './currency';
+import { drawSystem } from './system';
+import { applyScreenTime } from './screentime';
+import { applyClipboard } from './clipboard';
 import { mail } from './mail';
 import { sizeCards } from './layout';
 import { withSlide } from './drag';
@@ -40,13 +40,13 @@ export function kartAc(k: string, on: boolean) {
     kartAyarUygula();
     sizeCards();
   });
-  if (on && k === 'haber') haber(true);
+  if (on && k === 'haber') loadNews(true);
   if (on && k === 'spotify') spotify();
-  if (on && k === 'kur') kur(true);
-  if (on && k === 'sistem') sistem();
+  if (on && k === 'kur') loadRates(true);
+  if (on && k === 'sistem') drawSystem();
   if (on && k === 'mail') mail(true);
-  if (k === 'pano') panoAyar();
-  if (k === 'ekran') ekranAyar();
+  if (k === 'pano') applyClipboard();
+  if (k === 'ekran') applyScreenTime();
   if ($('#ayarlar').open) kartListeCiz();
   if (!on) toast(KART_AD[k] + L(' card closed'), L('Undo'), () => kartAc(k, true));
 }
@@ -104,19 +104,19 @@ export const KART_SONRA: Record<string, (v: any) => void> = {
   hedef: () => odakIstat(),
   haberKat: () => {
     $('#haberler').scrollTop = 0;
-    haber();
+    loadNews();
   },
-  haberKelime: () => haberCiz(),
+  haberKelime: () => drawNews(),
   mailSayi: () => mail(true),
-  kurTaban: () => kur(true),
+  kurTaban: () => loadRates(true),
   kurListe: () => {
-    kurCiz();
-    if (kurKodlar().some((c) => kurV && !kurV.k[c])) kur(true);
+    drawRates();
+    if (rateCodes().some((c) => rates && !rates.k[c])) loadRates(true);
   },
-  kurTur: () => kurCiz(),
-  altinBirim: () => kurCiz(),
-  gumus: (v) => (v ? kur(true) : kurCiz()),
-  kurDegisim: () => kurCiz(),
+  kurTur: () => drawRates(),
+  altinBirim: () => drawRates(),
+  gumus: (v) => (v ? loadRates(true) : drawRates()),
+  kurDegisim: () => drawRates(),
   calisma: () => {
     if (!O.bitis) setO({ mod: 'calisma', kalan: sure('calisma'), bitis: 0 });
     odakCiz();
@@ -215,7 +215,7 @@ export function kartAyar(k: string) {
         $('#uygAra').value = '';
         filterApps();
       }
-      if (k === 'haber') haber();
+      if (k === 'haber') loadNews();
       fitExtra(kart!);
       return;
     }

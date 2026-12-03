@@ -126,7 +126,7 @@ const { esit, dogru } = RT;
   esit('once per start time', once.length, 2);
 }
 // No data: a recovery screen with the backups, import and folder
-await R.veriKurtar('Veri dosyası bu Windows hesabında açılamıyor');
+await R.recoverData('Veri dosyası bu Windows hesabında açılamıyor');
 esit(
   'recovery screen',
   [...document.querySelectorAll('#kurtar [data-k]')].map((b) => b.dataset.k).filter((k) => k !== 'yedek'),
@@ -135,11 +135,11 @@ esit(
 R.kapat(R.$('#sor'));
 await RT.bek(800);
 // Retry button on a failed card
-R.set({ kurV: null });
-R.set({ kurHata: true });
+R.set({ rates: null });
+R.set({ ratesError: true });
 R.kartAc('kur', true);
-R.kurCiz();
-dogru('retry on rates error', R.$('#kur button[onclick="hepsi()"]'));
+R.drawRates();
+dogru('retry on rates error', R.$('#kur button[onclick="refreshAll()"]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)
 {
   const el = [...document.querySelectorAll('main [data-kart] button')].find((b) => b.offsetParent && !b.disabled);
@@ -151,13 +151,13 @@ dogru('retry on rates error', R.$('#kur button[onclick="hepsi()"]'));
   esit('keyboard resize', +(R.sizeWeight(k) - once).toFixed(2), 0.25);
 }
 // OneDrive: the password button only with sync on; the state text says whether the copy is encrypted
-R.esitleYaz({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD', password: false } });
+R.showSync({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD', password: false } });
 esit(
   'unencrypted copy is mentioned',
   [R.$('#aEsPar').hidden, /şifresiz/.test(R.$('#aEsD').textContent)],
   [false, true],
 );
-R.esitleYaz({ status: 'ok', data: { status: 'password', on: true, folder: 'D:\\OD', password: false } });
+R.showSync({ status: 'ok', data: { status: 'password', on: true, folder: 'D:\\OD', password: false } });
 dogru('asks for the password', /parolayı gir/.test(R.$('#aEsD').textContent));
 for (const [durum, metin] of [
   ['off', 'kapalı · D:\\OD'],
@@ -167,7 +167,7 @@ for (const [durum, metin] of [
   ['no_folder', 'bulunamadı'],
   ['conflict', 'bekliyor'],
 ])
-  (R.esitleYaz({ status: 'ok', data: { status: durum, on: true, folder: 'D:\\OD', password: true } }),
+  (R.showSync({ status: 'ok', data: { status: durum, on: true, folder: 'D:\\OD', password: true } }),
     dogru('OneDrive state: ' + durum, R.$('#aEsD').textContent.includes(metin)));
 dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
 // conflict: this computer's data is kept
@@ -181,7 +181,7 @@ dogru('conflict: solve button', !R.$('#aEsCoz').hidden);
       json: async () => ({ status: 'ok', data: { status: 'ok', on: true, folder: 'D:\\OD' } }),
     });
   };
-  R.esitleSor();
+  R.askSyncConflict();
   R.$('#sor [data-es="yerel"]').click();
   await RT.bek(300);
   (window as any).fetch = f;

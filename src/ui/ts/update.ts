@@ -4,58 +4,63 @@ import { setters } from './test';
 import type { Reply } from './types';
 // Update check: once a day (also while running in the tray for days) and from Settings → General.
 // "Update" installs it in one click: Rust downloads and checks the installer, runs it silently, RYOCS quits and starts again.
-export let gunV: { newer: boolean; latest: string; version: string } | null = null;
-export const gunYaz = (m?: string) => {
+export let updateInfo: { newer: boolean; latest: string; version: string } | null = null;
+export const showUpdate = (m?: string) => {
   $('#aGunD').textContent =
-    m || (gunV ? (gunV.newer ? L('new version available: ') + gunV.latest : L('up to date · ') + gunV.version) : '');
-  $('#aGunB').textContent = gunV?.newer ? L('Update') : L('Check now');
+    m ||
+    (updateInfo
+      ? updateInfo.newer
+        ? L('new version available: ') + updateInfo.latest
+        : L('up to date · ') + updateInfo.version
+      : '');
+  $('#aGunB').textContent = updateInfo?.newer ? L('Update') : L('Check now');
 };
-export let gunKuruyor = false;
-export async function gunKur() {
-  if (gunKuruyor) return;
-  gunKuruyor = true;
-  gunYaz(L('downloading and checking…'));
+export let updating = false;
+export async function installUpdate() {
+  if (updating) return;
+  updating = true;
+  showUpdate(L('downloading and checking…'));
   toast(L('Downloading the update…'));
   const k = (await saveNow()) as Reply | undefined; // the installer closes RYOCS: nothing may be left unsaved
   const r = k?.status === 'ok' ? await api('/api/update/install', {}) : { status: L('the data could not be saved') };
   if (r.status === 'ok') return toast(L('RYOCS is updating and will open again shortly'));
-  gunKuruyor = false;
-  gunYaz(L('could not update: ') + String(r.status).slice(0, 100));
+  updating = false;
+  showUpdate(L('could not update: ') + String(r.status).slice(0, 100));
   toast(L('Could not update: ') + String(r.status).slice(0, 100));
 }
-export async function guncelle(elle?: boolean) {
+export async function checkUpdate(manual?: boolean) {
   const r = await api('/api/update');
   if (r.status !== 'ok') {
-    if (elle) gunYaz(L('could not check: ') + String(r.status).slice(0, 80));
+    if (manual) showUpdate(L('could not check: ') + String(r.status).slice(0, 80));
     return;
   }
-  gunV = r.data as NonNullable<typeof gunV>;
-  let once = '';
+  updateInfo = r.data as NonNullable<typeof updateInfo>;
+  let shownBefore = '';
   try {
     localStorage.gunT = Date.now();
-    once = localStorage.gunGoster || '';
+    shownBefore = localStorage.gunGoster || '';
   } catch {}
-  gunYaz();
-  if (gunV.newer && (elle || once !== gunV.latest)) {
+  showUpdate();
+  if (updateInfo.newer && (manual || shownBefore !== updateInfo.latest)) {
     try {
-      localStorage.gunGoster = gunV.latest;
+      localStorage.gunGoster = updateInfo.latest;
     } catch {}
-    toast(L('A new version is available: RYOCS ') + gunV.latest, L('Update'), gunKur);
+    toast(L('A new version is available: RYOCS ') + updateInfo.latest, L('Update'), installUpdate);
   } // the toast once per new version
-  else if (elle && !gunV.newer) toast(L('RYOCS is up to date'));
+  else if (manual && !updateInfo.newer) toast(L('RYOCS is up to date'));
 }
-export const gunDenetle = () => {
+export const checkUpdateDaily = () => {
   let t = 0;
   try {
     t = +localStorage.gunT || 0;
   } catch {}
-  if (Date.now() - t > 864e5) guncelle();
+  if (Date.now() - t > 864e5) checkUpdate();
 };
 // wiring, run once by main.ts at startup
 export function initUpdate() {
-  $('#aGunB').onclick = () => (gunV?.newer ? gunKur() : guncelle(true));
+  $('#aGunB').onclick = () => (updateInfo?.newer ? installUpdate() : checkUpdate(true));
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  gunKuruyor: (v: boolean) => (gunKuruyor = v),
+  updating: (v: boolean) => (updating = v),
 });

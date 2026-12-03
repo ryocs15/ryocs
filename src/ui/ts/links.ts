@@ -11,9 +11,9 @@ import type { Link } from './types';
 // Quick links
 // Site icons: fetched once per host by Rust from the site itself and kept in localStorage; a failed host is tried again after a day.
 // The letter stays under the icon and shows if there is no icon or the image cannot be drawn.
-export let FAV: Record<string, { v: string; t: number }> = {};
+export let FAVICONS: Record<string, { v: string; t: number }> = {};
 try {
-  FAV = JSON.parse(localStorage.fav || '{}');
+  FAVICONS = JSON.parse(localStorage.fav || '{}');
 } catch {}
 export const favHost = (u: string) => {
     try {
@@ -23,41 +23,41 @@ export const favHost = (u: string) => {
       return '';
     }
   },
-  favSor = new Set();
-export function linkCiz() {
+  askedIcons = new Set();
+export function drawLinks() {
   $('#linkler').innerHTML =
     S.links
       .map((l, i) => {
-        const f = FAV[favHost(l.u)]?.v;
+        const f = FAVICONS[favHost(l.u)]?.v;
         return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.a[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
       })
       .join('') +
     `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.arti)}</button>`;
-  tasma($('#linkler'));
+  markOverflow($('#linkler'));
   for (const l of S.links) {
     const h = favHost(l.u),
-      o = FAV[h];
-    if (!h || favSor.has(h) || (o && (o.v || Date.now() - o.t < 864e5))) continue;
-    favSor.add(h);
+      o = FAVICONS[h];
+    if (!h || askedIcons.has(h) || (o && (o.v || Date.now() - o.t < 864e5))) continue;
+    askedIcons.add(h);
     api('/api/favicon?u=' + encodeURIComponent(l.u)).then((r) => {
       const v =
         r.status === 'ok' && typeof r.data === 'string' && r.data.startsWith('data:image/') && r.data.length < 2e5
           ? r.data
           : '';
-      if (r.status === OFFLINE) return favSor.delete(h); // offline: try again next time
-      FAV[h] = { v, t: Date.now() };
+      if (r.status === OFFLINE) return askedIcons.delete(h); // offline: try again next time
+      FAVICONS[h] = { v, t: Date.now() };
       try {
-        localStorage.fav = JSON.stringify(FAV);
+        localStorage.fav = JSON.stringify(FAVICONS);
       } catch {}
-      if (v) linkCiz();
+      if (v) drawLinks();
     });
   }
 }
-export const tasma = (l: HTMLElement) =>
+export const markOverflow = (l: HTMLElement) =>
   l.classList.toggle('tasar', l.scrollWidth > l.clientWidth + 1 && l.scrollLeft + l.clientWidth < l.scrollWidth - 2);
 // a ResizeObserver also catches a card resized by hand, not only the window
-export const tasmaRO = new ResizeObserver((l) => l.forEach((e) => tasma(e.target as HTMLElement)));
-export async function linkDuzenle(i: number) {
+export const overflowObserver = new ResizeObserver((l) => l.forEach((e) => markOverflow(e.target as HTMLElement)));
+export async function editLink(i: number) {
   const l: Partial<Link> = S.links[i] || {},
     v = await sor(
       l.a ? L('Edit link') : L('Add link'),
@@ -68,30 +68,30 @@ export async function linkDuzenle(i: number) {
       l.a ? L('Save') : L('Add'),
     );
   if (!v || !v[0] || !v[1]) return;
-  const yeni = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : 'https://' + v[1] };
-  if (l.a) S.links[i] = yeni;
-  else S.links.push(yeni);
-  linkCiz();
+  const changed = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : 'https://' + v[1] };
+  if (l.a) S.links[i] = changed;
+  else S.links.push(changed);
+  drawLinks();
   save();
 }
-export const linkAc = (i: number) =>
+export const openLink = (i: number) =>
   api('/api/open', { url: S.links[i].u }).then((r) => {
     if (r.status !== 'ok') toast(String(r.status).slice(0, 120));
   });
 export const linkMenu = (x: number, y: number, i: number) =>
   showMenu(x, y, [
-    [L('Open'), () => linkAc(i)],
-    [L('Edit…'), () => linkDuzenle(i)],
+    [L('Open'), () => openLink(i)],
+    [L('Edit…'), () => editLink(i)],
     null,
     [
       L('Delete'),
       () => {
         const l = S.links.splice(i, 1)[0];
-        linkCiz();
+        drawLinks();
         save();
         toast(`"${l.a}" ${L('deleted')}`, L('Undo'), () => {
           S.links.splice(i, 0, l);
-          linkCiz();
+          drawLinks();
           save();
         });
       },
@@ -100,34 +100,34 @@ export const linkMenu = (x: number, y: number, i: number) =>
   ]);
 // Smooth scrolling: one mouse wheel step glides over a few frames instead of jumping at once.
 // Small touchpad steps and disabled animation (Settings / reduced motion in the system) are left as they are.
-export let kay: { el: HTMLElement; p: 'scrollLeft' | 'scrollTop'; h: number; raf: number } | null = null;
-export function yumusak(el: HTMLElement, yatay: boolean, px: number) {
-  const p = yatay ? 'scrollLeft' : 'scrollTop',
-    max = yatay ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+export let smooth: { el: HTMLElement; p: 'scrollLeft' | 'scrollTop'; h: number; raf: number } | null = null;
+export function smoothScroll(el: HTMLElement, horizontal: boolean, px: number) {
+  const p = horizontal ? 'scrollLeft' : 'scrollTop',
+    max = horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
   if (K.dataset.anim === 'off' || Math.abs(px) < 50) {
     el[p] += px;
     return;
   }
-  if (kay?.el !== el || kay.p !== p || !kay.raf) {
-    if (kay?.raf) cancelAnimationFrame(kay.raf);
-    kay = { el, p, h: el[p], raf: 0 };
+  if (smooth?.el !== el || smooth.p !== p || !smooth.raf) {
+    if (smooth?.raf) cancelAnimationFrame(smooth.raf);
+    smooth = { el, p, h: el[p], raf: 0 };
   }
-  kay!.h = Math.max(0, Math.min(max, kay!.h + px)); // consecutive steps are added to the target
-  const k = kay!,
-    adim = () => {
+  smooth!.h = Math.max(0, Math.min(max, smooth!.h + px)); // consecutive steps are added to the target
+  const k = smooth!,
+    step = () => {
       const d = k.h - el[p],
         o = el[p];
       if (Math.abs(d) < 1) return (k.raf = 0);
       el[p] += Math.sign(d) * Math.max(1, Math.abs(d) * 0.22);
-      k.raf = el[p] === o ? 0 : requestAnimationFrame(adim);
+      k.raf = el[p] === o ? 0 : requestAnimationFrame(step);
     }; // stop if it does not move: no endless loop
-  if (!k.raf) k.raf = requestAnimationFrame(adim);
+  if (!k.raf) k.raf = requestAnimationFrame(step);
 }
 // wiring, run once by main.ts at startup
 export function initLinks() {
   for (const s of ['#linkler', '#hKat']) {
-    tasmaRO.observe($(s)!);
-    $(s)!.addEventListener('scroll', (e) => tasma(e.currentTarget as HTMLElement));
+    overflowObserver.observe($(s)!);
+    $(s)!.addEventListener('scroll', (e) => markOverflow(e.currentTarget as HTMLElement));
   }
   for (const s of ['#linkler', '#nsek', '#hKat'])
     $(s)!.addEventListener(
@@ -135,7 +135,7 @@ export function initLinks() {
       (e) => {
         const el = e.currentTarget as HTMLElement;
         if (el.scrollWidth > el.clientWidth && e.deltaY) {
-          yumusak(el, true, e.deltaY);
+          smoothScroll(el, true, e.deltaY);
           e.preventDefault();
         }
       },
@@ -159,19 +159,19 @@ export function initLinks() {
         if (/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) break;
       if (!(el instanceof Element)) return;
       if (
-        !(kay?.el === el && kay.raf) &&
+        !(smooth?.el === el && smooth.raf) &&
         (px < 0 ? el.scrollTop <= 0 : el.scrollTop >= el.scrollHeight - el.clientHeight - 1)
       )
         return; // at the edge, leave it to the browser
       e.preventDefault();
-      yumusak(el as HTMLElement, false, px);
+      smoothScroll(el as HTMLElement, false, px);
     },
     { passive: false },
   );
   $('#linkler').onclick = (e) => {
     const l = (e.target as HTMLElement).dataset.l;
     if (l === undefined || !S) return;
-    if (l !== '+') return linkAc(+l);
+    if (l !== '+') return openLink(+l);
     const k = (e.target as Element).closest<HTMLElement>('button')!.getBoundingClientRect();
     showMenu(k.left, k.bottom + 6, [
       L('Add'),
@@ -197,11 +197,11 @@ export function initLinks() {
       [L('Add important date'), () => (gBagli ? addSpecialDay() : toast(L('Connect Google Calendar first')))],
       [L('New note'), () => $('#nsek [data-n="+"]')!.click()],
       null,
-      [L('Add quick link…'), () => linkDuzenle(-1)],
+      [L('Add quick link…'), () => editLink(-1)],
     ]);
   };
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {
-  FAV: (v: typeof FAV) => (FAV = v),
+  FAVICONS: (v: typeof FAVICONS) => (FAVICONS = v),
 });

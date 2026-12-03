@@ -36,8 +36,8 @@ liste = [
   { m: 'ikinci', t: Date.now() - 3000, s: false },
 ];
 surum = 6;
-R.set({ panoSurum: 0 });
-await R.pano();
+R.set({ clipVersion: 0 });
+await R.pollClipboard();
 esit(
   'rows with times',
   [...q('#pano').querySelectorAll('.pn')].map((b) => b.textContent),
@@ -46,7 +46,7 @@ esit(
 // nothing changed: the request carries the version, the answer has no list, the card is not redrawn
 istek.length = 0;
 const once = q('#pano').innerHTML;
-await R.pano();
+await R.pollClipboard();
 esit('same version: no list', [istek[0], q('#pano').innerHTML === once], [{ version: 6 }, true]);
 // pin from the menu: moves to the top with a pin
 const ac = (i: any) =>
@@ -83,7 +83,7 @@ esit(
 );
 // "Clear" and closing the card keep the pinned ones (an undone close must not lose them)
 istek.length = 0;
-await R.panoAyar(true);
+await R.applyClipboard(true);
 esit('clear: unpinned only', istek[0].clear, true);
 istek.length = 0;
 R.kartAc('pano', false);

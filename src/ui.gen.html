@@ -7791,9 +7791,9 @@ const savedSun = () => {
   }
 
   // src/ui/ts/links.ts
-  var FAV = {};
+  var FAVICONS = {};
   try {
-    FAV = JSON.parse(localStorage.fav || "{}");
+    FAVICONS = JSON.parse(localStorage.fav || "{}");
   } catch {
   }
   var favHost = (u) => {
@@ -7804,32 +7804,32 @@ const savedSun = () => {
       return "";
     }
   };
-  var favSor = /* @__PURE__ */ new Set();
-  function linkCiz() {
+  var askedIcons = /* @__PURE__ */ new Set();
+  function drawLinks() {
     $("#linkler").innerHTML = S.links.map((l, i) => {
-      const f = FAV[favHost(l.u)]?.v;
+      const f = FAVICONS[favHost(l.u)]?.v;
       return `<button class="rb" data-l="${i}" title="${esc(l.a)} — ${esc(l.u)}" aria-label="${esc(l.a)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ""}<span>${esc((l.a[0] || "?").toLocaleUpperCase(LOC))}</span></button>`;
     }).join("") + `<button class="rb" data-l="+" title="${L("Quick add")}" aria-label="${L("Quick add")}" aria-haspopup="menu">${SVG(ICONS.arti)}</button>`;
-    tasma($("#linkler"));
+    markOverflow($("#linkler"));
     for (const l of S.links) {
-      const h = favHost(l.u), o = FAV[h];
-      if (!h || favSor.has(h) || o && (o.v || Date.now() - o.t < 864e5)) continue;
-      favSor.add(h);
+      const h = favHost(l.u), o = FAVICONS[h];
+      if (!h || askedIcons.has(h) || o && (o.v || Date.now() - o.t < 864e5)) continue;
+      askedIcons.add(h);
       api("/api/favicon?u=" + encodeURIComponent(l.u)).then((r) => {
         const v = r.status === "ok" && typeof r.data === "string" && r.data.startsWith("data:image/") && r.data.length < 2e5 ? r.data : "";
-        if (r.status === OFFLINE) return favSor.delete(h);
-        FAV[h] = { v, t: Date.now() };
+        if (r.status === OFFLINE) return askedIcons.delete(h);
+        FAVICONS[h] = { v, t: Date.now() };
         try {
-          localStorage.fav = JSON.stringify(FAV);
+          localStorage.fav = JSON.stringify(FAVICONS);
         } catch {
         }
-        if (v) linkCiz();
+        if (v) drawLinks();
       });
     }
   }
-  var tasma = (l) => l.classList.toggle("tasar", l.scrollWidth > l.clientWidth + 1 && l.scrollLeft + l.clientWidth < l.scrollWidth - 2);
-  var tasmaRO = new ResizeObserver((l) => l.forEach((e) => tasma(e.target)));
-  async function linkDuzenle(i) {
+  var markOverflow = (l) => l.classList.toggle("tasar", l.scrollWidth > l.clientWidth + 1 && l.scrollLeft + l.clientWidth < l.scrollWidth - 2);
+  var overflowObserver = new ResizeObserver((l) => l.forEach((e) => markOverflow(e.target)));
+  async function editLink(i) {
     const l = S.links[i] || {}, v = await sor(
       l.a ? L("Edit link") : L("Add link"),
       [
@@ -7839,58 +7839,58 @@ const savedSun = () => {
       l.a ? L("Save") : L("Add")
     );
     if (!v || !v[0] || !v[1]) return;
-    const yeni = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : "https://" + v[1] };
-    if (l.a) S.links[i] = yeni;
-    else S.links.push(yeni);
-    linkCiz();
+    const changed = { a: v[0], u: /^https?:\/\//i.test(v[1]) ? v[1] : "https://" + v[1] };
+    if (l.a) S.links[i] = changed;
+    else S.links.push(changed);
+    drawLinks();
     save();
   }
-  var linkAc = (i) => api("/api/open", { url: S.links[i].u }).then((r) => {
+  var openLink = (i) => api("/api/open", { url: S.links[i].u }).then((r) => {
     if (r.status !== "ok") toast(String(r.status).slice(0, 120));
   });
   var linkMenu = (x, y, i) => showMenu(x, y, [
-    [L("Open"), () => linkAc(i)],
-    [L("Edit…"), () => linkDuzenle(i)],
+    [L("Open"), () => openLink(i)],
+    [L("Edit…"), () => editLink(i)],
     null,
     [
       L("Delete"),
       () => {
         const l = S.links.splice(i, 1)[0];
-        linkCiz();
+        drawLinks();
         save();
         toast(`"${l.a}" ${L("deleted")}`, L("Undo"), () => {
           S.links.splice(i, 0, l);
-          linkCiz();
+          drawLinks();
           save();
         });
       },
       "teh"
     ]
   ]);
-  var kay = null;
-  function yumusak(el, yatay, px) {
-    const p = yatay ? "scrollLeft" : "scrollTop", max = yatay ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+  var smooth = null;
+  function smoothScroll(el, horizontal, px) {
+    const p = horizontal ? "scrollLeft" : "scrollTop", max = horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
     if (K.dataset.anim === "off" || Math.abs(px) < 50) {
       el[p] += px;
       return;
     }
-    if (kay?.el !== el || kay.p !== p || !kay.raf) {
-      if (kay?.raf) cancelAnimationFrame(kay.raf);
-      kay = { el, p, h: el[p], raf: 0 };
+    if (smooth?.el !== el || smooth.p !== p || !smooth.raf) {
+      if (smooth?.raf) cancelAnimationFrame(smooth.raf);
+      smooth = { el, p, h: el[p], raf: 0 };
     }
-    kay.h = Math.max(0, Math.min(max, kay.h + px));
-    const k = kay, adim = () => {
+    smooth.h = Math.max(0, Math.min(max, smooth.h + px));
+    const k = smooth, step = () => {
       const d = k.h - el[p], o = el[p];
       if (Math.abs(d) < 1) return k.raf = 0;
       el[p] += Math.sign(d) * Math.max(1, Math.abs(d) * 0.22);
-      k.raf = el[p] === o ? 0 : requestAnimationFrame(adim);
+      k.raf = el[p] === o ? 0 : requestAnimationFrame(step);
     };
-    if (!k.raf) k.raf = requestAnimationFrame(adim);
+    if (!k.raf) k.raf = requestAnimationFrame(step);
   }
   function initLinks() {
     for (const s of ["#linkler", "#hKat"]) {
-      tasmaRO.observe($(s));
-      $(s).addEventListener("scroll", (e) => tasma(e.currentTarget));
+      overflowObserver.observe($(s));
+      $(s).addEventListener("scroll", (e) => markOverflow(e.currentTarget));
     }
     for (const s of ["#linkler", "#nsek", "#hKat"])
       $(s).addEventListener(
@@ -7898,7 +7898,7 @@ const savedSun = () => {
         (e) => {
           const el = e.currentTarget;
           if (el.scrollWidth > el.clientWidth && e.deltaY) {
-            yumusak(el, true, e.deltaY);
+            smoothScroll(el, true, e.deltaY);
             e.preventDefault();
           }
         },
@@ -7915,17 +7915,17 @@ const savedSun = () => {
         for (; el instanceof Element; el = el.parentElement)
           if (/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) break;
         if (!(el instanceof Element)) return;
-        if (!(kay?.el === el && kay.raf) && (px < 0 ? el.scrollTop <= 0 : el.scrollTop >= el.scrollHeight - el.clientHeight - 1))
+        if (!(smooth?.el === el && smooth.raf) && (px < 0 ? el.scrollTop <= 0 : el.scrollTop >= el.scrollHeight - el.clientHeight - 1))
           return;
         e.preventDefault();
-        yumusak(el, false, px);
+        smoothScroll(el, false, px);
       },
       { passive: false }
     );
     $("#linkler").onclick = (e) => {
       const l = e.target.dataset.l;
       if (l === void 0 || !S) return;
-      if (l !== "+") return linkAc(+l);
+      if (l !== "+") return openLink(+l);
       const k = e.target.closest("button").getBoundingClientRect();
       showMenu(k.left, k.bottom + 6, [
         L("Add"),
@@ -7951,30 +7951,30 @@ const savedSun = () => {
         [L("Add important date"), () => gBagli ? addSpecialDay() : toast(L("Connect Google Calendar first"))],
         [L("New note"), () => $('#nsek [data-n="+"]').click()],
         null,
-        [L("Add quick link…"), () => linkDuzenle(-1)]
+        [L("Add quick link…"), () => editLink(-1)]
       ]);
     };
   }
 
   // src/ui/ts/news.ts
-  var hGizli = (v) => (setting("kartGizle")?.haber || []).includes("k" + v);
-  var haberK = () => {
+  var categoryHidden = (v) => (setting("kartGizle")?.haber || []).includes("k" + v);
+  var newsCategory = () => {
     const v0 = LANG === "tr" ? "gundem" : LANG + "_top", k = setting("haberKat") ?? v0;
-    return HKAT[k] && !hGizli(k) ? k : Object.keys(HKAT).find((v) => !hGizli(v)) || v0;
+    return HKAT[k] && !categoryHidden(k) ? k : Object.keys(HKAT).find((v) => !categoryHidden(v)) || v0;
   };
-  var rssMi = (k) => k === "sondakika" || /^(en|es|pl)_/.test(k);
-  var hKaynak = (k) => k === "sondakika" ? hbKaynakSay ? hbKaynakSay + Ln(" sources", hbKaynakSay, " source") : L("Breaking news sources") : k.startsWith("en_") ? "BBC News" : k.startsWith("es_") ? "El País" : k.startsWith("pl_") ? "Polsat News" : "Bundle";
-  var haberV = {};
-  var haberT = {};
-  var haberHata = {};
-  var hbOkundu = [];
-  var hbKaynakSay = 0;
+  var isRss = (k) => k === "sondakika" || /^(en|es|pl)_/.test(k);
+  var newsSource = (k) => k === "sondakika" ? sourceCount ? sourceCount + Ln(" sources", sourceCount, " source") : L("Breaking news sources") : k.startsWith("en_") ? "BBC News" : k.startsWith("es_") ? "El País" : k.startsWith("pl_") ? "Polsat News" : "Bundle";
+  var newsByCategory = {};
+  var newsTime = {};
+  var newsError = {};
+  var readNews = [];
+  var sourceCount = 0;
   try {
-    haberT = JSON.parse(localStorage.hbT || "{}");
-    hbOkundu = JSON.parse(localStorage.hbOkundu || "[]");
+    newsTime = JSON.parse(localStorage.hbT || "{}");
+    readNews = JSON.parse(localStorage.hbOkundu || "[]");
   } catch {
   }
-  function hbZaman(t) {
+  function newsTimeText(t) {
     let v = Date.parse(t);
     if (isNaN(v))
       v = Date.parse(
@@ -7983,20 +7983,20 @@ const savedSun = () => {
     if (isNaN(v)) return 0;
     return v > Date.now() + 3e5 ? v - 108e5 : v;
   }
-  var trtAyir = (s, kay2 = "TRT Haber") => [...new DOMParser().parseFromString(s, "text/xml").querySelectorAll("item")].map((i) => {
+  var parseRss = (s, source = "TRT Haber") => [...new DOMParser().parseFromString(s, "text/xml").querySelectorAll("item")].map((i) => {
     const g = (n) => i.querySelector(n)?.textContent.trim() || "";
-    const z = hbZaman(g("pubDate"));
+    const z = newsTimeText(g("pubDate"));
     return {
       b: g("title"),
       l: g("link"),
-      k: kay2,
+      k: source,
       lg: "",
       g: g("imageUrl") || i.getElementsByTagName("media:thumbnail")[0]?.getAttribute("url") || "",
       t: z ? new Date(z).toISOString() : "",
       o: g("description").slice(0, 300)
     };
   });
-  var HB_BOS = /* @__PURE__ */ new Set([
+  var STOP_WORDS = /* @__PURE__ */ new Set([
     "için",
     "olarak",
     "sonra",
@@ -8013,69 +8013,69 @@ const savedSun = () => {
     "dedi",
     "geldi"
   ]);
-  var hbKelimeler = (b) => new Set(
-    trK(b).replace(/son dakika|flaş|haberi|açıklama/g, " ").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length >= 4 && !HB_BOS.has(w))
+  var newsWords = (b) => new Set(
+    trLower(b).replace(/son dakika|flaş|haberi|açıklama/g, " ").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length >= 4 && !STOP_WORDS.has(w))
   );
-  function hbBirlestir(l) {
-    const gruplar = [];
-    for (const x of [...l].sort((a, b) => (hbZaman(a.t) || 0) - (hbZaman(b.t) || 0))) {
-      const w = hbKelimeler(x.b), t = hbZaman(x.t);
-      const g = w.size >= 2 && gruplar.find((g2) => {
+  function mergeNews(l) {
+    const groups = [];
+    for (const x of [...l].sort((a, b) => (newsTimeText(a.t) || 0) - (newsTimeText(b.t) || 0))) {
+      const w = newsWords(x.b), t = newsTimeText(x.t);
+      const g = w.size >= 2 && groups.find((g2) => {
         if (Math.abs((g2.z || t) - t) > 108e5) return false;
         let o = 0;
         for (const k of w) if (g2.w.has(k)) o++;
         return o >= 2 && o >= Math.min(w.size, g2.w.size) / 2;
       });
       if (!g) {
-        gruplar.push({ x: { ...x, d: [] }, w, z: t });
+        groups.push({ x: { ...x, d: [] }, w, z: t });
         continue;
       }
       if (g.x.k !== x.k && !g.x.d.some((y) => y.k === x.k)) g.x.d.push({ k: x.k, l: x.l, t: x.t });
     }
-    return gruplar.map((g) => g.x);
+    return groups.map((g) => g.x);
   }
-  function hbGoster(x, gz) {
-    const l = [x, ...x.d || []].filter((y) => !gz.includes(y.k));
+  function showNewsItem(x, hidden) {
+    const l = [x, ...x.d || []].filter((y) => !hidden.includes(y.k));
     return l.length ? { ...x, k: l[0].k, l: l[0].l, d: l.slice(1) } : null;
   }
-  var hbGor = {};
-  var hbBek = {};
+  var seenNews = {};
+  var pendingSeen = {};
   try {
-    hbGor = JSON.parse(localStorage.hbGorulen || "{}") || {};
+    seenNews = JSON.parse(localStorage.hbGorulen || "{}") || {};
   } catch {
   }
-  var hbGorYaz = () => {
+  var saveSeenNews = () => {
     try {
-      localStorage.hbGorulen = JSON.stringify(hbGor);
+      localStorage.hbGorulen = JSON.stringify(seenNews);
     } catch {
     }
   };
-  function hbIsle(k) {
-    const b = hbBek[k];
+  function trackSeen(k) {
+    const b = pendingSeen[k];
     if (!b?.size) return;
-    hbGor[k] = [...b, ...(hbGor[k] || []).filter((u) => !b.has(u))].slice(0, 500);
-    hbBek[k] = /* @__PURE__ */ new Set();
-    hbGorYaz();
+    seenNews[k] = [...b, ...(seenNews[k] || []).filter((u) => !b.has(u))].slice(0, 500);
+    pendingSeen[k] = /* @__PURE__ */ new Set();
+    saveSeenNews();
   }
-  async function haber(zorla) {
+  async function loadNews(force) {
     if (!S || !kartAcik("haber")) return;
-    const k = haberK();
+    const k = newsCategory();
     for (const b of $("#hKat").children)
       b.setAttribute("aria-pressed", b.dataset.v === k);
-    if (!haberV[k])
+    if (!newsByCategory[k])
       try {
         const o = JSON.parse(localStorage["haber_" + k] || "null");
-        if (o) haberV[k] = o;
+        if (o) newsByCategory[k] = o;
       } catch {
       }
-    if (haberV[k]) haberCiz();
+    if (newsByCategory[k]) drawNews();
     else setHtml("#haberler", L('<p class="m yuk">Loading news…</p>'));
-    if (!zorla && Date.now() - (haberT[k] || 0) < (k === "sondakika" ? 18e4 : 9e5)) return;
+    if (!force && Date.now() - (newsTime[k] || 0) < (k === "sondakika" ? 18e4 : 9e5)) return;
     $("#hYenile").classList.add("don");
     const r = await api("/api/news", { category: k });
     $("#hYenile").classList.remove("don");
-    if (k !== haberK()) return;
-    const l = r.status !== "ok" ? null : k === "sondakika" ? Array.isArray(r.data) && (hbKaynakSay = r.data.length, hbBirlestir(r.data.flatMap((f) => typeof f?.x === "string" ? trtAyir(f.x, String(f.k || "")) : []))) : rssMi(k) ? typeof r.data === "string" && trtAyir(r.data, hKaynak(k)) : (
+    if (k !== newsCategory()) return;
+    const l = r.status !== "ok" ? null : k === "sondakika" ? Array.isArray(r.data) && (sourceCount = r.data.length, mergeNews(r.data.flatMap((f) => typeof f?.x === "string" ? parseRss(f.x, String(f.k || "")) : []))) : isRss(k) ? typeof r.data === "string" && parseRss(r.data, newsSource(k)) : (
       // why any: raw feed entries from the server (title, link, channelName, ... vary by source)
       Array.isArray(r.data) && r.data.map((x) => ({
         b: String(x.title || ""),
@@ -8086,48 +8086,48 @@ const savedSun = () => {
         t: /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(x.pubDate) ? x.pubDate + "Z" : x.pubDate || ""
       }))
     );
-    haberHata[k] = !l?.length;
+    newsError[k] = !l?.length;
     if (l?.length) {
-      const zt = (x) => Date.parse(x.t) || 0;
-      l.sort((a, b) => zt(b) - zt(a));
-      hbIsle(k);
-      haberT[k] = Date.now();
-      haberV[k] = l.slice(0, 30);
+      const timeOf = (x) => Date.parse(x.t) || 0;
+      l.sort((a, b) => timeOf(b) - timeOf(a));
+      trackSeen(k);
+      newsTime[k] = Date.now();
+      newsByCategory[k] = l.slice(0, 30);
       try {
-        localStorage["haber_" + k] = JSON.stringify(haberV[k]);
-        localStorage.hbT = JSON.stringify(haberT);
+        localStorage["haber_" + k] = JSON.stringify(newsByCategory[k]);
+        localStorage.hbT = JSON.stringify(newsTime);
       } catch {
       }
-    } else if (!haberV[k])
+    } else if (!newsByCategory[k])
       return setHtml(
         "#haberler",
-        r.status === OFFLINE ? offlineHtml() : `${L('<p class="m">Could not load the news. ')}${hKaynak(k)}${L(" feed may have changed.</p>")}${retryButton()}`
+        r.status === OFFLINE ? offlineHtml() : `${L('<p class="m">Could not load the news. ')}${newsSource(k)}${L(" feed may have changed.</p>")}${retryButton()}`
       );
-    haberCiz();
+    drawNews();
   }
-  var trK = (s) => String(s).toLocaleLowerCase(LOC);
-  var hbKelime = () => trK(setting("haberKelime") || "").split(",").map((x) => x.trim()).filter(Boolean);
-  function haberCiz() {
-    const k = haberK(), l = haberV[k], gz = setting("haberGizli") || [], kl = hbKelime();
-    $("#hbAlt").textContent = hKaynak(k) + (haberT[k] ? " · " + Lf("updated {0}", timeAgo(haberT[k])) : "") + (haberHata[k] && haberV[k] ? L(" · could not refresh") : "");
+  var trLower = (s) => String(s).toLocaleLowerCase(LOC);
+  var mutedWords = () => trLower(setting("haberKelime") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  function drawNews() {
+    const k = newsCategory(), l = newsByCategory[k], hidden = setting("haberGizli") || [], words = mutedWords();
+    $("#hbAlt").textContent = newsSource(k) + (newsTime[k] ? " · " + Lf("updated {0}", timeAgo(newsTime[k])) : "") + (newsError[k] && newsByCategory[k] ? L(" · could not refresh") : "");
     if (!l) return;
-    if (!hbGor[k]) {
-      hbGor[k] = l.map((x) => x.l).slice(0, 500);
-      hbGorYaz();
+    if (!seenNews[k]) {
+      seenNews[k] = l.map((x) => x.l).slice(0, 500);
+      saveSeenNews();
     }
-    const gor = new Set(hbGor[k]);
-    if (!gizliMi()) hbBek[k] = new Set(l.map((x) => x.l));
+    const seen = new Set(seenNews[k]);
+    if (!gizliMi()) pendingSeen[k] = new Set(l.map((x) => x.l));
     setHtml(
       "#haberler",
       l.map((y, i) => {
-        const x = hbGoster(y, gz);
+        const x = showNewsItem(y, hidden);
         if (!x) return "";
-        if (kl.length) {
-          const m = trK(x.b + " " + (x.o || ""));
-          if (kl.some((w) => m.includes(w))) return "";
+        if (words.length) {
+          const m = trLower(x.b + " " + (x.o || ""));
+          if (words.some((w) => m.includes(w))) return "";
         }
         const t = x.t ? new Date(x.t).getTime() : 0;
-        return `<button class="hb${hbOkundu.includes(x.l) ? " okundu" : ""}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(", "))}">` + (x.lg ? `<img class="hbLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : "") + `<span><b>${gor.has(y.l) ? "" : `<i class="hbNokta" role="img" aria-label="${L("new")}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? " +" + x.d.length + (x.d.length > 1 ? Ln(" sources", x.d.length, " source") : L(" source")) : ""}${t ? " · " + timeAgo(t) : ""}</small></span>` + (x.g ? `<img class="hbGorsel" src="${esc(x.g)}" alt="" loading="lazy">` : "") + "</button>";
+        return `<button class="hb${readNews.includes(x.l) ? " okundu" : ""}" data-h="${i}" title="${esc(x.b)} — ${esc([x.k, ...x.d.map((d) => d.k)].join(", "))}">` + (x.lg ? `<img class="hbLogo" src="${esc(x.lg)}" alt="" loading="lazy">` : "") + `<span><b>${seen.has(y.l) ? "" : `<i class="hbNokta" role="img" aria-label="${L("new")}"></i>`}${esc(x.b)}</b><small>${esc(x.k)}${x.d.length ? " +" + x.d.length + (x.d.length > 1 ? Ln(" sources", x.d.length, " source") : L(" source")) : ""}${t ? " · " + timeAgo(t) : ""}</small></span>` + (x.g ? `<img class="hbGorsel" src="${esc(x.g)}" alt="" loading="lazy">` : "") + "</button>";
       }).join("") || (l.length ? `<p class="m">${l.length}${L(" stories are all hidden by your sources or words.")}</p>` : L('<p class="m">No news in this category.</p>'))
     );
     markNewRows(
@@ -8138,8 +8138,8 @@ const savedSun = () => {
       ])
     );
   }
-  var hbKayitli = (x) => (S.haberKayit || []).some((y) => y.l === x.l);
-  function haberMenu(x, y, h) {
+  var isSaved = (x) => (S.haberKayit || []).some((y) => y.l === x.l);
+  function newsMenu(x, y, h) {
     const ok = /^https?:\/\//i.test(h.l);
     if (!ok && !h.k && !S.haberKayit?.length) return;
     showMenu(
@@ -8147,11 +8147,11 @@ const savedSun = () => {
       y,
       [
         ok ? [
-          hbKayitli(h) ? L("Remove from saved") : L("Save for later"),
+          isSaved(h) ? L("Remove from saved") : L("Save for later"),
           () => {
-            S.haberKayit = hbKayitli(h) ? S.haberKayit.filter((y2) => y2.l !== h.l) : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...S.haberKayit || []].slice(0, 50);
+            S.haberKayit = isSaved(h) ? S.haberKayit.filter((y2) => y2.l !== h.l) : [{ b: h.b.slice(0, 300), l: h.l, k: h.k, t: Date.now() }, ...S.haberKayit || []].slice(0, 50);
             save();
-            toast(hbKayitli(h) ? L("Saved for later@done") : L("Removed from saved"));
+            toast(isSaved(h) ? L("Saved for later@done") : L("Removed from saved"));
           }
         ] : 0,
         ok ? [
@@ -8161,21 +8161,21 @@ const savedSun = () => {
             () => toast(L("Could not copy"))
           )
         ] : 0,
-        ...kaynakOgeleri(h),
+        ...sourceItems(h),
         h.k ? null : 0,
-        h.k ? [h.k + L(" – hide its news"), () => hbKaynakGizle(h.k)] : 0,
+        h.k ? [h.k + L(" – hide its news"), () => hideSource(h.k)] : 0,
         S.haberKayit?.length ? null : 0,
-        S.haberKayit?.length ? [L("Saved for later") + ` (${S.haberKayit.length})…`, hbKayitPencere] : 0,
+        S.haberKayit?.length ? [L("Saved for later") + ` (${S.haberKayit.length})…`, savedNewsWindow] : 0,
         null,
         kartAltMenu("haber")
       ].filter((o) => o !== 0)
     );
   }
-  function kaynakOgeleri(h) {
+  function sourceItems(h) {
     const k = (h.d || []).filter((d) => /^https?:\/\//i.test(d.l)), ack = (d) => () => api("/api/open", { url: d.l });
     return k.length > 2 ? [null, [L("Open at source"), k.map((d) => [d.k, ack(d)])]] : grup(L("Open at source"), ...k.map((d) => [L("Open at ") + d.k, ack(d)]));
   }
-  function hbKayitPencere() {
+  function savedNewsWindow() {
     const l = S.haberKayit || [];
     const d = pencere(
       `<div class="ic"><div class="dh"><h1>${L("Saved for later")}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div>` + (l.map(
@@ -8192,67 +8192,67 @@ const savedSun = () => {
       if (s !== void 0) {
         S.haberKayit = l.filter((_, i) => i !== +s);
         save();
-        hbKayitPencere();
+        savedNewsWindow();
       }
     };
   }
-  function hbTumOkundu() {
-    const l = (haberV[haberK()] || []).map((x) => x.l).filter((u) => u && !hbOkundu.includes(u));
-    hbOkundu = [...l, ...hbOkundu].slice(0, 300);
+  function markAllRead() {
+    const l = (newsByCategory[newsCategory()] || []).map((x) => x.l).filter((u) => u && !readNews.includes(u));
+    readNews = [...l, ...readNews].slice(0, 300);
     try {
-      localStorage.hbOkundu = JSON.stringify(hbOkundu);
+      localStorage.hbOkundu = JSON.stringify(readNews);
     } catch {
     }
-    haberCiz();
+    drawNews();
   }
-  function hbKaynakGizle(k) {
-    const gz = setting("haberGizli") || [], l = haberV[haberK()] || [];
+  function hideSource(k) {
+    const hidden = setting("haberGizli") || [], l = newsByCategory[newsCategory()] || [];
     rowsOut(
       [...$("#haberler").querySelectorAll("[data-h]")].filter((b) => {
         const y = l[+b.dataset.h];
-        return y && hbGoster(y, gz)?.k === k;
+        return y && showNewsItem(y, hidden)?.k === k;
       }),
-      () => hbKaynakGizle2(k)
+      () => confirmHideSource(k)
     );
   }
-  function hbKaynakGizle2(k) {
+  function confirmHideSource(k) {
     S.ayar.haberGizli = [.../* @__PURE__ */ new Set([...setting("haberGizli") || [], k])];
     save();
-    haberCiz();
+    drawNews();
     toast(k + L(" news hidden"), L("Undo"), () => {
       S.ayar.haberGizli = (setting("haberGizli") || []).filter((x) => x !== k);
       save();
-      haberCiz();
+      drawNews();
     });
   }
-  var hbSatir = (b) => {
-    const y = b && haberV[haberK()]?.[+b.dataset.h];
-    return y && hbGoster(y, setting("haberGizli") || []);
+  var newsOfRow = (b) => {
+    const y = b && newsByCategory[newsCategory()]?.[+b.dataset.h];
+    return y && showNewsItem(y, setting("haberGizli") || []);
   };
   function initNews() {
-    $("#hKat").innerHTML = Object.entries(HKAT).map(([v, ad]) => `<button data-v="${v}">${ad}</button>`).join("");
-    tasma($("#hKat"));
+    $("#hKat").innerHTML = Object.entries(HKAT).map(([v, name]) => `<button data-v="${v}">${name}</button>`).join("");
+    markOverflow($("#hKat"));
     $("#hYenile").onclick = () => {
       $("#haberler").scrollTop = 0;
-      haber(true);
+      loadNews(true);
     };
     $("#hKat").onclick = (e) => {
       const v = e.target.dataset.v;
-      if (!v || !S || v === haberK()) return;
+      if (!v || !S || v === newsCategory()) return;
       S.ayar.haberKat = v;
       save();
       $("#haberler").scrollTop = 0;
-      haber();
+      loadNews();
       playTransition("#haberler");
     };
     $("#haberler").onclick = (e) => {
-      const b = e.target.closest("[data-h]"), x = hbSatir(b);
+      const b = e.target.closest("[data-h]"), x = newsOfRow(b);
       if (!x || !/^https?:\/\//i.test(x.l)) return;
       api("/api/open", { url: x.l });
-      if (!hbOkundu.includes(x.l)) {
-        hbOkundu = [x.l, ...hbOkundu].slice(0, 300);
+      if (!readNews.includes(x.l)) {
+        readNews = [x.l, ...readNews].slice(0, 300);
         try {
-          localStorage.hbOkundu = JSON.stringify(hbOkundu);
+          localStorage.hbOkundu = JSON.stringify(readNews);
         } catch {
         }
         b.classList.add("okundu");
@@ -8261,84 +8261,88 @@ const savedSun = () => {
   }
 
   // src/ui/ts/system.ts
-  var cpuGecmis = [];
-  var cpuSonT = 0;
-  async function sistem() {
+  var cpuHistory = [];
+  var cpuLastTime = 0;
+  async function drawSystem() {
     if (!S || !kartAcik("sistem") || gizliMi()) return;
     const r = await api("/api/system"), v = r.status === "ok" && r.data;
     if (!v) return setHtml("#sistem", L('<p class="m">Could not read system info.</p>'));
-    if (Date.now() - cpuSonT > 1e4) cpuGecmis = [];
-    cpuSonT = Date.now();
-    if (typeof v.cpu === "number") cpuGecmis = [...cpuGecmis, v.cpu].slice(-20);
+    if (Date.now() - cpuLastTime > 1e4) cpuHistory = [];
+    cpuLastTime = Date.now();
+    if (typeof v.cpu === "number") cpuHistory = [...cpuHistory, v.cpu].slice(-20);
     const gb = (b) => (b / 2 ** 30).toLocaleString(LOC, { maximumFractionDigits: b < 1e10 ? 1 : 0 });
-    const cubuk = (ad, yz, yazi, ek = "") => `<div class="sisS"><span>${ad}${ek}</span><small>${yazi}</small></div><div class="cizgi${yz >= 90 ? " dolu" : ""}"><i style="width:${Math.min(100, Math.max(0, yz))}%"></i></div>`;
-    const egri = cpuGecmis.length > 1 ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuGecmis.map((c, i) => `${(i + 20 - cpuGecmis.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(" ")}"/></svg>` : "";
-    const pil = v.battery, kalan = pil?.remaining > 0 ? " · " + durationText(pil.remaining * 1e3) + L(" left") : "";
+    const bar = (name, percent, text, extra = "") => `<div class="sisS"><span>${name}${extra}</span><small>${text}</small></div><div class="cizgi${percent >= 90 ? " dolu" : ""}"><i style="width:${Math.min(100, Math.max(0, percent))}%"></i></div>`;
+    const curve = cpuHistory.length > 1 ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuHistory.map((c, i) => `${(i + 20 - cpuHistory.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(" ")}"/></svg>` : "";
+    const battery = v.battery, remaining = battery?.remaining > 0 ? " · " + durationText(battery.remaining * 1e3) + L(" left") : "";
     setHtml(
       "#sistem",
-      (typeof v.cpu === "number" ? cubuk(L("CPU"), v.cpu, pct(Math.round(v.cpu)), egri) : cubuk(L("CPU"), 0, L("measuring…"))) + (v.memory ? cubuk(
+      (typeof v.cpu === "number" ? bar(L("CPU"), v.cpu, pct(Math.round(v.cpu)), curve) : bar(L("CPU"), 0, L("measuring…"))) + (v.memory ? bar(
         L("Memory"),
         100 * (1 - v.memory.free / v.memory.total),
         `${gb(v.memory.total - v.memory.free)} / ${gb(v.memory.total)} GB`
       ) : "") + (Array.isArray(v.disks) ? v.disks : v.disk ? [{ name: "", ...v.disk }] : []).map(
-        (d) => cubuk(
+        (d) => bar(
           "Disk" + (d.name ? " " + esc(d.name) : ""),
           100 * (1 - d.free / d.total),
           `${gb(d.free)}${L(" GB free / ")}${gb(d.total)} GB`
         )
-      ).join("") + (pil ? cubuk(L("Battery"), pil.percent, pct(pil.percent) + (pil.charging ? L(" · charging") : kalan)) : "") + (v.uptime > 0 ? `<small class="sisAcik">${L("Up for ")}${v.uptime < 86400 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 86400) + L(" d ") + Math.floor(v.uptime % 86400 / 3600) + L(" h")}</small>` : "")
+      ).join("") + (battery ? bar(L("Battery"), battery.percent, pct(battery.percent) + (battery.charging ? L(" · charging") : remaining)) : "") + (v.uptime > 0 ? `<small class="sisAcik">${L("Up for ")}${v.uptime < 86400 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 86400) + L(" d ") + Math.floor(v.uptime % 86400 / 3600) + L(" h")}</small>` : "")
     );
   }
 
   // src/ui/ts/clipboard.ts
-  var panoL = [];
-  var panoDurdu = false;
-  var panoSurum = 0;
-  var panoCizT = 0;
+  var clipList = [];
+  var clipPaused = false;
+  var clipVersion = 0;
+  var clipDrawnAt = 0;
   try {
-    panoDurdu = localStorage.panoDur === "1";
+    clipPaused = localStorage.panoDur === "1";
   } catch {
   }
-  async function panoAyar(temizle) {
-    const acik = !!S && kartAcik("pano");
-    const r = await api("/api/clipboard", { on: acik && !panoDurdu, ...!acik || temizle ? { clear: true } : {} });
-    $("#panoDur").textContent = panoDurdu ? L("Resume") : L("Pause");
-    $("#panoDur").title = panoDurdu ? L("Collect copied text again") : L("Stop collecting copied text");
-    panoCiz(r);
+  async function applyClipboard(clear) {
+    const open = !!S && kartAcik("pano");
+    const r = await api("/api/clipboard", { on: open && !clipPaused, ...!open || clear ? { clear: true } : {} });
+    $("#panoDur").textContent = clipPaused ? L("Resume") : L("Pause");
+    $("#panoDur").title = clipPaused ? L("Collect copied text again") : L("Stop collecting copied text");
+    drawClipboard(r);
   }
-  async function pano() {
-    if (S && kartAcik("pano") && !gizliMi()) panoCiz(await api("/api/clipboard", { version: panoSurum }));
+  async function pollClipboard() {
+    if (S && kartAcik("pano") && !gizliMi()) drawClipboard(await api("/api/clipboard", { version: clipVersion }));
   }
-  function panoCiz(r) {
-    if (r.status !== "ok" || !Array.isArray(r.data?.list) && r.data?.version !== panoSurum)
+  function drawClipboard(r) {
+    if (r.status !== "ok" || !Array.isArray(r.data?.list) && r.data?.version !== clipVersion)
       return setHtml("#pano", L('<p class="m">Could not read the clipboard.</p>'));
     if (Array.isArray(r.data.list)) {
-      panoL = r.data.list.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
-      panoSurum = r.data.version || 0;
-    } else if (Date.now() - panoCizT < 6e4) return;
-    panoCizT = Date.now();
+      clipList = r.data.list.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
+      clipVersion = r.data.version || 0;
+    } else if (Date.now() - clipDrawnAt < 6e4) return;
+    clipDrawnAt = Date.now();
     setHtml(
       "#pano",
-      panoL.map(
+      clipList.map(
         ({ m, t, s }, i) => `<button class="pn${s ? " sabit" : ""}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? "📌 " : ""}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ""}</button>`
-      ).join("") || `<p class="m">${panoDurdu ? L("Paused: your copies are not being collected.") : L("Text you copy appears here. Cleared when RYOCS closes; what you pin stays.")}</p>`
+      ).join("") || `<p class="m">${clipPaused ? L("Paused: your copies are not being collected.") : L("Text you copy appears here. Cleared when RYOCS closes; what you pin stays.")}</p>`
     );
     markNewRows(
       "pano",
       [...$("#pano").querySelectorAll("[data-p]")].map((b) => [
         b,
-        panoL[+b.dataset.p]?.m
+        clipList[+b.dataset.p]?.m
       ])
     );
   }
-  var panoIs = async (b) => {
-    panoCiz(await api("/api/clipboard", b));
+  var clipboardAction = async (b) => {
+    drawClipboard(await api("/api/clipboard", b));
   };
-  function panoMenu(x, y, m) {
-    const o = panoL.find((x2) => x2.m === m);
+  function clipboardMenu(x, y, m) {
+    const o = clipList.find((x2) => x2.m === m);
     showMenu(x, y, [
-      o ? [o.s ? L("Unpin") : L("Pin"), () => panoIs({ pin: { m, on: !o.s } })] : 0,
-      o ? [L("Delete"), () => rowsOut([$(`#pano [data-p="${panoL.indexOf(o)}"]`)], () => panoIs({ delete: m })), "teh"] : 0,
+      o ? [o.s ? L("Unpin") : L("Pin"), () => clipboardAction({ pin: { m, on: !o.s } })] : 0,
+      o ? [
+        L("Delete"),
+        () => rowsOut([$(`#pano [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
+        "teh"
+      ] : 0,
       null,
       L("Send to"),
       [
@@ -8367,7 +8371,7 @@ const savedSun = () => {
   }
   function initClipboard() {
     $("#pano").onclick = (e) => {
-      const b = e.target.closest("[data-p]"), m = b && panoL[+b.dataset.p]?.m;
+      const b = e.target.closest("[data-p]"), m = b && clipList[+b.dataset.p]?.m;
       if (m)
         navigator.clipboard.writeText(m).then(
           () => toast(L("Copied to clipboard")),
@@ -8375,14 +8379,14 @@ const savedSun = () => {
         );
     };
     $("#panoDur").onclick = () => {
-      panoDurdu = !panoDurdu;
+      clipPaused = !clipPaused;
       try {
-        localStorage.panoDur = panoDurdu ? "1" : "";
+        localStorage.panoDur = clipPaused ? "1" : "";
       } catch {
       }
-      panoAyar();
+      applyClipboard();
     };
-    $("#panoSil").onclick = () => panoAyar(true);
+    $("#panoSil").onclick = () => applyClipboard(true);
   }
 
   // src/ui/ts/stored.ts
@@ -8447,7 +8451,7 @@ const savedSun = () => {
   );
 
   // src/ui/ts/setup.ts
-  var KUR = {
+  var SERVICES = {
     google: {
       ad: L("Google Calendar"),
       gizli: true,
@@ -8528,99 +8532,99 @@ const savedSun = () => {
       )
     }
   };
-  var idGecerli = (p, v) => p === "google" ? /^[\x21-\x7e]{1,200}\.apps\.googleusercontent\.com$/.test(v) : p === "microsoft" ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) : /^[0-9a-f]{32}$/i.test(v);
-  var idHata = (p) => p === "google" ? L("A Google client ID ends with “.apps.googleusercontent.com”.") : p === "microsoft" ? L("An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….") : L("A Spotify Client ID is a 32-character code (0-9, a-f).");
-  async function kurulum(p) {
-    const k = KUR[p], c = await api("/api/config"), id = c.data?.[p + "_id"] || "", kurulu = !!id;
+  var validId = (p, v) => p === "google" ? /^[\x21-\x7e]{1,200}\.apps\.googleusercontent\.com$/.test(v) : p === "microsoft" ? /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) : /^[0-9a-f]{32}$/i.test(v);
+  var idError = (p) => p === "google" ? L("A Google client ID ends with “.apps.googleusercontent.com”.") : p === "microsoft" ? L("An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….") : L("A Spotify Client ID is a 32-character code (0-9, a-f).");
+  async function setupService(p) {
+    const k = SERVICES[p], c = await api("/api/config"), id = c.data?.[p + "_id"] || "", installed = !!id;
     const d = pencere(
-      `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ""}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ""}</li>`).join("")}</ol>
+      `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, copyText]) => `<li><span>${m}${copyText ? `<code>${copyText}</code>` : ""}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : copyText ? `<button type="button" class="btn k" data-kopya="${copyText}${L('">Copy</button>')}` : ""}</li>`).join("")}</ol>
     ${k.gizli ? L('<button type="button" class="btn k" id="kJson">Choose the downloaded JSON file…</button><input type="file" id="kDosya" accept=".json,application/json" hidden>') : ""}${L('\n    <label>Client ID<input class="in" name="id" value="')}${esc(id)}" placeholder="${k.ipucu}" required autocomplete="off" spellcheck="false"></label>
-    ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${kurulu ? L("leave empty to keep the current one") : "GOCSPX-…"}"${kurulu ? "" : " required"}></label>` : ""}
+    ${k.gizli ? `${L('<label>Client secret<input class="in" name="sec" type="password" autocomplete="off" spellcheck="false" placeholder="')}${installed ? L("leave empty to keep the current one") : "GOCSPX-…"}"${installed ? "" : " required"}></label>` : ""}
     <p class="m kucuk">${k.not}${L('</p><p class="hata" role="alert"></p>\n    <div class="db"><button class="btn" type="button" data-kapat>Cancel</button><button class="btn ana">Save and connect</button></div></form>')}`,
       true
     );
-    const f = d.firstChild, hata = (m) => f.querySelector(".hata").textContent = m || "", alan = (n) => f.querySelector(`[name=${n}]`);
-    alan("id").focus();
+    const f = d.firstChild, showError = (m) => f.querySelector(".hata").textContent = m || "", field = (n) => f.querySelector(`[name=${n}]`);
+    field("id").focus();
     f.onclick = (e) => {
       const b = e.target;
       if (b.dataset.ac) api("/api/open", { url: b.dataset.ac });
       if (b.dataset.kopya) {
-        const tamam = () => {
+        const checkForm = () => {
           b.textContent = L("Copied ✓");
           setTimeout(() => b.textContent = L("Copy"), 1500);
         };
-        navigator.clipboard.writeText(b.dataset.kopya).then(tamam, () => {
+        navigator.clipboard.writeText(b.dataset.kopya).then(checkForm, () => {
           const s = getSelection();
           s.selectAllChildren(b.previousElementSibling.querySelector("code"));
-          if (document.execCommand("copy")) tamam();
-          else hata(L("Could not copy; select the address and press Ctrl+C."));
+          if (document.execCommand("copy")) checkForm();
+          else showError(L("Could not copy; select the address and press Ctrl+C."));
           s.removeAllRanges();
         });
       }
       if (b.id === "kJson") f.querySelector("#kDosya").click();
     };
     f.querySelector("#kDosya")?.addEventListener("change", async (e) => {
-      const fl = e.target.files[0];
+      const file = e.target.files[0];
       e.target.value = "";
-      if (!fl) return;
+      if (!file) return;
       try {
-        const j = JSON.parse(await fl.text()), o = j.installed || j.web || {};
+        const j = JSON.parse(await file.text()), o = j.installed || j.web || {};
         if (!o.client_id) throw 0;
-        alan("id").value = o.client_id;
-        alan("sec").value = o.client_secret || "";
-        hata("");
-        if (j.web) hata(L("This is a “Web application” client; you need to create a “Desktop app” client."));
+        field("id").value = o.client_id;
+        field("sec").value = o.client_secret || "";
+        showError("");
+        if (j.web) showError(L("This is a “Web application” client; you need to create a “Desktop app” client."));
       } catch {
-        hata(L("No Google client ID found in this file."));
+        showError(L("No Google client ID found in this file."));
       }
     });
     f.oninput = (e) => {
       if (e.target.name === "id") {
         const v = e.target.value.trim();
-        hata(v && !idGecerli(p, v) ? idHata(p) : "");
+        showError(v && !validId(p, v) ? idError(p) : "");
       }
     };
     f.onsubmit = async (e) => {
       e.preventDefault();
-      const id2 = alan("id").value.trim();
-      if (!idGecerli(p, id2)) {
-        alan("id").focus();
-        return hata(idHata(p));
+      const id2 = field("id").value.trim();
+      if (!validId(p, id2)) {
+        field("id").focus();
+        return showError(idError(p));
       }
       const b = f.querySelector(".ana");
       b.disabled = true;
       b.textContent = L("Saving…");
-      const bas = Math.floor(Date.now() / 1e3) - 2;
-      const r = await api("/api/creds/" + p, { client_id: id2, client_secret: alan("sec")?.value.trim() || "" });
+      const start = Math.floor(Date.now() / 1e3) - 2;
+      const r = await api("/api/creds/" + p, { client_id: id2, client_secret: field("sec")?.value.trim() || "" });
       if (r.status !== "ok") {
         b.disabled = false;
         b.textContent = L("Save and connect");
-        return hata(String(r.status).slice(0, 200));
+        return showError(String(r.status).slice(0, 200));
       }
-      if (p === "microsoft") return postaBekle("microsoft", bas);
-      bekle(p);
+      if (p === "microsoft") return waitMailAccount("microsoft", start);
+      waitConnect(p);
     };
   }
-  async function postaEkle(tur = "gmail") {
+  async function addMailAccount(kind = "gmail") {
     const c0 = await api("/api/config");
-    if (tur === "gmail") {
-      if (c0.data?.google === "no_credentials") return kurulum("google");
+    if (kind === "gmail") {
+      if (c0.data?.google === "no_credentials") return setupService("google");
       if (c0.data?.google !== "ok") return toast(L("Connect your main Google account first"));
-    } else if (c0.data?.microsoft !== "ok") return kurulum("microsoft");
-    const bas = Math.floor(Date.now() / 1e3) - 2;
-    const r = await api("/api/connect/" + tur, {});
+    } else if (c0.data?.microsoft !== "ok") return setupService("microsoft");
+    const start = Math.floor(Date.now() / 1e3) - 2;
+    const r = await api("/api/connect/" + kind, {});
     if (r.status !== "ok") return toast(String(r.status).slice(0, 120));
-    postaBekle(tur, bas);
+    waitMailAccount(kind, start);
   }
-  function postaBekle(tur, bas) {
-    const ms = tur === "microsoft";
+  function waitMailAccount(kind, start) {
+    const ms = kind === "microsoft";
     const d = pencere(
       `<div class="ic"><div class="dh"><h1>${ms ? "Outlook" : "Gmail"}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}</button></div><div class="durum" aria-live="polite"><span class="cark"></span><p>${L("Choose the account to add in your browser and allow access.")}<br><small class="m">${ms ? L("If Microsoft says the app is unverified, you can accept: you registered it yourself.") : L("The account must be a test user in Google Cloud.")}</small></p></div><div class="db"><button class="btn" id="kTekrar">${L("Open the browser again")}</button><button class="btn" data-kapat>${L("Close")}</button></div></div>`
     );
-    d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + tur, {});
+    d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + kind, {});
     d.yokla = setInterval(async () => {
       const c = await api("/api/config"), y = (c.data?.mail_accounts || []).find(
-        (h) => h.status === "ok" && (h.type || "gmail") === tur && (+h.added || 0) >= bas
+        (h) => h.status === "ok" && (h.type || "gmail") === kind && (+h.added || 0) >= start
       );
       if (!d.open || !y) return;
       clearInterval(d.yokla);
@@ -8631,14 +8635,14 @@ const savedSun = () => {
       setTimeout(() => kapat(d), animMs(1400) + 300);
     }, 1500);
   }
-  async function bagla(p) {
+  async function connectService(p) {
     const r = await api("/api/connect/" + p, {});
-    if (r.status === "no_credentials") return kurulum(p);
+    if (r.status === "no_credentials") return setupService(p);
     if (r.status !== "ok") return toast(String(r.status).slice(0, 120));
-    bekle(p);
+    waitConnect(p);
   }
-  function bekle(p) {
-    const k = KUR[p], d = pencere(
+  function waitConnect(p) {
+    const k = SERVICES[p], d = pencere(
       `<div class="ic"><div class="dh"><h1>${k.ad}</h1><button class="rb" data-kapat aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.kapat)}${L('</button></div>\n    <div class="durum" aria-live="polite"><span class="cark"></span><p>Choose your account and allow access on the page that opened in your browser.<br><small class="m">This window updates by itself once connected.</small></p></div>\n    <div class="db"><button class="btn" id="kTekrar">Open the browser again</button><button class="btn" data-kapat>Close</button></div></div>')}`
     );
     d.querySelector("#kTekrar").onclick = () => api("/api/connect/" + p, {});
@@ -8654,25 +8658,25 @@ const savedSun = () => {
       setTimeout(() => kapat(d), animMs(1400) + 300);
     }, 1500);
   }
-  async function veriDegistir(yol, govde) {
+  async function replaceData(path, body) {
     await saveNow();
     clearTimeout(saveTimeout);
-    const eski = S;
+    const old = S;
     setS(null);
-    const r = await api(yol, govde);
+    const r = await api(path, body);
     if (r.status !== "ok") {
-      setS(eski);
+      setS(old);
       return toast(String(r.status).slice(0, 120));
     }
     location.reload();
   }
   function initSetup() {
-    $("#b_posta").onclick = () => postaEkle("gmail");
-    $("#b_outlook").onclick = () => postaEkle("microsoft");
-    $("#k_microsoft").onclick = () => kurulum("microsoft");
+    $("#b_posta").onclick = () => addMailAccount("gmail");
+    $("#b_outlook").onclick = () => addMailAccount("microsoft");
+    $("#k_microsoft").onclick = () => setupService("microsoft");
     $("#aPosta").onclick = async (e) => {
       const pb = e.target.closest("[data-pb]");
-      if (pb) return postaEkle(pb.dataset.pb);
+      if (pb) return addMailAccount(pb.dataset.pb);
       const pr = e.target.closest("[data-pr]");
       if (pr) return mailRenkSec(pr.dataset.pr);
       const s = e.target.closest("[data-ps]")?.dataset.ps;
@@ -8711,16 +8715,16 @@ const savedSun = () => {
       toast(r.status === "ok" ? L("Saved to the Downloads folder (not encrypted)") : String(r.status).slice(0, 120));
     };
     $("#aGeri").onclick = async () => {
-      const ad = $("#aYedekSec").value;
-      if (!ad) return;
+      const name = $("#aYedekSec").value;
+      if (!name) return;
       if (await sor(
         L("Restore this backup?"),
         [],
         L("Restore"),
-        `"${yedekAd(ad)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
+        `"${yedekAd(name)}${L('" will be loaded. The current data is kept as "State before restore", so you can go back to it.')}`,
         true
       ))
-        veriDegistir("/api/backups/restore", { name: ad });
+        replaceData("/api/backups/restore", { name });
     };
     $("#aIc").onclick = () => $("#aDosya").click();
     $("#aDosya").onchange = async (e) => {
@@ -8741,12 +8745,12 @@ const savedSun = () => {
         `"${f.name}${L('" will replace the current data. The current data is kept as "State before restore".')}`,
         true
       ))
-        veriDegistir("/api/import", { data: v });
+        replaceData("/api/import", { data: v });
     };
   }
 
   // src/ui/ts/presets.ts
-  var YER_ANAH = [
+  var LAYOUT_KEYS = [
     "yerlesim",
     "kartBoy",
     "sutunEn",
@@ -8755,10 +8759,10 @@ const savedSun = () => {
     "kartKapali",
     "kartGizle"
   ];
-  var yerAl = () => JSON.parse(
-    JSON.stringify(Object.fromEntries(YER_ANAH.filter((k) => S.ayar[k] !== void 0).map((k) => [k, S.ayar[k]])))
+  var currentLayout = () => JSON.parse(
+    JSON.stringify(Object.fromEntries(LAYOUT_KEYS.filter((k) => S.ayar[k] !== void 0).map((k) => [k, S.ayar[k]])))
   );
-  function yerListe() {
+  function drawPresets() {
     const l = (Array.isArray(setting("yerYedek")) ? setting("yerYedek") : []).filter(
       (y) => y && typeof y.ad === "string" && y.v && typeof y.v === "object"
     );
@@ -8774,49 +8778,52 @@ const savedSun = () => {
         L("Save"),
         L("Card places, sizes and which cards are open are saved. Replaces a layout with the same name.")
       );
-      const ad = a?.[0]?.trim().slice(0, 40);
-      if (!ad) return;
-      S.ayar.yerYedek = [{ ad, t: Date.now(), v: yerAl() }, ...yerListe().filter((y) => y.ad !== ad)].slice(0, 10);
+      const name = a?.[0]?.trim().slice(0, 40);
+      if (!name) return;
+      S.ayar.yerYedek = [
+        { ad: name, t: Date.now(), v: currentLayout() },
+        ...drawPresets().filter((y) => y.ad !== name)
+      ].slice(0, 10);
       save();
-      yerListe();
-      toast(L("Layout saved: ") + ad);
+      drawPresets();
+      toast(L("Layout saved: ") + name);
     };
     $("#aYerYukle").onclick = async () => {
-      const l = yerListe(), y = l[+$("#aYerSec").value];
+      const l = drawPresets(), y = l[+$("#aYerSec").value];
       if (!y) return;
-      const once = { ad: L("Previous layout (automatic)"), t: Date.now(), v: yerAl() };
-      for (const k of YER_ANAH)
+      const before = { ad: L("Previous layout (automatic)"), t: Date.now(), v: currentLayout() };
+      for (const k of LAYOUT_KEYS)
         y.v[k] === void 0 ? delete S.ayar[k] : S.ayar[k] = JSON.parse(JSON.stringify(y.v[k]));
-      S.ayar.yerYedek = [once, ...l.filter((x) => x.ad !== once.ad)].slice(0, 10);
+      S.ayar.yerYedek = [before, ...l.filter((x) => x.ad !== before.ad)].slice(0, 10);
       await saveNow();
       location.reload();
     };
     $("#aYerSilB").onclick = () => {
-      const l = yerListe(), i = +$("#aYerSec").value;
+      const l = drawPresets(), i = +$("#aYerSec").value;
       if (!l[i]) return;
       S.ayar.yerYedek = l.filter((_, j) => j !== i);
       save();
-      yerListe();
+      drawPresets();
       toast(L("Backup deleted"));
     };
   }
 
   // src/ui/ts/sync.ts
-  var esDurum = "";
-  var setEsDurum = (v) => {
-    esDurum = v;
+  var syncStatus = "";
+  var setSyncStatus = (v) => {
+    syncStatus = v;
   };
-  function esitleYaz(r) {
+  function showSync(r) {
     const v = r.status === "ok" && r.data ? r.data : { status: "error" };
-    esDurum = v.status;
+    syncStatus = v.status;
     $("#aEs").setAttribute("aria-checked", !!v.on);
     $("#aEsCoz").hidden = v.status !== "conflict";
     $("#aEsPar").hidden = !v.on;
-    const sif = v.password ? L(" · password-encrypted") : L(" · copy not encrypted (Password…)");
+    const passwordText = v.password ? L(" · password-encrypted") : L(" · copy not encrypted (Password…)");
     $("#aEsD").textContent = {
       off: L("off") + (v.folder ? " · " + v.folder : ""),
-      ok: L("on · ") + v.folder + "\\RYOCS" + sif,
-      updated: L("on · ") + v.folder + "\\RYOCS" + sif,
+      ok: L("on · ") + v.folder + "\\RYOCS" + passwordText,
+      updated: L("on · ") + v.folder + "\\RYOCS" + passwordText,
       password: L("The OneDrive copy has a password: enter it on this computer"),
       remote_newer: L("OneDrive has newer data; it will be loaded when RYOCS restarts"),
       unreadable: L("The OneDrive copy cannot be read right now: sync is waiting"),
@@ -8825,15 +8832,15 @@ const savedSun = () => {
     }[v.status] || L("could not read status: ") + String(r.status).slice(0, 80);
     return v;
   }
-  function esitleBildir() {
-    const d = esDurum;
-    esDurum = "";
+  function notifySync() {
+    const d = syncStatus;
+    syncStatus = "";
     if (d === "updated") toast(L("Loaded the newer data from OneDrive"));
     else if (d === "unreadable") toast(L("The OneDrive copy cannot be read right now: sync is waiting"));
-    else if (d === "conflict") esitleSor();
+    else if (d === "conflict") askSyncConflict();
     else if (d === "password") toast(L("The OneDrive copy has a password: Settings → Data and backups → Password…"));
   }
-  async function esitleSor() {
+  async function askSyncConflict() {
     const d = pencere(
       `${L('<div class="ic"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-kapat>Later</button><button class="btn" data-es="uzak">The OneDrive one</button><button class="btn ana" data-es="yerel">This computer's</button></div></div>`)}`
     );
@@ -8841,14 +8848,14 @@ const savedSun = () => {
       const s = e.target.dataset?.es;
       if (!s) return;
       kapat(d);
-      if (s === "uzak") return veriDegistir("/api/sync", { keep: "remote" });
+      if (s === "uzak") return replaceData("/api/sync", { keep: "remote" });
       await saveNow();
-      const v = esitleYaz(await api("/api/sync", { keep: "local" }));
+      const v = showSync(await api("/api/sync", { keep: "local" }));
       toast(v.status === "ok" ? L("Wrote this computer's data to OneDrive") : L("Could not sync"));
     };
   }
   function initSync() {
-    $("#aEsCoz").onclick = esitleSor;
+    $("#aEsCoz").onclick = askSyncConflict;
     $("#aEsPar").onclick = async () => {
       const k = await sor(
         L("OneDrive password"),
@@ -8867,12 +8874,12 @@ const savedSun = () => {
       await saveNow();
       const r = await api("/api/sync", { password: k[0] });
       if (r.status !== "ok") return toast(String(r.status).slice(0, 120));
-      const v = esitleYaz(r);
+      const v = showSync(r);
       toast(k[0] ? L("OneDrive password saved") : L("The OneDrive copy is no longer encrypted"));
-      if (v.status === "remote_newer" || v.status === "conflict") esitleSor();
+      if (v.status === "remote_newer" || v.status === "conflict") askSyncConflict();
     };
     dugmeSw("#aEs", async (on) => {
-      let v = esitleYaz(await api("/api/sync", { on }));
+      let v = showSync(await api("/api/sync", { on }));
       if (on && v.status === "no_folder") {
         const k = await sor(
           L("OneDrive folder"),
@@ -8880,55 +8887,59 @@ const savedSun = () => {
           L("Save"),
           L("The OneDrive folder was not found automatically. Type its full path.")
         );
-        v = esitleYaz(await api("/api/sync", k ? { on: true, folder: k[0] } : { on: false }));
+        v = showSync(await api("/api/sync", k ? { on: true, folder: k[0] } : { on: false }));
         if (k && v.status === "error") toast(L("Folder not found"));
       }
-      if (v.status === "conflict") esitleSor();
+      if (v.status === "conflict") askSyncConflict();
     });
   }
 
   // src/ui/ts/currency.ts
-  var kurV = null;
-  var kurHata = false;
+  var rates = null;
+  var ratesError = false;
   try {
-    kurV = JSON.parse(localStorage.kur || "null");
-    if (!kurV?.k) kurV = null;
+    rates = JSON.parse(localStorage.kur || "null");
+    if (!rates?.k) rates = null;
   } catch {
   }
-  var capraz = (k, dunya, f) => Object.entries(dunya && typeof dunya === "object" ? dunya : {}).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && r > 0 && !k[c] && c !== "TRY").map(([c, r]) => (k[c] = f(r), c));
-  var kurAyir = (xml, ons, ag, dunya) => {
+  var crossRates = (k, world, f) => Object.entries(world && typeof world === "object" ? world : {}).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && r > 0 && !k[c] && c !== "TRY").map(([c, r]) => (k[c] = f(r), c));
+  var parseTcmb = (xml, ounce, silver, world) => {
     const d = new DOMParser().parseFromString(xml, "text/xml"), k = {};
     for (const c of d.querySelectorAll("Currency[CurrencyCode]")) {
-      const u2 = +c.querySelector("Unit")?.textContent || 1, al = (t) => +c.querySelector(t)?.textContent / u2 || 0;
-      k[c.getAttribute("CurrencyCode")] = { s: al("ForexSelling"), a: al("ForexBuying"), e: al("BanknoteSelling") };
+      const u2 = +c.querySelector("Unit")?.textContent || 1, read = (t) => +c.querySelector(t)?.textContent / u2 || 0;
+      k[c.getAttribute("CurrencyCode")] = {
+        s: read("ForexSelling"),
+        a: read("ForexBuying"),
+        e: read("BanknoteSelling")
+      };
     }
-    const u = k.USD, w = u?.s > 0 ? capraz(k, dunya, (r) => ({ s: u.s / r, a: u.a / r, e: u.e / r })) : [];
+    const u = k.USD, w = u?.s > 0 ? crossRates(k, world, (r) => ({ s: u.s / r, a: u.a / r, e: u.e / r })) : [];
     return u?.s > 0 ? {
       t: Date.now(),
       tarih: d.documentElement.getAttribute("Tarih") || "",
       k,
       w,
-      ons: ons > 0 ? ons : null,
-      ag: ag > 0 ? ag : null
+      ons: ounce > 0 ? ounce : null,
+      ag: silver > 0 ? silver : null
     } : null;
   };
-  var ecbAyir = (xml, ons, ag, dunya) => {
+  var parseEcb = (xml, ounce, silver, world) => {
     const d = new DOMParser().parseFromString(xml, "text/xml"), k = { EUR: 1 };
     for (const c of d.querySelectorAll("Cube[currency]")) k[c.getAttribute("currency")] = +c.getAttribute("rate");
-    const w = k.USD > 0 ? capraz(k, dunya, (r) => r * k.USD) : [];
+    const w = k.USD > 0 ? crossRates(k, world, (r) => r * k.USD) : [];
     return k.USD > 0 ? {
       t: Date.now(),
       tarih: d.querySelector("Cube[time]")?.getAttribute("time") || "",
       ecb: 1,
       k,
       w,
-      ons: ons > 0 ? ons : null,
-      ag: ag > 0 ? ag : null
+      ons: ounce > 0 ? ounce : null,
+      ag: silver > 0 ? silver : null
     } : null;
   };
-  var kurTR = () => kurTaban() === "TRY";
-  var kurUygun = (v) => !!v && !v.ecb === kurTR();
-  var kurKodlar = () => {
+  var homeIsTRY = () => kurTaban() === "TRY";
+  var ratesUsable = (v) => !!v && !v.ecb === homeIsTRY();
+  var rateCodes = () => {
     const b = kurTaban(), l = [
       ...new Set(
         String(setting("kurListe") ?? "").toUpperCase().split(/[^A-Z]+/).filter((x) => x.length === 3 && x !== b)
@@ -8936,100 +8947,100 @@ const savedSun = () => {
     ].slice(0, 10);
     return l.length ? l : kurVarsListe(b);
   };
-  async function kur(zorla) {
+  async function loadRates(force) {
     if (!S || !kartAcik("kur")) return;
-    kurCiz();
-    if (!zorla && kurUygun(kurV) && Date.now() - kurV.t < 18e5) return;
-    const b = kurTaban(), son = kurUygun(kurV) ? kurV : null, capr = !son || [...kurKodlar(), ...kurTR() ? [] : [b]].some((c) => !son.k[c] || son.w?.includes(c));
+    drawRates();
+    if (!force && ratesUsable(rates) && Date.now() - rates.t < 18e5) return;
+    const b = kurTaban(), last = ratesUsable(rates) ? rates : null, cross = !last || [...rateCodes(), ...homeIsTRY() ? [] : [b]].some((c) => !last.k[c] || last.w?.includes(c));
     const r = await api(
-      (kurTR() ? "/api/rates" : "/api/rates/ecb") + `?silver=${setting("gumus") ? 1 : 0}&world=${capr ? 1 : 0}`
-    ), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? kurAyir(x.tcmb, x.gold, x.silver, x.world) : typeof x.ecb === "string" ? ecbAyir(x.ecb, x.gold, x.silver, x.world) : null;
-    kurHata = !v && (r.status === OFFLINE ? "ag" : true);
+      (homeIsTRY() ? "/api/rates" : "/api/rates/ecb") + `?silver=${setting("gumus") ? 1 : 0}&world=${cross ? 1 : 0}`
+    ), x = r.data || {}, v = r.status !== "ok" ? null : typeof x.tcmb === "string" ? parseTcmb(x.tcmb, x.gold, x.silver, x.world) : typeof x.ecb === "string" ? parseEcb(x.ecb, x.gold, x.silver, x.world) : null;
+    ratesError = !v && (r.status === OFFLINE ? "ag" : true);
     if (v) {
-      if (!!v.ecb !== !!kurV?.ecb) kurV = null;
-      v.ons ||= kurV?.ons || null;
-      v.ag ||= kurV?.ag || null;
-      v.dun = kurV && kurV.tarih !== v.tarih ? kurV.k : kurV?.dun || null;
-      v.mDun = kurV && dayStr(new Date(kurV.t)) !== dayStr(/* @__PURE__ */ new Date()) ? { ons: kurV.ons, ag: kurV.ag, usd: kurUsd(kurV), b: kurTaban() } : kurV?.mDun || null;
-      kurV = v;
+      if (!!v.ecb !== !!rates?.ecb) rates = null;
+      v.ons ||= rates?.ons || null;
+      v.ag ||= rates?.ag || null;
+      v.dun = rates && rates.tarih !== v.tarih ? rates.k : rates?.dun || null;
+      v.mDun = rates && dayStr(new Date(rates.t)) !== dayStr(/* @__PURE__ */ new Date()) ? { ons: rates.ons, ag: rates.ag, usd: usdRate(rates), b: kurTaban() } : rates?.mDun || null;
+      rates = v;
       try {
         localStorage.kur = JSON.stringify(v);
       } catch {
       }
     }
-    kurCiz();
+    drawRates();
   }
-  var kurDeg = () => 0;
-  var MADEN = { XAU: L("Gold"), XAG: L("Silver") };
-  var kurBirim = () => (setting("altinBirim") || ONS0) === "gram" ? "gram" : "ons";
-  var kurAlarmlar = () => Object.fromEntries(
+  var rateOf = () => 0;
+  var METALS = { XAU: L("Gold"), XAG: L("Silver") };
+  var goldUnit = () => (setting("altinBirim") || ONS0) === "gram" ? "gram" : "ons";
+  var rateAlarms = () => Object.fromEntries(
     Object.entries(setting("kurAlarm") || {}).filter(
-      ([c, a]) => (a?.y === "<" || a?.y === ">") && typeof a.v === "number" && a.v > 0 && a.b === kurTaban() && (!MADEN[c] || a.u === kurBirim())
+      ([c, a]) => (a?.y === "<" || a?.y === ">") && typeof a.v === "number" && a.v > 0 && a.b === kurTaban() && (!METALS[c] || a.u === goldUnit())
     )
   );
-  var kurUsd = (V) => !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[kurTaban()] > 0 && V.k.USD > 0 ? V.k[kurTaban()] / V.k.USD : 0;
-  var kurAlarmSil = (c) => {
+  var usdRate = (V) => !V?.k ? 0 : !V.ecb ? V.k.USD?.s || 0 : V.k[kurTaban()] > 0 && V.k.USD > 0 ? V.k[kurTaban()] / V.k.USD : 0;
+  var deleteRateAlarm = (c) => {
     const a = { ...setting("kurAlarm") };
     delete a[c];
     S.ayar.kurAlarm = a;
     save();
   };
-  async function kurAlarm(c) {
-    const al = kurAlarmlar(), su = kurDeg(c);
-    if (!su) return toast(L("This rate is not available right now, so no alert can be set"));
+  async function editRateAlarm(c) {
+    const alarms = rateAlarms(), current = rateOf(c);
+    if (!current) return toast(L("This rate is not available right now, so no alert can be set"));
     const v = await sor(
-      `${MADEN[c] ? MADEN[c] + (kurBirim() === "gram" ? L(" (gram)") : L(" (ounce)")) : c} ${L("alert")}`,
+      `${METALS[c] ? METALS[c] + (goldUnit() === "gram" ? L(" (gram)") : L(" (ounce)")) : c} ${L("alert")}`,
       [
         {
-          ad: (MADEN[c] ? L("Target price") : L("Target rate")) + ` (${kurTaban()})`,
-          v: al[c]?.v ?? "",
+          ad: (METALS[c] ? L("Target price") : L("Target rate")) + ` (${kurTaban()})`,
+          v: alarms[c]?.v ?? "",
           zorunlu: 1
         }
       ],
       L("Set"),
-      su ? L("Now: ") + su.toLocaleString(LOC) + L(". You get a notification when the rate reaches it (checked every 30 minutes while the card is open).") : ""
+      current ? L("Now: ") + current.toLocaleString(LOC) + L(". You get a notification when the rate reaches it (checked every 30 minutes while the card is open).") : ""
     );
     if (!v) return;
     const h = +v[0].replace(/\s/g, "").replace(",", ".");
     if (!(h > 0)) return toast(L("Enter a valid number"));
-    if (h === su) return toast(L("The target must differ from the current rate"));
+    if (h === current) return toast(L("The target must differ from the current rate"));
     S.ayar.kurAlarm = {
       ...setting("kurAlarm"),
-      [c]: { y: h >= su ? ">" : "<", v: h, b: kurTaban(), ...MADEN[c] ? { u: kurBirim() } : {} }
+      [c]: { y: h >= current ? ">" : "<", v: h, b: kurTaban(), ...METALS[c] ? { u: goldUnit() } : {} }
     };
     save();
-    kurCiz();
+    drawRates();
     toast(L("Alert set"));
   }
-  function kurAlarmMenu(x, y, c) {
-    const al = kurAlarmlar();
+  function rateAlarmMenu(x, y, c) {
+    const alarms = rateAlarms();
     showMenu(x, y, [
-      [al[c] ? L("Change alert…") : L("Set alert…"), () => kurAlarm(c)],
-      al[c] ? [
+      [alarms[c] ? L("Change alert…") : L("Set alert…"), () => editRateAlarm(c)],
+      alarms[c] ? [
         L("Remove alert"),
         () => {
-          kurAlarmSil(c);
-          kurCiz();
+          deleteRateAlarm(c);
+          drawRates();
         },
         "teh"
       ] : 0
     ]);
   }
-  function kurCiz() {
-    const B = kurTaban(), V = kurUygun(kurV) ? kurV : null;
+  function drawRates() {
+    const B = kurTaban(), V = ratesUsable(rates) ? rates : null;
     if (!V)
       return setHtml(
         "#kur",
-        kurHata === "ag" ? offlineHtml() : kurHata ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton() : L('<p class="m yuk">Loading rates…</p>')
+        ratesError === "ag" ? offlineHtml() : ratesError ? L('<p class="m">Could not load the rates. The source may be down or may have changed.</p>') + retryButton() : L('<p class="m yuk">Loading rates…</p>')
       );
-    const tr = !V.ecb, k = V.k;
-    if (!tr && !(k[B] > 0)) {
+    const fromTcmb = !V.ecb, k = V.k;
+    if (!fromTcmb && !(k[B] > 0)) {
       $("#kurAlt").textContent = "";
       return setHtml("#kur", `<p class="m">${L("Home currency not found: ")}${esc(B)}</p>`);
     }
-    const tur = tr ? setting("kurTur") || "" : "", gram = (setting("altinBirim") || ONS0) === "gram", ad = new Intl.DisplayNames([LOC], { type: "currency" }), yok = [];
-    const deg = (k2, c) => !k2?.[c] ? 0 : tr ? tur === "al" ? k2[c].a : tur === "ef" ? k2[c].e : k2[c].s : k2[B] > 0 ? k2[B] / k2[c] : 0;
-    const para = (x) => {
+    const rateKind = fromTcmb ? setting("kurTur") || "" : "", perGram = (setting("altinBirim") || ONS0) === "gram", name = new Intl.DisplayNames([LOC], { type: "currency" }), missing = [];
+    const valueOf = (k2, c) => !k2?.[c] ? 0 : fromTcmb ? rateKind === "al" ? k2[c].a : rateKind === "ef" ? k2[c].e : k2[c].s : k2[B] > 0 ? k2[B] / k2[c] : 0;
+    const money = (x) => {
       const f = x < 0.1 ? 6 : x < 10 ? 4 : 2;
       return x.toLocaleString(LOC, {
         style: "currency",
@@ -9038,70 +9049,77 @@ const savedSun = () => {
         maximumFractionDigits: f
       });
     };
-    const fark = (c, v) => {
-      const o = deg(V.dun, c);
+    const diff = (c, v) => {
+      const o = valueOf(V.dun, c);
       if (setting("kurDegisim") === false || !o || !v) return "";
       const p = (v - o) / o * 100;
       return ` <small class="kurD" title="${L("since the previous day")}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
     };
-    const al = kurAlarmlar();
-    const sat = (ad2, alt, v, f = "", s = "", c = "") => `<div class="kurS${s}"${c && (v !== "—" || al[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(ad2)}: ${L("set an alert")}"` : ""}><span>${ad2} <small>${alt}</small></span><b>${c && al[c] ? `<span class="kurA" title="${esc(L("Alert: ") + al[c].y + " " + para(al[c].v))}">🔔</span> ` : ""}${v}${f}</b></div>`;
-    let h = "", capr = 0;
-    for (const c of kurKodlar()) {
-      const v = deg(k, c);
+    const alarms = rateAlarms();
+    const row = (name2, sub, v, f = "", s = "", c = "") => `<div class="kurS${s}"${c && (v !== "—" || alarms[c]) ? ` data-c="${c}" tabindex="0" role="button" aria-label="${esc(name2)}: ${L("set an alert")}"` : ""}><span>${name2} <small>${sub}</small></span><b>${c && alarms[c] ? `<span class="kurA" title="${esc(L("Alert: ") + alarms[c].y + " " + money(alarms[c].v))}">🔔</span> ` : ""}${v}${f}</b></div>`;
+    let h = "", cross = 0;
+    for (const c of rateCodes()) {
+      const v = valueOf(k, c);
       if (!k[c]) {
-        yok.push(c);
+        missing.push(c);
         continue;
       }
-      const cp = V.w?.includes(c);
-      if (cp) capr = 1;
-      h += sat(esc(ad.of(c)), c + " → " + B + (cp ? L(" · cross") : ""), v ? para(v) : "—", fark(c, v), "", c);
+      const crossed = V.w?.includes(c);
+      if (crossed) cross = 1;
+      h += row(esc(name.of(c)), c + " → " + B + (crossed ? L(" · cross") : ""), v ? money(v) : "—", diff(c, v), "", c);
     }
-    const usd = kurUsd(V), metal = (o, u = usd) => o > 0 && u > 0 ? o * u / (gram ? 31.1035 : 1) : 0;
-    const farkM = (o, od) => {
-      const v = metal(o), e = V.mDun?.b === B ? metal(od, V.mDun.usd) : 0;
+    const usd = usdRate(V), metal = (o, u = usd) => o > 0 && u > 0 ? o * u / (perGram ? 31.1035 : 1) : 0;
+    const metalDiff = (o, prevOunce) => {
+      const v = metal(o), e = V.mDun?.b === B ? metal(prevOunce, V.mDun.usd) : 0;
       if (setting("kurDegisim") === false || !v || !e) return "";
       const p = (v - e) / e * 100;
       return ` <small class="kurD" title="${L("since the previous day")}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</small>`;
     };
-    const maden = (o, od, a, c) => sat(a, gram ? L("gram · calculated") : L("ounce"), metal(o) ? para(metal(o)) : "—", farkM(o, od), " kurAltin", c);
-    h += maden(V.ons, V.mDun?.ons, MADEN.XAU, "XAU");
-    if (setting("gumus")) h += maden(V.ag, V.mDun?.ag, MADEN.XAG, "XAG");
-    kurDeg = (c) => c === "XAU" ? metal(V.ons) : c === "XAG" ? metal(V.ag) : deg(k, c);
+    const metalRow = (o, prevOunce, a, c) => row(
+      a,
+      perGram ? L("gram · calculated") : L("ounce"),
+      metal(o) ? money(metal(o)) : "—",
+      metalDiff(o, prevOunce),
+      " kurAltin",
+      c
+    );
+    h += metalRow(V.ons, V.mDun?.ons, METALS.XAU, "XAU");
+    if (setting("gumus")) h += metalRow(V.ag, V.mDun?.ag, METALS.XAG, "XAG");
+    rateOf = (c) => c === "XAU" ? metal(V.ons) : c === "XAG" ? metal(V.ag) : valueOf(k, c);
     setHtml("#kur", h);
-    kurCevCiz();
+    drawConverter();
     if (Date.now() - V.t < 36e5)
-      for (const [c, a] of Object.entries(al)) {
-        const v = kurDeg(c);
+      for (const [c, a] of Object.entries(alarms)) {
+        const v = rateOf(c);
         if (v && (a.y === ">" ? v >= a.v : v <= a.v)) {
           notify(
-            MADEN[c] ? L("Price alert") : L("Rate alert"),
-            `${MADEN[c] || c} → ${B}: ${para(v)} (${a.y} ${para(a.v)})`
+            METALS[c] ? L("Price alert") : L("Rate alert"),
+            `${METALS[c] || c} → ${B}: ${money(v)} (${a.y} ${money(a.v)})`
           );
-          kurAlarmSil(c);
-          return kurCiz();
+          deleteRateAlarm(c);
+          return drawRates();
         }
       }
-    const eksik = (capr ? L(" · cross rates by ExchangeRate-API") : "") + (yok.length ? L(" · not found: ") + yok.join(", ") : ""), yenilenmedi = kurHata ? L(" · could not refresh") : "";
-    $("#kurAlt").textContent = (tr ? `TCMB ${V.tarih} ` + (tur === "al" ? L("buying rate") : tur === "ef" ? L("banknote selling rate") : L("selling rate")) : `ECB ${V.tarih} ` + L("reference rate")) + ` · ${Lf("updated {0}", timeAgo(V.t))}${eksik}${yenilenmedi}`;
+    const missingText = (cross ? L(" · cross rates by ExchangeRate-API") : "") + (missing.length ? L(" · not found: ") + missing.join(", ") : ""), notRefreshed = ratesError ? L(" · could not refresh") : "";
+    $("#kurAlt").textContent = (fromTcmb ? `TCMB ${V.tarih} ` + (rateKind === "al" ? L("buying rate") : rateKind === "ef" ? L("banknote selling rate") : L("selling rate")) : `ECB ${V.tarih} ` + L("reference rate")) + ` · ${Lf("updated {0}", timeAgo(V.t))}${missingText}${notRefreshed}`;
   }
-  var kurCevYon = 0;
-  function kurCevCiz() {
-    const el = $("#kurCev"), B = kurTaban(), kod = kurKodlar().filter((c2) => kurDeg(c2) > 0);
-    const ac2 = setting("kurCevir") === true, b = $("#kurCevB");
-    b.setAttribute("aria-pressed", ac2);
-    b.title = b.ariaLabel = ac2 ? L("Close the converter") : L("Converter");
-    el.hidden = !ac2 || !kod.length;
+  var convertDirection = 0;
+  function drawConverter() {
+    const el = $("#kurCev"), B = kurTaban(), codes = rateCodes().filter((c2) => rateOf(c2) > 0);
+    const open = setting("kurCevir") === true, b = $("#kurCevB");
+    b.setAttribute("aria-pressed", open);
+    b.title = b.ariaLabel = open ? L("Close the converter") : L("Converter");
+    el.hidden = !open || !codes.length;
     if (el.hidden) return;
-    const imza = B + kod.join() + kurCevYon;
-    if (el.dataset.i !== imza) {
-      const n2 = el.querySelector("input")?.value || "100", sec = el.querySelector("select")?.value, odak = document.activeElement?.closest?.("#kurCev [data-yon]");
-      el.dataset.i = imza;
-      const s = `<select class="in" aria-label="${L("Currency")}">${kod.map((c2) => `<option${c2 === sec ? " selected" : ""}>${c2}</option>`).join("")}</select>`, b2 = `<span>${B}</span>`;
-      el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n2)}" aria-label="${L("Amount")}">${kurCevYon ? b2 : s}<button class="mb" data-yon title="${L("Swap direction")}" aria-label="${L("Swap direction")}">⇄</button><b></b>${kurCevYon ? s : b2}`;
-      if (odak) el.querySelector("[data-yon]").focus();
+    const signature = B + codes.join() + convertDirection;
+    if (el.dataset.i !== signature) {
+      const n2 = el.querySelector("input")?.value || "100", selected = el.querySelector("select")?.value, focused = document.activeElement?.closest?.("#kurCev [data-yon]");
+      el.dataset.i = signature;
+      const s = `<select class="in" aria-label="${L("Currency")}">${codes.map((c2) => `<option${c2 === selected ? " selected" : ""}>${c2}</option>`).join("")}</select>`, b2 = `<span>${B}</span>`;
+      el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n2)}" aria-label="${L("Amount")}">${convertDirection ? b2 : s}<button class="mb" data-yon title="${L("Swap direction")}" aria-label="${L("Swap direction")}">⇄</button><b></b>${convertDirection ? s : b2}`;
+      if (focused) el.querySelector("[data-yon]").focus();
     }
-    const c = el.querySelector("select").value, n = +el.querySelector("input").value.replace(/\s/g, "").replace(",", "."), r = kurDeg(c), x = kurCevYon ? n / r : n * r;
+    const c = el.querySelector("select").value, n = +el.querySelector("input").value.replace(/\s/g, "").replace(",", "."), r = rateOf(c), x = convertDirection ? n / r : n * r;
     el.querySelector("b").textContent = "= " + (n >= 0 && r > 0 ? x.toLocaleString(LOC, { maximumFractionDigits: x && Math.abs(x) < 1 ? 4 : 2 }) : "—");
   }
   function initCurrency() {
@@ -9109,7 +9127,7 @@ const savedSun = () => {
       const r = e.target.closest("[data-c]");
       if (r) {
         const b = r.getBoundingClientRect();
-        kurAlarmMenu(b.left + 20, b.bottom, r.dataset.c);
+        rateAlarmMenu(b.left + 20, b.bottom, r.dataset.c);
       }
     };
     $("#kur").onkeydown = (e) => {
@@ -9118,195 +9136,197 @@ const savedSun = () => {
         e.target.click();
       }
     };
-    $("#kurCev").oninput = $("#kurCev").onchange = () => kurCevCiz();
+    $("#kurCev").oninput = $("#kurCev").onchange = () => drawConverter();
     $("#kurCevB").onclick = () => {
       if (!S) return;
       S.ayar.kurCevir = setting("kurCevir") !== true;
       save();
-      kurCevCiz();
+      drawConverter();
       if (S.ayar.kurCevir) $("#kurCev input")?.focus();
     };
     $("#kurCev").onclick = (e) => {
       if (e.target.closest("[data-yon]")) {
-        kurCevYon ^= 1;
-        kurCevCiz();
+        convertDirection ^= 1;
+        drawConverter();
       }
     };
   }
 
   // src/ui/ts/screentime.ts
-  var ekranV = null;
-  var ekranU = null;
-  var ekranGun = null;
-  var ekranSure = (s) => s > 0 && s < 60 ? "<" + durationText(6e4) : durationText(s * 1e3);
-  var ekranAdi = (p) => setting("ekranAd")?.[p] || p;
-  function ekranTopla(g) {
+  var screenData = null;
+  var screenWarned = null;
+  var screenDay = null;
+  var screenDuration = (s) => s > 0 && s < 60 ? "<" + durationText(6e4) : durationText(s * 1e3);
+  var appDisplayName = (p) => setting("ekranAd")?.[p] || p;
+  function sumDay(g) {
     const o = {};
-    for (const [p, s] of Object.entries(ekranV.days[g] || {})) o[ekranAdi(p)] = (o[ekranAdi(p)] || 0) + s;
+    for (const [p, s] of Object.entries(screenData.days[g] || {}))
+      o[appDisplayName(p)] = (o[appDisplayName(p)] || 0) + s;
     return o;
   }
-  function ekranAdYaz(p, yeni) {
-    yeni = String(yeni || "").trim().slice(0, 60);
-    const ad = { ...setting("ekranAd") }, asil = [
+  function renameApp(p, newName) {
+    newName = String(newName || "").trim().slice(0, 60);
+    const names2 = { ...setting("ekranAd") }, measured = [
       ...new Set(
-        Object.values(ekranV?.days || {}).flatMap(Object.keys).concat(p)
+        Object.values(screenData?.days || {}).flatMap(Object.keys).concat(p)
       )
-    ].filter((k) => ekranAdi(k) === p);
-    for (const k of asil)
-      if (!yeni || yeni === k) delete ad[k];
-      else ad[k] = yeni;
-    const hedef = [...new Set(asil.map((k) => ad[k] || k))].filter((n) => n !== p), sinir = { ...setting("ekranSinir") }, gz = setting("ekranGizli") || [];
-    if (hedef.length) {
-      if (sinir[p]) for (const n of hedef) sinir[n] ??= sinir[p];
-      delete sinir[p];
-      S.ayar.ekranSinir = sinir;
-      if (gz.includes(p)) S.ayar.ekranGizli = [...new Set(gz.filter((x) => x !== p).concat(hedef))];
-      if (ekranU) {
+    ].filter((k) => appDisplayName(k) === p);
+    for (const k of measured)
+      if (!newName || newName === k) delete names2[k];
+      else names2[k] = newName;
+    const newNames = [...new Set(measured.map((k) => names2[k] || k))].filter((n) => n !== p), limits = { ...setting("ekranSinir") }, hidden = setting("ekranGizli") || [];
+    if (newNames.length) {
+      if (limits[p]) for (const n of newNames) limits[n] ??= limits[p];
+      delete limits[p];
+      S.ayar.ekranSinir = limits;
+      if (hidden.includes(p)) S.ayar.ekranGizli = [...new Set(hidden.filter((x) => x !== p).concat(newNames))];
+      if (screenWarned) {
         for (const k of ["p", "o"])
-          if (ekranU[k]?.includes(p)) ekranU[k] = [...new Set(ekranU[k].filter((x) => x !== p).concat(hedef))];
+          if (screenWarned[k]?.includes(p))
+            screenWarned[k] = [...new Set(screenWarned[k].filter((x) => x !== p).concat(newNames))];
         try {
-          localStorage.ekranUyar = JSON.stringify(ekranU);
+          localStorage.ekranUyar = JSON.stringify(screenWarned);
         } catch {
         }
       }
     }
-    S.ayar.ekranAd = ad;
+    S.ayar.ekranAd = names2;
     save();
-    ekranCiz();
+    drawScreenTime();
   }
-  async function ekranAyar(sil) {
-    ekranCiz(await api("/api/screentime", { on: !!S && kartAcik("ekran"), ...sil ? { delete: true } : {} }));
+  async function applyScreenTime(erase) {
+    drawScreenTime(await api("/api/screentime", { on: !!S && kartAcik("ekran"), ...erase ? { delete: true } : {} }));
   }
-  async function ekran() {
+  async function pollScreenTime() {
     if (S && kartAcik("ekran") && (!gizliMi() || +setting("ekranToplam") > 0 || Object.keys(setting("ekranSinir") || {}).length))
-      ekranCiz(await api("/api/screentime", {}));
+      drawScreenTime(await api("/api/screentime", {}));
   }
-  function ekranCiz(r) {
+  function drawScreenTime(r) {
     if (r) {
       if (r.status !== "ok" || !r.data?.days) return setHtml("#ekran", L('<p class="m">Could not read screen time.</p>'));
-      ekranV = r.data;
+      screenData = r.data;
     }
-    if (!ekranV) return;
-    const gz = Array.isArray(setting("ekranGizli")) ? setting("ekranGizli") : [], sinir = setting("ekranSinir") || {}, say = (g) => Object.entries(ekranTopla(g)).filter(([p, s]) => !gz.includes(p) && s > 0);
-    const gun = [...Array(7)].map((_, i) => {
+    if (!screenData) return;
+    const hidden = Array.isArray(setting("ekranGizli")) ? setting("ekranGizli") : [], limits = setting("ekranSinir") || {}, countOf = (g) => Object.entries(sumDay(g)).filter(([p, s]) => !hidden.includes(p) && s > 0);
+    const week = [...Array(7)].map((_, i) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + i);
-      const g = i === 6 ? ekranV.today : dayStr(d);
+      const g = i === 6 ? screenData.today : dayStr(d);
       return {
         g,
         ad: d.toLocaleDateString(LOC, { weekday: "short" }),
         uzun: d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" }),
-        t: say(g).reduce((t, x) => t + x[1], 0)
+        t: countOf(g).reduce((t, x) => t + x[1], 0)
       };
-    }), enG = Math.max(...gun.map((g) => g.t), 1);
-    const ts = +setting("ekranToplam") > 0 ? +setting("ekranToplam") * 60 : 0, bt = gun[6].t, durum = !ts ? "" : bt >= ts * 0.9 ? "asti" : bt >= ts * 0.75 ? "yakin" : "", doldu = ts && bt >= ts;
-    ekranUyar(ekranTopla(ekranV.today), sinir, ts && bt);
-    $("[data-kart=ekran]").classList.toggle("ekAsti", !!doldu);
-    const sec = gun.find((x) => x.g === ekranGun) || gun[6];
-    if (sec === gun[6]) ekranGun = null;
-    const l = say(sec.g).sort((a, b) => b[1] - a[1]), top = sec.t, en = l[0]?.[1] || 1;
-    const once = gun.slice(0, 6).filter((g) => g.t > 0), ort = once.length ? once.reduce((t, g) => t + g.t, 0) / once.length : 0, fark = top - ort;
+    }), maxDay = Math.max(...week.map((g) => g.t), 1);
+    const totalLimit = +setting("ekranToplam") > 0 ? +setting("ekranToplam") * 60 : 0, todayTotal = week[6].t, state = !totalLimit ? "" : todayTotal >= totalLimit * 0.9 ? "asti" : todayTotal >= totalLimit * 0.75 ? "yakin" : "", reached = totalLimit && todayTotal >= totalLimit;
+    warnScreenTime(sumDay(screenData.today), limits, totalLimit && todayTotal);
+    $("[data-kart=ekran]").classList.toggle("ekAsti", !!reached);
+    const shown = week.find((x) => x.g === screenDay) || week[6];
+    if (shown === week[6]) screenDay = null;
+    const l = countOf(shown.g).sort((a, b) => b[1] - a[1]), total = shown.t, max = l[0]?.[1] || 1;
+    const earlier = week.slice(0, 6).filter((g) => g.t > 0), average = earlier.length ? earlier.reduce((t, g) => t + g.t, 0) / earlier.length : 0, diff = total - average;
     setHtml(
       "#ekran",
-      `<div class="ekTop${doldu && !ekranGun ? " asti" : ""}"><b>${ekranSure(top)}</b><small>${ekranGun ? esc(sec.uzun) : L("today")}</small></div>` + (ts && !ekranGun ? `<div class="ekSn ${durum}" title="${L("Daily total limit")}"><div class="cizgi"><i style="width:${Math.min(100, 100 * bt / ts)}%"></i></div><small>${ekranSure(bt)} / ${durationText(ts * 1e3)}${doldu ? L(" · limit reached") : ""}</small></div>` : "") + (l.length ? l.slice(0, 6).map(([p, s]) => {
-        const dk2 = +sinir[p] > 0 ? +sinir[p] : 0;
-        return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${ekranSure(s)}${dk2 ? " / " + durationText(dk2 * 6e4) : ""}</small></div><div class="cizgi${dk2 && s >= dk2 * 60 ? " dolu" : ""}"><i style="width:${100 * s / en}%"></i></div></div>`;
-      }).join("") : ekranGun ? L('<p class="m">Nothing measured that day.</p>') : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) + `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L("Last 7 days")}">${gun.map((g) => `<button type="button" data-g="${g.g}" class="${g === sec ? "bu" : ""}" aria-pressed="${g === sec}" style="height:${Math.max(6, 100 * g.t / enG)}%" title="${g.ad}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${durationText(g.t * 1e3)}"></button>`).join("")}</div>` + (ort ? `<small class="ekOrt">${L("Daily avg. ") + ekranSure(ort)}${top && Math.abs(fark) >= 60 ? " · " + (fark > 0 ? Lf("{0} above average", ekranSure(fark)) : Lf("{0} below average", ekranSure(-fark))) : ""}</small>` : "") + "</div>"
+      `<div class="ekTop${reached && !screenDay ? " asti" : ""}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.uzun) : L("today")}</small></div>` + (totalLimit && !screenDay ? `<div class="ekSn ${state}" title="${L("Daily total limit")}"><div class="cizgi"><i style="width:${Math.min(100, 100 * todayTotal / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(" · limit reached") : ""}</small></div>` : "") + (l.length ? l.slice(0, 6).map(([p, s]) => {
+        const min = +limits[p] > 0 ? +limits[p] : 0;
+        return `<div data-e="${esc(p)}" tabindex="0"><div class="sisS"><span>${esc(p)}</span><small>${screenDuration(s)}${min ? " / " + durationText(min * 6e4) : ""}</small></div><div class="cizgi${min && s >= min * 60 ? " dolu" : ""}"><i style="width:${100 * s / max}%"></i></div></div>`;
+      }).join("") : screenDay ? L('<p class="m">Nothing measured that day.</p>') : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) + `<div class="ekHaftaK"><div class="ekHafta" role="group" aria-label="${L("Last 7 days")}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? "bu" : ""}" aria-pressed="${g === shown}" style="height:${Math.max(6, 100 * g.t / maxDay)}%" title="${g.ad}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.uzun)}: ${durationText(g.t * 1e3)}"></button>`).join("")}</div>` + (average ? `<small class="ekOrt">${L("Daily avg. ") + screenDuration(average)}${total && Math.abs(diff) >= 60 ? " · " + (diff > 0 ? Lf("{0} above average", screenDuration(diff)) : Lf("{0} below average", screenDuration(-diff))) : ""}</small>` : "") + "</div>"
     );
     $("#ekran .ekHafta").onclick = (e) => {
       const b = e.target.closest("[data-g]");
       if (b) {
-        ekranGun = b.dataset.g === ekranGun || b.dataset.g === ekranV.today ? null : b.dataset.g;
-        ekranCiz();
+        screenDay = b.dataset.g === screenDay || b.dataset.g === screenData.today ? null : b.dataset.g;
+        drawScreenTime();
         playTransition("#ekran :is(.ekTop,[data-e],p.m)");
       }
     };
   }
-  function ekranUyar(bugun, sinir, top) {
-    if (!ekranU)
+  function warnScreenTime(today, limits, total) {
+    if (!screenWarned)
       try {
-        ekranU = JSON.parse(localStorage.ekranUyar || "null");
+        screenWarned = JSON.parse(localStorage.ekranUyar || "null");
       } catch {
       }
-    if (ekranU?.g !== ekranV.today || !Array.isArray(ekranU.p))
-      ekranU = { g: ekranV.today, p: [] };
-    if (!Array.isArray(ekranU.o)) ekranU.o = [];
-    let yeni = false;
-    for (const [p, dk3] of Object.entries(sinir)) {
-      const s = bugun[p] || 0;
-      if (!(+dk3 > 0)) continue;
-      if (s >= dk3 * 60 && !ekranU.p.includes(p)) {
-        ekranU.p.push(p);
-        yeni = true;
-        notify(L("Screen time limit"), p + L(": today's ") + durationText(dk3 * 6e4) + L(" limit is reached."));
-      } else if (dk3 > 10 && s < dk3 * 60 && s >= (dk3 - 10) * 60 && !ekranU.o.includes(p)) {
-        ekranU.o.push(p);
-        yeni = true;
+    if (screenWarned?.g !== screenData.today || !Array.isArray(screenWarned.p))
+      screenWarned = { g: screenData.today, p: [] };
+    if (!Array.isArray(screenWarned.o)) screenWarned.o = [];
+    let changed = false;
+    for (const [p, min2] of Object.entries(limits)) {
+      const s = today[p] || 0;
+      if (!(+min2 > 0)) continue;
+      if (s >= min2 * 60 && !screenWarned.p.includes(p)) {
+        screenWarned.p.push(p);
+        changed = true;
+        notify(L("Screen time limit"), p + L(": today's ") + durationText(min2 * 6e4) + L(" limit is reached."));
+      } else if (min2 > 10 && s < min2 * 60 && s >= (min2 - 10) * 60 && !screenWarned.o.includes(p)) {
+        screenWarned.o.push(p);
+        changed = true;
         notify(L("Screen time limit"), p + L(": 10 min left of today's limit."));
       }
     }
-    const dk2 = +setting("ekranToplam");
-    if (top && dk2 > 0) {
-      if (top >= dk2 * 60 && !ekranU.tp) {
-        ekranU.tp = yeni = true;
+    const min = +setting("ekranToplam");
+    if (total && min > 0) {
+      if (total >= min * 60 && !screenWarned.tp) {
+        screenWarned.tp = changed = true;
         notify(
           L("Screen time limit"),
-          Lf("Today's total {0} limit is reached. Time for a break?", durationText(dk2 * 6e4))
+          Lf("Today's total {0} limit is reached. Time for a break?", durationText(min * 6e4))
         );
-      } else if (dk2 > 10 && top < dk2 * 60 && top >= (dk2 - 10) * 60 && !ekranU.to) {
-        ekranU.to = yeni = true;
+      } else if (min > 10 && total < min * 60 && total >= (min - 10) * 60 && !screenWarned.to) {
+        screenWarned.to = changed = true;
         notify(L("Screen time limit"), L("10 min left of today's total limit."));
       }
     }
-    if (yeni)
+    if (changed)
       try {
-        localStorage.ekranUyar = JSON.stringify(ekranU);
+        localStorage.ekranUyar = JSON.stringify(screenWarned);
       } catch {
       }
   }
-  function ekranToplamYaz(dk2) {
-    if (dk2 === (+setting("ekranToplam") || 0)) return;
-    if (dk2) S.ayar.ekranToplam = dk2;
+  function saveTotalLimit(min) {
+    if (min === (+setting("ekranToplam") || 0)) return;
+    if (min) S.ayar.ekranToplam = min;
     else delete S.ayar.ekranToplam;
-    if (ekranU) ekranU.tp = ekranU.to = false;
+    if (screenWarned) screenWarned.tp = screenWarned.to = false;
     save();
-    ekranCiz();
+    drawScreenTime();
   }
-  async function ekranToplamSor() {
-    const dk2 = +setting("ekranToplam") || 360, v = await sor(L("Daily total screen time limit"), [
-      { ad: L("Hours"), tip: "number", v: Math.floor(dk2 / 60) },
-      { ad: L("Minutes"), tip: "number", v: dk2 % 60 }
+  async function askTotalLimit() {
+    const min = +setting("ekranToplam") || 360, v = await sor(L("Daily total screen time limit"), [
+      { ad: L("Hours"), tip: "number", v: Math.floor(min / 60) },
+      { ad: L("Minutes"), tip: "number", v: min % 60 }
     ]);
     if (!v) return;
     const m = Math.round(Math.max(0, +v[0] || 0) * 60 + Math.max(0, +v[1] || 0));
-    if (m > 0) ekranToplamYaz(Math.min(1440, m));
+    if (m > 0) saveTotalLimit(Math.min(1440, m));
   }
-  function ekranSinirYaz(p, dk2) {
+  function saveAppLimit(p, min) {
     const o = { ...setting("ekranSinir") };
-    if (dk2) o[p] = dk2;
+    if (min) o[p] = min;
     else delete o[p];
     S.ayar.ekranSinir = o;
-    if (ekranU) {
-      ekranU.p = ekranU.p.filter((x) => x !== p);
-      ekranU.o = (ekranU.o || []).filter((x) => x !== p);
+    if (screenWarned) {
+      screenWarned.p = screenWarned.p.filter((x) => x !== p);
+      screenWarned.o = (screenWarned.o || []).filter((x) => x !== p);
     }
     save();
-    ekranCiz();
+    drawScreenTime();
   }
-  function ekranGizliOgeler() {
-    const gz = setting("ekranGizli") || [], yaz = (l) => {
+  function hiddenAppItems() {
+    const hidden = setting("ekranGizli") || [], write = (l) => {
       if (l.length) S.ayar.ekranGizli = l;
       else delete S.ayar.ekranGizli;
       save();
-      ekranCiz();
+      drawScreenTime();
     };
     return [
-      ...gz.map((p) => [L("Show: ") + p, () => yaz(gz.filter((z) => z !== p))]),
+      ...hidden.map((p) => [L("Show: ") + p, () => write(hidden.filter((z) => z !== p))]),
       null,
-      [L("Show all"), () => yaz([])]
+      [L("Show all"), () => write([])]
     ];
   }
-  function ekranMenu(x, y, p) {
+  function screenTimeMenu(x, y, p) {
     const s = setting("ekranSinir") || {};
     showMenu(x, y, [
       ...grup(
@@ -9316,11 +9336,11 @@ const savedSun = () => {
           async () => {
             const v = await sor(esc(p) + L(": daily limit"), [
               { ad: L("Minutes"), tip: "number", v: s[p] || 60, zorunlu: true }
-            ]), dk2 = Math.round(+v?.[0]);
-            if (v && dk2 > 0) ekranSinirYaz(p, Math.min(1440, dk2));
+            ]), min = Math.round(+v?.[0]);
+            if (v && min > 0) saveAppLimit(p, Math.min(1440, min));
           }
         ],
-        s[p] && [L("Remove limit"), () => ekranSinirYaz(p, 0)]
+        s[p] && [L("Remove limit"), () => saveAppLimit(p, 0)]
       ),
       ...grup(
         L("List"),
@@ -9328,16 +9348,16 @@ const savedSun = () => {
           L("Rename…"),
           async () => {
             const v = await sor(L("Program name"), [{ ad: L("Name"), v: p }]);
-            if (v) ekranAdYaz(p, v[0]);
+            if (v) renameApp(p, v[0]);
           }
         ],
-        Object.values(setting("ekranAd") || {}).includes(p) && [L("Back to its own name"), () => ekranAdYaz(p, "")],
+        Object.values(setting("ekranAd") || {}).includes(p) && [L("Back to its own name"), () => renameApp(p, "")],
         [
           L("Hide from the list"),
           () => {
             S.ayar.ekranGizli = [...setting("ekranGizli") || [], p];
             save();
-            ekranCiz();
+            drawScreenTime();
           }
         ]
       ),
@@ -9347,7 +9367,7 @@ const savedSun = () => {
   }
 
   // src/ui/ts/load.ts
-  async function veriKurtar(m) {
+  async function recoverData(m) {
     $("#todos").innerHTML = `<p class="m">${esc(m)}</p>`;
     const y = await api("/api/backups/list?openable=1"), l = y.status === "ok" ? y.data : [];
     const d = pencere(
@@ -9357,15 +9377,15 @@ const savedSun = () => {
       const k = e.target.dataset?.k;
       if (k === "klasor") api("/api/folder", {});
       else if (k === "ice") $("#aDosya").click();
-      else if (k === "yedek") veriDegistir("/api/backups/restore", { name: $("#kurtarSec").value });
+      else if (k === "yedek") replaceData("/api/backups/restore", { name: $("#kurtarSec").value });
     };
   }
-  async function yukle() {
-    const es = await api("/api/sync", { startup: true });
-    setEsDurum(es.data?.status || "");
+  async function loadData() {
+    const sync = await api("/api/sync", { startup: true });
+    setSyncStatus(sync.data?.status || "");
     const [r] = await Promise.all([api("/api/state"), loadCache()]);
     if (r.status !== "ok")
-      veriKurtar(r.status);
+      recoverData(r.status);
     else {
       setS(normal(fromStored(r.data)));
       if (cachedName !== (setting("ad") || "")) {
@@ -9382,7 +9402,7 @@ const savedSun = () => {
       applyLayout();
       drawTasks();
       drawNotes();
-      linkCiz();
+      drawLinks();
       drawApps();
       applySettings();
       remind();
@@ -9394,16 +9414,16 @@ const savedSun = () => {
         K.classList.add("hazir");
         $("#acilis").classList.add("bitti");
         setTimeout(() => $("#acilis").remove(), 600);
-        if (S && setting("ad") === void 0 && !kilitli) adSor();
+        if (S && setting("ad") === void 0 && !kilitli) askName();
         else if (S && !kilitli) {
-          esitleBildir();
-          turGoster();
+          notifySync();
+          showTour();
         }
       },
       Math.max(0, (K.dataset.anim === "off" ? 300 : 1700) - (performance.now() - openedAt))
     );
   }
-  function adKaydet(a) {
+  function saveName(a) {
     a = String(a || "").trim().slice(0, 40);
     S.ayar.ad = a;
     setCachedName(a);
@@ -9412,7 +9432,7 @@ const savedSun = () => {
     tick();
     profilCiz();
   }
-  function turGoster() {
+  function showTour() {
     if (!S || setting("tur") || kilitli || $("#sor").open) return;
     S.ayar.tur = 1;
     save();
@@ -9426,34 +9446,34 @@ const savedSun = () => {
     );
     $("#sor [data-kapat]").focus();
   }
-  async function adSor() {
+  async function askName() {
     const v = await sor(
       L("Welcome"),
       [{ ad: L("Your name"), ipucu: L("What should we call you?") }],
       L("Start@welcome"),
       L("RYOCS will greet you by name. You can change it later in Settings → Profile.")
     );
-    adKaydet(v?.[0]);
-    setTimeout(turGoster, animMs(200));
+    saveName(v?.[0]);
+    setTimeout(showTour, animMs(200));
   }
-  async function hepsi() {
+  async function refreshAll() {
     const b = $("#yenile");
     b.classList.add("don");
-    panoAyar();
-    sistem();
-    ekranAyar();
-    await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), haber(true), kur(), mail()]);
+    applyClipboard();
+    drawSystem();
+    applyScreenTime();
+    await Promise.all([loadWeather(), takvim(true), spotify(), ileriAl(true), loadNews(true), loadRates(), mail()]);
     b.classList.remove("don");
     ozet();
     setSonGuncel(Date.now());
     setUstSon("");
   }
   function initLoad() {
-    $("#yenile").onclick = hepsi;
+    $("#yenile").onclick = refreshAll;
     addEventListener("keydown", (e) => {
       if (e.key === "F5") {
         e.preventDefault();
-        return hepsi();
+        return refreshAll();
       }
       if (!e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
       const k = e.key.toLowerCase();
@@ -9478,56 +9498,56 @@ const savedSun = () => {
   }
 
   // src/ui/ts/update.ts
-  var gunV = null;
-  var gunYaz = (m) => {
-    $("#aGunD").textContent = m || (gunV ? gunV.newer ? L("new version available: ") + gunV.latest : L("up to date · ") + gunV.version : "");
-    $("#aGunB").textContent = gunV?.newer ? L("Update") : L("Check now");
+  var updateInfo = null;
+  var showUpdate = (m) => {
+    $("#aGunD").textContent = m || (updateInfo ? updateInfo.newer ? L("new version available: ") + updateInfo.latest : L("up to date · ") + updateInfo.version : "");
+    $("#aGunB").textContent = updateInfo?.newer ? L("Update") : L("Check now");
   };
-  var gunKuruyor = false;
-  async function gunKur() {
-    if (gunKuruyor) return;
-    gunKuruyor = true;
-    gunYaz(L("downloading and checking…"));
+  var updating = false;
+  async function installUpdate() {
+    if (updating) return;
+    updating = true;
+    showUpdate(L("downloading and checking…"));
     toast(L("Downloading the update…"));
     const k = await saveNow();
     const r = k?.status === "ok" ? await api("/api/update/install", {}) : { status: L("the data could not be saved") };
     if (r.status === "ok") return toast(L("RYOCS is updating and will open again shortly"));
-    gunKuruyor = false;
-    gunYaz(L("could not update: ") + String(r.status).slice(0, 100));
+    updating = false;
+    showUpdate(L("could not update: ") + String(r.status).slice(0, 100));
     toast(L("Could not update: ") + String(r.status).slice(0, 100));
   }
-  async function guncelle(elle) {
+  async function checkUpdate(manual) {
     const r = await api("/api/update");
     if (r.status !== "ok") {
-      if (elle) gunYaz(L("could not check: ") + String(r.status).slice(0, 80));
+      if (manual) showUpdate(L("could not check: ") + String(r.status).slice(0, 80));
       return;
     }
-    gunV = r.data;
-    let once = "";
+    updateInfo = r.data;
+    let shownBefore = "";
     try {
       localStorage.gunT = Date.now();
-      once = localStorage.gunGoster || "";
+      shownBefore = localStorage.gunGoster || "";
     } catch {
     }
-    gunYaz();
-    if (gunV.newer && (elle || once !== gunV.latest)) {
+    showUpdate();
+    if (updateInfo.newer && (manual || shownBefore !== updateInfo.latest)) {
       try {
-        localStorage.gunGoster = gunV.latest;
+        localStorage.gunGoster = updateInfo.latest;
       } catch {
       }
-      toast(L("A new version is available: RYOCS ") + gunV.latest, L("Update"), gunKur);
-    } else if (elle && !gunV.newer) toast(L("RYOCS is up to date"));
+      toast(L("A new version is available: RYOCS ") + updateInfo.latest, L("Update"), installUpdate);
+    } else if (manual && !updateInfo.newer) toast(L("RYOCS is up to date"));
   }
-  var gunDenetle = () => {
+  var checkUpdateDaily = () => {
     let t = 0;
     try {
       t = +localStorage.gunT || 0;
     } catch {
     }
-    if (Date.now() - t > 864e5) guncelle();
+    if (Date.now() - t > 864e5) checkUpdate();
   };
   function initUpdate() {
-    $("#aGunB").onclick = () => gunV?.newer ? gunKur() : guncelle(true);
+    $("#aGunB").onclick = () => updateInfo?.newer ? installUpdate() : checkUpdate(true);
   }
 
   // src/ui/ts/settings.ts
@@ -9552,7 +9572,7 @@ const savedSun = () => {
     vurguCiz();
     kartYukCiz();
     kartListeCiz();
-    yerListe();
+    drawPresets();
     $("#aDil").value = setting("dil") || "";
     $("#aEtk").setAttribute("aria-checked", setting("etk") !== false);
     $("#aGelis").setAttribute("aria-checked", !!setting("gelistirici"));
@@ -9572,7 +9592,7 @@ const savedSun = () => {
     const [c, b, y] = await Promise.all([api("/api/config"), api("/api/autostart"), api("/api/backups/list")]);
     if (b.status === "ok") $("#aBaslat").setAttribute("aria-checked", b.data);
     if (y.status === "ok") {
-      api("/api/sync", {}).then(esitleYaz);
+      api("/api/sync", {}).then(showSync);
       $("#aYedekSec").innerHTML = y.data.map((a) => `<option value="${esc(a)}">${esc(yedekAd(a))}</option>`).join("") || L('<option value="">No backups yet</option>');
       $("#aGeri").disabled = !y.data.length;
     }
@@ -9583,7 +9603,7 @@ const savedSun = () => {
     $("#aKbd").value = c.data.shortcut ? String(ks.indexOf(c.data.shortcut)) : "yok";
     $("#aKisa").textContent = c.data.shortcut ? L("anywhere") : setting("kisayol") === "yok" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
     $("#surum").textContent = "RYOCS " + c.data.version;
-    gunYaz();
+    showUpdate();
     const pl = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
     $("#aPosta").innerHTML = pl.map((h) => {
       const tur = h.type === "microsoft" ? "microsoft" : "gmail";
@@ -9855,7 +9875,7 @@ const savedSun = () => {
       $("#aBaslat").setAttribute("aria-checked", r.status === "ok" && r.data === true);
       if (r.status !== "ok" || r.data !== on) toast(L("Could not change the setting"));
     });
-    $("#aAd").onchange = (e) => adKaydet(e.target.value);
+    $("#aAd").onchange = (e) => saveName(e.target.value);
     $("#aSehirL").onclick = () => pickPlace(false).then(ayarCiz);
     $("#aSehir").onchange = (e) => {
       const sehir = e.target.value.trim();
@@ -9877,13 +9897,13 @@ const savedSun = () => {
         save();
       };
     for (const p of ["google", "spotify"]) {
-      $("#k_" + p).onclick = () => kurulum(p);
+      $("#k_" + p).onclick = () => setupService(p);
       $("#b_" + p).onclick = async (e) => {
         const d = e.currentTarget.dataset.d;
-        if (d === "no_credentials") return kurulum(p);
-        if (d !== "ok") return bagla(p);
+        if (d === "no_credentials") return setupService(p);
+        if (d !== "ok") return connectService(p);
         if (!await sor(
-          KUR[p].ad + L(" – disconnect?"),
+          SERVICES[p].ad + L(" – disconnect?"),
           [],
           L("Disconnect"),
           L("To reconnect you will need to grant permission again in the browser."),
@@ -9994,7 +10014,7 @@ const savedSun = () => {
     const el = $("#mail"), sec = mailSecili(), hl = mailHesaplar(), hs = hl.find((x) => x.email === sec), say = sec ? +hs?.unread || 0 : +mailV?.unread || 0;
     $("#mailSay").textContent = !mailHata && say > 0 ? say : "";
     if (mailHata === "no_permission")
-      return el.innerHTML = `${L(`<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="bagla('google')">Update permission</button></div>`)}`;
+      return el.innerHTML = `${L(`<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn ana" onclick="connectService('google')">Update permission</button></div>`)}`;
     if (mailHata && /^403/.test(mailHata) && /Gmail API|accessNotConfigured|has not been used/i.test(mailHata))
       return el.innerHTML = L(
         '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
@@ -10060,7 +10080,7 @@ const savedSun = () => {
     }
     mailCiz();
     if (r.status === "no_permission")
-      toast(L("Update the Google permission for this"), L("Update permission"), () => bagla("google"));
+      toast(L("Update the Google permission for this"), L("Update permission"), () => connectService("google"));
     else toast(L("Could not do it: ") + r.status);
   }
   var mailOkundu = (m, sessiz) => mailIslem(m, "read", sessiz);
@@ -10100,7 +10120,7 @@ const savedSun = () => {
         mailCiz();
         return playTransition("#mail .hb");
       }
-      if (e.target.closest("[data-mbagla]")) return postaEkle();
+      if (e.target.closest("[data-mbagla]")) return addMailAccount();
       const b = e.target.closest("[data-m]");
       mailAc(b && mailV?.list[+b.dataset.m]);
     };
@@ -10143,13 +10163,13 @@ const savedSun = () => {
       drawClockExtra();
       drawCalendarExtra();
       noteInfo();
-      hbIsle(haberK());
-      haberCiz();
+      trackSeen(newsCategory());
+      drawNews();
       spotify();
-      haber();
+      loadNews();
       mail();
-      sistem();
-      pano();
+      drawSystem();
+      pollClipboard();
     }
   }
   function kapandi() {
@@ -10258,7 +10278,7 @@ const savedSun = () => {
           }).join("") + "</div>";
       } else if (/^40[13]/.test(r.status))
         h = L(
-          `<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="bagla('spotify')">Reconnect</button></p>`
+          `<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="connectService('spotify')">Reconnect</button></p>`
         );
     }
     setHtml("#spEk", h);
@@ -10767,13 +10787,13 @@ const savedSun = () => {
       kartAyarUygula();
       sizeCards();
     });
-    if (on && k === "haber") haber(true);
+    if (on && k === "haber") loadNews(true);
     if (on && k === "spotify") spotify();
-    if (on && k === "kur") kur(true);
-    if (on && k === "sistem") sistem();
+    if (on && k === "kur") loadRates(true);
+    if (on && k === "sistem") drawSystem();
     if (on && k === "mail") mail(true);
-    if (k === "pano") panoAyar();
-    if (k === "ekran") ekranAyar();
+    if (k === "pano") applyClipboard();
+    if (k === "ekran") applyScreenTime();
     if ($("#ayarlar").open) kartListeCiz();
     if (!on) toast(KART_AD[k] + L(" card closed"), L("Undo"), () => kartAc(k, true));
   }
@@ -10825,19 +10845,19 @@ const savedSun = () => {
     hedef: () => odakIstat(),
     haberKat: () => {
       $("#haberler").scrollTop = 0;
-      haber();
+      loadNews();
     },
-    haberKelime: () => haberCiz(),
+    haberKelime: () => drawNews(),
     mailSayi: () => mail(true),
-    kurTaban: () => kur(true),
+    kurTaban: () => loadRates(true),
     kurListe: () => {
-      kurCiz();
-      if (kurKodlar().some((c) => kurV && !kurV.k[c])) kur(true);
+      drawRates();
+      if (rateCodes().some((c) => rates && !rates.k[c])) loadRates(true);
     },
-    kurTur: () => kurCiz(),
-    altinBirim: () => kurCiz(),
-    gumus: (v) => v ? kur(true) : kurCiz(),
-    kurDegisim: () => kurCiz(),
+    kurTur: () => drawRates(),
+    altinBirim: () => drawRates(),
+    gumus: (v) => v ? loadRates(true) : drawRates(),
+    kurDegisim: () => drawRates(),
     calisma: () => {
       if (!O.bitis) setO({ mod: "calisma", kalan: sure("calisma"), bitis: 0 });
       odakCiz();
@@ -10897,7 +10917,7 @@ const savedSun = () => {
           $("#uygAra").value = "";
           filterApps();
         }
-        if (k === "haber") haber();
+        if (k === "haber") loadNews();
         fitExtra(kart);
         return;
       }
@@ -10977,7 +10997,7 @@ const savedSun = () => {
           const p2 = {};
           for (const d of g)
             for (const [k, s] of Object.entries(v.data.days[d] || {})) {
-              const a = ekranAdi(k);
+              const a = appDisplayName(k);
               if (!gz.includes(a)) p2[a] = (p2[a] || 0) + s;
             }
           return p2;
@@ -11026,7 +11046,7 @@ const savedSun = () => {
     if (r.ekran)
       h += sat(
         L("Screen time"),
-        `${ekranSure(r.ekran.t)} · ${L("daily avg. ")}${ekranSure(r.ekran.ort)}`,
+        `${screenDuration(r.ekran.t)} · ${L("daily avg. ")}${screenDuration(r.ekran.ort)}`,
         r.ekran.ilk.map(esc).join(" · "),
         fark(Math.round(r.ekran.t / 60), Math.round(r.ekran.t0 / 60), (x) => durationText(x * 6e4))
       );
@@ -11063,7 +11083,7 @@ const savedSun = () => {
     }
     if (weatherData?.current)
       c.push(
-        `${L("weather")} ${trK(WMO[weatherData.current.weather_code] || "")} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
+        `${L("weather")} ${trLower(WMO[weatherData.current.weather_code] || "")} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
           "  ",
           " "
         )
@@ -11236,7 +11256,7 @@ const savedSun = () => {
         [L("Check the layout"), L("card overlap developer"), () => measureLayout()]
       ] : [],
       [L("Settings"), L("settings options"), () => ayarAc()],
-      [L("Refresh"), L("update reload"), () => hepsi()]
+      [L("Refresh"), L("update reload"), () => refreshAll()]
     ];
   }
   function araHesapla(qHam) {
@@ -11330,7 +11350,7 @@ const savedSun = () => {
         si: simgeSvg("baglanti"),
         ad: eslesmeIsaretle(l.a, q),
         alt: esc(l.u.replace(/^https?:\/\//, "")),
-        fn: () => linkAc(i)
+        fn: () => openLink(i)
       })),
       3
     );
@@ -12089,7 +12109,7 @@ const savedSun = () => {
     g0.setHours(0, 0, 0, 0);
     const liste = evler.map((e, i) => [e, i]).filter(([e]) => /* @__PURE__ */ new Date(gunleri(e).at(-1) + "T00:00") >= g0 || bas > g0 || son <= g0);
     el.innerHTML = L('<h2>Events <button class="btn k" id="onemliEkle" title="Add a birthday, anniversary or important day">') + SVG(ICONS.arti) + L("Important date</button></h2>") + (eksikIzin ? L(
-      `<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="bagla('google')">Update</button></div>`
+      `<div class="bilgi"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService('google')">Update</button></div>`
     ) : "") + '<div id="etk"></div>' + (liste.map(
       ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(etkAd(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(etkAd(e))}${calendarInfo(e).name ? " · " + esc(calendarInfo(e).name) : ""}">${esc(etkAd(e))}</span><small${gunleri(e).length > 1 ? ` title="${aralikYazi(e)}"` : ""}>${gunleri(e).length > 1 ? surecYazi(e) : zaman(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + formatTime(zaman(e)) : "")}</small></div>`
     ).join("") || '<p class="m">' + (gorunum === "ay" ? L("No upcoming events this month.") : L("No upcoming events this week.")) + "</p>");
@@ -12705,10 +12725,10 @@ const savedSun = () => {
         kilitli = false;
         $("#kilit").close();
         checkPlace();
-        if (setting("ad") === void 0) adSor();
+        if (setting("ad") === void 0) askName();
         else {
-          esitleBildir();
-          turGoster();
+          notifySync();
+          showTour();
         }
         return;
       }
@@ -12832,7 +12852,7 @@ const savedSun = () => {
       alarmBilgi();
       if (S) {
         noteInfo();
-        haberCiz();
+        drawNews();
       }
     }
     if (yeniDk && S?.tema === "gunes" && targetTheme() !== K.dataset.palet) themeTransition();
@@ -13356,11 +13376,11 @@ const savedSun = () => {
     return g.length ? "g:" + g.join(",") : "";
   };
   var OFFLINE = "No internet connection";
-  var retryButton = () => L('<button class="btn k" onclick="hepsi()">Try again</button>');
+  var retryButton = () => L('<button class="btn k" onclick="refreshAll()">Try again</button>');
   var offlineHtml = () => L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
   function connectPrompt(el, r, name, p) {
     if (r.status === "ok") return false;
-    el.innerHTML = r.status === "no_credentials" ? `<div><p class="m">${name}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="kurulum('`)}${p}${L(`')">Connect</button></div>`)}` : r.status === "not_connected" ? `<div><p class="m">${name}${L(` connection is missing or has expired.</p><button class="btn ana" onclick="bagla('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.status === OFFLINE ? offlineHtml() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${retryButton()}</div>`;
+    el.innerHTML = r.status === "no_credentials" ? `<div><p class="m">${name}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn ana" onclick="setupService('`)}${p}${L(`')">Connect</button></div>`)}` : r.status === "not_connected" ? `<div><p class="m">${name}${L(` connection is missing or has expired.</p><button class="btn ana" onclick="connectService('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.status === OFFLINE ? offlineHtml() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${retryButton()}</div>`;
     return true;
   }
   var toastTimer;
@@ -13401,15 +13421,15 @@ const savedSun = () => {
         const r = sk.getBoundingClientRect();
         return saatMenu(e.clientX || r.left + 12, e.clientY || r.top + 12);
       }
-      const hb = e.target.closest("#haberler [data-h]"), hx = hbSatir(hb);
+      const hb = e.target.closest("#haberler [data-h]"), hx = newsOfRow(hb);
       if (hx) {
         const r = hb.getBoundingClientRect();
-        return haberMenu(e.clientX || r.left + 12, e.clientY || r.bottom, hx);
+        return newsMenu(e.clientX || r.left + 12, e.clientY || r.bottom, hx);
       }
-      const pb = e.target.closest("#pano [data-p]"), pm = pb && panoL[+pb.dataset.p]?.m;
+      const pb = e.target.closest("#pano [data-p]"), pm = pb && clipList[+pb.dataset.p]?.m;
       if (pm?.trim()) {
         const r = pb.getBoundingClientRect();
-        return panoMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
+        return clipboardMenu(e.clientX || r.left + 12, e.clientY || r.bottom, pm);
       }
       const sp = e.target.closest("#sp");
       if (sp && spDurum) {
@@ -13434,12 +13454,12 @@ const savedSun = () => {
       const eb = e.target.closest("#ekran [data-e]");
       if (eb) {
         const r = eb.getBoundingClientRect();
-        return ekranMenu(e.clientX || r.left + 12, e.clientY || r.bottom, eb.dataset.e);
+        return screenTimeMenu(e.clientX || r.left + 12, e.clientY || r.bottom, eb.dataset.e);
       }
       const kr = e.target.closest("#kur [data-c]");
       if (kr) {
         const r = kr.getBoundingClientRect();
-        return kurAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, kr.dataset.c);
+        return rateAlarmMenu(e.clientX || r.left + 12, e.clientY || r.bottom, kr.dataset.c);
       }
       const el = e.target.closest("[data-r],.row[data-h],[data-l],[data-n],[data-u]");
       if (!el) {
@@ -13456,20 +13476,20 @@ const savedSun = () => {
                 () => {
                   delete S.ayar.haberGizli;
                   save();
-                  haberCiz();
+                  drawNews();
                 }
               ] : 0,
-              [L("Saved for later") + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : "…"), hbKayitPencere],
-              [L("Mark all as read"), hbTumOkundu]
+              [L("Saved for later") + (S.haberKayit?.length ? ` (${S.haberKayit.length})…` : "…"), savedNewsWindow],
+              [L("Mark all as read"), markAllRead]
             ] : [],
             ...k2 === "ekran" ? [
               L("Screen time"),
               [
                 +setting("ekranToplam") > 0 ? L("Change daily total limit…") : L("Daily total limit…"),
-                ekranToplamSor
+                askTotalLimit
               ],
-              +setting("ekranToplam") > 0 ? [L("Remove total limit"), () => ekranToplamYaz(0)] : 0,
-              setting("ekranGizli")?.length ? [L("Hidden programs (") + setting("ekranGizli").length + ")", ekranGizliOgeler()] : 0,
+              +setting("ekranToplam") > 0 ? [L("Remove total limit"), () => saveTotalLimit(0)] : 0,
+              setting("ekranGizli")?.length ? [L("Hidden programs (") + setting("ekranGizli").length + ")", hiddenAppItems()] : 0,
               [
                 L("Delete measured data…"),
                 async () => {
@@ -13480,7 +13500,7 @@ const savedSun = () => {
                     L("Every measurement of the last 30 days is deleted. This cannot be undone."),
                     true
                   ))
-                    ekranAyar(true);
+                    applyScreenTime(true);
                 },
                 "teh"
               ]
@@ -13501,7 +13521,7 @@ const savedSun = () => {
   }
 
   // src/ui/ts/main.ts
-  publish({ gizlendi, kapandi, windowState, bagla, hepsi, kurulum, kaydetSimdi: () => saveNow() });
+  publish({ gizlendi, kapandi, windowState, connectService, refreshAll, setupService, kaydetSimdi: () => saveNow() });
   if (LANG !== "en") {
     for (const e of document.body.children) if (!e.matches("#baslik, #acilis, script")) translateStatic(e);
   }
@@ -13544,23 +13564,23 @@ const savedSun = () => {
   initUpdate();
   tick();
   setInterval(tick, 1e3);
-  setInterval(gunDenetle, 36e5);
-  yukle().then(() => {
+  setInterval(checkUpdateDaily, 36e5);
+  loadData().then(() => {
     checkPlace();
-    return hepsi();
-  }).then(gunDenetle);
-  addEventListener("online", hepsi);
+    return refreshAll();
+  }).then(checkUpdateDaily);
+  addEventListener("online", refreshAll);
   setInterval(() => {
-    if ($("main .ag")) hepsi();
+    if ($("main .ag")) refreshAll();
   }, 3e4);
-  setInterval(sistem, 3e3);
-  setInterval(ekran, 6e4);
+  setInterval(drawSystem, 3e3);
+  setInterval(pollScreenTime, 6e4);
   setInterval(() => (!gizliMi() || setting("mailBildir") !== false) && mail(), 6e4);
-  setInterval(pano, 2e3);
-  setInterval(kur, 18e5);
+  setInterval(pollClipboard, 2e3);
+  setInterval(loadRates, 18e5);
   setInterval(() => gizliMi() || !spPos?.on && Date.now() - spIstekT < 14e3 || spotify(), 5e3);
   setInterval(loadWeather, 9e5);
-  setInterval(() => gizliMi() || haber(), 18e4);
+  setInterval(() => gizliMi() || loadNews(), 18e4);
   setInterval(() => {
     takvim(true);
     ileriAl();
