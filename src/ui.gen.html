@@ -5,10 +5,38 @@
 <meta charset="utf-8">
 <title>RYOCS</title>
 <script>
+const STORAGE = {
+  language: "dil",
+  theme: "tema",
+  palette: "palet",
+  animations: "anim",
+  skin: "skin",
+  sunTimes: "gunes",
+  settingsTab: "ayKat",
+  lastBackground: "arkaSon",
+  clipboardPaused: "panoDur",
+  rates: "kur",
+  focusRound: "odakO",
+  timer: "sayac",
+  timerName: "sayacAd",
+  timerMinutes: "sayacDk",
+  stopwatch: "kronometre",
+  siteIcons: "fav",
+  newsTimes: "hbT",
+  readNews: "hbOkundu",
+  seenNews: "hbGorulen",
+  screenWarned: "ekranUyar",
+  updateChecked: "gunT",
+  updateShown: "gunGoster",
+  news: "haber_",
+  // + category
+  // versions before 1.1 kept these here; they are moved to onbellek.json once (the same names there)
+  old: ["ileri", "tCache", "bekleyen", "hava", "sp", "ad"]
+};
 const LANG = (() => {
   const D = ["tr", "en", "pl", "es"];
   try {
-    const d = localStorage.dil;
+    const d = localStorage[STORAGE.language];
     if (D.includes(d)) return d;
   } catch {
   }
@@ -150,12 +178,12 @@ document.head.insertAdjacentHTML(
   }).join("") + "</style>"
 );
 try {
-  const t = localStorage.tema;
+  const t = localStorage[STORAGE.theme];
   document.documentElement.dataset.theme = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "";
-  const palette = localStorage.palet || "";
+  const palette = localStorage[STORAGE.palette] || "";
   document.documentElement.dataset.palet = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
-  document.documentElement.dataset.anim = localStorage.anim || "";
-  document.documentElement.dataset.skin = localStorage.skin || "";
+  document.documentElement.dataset.anim = localStorage[STORAGE.animations] || "";
+  document.documentElement.dataset.skin = localStorage[STORAGE.skin] || "";
 } catch {
 }
 </script>
@@ -5088,7 +5116,7 @@ function greeting(n, d) {
 }
 const savedSun = () => {
   try {
-    return JSON.parse(localStorage.gunes || "null");
+    return JSON.parse(localStorage[STORAGE.sunTimes] || "null");
   } catch {
     return null;
   }
@@ -7620,9 +7648,12 @@ const savedSun = () => {
     kalite: ["air_quality"]
   });
   var CACHE = objectOf({
-    tCache: ["tCache", listOf(listOf(reply(EVENTS)))],
-    sp: ["sp", reply()],
-    hava: ["hava", objectOf({ v: ["v", WEATHER] })]
+    ileri: ["upcoming"],
+    bekleyen: ["heldNotices"],
+    ad: ["name"],
+    tCache: ["calendarReplies", listOf(listOf(reply(EVENTS)))],
+    sp: ["track", reply()],
+    hava: ["weather", objectOf({ v: ["v", WEATHER] })]
   });
   var cacheFromStored = (v) => translate(CACHE, v);
   var cacheToStored = (v) => translate(CACHE, v, true);
@@ -7650,13 +7681,13 @@ const savedSun = () => {
     if (!randomBackground) {
       let last = "";
       try {
-        last = fromWord(VALUES.background, localStorage.arkaSon || "");
+        last = fromWord(VALUES.background, localStorage[STORAGE.lastBackground] || "");
       } catch {
       }
       const l = BACKGROUNDS.filter((x) => x !== last);
       randomBackground = l[Math.floor(Math.random() * l.length)];
       try {
-        localStorage.arkaSon = toWord(VALUES.background, randomBackground);
+        localStorage[STORAGE.lastBackground] = toWord(VALUES.background, randomBackground);
       } catch {
       }
     }
@@ -7703,10 +7734,10 @@ const savedSun = () => {
     accentTextColor();
     applyCardSettings();
     try {
-      localStorage.tema = dark ? "dark" : "light";
-      localStorage.palet = THEMES[T].stored ?? T;
-      localStorage.anim = K.dataset.anim;
-      localStorage.skin = K.dataset.skin;
+      localStorage[STORAGE.theme] = dark ? "dark" : "light";
+      localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
+      localStorage[STORAGE.animations] = K.dataset.anim;
+      localStorage[STORAGE.skin] = K.dataset.skin;
     } catch {
     }
     drawDial();
@@ -8068,7 +8099,7 @@ const savedSun = () => {
   // src/ui/ts/links.ts
   var FAVICONS = {};
   try {
-    FAVICONS = JSON.parse(localStorage.fav || "{}");
+    FAVICONS = JSON.parse(localStorage[STORAGE.siteIcons] || "{}");
   } catch {
   }
   var favHost = (u) => {
@@ -8095,7 +8126,7 @@ const savedSun = () => {
         if (r.status === OFFLINE) return askedIcons.delete(h);
         FAVICONS[h] = { v, t: Date.now() };
         try {
-          localStorage.fav = JSON.stringify(FAVICONS);
+          localStorage[STORAGE.siteIcons] = JSON.stringify(FAVICONS);
         } catch {
         }
         if (v) drawLinks();
@@ -8245,8 +8276,8 @@ const savedSun = () => {
   var readNews = [];
   var sourceCount = 0;
   try {
-    newsTime = JSON.parse(localStorage.hbT || "{}");
-    readNews = JSON.parse(localStorage.hbOkundu || "[]");
+    newsTime = JSON.parse(localStorage[STORAGE.newsTimes] || "{}");
+    readNews = JSON.parse(localStorage[STORAGE.readNews] || "[]");
   } catch {
   }
   function newsTimeText(t) {
@@ -8316,12 +8347,12 @@ const savedSun = () => {
   var seenNews = {};
   var pendingSeen = {};
   try {
-    seenNews = JSON.parse(localStorage.hbGorulen || "{}") || {};
+    seenNews = JSON.parse(localStorage[STORAGE.seenNews] || "{}") || {};
   } catch {
   }
   var saveSeenNews = () => {
     try {
-      localStorage.hbGorulen = JSON.stringify(seenNews);
+      localStorage[STORAGE.seenNews] = JSON.stringify(seenNews);
     } catch {
     }
   };
@@ -8339,7 +8370,7 @@ const savedSun = () => {
       b.setAttribute("aria-pressed", b.dataset.v === k);
     if (!newsByCategory[k])
       try {
-        const o = JSON.parse(localStorage["haber_" + k] || "null");
+        const o = JSON.parse(localStorage[STORAGE.news + k] || "null");
         if (o) newsByCategory[k] = o;
       } catch {
       }
@@ -8369,8 +8400,8 @@ const savedSun = () => {
       newsTime[k] = Date.now();
       newsByCategory[k] = l.slice(0, 30);
       try {
-        localStorage["haber_" + k] = JSON.stringify(newsByCategory[k]);
-        localStorage.hbT = JSON.stringify(newsTime);
+        localStorage[STORAGE.news + k] = JSON.stringify(newsByCategory[k]);
+        localStorage[STORAGE.newsTimes] = JSON.stringify(newsTime);
       } catch {
       }
     } else if (!newsByCategory[k])
@@ -8478,7 +8509,7 @@ const savedSun = () => {
     const l = (newsByCategory[newsCategory()] || []).map((x) => x.l).filter((u) => u && !readNews.includes(u));
     readNews = [...l, ...readNews].slice(0, 300);
     try {
-      localStorage.hbOkundu = JSON.stringify(readNews);
+      localStorage[STORAGE.readNews] = JSON.stringify(readNews);
     } catch {
     }
     drawNews();
@@ -8530,7 +8561,7 @@ const savedSun = () => {
       if (!readNews.includes(x.l)) {
         readNews = [x.l, ...readNews].slice(0, 300);
         try {
-          localStorage.hbOkundu = JSON.stringify(readNews);
+          localStorage[STORAGE.readNews] = JSON.stringify(readNews);
         } catch {
         }
         b.classList.add("okundu");
@@ -8574,7 +8605,7 @@ const savedSun = () => {
   var clipVersion = 0;
   var clipDrawnAt = 0;
   try {
-    clipPaused = localStorage.panoDur === "1";
+    clipPaused = localStorage[STORAGE.clipboardPaused] === "1";
   } catch {
   }
   async function applyClipboard(clear) {
@@ -8659,7 +8690,7 @@ const savedSun = () => {
     $("#panoDur").onclick = () => {
       clipPaused = !clipPaused;
       try {
-        localStorage.panoDur = clipPaused ? "1" : "";
+        localStorage[STORAGE.clipboardPaused] = clipPaused ? "1" : "";
       } catch {
       }
       applyClipboard();
@@ -9117,7 +9148,7 @@ const savedSun = () => {
   var rates = null;
   var ratesError = false;
   try {
-    rates = JSON.parse(localStorage.kur || "null");
+    rates = JSON.parse(localStorage[STORAGE.rates] || "null");
     if (!rates?.k) rates = null;
   } catch {
   }
@@ -9183,7 +9214,7 @@ const savedSun = () => {
       v.mDun = rates && dayStr(new Date(rates.t)) !== dayStr(/* @__PURE__ */ new Date()) ? { ons: rates.ons, ag: rates.ag, usd: usdRate(rates), b: homeCurrency() } : rates?.mDun || null;
       rates = v;
       try {
-        localStorage.kur = JSON.stringify(v);
+        localStorage[STORAGE.rates] = JSON.stringify(v);
       } catch {
       }
     }
@@ -9404,7 +9435,7 @@ const savedSun = () => {
           if (screenWarned[k]?.includes(p))
             screenWarned[k] = [...new Set(screenWarned[k].filter((x) => x !== p).concat(newNames))];
         try {
-          localStorage.ekranUyar = JSON.stringify(screenWarned);
+          localStorage[STORAGE.screenWarned] = JSON.stringify(screenWarned);
         } catch {
         }
       }
@@ -9464,7 +9495,7 @@ const savedSun = () => {
   function warnScreenTime(today, limits, total) {
     if (!screenWarned)
       try {
-        screenWarned = JSON.parse(localStorage.ekranUyar || "null");
+        screenWarned = JSON.parse(localStorage[STORAGE.screenWarned] || "null");
       } catch {
       }
     if (screenWarned?.g !== screenData.today || !Array.isArray(screenWarned.p))
@@ -9499,7 +9530,7 @@ const savedSun = () => {
     }
     if (changed)
       try {
-        localStorage.ekranUyar = JSON.stringify(screenWarned);
+        localStorage[STORAGE.screenWarned] = JSON.stringify(screenWarned);
       } catch {
       }
   }
@@ -9752,14 +9783,14 @@ const savedSun = () => {
     updateInfo = r.data;
     let shownBefore = "";
     try {
-      localStorage.gunT = Date.now();
-      shownBefore = localStorage.gunGoster || "";
+      localStorage[STORAGE.updateChecked] = Date.now();
+      shownBefore = localStorage[STORAGE.updateShown] || "";
     } catch {
     }
     showUpdate();
     if (updateInfo.newer && (manual || shownBefore !== updateInfo.latest)) {
       try {
-        localStorage.gunGoster = updateInfo.latest;
+        localStorage[STORAGE.updateShown] = updateInfo.latest;
       } catch {
       }
       toast(L("A new version is available: RYOCS ") + updateInfo.latest, L("Update"), installUpdate);
@@ -9768,7 +9799,7 @@ const savedSun = () => {
   var checkUpdateDaily = () => {
     let t = 0;
     try {
-      t = +localStorage.gunT || 0;
+      t = +localStorage[STORAGE.updateChecked] || 0;
     } catch {
     }
     if (Date.now() - t > 864e5) checkUpdate();
@@ -9865,7 +9896,7 @@ const savedSun = () => {
     $("#ayBas").textContent = $(`.ayNav [data-b="${b}"]`).textContent;
     $(".ayIc").scrollTop = 0;
     try {
-      localStorage.ayKat = b;
+      localStorage[STORAGE.settingsTab] = b;
     } catch {
     }
   }
@@ -9873,7 +9904,7 @@ const savedSun = () => {
     if (!S) return toast(L("Could not load data"));
     let k;
     try {
-      k = localStorage.ayKat;
+      k = localStorage[STORAGE.settingsTab];
     } catch {
     }
     settingsTab(k || "profil");
@@ -9948,7 +9979,7 @@ const savedSun = () => {
       if (!q) {
         let k;
         try {
-          k = localStorage.ayKat;
+          k = localStorage[STORAGE.settingsTab];
         } catch {
         }
         return settingsTab(k || "profil");
@@ -10147,7 +10178,7 @@ const savedSun = () => {
     $("#aDil").onchange = async (e) => {
       const v = e.target.value;
       try {
-        v ? localStorage.dil = v : localStorage.removeItem("dil");
+        v ? localStorage[STORAGE.language] = v : localStorage.removeItem(STORAGE.language);
       } catch {
       }
       v ? S.settings.language = v : delete S.settings.language;
@@ -10742,7 +10773,7 @@ const savedSun = () => {
     if (roundJson !== drawFocus.last) {
       drawFocus.last = roundJson;
       try {
-        localStorage.odakO = roundJson;
+        localStorage[STORAGE.focusRound] = roundJson;
       } catch {
       }
     }
@@ -10794,7 +10825,7 @@ const savedSun = () => {
   }
   var timer = null;
   try {
-    timer = JSON.parse(localStorage.sayac || "null");
+    timer = JSON.parse(localStorage[STORAGE.timer] || "null");
   } catch {
   }
   var setTimer = (v) => {
@@ -10803,7 +10834,7 @@ const savedSun = () => {
   if (!timer || typeof timer.ad !== "string" || !(timer.bitis > 0 || timer.dur > 0)) timer = null;
   var saveTimer = () => {
     try {
-      timer ? localStorage.sayac = JSON.stringify(timer) : localStorage.removeItem("sayac");
+      timer ? localStorage[STORAGE.timer] = JSON.stringify(timer) : localStorage.removeItem(STORAGE.timer);
     } catch {
     }
   };
@@ -10838,8 +10869,8 @@ const savedSun = () => {
     const v = await askForm(
       L("Start timer"),
       [
-        { label: L("Name"), v: localStorage.sayacAd || L("Tea"), required: 1 },
-        { label: L("Duration (minutes)"), type: "number", v: localStorage.sayacDk || 10, required: 1 }
+        { label: L("Name"), v: localStorage[STORAGE.timerName] || L("Tea"), required: 1 },
+        { label: L("Duration (minutes)"), type: "number", v: localStorage[STORAGE.timerMinutes] || 10, required: 1 }
       ],
       L("Start")
     );
@@ -10849,21 +10880,21 @@ const savedSun = () => {
     timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
     saveTimer();
     try {
-      localStorage.sayacAd = timer.ad;
-      localStorage.sayacDk = min;
+      localStorage[STORAGE.timerName] = timer.ad;
+      localStorage[STORAGE.timerMinutes] = min;
     } catch {
     }
     drawFreeTimer();
   }
   var stopwatch = null;
   try {
-    stopwatch = JSON.parse(localStorage.kronometre || "null");
+    stopwatch = JSON.parse(localStorage[STORAGE.stopwatch] || "null");
   } catch {
   }
   if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
   var saveStopwatch = () => {
     try {
-      stopwatch ? localStorage.kronometre = JSON.stringify(stopwatch) : localStorage.removeItem("kronometre");
+      stopwatch ? localStorage[STORAGE.stopwatch] = JSON.stringify(stopwatch) : localStorage.removeItem(STORAGE.stopwatch);
     } catch {
     }
   };
@@ -10928,7 +10959,7 @@ const savedSun = () => {
   function initFocus() {
     focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
     try {
-      const o = JSON.parse(localStorage.odakO || "null");
+      const o = JSON.parse(localStorage[STORAGE.focusRound] || "null");
       if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
         focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
         focusRestored = true;
@@ -12803,7 +12834,7 @@ const savedSun = () => {
       saveCache();
       const d = r.data.daily;
       try {
-        localStorage.gunes = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
+        localStorage[STORAGE.sunTimes] = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
       } catch {
       }
       drawWeather();
@@ -12903,7 +12934,7 @@ const savedSun = () => {
   function initProfile() {
     $("#avatar").onclick = () => {
       try {
-        localStorage.ayKat = "profil";
+        localStorage[STORAGE.settingsTab] = "profil";
       } catch {
       }
       openSettings();
@@ -13523,12 +13554,12 @@ const savedSun = () => {
       api(
         "/api/cache",
         cacheToStored({
-          ileri: upcoming,
-          tCache: [...calendarCache].slice(-6).map(([k, v]) => [k, v.r]),
-          bekleyen: heldNotices.slice(-50),
-          hava: cachedWeather,
-          sp: cachedTrack,
-          ad: cachedName
+          upcoming,
+          calendarReplies: [...calendarCache].slice(-6).map(([k, v]) => [k, v.r]),
+          heldNotices: heldNotices.slice(-50),
+          weather: cachedWeather,
+          track: cachedTrack,
+          name: cachedName
         })
       );
     }, 500);
@@ -13537,7 +13568,7 @@ const savedSun = () => {
     const r = await api("/api/cache");
     let o = r.status === "ok" && r.data || {};
     try {
-      for (const k of ["ileri", "tCache", "bekleyen", "hava", "sp", "ad"])
+      for (const k of STORAGE.old)
         if (localStorage[k] !== void 0) {
           if (o[k] == null) o[k] = k === "ad" ? localStorage[k] : JSON.parse(localStorage[k]);
           localStorage.removeItem(k);
@@ -13545,26 +13576,26 @@ const savedSun = () => {
     } catch {
     }
     o = cacheFromStored(o);
-    if (o.hava?.v) cachedWeather = o.hava;
-    if (o.sp?.data) {
-      cachedTrack = o.sp;
+    if (o.weather?.v) cachedWeather = o.weather;
+    if (o.track?.data) {
+      cachedTrack = o.track;
       if (!spLastHtml) {
-        const s = structuredClone(o.sp);
+        const s = structuredClone(o.track);
         s.data.is_playing = false;
         drawSpotify(s);
       }
     }
-    if (typeof o.ad === "string" && !cachedName) {
-      cachedName = o.ad;
+    if (typeof o.name === "string" && !cachedName) {
+      cachedName = o.name;
       const e = $("#acSelam");
       if (e && cachedName) e.textContent = greetName(greeting(/* @__PURE__ */ new Date(), savedSun()), cachedName);
     }
-    if (Array.isArray(o.ileri)) setUpcoming(o.ileri);
-    if (Array.isArray(o.tCache)) {
-      for (const [k, v] of o.tCache) if (!calendarCache.has(k)) calendarCache.set(k, { t: 0, r: v });
+    if (Array.isArray(o.upcoming)) setUpcoming(o.upcoming);
+    if (Array.isArray(o.calendarReplies)) {
+      for (const [k, v] of o.calendarReplies) if (!calendarCache.has(k)) calendarCache.set(k, { t: 0, r: v });
     }
-    if (Array.isArray(o.bekleyen))
-      heldNotices = [...o.bekleyen.filter((x) => typeof x === "string"), ...heldNotices];
+    if (Array.isArray(o.heldNotices))
+      heldNotices = [...o.heldNotices.filter((x) => typeof x === "string"), ...heldNotices];
     if (r.status === "ok") saveCache();
   }
   var notify = (title, text, text2) => focusSilent() ? (heldNotices.push(title + ": " + text), saveHeld(), Promise.resolve({ status: "ok" })) : api("/api/notify", { title, text, text2 });

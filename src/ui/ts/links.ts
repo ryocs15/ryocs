@@ -13,7 +13,7 @@ import type { Link } from './types';
 // The letter stays under the icon and shows if there is no icon or the image cannot be drawn.
 export let FAVICONS: Record<string, { v: string; t: number }> = {};
 try {
-  FAVICONS = JSON.parse(localStorage.fav || '{}');
+  FAVICONS = JSON.parse(localStorage[STORAGE.siteIcons] || '{}');
 } catch {}
 export const favHost = (u: string) => {
     try {
@@ -47,7 +47,7 @@ export function drawLinks() {
       if (r.status === OFFLINE) return askedIcons.delete(h); // offline: try again next time
       FAVICONS[h] = { v, t: Date.now() };
       try {
-        localStorage.fav = JSON.stringify(FAVICONS);
+        localStorage[STORAGE.siteIcons] = JSON.stringify(FAVICONS);
       } catch {}
       if (v) drawLinks();
     });

@@ -427,7 +427,7 @@ export async function loadWeather() {
     saveCache();
     const d = r.data.daily;
     try {
-      localStorage.gunes = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
+      localStorage[STORAGE.sunTimes] = JSON.stringify({ time: d?.time, sunrise: d?.sunrise, sunset: d?.sunset });
     } catch {}
     drawWeather();
     return loadOtherWeather();

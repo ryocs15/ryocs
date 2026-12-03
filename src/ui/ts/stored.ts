@@ -262,9 +262,12 @@ const WEATHER: Shape = objectOf({
   kalite: ['air_quality'],
 });
 const CACHE: Shape = objectOf({
-  tCache: ['tCache', listOf(listOf(reply(EVENTS)))],
-  sp: ['sp', reply()],
-  hava: ['hava', objectOf({ v: ['v', WEATHER] })],
+  ileri: ['upcoming'],
+  bekleyen: ['heldNotices'],
+  ad: ['name'],
+  tCache: ['calendarReplies', listOf(listOf(reply(EVENTS)))],
+  sp: ['track', reply()],
+  hava: ['weather', objectOf({ v: ['v', WEATHER] })],
 });
 export const cacheFromStored = (v: unknown): any => translate(CACHE, v); // why any: each entry is checked by its reader
 export const cacheToStored = (v: unknown): unknown => translate(CACHE, v, true);

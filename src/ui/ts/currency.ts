@@ -24,7 +24,7 @@ export interface Rates {
 export let rates: Rates | null = null,
   ratesError: boolean | string = false;
 try {
-  rates = JSON.parse(localStorage.kur || 'null');
+  rates = JSON.parse(localStorage[STORAGE.rates] || 'null');
   if (!rates?.k) rates = null;
 } catch {} // cache from before 1.1 (no k) is dropped
 // TCMB: per currency, TL for one unit (JPY is quoted per 100): s selling, a buying, e banknote selling
@@ -126,7 +126,7 @@ export async function loadRates(force?: boolean) {
         : rates?.mDun || null; // gold / silver of an earlier day, in that day's home currency
     rates = v;
     try {
-      localStorage.kur = JSON.stringify(v);
+      localStorage[STORAGE.rates] = JSON.stringify(v);
     } catch {}
   }
   drawRates();

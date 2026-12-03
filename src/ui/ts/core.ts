@@ -53,12 +53,12 @@ export const saveCache = () => {
     api(
       '/api/cache',
       cacheToStored({
-        ileri: upcoming,
-        tCache: [...calendarCache].slice(-6).map(([k, v]) => [k, v.r]),
-        bekleyen: heldNotices.slice(-50),
-        hava: cachedWeather,
-        sp: cachedTrack,
-        ad: cachedName,
+        upcoming,
+        calendarReplies: [...calendarCache].slice(-6).map(([k, v]) => [k, v.r]),
+        heldNotices: heldNotices.slice(-50),
+        weather: cachedWeather,
+        track: cachedTrack,
+        name: cachedName,
       }),
     );
   }, 500);
@@ -68,32 +68,32 @@ export async function loadCache() {
   let o = (r.status === 'ok' && r.data) || {};
   try {
     // older versions kept these in localStorage (plain text on disk): moved once, then removed from there
-    for (const k of ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'])
+    for (const k of STORAGE.old)
       if (localStorage[k] !== undefined) {
         if (o[k] == null) o[k] = k === 'ad' ? localStorage[k] : JSON.parse(localStorage[k]);
         localStorage.removeItem(k);
       }
   } catch {}
   o = cacheFromStored(o);
-  if (o.hava?.v) cachedWeather = o.hava;
-  if (o.sp?.data) {
-    cachedTrack = o.sp;
+  if (o.weather?.v) cachedWeather = o.weather;
+  if (o.track?.data) {
+    cachedTrack = o.track;
     if (!spLastHtml) {
-      const s = structuredClone(o.sp);
+      const s = structuredClone(o.track);
       s.data.is_playing = false;
       drawSpotify(s);
     }
   } // the last track shows without waiting
-  if (typeof o.ad === 'string' && !cachedName) {
-    cachedName = o.ad;
+  if (typeof o.name === 'string' && !cachedName) {
+    cachedName = o.name;
     const e = $('#acSelam');
     if (e && cachedName) e.textContent = greetName(greeting(new Date(), savedSun()), cachedName);
   } // splash greeting with the name
-  if (Array.isArray(o.ileri)) setUpcoming(o.ileri);
-  if (Array.isArray(o.tCache))
-    for (const [k, v] of o.tCache) if (!calendarCache.has(k)) calendarCache.set(k, { t: 0, r: v });
-  if (Array.isArray(o.bekleyen))
-    heldNotices = [...o.bekleyen.filter((x: unknown) => typeof x === 'string'), ...heldNotices];
+  if (Array.isArray(o.upcoming)) setUpcoming(o.upcoming);
+  if (Array.isArray(o.calendarReplies))
+    for (const [k, v] of o.calendarReplies) if (!calendarCache.has(k)) calendarCache.set(k, { t: 0, r: v });
+  if (Array.isArray(o.heldNotices))
+    heldNotices = [...o.heldNotices.filter((x: unknown) => typeof x === 'string'), ...heldNotices];
   if (r.status === 'ok') saveCache();
 }
 export const notify = (title: string, text: string, text2?: string) =>

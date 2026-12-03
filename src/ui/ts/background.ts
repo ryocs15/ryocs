@@ -21,12 +21,12 @@ export function pickBackground() {
   if (!randomBackground) {
     let last = '';
     try {
-      last = fromWord(VALUES.background, localStorage.arkaSon || ''); // the storage keeps the saved words
+      last = fromWord(VALUES.background, localStorage[STORAGE.lastBackground] || ''); // the storage keeps the saved words
     } catch {}
     const l = BACKGROUNDS.filter((x) => x !== last);
     randomBackground = l[Math.floor(Math.random() * l.length)];
     try {
-      localStorage.arkaSon = toWord(VALUES.background, randomBackground);
+      localStorage[STORAGE.lastBackground] = toWord(VALUES.background, randomBackground);
     } catch {}
   }
   return randomBackground;

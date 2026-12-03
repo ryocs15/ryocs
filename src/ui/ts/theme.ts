@@ -52,10 +52,10 @@ export function applySettings() {
   accentTextColor();
   applyCardSettings();
   try {
-    localStorage.tema = dark ? 'dark' : 'light';
-    localStorage.palet = THEMES[T].stored ?? T;
-    localStorage.anim = K.dataset.anim;
-    localStorage.skin = K.dataset.skin;
+    localStorage[STORAGE.theme] = dark ? 'dark' : 'light';
+    localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
+    localStorage[STORAGE.animations] = K.dataset.anim;
+    localStorage[STORAGE.skin] = K.dataset.skin;
   } catch {}
   drawDial();
   sendTitleColor(); // the window's title bar follows the theme too

@@ -49,8 +49,8 @@ export let newsByCategory: Record<string, News[]> = {},
   readNews: string[] = [],
   sourceCount = 0;
 try {
-  newsTime = JSON.parse(localStorage.hbT || '{}');
-  readNews = JSON.parse(localStorage.hbOkundu || '[]');
+  newsTime = JSON.parse(localStorage[STORAGE.newsTimes] || '{}');
+  readNews = JSON.parse(localStorage[STORAGE.readNews] || '[]');
 } catch {}
 // publication time in ms; a feed that writes Turkish time but labels it GMT (CNN Türk) lands in the future: taken back 3 hours
 export function newsTimeText(t: unknown) {
@@ -136,11 +136,11 @@ export function showNewsItem(x: News, hidden: string[]) {
 export let seenNews: Record<string, string[]> = {};
 export const pendingSeen: Record<string, Set<string>> = {};
 try {
-  seenNews = JSON.parse(localStorage.hbGorulen || '{}') || {};
+  seenNews = JSON.parse(localStorage[STORAGE.seenNews] || '{}') || {};
 } catch {}
 export const saveSeenNews = () => {
   try {
-    localStorage.hbGorulen = JSON.stringify(seenNews);
+    localStorage[STORAGE.seenNews] = JSON.stringify(seenNews);
   } catch {}
 };
 export function trackSeen(k: string) {
@@ -157,7 +157,7 @@ export async function loadNews(force?: boolean) {
     b.setAttribute('aria-pressed', b.dataset.v === k);
   if (!newsByCategory[k])
     try {
-      const o = JSON.parse(localStorage['haber_' + k] || 'null');
+      const o = JSON.parse(localStorage[STORAGE.news + k] || 'null');
       if (o) newsByCategory[k] = o;
     } catch {}
   if (newsByCategory[k]) drawNews();
@@ -195,8 +195,8 @@ export async function loadNews(force?: boolean) {
     newsTime[k] = Date.now();
     newsByCategory[k] = l.slice(0, 30);
     try {
-      localStorage['haber_' + k] = JSON.stringify(newsByCategory[k]);
-      localStorage.hbT = JSON.stringify(newsTime);
+      localStorage[STORAGE.news + k] = JSON.stringify(newsByCategory[k]);
+      localStorage[STORAGE.newsTimes] = JSON.stringify(newsTime);
     } catch {}
   } else if (!newsByCategory[k])
     return setHtml(
@@ -348,7 +348,7 @@ export function markAllRead() {
   const l = (newsByCategory[newsCategory()] || []).map((x) => x.l).filter((u) => u && !readNews.includes(u));
   readNews = [...l, ...readNews].slice(0, 300);
   try {
-    localStorage.hbOkundu = JSON.stringify(readNews);
+    localStorage[STORAGE.readNews] = JSON.stringify(readNews);
   } catch {}
   drawNews();
 }
@@ -406,7 +406,7 @@ export function initNews() {
     if (!readNews.includes(x.l)) {
       readNews = [x.l, ...readNews].slice(0, 300);
       try {
-        localStorage.hbOkundu = JSON.stringify(readNews);
+        localStorage[STORAGE.readNews] = JSON.stringify(readNews);
       } catch {}
       b!.classList.add('okundu');
     }

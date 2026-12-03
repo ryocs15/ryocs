@@ -149,14 +149,14 @@ export function settingsTab(b: string) {
   $('#ayBas').textContent = $(`.ayNav [data-b="${b}"]`)!.textContent;
   $('.ayIc')!.scrollTop = 0;
   try {
-    localStorage.ayKat = b;
+    localStorage[STORAGE.settingsTab] = b;
   } catch {}
 }
 export const openSettings = () => {
   if (!S) return toast(L('Could not load data'));
   let k;
   try {
-    k = localStorage.ayKat;
+    k = localStorage[STORAGE.settingsTab];
   } catch {}
   settingsTab(k || 'profil');
   drawSettings();
@@ -256,7 +256,7 @@ export function initSettings() {
     if (!q) {
       let k;
       try {
-        k = localStorage.ayKat;
+        k = localStorage[STORAGE.settingsTab];
       } catch {}
       return settingsTab(k || 'profil');
     }
@@ -461,7 +461,7 @@ export function initSettings() {
   $('#aDil').onchange = async (e) => {
     const v = (e.target as HTMLInputElement).value;
     try {
-      v ? (localStorage.dil = v) : localStorage.removeItem('dil');
+      v ? (localStorage[STORAGE.language] = v) : localStorage.removeItem(STORAGE.language);
     } catch {}
     v ? (S.settings.language = v) : delete S.settings.language;
     await saveNow();

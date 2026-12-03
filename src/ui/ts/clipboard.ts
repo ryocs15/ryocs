@@ -18,7 +18,7 @@ export let clipList: { m: string; t?: number; s?: boolean }[] = [],
   clipVersion = 0,
   clipDrawnAt = 0;
 try {
-  clipPaused = localStorage.panoDur === '1';
+  clipPaused = localStorage[STORAGE.clipboardPaused] === '1';
 } catch {}
 export async function applyClipboard(clear?: boolean) {
   const open = !!S && cardOpen('pano');
@@ -116,7 +116,7 @@ export function initClipboard() {
   $('#panoDur').onclick = () => {
     clipPaused = !clipPaused;
     try {
-      localStorage.panoDur = clipPaused ? '1' : '';
+      localStorage[STORAGE.clipboardPaused] = clipPaused ? '1' : '';
     } catch {}
     applyClipboard();
   };

@@ -37,7 +37,7 @@ function greeting(n: Date, d?: { sunrise?: string[]; sunset?: string[] } | null)
 // splash screen: last known sunrise/sunset (only these times stay in plain localStorage; the name arrives from the encrypted cache a moment later)
 const savedSun = () => {
   try {
-    return JSON.parse(localStorage.gunes || 'null');
+    return JSON.parse(localStorage[STORAGE.sunTimes] || 'null');
   } catch {
     return null;
   }

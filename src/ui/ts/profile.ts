@@ -63,7 +63,7 @@ export function lockScreen() {
 export function initProfile() {
   $('#avatar').onclick = () => {
     try {
-      localStorage.ayKat = 'profil';
+      localStorage[STORAGE.settingsTab] = 'profil';
     } catch {}
     openSettings();
   };

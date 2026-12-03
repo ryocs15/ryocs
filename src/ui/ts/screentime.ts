@@ -54,7 +54,7 @@ export function renameApp(p: string, newName: string) {
         if (screenWarned[k]?.includes(p))
           screenWarned[k] = [...new Set(screenWarned[k].filter((x) => x !== p).concat(newNames))];
       try {
-        localStorage.ekranUyar = JSON.stringify(screenWarned);
+        localStorage[STORAGE.screenWarned] = JSON.stringify(screenWarned);
       } catch {}
     }
   }
@@ -148,7 +148,7 @@ export function drawScreenTime(r?: Reply<Replies['/api/screentime']>) {
 export function warnScreenTime(today: Record<string, number>, limits: Record<string, number>, total: number) {
   if (!screenWarned)
     try {
-      screenWarned = JSON.parse(localStorage.ekranUyar || 'null');
+      screenWarned = JSON.parse(localStorage[STORAGE.screenWarned] || 'null');
     } catch {}
   if (screenWarned?.g !== screenData!.today || !Array.isArray(screenWarned!.p))
     screenWarned = { g: screenData!.today, p: [] } as unknown as NonNullable<typeof screenWarned>;
@@ -182,7 +182,7 @@ export function warnScreenTime(today: Record<string, number>, limits: Record<str
   }
   if (changed)
     try {
-      localStorage.ekranUyar = JSON.stringify(screenWarned);
+      localStorage[STORAGE.screenWarned] = JSON.stringify(screenWarned);
     } catch {}
 }
 // total daily limit in minutes, 0 removes it; a changed limit may warn again today

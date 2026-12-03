@@ -38,6 +38,7 @@ declare const L: (en: string) => string;
 declare const Ln: (en: string, n: number, en1?: string) => string;
 declare const Lf: (en: string, ...a: (string | number | null | undefined)[]) => string;
 declare const pct: (x: number | string) => string;
+declare const STORAGE: { readonly old: readonly string[]; readonly [name: string]: any };
 declare const THEMES: Record<
   string,
   { stored?: string; name: string; k?: number; r: string[]; glass?: string; vars?: string }

@@ -1,8 +1,36 @@
+// Names of what the web view keeps (localStorage). They are on users' computers: the left side is the page's name, the right side never changes.
+const STORAGE = {
+  language: 'dil',
+  theme: 'tema',
+  palette: 'palet',
+  animations: 'anim',
+  skin: 'skin',
+  sunTimes: 'gunes',
+  settingsTab: 'ayKat',
+  lastBackground: 'arkaSon',
+  clipboardPaused: 'panoDur',
+  rates: 'kur',
+  focusRound: 'odakO',
+  timer: 'sayac',
+  timerName: 'sayacAd',
+  timerMinutes: 'sayacDk',
+  stopwatch: 'kronometre',
+  siteIcons: 'fav',
+  newsTimes: 'hbT',
+  readNews: 'hbOkundu',
+  seenNews: 'hbGorulen',
+  screenWarned: 'ekranUyar',
+  updateChecked: 'gunT',
+  updateShown: 'gunGoster',
+  news: 'haber_', // + category
+  // versions before 1.1 kept these here; they are moved to onbellek.json once (the same names there)
+  old: ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'],
+} as const;
 // Language: Settings → Language and region (kept in localStorage so it is known before the data loads); otherwise the Windows language if it is one of these, English otherwise.
 const LANG = (() => {
   const D = ['tr', 'en', 'pl', 'es'];
   try {
-    const d = localStorage.dil;
+    const d = localStorage[STORAGE.language];
     if (D.includes(d)) return d;
   } catch {}
   const n = navigator.language.slice(0, 2).toLowerCase();
@@ -174,12 +202,12 @@ document.head.insertAdjacentHTML(
 );
 // Apply the theme and animation preference before the data loads, so the splash screen does not flash in the wrong colour
 try {
-  const t = localStorage.tema;
+  const t = localStorage[STORAGE.theme];
   document.documentElement.dataset.theme = (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
     ? 'dark'
     : '';
-  const palette = localStorage.palet || ''; // kept in the saved words
+  const palette = localStorage[STORAGE.palette] || ''; // kept in the saved words
   document.documentElement.dataset.palet = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
-  document.documentElement.dataset.anim = localStorage.anim || '';
-  document.documentElement.dataset.skin = localStorage.skin || '';
+  document.documentElement.dataset.anim = localStorage[STORAGE.animations] || '';
+  document.documentElement.dataset.skin = localStorage[STORAGE.skin] || '';
 } catch {}

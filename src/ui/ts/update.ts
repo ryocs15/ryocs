@@ -37,13 +37,13 @@ export async function checkUpdate(manual?: boolean) {
   updateInfo = r.data as NonNullable<typeof updateInfo>;
   let shownBefore = '';
   try {
-    localStorage.gunT = Date.now();
-    shownBefore = localStorage.gunGoster || '';
+    localStorage[STORAGE.updateChecked] = Date.now();
+    shownBefore = localStorage[STORAGE.updateShown] || '';
   } catch {}
   showUpdate();
   if (updateInfo.newer && (manual || shownBefore !== updateInfo.latest)) {
     try {
-      localStorage.gunGoster = updateInfo.latest;
+      localStorage[STORAGE.updateShown] = updateInfo.latest;
     } catch {}
     toast(L('A new version is available: RYOCS ') + updateInfo.latest, L('Update'), installUpdate);
   } // the toast once per new version
@@ -52,7 +52,7 @@ export async function checkUpdate(manual?: boolean) {
 export const checkUpdateDaily = () => {
   let t = 0;
   try {
-    t = +localStorage.gunT || 0;
+    t = +localStorage[STORAGE.updateChecked] || 0;
   } catch {}
   if (Date.now() - t > 864e5) checkUpdate();
 };

@@ -99,8 +99,9 @@ const choices = (id:any) => found(html.match(new RegExp(`id="${id}"[\\s\\S]*?</(
 const opt = code['cardoptions.ts'];
 const themes = new Function('L', 'return ' + code['boot.ts'].match(/var THEMES = (\{[\s\S]*?\n\});/)[1])((x:any) => x);
 assert.deepStrictEqual(Object.fromEntries(Object.entries(themes).filter(([k]) => k).map(([k, t]:any) => [t.stored ?? k, k])), Object.fromEntries(Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k))), 'the saved names in boot.ts');
+const STORAGE = new Function('return ' + code['boot.ts'].match(/const STORAGE = (\{[\s\S]*?\});/)![1])();
 // the splash reads localStorage.palet before anything else; it holds the saved word, as 1.2.5 writes it
-const bootPalette = (palet:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('THEMES', 'localStorage', 'document', code['boot.ts'].match(/const palette = [\s\S]*?palette;\n/)![0])(themes, { palet }, document); return document.documentElement.dataset.palet; };
+const bootPalette = (palet:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'THEMES', 'localStorage', 'document', code['boot.ts'].match(/const palette = [\s\S]*?palette;\n/)![0])(STORAGE, themes, { palet }, document); return document.documentElement.dataset.palet; };
 for (const [o, en] of [...Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k)), ['', ''], ['unknown', 'unknown'], [undefined, '']] as any) assert.strictEqual(bootPalette(o), en, 'theme on the splash: ' + o);
 const used:Record<string, { old:string[]; now:string[]; files:string[] }> = {
   repeat: { old: ['gun', 'isgunu', 'hafta', 'ay'], now: [...keysOf(code['core.ts'], 'const REPEATS = '), ...found(all, /repeat === "(\w+)"/g)].filter((w) => !['track', 'context'].includes(w)), files: ['core.ts', 'taskdates.ts', 'tasks.ts'] },
@@ -148,8 +149,9 @@ const cache125 = {
 };
 const cachePage = cacheFromStored(copy(cache125));
 same(cacheToStored(cachePage), cache125, 'onbellek.json: load then save');
-assert.deepStrictEqual([cachePage.tCache[0][1].status, cachePage.tCache[0][1].data.items[0].id, cachePage.tCache[0][1].data.calendars[0], cachePage.tCache[0][1].data.missing_permission, cachePage.tCache[0][1].data.errors[0], cachePage.sp.status, cachePage.sp.data.item.name, cachePage.bekleyen[0]], ['ok', 'e', { id: 'primary', name: 'Ana', color: '#8fb996', writable: true }, false, { name: 'X', error: '403' }, 'ok', 'durum', 'durum: veri']);
-same(cachePage.hava.v, { city: 'Muğla', region: '', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 }, current: { time: 't', temperature_2m: 1 } }, 'cached weather');
+assert.deepStrictEqual([cachePage.calendarReplies[0][1].status, cachePage.calendarReplies[0][1].data.items[0].id, cachePage.calendarReplies[0][1].data.calendars[0], cachePage.calendarReplies[0][1].data.missing_permission, cachePage.calendarReplies[0][1].data.errors[0], cachePage.track.status, cachePage.track.data.item.name, cachePage.heldNotices[0]], ['ok', 'e', { id: 'primary', name: 'Ana', color: '#8fb996', writable: true }, false, { name: 'X', error: '403' }, 'ok', 'durum', 'durum: veri']);
+assert.deepStrictEqual(Object.keys(cachePage), ['upcoming', 'calendarReplies', 'heldNotices', 'weather', 'track', 'name']);
+same(cachePage.weather.v, { city: 'Muğla', region: '', unit: 'c', yesterday: 12, air_quality: { european_aqi: 20 }, current: { time: 't', temperature_2m: 1 } }, 'cached weather');
 for (const v of [null, {}, { sp: null, tCache: null, hava: 3 }, { tCache: [null, ['k'], 5, ['k', null]] }]) same(cacheToStored(cacheFromStored(v)), v, 'onbellek.json: odd content');
 
 // the page loads and saves only through the translation
@@ -162,17 +164,18 @@ assert(code['load.ts'].includes('setS(normal(fromStored(r.data)))'), 'load.ts: f
 for (const v of [{ todos: [] }, { notlar: [] }, { notes: 'old' }]) assert(looksLikeSave(v));
 for (const v of [null, 5, 'x', [], Object.assign([], { todos: [] }), {}, { todos: 1 }, { notlar: {} }, { notes: 1 }]) assert(!looksLikeSave(v));
 
-// the browser storage keys are on users' computers: a renamed one silently loses a setting. * is a changing part.
-const keys = new Set<string>();
-for (const [f, c] of Object.entries(code) as any) {
-  for (const m of c.matchAll(/localStorage(?:\.(?:get|set|remove)Item\(\s*([^,)]+)|\.(\w+)|\[([^\]]+)\]|)/g)) {
-    const e = m[1] ?? m[3];
-    if (m[2]) keys.add(m[2]);
-    else if (e && /^["'`][^"'`]*["'`]$/.test(e)) keys.add(e.slice(1, -1));
-    else if (e && /^["'][^"']*["'] \+/.test(e)) keys.add(e.match(/["'](.*?)["']/)![1] + '*');
-    else if (e && f === 'core.ts') for (const k of JSON.parse(c.match(new RegExp(`for \\(const ${e} of (\\[[^\\]]+\\])\\)\\s+if \\(localStorage\\[`))![1])) keys.add(k);
-    else assert.fail(`${f}: cannot read the storage key in ${c.slice(m.index, m.index + 60)}`);
+// the browser storage keys are on users' computers: a renamed one silently loses a setting. They are written in one table (boot.ts).
+assert.deepStrictEqual(STORAGE, {
+  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
+  timer: 'sayac', timerName: 'sayacAd', timerMinutes: 'sayacDk', stopwatch: 'kronometre', siteIcons: 'fav', newsTimes: 'hbT', readNews: 'hbOkundu', seenNews: 'hbGorulen', screenWarned: 'ekranUyar', updateChecked: 'gunT', updateShown: 'gunGoster',
+  news: 'haber_', old: ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'],
+});
+const usedKeys = new Set<string>();
+for (const [f, c] of Object.entries(code) as any)
+  for (const m of c.matchAll(/localStorage\b(.{0,60})/g)) {
+    const key = m[1].match(/^(?:\[|\.(?:get|set|remove)Item\()(?:STORAGE\.(\w+)|k\b)/);
+    assert(key && (key[1] || f === 'core.ts'), `${f}: a storage key outside the table: localStorage${m[1]}`);
+    if (key[1]) usedKeys.add(key[1]);
   }
-}
-assert.deepStrictEqual([...keys].sort(), ['ad', 'anim', 'arkaSon', 'ayKat', 'bekleyen', 'dil', 'ekranUyar', 'fav', 'gunGoster', 'gunT', 'gunes', 'haber_*', 'hava', 'hbGorulen', 'hbOkundu', 'hbT', 'ileri', 'kronometre', 'kur', 'odakO', 'palet', 'panoDur', 'sayac', 'sayacAd', 'sayacDk', 'skin', 'sp', 'tCache', 'tema']);
+assert.deepStrictEqual([...usedKeys].sort(), Object.keys(STORAGE).filter((k) => k !== 'old').sort());
 console.log('stored: all checks passed');

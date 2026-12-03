@@ -102,7 +102,7 @@ export function drawFocus() {
   if (roundJson !== (drawFocus as DrawFocusEx).last) {
     (drawFocus as DrawFocusEx).last = roundJson;
     try {
-      localStorage.odakO = roundJson;
+      localStorage[STORAGE.focusRound] = roundJson;
     } catch {}
   } // written only when it changes (not every second while paused)
   $('#sure').textContent = pad2((focusRound.kalan / 60) | 0) + ':' + pad2(focusRound.kalan % 60);
@@ -172,7 +172,7 @@ export function drawFocusTopics() {
 // Paused: dur = the milliseconds left (bitis is then not used). Shown on the focus card and on the clock card.
 export let timer: { ad: string; bitis: number; dur?: number } | null = null;
 try {
-  timer = JSON.parse(localStorage.sayac || 'null');
+  timer = JSON.parse(localStorage[STORAGE.timer] || 'null');
 } catch {}
 export const setTimer = (v: typeof timer) => {
   timer = v;
@@ -180,7 +180,7 @@ export const setTimer = (v: typeof timer) => {
 if (!timer || typeof timer.ad !== 'string' || !(timer.bitis > 0 || timer.dur! > 0)) timer = null;
 export const saveTimer = () => {
   try {
-    timer ? (localStorage.sayac = JSON.stringify(timer)) : localStorage.removeItem('sayac');
+    timer ? (localStorage[STORAGE.timer] = JSON.stringify(timer)) : localStorage.removeItem(STORAGE.timer);
   } catch {}
 };
 export const setTimerLength = (k: number) =>
@@ -220,8 +220,8 @@ export async function startTimer() {
   const v = await askForm(
     L('Start timer'),
     [
-      { label: L('Name'), v: localStorage.sayacAd || L('Tea'), required: 1 },
-      { label: L('Duration (minutes)'), type: 'number', v: localStorage.sayacDk || 10, required: 1 },
+      { label: L('Name'), v: localStorage[STORAGE.timerName] || L('Tea'), required: 1 },
+      { label: L('Duration (minutes)'), type: 'number', v: localStorage[STORAGE.timerMinutes] || 10, required: 1 },
     ],
     L('Start'),
   );
@@ -231,20 +231,22 @@ export async function startTimer() {
   timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
   saveTimer();
   try {
-    localStorage.sayacAd = timer.ad;
-    localStorage.sayacDk = min;
+    localStorage[STORAGE.timerName] = timer.ad;
+    localStorage[STORAGE.timerMinutes] = min;
   } catch {}
   drawFreeTimer();
 }
 // Stopwatch on the clock card: stopwatch = {bas: start ms while running (0: paused), top: ms counted before}; kept across restarts
 export let stopwatch: { bas: number; top: number } | null = null;
 try {
-  stopwatch = JSON.parse(localStorage.kronometre || 'null');
+  stopwatch = JSON.parse(localStorage[STORAGE.stopwatch] || 'null');
 } catch {}
 if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
 export const saveStopwatch = () => {
   try {
-    stopwatch ? (localStorage.kronometre = JSON.stringify(stopwatch)) : localStorage.removeItem('kronometre');
+    stopwatch
+      ? (localStorage[STORAGE.stopwatch] = JSON.stringify(stopwatch))
+      : localStorage.removeItem(STORAGE.stopwatch);
   } catch {}
 };
 export const stopwatchMs = () => (stopwatch ? stopwatch.top + (stopwatch.bas ? Date.now() - stopwatch.bas : 0) : 0);
@@ -319,7 +321,7 @@ export function drawFocusNote() {
 export function initFocus() {
   focusRound = { mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 }; // at startup: focusSeconds() reads the settings
   try {
-    const o = JSON.parse(localStorage.odakO || 'null');
+    const o = JSON.parse(localStorage[STORAGE.focusRound] || 'null');
     if ((o?.mod === 'calisma' || o?.mod === 'mola') && o.kalan >= 0 && o.bitis >= 0) {
       focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...(o.uzun && o.mod === 'mola' ? { uzun: 1 } : {}) };
       focusRestored = true;
