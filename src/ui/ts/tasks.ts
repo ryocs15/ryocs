@@ -30,20 +30,20 @@ export let newTask: Todo | null = null;
 
 // Tasks and habits
 export let taskTab = 'gorev',
-  taskFilter = 'tumu',
+  taskFilter = 'all',
   draggedTask: number | null = null;
 export function taskVisible(t: Todo) {
   if (!matchesSearch(t.text) && !(searchText() && t.subtasks?.some((a) => matchesSearch(a.text)))) return false; // search finds a task by its subtasks too
   if (t.done && setting('hideDone') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
-  if (taskFilter === 'bugun') return !!t.due && t.due.slice(0, 10) === dayStr(new Date());
-  if (taskFilter === 'geciken') return !t.done && !!t.due && new Date(t.due) < new Date();
+  if (taskFilter === 'today') return !!t.due && t.due.slice(0, 10) === dayStr(new Date());
+  if (taskFilter === 'late') return !t.done && !!t.due && new Date(t.due) < new Date();
   return true;
 }
 export function drawTasks() {
   for (const b of $('#sekme').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === taskTab);
   const g = taskTab === 'gorev';
-  $('#suzEt').hidden = !g || taskFilter === 'tumu';
+  $('#suzEt').hidden = !g || taskFilter === 'all';
   $('#suzEt').innerHTML = FILTER_TEXT[taskFilter] + SVG(ICONS.close);
   $('#sonBtn').hidden = !g;
   if (!g) showDue(false);
@@ -65,14 +65,14 @@ export function drawTaskExtra() {
     const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < new Date()).length;
     h =
       `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
-      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'geciken' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
+      `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
       `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.doneDays, L('tasks'))}</div>`;
   }
   setHtml('#gorevEk', h);
 }
 export function drawTaskList() {
   const now = new Date(),
-    movable = !searchText() && taskFilter === 'tumu';
+    movable = !searchText() && taskFilter === 'all';
   const row = (t: Todo, i: number) => {
     const z = t.due && new Date(t.due),
       p = PRIORITIES[t.priority!] || PRIORITIES[0];
@@ -91,7 +91,7 @@ export function drawTaskList() {
   const html = S.todos.map((t, i) => (taskVisible(t) ? row(t, i) : '')).join('');
   $('#todos').innerHTML =
     html ||
-    `<p class="m">${searchText() || taskFilter !== 'tumu' ? L('No matching tasks.') : L('The list is empty. Add one below.')}</p>`;
+    `<p class="m">${searchText() || taskFilter !== 'all' ? L('No matching tasks.') : L('The list is empty. Add one below.')}</p>`;
   if (newTask) {
     $('#todos .yeni')?.scrollIntoView({ block: 'nearest' });
     newTask = null;
@@ -184,7 +184,7 @@ export function toggleTask(i: number) {
     (r.firstChild as HTMLElement).setAttribute('aria-label', (t.done ? L('Undo') : L('Complete')) + ': ' + t.text);
     r.querySelector('small')?.classList.toggle('gec', !t.done && new Date(t.due!) < new Date());
   }
-  if (taskFilter !== 'tumu') setTimeout(drawTasks, animMs(400));
+  if (taskFilter !== 'all') setTimeout(drawTasks, animMs(400));
   drawTaskCount();
   save();
 }
@@ -313,9 +313,9 @@ export const dropRow = (e: Event) =>
   (e.target as Element).closest<HTMLElement>('[data-r]') ||
   $(`#todos [data-r="${(e.target as Element).closest<HTMLElement>('[data-ar]')?.dataset.ar}"]`);
 export const FILTER_TEXT: Record<string, string> = {
-  tumu: L('All'),
-  bugun: L('Today'),
-  geciken: L('Overdue'),
+  all: L('All'),
+  today: L('Today'),
+  late: L('Overdue'),
 };
 export function showDue(open: boolean) {
   $('#son').hidden = !open;
@@ -326,8 +326,8 @@ export function showDue(open: boolean) {
 // Shows a task/habit in its list: switches tab, removes the filter, scrolls to the row and highlights it
 export function revealTask(t: string, i: number) {
   if (taskTab !== t) $(`#sekme [data-v=${t}]`)!.click();
-  if (taskFilter !== 'tumu') {
-    taskFilter = 'tumu';
+  if (taskFilter !== 'all') {
+    taskFilter = 'all';
     drawTasks();
   }
   const r = $(`#todos [data-${t === 'gorev' ? 'r' : 'h'}="${i}"]`);
@@ -341,7 +341,7 @@ export function revealTask(t: string, i: number) {
 export function initTasks() {
   $('#gorevEk').onclick = (e) => {
     if ((e.target as Element).closest<HTMLElement>('[data-gec]')) {
-      taskFilter = 'geciken';
+      taskFilter = 'late';
       drawTasks();
     }
   };
@@ -411,7 +411,7 @@ export function initTasks() {
     }
   };
   $('#suzEt').onclick = () => {
-    taskFilter = 'tumu';
+    taskFilter = 'all';
     drawTasks();
   };
   $('#tmenu').onclick = (e) => {
@@ -497,7 +497,7 @@ export function initTasks() {
       save();
       return;
     }
-    if (taskFilter !== 'tumu') taskFilter = 'tumu'; // a new task must not stay hidden by the filter
+    if (taskFilter !== 'all') taskFilter = 'all'; // a new task must not stay hidden by the filter
     const c = due ? { t } : parseTask(t); // a date typed in the text, unless one was picked
     S.todos.push(
       (newTask = due

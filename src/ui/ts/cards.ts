@@ -148,12 +148,12 @@ export function cardSettings(k: string) {
           : (setting(key) ?? fallback);
   const settingRow = ([key, name, kind, choices, fallback]: CardSetting) => {
     const v = valueFor(key, fallback),
-      s = v === true ? 'gun' : v === false ? '' : String(v);
+      s = v === true ? 'days' : v === false ? '' : String(v);
     /* single logical seg: threeDayWeather */ return (
       `<div class="ar"><span>${name}</span>` +
       (kind === 'sw'
         ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>`
-        : kind === 'sec'
+        : kind === 'select'
           ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices)
               .map(([o, t]) => `<option value="${o}"${s === o ? ' selected' : ''}>${t}</option>`)
               .join('')}</select>`
@@ -161,7 +161,7 @@ export function cardSettings(k: string) {
             ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices)
                 .map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`)
                 .join('')}</div>`
-            : kind === 'sayi'
+            : kind === 'number'
               ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">`
               : key === 'city' || key === 'cities'
                 ? `<div class="arL"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-liste="${key}">${L('Pick from list')}</button></div>`
@@ -228,7 +228,7 @@ export function cardSettings(k: string) {
       return write(b.dataset.a as CardKey, on);
     }
     for (const x of b.parentElement!.children) x.setAttribute('aria-pressed', x === b); // seg
-    write(b.dataset.a as CardKey, b.dataset.a === 'threeDayWeather' ? b.dataset.v === 'gun' : b.dataset.v);
+    write(b.dataset.a as CardKey, b.dataset.a === 'threeDayWeather' ? b.dataset.v === 'days' : b.dataset.v);
   };
   d.onchange = (e) => {
     const x = e.target as HTMLInputElement,

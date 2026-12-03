@@ -67,13 +67,12 @@ export const fold = (x: unknown) =>
 export let searchHits: SearchHit[] = [],
   searchIndex = 0;
 export const SEARCH_ICONS: Record<string, string> = {
-  komut: 'M13 3 4 14h7l-1 7 9-11h-7z',
-  gorev: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
-  not: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z',
-  etkinlik: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z',
-  baglanti:
-    'M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z',
-  aliskanlik: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z',
+  command: 'M13 3 4 14h7l-1 7 9-11h-7z',
+  task: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
+  note: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z',
+  event: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z',
+  link: 'M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z',
+  habit: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8z',
 };
 export const searchIcon = (t: string) =>
   `<i class="si"><svg viewBox="0 0 24 24"><path d="${SEARCH_ICONS[t]}"/></svg></i>`;
@@ -202,7 +201,7 @@ export function findAll(rawQuery: string) {
     L('Commands'),
     commands().map(([name, keywords, fn]) => ({
       p: Math.max(score(name), score(keywords) - 1),
-      icon: searchIcon('komut'),
+      icon: searchIcon('command'),
       title: markMatch(name, q),
       sub: '',
       fn,
@@ -215,7 +214,7 @@ export function findAll(rawQuery: string) {
       const a = score(t.text) < 0 && t.subtasks?.find((a) => fold(a.text).includes(q)); // found by a subtask: shown under the task
       return {
         p: (a ? 0.5 : score(t.text)) - (t.done ? 0.5 : 0),
-        icon: searchIcon('gorev'),
+        icon: searchIcon('task'),
         title: a ? esc(t.text) : markMatch(t.text, q),
         sub: a
           ? markMatch(a.text, q)
@@ -231,7 +230,7 @@ export function findAll(rawQuery: string) {
     L('Habits'),
     S.habits.map((h, i) => ({
       p: score(h.name),
-      icon: searchIcon('aliskanlik'),
+      icon: searchIcon('habit'),
       title: markMatch(h.name, q),
       sub: '',
       fn: () => revealTask('aliskanlik', i),
@@ -245,7 +244,7 @@ export function findAll(rawQuery: string) {
         textScore = fold(n.text).includes(q) ? 1 : -1;
       return {
         p: Math.max(nameScore, textScore),
-        icon: searchIcon('not'),
+        icon: searchIcon('note'),
         title: markMatch(n.name, q),
         sub: textScore > 0 ? markMatch(n.text.replace(/\s+/g, ' '), q, 70) : '',
         fn: () => findInNote(k, q),
@@ -258,7 +257,7 @@ export function findAll(rawQuery: string) {
     L('Events'),
     found.map((e) => ({
       p: Math.max(score(e.summary), e.location && score(e.location) >= 0 ? 0.5 : -1),
-      icon: searchIcon('etkinlik'),
+      icon: searchIcon('event'),
       title: markMatch(eventName(e), q),
       sub:
         eventDays(e).length > 1
@@ -275,7 +274,7 @@ export function findAll(rawQuery: string) {
     L('Links'),
     S.links.map((l, i) => ({
       p: Math.max(score(l.name), score(l.url) - 1),
-      icon: searchIcon('baglanti'),
+      icon: searchIcon('link'),
       title: markMatch(l.name, q),
       sub: esc(l.url.replace(/^https?:\/\//, '')),
       fn: () => openLink(i),

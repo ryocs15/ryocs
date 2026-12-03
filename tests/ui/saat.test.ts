@@ -70,7 +70,7 @@ R.S.alarms = [];
 R.drawAlarmInfo();
 esit('no alarms: line hidden', q('#sAlarm').hidden, true);
 // the alarm window adds one
-R.set({ askForm: async () => ['06:45', 'Koşu', 'her'] });
+R.set({ askForm: async () => ['06:45', 'Koşu', 'daily'] });
 R.alarmWindow();
 await bek(50);
 q('#sor [data-ae]').click();

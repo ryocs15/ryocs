@@ -196,12 +196,12 @@ export function alarmWindow() {
       { label: L('Name'), v: x?.name || '', hint: L('e.g. Wake up') },
       {
         label: L('Repeat'),
-        options: { '': L('Once'), her: L('Every day') },
-        v: x?.daily ? 'her' : '',
+        options: { '': L('Once'), daily: L('Every day') },
+        v: x?.daily ? 'daily' : '',
       },
     ]);
     if (v && validAlarm({ name: '', time: v[0] })) {
-      const y: Alarm = { time: v[0], name: String(v[1] || '').slice(0, 60), daily: v[2] === 'her', on: true };
+      const y: Alarm = { time: v[0], name: String(v[1] || '').slice(0, 60), daily: v[2] === 'daily', on: true };
       if (!Array.isArray(S.alarms)) S.alarms = [];
       x ? Object.assign(x, y) : S.alarms!.push(y);
       save();

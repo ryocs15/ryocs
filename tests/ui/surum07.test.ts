@@ -124,7 +124,7 @@ g = await ac(
     start: { dateTime: '2026-11-17T07:00:00' },
     end: { dateTime: '2026-11-17T08:00:00' },
   },
-  { a0: 'Gym (new)', a3: 'seri' },
+  { a0: 'Gym (new)', a3: 'all' },
 );
 esit('series: title only, series id', g, { calendar: 'primary', id: 'e3', summary: 'Gym (new)' });
 

@@ -78,12 +78,12 @@ export const ICON_CHOICES = [
   '🌙',
   '☀️',
 ];
-// Colour/icon picker: {c,i} | 'sifir' | null (cancel)
+// Colour/icon picker: {c,i} | 'reset' | null (cancel)
 export function pickStyle(
   title: string,
   s: EventStyle,
   sample: { c: string; i: string; name: string },
-): Promise<EventStyle | 'sifir' | null> {
+): Promise<EventStyle | 'reset' | null> {
   let c = s.color,
     i = s.icon;
   const d: DialogEl = openWindow(
@@ -104,22 +104,22 @@ export function pickStyle(
     if (!b || b.dataset.kapat !== undefined) return;
     if (b.dataset.c) c = b.dataset.c;
     else if (b.dataset.i !== undefined) i = b.dataset.i;
-    else if (b.dataset.sifir !== undefined) return closeDialog(d, 'sifir');
+    else if (b.dataset.sifir !== undefined) return closeDialog(d, 'reset');
     else if (b.dataset.tamam !== undefined) return closeDialog(d, 'ok');
     draw();
   };
-  return new Promise<EventStyle | 'sifir' | null>(
+  return new Promise<EventStyle | 'reset' | null>(
     (t) =>
       (d.onDone = (v) => {
         d.onclick = null;
-        t(v === 'ok' ? { color: c, icon: i } : v === 'sifir' ? 'sifir' : null);
+        t(v === 'ok' ? { color: c, icon: i } : v === 'reset' ? 'reset' : null);
       }),
   );
 }
-export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle | 'sifir') {
+export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle | 'reset') {
   const styles = (S.settings.eventStyles ??= {});
   const o = (styles[group] ??= {});
-  if (v === 'sifir') delete o[k];
+  if (v === 'reset') delete o[k];
   else {
     o[k] = {};
     if (v.color) o[k].color = v.color;

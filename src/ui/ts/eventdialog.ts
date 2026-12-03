@@ -126,20 +126,20 @@ export async function editEvent(e: CalEvent) {
     fields.push({
       label: L('Apply to'),
       options: {
-        tek: L('Only this one'),
-        seri: L('All repeats (title only)'),
+        one: L('Only this one'),
+        all: L('All repeats (title only)'),
       },
-      v: 'tek',
+      v: 'one',
     });
   const v = await askForm(L('Edit event'), fields, L('Save'));
   if (!v || !v[0]) return;
   const [name, date, time, scope] = v,
     g: Record<string, unknown> = {
       calendar: e._t,
-      id: scope === 'seri' ? e.recurringEventId : e.id,
+      id: scope === 'all' ? e.recurringEventId : e.id,
       summary: name.slice(0, 300),
     };
-  if (scope !== 'seri' && /^\d{4}-\d\d-\d\d$/.test(date)) {
+  if (scope !== 'all' && /^\d{4}-\d\d-\d\d$/.test(date)) {
     if (time) {
       const [h, m] = time.split(':'),
         b = new Date(date + 'T00:00');

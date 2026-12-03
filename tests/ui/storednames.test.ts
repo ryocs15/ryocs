@@ -99,7 +99,7 @@ await R.openApp(0);
 // alarm, countdown
 R.alarmWindow();
 await bek(30);
-answer('06:45', 'Run', 'her');
+answer('06:45', 'Run', 'daily');
 q('#sor [data-ae]').click();
 await bek(60);
 q('#sor [data-aa="0"]').click();

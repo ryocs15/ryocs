@@ -4,7 +4,7 @@
 const { esit, dogru, q, bek } = RT;
 for (const x of document.querySelectorAll('dialog[open]')) x.close();
 R.set({ taskTab: 'gorev' });
-R.set({ taskFilter: 'tumu' });
+R.set({ taskFilter: 'all' });
 R.$('#ara').value = '';
 R.S.todos = [
   { text: 'Taşınma' },

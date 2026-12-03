@@ -234,10 +234,10 @@ export type CardSetting = [key: CardKey, label: string, kind: string, options?: 
 export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [string, string, (string | null)?][] }> = {
   saat: {
     settings: [
-      ['clockStyle', L('Clock style'), 'sec', CLOCK_MODELS, 'plain'],
+      ['clockStyle', L('Clock style'), 'select', CLOCK_MODELS, 'plain'],
       ['timeFormat', L('Time format'), 'seg', { '': L('Auto'), h24: L('24 h'), h12: L('12 h') }, ''],
       ['secondHand', L('Second hand'), 'sw', 0, true],
-      ['secondClock', L('Second clock'), 'sec', SECOND_CLOCKS, ''],
+      ['secondClock', L('Second clock'), 'select', SECOND_CLOCKS, ''],
     ],
     parts: [
       ['alt', L('Countdown and sun times'), '.saatalt'],
@@ -247,7 +247,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   takvim: {
     settings: [
       ['weekStart', L('Week starts on'), 'seg', { '': L('Auto'), monday: L('Monday'), sunday: L('Sunday') }, ''],
-      ['holidays', L('Public holidays'), 'sec', { '': L('Auto'), off: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
+      ['holidays', L('Public holidays'), 'select', { '': L('Auto'), off: L('Off@holidays'), ...HOLIDAY_PLACES }, ''],
       ['calendarView', L('Opening view'), 'seg', { month: L('Month'), week: L('Week') }, 'month'],
       ['eventNotices', L('Notify before events'), 'sw', 0, true],
       ['eventNoticeMinutes', L('How many minutes before'), 'seg', { 5: '5', 10: '10', 15: '15', 30: '30' }, '10'],
@@ -279,10 +279,10 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   hava: {
     settings: [
-      ['city', L('Main city'), 'metin', 0, ''],
+      ['city', L('Main city'), 'text', 0, ''],
       ['units', L('Units'), 'seg', { '': L('Auto'), c: '°C · km/h', f: '°F · mph' }, ''],
-      ['cities', L('Other cities (comma separated, up to 4)'), 'metin', 0, ''],
-      ['threeDayWeather', L('Default forecast'), 'seg', { '': L('Hourly'), gun: L('3 days') }, ''],
+      ['cities', L('Other cities (comma separated, up to 4)'), 'text', 0, ''],
+      ['threeDayWeather', L('Default forecast'), 'seg', { '': L('Hourly'), days: L('3 days') }, ''],
       ['weatherAlert', L('Morning weather alert'), 'sw', 0, true],
       ['eveningWeather', L("Tomorrow's weather in the evening"), 'sw', 0, true],
     ], // no numeric keys: they would move to the front of the object
@@ -296,7 +296,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   haber: {
     settings: [
       ['newsCategory', L('Category'), 'seg', NEWS_CATEGORIES, 'gundem'],
-      ['hiddenWords', L('Words to hide (comma separated)'), 'metin', 0, ''],
+      ['hiddenWords', L('Words to hide (comma separated)'), 'text', 0, ''],
     ],
     parts: [
       ['kat', L('Category buttons'), '#hKat'],
@@ -319,11 +319,11 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   },
   kur: {
     settings: [
-      ['homeCurrency', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'metin', 0, DEFAULT_HOME],
+      ['homeCurrency', L('Home currency (ISO code, e.g. USD, EUR, PLN)'), 'text', 0, DEFAULT_HOME],
       [
         'currencies',
         L('Currencies to show (ISO codes, comma separated; up to 10)'),
-        'metin',
+        'text',
         0,
         defaultCodes(DEFAULT_HOME).join(', '),
       ],
@@ -348,20 +348,20 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   pano: { settings: [], parts: [] },
   mail: {
     settings: [
-      ['mailCount', L('Emails per account (5–50)'), 'sayi', [5, 50], 15],
+      ['mailCount', L('Emails per account (5–50)'), 'number', [5, 50], 15],
       ['mailNotices', L('Notify about new email'), 'sw', 0, true],
     ],
     parts: [],
   },
   odak: {
     settings: [
-      ['workMinutes', L('Work time (min)'), 'sayi', [1, 180], 25],
-      ['breakMinutes', L('Break time (min)'), 'sayi', [1, 180], 5],
-      ['longBreak', L('Long break (min, 0: off)'), 'sayi', [0, 60], 15],
-      ['longBreakEvery', L('Long break every … rounds'), 'sayi', [2, 10], 4],
-      ['dailyGoal', L('Daily goal (rounds)'), 'sayi', [1, 20], 4],
-      ['workLabel', L('Work label (empty: “Work”)'), 'metin', 0, ''],
-      ['breakLabel', L('Break label (empty: “Break”)'), 'metin', 0, ''],
+      ['workMinutes', L('Work time (min)'), 'number', [1, 180], 25],
+      ['breakMinutes', L('Break time (min)'), 'number', [1, 180], 5],
+      ['longBreak', L('Long break (min, 0: off)'), 'number', [0, 60], 15],
+      ['longBreakEvery', L('Long break every … rounds'), 'number', [2, 10], 4],
+      ['dailyGoal', L('Daily goal (rounds)'), 'number', [1, 20], 4],
+      ['workLabel', L('Work label (empty: “Work”)'), 'text', 0, ''],
+      ['breakLabel', L('Break label (empty: “Break”)'), 'text', 0, ''],
       ['focusAuto', L('Start the next round automatically'), 'sw', 0, false],
       [
         'doNotDisturb',
