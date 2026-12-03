@@ -184,7 +184,7 @@ export async function uygEkle() {
     const yol = r.data,
       ad = yol
         .split('\\')
-        .pop()
+        .pop()!
         .replace(/\.(exe|lnk|url|appref-ms)$/i, '');
     if (var_.has(yol.toLocaleLowerCase(LOC))) return tost(ad + L(' is already added'));
     kapat(d);

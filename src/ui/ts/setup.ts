@@ -107,7 +107,7 @@ export const idHata = (p: string) =>
 export async function kurulum(p: string) {
   const k = KUR[p],
     c = await api('/api/config'),
-    id = c.data?.[p + '_id'] || '',
+    id = c.data?.[(p + '_id') as 'google_id'] || '',
     kurulu = !!id;
   const d = pencere(
     `<form class="ic"><div class="dh"><h1>${k.ad}${L(' connection</h1><button class="rb" type="button" data-kapat aria-label="Close" title="Close (Esc)">')}${SVG(IKON.kapat)}${L('</button></div>\n    <p class="m">A one-time setup that takes a few minutes. The credentials are stored only on this computer.</p>\n    <ol class="adim">')}${k.adim.map(([m, url, kopya]) => `<li><span>${m}${kopya ? `<code>${kopya}</code>` : ''}</span>${url ? `<button type="button" class="btn k" data-ac="${url}${L('" title="Open in browser">Open ↗</button>')}` : kopya ? `<button type="button" class="btn k" data-kopya="${kopya}${L('">Copy</button>')}` : ''}</li>`).join('')}</ol>
@@ -236,7 +236,7 @@ export function bekle(p: string) {
   d.querySelector<HTMLElement>('#kTekrar')!.onclick = () => api('/api/connect/' + p, {});
   d.yokla = setInterval(async () => {
     const c = await api('/api/config');
-    if (!d.open || c.data?.[p] !== 'ok' || (p === 'google' && !c.data.google_permission)) return;
+    if (!d.open || c.data?.[p as 'google'] !== 'ok' || (p === 'google' && !c.data.google_permission)) return;
     clearInterval(d.yokla);
     d.querySelector<HTMLElement>('.durum')!.innerHTML = `<span class="tamam">✓</span><p>${k.ad}${L(' connected.</p>')}`;
     d.querySelector<HTMLElement>('#kTekrar')!.remove();

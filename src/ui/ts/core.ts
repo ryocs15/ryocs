@@ -5,7 +5,7 @@ import { odakSessiz } from './focus';
 import { spCiz, spSon } from './spotify';
 import { cacheFromStored, cacheToStored } from './stored';
 import { setters } from './test';
-import type { Ids, Reply, WeatherCache } from './types';
+import type { Ids, Replies, Reply, WeatherCache } from './types';
 // `$('#id')` of an element in index.html is never null; any other selector may find nothing
 // (the arrow's `any` result is checked through the Dollar overloads)
 type Dollar = { <I extends keyof Ids>(s: `#${I}`): Ids[I]; <T extends HTMLElement = HTMLElement>(s: string): T | null };
@@ -14,7 +14,10 @@ export const $: Dollar = (s: string): any => document.querySelector(s),
   C = ['#8fb996', '#e9a25b', '#e8b4b8', '#e6c35c'],
   iki = (n: number) => String(n).padStart(2, '0');
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-export async function api(p: string, b?: unknown): Promise<Reply> {
+export async function api<P extends string>(
+  p: P,
+  b?: unknown,
+): Promise<Reply<P extends keyof Replies ? Replies[P] : any>> {
   // keepalive (finishes while the page closes) only for small bodies: Chromium rejects keepalive bodies over 64 KB
   const headers = { 'X-Ryocs': window.RYOCS_KEY || '' }; // key from the app window (Rust); without it the server answers 403
   try {
@@ -23,7 +26,7 @@ export async function api(p: string, b?: unknown): Promise<Reply> {
       await fetch(p, s === null ? { headers } : { method: 'POST', headers, body: s, keepalive: s.length < 30000 })
     ).json();
   } catch (e) {
-    return { status: L('Could not reach the server') };
+    return { status: L('Could not reach the server') } as Reply;
   }
 }
 // Do not disturb: while a focus work round runs, notifications are held and arrive as one notification when the round ends or stops (kept in the cache: if the app closes, they arrive at the next start)
@@ -194,7 +197,7 @@ export const AG_YOK = 'No internet connection';
 export const tekrarB = () => L('<button class="btn k" onclick="hepsi()">Try again</button>');
 export const agYok = () =>
   L('<p class="m ag">No internet connection. It will refresh automatically when the connection is back.</p>');
-export function baglan(el: HTMLElement, r: Reply, ad: string, p: string) {
+export function baglan(el: HTMLElement, r: Pick<Reply, 'status'>, ad: string, p: string) {
   if (r.status === 'ok') return false;
   el.innerHTML =
     r.status === 'no_credentials'

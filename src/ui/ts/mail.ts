@@ -10,7 +10,7 @@ import { ayarCiz } from './settings';
 import { kartAcik } from './cards';
 import { bagla, postaEkle } from './setup';
 import { setters } from './test';
-import type { MailAccount, MailData, MailItem } from './types';
+import type { MailAccount, MailData, MailItem, Reply } from './types';
 // Gmail card (existing Google sign-in): the last 15 inbox messages per account (card setting mailSayi), unread ones bold. Every 5 min while the card is open;
 // clicking opens the mail in the browser and marks it read, the right-click menu marks it read without opening.
 export let mailV: MailData | null = null,
@@ -21,7 +21,7 @@ export const mailOkunan = new Set<string>(),
 export async function mail(zorla?: boolean) {
   if (!S || !kartAcik('mail')) return;
   if (!zorla && mailV && Date.now() - mailT < 3e5) return mailCiz();
-  const r = await api('/api/mail?n=' + (A('mailSayi') || 15));
+  const r: Reply<MailData> = await api('/api/mail?n=' + (A('mailSayi') || 15));
   mailT = Date.now();
   if (r.status === 'ok' && Array.isArray(r.data?.list)) {
     mailV = r.data;

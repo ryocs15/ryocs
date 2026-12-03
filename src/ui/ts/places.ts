@@ -5,7 +5,7 @@ import { hava, havaCiz, havaV } from './weather';
 import { A, S, kaydet } from './state';
 import { katla } from './search';
 import { setters } from './test';
-import type { DialogEl, GeoItem, Place, Weather } from './types';
+import type { DialogEl, GeoItem, Place, Reply, Weather } from './types';
 // Extra weather cities (S.ayar.sehirler, at most 4: {ad,bolge,lat,lon}; older saves: a name string). The card switches between them;
 // alerts and the greeting use the main city (havaV); the clock card and the top line follow the shown city (ustYer). havaSehir / havaC are keyed by yerAnahtar.
 export let havaSehir = '',
@@ -44,7 +44,7 @@ export async function havaDiger(zorla?: boolean) {
   for (const y of sehirler()) {
     const k = yerAnahtar(y);
     if (!zorla && havaC[k] && Date.now() - havaC[k].t < 9e5) continue;
-    const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
+    const r: Reply<Weather> = await api('/api/weather?' + yerSorgu(y) + birimQ());
     if (r.status === 'ok') havaC[k] = { t: Date.now(), v: r.data };
   }
   if (!sehirler().some((y) => yerAnahtar(y) === havaSehir)) havaSehir = '';
@@ -228,7 +228,7 @@ export async function sehirlerKaydet(v: any) {
     const k = katla(y.ad + '|' + (y.bolge || ''));
     if (g.has(k)) continue;
     g.add(k);
-    const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
+    const r: Reply<Weather> = await api('/api/weather?' + yerSorgu(y) + birimQ());
     if (r.status === 'ok') {
       const s = y.lat != null ? { ad: y.ad, bolge: y.bolge || '', lat: y.lat, lon: y.lon } : y.ad;
       ok.push(s);

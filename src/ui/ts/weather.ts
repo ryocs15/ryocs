@@ -21,7 +21,7 @@ import {
 import { A, S, kaydet } from './state';
 import { sayiPop } from './tasks';
 import { setters } from './test';
-import type { Weather } from './types';
+import type { Reply, Weather } from './types';
 
 // Weather (Open-Meteo WMO codes)
 export const WMO: Record<number, string> = {
@@ -404,7 +404,7 @@ export async function hava() {
     }
   } // a cache in the other unit is not drawn
   const n = ++havaNo,
-    r = await api('/api/weather' + birimQ(1));
+    r: Reply<Weather> = await api('/api/weather' + birimQ(1));
   havaDenendi = true;
   if (n !== havaNo) return; // a newer request was sent meanwhile (the city was just chosen): this answer may be for the old place
   if (r.status === 'ok') {
@@ -448,7 +448,7 @@ export function initWeather() {
         if (!y) return;
         setHavaYuk(true);
         hs.classList.add('yuk');
-        const r = await api('/api/weather?' + yerSorgu(y) + birimQ());
+        const r: Reply<Weather> = await api('/api/weather?' + yerSorgu(y) + birimQ());
         setHavaYuk(false);
         hs.classList.remove('yuk');
         if (r.status !== 'ok') return tost(L('Could not load the weather: ') + y.ad);

@@ -25,7 +25,7 @@ export async function sistem() {
       ? `<svg class="sisEgri" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuGecmis.map((c, i) => `${(i + 20 - cpuGecmis.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(' ')}"/></svg>`
       : '';
   const pil = v.battery,
-    kalan = pil?.remaining > 0 ? ' · ' + sureYaz(pil.remaining * 1e3) + L(' left') : '';
+    kalan = pil?.remaining! > 0 ? ' · ' + sureYaz(pil!.remaining * 1e3) + L(' left') : '';
   ekYaz(
     '#sistem',
     (typeof v.cpu === 'number'

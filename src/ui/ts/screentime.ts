@@ -1,4 +1,4 @@
-import type { Reply } from './types';
+import type { Replies, Reply } from './types';
 import { $, api, bildir, esc, gunStr } from './core';
 import { menu } from './menu';
 import { sor } from './dialog';
@@ -67,7 +67,7 @@ export async function ekran() {
   if (S && kartAcik('ekran') && (!gizliMi() || +A('ekranToplam')! > 0 || Object.keys(A('ekranSinir') || {}).length))
     ekranCiz(await api('/api/screentime', {}));
 }
-export function ekranCiz(r?: Reply) {
+export function ekranCiz(r?: Reply<Replies['/api/screentime']>) {
   if (r) {
     if (r.status !== 'ok' || !r.data?.days) return ekYaz('#ekran', L('<p class="m">Could not read screen time.</p>'));
     ekranV = r.data;

@@ -99,8 +99,8 @@ export async function ayarCiz() {
     .join('');
   // Outlook is hidden until set up: Microsoft no longer lets a personal account register an app without an Azure directory
   $('#k_microsoft').hidden = $('#b_outlook').hidden = c.data.microsoft !== 'ok';
-  for (const p of ['google', 'spotify']) {
-    const d = c.data[p],
+  for (const p of ['google', 'spotify'] as const) {
+    const d = c.data[p]!,
       btn = $('#b_' + p)!;
     $('#h_' + p)!.textContent = HESAP[d];
     btn.textContent = d === 'ok' ? L('Disconnect') : d === 'no_credentials' ? L('Set up and connect') : L('Connect');
@@ -417,7 +417,7 @@ export function initSettings() {
       odakCiz();
       kaydet();
     };
-  for (const p of ['google', 'spotify']) {
+  for (const p of ['google', 'spotify'] as const) {
     $('#k_' + p)!.onclick = () => kurulum(p);
     $('#b_' + p)!.onclick = async (e) => {
       const d = (e.currentTarget as HTMLElement).dataset.d;

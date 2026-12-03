@@ -190,11 +190,62 @@ export interface State {
   havaAksam?: string;
 }
 
-// Answer of the local server (src/main.rs): status is 'ok' or an error text; data is the payload and differs per endpoint, so each caller narrows it.
-export interface Reply {
+// Answer of the local server (src/main.rs): status is 'ok' or an error text; data is the payload and differs per endpoint (Replies below).
+export interface Reply<T = any> {
   status: string;
   eski?: boolean; // a cached answer shown because the network failed
-  data?: any; // why: the payload differs per endpoint (calendar, weather, mail, ...); typed at the use sites that matter
+  data: T; // missing unless status is 'ok'. why any by default: a service's own payload (Spotify, news), or the saved state
+}
+// the payload of each address api() is called with; the compiler then sees a field name the server does not send
+export interface Replies {
+  '/api/apps/browse': string;
+  '/api/apps/desktop': { name: string; path: string }[];
+  '/api/apps/icons': Record<string, string>;
+  '/api/backups/list': string[];
+  '/api/backups/list?openable=1': string[];
+  '/api/calendar': CalData;
+  '/api/clipboard': { list?: { m: string; t?: number; s?: boolean }[]; version?: number };
+  '/api/config': ConfigInfo;
+  '/api/places': string[];
+  '/api/screentime': { on?: boolean; today: string; days: Record<string, Record<string, number>> };
+  '/api/sync': SyncInfo;
+  '/api/system': SystemInfo;
+  '/api/update': { newer: boolean; latest: string; version: string };
+}
+export interface SyncInfo {
+  status: string;
+  on?: boolean;
+  folder?: string;
+  password?: boolean;
+}
+export interface SystemInfo {
+  cpu?: number;
+  memory?: { total: number; free: number };
+  disks?: { name?: string; free: number; total: number }[];
+  disk?: { free: number; total: number };
+  battery?: { percent: number; charging?: boolean; remaining: number };
+  uptime: number;
+}
+export interface ConfigInfo {
+  city: string;
+  located?: boolean;
+  google?: string;
+  spotify?: string;
+  microsoft?: string;
+  google_permission?: boolean;
+  google_id?: string;
+  spotify_id?: string;
+  microsoft_id?: string;
+  mail_accounts?: { type?: string; email: string; status: string; added?: number }[];
+  version: string;
+  shortcut?: string;
+  shortcuts?: string[];
+}
+export interface CalData {
+  items?: CalEvent[];
+  calendars?: CalInfo[];
+  missing_permission?: boolean;
+  errors?: { name?: string; error?: string }[];
 }
 // Open-Meteo forecast as src/main.rs forwards it (+ city/region/unit). The hourly/daily/air series are read by index; their keys depend on the query.
 export interface Weather {

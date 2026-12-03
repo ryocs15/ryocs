@@ -1,4 +1,4 @@
-import type { Reply } from './types';
+import type { Replies, Reply } from './types';
 import { $, api, esc, tost } from './core';
 import { menu } from './menu';
 import { kartAltMenu } from './clock';
@@ -33,7 +33,7 @@ export async function panoAyar(temizle?: boolean) {
 export async function pano() {
   if (S && kartAcik('pano') && !gizliMi()) panoCiz(await api('/api/clipboard', { version: panoSurum }));
 }
-export function panoCiz(r: Reply) {
+export function panoCiz(r: Reply<Replies['/api/clipboard']>) {
   if (r.status !== 'ok' || (!Array.isArray(r.data?.list) && r.data?.version !== panoSurum))
     return ekYaz('#pano', L('<p class="m">Could not read the clipboard.</p>'));
   if (Array.isArray(r.data.list)) {

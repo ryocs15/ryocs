@@ -9,7 +9,7 @@ import { kartAcik } from './cards';
 import { renk, simge, tBilgi, tur } from './eventstyles';
 import { detay, formCiz } from './eventdialog';
 import { setters } from './test';
-import type { CalEvent, CalInfo, DateN, Reply } from './types';
+import type { CalData, CalEvent, CalInfo, DateN, Reply } from './types';
 // Opens the event's month in the calendar and shows its details
 export async function etkinlikAc(e: CalEvent) {
   ref = zaman(e);
@@ -239,7 +239,7 @@ export function izgara() {
 }
 // Calendar cache: a known period is drawn at once while navigating and refreshed in the background if older than 1 minute.
 // Recent periods are kept on disk too: at startup and on a slow network the calendar shows without waiting (t:0 = refresh now)
-export const tCache = new Map<string, { t: number; r: Reply }>(),
+export const tCache = new Map<string, { t: number; r: Reply<CalData> }>(),
   tAnahtar = (b: Date, s: Date) => b.getTime() + '|' + s.getTime();
 export const tSakla = () => onbSakla();
 export async function takvimAl(bas: Date, son: Date, zorla?: boolean) {
@@ -294,7 +294,7 @@ export async function takvim(zorla?: boolean) {
     if (!tCache.has(tAnahtar(a.bas, a.son))) takvimAl(a.bas, a.son);
   }
 }
-export function takvimCiz(r: Reply, bas: Date, son: Date) {
+export function takvimCiz(r: Reply<CalData>, bas: Date, son: Date) {
   const el = $('#olay'),
     simdi = new Date(),
     icinde = bas <= simdi && simdi < son;

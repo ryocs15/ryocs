@@ -3,13 +3,13 @@ import { kapat, pencere, sor } from './dialog';
 import { kaydetSimdi } from './state';
 import { dugmeSw } from './settings';
 import { veriDegistir } from './setup';
-import type { Reply } from './types';
+import type { Replies, Reply } from './types';
 // OneDrive sync (Settings → Data). If both computers have changes, the user is asked which one stays; the loser stays in the backups.
 export let esDurum = '';
 export const setEsDurum = (v: string) => {
   esDurum = v;
 }; // other modules assign through these (an imported binding is read-only)
-export function esitleYaz(r: Reply) {
+export function esitleYaz(r: Reply<Replies['/api/sync']>) {
   const v = r.status === 'ok' && r.data ? r.data : { status: 'error' };
   esDurum = v.status;
   $('#aEs').setAttribute('aria-checked', !!v.on);

@@ -18,7 +18,7 @@ assert(served.length > 30, 'routes were not read');
 
 // the envelope of every answer
 assert.deepStrictEqual(set([...handle.matchAll(/(?:Ok|Err)\([ve]\) => json!\(\{([^}]*)\}/g)].flatMap((m:any) => [...m[1].matchAll(/"(\w+)":/g)].map((k:any) => k[1]))), ['data', 'path', 'status']);
-const reply = pages['types.ts'].match(/export interface Reply \{([\s\S]*?)\n\}/)![1];
+const reply = pages['types.ts'].match(/export interface Reply<T = any> \{([\s\S]*?)\n\}/)![1];
 for (const k of ['status', 'data']) assert(new RegExp('^  ' + k + '\\??:', 'm').test(reply), 'types.ts Reply: ' + k);
 
 // the key of the window
