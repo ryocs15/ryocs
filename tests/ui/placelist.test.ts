@@ -47,7 +47,7 @@ const options = (n: any) => [...q(`#ask2 [name=${n}]`).options].map((o) => o.tex
 let p = R.pickPlace(false);
 await wait(300);
 equal(
-  'picker: Türkiye default',
+  'picker: Turkey is the default',
   [q('#ask2 [name=u]').value, /^(Turkey|Türkiye)$/.test(q('#ask2 [name=u]').selectedOptions[0].textContent)],
   ['TR', true],
 );

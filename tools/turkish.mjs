@@ -87,7 +87,7 @@ for (const f of execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: '
     lines.forEach((line, i) => {
       if (i >= stored[0] && i <= stored[1]) return;
       let rest = line;
-      const label = /^tests\/ui\//.test(f) && line.match(/\b(?:equal|truthy)\('((?:\\.|[^'\\])*)'/)?.[1];
+      const label = /^tests\/ui\//.test(f) && (/\b(?:equal|truthy)\($/.test(lines[i - 1]) ? 'equal(' + line.trim() : line).match(/\b(?:equal|truthy)\('((?:\\.|[^'\\])*)'/)?.[1];
       if (i > tests) rest = rest.replace(/r#".*?"#/g, '').replace(STRING, '');
       for (const [file, part] of PARTS) if (file.test(f)) rest = rest.replace(part, '');
       if (turkish(rest) || (label && turkish(label))) found.push(`${f}:${i + 1}: ${line.trim().slice(0, 160)}`);
