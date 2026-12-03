@@ -26,15 +26,15 @@ export function targetTheme() {
 }
 // Primary button text: whether white or dark reads better on the accent (custom colours included)
 export function accentTextColor() {
-  const h = getComputedStyle(K).getPropertyValue('--ye').trim(),
+  const h = getComputedStyle(K).getPropertyValue('--accent').trim(),
     m = /^#?([\da-f]{6})$/i.exec(h);
-  if (!m) return K.style.removeProperty('--yeYazi');
+  if (!m) return K.style.removeProperty('--accentText');
   const c = [0, 2, 4]
       .map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255)
       .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)),
     L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   K.style.setProperty(
-    '--yeYazi',
+    '--accentText',
     1.05 / (L + 0.05) >= 4.5 ? '#fff' : `color-mix(in srgb,${h},#000 ${L > 0.35 ? 72 : 85}%)`,
   );
 }
@@ -47,8 +47,8 @@ export function applySettings() {
   K.dataset.skin = setting('glass') ? 'cam' : '';
   K.dataset.uyg = setting('appSize') || '';
   K.dataset.arka = setting('background') === 'random' ? pickBackground() : setting('background') || 'light';
-  if (setting('accent')) K.style.setProperty('--ye', setting('accent')!);
-  else K.style.removeProperty('--ye');
+  if (setting('accent')) K.style.setProperty('--accent', setting('accent')!);
+  else K.style.removeProperty('--accent');
   accentTextColor();
   applyCardSettings();
   try {

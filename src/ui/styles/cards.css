@@ -8,8 +8,8 @@
   width: 6px;
   margin-left: -3px;
   border-radius: 50%;
-  background: var(--tu);
-  box-shadow: 0 0 6px var(--tu);
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
 }
 :is(#uyglar, #uygSon) [hidden] {
   display: none !important;
@@ -161,7 +161,7 @@ main [data-kart][hidden] {
 }
 .gOzet .cip {
   margin-top: 6px;
-  color: var(--kr);
+  color: var(--red);
 }
 /* Notes: a list on the left on a wide card */
 #nliste {
@@ -347,9 +347,9 @@ main [data-kart][hidden] {
   box-shadow: var(--up-s);
 }
 .hvSehir button.yuk {
-  animation: hvYuk 1s ease-in-out infinite;
+  animation: wxLoad 1s ease-in-out infinite;
 }
-@keyframes hvYuk {
+@keyframes wxLoad {
   50% {
     opacity: 0.4;
   }
@@ -426,10 +426,10 @@ main [data-kart][hidden] {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ye);
+  background: var(--accent);
   margin-right: 7px;
   vertical-align: 2px;
-  animation: noktaPop 0.5s ease-out;
+  animation: dotPop 0.5s ease-out;
 }
 #haberler {
   flex: 1;
@@ -582,19 +582,19 @@ main [data-kart][hidden] {
   margin: 0;
 }
 #ekran .ekSn.yakin i {
-  background: var(--tu);
+  background: var(--orange);
 }
 #ekran .ekSn.asti i {
-  background: var(--kr);
+  background: var(--red);
 }
 .ekSn.asti small,
 .ekTop.asti b {
-  color: var(--kr);
+  color: var(--red);
 }
 .card.ekAsti {
   box-shadow:
     var(--up-s),
-    inset 0 0 0 2px var(--kr);
+    inset 0 0 0 2px var(--red);
 }
 .ekTop {
   display: flex;
@@ -623,7 +623,7 @@ main [data-kart][hidden] {
   padding: 0;
   border: 0;
   border-radius: 2px;
-  background: var(--ye);
+  background: var(--accent);
   opacity: 0.45;
   cursor: pointer;
   transition: opacity 0.2s;
@@ -649,7 +649,7 @@ main [data-kart][hidden] {
 }
 .sisEgri polyline {
   fill: none;
-  stroke: var(--ye);
+  stroke: var(--accent);
   stroke-width: 1.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -675,7 +675,7 @@ main [data-kart][hidden] {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 10px;
-  background: var(--ye);
+  background: var(--accent);
   color: #fff;
   font-size: 11px;
   font-weight: 600;

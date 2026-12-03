@@ -64,7 +64,7 @@ export function drawTaskExtra() {
       done = l.filter((t) => t.done).length;
     const late = S.todos.filter((t) => !t.done && t.due && new Date(t.due) < new Date()).length;
     h =
-      `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ye)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
+      `<div class="gOzet"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ln)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${(done / l.length) * 100} 100"/></svg>` +
       `<div><b>${done}/${l.length}</b><small>${dueToday.length ? L("of today's tasks done") : L('tasks done')}</small>${late && taskFilter !== 'late' ? `<button class="cip" data-gec>${late}${Ln(' overdue tasks</button>', late, ' overdue task</button>')}` : ''}</div></div>` +
       `${L('<div><h3>Completed in the last 7 days</h3>')}${weekBars(S.doneDays, L('tasks'))}</div>`;
   }

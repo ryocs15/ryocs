@@ -119,7 +119,7 @@ main {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 3px;
-  background: var(--ye);
+  background: var(--accent);
 }
 .ekSat {
   display: flex;
@@ -156,11 +156,11 @@ main {
   width: min(70%, 18px);
   min-height: 3px;
   border-radius: 4px;
-  background: var(--ye);
+  background: var(--accent);
   opacity: 0.75;
 }
 .bar7 > span:last-child i {
-  background: var(--tu);
+  background: var(--orange);
   opacity: 1;
 }
 .bar7 b {

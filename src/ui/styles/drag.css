@@ -10,7 +10,7 @@ main .clock {
   min-height: 60px;
 }
 .degisHedef {
-  outline: 2px dashed var(--ye);
+  outline: 2px dashed var(--accent);
   outline-offset: 3px;
   transition: outline-offset 0.2s;
 }
@@ -97,12 +97,12 @@ html.tasiyor * {
   white-space: nowrap;
 }
 #uyglar {
-  --ub: 80px;
-  --us: 32px;
+  --appTile: 80px;
+  --appIcon: 32px;
   flex: none;
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--ub), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--appTile), 1fr));
   grid-auto-rows: max-content;
   gap: 12px;
   padding: 8px;
@@ -110,22 +110,22 @@ html.tasiyor * {
   align-content: start;
 }
 :root[data-uyg='small'] #uyglar {
-  --ub: 64px;
-  --us: 26px;
+  --appTile: 64px;
+  --appIcon: 26px;
   gap: 10px;
 }
 :root[data-uyg='large'] #uyglar {
-  --ub: 98px;
-  --us: 42px;
+  --appTile: 98px;
+  --appIcon: 42px;
   gap: 14px;
 }
 .uygB {
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: calc(var(--us) / 4.5);
-  padding: calc(var(--us) / 2.6) 5px calc(var(--us) / 3.4);
-  border-radius: calc(var(--us) / 2.2 + 4px);
+  gap: calc(var(--appIcon) / 4.5);
+  padding: calc(var(--appIcon) / 2.6) 5px calc(var(--appIcon) / 3.4);
+  border-radius: calc(var(--appIcon) / 2.2 + 4px);
   box-shadow: var(--up-s);
   min-width: 0;
 }
@@ -138,9 +138,9 @@ html.tasiyor * {
 }
 .uygB img,
 .uygB i {
-  width: var(--us);
-  height: var(--us);
-  border-radius: calc(var(--us) / 4);
+  width: var(--appIcon);
+  height: var(--appIcon);
+  border-radius: calc(var(--appIcon) / 4);
   object-fit: contain;
   image-rendering: auto;
 }
@@ -148,14 +148,14 @@ html.tasiyor * {
   display: grid;
   place-items: center;
   font:
-    400 calc(var(--us)/2.2) 'Segoe UI',
+    400 calc(var(--appIcon)/2.2) 'Segoe UI',
     sans-serif;
   font-style: normal;
   color: #fff;
   background: var(--c);
 }
 .uygB span {
-  font-size: calc(9px + var(--us) / 14);
+  font-size: calc(9px + var(--appIcon) / 14);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -173,9 +173,9 @@ html.tasiyor * {
   font-weight: 300;
 }
 .uygB.acil {
-  animation: uygAc 0.5s var(--yay);
+  animation: appOpen 0.5s var(--spring);
 }
-@keyframes uygAc {
+@keyframes appOpen {
   40% {
     transform: scale(0.92);
   }
@@ -212,7 +212,7 @@ html.tasiyor * {
 }
 .secList button[aria-pressed='true'] {
   box-shadow: var(--in);
-  outline: 2px solid var(--ye);
+  outline: 2px solid var(--accent);
 }
 .secList button:disabled {
   opacity: 0.45;
@@ -259,7 +259,7 @@ html.tasiyor * {
   fill: var(--tx);
 }
 .dial #sh {
-  stroke: var(--tu);
+  stroke: var(--orange);
 }
 .dial line {
   transform-origin: 50px 50px;
@@ -329,13 +329,13 @@ html.tasiyor * {
   background: none !important;
 }
 .dial.w7 :is(#hh, #mh) {
-  stroke: var(--el);
+  stroke: var(--hand);
 }
 .dial.w7 #sh {
-  stroke: var(--sn);
+  stroke: var(--second);
 }
 .dial.w7 .hd ~ circle {
-  fill: var(--gb);
+  fill: var(--hub);
 }
 .dial.w7 #hh {
   stroke-width: var(--hw);
@@ -347,57 +347,57 @@ html.tasiyor * {
   stroke-width: var(--sw);
 }
 .dial[data-m='chrome'] {
-  --el: #111;
-  --sn: #d22;
-  --gb: #d22;
+  --hand: #111;
+  --second: #d22;
+  --hub: #d22;
   --hw: 3;
   --mw: 2;
   --sw: 1;
 }
 .dial[data-m='night'] {
-  --el: #fff;
-  --sn: #ff8a1f;
-  --gb: #ff8a1f;
+  --hand: #fff;
+  --second: #ff8a1f;
+  --hub: #ff8a1f;
   --hw: 3;
   --mw: 2;
   --sw: 0.9;
 }
 .dial[data-m='wood'] {
-  --el: #b8892e;
-  --sn: #8a2a1a;
-  --gb: #8a2a1a;
+  --hand: #b8892e;
+  --second: #8a2a1a;
+  --hub: #8a2a1a;
   --hw: 3;
   --mw: 2;
   --sw: 0.9;
 }
 .dial[data-m='flower'] {
-  --el: #6b4a2a;
-  --sn: #e0457b;
-  --gb: #c98a1c;
+  --hand: #6b4a2a;
+  --second: #e0457b;
+  --hub: #c98a1c;
   --hw: 2.4;
   --mw: 1.7;
   --sw: 0.8;
 }
 .dial[data-m='station'] {
-  --el: #000;
-  --sn: #c00;
-  --gb: #c00;
+  --hand: #000;
+  --second: #c00;
+  --hub: #c00;
   --hw: 4.5;
   --mw: 3;
   --sw: 1;
 }
 .dial[data-m='glass'] {
-  --el: #16344f;
-  --sn: #2a8bdc;
-  --gb: #2a8bdc;
+  --hand: #16344f;
+  --second: #2a8bdc;
+  --hub: #2a8bdc;
   --hw: 2.6;
   --mw: 1.8;
   --sw: 0.9;
 }
 .dial[data-m='silver'] {
-  --el: #2c3a42;
-  --sn: #1d2329;
-  --gb: #2f5566;
+  --hand: #2c3a42;
+  --second: #1d2329;
+  --hub: #2f5566;
   --hw: 1.8;
   --mw: 1.3;
   --sw: 0.8;
@@ -446,12 +446,12 @@ html.tasiyor * {
 }
 :is(#saatSay, #serbest) b.durdu {
   color: var(--mu);
-  animation: nabiz 1.6s ease-in-out infinite;
+  animation: pulse 1.6s ease-in-out infinite;
 }
 .ssOge {
   display: inline-flex;
   align-items: center;
-  animation: gir 0.25s;
+  animation: enter 0.25s;
 }
 .saatalt span {
   white-space: nowrap;
@@ -473,13 +473,13 @@ html.tasiyor * {
   width: 15px;
   height: 15px;
   fill: none;
-  stroke: var(--tu);
+  stroke: var(--orange);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 #gunes span + span svg {
-  stroke: var(--ma);
+  stroke: var(--blue);
 }
 .saatalt b {
   color: var(--tx);
@@ -573,7 +573,7 @@ html.tasiyor * {
   white-space: nowrap;
 }
 .row small.gec {
-  color: var(--tu);
+  color: var(--orange);
 }
 .dot {
   width: 11px;
@@ -625,31 +625,31 @@ button.dot:hover {
   opacity: 1;
 }
 .x:hover {
-  color: var(--kr);
+  color: var(--red);
 }
 .row.yeni {
-  animation: gir 0.3s var(--yay);
+  animation: enter 0.3s var(--spring);
 }
 .row.cik,
 .hb.cik,
 .pn.cik {
-  animation: cik 0.22s forwards;
+  animation: leave 0.22s forwards;
   overflow: hidden;
   pointer-events: none;
 }
 .gecis {
-  animation: sekGir 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: tabIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
-@keyframes sekGir {
+@keyframes tabIn {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
 .satirGir {
-  animation: satirGir 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  animation: rowIn 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
-@keyframes satirGir {
+@keyframes rowIn {
   from {
     opacity: 0;
     transform: translateX(-10px);

@@ -1,7 +1,7 @@
 /* Startup: cards settle into place one after another */
 .hazir nav,
 .hazir main .card:not(.card .card) {
-  animation: gir 0.55s var(--yay) both;
+  animation: enter 0.55s var(--spring) both;
 }
 .hazir main > div:nth-child(2) .card {
   animation-delay: 0.07s;
@@ -9,13 +9,13 @@
 .hazir main > div:nth-child(3) .card {
   animation-delay: 0.14s;
 }
-@keyframes gir {
+@keyframes enter {
   from {
     opacity: 0;
     transform: translateY(10px);
   }
 }
-@keyframes cik {
+@keyframes leave {
   from {
     max-height: 40px;
   }
@@ -27,7 +27,7 @@
     border-width: 0;
   }
 }
-@keyframes kay {
+@keyframes slide {
   from {
     opacity: 0;
     transform: translateX(var(--dx));
@@ -39,34 +39,34 @@
     transform: translateY(10px) scale(0.97);
   }
 }
-@keyframes popc {
+@keyframes popOut {
   to {
     opacity: 0;
     transform: translateY(6px) scale(0.98);
   }
 }
-@keyframes sol {
+@keyframes fade {
   from {
     opacity: 0;
   }
 }
-@keyframes solc {
+@keyframes fadeOut {
   to {
     opacity: 0;
   }
 }
-@keyframes tost {
+@keyframes toastIn {
   from {
     opacity: 0;
     transform: translateY(16px);
   }
 }
-@keyframes don {
+@keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
-@keyframes nabiz {
+@keyframes pulse {
   to {
     opacity: 0.4;
   }
@@ -80,15 +80,15 @@
   top: 1.4px;
   width: 2.6px;
   height: 5.6px;
-  border: solid var(--ye);
+  border: solid var(--accent);
   border-width: 0 1.6px 1.6px 0;
   transform: rotate(45deg);
 }
 .bitti .dot {
-  animation: noktaPop 0.4s var(--yay);
+  animation: dotPop 0.4s var(--spring);
 }
 .bitti .dot::after {
-  animation: tik 0.35s 0.1s var(--yay) backwards;
+  animation: tick 0.35s 0.1s var(--spring) backwards;
 }
 #todos .row > span:nth-child(2) {
   text-decoration: line-through;
@@ -100,12 +100,12 @@
 #todos .done > span:nth-child(2) {
   text-decoration-color: currentColor;
 }
-@keyframes noktaPop {
+@keyframes dotPop {
   40% {
     transform: scale(1.6);
   }
 }
-@keyframes tik {
+@keyframes tick {
   from {
     transform: rotate(45deg) scale(0);
   }
@@ -113,24 +113,24 @@
 /* a short bounce when a number changes (counter, rounds, temperature) */
 .pop {
   display: inline-block;
-  animation: sayiPop 0.45s var(--yay);
+  animation: numberPop 0.45s var(--spring);
 }
-@keyframes sayiPop {
+@keyframes numberPop {
   from {
     transform: scale(1.3);
-    color: var(--ye);
+    color: var(--accent);
   }
 }
 /* the ring glows three times when a focus round ends */
 .halka.bitti {
-  animation: parla 0.9s ease 3;
+  animation: glow 0.9s ease 3;
 }
-@keyframes parla {
+@keyframes glow {
   50% {
     box-shadow:
       var(--up-s),
-      0 0 0 6px color-mix(in srgb, var(--ye) 35%, transparent),
-      0 0 26px color-mix(in srgb, var(--ye) 60%, transparent);
+      0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent),
+      0 0 26px color-mix(in srgb, var(--accent) 60%, transparent);
   }
 }
 /* weather icons: animate when hovering the card */
@@ -139,26 +139,26 @@
   overflow: visible;
 }
 #hava:hover svg.hi-gunes {
-  animation: don 9s linear infinite;
+  animation: spin 9s linear infinite;
 }
 #hava:hover :is(svg.hi-bulut, svg.hi-parcali, svg.hi-sis) {
-  animation: sal 3s ease-in-out infinite;
+  animation: sway 3s ease-in-out infinite;
 }
 #hava:hover :is(svg.hi-yagmur, svg.hi-kar) path + path {
-  animation: damla 1.1s linear infinite;
+  animation: drop 1.1s linear infinite;
 }
 #hava:hover svg.hi-kar path + path {
   animation-duration: 2.2s;
 }
 #hava:hover svg.hi-firtina path + path {
-  animation: simsek 1.6s steps(1) infinite;
+  animation: lightning 1.6s steps(1) infinite;
 }
-@keyframes sal {
+@keyframes sway {
   50% {
     transform: translateX(2px);
   }
 }
-@keyframes damla {
+@keyframes drop {
   from {
     transform: translateY(-2px);
     opacity: 0;
@@ -171,7 +171,7 @@
     opacity: 0;
   }
 }
-@keyframes simsek {
+@keyframes lightning {
   0%,
   70%,
   90% {
@@ -197,9 +197,9 @@
   width: 3px;
   height: 100%;
   border-radius: 2px;
-  background: var(--ye);
+  background: var(--accent);
   transform-origin: bottom;
-  animation: esit 0.9s ease-in-out infinite alternate;
+  animation: equalizer 0.9s ease-in-out infinite alternate;
 }
 .dalga i:nth-child(2) {
   animation-duration: 0.7s;
@@ -213,7 +213,7 @@
   animation-duration: 0.8s;
   animation-delay: -0.2s;
 }
-@keyframes esit {
+@keyframes equalizer {
   from {
     transform: scaleY(0.25);
   }
@@ -221,17 +221,17 @@
 /* app icon: the card lifts and the icon grows a little on hover */
 .uygB {
   transition:
-    transform 0.25s var(--yay),
+    transform 0.25s var(--spring),
     box-shadow 0.25s;
 }
 .uygB > :first-child {
-  transition: transform 0.25s var(--yay);
+  transition: transform 0.25s var(--spring);
 }
 .uygB.surukle {
   opacity: 0.4;
 }
 .uygB.hedef {
-  box-shadow: inset 0 0 0 2px var(--ye);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .uygB:hover > :first-child {
   transform: scale(1.1);
@@ -244,7 +244,7 @@
 } /* bars fill from the bottom / left when an extra appears */
 /* search results: come in one after another on a new search */
 .araSonuc.gelis [role='option'] {
-  animation: gir 0.28s var(--yay) backwards;
+  animation: enter 0.28s var(--spring) backwards;
   animation-delay: calc(min(var(--i), 10) * 22ms);
 }
 :root[data-anim='off'] *,

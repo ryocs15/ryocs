@@ -106,14 +106,14 @@
   --tx: #4a4d55;
   --mu: #65686f;
   --ln: #dcdde1;
-  --ye: #8fb996;
-  --tu: #e9a25b;
-  --kr: #c9665c;
-  --ma: #5f8fbf;
+  --accent: #8fb996;
+  --orange: #e9a25b;
+  --red: #c9665c;
+  --blue: #5f8fbf;
   --up: 7px 7px 16px var(--lo), -7px -7px 16px var(--hi);
   --up-s: 4px 4px 9px var(--lo), -4px -4px 9px var(--hi);
   --in: inset 3px 3px 7px var(--lo), inset -3px -3px 7px var(--hi);
-  --yay: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --spring: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 :root[data-theme='dark'] {
   --bg: #2a2d32;
@@ -122,16 +122,16 @@
   --tx: #d9dbe0;
   --mu: #959aa3;
   --ln: #3a3e45;
-  --kr: #e08a80;
-  --ma: #8db5dd;
+  --red: #e08a80;
+  --blue: #8db5dd;
   color-scheme: dark;
 }
-/* Themes: the rules are generated from the THEMES table in <head>. --yeT: the theme's suggested accent, --pk: the colour background patterns
-   lean towards (r g b), --cz: background in the glass look */
+/* Themes: the rules are generated from the THEMES table in <head>. --accentTheme: the theme's suggested accent, --themeRgb: the colour background patterns
+   lean towards (r g b), --glassBase: background in the glass look */
 :root {
-  --yeT: #8fb996;
-  --pk: 143 185 150;
-  --cz: #e9ecf1;
+  --accentTheme: #8fb996;
+  --themeRgb: 143 185 150;
+  --glassBase: #e9ecf1;
 }
 .ar[hidden] {
   display: none;
@@ -206,19 +206,19 @@ body {
 }
 #baslik .pd:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--ye) 22%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 #baslik .pd:active {
   box-shadow: var(--in);
   transform: none;
 }
 #baslik .pd.kap:hover {
-  background: var(--kr);
+  background: var(--red);
   color: #fff;
 }
 html.kenar,
 html.kenar * {
-  cursor: var(--imlec) !important;
+  cursor: var(--cursor) !important;
 }
 html:not(.hazir) .frame {
   opacity: 0;
@@ -254,7 +254,7 @@ html:not(.hazir) .frame {
 #acilis ellipse {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: tasDus 0.6s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation: stoneDrop 0.6s cubic-bezier(0.3, 1.5, 0.6, 1) both;
 }
 #acilis .t2 {
   animation-delay: 0.15s;
@@ -265,7 +265,7 @@ html:not(.hazir) .frame {
 #acilis .t4 {
   animation-delay: 0.45s;
 }
-@keyframes tasDus {
+@keyframes stoneDrop {
   from {
     opacity: 0;
     transform: translateY(-46px) scale(0.9);
@@ -282,21 +282,21 @@ html:not(.hazir) .frame {
     sans-serif;
   letter-spacing: 9px;
   padding-left: 9px;
-  animation: yukari 0.6s 0.55s ease both;
+  animation: rise 0.6s 0.55s ease both;
 }
 #acilis span {
   font:
     300 22px 'Segoe UI Variable Display',
     'Segoe UI',
     sans-serif;
-  animation: yukari 0.6s 0.75s ease both;
+  animation: rise 0.6s 0.75s ease both;
 }
 #acilis small {
   color: var(--mu);
   font-size: 13px;
-  animation: yukari 0.6s 0.9s ease both;
+  animation: rise 0.6s 0.9s ease both;
 }
-@keyframes yukari {
+@keyframes rise {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -340,7 +340,7 @@ img {
   -webkit-user-drag: none;
 }
 :focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ye), var(--tx) 50%);
+  outline: 2px solid color-mix(in srgb, var(--accent), var(--tx) 50%);
   outline-offset: 2px;
 } /* the accent alone is too faint on light themes */
 * {
@@ -410,7 +410,7 @@ nav,
   height: 16px;
   fill: var(--tx);
   pointer-events: none;
-  transition: transform 0.4s var(--yay);
+  transition: transform 0.4s var(--spring);
 }
 .btn {
   border-radius: 18px;
@@ -419,12 +419,12 @@ nav,
   flex: none;
 }
 .ana {
-  background: var(--ye);
-  color: var(--yeYazi, color-mix(in srgb, var(--ye), #000 72%));
+  background: var(--accent);
+  color: var(--accentText, color-mix(in srgb, var(--accent), #000 72%));
   font-weight: 400;
-} /* --yeYazi: JS picks white or dark depending on the accent */
+} /* --accentText: JS picks white or dark depending on the accent */
 .tehb {
-  color: var(--kr);
+  color: var(--red);
   font-weight: 400;
 }
 .m {
@@ -434,7 +434,7 @@ nav,
   line-height: 1.5;
 }
 .yuk {
-  animation: nabiz 1s ease-in-out infinite alternate;
+  animation: pulse 1s ease-in-out infinite alternate;
 }
 code {
   font:
@@ -515,7 +515,7 @@ textarea::placeholder {
   padding: 3px;
   border-radius: 13px;
 }
-/* Sliding selection: the selected segment's background slides from the previous selection (JS positions: --kx --kw --ky --kh) */
+/* Sliding selection: the selected segment's background slides from the previous selection (JS positions: --slideX --slideW --slideY --slideH) */
 .seg,
 #nsek {
   position: relative;
@@ -526,10 +526,10 @@ textarea::placeholder {
   content: '';
   position: absolute;
   left: 0;
-  top: var(--ky, 0);
-  height: var(--kh, 0);
-  width: var(--kw, 0);
-  transform: translateX(var(--kx, 0));
+  top: var(--slideY, 0);
+  height: var(--slideH, 0);
+  width: var(--slideW, 0);
+  transform: translateX(var(--slideX, 0));
   border-radius: 12px;
   background: var(--hi);
   box-shadow: var(--up-s);
@@ -639,7 +639,7 @@ nav #ara {
 }
 #yenile.don svg,
 #hYenile.don svg {
-  animation: don 0.8s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 #ayar:hover svg {
   transform: rotate(60deg);

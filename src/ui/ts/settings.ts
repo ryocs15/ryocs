@@ -209,7 +209,7 @@ export function drawAccents() {
   const v = setting('accent') || '',
     custom = !!v && !PALETTE.includes(v);
   $('#aVurgu').innerHTML =
-    `<button class="renkB tema" data-c="" style="--c:var(--yeT)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
+    `<button class="renkB tema" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
     PALETTE.map(
       (c) =>
         `<button class="renkB" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,

@@ -147,7 +147,7 @@ var THEMES: Record<string, Theme> = {
     stored: 'kontrast',
     name: L('High contrast'),
     r: ['#eceef1', '#fff', '#a9aeb8', '#15171b', '#383c44', '#9aa0aa', '#2f6fb3'],
-    vars: '--kr:#a8392f;--ma:#2f6fb3',
+    vars: '--red:#a8392f;--blue:#2f6fb3',
   },
   midnight: {
     stored: 'gece',
@@ -195,7 +195,7 @@ document.head.insertAdjacentHTML(
       .map(([v, t]) => {
         const [bg, light, dark, textColor, muted, line, accent] = t.r,
           accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
-        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--ye:${accent};--yeT:${accent};--pk:${accentRgb}${t.glass ? ';--cz:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
+        return `:root:root[data-palet=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ';--glassBase:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
       })
       .join('') +
     '</style>',

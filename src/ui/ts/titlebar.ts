@@ -77,7 +77,7 @@ export function initTitlebar() {
       const y = edgeDirection(e),
         h = document.documentElement;
       h.classList.toggle('kenar', !!y);
-      if (y) h.style.setProperty('--imlec', CURSORS[y]);
+      if (y) h.style.setProperty('--cursor', CURSORS[y]);
     },
     { passive: true },
   );

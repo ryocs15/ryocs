@@ -22,7 +22,7 @@ await bek(30);
 dogru(
   'lava lamp: blobs start at the bottom and rise',
   [...document.querySelectorAll('#arka i')].every(
-    (i) => getComputedStyle(i).animationName === 'lav' && parseFloat(getComputedStyle(i).top) > innerHeight * 0.5,
+    (i) => getComputedStyle(i).animationName === 'lava' && parseFloat(getComputedStyle(i).top) > innerHeight * 0.5,
   ),
 );
 R.S.theme = 'plum';

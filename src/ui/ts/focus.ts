@@ -108,7 +108,7 @@ export function drawFocus() {
   $('#sure').textContent = pad2((focusRound.kalan / 60) | 0) + ':' + pad2(focusRound.kalan % 60);
   $('#ilerleme').style.strokeDashoffset = (289 *
     (1 - Math.min(1, focusRound.kalan / roundSeconds()))) as unknown as string;
-  $('#ilerleme').style.stroke = focusRound.mod === 'calisma' ? 'var(--ye)' : '#e9a25b';
+  $('#ilerleme').style.stroke = focusRound.mod === 'calisma' ? 'var(--accent)' : '#e9a25b';
   $('#mod').textContent = modeName(focusRound.mod, focusRound.uzun);
   $('.halka')!.title =
     modeName(focusRound.mod, focusRound.uzun) + ' · ' + roundSeconds() / 60 + L(' min · right-click: skip, +5 min');

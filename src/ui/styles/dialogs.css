@@ -10,14 +10,14 @@ dialog {
   overflow: hidden;
 }
 dialog[open] {
-  animation: pop 0.22s var(--yay);
+  animation: pop 0.22s var(--spring);
 }
 dialog::backdrop {
   background: rgba(30, 32, 38, 0.38);
-  animation: sol 0.22s;
+  animation: fade 0.22s;
 }
 dialog.kapan {
-  animation: popc 0.15s forwards;
+  animation: popOut 0.15s forwards;
 }
 #kilit {
   width: min(340px, calc(100vw - 48px));
@@ -49,8 +49,8 @@ dialog.kapan {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--ye);
-  color: var(--yeYazi, #fff);
+  background: var(--accent);
+  color: var(--accentText, #fff);
   font:
     600 17px 'Segoe UI',
     sans-serif;
@@ -72,7 +72,7 @@ dialog.kapan {
   fill: currentColor;
 }
 dialog.kapan::backdrop {
-  animation: solc 0.15s forwards;
+  animation: fadeOut 0.15s forwards;
 }
 .ic {
   padding: 22px 26px;
@@ -157,9 +157,9 @@ dialog.kapan::backdrop {
   margin-top: 14px;
 }
 .ayBol:not([hidden]) {
-  animation: ayGel 0.26s var(--yay);
+  animation: settingsIn 0.26s var(--spring);
 }
-@keyframes ayGel {
+@keyframes settingsIn {
   from {
     opacity: 0;
     transform: translateX(14px);
@@ -273,7 +273,7 @@ dialog.kapan::backdrop {
 }
 .temaK[aria-pressed='true'] {
   box-shadow: var(--in);
-  outline: 2px solid var(--ye);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 dialog h1 {
@@ -380,7 +380,7 @@ dialog h3 {
 }
 .sw[aria-checked='true']::after {
   transform: translateX(20px);
-  background: var(--ye);
+  background: var(--accent);
 }
 kbd {
   font:
@@ -481,7 +481,7 @@ kbd {
   margin-top: 14px;
 }
 .hata {
-  color: var(--kr);
+  color: var(--red);
   font-size: 13px;
   margin: 8px 0 0;
   min-height: 1.2em;
@@ -505,20 +505,20 @@ kbd {
   height: 30px;
   border-radius: 50%;
   border: 3px solid var(--ln);
-  border-top-color: var(--ye);
-  animation: don 0.9s linear infinite;
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
 }
 .tamam {
   flex: none;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: var(--ye);
-  color: var(--yeYazi, #fff);
+  background: var(--accent);
+  color: var(--accentText, #fff);
   display: grid;
   place-items: center;
   font-size: 22px;
-  animation: pop 0.3s var(--yay);
+  animation: pop 0.3s var(--spring);
 }
 .menu {
   inset: auto;
@@ -532,7 +532,7 @@ kbd {
   min-width: 190px;
 }
 .menu:popover-open {
-  animation: pop 0.14s var(--yay);
+  animation: pop 0.14s var(--spring);
 }
 .menu button {
   display: block;
@@ -549,7 +549,7 @@ kbd {
   outline: 0;
 }
 .menu .teh {
-  color: var(--kr);
+  color: var(--red);
 }
 .menu .sec::before {
   content: '✓';
@@ -603,7 +603,7 @@ kbd {
 }
 #tost:popover-open {
   display: flex;
-  animation: tost 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: toastIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 #tost button {
   background: none;

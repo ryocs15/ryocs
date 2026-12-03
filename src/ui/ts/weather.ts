@@ -363,18 +363,18 @@ export function weatherExtra(w: Weather) {
       p
         .map((v: number, k: number) =>
           v
-            ? `<rect x="${(x(k) - 2.5).toFixed(1)}" y="${60 - v * 0.16}" width="5" height="${v * 0.16}" rx="1.5" fill="var(--ma)" opacity=".55"><title>${pct(v)}</title></rect>`
+            ? `<rect x="${(x(k) - 2.5).toFixed(1)}" y="${60 - v * 0.16}" width="5" height="${v * 0.16}" rx="1.5" fill="var(--blue)" opacity=".55"><title>${pct(v)}</title></rect>`
             : '',
         )
         .join('') +
-      `<polyline points="${t.map((v: number, k: number) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--tu)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>` +
+      `<polyline points="${t.map((v: number, k: number) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>` +
       `${L('<div class="ekSat"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div></div>')}`;
   }
   if (d.time.length >= 7) {
     const mn = Math.min(...d.temperature_2m_min.slice(0, 7)),
       mx = Math.max(...d.temperature_2m_max.slice(0, 7)),
       r = mx - mn || 1;
-    const tempColor = (f: number) => `color-mix(in oklab,var(--tu) ${Math.round(f * 100)}%,var(--ma))`; // colour from the week's coldest (blue) to its warmest (orange)
+    const tempColor = (f: number) => `color-mix(in oklab,var(--orange) ${Math.round(f * 100)}%,var(--blue))`; // colour from the week's coldest (blue) to its warmest (orange)
     h +=
       L('<div class="hv7 kirp"><h3>7 days</h3>') +
       d.time

@@ -1,10 +1,10 @@
 /* Glass look (light theme only): translucent layers, blurred background, a glossy reflection on top, thin white edge, soft shadow */
 :root[data-skin='cam']:not([data-theme='dark']) {
-  --bg: color-mix(in srgb, var(--cz), #fff 30%);
+  --bg: color-mix(in srgb, var(--glassBase), #fff 30%);
   --hi: rgba(255, 255, 255, 0.9);
   --lo: rgba(60, 72, 96, 0.16);
   --ln: rgba(120, 130, 150, 0.18);
-  --cam:
+  --glass:
     radial-gradient(120% 60% at 16% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 55%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.22));
   --up:
@@ -19,7 +19,7 @@
 }
 /* faint colour blobs behind: there must be something to blur so the glass reads */
 :root[data-skin='cam']:not([data-theme='dark']) body {
-  background: var(--cz);
+  background: var(--glassBase);
 } /* in the theme's tone */
 /* Background animation (Settings → Background). --a: intensity by theme; faint in the neumorphic theme because its cards are transparent.
    Movement uses transform only: the glass blur must not be repainted every frame */
@@ -30,20 +30,20 @@
   pointer-events: none;
   overflow: hidden;
   --a: 0.3;
-  --pkA: rgb(var(--pk)/var(--a)); /* colours move 35% towards the theme's colour */
-  --c1: color-mix(in srgb, rgb(143 185 150/var(--a)), var(--pkA) 35%);
-  --c2: color-mix(in srgb, rgb(141 181 221/var(--a)), var(--pkA) 35%);
-  --c3: color-mix(in srgb, rgb(232 180 184/var(--a)), var(--pkA) 35%);
-  --c4: color-mix(in srgb, rgb(233 162 91/calc(var(--a) * 0.7)), var(--pkA) 35%);
-  --c5: color-mix(in srgb, rgb(169 155 214/calc(var(--a) * 0.6)), var(--pkA) 35%);
-  --ys: rgb(100 115 150/calc(var(--a) * 1.6));
+  --themeTint: rgb(var(--themeRgb)/var(--a)); /* colours move 35% towards the theme's colour */
+  --c1: color-mix(in srgb, rgb(143 185 150/var(--a)), var(--themeTint) 35%);
+  --c2: color-mix(in srgb, rgb(141 181 221/var(--a)), var(--themeTint) 35%);
+  --c3: color-mix(in srgb, rgb(232 180 184/var(--a)), var(--themeTint) 35%);
+  --c4: color-mix(in srgb, rgb(233 162 91/calc(var(--a) * 0.7)), var(--themeTint) 35%);
+  --c5: color-mix(in srgb, rgb(169 155 214/calc(var(--a) * 0.6)), var(--themeTint) 35%);
+  --sparkle: rgb(100 115 150/calc(var(--a) * 1.6));
 }
 :root[data-skin='cam']:not([data-theme='dark']) #arka {
   --a: 0.55;
 }
 :root[data-theme='dark'] #arka {
   --a: 0.32;
-  --ys: rgb(235 240 255/0.7);
+  --sparkle: rgb(235 240 255/0.7);
 }
 /* cards were transparent in the neumorphic theme: the pattern must not pass under the text, it shows only between cards */
 :where(:root:not([data-skin='cam']), :root[data-theme='dark']):not([data-arka='none']) :is(.card, nav) {
@@ -66,7 +66,7 @@
 :root[data-arka='light'] #arka i:nth-child(-n + 2) {
   display: block;
   inset: -20%;
-  --an: isik;
+  --an: light;
   --t: 22s;
 }
 :root[data-arka='light'] #arka i:nth-child(1) {
@@ -139,14 +139,14 @@
 }
 /* Bubbles: soap bubbles with coloured edges wander across the screen */
 :root[data-arka='bubbles'] #arka i {
-  --an: kab;
+  --an: bubbles;
   background:
     radial-gradient(circle at 32% 28%, rgb(255 255 255 / calc(var(--a) * 1.5)), transparent 20%),
     radial-gradient(circle, transparent 48%, var(--c) 64%, rgb(255 255 255 / var(--a)) 69%, transparent 70.7%);
 }
 /* Geometry: hollow shapes leaving trails rotate and grow and shrink (Mystify-inspired) */
 :root[data-arka='geometry'] #arka i {
-  --an: geo;
+  --an: geometry;
   width: calc(var(--s) * 1.5);
   height: calc(var(--s) * 1.5);
   border: 6px solid var(--c);
@@ -168,7 +168,7 @@
 }
 /* Bokeh: out-of-focus light circles twinkle in place */
 :root[data-arka='bokeh'] #arka i {
-  --an: bok;
+  --an: bokeh;
   animation-duration: calc(var(--t) * 0.45);
   background: radial-gradient(circle, var(--c) 0 50%, transparent 70%);
 }
@@ -181,7 +181,7 @@
   top: var(--y);
   border-radius: 43%;
   background: var(--c);
-  --an: dal;
+  --an: wave;
 }
 :root[data-arka='waves'] #arka i:nth-child(1) {
   --y: 70%;
@@ -207,12 +207,12 @@
   border-radius: 41%;
 }
 /* Stars: three layers of scattered dots drift at different speeds and twinkle */
-/* four-pointed sparkle stars: an SVG tile is the mask, the colour comes from the theme (--ys) */
+/* four-pointed sparkle stars: an SVG tile is the mask, the colour comes from the theme (--sparkle) */
 :root[data-arka='stars'] #arka i:nth-child(-n + 3) {
   display: block;
   inset: -10%;
-  --an: yil;
-  background: var(--ys);
+  --an: stars;
+  background: var(--sparkle);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3Cpath id='y' d='M0-1L.18-.18 1 0 .18.18 0 1-.18.18-1 0-.18-.18Z'/%3E%3C/defs%3E%3Cuse href='%23y' transform='translate(34 46) scale(9)'/%3E%3Cuse href='%23y' transform='translate(128 140) scale(12)'/%3E%3Cuse href='%23y' transform='translate(164 26) scale(6)'/%3E%3Cuse href='%23y' transform='translate(76 178) scale(7)'/%3E%3Cuse href='%23y' transform='translate(186 98) scale(5)'/%3E%3Cuse href='%23y' transform='translate(16 122) scale(4)'/%3E%3Cuse href='%23y' transform='translate(100 82) scale(3.5)'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
@@ -236,7 +236,7 @@
   height: var(--s);
   top: var(--y);
   border-radius: 50%;
-  --an: ser;
+  --an: ribbon;
   background: linear-gradient(90deg, transparent 4%, var(--c) 30%, var(--c2) 55%, var(--c) 78%, transparent 96%);
 }
 :root[data-arka='ribbon'] #arka i:nth-child(1) {
@@ -273,7 +273,7 @@
   width: 150%;
   top: -15%;
   height: 75%;
-  --an: aur;
+  --an: aurora;
   transform-origin: 50% 0;
   filter: blur(24px);
   border-radius: 0 0 50% 50%;
@@ -307,7 +307,7 @@
   top: calc(100% - var(--s) * 0.5);
   width: calc(var(--s) * 1.3);
   height: calc(var(--s) * 1.5);
-  --an: lav;
+  --an: lava;
   animation-duration: calc(var(--t) * 1.7);
   animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   border-radius: 46% 54% 52% 48%/58% 50% 50% 42%;
@@ -327,10 +327,10 @@
   right: 0;
   top: calc(-1 * var(--s));
   height: calc(100% + var(--s));
-  --an: kar;
+  --an: snow;
   animation-timing-function: linear;
   animation-direction: normal;
-  background: var(--ys);
+  background: var(--sparkle);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='30' cy='40' r='3'/%3E%3Ccircle cx='120' cy='20' r='2'/%3E%3Ccircle cx='170' cy='90' r='3.5'/%3E%3Ccircle cx='80' cy='110' r='2.5'/%3E%3Ccircle cx='20' cy='160' r='2'/%3E%3Ccircle cx='140' cy='170' r='3'/%3E%3Ccircle cx='100' cy='60' r='1.5'/%3E%3Ccircle cx='60' cy='190' r='1.5'/%3E%3C/svg%3E")
     0 0 / var(--s) var(--s);
 }
@@ -353,10 +353,10 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgb(255 246 196) 0 12%, rgb(255 200 70/0.85) 28%, transparent 68%);
   animation:
-    kab calc(var(--t) * 1.6) ease-in-out var(--g, 0s) infinite alternate,
-    ates calc(var(--t) * 0.1) ease-in-out var(--g, 0s) infinite alternate;
+    bubbles calc(var(--t) * 1.6) ease-in-out var(--g, 0s) infinite alternate,
+    firefly calc(var(--t) * 0.1) ease-in-out var(--g, 0s) infinite alternate;
 }
-@keyframes lav {
+@keyframes lava {
   0% {
     transform: translateY(0) scale(1, 1) rotate(0);
   }
@@ -370,12 +370,12 @@
     transform: translateY(-104vh) scale(1.18, 0.84) rotate(3deg);
   }
 }
-@keyframes kar {
+@keyframes snow {
   to {
     transform: translateY(var(--s));
   }
 }
-@keyframes ates {
+@keyframes firefly {
   0%,
   35% {
     opacity: 0.12;
@@ -384,7 +384,7 @@
     opacity: 1;
   }
 }
-@keyframes geo {
+@keyframes geometry {
   0% {
     transform: translate(0, 0) rotate(0) scale(1);
   }
@@ -395,7 +395,7 @@
     transform: translate(-8vw, 14vh) rotate(320deg) scale(0.8);
   }
 }
-@keyframes bok {
+@keyframes bokeh {
   0% {
     transform: scale(0.6);
     opacity: 0.2;
@@ -408,12 +408,12 @@
     opacity: 0.5;
   }
 }
-@keyframes dal {
+@keyframes wave {
   to {
     transform: rotate(360deg);
   }
 }
-@keyframes yil {
+@keyframes stars {
   0% {
     transform: translate(0, 0);
     opacity: 0.3;
@@ -426,7 +426,7 @@
     opacity: 0.5;
   }
 }
-@keyframes kab {
+@keyframes bubbles {
   0% {
     transform: translate(0, 0);
   }
@@ -443,7 +443,7 @@
     transform: translate(14vw, 26vh);
   }
 }
-@keyframes ser {
+@keyframes ribbon {
   0% {
     transform: translateY(-20vh) rotate(-14deg) scaleY(0.6);
   }
@@ -454,7 +454,7 @@
     transform: translateY(40vh) rotate(-4deg) scaleY(0.8);
   }
 }
-@keyframes aur {
+@keyframes aurora {
   0% {
     transform: skewX(-25deg) translateX(-12%) scaleY(0.75);
   }
@@ -465,7 +465,7 @@
     transform: skewX(28deg) translateX(14%) scaleY(0.9);
   }
 }
-@keyframes isik {
+@keyframes light {
   0% {
     transform: translate(-9%, -6%) rotate(-8deg) scale(1);
   }
@@ -481,7 +481,7 @@
   backdrop-filter: blur(10px) saturate(1.3);
 }
 :root[data-skin='cam']:not([data-theme='dark']) :is(.card, nav) {
-  background: var(--cam);
+  background: var(--glass);
   backdrop-filter: blur(22px) saturate(1.6);
 }
 :where(:root[data-skin='cam']:not([data-theme='dark'])) button {
@@ -489,7 +489,7 @@
 } /* :where: specificity 0, rules like .dot .renkB win */
 :root[data-skin='cam']:not([data-theme='dark'])
   :is(.btn, .rb, .halka, .dial, .seg [aria-pressed='true'], .simB, .uygB, .secList button) {
-  background: var(--cam);
+  background: var(--glass);
 }
 :root[data-skin='cam']:not([data-theme='dark']) .done .dot {
   background: rgba(255, 255, 255, 0.3);
@@ -497,19 +497,19 @@
 :root[data-skin='cam']:not([data-theme='dark']) .ana {
   background:
     radial-gradient(130% 70% at 18% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ye), #fff 15%), color-mix(in srgb, var(--ye), #000 6%));
+    linear-gradient(180deg, color-mix(in srgb, var(--accent), #fff 15%), color-mix(in srgb, var(--accent), #000 6%));
 }
 :root[data-skin='cam']:not([data-theme='dark']) :is(.in, .seg, .sw, .cip) {
   background: rgba(255, 255, 255, 0.3);
 }
 :root[data-skin='cam']:not([data-theme='dark']) :is(dialog, .menu, .altMenu) {
-  background: var(--cam), rgba(246, 247, 250, 0.55);
+  background: var(--glass), rgba(246, 247, 250, 0.55);
   backdrop-filter: blur(26px) saturate(1.5);
   box-shadow: var(--up);
 }
 :root[data-skin='cam']:not([data-theme='dark']) .altMenu {
   backdrop-filter: none;
-  background: var(--cam), rgba(246, 247, 250, 0.94);
+  background: var(--glass), rgba(246, 247, 250, 0.94);
 } /* #menu is already a backdrop root: a child blur would see nothing */
 :root[data-skin='cam']:not([data-theme='dark']) dialog::backdrop {
   background: rgba(120, 130, 150, 0.18);
@@ -525,7 +525,7 @@
 }
 /* cam: kayan zemin de cam */
 :root[data-skin='cam']:not([data-theme='dark']) .seg::before {
-  background: var(--cam);
+  background: var(--glass);
 }
 /* Theme switch: a circular reveal between two snapshots (on the GPU). Meanwhile the elements' own colour/shadow transitions are off:
    the new look is captured in its final state at once, hundreds of elements do not animate one by one and stutter */
@@ -543,9 +543,9 @@
   transition: none !important;
 }
 .saatlik.degisti {
-  animation: seritGel 0.32s var(--yay);
+  animation: bandIn 0.32s var(--spring);
 }
-@keyframes seritGel {
+@keyframes bandIn {
   from {
     opacity: 0;
     transform: translateY(4px);

@@ -11,10 +11,10 @@
   box-shadow:
     0 18px 44px rgba(0, 0, 0, 0.22),
     var(--up-s);
-  animation: pop 0.14s var(--yay);
+  animation: pop 0.14s var(--spring);
 }
 :root[data-skin='cam']:not([data-theme='dark']) .araSonuc {
-  background: var(--cam), rgba(246, 247, 250, 0.7);
+  background: var(--glass), rgba(246, 247, 250, 0.7);
   backdrop-filter: blur(26px) saturate(1.5);
 }
 .araSonuc h6 {
@@ -75,7 +75,7 @@
   min-width: 0;
 }
 .araSonuc mark {
-  background: color-mix(in srgb, var(--tu) 35%, transparent);
+  background: color-mix(in srgb, var(--orange) 35%, transparent);
   color: inherit;
   border-radius: 3px;
 }
@@ -98,12 +98,12 @@
   box-shadow: var(--in);
 }
 .vurgu {
-  animation: vurgu 1.4s ease;
+  animation: flash 1.4s ease;
 }
-@keyframes vurgu {
+@keyframes flash {
   0%,
   60% {
-    background: color-mix(in srgb, var(--tu) 28%, transparent);
+    background: color-mix(in srgb, var(--orange) 28%, transparent);
   }
   100% {
     background: transparent;

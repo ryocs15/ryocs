@@ -14,10 +14,10 @@ export function updateSliders() {
       next = p.join();
     if (g.dataset.kp === next) continue;
     const write = (q: number[]) => {
-      g.style.setProperty('--kx', q[0] + 'px');
-      g.style.setProperty('--kw', q[1] + 'px');
-      g.style.setProperty('--ky', q[2] + 'px');
-      g.style.setProperty('--kh', q[3] + 'px');
+      g.style.setProperty('--slideX', q[0] + 'px');
+      g.style.setProperty('--slideW', q[1] + 'px');
+      g.style.setProperty('--slideY', q[2] + 'px');
+      g.style.setProperty('--slideH', q[3] + 'px');
     };
     if (!g.dataset.kp) {
       // a freshly drawn set: start from the previous position (otherwise settle without animation)
