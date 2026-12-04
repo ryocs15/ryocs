@@ -2,7 +2,9 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
-## Unreleased
+## 1.2.6 (2026-12-04)
+
+OneDrive sync that keeps two always-on computers in step, an alarm fix for the night the clocks go back, and weather words fixed in Polish and Spanish.
 
 **Fixes**
 - Weather in Polish and Spanish: a clear sky says "Bezchmurnie" and "Despejado" (it said the word for "delete").

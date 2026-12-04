@@ -2,7 +2,7 @@
 ; Build: "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\ryocs.iss  ->  target\installer\RYOCS-Setup-<version>.exe
 ; CI passes the version with /DAppVer=x.y.z
 #ifndef AppVer
-  #define AppVer "1.2.5"
+  #define AppVer "1.2.6"
 #endif
 
 [Setup]
