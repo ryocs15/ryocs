@@ -63,6 +63,15 @@ R.checkAlarms(at(8, 0));
 equal('long gap: nothing late', notices.length, 0);
 R.checkAlarms(at(7, 0));
 equal('clock moved back: nothing', notices.length, 0);
+// the clocks go back at 03:00 (Poland, Spain): 02:30 comes twice, only the first one rings
+const first = 1e12,
+  fall = (d: Date) => (+d === first || +d === first + 36e5 ? '02:30' : '01:30');
+equal(
+  'clocks back: the first 02:30 rings, the repeated one is skipped',
+  [R.repeatedMinute(first, fall), R.repeatedMinute(first + 36e5, fall)],
+  [false, true],
+);
+equal('a normal minute is not repeated', R.repeatedMinute(+at(7, 30)), false);
 // next alarm line: only active and valid ones
 R.drawAlarmInfo();
 equal('next alarm', [q('#clockAlarm').hidden, q('#clockAlarm').textContent.startsWith('⏰ ')], [false, true]);

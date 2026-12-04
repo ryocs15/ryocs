@@ -1,12 +1,13 @@
-// Self-check that the server (src/main.rs) and the page (src/ui/ts) use the same API routes and the same JSON names. Run: node tests/api.test.ts
+// Self-check that the server (src/*.rs) and the page (src/ui/ts) use the same API routes and the same JSON names. Run: node tests/api.test.ts
 // The compiler cannot see across the two, and a name changed on one side only makes a card silently show nothing.
 const fs = require('fs'), assert = require('assert');
 const root = __dirname + '/../src/', dir = root + 'ui/ts/';
-const rust = fs.readFileSync(root + 'main.rs', 'utf8').replace(/\r\n/g, '\n').split('#[cfg(test)]\nmod tests')[0].replace(/^ *\/\/.*$/gm, '');
+// main.rs without its tests, and the files it is split into
+const rust = fs.readdirSync(root).filter((f:any) => f.endsWith('.rs')).map((f:any) => fs.readFileSync(root + f, 'utf8').replace(/\r\n/g, '\n').split('#[cfg(test)]\nmod tests')[0]).join('\n').replace(/^ *\/\/.*$/gm, '');
 const pages = Object.fromEntries(fs.readdirSync(dir).filter((f:any) => f.endsWith('.ts')).map((f:any) => [f, fs.readFileSync(dir + f, 'utf8').replace(/^ *\/\/.*$/gm, '')]));
 const page = Object.values(pages).join('\n');
 const set = (l:Iterable<string>) => [...new Set(l)].sort();
-const fn = (name:string):string => { const i = rust.search(new RegExp('^(?:pub )?fn ' + name + '\\b', 'm')); assert(i >= 0, 'main.rs has no fn ' + name); return rust.slice(i, rust.indexOf('\n}\n', i)); };
+const fn = (name:string):string => { const i = rust.search(new RegExp('^(?:pub(?:\\(crate\\))? )?fn ' + name + '\\b', 'm')); assert(i >= 0, 'src/*.rs has no fn ' + name); return rust.slice(i, rust.indexOf('\n}\n', i)); };
 
 // routes: "/api/creds/google" is "/api/creds/*" (the name after it is added in the code); a query string is not part of the route
 const handle = fn('handle');

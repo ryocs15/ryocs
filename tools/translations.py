@@ -1,7 +1,7 @@
 """Turkish, Polish and Spanish texts: src/lang/tr.json, pl.json and es.json map each English text of the app to its translation.
 
 The English texts are collected from src/ui/ (ts/*.ts: the first argument of L, Lf and Ln; index.html: its static texts)
-and src/main.rs (the argument of l("en")). A text with two translations gets a context: L('Clear') and L('Clear@sky').
+and src/*.rs (the argument of l("en")). A text with two translations gets a context: L('Clear') and L('Clear@sky').
 
   python tools/translations.py            report missing and unused keys per language (exit 1 if any is missing)
   python tools/translations.py missing pl   print the missing keys of pl as a JSON object with empty values, to translate
@@ -55,7 +55,7 @@ def scan():
     ui = ''.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(ROOT, 'src', 'ui', 'ts', '**', '*.ts'), recursive=True)))
     html = StaticTexts()
     html.feed(open(os.path.join(ROOT, 'src', 'ui', 'index.html'), encoding='utf-8').read())
-    rs = open(os.path.join(ROOT, 'src', 'main.rs'), encoding='utf-8').read()
+    rs = ''.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(ROOT, 'src', '*.rs'))))
     # L('en'), Lf('en',...) (fills {0}, {1}…) and Ln('en',n) (text after the number n), in '' or ""
     q = '(?:' + JS + '|' + RS + ')'
     ui_k = re.compile(r'\bL([fn]?)\(\s*' + q + r'\s*[,)]')

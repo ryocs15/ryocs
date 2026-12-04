@@ -113,6 +113,8 @@ export const alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(va
 // Every minute since the last check is looked at: after the PC slept through 07:30, the alarm rings on waking, marked as missed.
 // A gap over 3 hours (a night off) rings nothing late. The clock moving back (time change) rings nothing twice.
 export let alarmsCheckedTo = 0;
+// The clocks going back repeat an hour of local times (02:00–03:00 in Poland or Spain): only its first pass rings.
+export const repeatedMinute = (t: number, hm = (d: Date) => time24(d)) => hm(new Date(t)) === hm(new Date(t - 36e5));
 export function checkAlarms(d: Date) {
   if (!S) return;
   const minuteNow = Math.floor(+d / 6e4) * 6e4;
@@ -124,6 +126,7 @@ export function checkAlarms(d: Date) {
   for (let t = minuteNow - before > 3 * 36e5 ? minuteNow : before + 6e4; t <= minuteNow; t += 6e4) {
     const hm = time24(new Date(t)),
       isLate = t < minuteNow;
+    if (repeatedMinute(t)) continue;
     for (const a of alarms())
       if (a.on !== false && a.time === hm) {
         const name = a.name || L('Alarm');

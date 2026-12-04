@@ -7,8 +7,11 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 **Fixes**
 - Weather in Polish and Spanish: a clear sky says "Bezchmurnie" and "Despejado" (it said the word for "delete").
 - A few rare error messages are now in Polish and Spanish too.
+- OneDrive sync with two computers that both stay on: RYOCS now loads the other computer's changes while it runs (when the window opens and every 5 minutes in the tray). Before, it waited for a restart, and the next save here became a conflict that stopped sync without a word.
+- A daily alarm between 02:00 and 03:00 no longer rings twice on the night the clocks go back.
 
 **Developer**
+- `src/main.rs` is split by job: OneDrive sync (`sync.rs`), accounts and sign-in (`accounts.rs`), clipboard (`clipboard.rs`), screen time (`screentime.rs`). The code itself did not change.
 - Turkish UI texts moved from the code to `src/lang/tr.json`. Nothing changes on screen, except that a few internal error messages are now in English.
 - The code, the tests and the tools are in English. Saved files and browser storage keep their names.
 

@@ -12,6 +12,7 @@ import { loadNews, drawNews, newsCategory, trackSeen } from './news';
 import { drawSystem } from './system';
 import { pollClipboard } from './clipboard';
 import { loadMail } from './mail';
+import { checkSync } from './sync';
 import { setters } from './test';
 import type { DialogEl } from './types';
 // Hidden window (in the tray, set by Rust through hiddenChanged(), or minimized): reminders, timers and the focus round keep running,
@@ -59,6 +60,7 @@ export function hiddenChanged(hidden: boolean) {
     loadMail();
     drawSystem();
     pollClipboard();
+    checkSync(true);
   }
 }
 // Rust calls this when the window is closed (hidden to the tray)
@@ -84,6 +86,7 @@ export function initVisibility() {
   for (const o of ['pointermove', 'pointerdown', 'keydown', 'wheel'])
     addEventListener(o, onInput, { passive: true, capture: true });
   setInterval(checkIdle, 3e4);
+  setInterval(() => windowHidden && checkSync(false), 3e5);
   addEventListener('blur', updateSleep);
   addEventListener('focus', onInput);
   addEventListener('focus', updateSleep);

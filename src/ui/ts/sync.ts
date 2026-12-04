@@ -1,6 +1,7 @@
 import { $, api, toast } from './core';
 import { closeDialog, openWindow, askForm } from './dialog';
-import { saveNow } from './state';
+import { S, saveNow } from './state';
+import { locked } from './profile';
 import { wireSwitch } from './settings';
 import { replaceData } from './setup';
 import type { Replies, Reply } from './types';
@@ -39,6 +40,21 @@ export function notifySync() {
   else if (d === 'conflict') askSyncConflict();
   else if (d === 'password') toast(L('The OneDrive copy has a password: Settings → Data and backups → Password…'));
 } // once at startup
+// While RYOCS runs (often for days in the tray), the other computer saves to OneDrive too. Checked when the window is shown and
+// every 5 minutes in the tray: newer data there is loaded (the page reloads; unsaved changes are saved first and then count as a
+// conflict, never lost). Left alone, the next save here would be a conflict and sync would wait silently until a restart.
+let checking = false;
+export async function checkSync(ask: boolean) {
+  if (!S || checking) return;
+  checking = true;
+  try {
+    const v = showSync(await api('/api/sync', {}));
+    if (v.status === 'remote_newer') await replaceData('/api/sync', { startup: true });
+    else if (v.status === 'conflict' && ask && !locked) askSyncConflict();
+  } finally {
+    checking = false;
+  }
+}
 export async function askSyncConflict() {
   const d = openWindow(
     `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}` +

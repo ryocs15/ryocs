@@ -54,8 +54,15 @@ R.set({ locked: false });
 closeAll();
 
 // nothing done: the file stays as it was
-// (reminders shown and the day of the summary are the page's own work at start)
-const still = (v: any) => ({ ...v, ozet: 0, haftaOzet: 0, todos: v.todos.map((t: any) => ({ ...t, n: 0 })) });
+// (reminders shown and the days of the summaries and weather notes are the page's own work at start, by time of day)
+const still = (v: any) => ({
+  ...v,
+  ozet: 0,
+  haftaOzet: 0,
+  havaUyari: 0,
+  havaAksam: 0,
+  todos: v.todos.map((t: any) => ({ ...t, n: 0 })),
+});
 equal('saved without a change', still(await saved()), still(normal125(save125())));
 
 // tasks, habits
