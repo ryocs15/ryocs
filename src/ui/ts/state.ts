@@ -33,6 +33,10 @@ export const matchesSearch = (s: string) => {
   const q = fold(searchText());
   return !q || fold(s).includes(q);
 }; // accent-insensitive (see fold below)
+const isCount = (v: unknown) => typeof v === 'number' && isFinite(v) && v >= 0;
+export const isColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+// settings the page writes into markup as numbers (the card settings of kind 'number')
+const NUMBER_SETTINGS = ['dailyGoal', 'workMinutes', 'breakMinutes', 'longBreak', 'longBreakEvery', 'mailCount'];
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
 export const DATA_VERSION = 1;
 export function normal(v: any): State {
@@ -40,6 +44,26 @@ export function normal(v: any): State {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {},
     listOrEmpty = (x: unknown): any[] => (Array.isArray(x) ? x : []),
     objectOrEmpty = (x: unknown): any => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  // The file may come from an import or from OneDrive: a number or a colour that is something else is dropped, so it can never
+  // turn into page markup (a script in the page could start programs). The defaults take its place.
+  const counts = (x: unknown) => Object.fromEntries(Object.entries(objectOrEmpty(x)).filter(([, v]) => isCount(v)));
+  const settings = { ...objectOrEmpty(o.settings) };
+  for (const k of NUMBER_SETTINGS) if (k in settings && !isCount(settings[k])) delete settings[k];
+  if ('accent' in settings && !isColor(settings.accent)) delete settings.accent;
+  const styles = objectOrEmpty(settings.eventStyles);
+  if ('eventStyles' in settings)
+    settings.eventStyles = Object.fromEntries(
+      Object.entries(styles).map(([g, m]) => [
+        g,
+        Object.fromEntries(
+          Object.entries(objectOrEmpty(m)).map(([k, v]) => {
+            const st = { ...objectOrEmpty(v) }; // same order of fields: a save without a change stays the same
+            if ('color' in st && !isColor(st.color)) delete st.color;
+            return [k, st];
+          }),
+        ),
+      ]),
+    );
   // a damaged entry (hand-edited or cut-off file) must not stop the whole panel from drawing: tasks without text are dropped, notes get text
   const notes = listOrEmpty(o.noteList)
     .filter((x) => x && typeof x === 'object')
@@ -61,12 +85,18 @@ export function normal(v: any): State {
         return subs.length ? { ...r, subtasks: subs } : r;
       }),
     links: listOrEmpty(o.links).filter((x) => typeof x?.name === 'string' && typeof x.url === 'string'),
-    apps: listOrEmpty(o.apps).filter((x) => typeof x?.name === 'string' && typeof x.path === 'string'),
+    apps: listOrEmpty(o.apps)
+      .filter((x) => typeof x?.name === 'string' && typeof x.path === 'string')
+      .map((x) => {
+        const a = { ...x };
+        for (const k of ['opens', 'lastOpened']) if (k in a && !isCount(a[k])) delete a[k];
+        return a;
+      }),
     habits: listOrEmpty(o.habits).filter((x) => typeof x?.name === 'string'),
     savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.link === 'string' && typeof x.title === 'string'),
-    settings: objectOrEmpty(o.settings),
-    focusDays: objectOrEmpty(o.focusDays),
-    doneDays: objectOrEmpty(o.doneDays),
+    settings,
+    focusDays: counts(o.focusDays),
+    doneDays: counts(o.doneDays),
     noteList: notes.length ? notes : [{ name: L('Note'), text: typeof o.notes === 'string' ? o.notes : '' }],
   }; // the old single-note format is migrated
   delete n.notes;

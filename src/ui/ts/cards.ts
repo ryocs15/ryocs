@@ -162,7 +162,7 @@ export function cardSettings(k: string) {
                 .map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`)
                 .join('')}</div>`
             : kind === 'number'
-              ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">`
+              ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${esc(v)}" aria-label="${name}">`
               : key === 'city' || key === 'cities'
                 ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L('Pick from list')}</button></div>`
                 : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) +

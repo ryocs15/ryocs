@@ -126,7 +126,7 @@ export function drawFocusStats() {
   const g = [...Array(7)].map((_, k): [Date, number] => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, S.focusDays[dayStr(d)] || 0];
+      return [d, +S.focusDays[dayStr(d)] || 0];
     }),
     max = Math.max(4, ...g.map((x) => x[1]));
   $('#focusStats').innerHTML =
@@ -137,7 +137,7 @@ export function drawFocusStats() {
   (drawFocusStats as FocusStatsEx).last = g[6][1];
   // extra (on a tall card): today, streak, daily goal, the large 7-day chart
   const todayRounds = g[6][1],
-    goal = setting('dailyGoal') || 4;
+    goal = +setting('dailyGoal')! || 4;
   let streak = 0;
   for (let d = new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
     if (S.focusDays[dayStr(d)]) streak++;

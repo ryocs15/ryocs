@@ -88,10 +88,21 @@ pub(crate) fn creds(p: &str) -> Result<(String, String), String> {
 }
 
 pub(crate) fn disconnect(p: &Provider) -> Result<Value, String> {
-    *lock(&CALENDAR_LIST) = None;
-    update_tokens(|all| { all.as_object_mut().map(|o| o.remove(p.name)); })?;
+    forget_token(p.name, None)?;
     Ok(Value::Null)
 }
+/// Removes a service's tokens. old: only if its refresh token is still this one (a refresh that started before the user connected
+/// again and came back revoked must not delete the new connection).
+pub(crate) fn forget_token(name: &str, old: Option<&str>) -> Result<(), String> {
+    *lock(&CALENDAR_LIST) = None;
+    update_tokens(|all| {
+        if old.is_none() || all[name]["refresh_token"].as_str() == old {
+            all.as_object_mut().map(|o| o.remove(name));
+        }
+    })
+}
+/// Whether the Microsoft sign-in can only come back to RYOCS: it holds [::1]:8765 too, or the PC has no IPv6 loopback (set at start).
+pub(crate) static MS_V6: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub(crate) fn redirect(p: &str) -> String {
     // Microsoft lets an app registration take "localhost" in the portal (127.0.0.1 only by editing the manifest); see allowed()
@@ -128,7 +139,7 @@ pub(crate) fn token(p: &Provider) -> Result<String, String> {
     match refresh(p, &t, &id, &secret)? {
         Refresh::Valid(a) => Ok(a),
         Refresh::Renewed(n) => { save_token(p.name, n.clone(), t["refresh_token"].as_str()); n["access_token"].as_str().map(String::from).ok_or("not_connected".into()) }
-        Refresh::Revoked => { disconnect(p).ok(); Err("not_connected".into()) }
+        Refresh::Revoked => { forget_token(p.name, t["refresh_token"].as_str()).ok(); Err("not_connected".into()) }
     }
 }
 pub(crate) enum Refresh { Valid(String), Renewed(Value), Revoked }
@@ -228,6 +239,9 @@ pub(crate) fn is_revoked(error: &str) -> bool {
 }
 
 pub(crate) fn connect(p: &Provider) -> Result<Value, String> {
+    if p.name == "microsoft" && !MS_V6.load(std::sync::atomic::Ordering::Relaxed) {
+        return Err(l("Outlook cannot be connected: another program uses [::1]:8765. Restart RYOCS.").into());
+    }
     let (id, _) = creds(p.name)?;
     let (st, verifier) = (random_token(), random_token());
     let challenge = pkce(&verifier);

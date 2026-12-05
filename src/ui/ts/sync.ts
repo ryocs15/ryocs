@@ -24,6 +24,9 @@ export function showSync(r: Reply<Replies['/api/sync']>) {
         ok: L('on · ') + v.folder + '\\RYOCS' + passwordText,
         updated: L('on · ') + v.folder + '\\RYOCS' + passwordText,
         password: L('The OneDrive copy has a password: enter it on this computer'),
+        plain: L(
+          'The OneDrive copy is not encrypted, but this computer has a password: remove it here too, or set it again on the other computer',
+        ),
         remote_newer: L('OneDrive has newer data; it will be loaded when RYOCS restarts'),
         unreadable: L('The OneDrive copy cannot be read right now: sync is waiting'),
         no_folder: L('OneDrive folder not found'),
@@ -39,6 +42,12 @@ export function notifySync() {
   else if (d === 'unreadable') toast(L('The OneDrive copy cannot be read right now: sync is waiting'));
   else if (d === 'conflict') askSyncConflict();
   else if (d === 'password') toast(L('The OneDrive copy has a password: Settings → Data and backups → Password…'));
+  else if (d === 'plain')
+    toast(
+      L(
+        'The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…',
+      ),
+    );
 } // once at startup
 // While RYOCS runs (often for days in the tray), the other computer saves to OneDrive too. Checked when the window is shown and
 // every 5 minutes in the tray: newer data there is loaded (the page reloads; unsaved changes are saved first and then count as a

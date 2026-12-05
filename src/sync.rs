@@ -104,12 +104,18 @@ pub(crate) fn onedrive_password() -> Option<String> {
 pub(crate) fn read_remote(k: &std::path::Path) -> Option<std::io::Result<Vec<u8>>> {
     Some(fs::read(k.join("RYOCS").join(stored::file::DATA))).filter(|r| r.as_ref().err().is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound))
 }
-/// Plain text of the OneDrive copy: None if there is none; Err is the sync state: "unreadable" (cannot be read now) or "password"
-/// (password-encrypted and the password here is missing or wrong).
+/// Plain text of the OneDrive copy: None if there is none; Err is the sync state: "unreadable" (cannot be read now), "password"
+/// (password-encrypted and the password here is missing or wrong) or "plain" (not encrypted, but this PC has a password).
 pub(crate) fn remote_text(k: &std::path::Path) -> Option<Result<String, &'static str>> {
     let Ok(b) = read_remote(k)? else { return Some(Err("unreadable")) };
     let s = String::from_utf8_lossy(b.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&b)).into_owned();
-    Some(if s.trim_start().starts_with(PASSWORD_PREFIX) { onedrive_password().and_then(|p| password_decrypt(&p, &s)).ok_or("password") } else { Ok(s) })
+    if s.trim_start().starts_with(PASSWORD_PREFIX) {
+        return Some(onedrive_password().and_then(|p| password_decrypt(&p, &s)).ok_or("password"));
+    }
+    // With a password set here, only an encrypted copy counts: anyone who can write to the OneDrive folder could put a plain file
+    // there, and it would replace this PC's data. (A PC that removed the password writes plain: remove it here too.)
+    let password_set = read_json(stored::file::SYNC)[stored::sync::PASSWORD].as_str().is_some_and(|p| !p.is_empty());
+    Some(if password_set { Err("plain") } else { Ok(s) })
 }
 /// Hashes are over the plain JSON: encrypted bytes differ at every write. (Older versions hashed the plain file, so old "oz" values still match.)
 pub(crate) fn sync_state() -> (&'static str, Option<PathBuf>) {
@@ -181,6 +187,17 @@ pub(crate) fn sync_request(b: &str) -> Result<Value, String> {
                     })?;
                     let rewritten = if p.is_empty() { Some(plain) } else { password_encrypt(p, &plain) }.ok_or("AES-GCM")?;
                     durable_write(&path, rewritten.as_bytes())?; // same plain text: the sync fingerprints do not change
+                } else if !p.is_empty() && !remote.trim().is_empty() {
+                    // turning the password on: the plain copy is replaced by this PC's data, encrypted, so the plain one is never
+                    // read again. Only when they are in step ("ok": it is the data this PC last synced, or this PC is the newer
+                    // side): otherwise the plain copy would stay, and with the password on this PC would never take it.
+                    if sync_state().0 != "ok" {
+                        return Err(l("The copy on OneDrive differs from the data here. Bring them in step first, then set the password.").into());
+                    }
+                    if let Some(plain) = local_text() {
+                        durable_write(&path, password_encrypt(p, &plain).ok_or("AES-GCM")?.as_bytes())?;
+                        save_fingerprint(&fingerprint(plain.as_bytes()));
+                    }
                 }
             }
             if p.is_empty() {

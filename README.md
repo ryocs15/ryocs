@@ -66,7 +66,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 - Drag cards to move them, drag the gaps between them to resize; cards fill the free space or fit their content; save and restore layouts
 - 16 themes, glass look, 11 animated backgrounds (lava lamp, snow, fireflies, aurora…) or a random one each time, PIN lock
 - Optional OneDrive sync between two computers, daily backups, JSON export/import
-- Update check: a notice when a new version is on GitHub; click **Update** and RYOCS downloads the installer, checks it against the SHA-256 file of the release, installs it and starts again (nothing is installed until you click)
+- Update check: a notice when a new version is on GitHub; click **Update** and RYOCS downloads the installer, checks it against the release's SHA-256 file and that file's signature, installs it and starts again (nothing is installed until you click)
 
 </details>
 
@@ -201,7 +201,7 @@ node tools/turkish.mjs
 
 `tests/ui/run.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).
 
-Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attaches it to a release.
+Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attaches it to a draft release. Then sign and publish it from the PC that holds the release key: `powershell -File tools\sign-release.ps1 0.3.0`. The app installs an update in one click only when the release's `SHA256SUMS` carries a valid signature by that key (`assets/release-key.pub`); the private key never goes to GitHub, so a taken-over account cannot ship an update. See the top of `tools/sign-release.ps1` for making, backing up and restoring the key.
 
 ## Privacy
 

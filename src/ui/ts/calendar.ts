@@ -329,7 +329,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
     L('Important date</button></h2>') +
     (missingPermission
       ? L(
-          '<div class="notice"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService(\'google\')">Update</button></div>',
+          '<div class="notice"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" data-connect="google">Update</button></div>',
         )
       : '') +
     '<div id="events"></div>' +

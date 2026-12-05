@@ -29,7 +29,7 @@ export function drawLinks() {
     S.links
       .map((l, i) => {
         const f = FAVICONS[favHost(l.url)]?.v;
-        return `<button class="rb" data-l="${i}" title="${esc(l.name)} — ${esc(l.url)}" aria-label="${esc(l.name)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ''}<span>${esc((l.name[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
+        return `<button class="rb" data-l="${i}" title="${esc(l.name)} — ${esc(l.url)}" aria-label="${esc(l.name)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="">` : ''}<span>${esc((l.name[0] || '?').toLocaleUpperCase(LOC))}</span></button>`;
       })
       .join('') +
     `<button class="rb" data-l="+" title="${L('Quick add')}" aria-label="${L('Quick add')}" aria-haspopup="menu">${SVG(ICONS.plus)}</button>`;

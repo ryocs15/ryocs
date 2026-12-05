@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only the page's own scripts run (the server puts a new random nonce here at every start): a script that reached the page
+     through data would otherwise hold the key to the local API. Images may come from feeds and Spotify.
+     Styles stay inline-able (the cards use style=""): injected CSS could still read a value by loading an image, which is why
+     the page escapes every stored text it shows. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-__NONCE__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RYOCS</title>
-<script>
+<script nonce="__NONCE__">
 <!--BOOT-->
 </script>
 <style>
@@ -23,7 +28,7 @@
   <svg viewBox="0 0 120 120"><ellipse class="t1" cx="60" cy="96" rx="40" ry="13" fill="#8fb996"/><ellipse class="t2" cx="59" cy="73" rx="33" ry="11" fill="#e8b4b8"/><ellipse class="t3" cx="61" cy="52" rx="26" ry="9.5" fill="#e9a25b"/><ellipse class="t4" cx="59" cy="34" rx="19" ry="8" fill="#e6c35c"/></svg>
   <b>RYOCS</b><span id="splashHello"></span><small id="splashDate"></small>
 </div></div>
-<script>
+<script nonce="__NONCE__">
 <!--SPLASH-->
 </script>
 <div class="frame">
@@ -211,7 +216,7 @@
 <div id="searchResults" class="searchResults" role="listbox" hidden></div>
 <div id="toast" popover="manual" role="status"></div>
 
-<script>
+<script nonce="__NONCE__">
 <!--MAIN-->
 </script>
 </body>

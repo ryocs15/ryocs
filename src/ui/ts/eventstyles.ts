@@ -2,7 +2,7 @@ import { $, ICONS, SVG, esc } from './core';
 import { closeDialog, openWindow } from './dialog';
 import { setTopbarLast } from './topbar';
 import { viewRange, events, rangeKey, calendarCache, drawCalendar, calendars } from './calendar';
-import { setting, S, save } from './state';
+import { setting, S, save, isColor } from './state';
 import { eventDetails } from './eventdialog';
 import type { CalEvent, CalInfo, DialogEl, EventStyle } from './types';
 export const KIND_ICONS: Record<string, string> = { dogum: '🎂', yildonumu: '💐', onemli: '⭐', tatil: '🎉' };
@@ -28,7 +28,10 @@ export const getStyle = (e: CalEvent) => ({
   ...setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'],
   ...setting('eventStyles')?.byEvent?.[eventKey(e)],
 });
-export const eventColor = (e: CalEvent) => getStyle(e).color || KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
+export const eventColor = (e: CalEvent) => {
+  const c = getStyle(e).color;
+  return isColor(c) ? c : KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
+};
 export const eventIcon = (e: CalEvent) => {
   const s = getStyle(e);
   return s.icon !== undefined ? s.icon : KIND_ICONS[eventKind(e)] || '';
@@ -148,7 +151,7 @@ export function drawStyleSettings() {
     .map(([t, name]) => {
       const s = setting('eventStyles')?.byKind?.[t] || {},
         icon = s.icon !== undefined ? s.icon : KIND_ICONS[t] || '';
-      return `<button class="btn styleBtn" data-t="${t}"><span class="dot" style="--c:${s.color || KIND_COLORS[t === 'diger' ? '' : t]}"></span>${icon ? icon + ' ' : ''}${name}</button>`;
+      return `<button class="btn styleBtn" data-t="${t}"><span class="dot" style="--c:${isColor(s.color) ? s.color : KIND_COLORS[t === 'diger' ? '' : t]}"></span>${icon ? esc(icon) + ' ' : ''}${name}</button>`;
     })
     .join('');
 }

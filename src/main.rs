@@ -728,11 +728,35 @@ fn sha_from_sums(text: &str, name: &str) -> Option<String> {
         (a.trim().trim_start_matches('*') == name && h.len() == 64 && h.bytes().all(|c| c.is_ascii_hexdigit())).then(|| h.to_ascii_lowercase())
     })
 }
+/// Release key (ECDSA P-256, Windows CNG public blob, base64). tools/sign-release.ps1 signs each release's SHA256SUMS with its private
+/// half, which stays on the maintainer's PC: a taken-over GitHub account can upload an installer and its hash, but not this signature.
+const RELEASE_KEY: &str = include_str!("../assets/release-key.pub");
+/// Whether `sig` (base64, r|s) is the signature of `key` (base64 public blob) over the SHA-256 of `data`. Windows CNG: no extra crate.
+fn signed_by(key: &str, data: &[u8], sig: &str) -> bool {
+    use base64::Engine;
+    use sha2::{Digest, Sha256};
+    use windows_sys::Win32::Security::Cryptography::*;
+    let b = base64::engine::general_purpose::STANDARD;
+    let (Ok(k), Ok(s)) = (b.decode(key.trim()), b.decode(sig.trim())) else { return false };
+    if k.len() != 72 || s.len() != 64 || k[..4] != BCRYPT_ECDSA_PUBLIC_P256_MAGIC.to_le_bytes() {
+        return false;
+    }
+    let h = Sha256::digest(data);
+    let mut hk = std::ptr::null_mut();
+    unsafe {
+        if BCryptImportKeyPair(BCRYPT_ECDSA_P256_ALG_HANDLE, std::ptr::null_mut(), BCRYPT_ECCPUBLIC_BLOB, &mut hk, k.as_ptr(), k.len() as u32, 0) != 0 {
+            return false;
+        }
+        let ok = BCryptVerifySignature(hk, std::ptr::null(), h.as_ptr(), h.len() as u32, s.as_ptr(), s.len() as u32, 0) == 0;
+        BCryptDestroyKey(hk);
+        ok
+    }
+}
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 /// One-click update: the installer of the latest release is downloaded (GitHub over HTTPS, addresses built here, not taken from the
-/// response), checked against the release's SHA256SUMS, started with /SILENT (no UAC: it installs per user) and RYOCS quits.
+/// response), checked against the release's SHA256SUMS, whose signature by the release key is checked first, started with /SILENT (no UAC: it installs per user) and RYOCS quits.
 /// The installer starts RYOCS again when it is done. The UI saves before calling this.
 fn install_update() -> Result<Value, String> {
     use std::io::Read;
@@ -750,6 +774,13 @@ fn install_update() -> Result<Value, String> {
         ureq::Error::Status(404, _) => l("This version cannot be installed in one click (no checksum file)").to_string(),
         e => net_error(e),
     })?.into_string().map_err(|e| e.to_string())?;
+    let sig = download.get(&format!("{base}/SHA256SUMS.sig")).call().map_err(|e| match e {
+        ureq::Error::Status(404, _) => l("This version is not signed yet. Try again later, or download it from GitHub.").to_string(),
+        e => net_error(e),
+    })?.into_string().map_err(|e| e.to_string())?;
+    if !signed_by(RELEASE_KEY, sums.as_bytes(), &sig) {
+        return Err(l("The update's signature is not valid; nothing was installed").into());
+    }
     let expected = sha_from_sums(&sums, &name).ok_or(l("The installer is missing from the checksum file"))?;
     let mut b = Vec::new();
     download.get(&format!("{base}/{name}")).call().map_err(net_error)?.into_reader().take(300 << 20).read_to_end(&mut b).map_err(|_| OFFLINE.to_string())?;
@@ -1600,6 +1631,16 @@ fn is_ms_return(host: Option<&str>, origin: Option<&str>, url: &str, get: bool) 
 /// Key made at every start and given only to the app's own window (initialization script, not the served HTML).
 /// Without it another Windows user or a browser tab on this PC could read /api/state or start programs through /api/apps/open.
 static API_KEY: LazyLock<String> = LazyLock::new(random_token);
+/// The answer of a running RYOCS to /api/show (the envelope of every answer of handle()).
+fn is_ryocs_reply(body: &str) -> bool {
+    serde_json::from_str::<Value>(body).is_ok_and(|v| v["status"] == "ok")
+}
+/// Nonce of the page's own scripts, new at every start: its security policy runs no other script (src/ui/index.html).
+static PAGE_NONCE: LazyLock<String> = LazyLock::new(random_token);
+/// The page as served: region, dictionaries and the script nonce filled in.
+fn page(nonce: &str) -> String {
+    include_str!("ui.gen.html").replace("__REGION__", &region()).replacen("__DICT__", &dict_js(), 1).replace("__NONCE__", nonce)
+}
 /// The window only ever shows its own page: a link or file dropped on it would otherwise replace the app (no way back without
 /// restarting) and the initialization script would hand the key to that page. Links open in the browser through /api/open.
 fn navigation_allowed(u: &str) -> bool {
@@ -1677,7 +1718,7 @@ fn handle(mut req: Request) {
     const HTML: &str = "text/html; charset=utf-8";
 
     if !post && path == "/" {
-        return send(req, 200, HTML, include_str!("ui.gen.html").replace("__REGION__", &region()).replacen("__DICT__", &dict_js(), 1));
+        return send(req, 200, HTML, page(&PAGE_NONCE));
     }
     if let (false, Some(name)) = (post, path.strip_prefix("/fonts/")) {
         let Some((_, b)) = FONTS.iter().find(|y| y.0 == name) else { return send(req, 404, "text/plain", "not found".into()) };
@@ -2020,7 +2061,8 @@ fn main() {
     // If the port is taken the app is already running: bring the existing window to front instead of a second one.
     let server = match Server::http(ADDR) {
         Ok(s) => s,
-        Err(_) if AGENT.post(&format!("{ORIGIN}/api/show")).send_string("").is_ok() => return,
+        // only if RYOCS answers: another program holding the port would otherwise keep RYOCS from starting without a word
+        Err(_) if AGENT.post(&format!("{ORIGIN}/api/show")).send_string("").ok().and_then(|r| r.into_string().ok()).is_some_and(|b| is_ryocs_reply(&b)) => return,
         Err(e) => {
             // another program holds the port: say so instead of an empty window (the port is fixed: OAuth redirect addresses use it)
             log_error(&format!("port {ADDR} busy: {e}"));
@@ -2048,14 +2090,21 @@ fn main() {
     use wry::WebViewBuilderExtWindows;
     let event_loop = EventLoopBuilder::<AppEvent>::with_user_event().build();
     *lock(&PROXY) = Some(event_loop.create_proxy());
-    thread::spawn(move || {
-        for req in server.incoming_requests() {
-            thread::spawn(move || {
-                // the panic hook writes details to hata.log; here it is enough that the thread dies
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| handle(req))).ok();
-            });
-        }
-    });
+    // [::1]:8765 too: the browser may send the Microsoft sign-in back there ("localhost"). Held by RYOCS, no other program can
+    // take it and show its own page; handle() answers it only for that sign-in (its Host is localhost:8765).
+    let v6 = Server::http("[::1]:8765").map_err(|e| log_error(&format!("[::1]:8765 busy: {e}"))).ok();
+    // no IPv6 loopback on this PC (any port fails too): the browser cannot use [::1] either, so nothing can catch the sign-in there
+    MS_V6.store(v6.is_some() || std::net::TcpListener::bind("[::1]:0").is_err(), std::sync::atomic::Ordering::Relaxed);
+    for server in std::iter::once(server).chain(v6) {
+        thread::spawn(move || {
+            for req in server.incoming_requests() {
+                thread::spawn(move || {
+                    // the panic hook writes details to hata.log; here it is enough that the thread dies
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| handle(req))).ok();
+                });
+            }
+        });
+    }
     // Same ID as the Start menu shortcut: taskbar grouping and notifications under the RYOCS name
     unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(tray::w(AUMID).as_ptr()) };
     let start_hidden = std::env::args().any(|a| a == stored::START_HIDDEN); // at Windows startup: start in the tray only
@@ -2245,6 +2294,31 @@ mod tests {
     fn revoked_token() {
         assert!(is_revoked("400: {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n}"));
         assert!(!is_revoked("400: {\"error\": \"invalid_client\"}") && !is_revoked(OFFLINE) && !is_revoked("500: invalid_grant"));
+    }
+
+    #[test]
+    fn port_holder_must_be_ryocs() {
+        // a second start brings the running RYOCS forward only if RYOCS answers; any other program on the port gets the "busy" message
+        assert!(is_ryocs_reply(r#"{"status":"ok","data":null}"#));
+        assert!(!is_ryocs_reply("") && !is_ryocs_reply("<html>ok</html>") && !is_ryocs_reply(r#"{"status":"forbidden"}"#));
+    }
+
+    #[test]
+    fn outlook_needs_both_loopback_addresses() {
+        // the browser may send the Microsoft sign-in back to [::1]:8765: without that address held by RYOCS, another program could take it
+        MS_V6.store(false, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(connect(&provider("microsoft").unwrap()).unwrap_err(), l("Outlook cannot be connected: another program uses [::1]:8765. Restart RYOCS."));
+    }
+
+    #[test]
+    fn late_refresh_keeps_a_new_connection() {
+        let (_k, root) = test_folder("late-refresh");
+        write_tokens(&json!({ "google": { "refresh_token": "new" } })).unwrap();
+        forget_token("google", Some("old")).unwrap(); // a refresh that started with the old token came back revoked
+        assert_eq!(read_tokens()["google"]["refresh_token"], "new");
+        forget_token("google", Some("new")).unwrap();
+        assert!(read_tokens()["google"].is_null());
+        fs::remove_dir_all(&root).ok();
     }
 
     #[test]
@@ -2587,6 +2661,11 @@ mod tests {
         assert_eq!(dpapi_decrypt(&fs::read_to_string(dir().join("yedekler").join("data-onedrive.json")).unwrap()).unwrap(), r#"{"a":4}"#);
         // password: the copy is encrypted, nothing changes for the sync decision, the other PC needs the same password
         assert!(sync_request(r#"{"password":"kisa"}"#).is_err());
+        let plain_now = fs::read_to_string(&remote).unwrap();
+        fs::write(&remote, r#"{"a":5}"#).unwrap(); // the other PC wrote: not in step
+        assert!(sync_request(r#"{"password":"uzun-parola-1"}"#).is_err());
+        assert!(read_json("esitle.json")["parola"].is_null()); // nothing was set
+        fs::write(&remote, plain_now).unwrap();
         assert_eq!(d(r#"{"password":"uzun-parola-1"}"#), "ok");
         assert!(fs::read_to_string(&remote).unwrap().starts_with(PASSWORD_PREFIX));
         assert_eq!(d("{}"), "ok"); // same plain text: no conflict
@@ -2603,8 +2682,11 @@ mod tests {
         assert_eq!((v["status"].as_str(), v["password"].as_bool()), (Some("ok"), Some(false)));
         assert_eq!(fs::read_to_string(&remote).unwrap(), plain());
         assert_eq!(d(r#"{"password":"uzun-parola-1"}"#), "ok");
-        fs::write(&remote, "bozuk").unwrap(); // remote file corrupt: local is kept, an error returns
-        assert!(sync_request(r#"{"startup":true}"#).is_err());
+        // a password is set here: a plain copy is never taken (whoever can write to OneDrive could put any data there)
+        fs::write(&remote, r#"{"a":99}"#).unwrap();
+        assert_eq!(d(r#"{"startup":true}"#), "plain"); // its own state: the UI says another PC removed the password
+        fs::write(&remote, "bozuk").unwrap();
+        assert_eq!(d(r#"{"startup":true}"#), "plain");
         assert_eq!(read_data().unwrap()["a"], 3);
         // the copy is there but cannot be read (here: a folder; in real life an online-only file without internet): not "no copy"
         fs::remove_file(&remote).unwrap();
@@ -2939,6 +3021,30 @@ mod tests {
         assert!(calendar_edit(r#"{"id":"abc","summary":"   "}"#).is_err());
         assert!(calendar_edit(r#"{"id":"abc"}"#).is_err());
         assert!(calendar_edit(r#"{"id":"abc","start":{"date":"2026-01-01"}}"#).is_err()); // start without end
+    }
+
+    #[test]
+    fn page_scripts_carry_the_nonce() {
+        let p = page("n0nce");
+        assert!(!p.contains("__NONCE__") && !p.contains("<script>"));
+        assert_eq!(p.matches("<script nonce=\"n0nce\">").count(), 3);
+        assert!(p.contains("script-src 'nonce-n0nce'"));
+        assert_ne!(*PAGE_NONCE, *API_KEY); // a separate value: the nonce is in the page, the key never is
+    }
+
+    #[test]
+    fn update_signature() {
+        // a throwaway test key (not the release key) and its signature over a SHA256SUMS text
+        let key = "RUNTMSAAAADSBwIlem8zfuING1GXCaAMgm75sQ5lu3oPCSPDuMPZZpWF1H/RJVYvFXJLyZxxAORDE40R3zcf5prEs4SfIKCU";
+        let sums = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  RYOCS-Setup-9.9.9.exe
+";
+        let sig = "7LyCoTjivmfOflXqZ1+c8D1qS4CwxYR02ou1IC+rYWscKnroWFtaYGmTrlOFotqI6kdMqU2dM7CP10hYPJqHnw==";
+        assert!(signed_by(key, sums.as_bytes(), sig));
+        assert!(!signed_by(key, sums.replace("9.9.9", "9.9.8").as_bytes(), sig)); // another file list
+        assert!(!signed_by(key, sums.as_bytes(), &sig.replace('7', "8"))); // another signature
+        assert!(!signed_by(key, sums.as_bytes(), "not base64")); // garbage
+        assert!(!signed_by("", sums.as_bytes(), sig)); // no key
+        assert!(!signed_by(RELEASE_KEY, sums.as_bytes(), sig)); // the release key did not sign it
     }
 
     #[test]

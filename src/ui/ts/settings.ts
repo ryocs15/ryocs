@@ -15,7 +15,7 @@ import {
   calendars,
 } from './calendar';
 import { pickPlace, saveCity } from './places';
-import { setting, S, save, saveNow } from './state';
+import { setting, S, save, saveNow, isColor } from './state';
 import { measureFrames, measureLayout } from './diagnostics';
 import { fold } from './search';
 import { applySettings, themeTransition, targetTheme } from './theme';
@@ -206,7 +206,7 @@ export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
   });
 // Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
 export function drawAccents() {
-  const v = setting('accent') || '',
+  const v = isColor(setting('accent')) ? setting('accent')! : '',
     custom = !!v && !PALETTE.includes(v);
   $('#setAccent').innerHTML =
     `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +

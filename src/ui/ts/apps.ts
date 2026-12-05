@@ -41,7 +41,7 @@ export function drawApps() {
         ? recent
             .map(
               ([u, i]) =>
-                `<button data-u="${i}" title="${esc(u.name)}${L(' — open">')}${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}${Ln(' times · ', u.opens!, ' time · ')}${timeAgo(u.lastOpened!)}</small></button>`,
+                `<button data-u="${i}" title="${esc(u.name)}${L(' — open">')}${appIcon(u)}<span>${esc(u.name)}</span><small>${+u.opens! || 0}${Ln(' times · ', u.opens!, ' time · ')}${timeAgo(u.lastOpened!)}</small></button>`,
             )
             .join('')
         : L('<p class="m">Apps you open appear here.</p>')) +
@@ -50,7 +50,7 @@ export function drawApps() {
         ? mostUsed
             .map(
               ([u, i]) =>
-                `<button data-u="${i}" title="${esc(u.name)} — ${u.opens}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.opens!, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${(u.opens! / max) * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}</small></button>`,
+                `<button data-u="${i}" title="${esc(u.name)} — ${+u.opens! || 0}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.opens!, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${((+u.opens! || 0) / max) * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.name)}</span><small>${+u.opens! || 0}</small></button>`,
             )
             .join('')
         : L('<p class="m">Nothing yet.</p>')) +

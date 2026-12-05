@@ -124,7 +124,7 @@ export function drawMail() {
     unreadCount = selected ? +account?.unread! || 0 : +mailData?.unread! || 0;
   $('#mailCount').textContent = (!mailError && unreadCount > 0 ? unreadCount : '') as string;
   if (mailError === 'no_permission')
-    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" onclick="connectService(\'google\')">Update permission</button></div>')}`);
+    return (el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" data-connect="google">Update permission</button></div>')}`);
   if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
     return (el.innerHTML = L(
       '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>',

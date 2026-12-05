@@ -139,7 +139,7 @@ R.set({ rates: null });
 R.set({ ratesError: true });
 R.setCardOpen('kur', true);
 R.drawRates();
-truthy('retry on rates error', R.$('#rates button[onclick="refreshAll()"]'));
+truthy('retry on rates error', R.$('#rates button[data-retry]'));
 // Alt+Shift+↑ on a focused card makes it taller (the weight drag-resizing uses)
 {
   const el = [...document.querySelectorAll('main [data-card] button')].find((b) => b.offsetParent && !b.disabled);

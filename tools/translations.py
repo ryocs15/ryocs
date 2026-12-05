@@ -111,6 +111,16 @@ def report():
         if broken:
             ok = False
             print(f'FAIL translations {d}: {{0}} placeholders differ in ' + ' | '.join(broken[:5]))
+        # a translation keeps the markup of its English text (tags, quotes, attribute names): a stray quote breaks the button it is in
+        markup = lambda x: re.findall(r'[<>"]|\b[a-z-]+=', x)
+        # a text cut inside a tag (it starts with '"' or ends with '="') keeps the punctuation that closes or opens that tag
+        first = lambda x: (re.search(r'[\'"()>]+', x) or [''])[0]
+        last = lambda x: (re.findall(r'[\'"()=]+', x) or [''])[-1]
+        edges = lambda x, v: (x[:1] != '"' or first(x) == first(v)) and (not x.endswith('="') or last(x) == last(v))
+        torn = sorted(x for x in needed if s.get(x) and (markup(x.split('@')[0]) != markup(s[x]) or not edges(x.split('@')[0], s[x])))
+        if torn:
+            ok = False
+            print(f'FAIL translations {d}: markup differs in ' + ' | '.join(torn[:5]))
         if missing:
             ok = False
             print(f'FAIL translations {d}: {len(missing)} missing, e.g. ' + ' | '.join(missing[:5]))

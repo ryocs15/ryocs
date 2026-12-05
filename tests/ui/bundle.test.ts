@@ -2,7 +2,11 @@
 // The shipped page: first-paint scripts stay inline and in place, the main script is one bundle, the server placeholders survive, no test hook
 const { equal, truthy } = RT,
   s = RT.SHIPPED;
-const scripts = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ({ i: m.index, k: m[1] }));
+const scripts = [...s.matchAll(/<script nonce="__NONCE__">([\s\S]*?)<\/script>/g)].map((m) => ({
+  i: m.index,
+  k: m[1],
+}));
+truthy('every script carries the nonce placeholder', !/<script(?! nonce="__NONCE__">)/.test(s));
 const find = (re: any) => scripts.find((b) => re.test(b.k));
 const early = find(/\bconst LANG\s*=/),
   opening = find(/\bfunction greeting\(/),

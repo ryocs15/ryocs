@@ -108,7 +108,7 @@ export function weekBars(o: Record<string, number>, name: string) {
   const g = [...Array(7)].map((_, k): [Date, number] => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, o[dayStr(d)] || 0];
+      return [d, +o[dayStr(d)] || 0]; // + : a count from the file is only ever a number here
     }),
     max = Math.max(1, ...g.map((x) => x[1]));
   return (

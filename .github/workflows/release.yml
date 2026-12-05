@@ -12,10 +12,13 @@ jobs:
   build:
     runs-on: windows-latest
     env:
+      TAG: ${{ github.ref_name }} # used as $env:TAG: a tag name is never pasted into a script
       # the Visual C++ runtime goes into the exe: RYOCS also starts on a PC without the VC++ Redistributable (same as .cargo/config.toml locally)
       RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false # the token is not left in .git/config for every later step (npm packages, crates, tests)
 
       # the same checks as on every push: a tag on a commit that never went through them must not be released
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -56,7 +59,14 @@ jobs:
         run: cargo build --release --locked
 
       - name: Install Inno Setup
-        run: choco install innosetup --version=6.7.1 --allow-downgrade -y --no-progress
+        shell: pwsh
+        run: |
+          choco install innosetup --version=6.7.1 --allow-downgrade -y --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # the compiler that builds the installer must carry Inno Setup's publisher's code signature (a changed package would not)
+          $s = Get-AuthenticodeSignature "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          "ISCC.exe signed by: $($s.SignerCertificate.Subject)"
+          if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "(^|, )O=Pyrsys B\.V\.(,|$)") { throw "ISCC.exe signature: $($s.Status)" }
 
       - name: WebView2 bootstrapper
         shell: pwsh
@@ -65,12 +75,13 @@ jobs:
           $f = "target\MicrosoftEdgeWebview2Setup.exe"
           Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $f
           $s = Get-AuthenticodeSignature $f
-          if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "O=Microsoft Corporation") { throw "WebView2 bootstrapper signature: $($s.Status) $($s.SignerCertificate.Subject)" }
+          if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "(^|, )O=Microsoft Corporation(,|$)") { throw "WebView2 bootstrapper signature: $($s.Status) $($s.SignerCertificate.Subject)" }
 
       - name: Build installer
         shell: pwsh
         run: |
-          $v = "${{ github.ref_name }}".TrimStart("v")
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw "tag $env:TAG is not vX.Y.Z" }
+          $v = $env:TAG.TrimStart("v")
           # the exe reports Cargo.toml's version: a tag that differs would make the app offer the same update forever
           $c = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
           if ($c -ne $v) { throw "tag v$v does not match Cargo.toml version $c" }
@@ -83,15 +94,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $f = Get-ChildItem target\installer\RYOCS-Setup-*.exe
-          # one-click update in the app downloads the installer and checks it against this file
+          # one-click update in the app downloads the installer and checks it against this file (and this file against its signature)
           $s = "target\installer\SHA256SUMS"
           [IO.File]::WriteAllText($s, (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower() + "  " + $f.Name + "`n")
           # release notes: this version's CHANGELOG section (summary, then changes by card), then the download line
-          $v = "${{ github.ref_name }}".TrimStart("v")
+          $v = $env:TAG.TrimStart("v")
           $m = [regex]::Match((Get-Content CHANGELOG.md -Raw -Encoding utf8), "(?ms)^## $([regex]::Escape($v)) \(.*?\r?\n(.*?)(?=^## |\z)")
           $n = "target\installer\NOTES.md"
           $body = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "See the changelog." }
           [IO.File]::WriteAllText($n, $body + "`n`n---`n**Download:** ``$($f.Name)`` below (Windows 10/11, 64-bit). Updating keeps your data in ``%APPDATA%\RYOCS``.`n`n[Full changelog](https://github.com/ryocs15/ryocs/blob/main/CHANGELOG.md)`n")
-          gh release view "${{ github.ref_name }}" 2>$null
-          if ($LASTEXITCODE) { gh release create "${{ github.ref_name }}" $f.FullName $s --title "RYOCS ${{ github.ref_name }}" --notes-file $n }
-          else { gh release upload "${{ github.ref_name }}" $f.FullName $s --clobber }
+          # a draft: the app's update check does not see it until the maintainer signs SHA256SUMS on their PC and publishes it
+          # (tools/sign-release.ps1); the signing key is never on GitHub
+          gh release view $env:TAG 2>$null
+          if ($LASTEXITCODE) { gh release create $env:TAG $f.FullName $s --draft --title "RYOCS $env:TAG" --notes-file $n }
+          elseif ((gh release view $env:TAG --json isDraft --jq .isDraft) -ne "true") { throw "$env:TAG is already published and signed: make a new version" }
+          else { gh release upload $env:TAG $f.FullName $s --clobber } # a re-run on the draft (before signing)

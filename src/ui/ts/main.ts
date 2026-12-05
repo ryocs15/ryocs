@@ -104,6 +104,19 @@ loadData()
   })
   .then(checkUpdateDaily); // the city question must not wait for (or be lost with) a slow or failing card
 addEventListener('online', refreshAll);
+// Buttons drawn into cards (connect, set up, try again) and favicons that fail: listened to here, because the page's security policy
+// lets no inline handler (onclick="…") run
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLElement>('[data-connect],[data-setup],[data-retry]');
+  if (b?.dataset.connect) connectService(b.dataset.connect);
+  else if (b?.dataset.setup) setupService(b.dataset.setup);
+  else if (b) refreshAll();
+});
+addEventListener(
+  'error',
+  (e) => e.target instanceof HTMLImageElement && e.target.closest('#links') && e.target.remove(),
+  true,
+);
 setInterval(() => {
   if ($('main .offlineNote')) refreshAll();
 }, 3e4);

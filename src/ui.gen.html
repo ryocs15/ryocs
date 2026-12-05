@@ -3,8 +3,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only the page's own scripts run (the server puts a new random nonce here at every start): a script that reached the page
+     through data would otherwise hold the key to the local API. Images may come from feeds and Spotify.
+     Styles stay inline-able (the cards use style=""): injected CSS could still read a value by loading an image, which is why
+     the page escapes every stored text it shows. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-__NONCE__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RYOCS</title>
-<script>
+<script nonce="__NONCE__">
 const STORAGE = {
   language: "dil",
   theme: "tema",
@@ -5101,7 +5106,7 @@ kbd {
   <svg viewBox="0 0 120 120"><ellipse class="t1" cx="60" cy="96" rx="40" ry="13" fill="#8fb996"/><ellipse class="t2" cx="59" cy="73" rx="33" ry="11" fill="#e8b4b8"/><ellipse class="t3" cx="61" cy="52" rx="26" ry="9.5" fill="#e9a25b"/><ellipse class="t4" cx="59" cy="34" rx="19" ry="8" fill="#e6c35c"/></svg>
   <b>RYOCS</b><span id="splashHello"></span><small id="splashDate"></small>
 </div></div>
-<script>
+<script nonce="__NONCE__">
 translateStatic(document.getElementById("titlebar"));
 const greetName = (s, a) => a ? s + ", " + a : s;
 function greeting(n, d) {
@@ -5316,7 +5321,7 @@ const savedSun = () => {
 <div id="searchResults" class="searchResults" role="listbox" hidden></div>
 <div id="toast" popover="manual" role="status"></div>
 
-<script>
+<script nonce="__NONCE__">
 "use strict";
 (() => {
   // src/ui/ts/publish.ts
@@ -5717,9 +5722,9 @@ const savedSun = () => {
     const recent = l.map((u, i) => [u, i]).filter(([u]) => u.lastOpened).sort((a, b) => b[0].lastOpened - a[0].lastOpened).slice(0, 8);
     const mostUsed = l.map((u, i) => [u, i]).filter(([u]) => u.opens).sort((a, b) => b[0].opens - a[0].opens).slice(0, 6), max = mostUsed[0]?.[0].opens || 1;
     $("#appRecent").innerHTML = l.length ? L('<div class="appPart"><div><h3>Recently opened</h3>') + (recent.length ? recent.map(
-      ([u, i]) => `<button data-u="${i}" title="${esc(u.name)}${L(' — open">')}${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}${Ln(" times · ", u.opens, " time · ")}${timeAgo(u.lastOpened)}</small></button>`
+      ([u, i]) => `<button data-u="${i}" title="${esc(u.name)}${L(' — open">')}${appIcon(u)}<span>${esc(u.name)}</span><small>${+u.opens || 0}${Ln(" times · ", u.opens, " time · ")}${timeAgo(u.lastOpened)}</small></button>`
     ).join("") : L('<p class="m">Apps you open appear here.</p>')) + L("</div><div><h3>Most opened</h3>") + (mostUsed.length ? mostUsed.map(
-      ([u, i]) => `<button data-u="${i}" title="${esc(u.name)} — ${u.opens}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.opens, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${u.opens / max * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.name)}</span><small>${u.opens}</small></button>`
+      ([u, i]) => `<button data-u="${i}" title="${esc(u.name)} — ${+u.opens || 0}${Ln(' times opened" style="background:linear-gradient(90deg,var(--ln) ', u.opens, ' time opened" style="background:linear-gradient(90deg,var(--ln) ')}${(+u.opens || 0) / max * 100}%,transparent 0)">${appIcon(u)}<span>${esc(u.name)}</span><small>${+u.opens || 0}</small></button>`
     ).join("") : L('<p class="m">Nothing yet.</p>')) + "</div></div>" : "";
     filterApps();
   }
@@ -7780,7 +7785,10 @@ const savedSun = () => {
     ...setting("eventStyles")?.byKind?.[eventKind(e) || "diger"],
     ...setting("eventStyles")?.byEvent?.[eventKey(e)]
   });
-  var eventColor = (e) => getStyle(e).color || KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
+  var eventColor = (e) => {
+    const c = getStyle(e).color;
+    return isColor(c) ? c : KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
+  };
   var eventIcon = (e) => {
     const s = getStyle(e);
     return s.icon !== void 0 ? s.icon : KIND_ICONS[eventKind(e)] || "";
@@ -7889,7 +7897,7 @@ const savedSun = () => {
   function drawStyleSettings() {
     $("#setStyles").innerHTML = Object.entries(KIND_NAMES).map(([t, name]) => {
       const s = setting("eventStyles")?.byKind?.[t] || {}, icon = s.icon !== void 0 ? s.icon : KIND_ICONS[t] || "";
-      return `<button class="btn styleBtn" data-t="${t}"><span class="dot" style="--c:${s.color || KIND_COLORS[t === "diger" ? "" : t]}"></span>${icon ? icon + " " : ""}${name}</button>`;
+      return `<button class="btn styleBtn" data-t="${t}"><span class="dot" style="--c:${isColor(s.color) ? s.color : KIND_COLORS[t === "diger" ? "" : t]}"></span>${icon ? esc(icon) + " " : ""}${name}</button>`;
     }).join("");
   }
   function initEventstyles() {
@@ -8115,7 +8123,7 @@ const savedSun = () => {
   function drawLinks() {
     $("#links").innerHTML = S.links.map((l, i) => {
       const f = FAVICONS[favHost(l.url)]?.v;
-      return `<button class="rb" data-l="${i}" title="${esc(l.name)} — ${esc(l.url)}" aria-label="${esc(l.name)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="" onerror="this.remove()">` : ""}<span>${esc((l.name[0] || "?").toLocaleUpperCase(LOC))}</span></button>`;
+      return `<button class="rb" data-l="${i}" title="${esc(l.name)} — ${esc(l.url)}" aria-label="${esc(l.name)}${L(' open">')}${f ? `<img src="${esc(f)}" alt="">` : ""}<span>${esc((l.name[0] || "?").toLocaleUpperCase(LOC))}</span></button>`;
     }).join("") + `<button class="rb" data-l="+" title="${L("Quick add")}" aria-label="${L("Quick add")}" aria-haspopup="menu">${SVG(ICONS.plus)}</button>`;
     markOverflow($("#links"));
     for (const l of S.links) {
@@ -9079,6 +9087,9 @@ const savedSun = () => {
       ok: L("on · ") + v.folder + "\\RYOCS" + passwordText,
       updated: L("on · ") + v.folder + "\\RYOCS" + passwordText,
       password: L("The OneDrive copy has a password: enter it on this computer"),
+      plain: L(
+        "The OneDrive copy is not encrypted, but this computer has a password: remove it here too, or set it again on the other computer"
+      ),
       remote_newer: L("OneDrive has newer data; it will be loaded when RYOCS restarts"),
       unreadable: L("The OneDrive copy cannot be read right now: sync is waiting"),
       no_folder: L("OneDrive folder not found"),
@@ -9093,6 +9104,12 @@ const savedSun = () => {
     else if (d === "unreadable") toast(L("The OneDrive copy cannot be read right now: sync is waiting"));
     else if (d === "conflict") askSyncConflict();
     else if (d === "password") toast(L("The OneDrive copy has a password: Settings → Data and backups → Password…"));
+    else if (d === "plain")
+      toast(
+        L(
+          "The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…"
+        )
+      );
   }
   var checking = false;
   async function checkSync(ask) {
@@ -9956,7 +9973,7 @@ const savedSun = () => {
     fn(on);
   };
   function drawAccents() {
-    const v = setting("accent") || "", custom = !!v && !PALETTE.includes(v);
+    const v = isColor(setting("accent")) ? setting("accent") : "", custom = !!v && !PALETTE.includes(v);
     $("#setAccent").innerHTML = `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` + PALETTE.map(
       (c) => `<button class="swatch" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`
     ).join("") + `<label class="swatch custom" style="--c:${custom ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
@@ -10291,7 +10308,7 @@ const savedSun = () => {
     const el = $("#mail"), selected = selectedAccount(), accounts = mailAccounts(), account = accounts.find((x) => x.email === selected), unreadCount = selected ? +account?.unread || 0 : +mailData?.unread || 0;
     $("#mailCount").textContent = !mailError && unreadCount > 0 ? unreadCount : "";
     if (mailError === "no_permission")
-      return el.innerHTML = `${L(`<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" onclick="connectService('google')">Update permission</button></div>`)}`;
+      return el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" data-connect="google">Update permission</button></div>')}`;
     if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
       return el.innerHTML = L(
         '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
@@ -10560,7 +10577,7 @@ const savedSun = () => {
           }).join("") + "</div>";
       } else if (/^40[13]/.test(r.status))
         h = L(
-          `<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" onclick="connectService('spotify')">Reconnect</button></p>`
+          '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" data-connect="spotify">Reconnect</button></p>'
         );
     }
     setHtml("#spExtra", h);
@@ -10814,14 +10831,14 @@ const savedSun = () => {
     const g = [...Array(7)].map((_, k) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, S.focusDays[dayStr(d)] || 0];
+      return [d, +S.focusDays[dayStr(d)] || 0];
     }), max = Math.max(4, ...g.map((x) => x[1]));
     $("#focusStats").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
     $("#focusStats").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
     if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
       popNumber($("#focusStats"));
     drawFocusStats.last = g[6][1];
-    const todayRounds = g[6][1], goal = setting("dailyGoal") || 4;
+    const todayRounds = g[6][1], goal = +setting("dailyGoal") || 4;
     let streak2 = 0;
     for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
       if (S.focusDays[dayStr(d)]) streak2++;
@@ -11161,7 +11178,7 @@ const savedSun = () => {
     const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ name: weatherData.city, region: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
     const settingRow = ([key, name, kind, choices, fallback]) => {
       const v = valueFor(key, fallback), s = v === true ? "days" : v === false ? "" : String(v);
-      return `<div class="setRow"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "select" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "number" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${v}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
+      return `<div class="setRow"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "select" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "number" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${esc(v)}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
     };
     const d = openWindow(
       `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.settings.map(settingRow).join("") + (a.parts.length ? L("<h3>Show on card</h3>") : "") + a.parts.map(
@@ -11788,9 +11805,30 @@ const savedSun = () => {
     const q = fold(searchText());
     return !q || fold(s).includes(q);
   };
+  var isCount = (v) => typeof v === "number" && isFinite(v) && v >= 0;
+  var isColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+  var NUMBER_SETTINGS = ["dailyGoal", "workMinutes", "breakMinutes", "longBreak", "longBreakEvery", "mailCount"];
   var DATA_VERSION = 1;
   function normal(v) {
     const o = v && typeof v === "object" && !Array.isArray(v) ? v : {}, listOrEmpty = (x) => Array.isArray(x) ? x : [], objectOrEmpty = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+    const counts = (x) => Object.fromEntries(Object.entries(objectOrEmpty(x)).filter(([, v2]) => isCount(v2)));
+    const settings = { ...objectOrEmpty(o.settings) };
+    for (const k of NUMBER_SETTINGS) if (k in settings && !isCount(settings[k])) delete settings[k];
+    if ("accent" in settings && !isColor(settings.accent)) delete settings.accent;
+    const styles = objectOrEmpty(settings.eventStyles);
+    if ("eventStyles" in settings)
+      settings.eventStyles = Object.fromEntries(
+        Object.entries(styles).map(([g, m]) => [
+          g,
+          Object.fromEntries(
+            Object.entries(objectOrEmpty(m)).map(([k, v2]) => {
+              const st = { ...objectOrEmpty(v2) };
+              if ("color" in st && !isColor(st.color)) delete st.color;
+              return [k, st];
+            })
+          )
+        ])
+      );
     const notes = listOrEmpty(o.noteList).filter((x) => x && typeof x === "object").map((x) => ({
       ...x,
       name: typeof x.name === "string" && x.name ? x.name : L("Note"),
@@ -11805,12 +11843,16 @@ const savedSun = () => {
         return subs.length ? { ...r, subtasks: subs } : r;
       }),
       links: listOrEmpty(o.links).filter((x) => typeof x?.name === "string" && typeof x.url === "string"),
-      apps: listOrEmpty(o.apps).filter((x) => typeof x?.name === "string" && typeof x.path === "string"),
+      apps: listOrEmpty(o.apps).filter((x) => typeof x?.name === "string" && typeof x.path === "string").map((x) => {
+        const a = { ...x };
+        for (const k of ["opens", "lastOpened"]) if (k in a && !isCount(a[k])) delete a[k];
+        return a;
+      }),
       habits: listOrEmpty(o.habits).filter((x) => typeof x?.name === "string"),
       savedNews: listOrEmpty(o.savedNews).filter((x) => typeof x?.link === "string" && typeof x.title === "string"),
-      settings: objectOrEmpty(o.settings),
-      focusDays: objectOrEmpty(o.focusDays),
-      doneDays: objectOrEmpty(o.doneDays),
+      settings,
+      focusDays: counts(o.focusDays),
+      doneDays: counts(o.doneDays),
       noteList: notes.length ? notes : [{ name: L("Note"), text: typeof o.notes === "string" ? o.notes : "" }]
     };
     delete n.notes;
@@ -12404,7 +12446,7 @@ const savedSun = () => {
     todayStart.setHours(0, 0, 0, 0);
     const list = events.map((e, i) => [e, i]).filter(([e]) => /* @__PURE__ */ new Date(eventDays(e).at(-1) + "T00:00") >= todayStart || start > todayStart || end <= todayStart);
     el.innerHTML = L('<h2>Events <button class="btn k" id="specialAdd" title="Add a birthday, anniversary or important day">') + SVG(ICONS.plus) + L("Important date</button></h2>") + (missingPermission ? L(
-      `<div class="notice"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" onclick="connectService('google')">Update</button></div>`
+      '<div class="notice"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" data-connect="google">Update</button></div>'
     ) : "") + '<div id="events"></div>' + (list.map(
       ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}${calendarInfo(e).name ? " · " + esc(calendarInfo(e).name) : ""}">${esc(eventName(e))}</span><small${eventDays(e).length > 1 ? ` title="${timeRangeText(e)}"` : ""}>${eventDays(e).length > 1 ? progressText(e) : eventStart(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + formatTime(eventStart(e)) : "")}</small></div>`
     ).join("") || '<p class="m">' + (calendarView === "month" ? L("No upcoming events this month.") : L("No upcoming events this week.")) + "</p>");
@@ -12572,7 +12614,7 @@ const savedSun = () => {
     const g = [...Array(7)].map((_, k) => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 6 + k);
-      return [d, o[dayStr(d)] || 0];
+      return [d, +o[dayStr(d)] || 0];
     }), max = Math.max(1, ...g.map((x) => x[1]));
     return `${L('<div class="bar7" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")} ${name}">` + g.map(
       ([d, n]) => `<span title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n} ${name}"><b>${n || ""}</b><i style="height:${Math.max(3, n / max * 52)}px"></i>${d.toLocaleDateString(LOC, { weekday: "narrow" })}</span>`
@@ -13689,11 +13731,11 @@ const savedSun = () => {
     return g.length ? "g:" + g.join(",") : "";
   };
   var OFFLINE = "No internet connection";
-  var retryButton = () => L('<button class="btn k" onclick="refreshAll()">Try again</button>');
+  var retryButton = () => L('<button class="btn k" data-retry>Try again</button>');
   var offlineHtml = () => L('<p class="m offlineNote">No internet connection. It will refresh automatically when the connection is back.</p>');
   function connectPrompt(el, r, name, p) {
     if (r.status === "ok") return false;
-    el.innerHTML = r.status === "no_credentials" ? `<div><p class="m">${name}${L(` is not connected yet. The one-time setup takes a few minutes.</p><button class="btn primary" onclick="setupService('`)}${p}${L(`')">Connect</button></div>`)}` : r.status === "not_connected" ? `<div><p class="m">${name}${L(` connection is missing or has expired.</p><button class="btn primary" onclick="connectService('`)}${p}${L(`')">Reconnect</button></div>`)}` : r.status === OFFLINE ? offlineHtml() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${retryButton()}</div>`;
+    el.innerHTML = r.status === "no_credentials" ? `<div><p class="m">${name}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn primary" data-setup="')}${p}${L('">Connect</button></div>')}` : r.status === "not_connected" ? `<div><p class="m">${name}${L(' connection is missing or has expired.</p><button class="btn primary" data-connect="')}${p}${L('">Reconnect</button></div>')}` : r.status === OFFLINE ? offlineHtml() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${retryButton()}</div>`;
     return true;
   }
   var toastTimer;
@@ -13891,6 +13933,17 @@ const savedSun = () => {
     return refreshAll();
   }).then(checkUpdateDaily);
   addEventListener("online", refreshAll);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-connect],[data-setup],[data-retry]");
+    if (b?.dataset.connect) connectService(b.dataset.connect);
+    else if (b?.dataset.setup) setupService(b.dataset.setup);
+    else if (b) refreshAll();
+  });
+  addEventListener(
+    "error",
+    (e) => e.target instanceof HTMLImageElement && e.target.closest("#links") && e.target.remove(),
+    true
+  );
   setInterval(() => {
     if ($("main .offlineNote")) refreshAll();
   }, 3e4);

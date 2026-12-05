@@ -2,6 +2,20 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
+## Unreleased
+
+**Security**
+- A data file (an imported one, or the copy on OneDrive) could hide page code in a number or a colour, for example the daily focus goal or an event colour. That code could start programs on the PC. Numbers and colours are now checked when the data loads and escaped where they are shown.
+- The page now runs only its own scripts (a Content-Security-Policy with a nonce that changes at every start), so injected code cannot run at all.
+- OneDrive with a password: a plain copy on OneDrive is no longer loaded. Before, anyone who could write to that folder could replace the data. The sync card says so, and turning the password on is refused while the two copies differ.
+- Updates are signed: one-click update installs only a release whose checksum file carries a valid signature from a key kept off GitHub. A taken-over GitHub account can no longer ship an update through the app.
+- Outlook sign-in: RYOCS also holds `[::1]:8765`, so no other program can catch the browser's return there.
+- A program that holds RYOCS's port no longer keeps RYOCS from starting without a message.
+- A token refresh that comes back revoked no longer deletes a connection made again in the meantime.
+
+**Developer**
+- Releases are drafts until signed and published with `tools/sign-release.ps1`. The release build no longer leaves its GitHub token in `.git/config`, reads the tag only from an environment variable, and checks the signatures of the WebView2 bootstrapper (exact publisher) and of Inno Setup's compiler. Running the release build again never replaces the files of a release that is already published.
+
 ## 1.2.6 (2026-12-04)
 
 OneDrive sync that keeps two always-on computers in step, an alarm fix for the night the clocks go back, and weather words fixed in Polish and Spanish.

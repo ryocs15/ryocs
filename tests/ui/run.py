@@ -81,11 +81,14 @@ def page_html(test, lang):
     # the dictionaries go in as the server does (src/main.rs dict_js)
     dictionaries = {d: json.load(open(os.path.join(ROOT, 'src', 'lang', d + '.json'), encoding='utf-8')) for d in ('tr', 'pl', 'es')}
     s = s.replace('__DICT__', js(dictionaries), 1)
+    # the page's security policy as the server sends it (a fixed nonce here); the tests themselves use new Function, the app does not
+    s = s.replace('__NONCE__', 'test').replace("script-src 'nonce-test'", "script-src 'nonce-test' 'unsafe-eval'", 1)
     st, hv, ev, ks, hb = demo()
     fix = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(ROOT, 'tests', 'fixtures', '*.json'))}
     released = os.path.join(ROOT, 'tests', 'fixtures', 'v1.2.5')  # what the released 1.2.5 knows: names of data.json and its normal()
     fix['v1.2.5'] = {'names': json.load(open(os.path.join(released, 'names.json'), encoding='utf-8')), 'normal': open(os.path.join(released, 'normal.js'), encoding='utf-8').read()}
-    head = ("<script>window.ERRORS=[];addEventListener('error',e=>ERRORS.push(e.message+' @'+e.lineno));"
+    head = ("<script nonce=\"test\">window.ERRORS=[];addEventListener('error',e=>ERRORS.push(e.message+' @'+e.lineno));"
+          "addEventListener('securitypolicyviolation',e=>ERRORS.push('blocked by the security policy: '+e.violatedDirective+' '+(e.sample||e.blockedURI)));"
           f"try{{localStorage.dil='{lang}'}}catch{{}}"
           "window.fetch=async p=>({json:async()=>p==='/api/state'?{status:'ok',data:%s}:p.split('?')[0]==='/api/weather'?{status:'ok',data:%s}:p.startsWith('/api/calendar')?{status:'ok',data:{items:%s,calendars:[{id:'primary',name:'Ana',color:'#8fb996',writable:true}]}}:p==='/api/apps/desktop'?{status:'ok',data:%s}:p==='/api/apps/icons'?{status:'ok',data:{}}:p==='/api/news'?{status:'ok',data:%s}:p==='/api/apps/open'?{status:'ok'}:{status:'no_credentials'}});"
           "window.RT={ok:0,fail:[],FIX:%s,NAMES:%s,SHIPPED:%s,"
@@ -94,7 +97,7 @@ def page_html(test, lang):
           "RT.equal=RT.equal.bind(RT);RT.truthy=RT.truthy.bind(RT);</script>")
     head = fill(head, js(st), js(hv), js(ev), js(ks), js(hb), js(fix), js(published_names()),
                 js(open(SHIPPED, encoding='utf-8').read() if 'RT.SHIPPED' in test else ''))
-    tail = ("<script>setTimeout(async()=>{try{\n%s\n}catch(e){RT.fail.push('exception: '+(e.stack||e))}"
+    tail = ("<script nonce=\"test\">setTimeout(async()=>{try{\n%s\n}catch(e){RT.fail.push('exception: '+(e.stack||e))}"
            "const h=ERRORS.filter(m=>!/ResizeObserver loop/.test(m));for(const m of h)RT.fail.push('window error: '+m);"
            "const p=document.createElement('pre');p.id='RESULT';p.textContent=JSON.stringify({ok:RT.ok,fail:RT.fail});document.body.append(p)},2500)</script>")
     tail = fill(tail, test)
