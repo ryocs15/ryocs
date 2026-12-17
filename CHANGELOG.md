@@ -2,7 +2,9 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
-## Unreleased
+## 1.2.7 (2026-12-17)
+
+A security update: safer data files, OneDrive copies and updates, and a PIN screen that Esc no longer closes. Also fixes for repeating tasks, price alerts and the tray window.
 
 **Security**
 - A data file (an imported one, or the copy on OneDrive) could hide page code in a number or a colour, for example the daily focus goal or an event colour. That code could start programs on the PC. Numbers and colours are now checked when the data loads and escaped where they are shown.
