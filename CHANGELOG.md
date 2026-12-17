@@ -14,6 +14,8 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 - A token refresh that comes back revoked no longer deletes a connection made again in the meantime.
 
 **Fixes**
+- PIN lock: Esc no longer closes the PIN screen. One or two presses opened RYOCS without the PIN, and it did not ask again until a restart.
+- Loading a saved layout with 10 saved no longer drops the oldest one. Saving an 11th asks you to delete one first.
 - The window no longer opens by itself when the other computer's changes arrive while RYOCS is in the tray.
 - A forgotten PIN can be removed: add `"pinReset": true,` after the first `{` in `%APPDATA%\RYOCS\config.json` and start RYOCS again. The old advice (edit `data.json`) stopped working when the data became encrypted.
 - With a PIN set, hiding the window with the keyboard shortcut now locks it too, like the close button.

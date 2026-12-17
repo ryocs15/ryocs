@@ -2,7 +2,9 @@ import { $, esc, toast } from './core';
 import { askForm } from './dialog';
 import { setting, S, save, saveNow } from './state';
 import type { LayoutBackup, Settings } from './types';
-// Layout backups (Settings → Appearance): S.settings.layoutBackups=[{name,t,v}], at most 10. Before applying, the current state is kept as "Previous layout".
+// Layout backups (Settings → Appearance): S.settings.layoutBackups=[{name,t,v}], at most 10 of the user's own.
+// Before applying, the current state is kept as "Previous layout", which does not count: it never pushes one of the user's out.
+const AUTOMATIC = L('Previous layout (automatic)');
 export const LAYOUT_KEYS: (keyof Settings)[] = [
   'layout',
   'cardWeights',
@@ -40,10 +42,10 @@ export function initPresets() {
     );
     const name = a?.[0]?.trim().slice(0, 40);
     if (!name) return;
-    S.settings.layoutBackups = [
-      { name, t: Date.now(), v: currentLayout() },
-      ...drawPresets().filter((y) => y.name !== name),
-    ].slice(0, 10);
+    const others = drawPresets().filter((y) => y.name !== name);
+    if (others.filter((y) => y.name !== AUTOMATIC).length >= 10)
+      return toast(L('10 layouts are saved already. Delete one first.'));
+    S.settings.layoutBackups = [{ name, t: Date.now(), v: currentLayout() }, ...others];
     save();
     drawPresets();
     toast(L('Layout saved: ') + name);
@@ -52,10 +54,10 @@ export function initPresets() {
     const l = drawPresets(),
       y = l[+$('#setLayoutPick').value];
     if (!y) return;
-    const before = { name: L('Previous layout (automatic)'), t: Date.now(), v: currentLayout() };
+    const before = { name: AUTOMATIC, t: Date.now(), v: currentLayout() };
     for (const k of LAYOUT_KEYS)
       y.v[k] === undefined ? delete S.settings[k] : (S.settings[k] = JSON.parse(JSON.stringify(y.v[k])));
-    S.settings.layoutBackups = [before, ...l.filter((x) => x.name !== before.name)].slice(0, 10);
+    S.settings.layoutBackups = [before, ...l.filter((x) => x.name !== AUTOMATIC)];
     await saveNow();
     location.reload(); // cards, sizes and open/closed state are rebuilt from scratch
   };

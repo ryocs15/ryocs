@@ -205,3 +205,34 @@ equal(
   [true, [{ pin_reset: false }]],
 );
 (window as any).fetch = f0;
+
+// the PIN screen: the browser lets a repeated Esc close any other dialog, even when the page refuses
+equal('PIN screen: Esc never closes it', q('#lock').getAttribute('closedby'), 'none');
+
+// saved layouts: at most 10 of the user's own, none is dropped without a word; the automatic copy does not count
+R.S.settings.layoutBackups = [...Array(9)].map((_, i) => ({ name: 'L' + i, t: 1, v: {} }));
+const names = () => R.S.settings.layoutBackups.map((y: any) => y.name);
+const saveAs = async (name: string) => {
+  R.set({ askForm: async () => [name] });
+  q('#setLayoutSave').click();
+  await wait(50);
+};
+await saveAs('L9');
+equal('10th layout saved', [names().length, names()[0]], [10, 'L9']);
+await saveAs('L10');
+equal(
+  '11th: refused, nothing dropped',
+  [names().length, names().includes('L10'), names().includes('L8')],
+  [10, false, true],
+);
+truthy('11th: the user is told', /^10 /.test(q('#toast span').textContent));
+await saveAs('L8');
+equal('same name: replaced, still 10', [names().length, names()[0]], [10, 'L8']);
+// loading reloads the page: the list is read before that, the save is held back
+const f1 = window.fetch;
+(window as any).fetch = (p: any, o: any) => (p === '/api/state' ? new Promise(() => {}) : f1(p, o));
+R.drawPresets();
+const last = names().at(-1);
+q('#setLayoutPick').value = '9';
+q('#setLayoutLoad').click();
+equal('loading the oldest of 10 keeps it', [names().length, names().at(-1)], [11, last]);

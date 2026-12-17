@@ -61,7 +61,7 @@ Missing keys mean the default.
 | `kartYuk` | Card height: `icerik` = fit the content; missing = fill the free space. |
 | `kartBoy`, `kartMin`, `sutunEn`, `yanOran` | Card size weights, minimum heights (px), side column widths (px), side-by-side ratios. |
 | `kartKapali`, `kartBilinen`, `kartGizle` | Closed cards, cards the save already knows (a newer card starts closed), hidden parts per card. |
-| `yerYedek` | Saved layouts `[{ad, t, v}]`, at most 10. |
+| `yerYedek` | Saved layouts `[{ad, t, v}]`, at most 10 and the automatic copy of the previous one. |
 | `saatModel`, `saniye`, `saat2`, `saatBicim` | Clock dial, second hand, second clock time zone (`""` = off), time format `h24` / `h12` (missing = the system's habit). |
 | `gorunum`, `etk`, `etkDk`, `gizliTakvim`, `stil`, `haftaBasi`, `tatil` | Calendar view (`ay` / `hafta`), event notifications, minutes before the event (`5` / `10` / `15` / `30`, missing = 10), hidden calendars, colour and icon per event type or event, first day of the week (`pzt` / `paz`), public holidays (country key such as `turkish`, `usa`, or `yok` = off). |
 | `bitenGizle` | Hide completed tasks. |
