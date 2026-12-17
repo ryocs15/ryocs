@@ -178,7 +178,7 @@ for (const f of ['tek', 'gorunum', 'haftaBasi', 'tatil', 'uygBoyut', 'kartYuk', 
 const calls = Object.entries(code).flatMap(([f, c]:any) => c.split('\n').filter((l:any) => l.includes('/api/state')).map((l:any) => f + ' ' + l.trim()));
 assert(/api\(\s*"\/api\/cache",\s*cacheToStored\(/.test(code['core.ts']) && code['core.ts'].includes('o = cacheFromStored(o)'), 'core.ts: the cache');
 assert.deepStrictEqual(calls.map((c:any) => c.replace(/.*?(\w+\.ts).*?(api\("\/api\/state"(?:, toStored\(S\))?\)).*/, '$1 $2')), ['load.ts api("/api/state")', 'state.ts api("/api/state", toStored(S))']);
-assert(code['load.ts'].includes('setS(normal(fromStored(r.data)))'), 'load.ts: fromStored');
+assert(code['load.ts'].includes('data = normal(fromStored(r.data))') && code['load.ts'].includes('setS(data)'), 'load.ts: fromStored');
 
 // the import check looks at the saved format
 for (const v of [{ todos: [] }, { notlar: [] }, { notes: 'old' }]) assert(looksLikeSave(v));
@@ -186,15 +186,15 @@ for (const v of [null, 5, 'x', [], Object.assign([], { todos: [] }), {}, { todos
 
 // the browser storage keys are on users' computers: a renamed one silently loses a setting. They are written in one table (boot.ts).
 assert.deepStrictEqual(STORAGE, {
-  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
+  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', alarmsChecked: 'alarmsChecked', announced: 'announced', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
   timer: 'sayac', timerName: 'sayacAd', timerMinutes: 'sayacDk', stopwatch: 'kronometre', siteIcons: 'fav', newsTimes: 'hbT', readNews: 'hbOkundu', seenNews: 'hbGorulen', screenWarned: 'ekranUyar', updateChecked: 'gunT', updateShown: 'gunGoster',
   news: 'haber_', old: ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'],
 });
 const usedKeys = new Set<string>();
 for (const [f, c] of Object.entries(code) as any)
-  for (const m of c.matchAll(/localStorage\b(.{0,60})/g)) {
+  for (const m of c.matchAll(/(?:local|session)Storage\b(.{0,60})/g)) {
     const key = m[1].match(/^(?:\[|\.(?:get|set|remove)Item\()(?:STORAGE\.(\w+)|k\b)/);
-    assert(key && (key[1] || f === 'core.ts'), `${f}: a storage key outside the table: localStorage${m[1]}`);
+    assert(key && (key[1] || f === 'core.ts'), `${f}: a storage key outside the table: ${m[0]}`);
     if (key[1]) usedKeys.add(key[1]);
   }
 assert.deepStrictEqual([...usedKeys].sort(), Object.keys(STORAGE).filter((k) => k !== 'old').sort());

@@ -645,7 +645,7 @@
 "if animations stutter: measures 3 s as is, 3 s with the background hidden": "animasyonlar takılıyorsa: 3 sn olduğu gibi, 3 sn arka plan gizli ölçer",
 "if cards overlap: lists the cards in each column and the overlaps": "kartlar üst üste biniyorsa: sütunlardaki kartları ve çakışmaları listeler",
 "If Microsoft says the app is unverified, you can accept: you registered it yourself.": "Microsoft “Bu uygulama doğrulanmadı” derse, kaydı sen yaptığın için Kabul et’e basabilirsin.",
-"If you forget it: delete the \"pin\" field in %APPDATA%\\RYOCS\\data.json.": "Unutursan: %APPDATA%\\RYOCS\\data.json içindeki \"pin\" alanını silerek kaldırabilirsin.",
+"If you forget it: exit RYOCS, add \"pinReset\": true, after the first { in %APPDATA%\\RYOCS\\config.json and start RYOCS again.": "Unutursan: RYOCS'tan çık, %APPDATA%\\RYOCS\\config.json dosyasında ilk { işaretinden sonra \"pinReset\": true, yaz ve RYOCS'u yeniden aç.",
 "Import": "İçe aktar",
 "Import a file": "Dosyadan içe aktar",
 "Import?": "İçe aktarılsın mı?",

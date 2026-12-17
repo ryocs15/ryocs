@@ -23,6 +23,9 @@ const STORAGE = {
   updateChecked: 'gunT',
   updateShown: 'gunGoster',
   news: 'haber_', // + category
+  // these two are in the session storage: kept over a page reload, gone when RYOCS closes
+  alarmsChecked: 'alarmsChecked',
+  announced: 'announced',
   // versions before 1.1 kept these here; they are moved to onbellek.json once (the same names there)
   old: ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'],
 } as const;

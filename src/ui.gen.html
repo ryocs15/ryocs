@@ -35,6 +35,9 @@ const STORAGE = {
   updateShown: "gunGoster",
   news: "haber_",
   // + category
+  // these two are in the session storage: kept over a page reload, gone when RYOCS closes
+  alarmsChecked: "alarmsChecked",
+  announced: "announced",
   // versions before 1.1 kept these here; they are moved to onbellek.json once (the same names there)
   old: ["ileri", "tCache", "bekleyen", "hava", "sp", "ad"]
 };
@@ -6207,9 +6210,16 @@ const savedSun = () => {
   function toggleTask(i) {
     const t = S.todos[i], r = $(`#todos [data-r="${i}"]`);
     if (t.repeat && !t.done) {
-      const old = { due: t.due, n: t.reminded, alt: t.subtasks && t.subtasks.map((a) => ({ ...a })) };
-      if (t.repeat === "month") t.monthDay ??= new Date(t.due).getDate();
-      t.due = nextTime(t.due, t.repeat, /* @__PURE__ */ new Date(), t.monthDay);
+      const old = {
+        due: t.due,
+        from: t.snoozedFrom,
+        n: t.reminded,
+        alt: t.subtasks && t.subtasks.map((a) => ({ ...a }))
+      };
+      const regular = t.snoozedFrom || t.due;
+      if (t.repeat === "month") t.monthDay ??= new Date(regular).getDate();
+      t.due = nextTime(regular, t.repeat, /* @__PURE__ */ new Date(), t.monthDay);
+      delete t.snoozedFrom;
       delete t.reminded;
       countDone(1);
       if (t.subtasks) for (const a of t.subtasks) a.done = false;
@@ -6217,6 +6227,7 @@ const savedSun = () => {
       save();
       return toast(L("Next: ") + shortDate(new Date(t.due)), L("Undo"), () => {
         t.due = old.due;
+        if (old.from) t.snoozedFrom = old.from;
         if (old.n) t.reminded = old.n;
         if (old.alt) t.subtasks = old.alt;
         countDone(-1);
@@ -6289,6 +6300,7 @@ const savedSun = () => {
     if (due !== (t.due || "") || repeat !== (t.repeat || "")) {
       delete t.monthDay;
     }
+    if (due !== (t.due || "") || !repeat) delete t.snoozedFrom;
     if (due !== (t.due || "")) {
       delete t.reminded;
       if (due) t.due = due;
@@ -6325,6 +6337,7 @@ const savedSun = () => {
             delete t.due;
             delete t.reminded;
             delete t.repeat;
+            delete t.snoozedFrom;
             drawTasks();
             save();
           }
@@ -6349,12 +6362,14 @@ const savedSun = () => {
       y.setHours(t.due ? z.getHours() : 9, t.due ? z.getMinutes() : 0, 0, 0);
       return y;
     })();
+    if (t.repeat && t.due) t.snoozedFrom ??= t.due;
     t.due = localIso(d);
     delete t.reminded;
     drawTasks();
     save();
     toast(L("Snoozed: ") + shortDate(d));
   }
+  var withAdded = (before) => [...before, ...S.todos.filter((t) => !before.includes(t))];
   var dropRow = (e) => e.target.closest("[data-r]") || $(`#todos [data-r="${e.target.closest("[data-ar]")?.dataset.ar}"]`);
   var FILTER_TEXT = {
     all: L("All"),
@@ -6497,7 +6512,7 @@ const savedSun = () => {
             drawTasks();
             save();
             toast(L("Sorted"), L("Undo"), () => {
-              S.todos = o;
+              S.todos = withAdded(o);
               drawTasks();
               save();
             });
@@ -6512,7 +6527,7 @@ const savedSun = () => {
             drawTasks();
             save();
             toast(doneCount + Ln(" tasks deleted", doneCount, " task deleted"), L("Undo"), () => {
-              S.todos = old;
+              S.todos = withAdded(old);
               drawTasks();
               save();
             });
@@ -6719,7 +6734,7 @@ const savedSun = () => {
     const old = extraCities(), ok = [], missing = [], g = /* @__PURE__ */ new Set([fold(weatherData?.city + "|" + (weatherData?.region || ""))]);
     for (const t of String(v).split(",").map((x) => x.trim().slice(0, 120)).filter(Boolean)) {
       if (ok.length >= 4) break;
-      const y = old.find((y2) => fold(placeLabel(y2)) === fold(t)) || await choosePlace(t);
+      const known = old.find((y2) => fold(placeLabel(y2)) === fold(t)), y = known || await choosePlace(t);
       if (!y) continue;
       if (y.error) {
         missing.push(t);
@@ -6728,9 +6743,13 @@ const savedSun = () => {
       const k = fold(y.name + "|" + (y.region || ""));
       if (g.has(k)) continue;
       g.add(k);
+      const s = y.lat != null ? { name: y.name, region: y.region || "", lat: y.lat, lon: y.lon } : y.name;
+      if (known) {
+        ok.push(s);
+        continue;
+      }
       const r = await api("/api/weather?" + placeQuery(y) + unitQuery());
       if (r.status === "ok") {
-        const s = y.lat != null ? { name: y.name, region: y.region || "", lat: y.lat, lon: y.lon } : y.name;
         ok.push(s);
         weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
       } else missing.push(t);
@@ -7356,7 +7375,14 @@ const savedSun = () => {
   }
 
   // src/ui/ts/reminders.ts
-  var notified = /* @__PURE__ */ new Set();
+  var storedNotices = () => {
+    try {
+      return new Set(JSON.parse(sessionStorage[STORAGE.announced] || "[]"));
+    } catch {
+      return /* @__PURE__ */ new Set();
+    }
+  };
+  var notified = storedNotices();
   var eventMinutes = () => [5, 10, 15, 30].includes(+setting("eventNoticeMinutes")) ? +setting("eventNoticeMinutes") : 10;
   var upcomingVisible = () => {
     const g = hiddenCalendars();
@@ -7381,6 +7407,10 @@ const savedSun = () => {
         const b = new Date(e.start.dateTime), k = b - now;
         if (k > 0 && k <= eventMinutes() * 6e4 && !notified.has(e.id + e.start.dateTime)) {
           notified.add(e.id + e.start.dateTime);
+          try {
+            sessionStorage[STORAGE.announced] = JSON.stringify([...notified]);
+          } catch {
+          }
           notify(L("Upcoming event"), `${e.summary || L("(untitled)")} · ${formatTime(b)}`);
         }
       }
@@ -9268,6 +9298,12 @@ const savedSun = () => {
     S.settings.rateAlarms = a;
     save();
   };
+  var readNumber = (text) => {
+    const t = text.replace(/\s/g, ""), i = Math.max(t.lastIndexOf("."), t.lastIndexOf(","));
+    if (i < 0) return +t;
+    const thousands = new Intl.NumberFormat(LOC).formatToParts(1234567).find((p) => p.type === "group")?.value, whole = t.split(t[i]).length > 2 || t[i] === thousands && /^[1-9]\d{0,2}.\d{3}$/.test(t), [n, decimals] = whole ? [t, ""] : [t.slice(0, i), t.slice(i + 1)];
+    return +((/^\d{1,3}([.,]\d{3})+$/.test(n) ? n.replace(/[.,]/g, "") : n) + "." + decimals);
+  };
   async function editRateAlarm(c) {
     const alarms2 = rateAlarms(), current = rateOf(c);
     if (!current) return toast(L("This rate is not available right now, so no alert can be set"));
@@ -9276,7 +9312,7 @@ const savedSun = () => {
       [
         {
           label: (METALS[c] ? L("Target price") : L("Target rate")) + ` (${homeCurrency()})`,
-          v: alarms2[c]?.v ?? "",
+          v: alarms2[c]?.v.toLocaleString(LOC, { useGrouping: false, maximumFractionDigits: 10 }) ?? "",
           required: 1
         }
       ],
@@ -9284,7 +9320,7 @@ const savedSun = () => {
       current ? L("Now: ") + current.toLocaleString(LOC) + L(". You get a notification when the rate reaches it (checked every 30 minutes while the card is open).") : ""
     );
     if (!v) return;
-    const h = +v[0].replace(/\s/g, "").replace(",", ".");
+    const h = readNumber(v[0]);
     if (!(h > 0)) return toast(L("Enter a valid number"));
     if (h === current) return toast(L("The target must differ from the current rate"));
     S.settings.rateAlarms = {
@@ -9402,7 +9438,7 @@ const savedSun = () => {
       el.innerHTML = `<input class="in" inputmode="decimal" value="${esc(n2)}" aria-label="${L("Amount")}">${convertDirection ? b2 : s}<button class="mb" data-swap title="${L("Swap direction")}" aria-label="${L("Swap direction")}">⇄</button><b></b>${convertDirection ? s : b2}`;
       if (focused) el.querySelector("[data-swap]").focus();
     }
-    const c = el.querySelector("select").value, n = +el.querySelector("input").value.replace(/\s/g, "").replace(",", "."), r = rateOf(c), x = convertDirection ? n / r : n * r;
+    const c = el.querySelector("select").value, n = readNumber(el.querySelector("input").value), r = rateOf(c), x = convertDirection ? n / r : n * r;
     el.querySelector("b").textContent = "= " + (n >= 0 && r > 0 ? x.toLocaleString(LOC, { maximumFractionDigits: x && Math.abs(x) < 1 ? 4 : 2 }) : "—");
   }
   function initCurrency() {
@@ -9671,7 +9707,14 @@ const savedSun = () => {
     if (r.status !== "ok")
       recoverData(r.status);
     else {
-      setS(normal(fromStored(r.data)));
+      const data = normal(fromStored(r.data));
+      const pinReset = !!data.settings.pin && (await api("/api/config")).data?.pin_reset === true;
+      if (pinReset) delete data.settings.pin;
+      setS(data);
+      if (pinReset)
+        saveNow().then((r2) => {
+          if (r2?.status === "ok") api("/api/config", { pin_reset: false });
+        });
       if (cachedName !== (setting("name") || "")) {
         setCachedName(setting("name") || "");
         saveCache();
@@ -10453,6 +10496,7 @@ const savedSun = () => {
       idle = false;
     }
     updateSleep();
+    if (hidden && setting("pin")) lockScreen();
     if (!hidden && S) {
       setTopbarLast("");
       setLastMinute(-1);
@@ -13030,7 +13074,9 @@ const savedSun = () => {
           { label: L("Repeat new PIN"), type: "pin", required: true }
         ],
         L("Save"),
-        L('If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.')
+        L(
+          'If you forget it: exit RYOCS, add "pinReset": true, after the first { in %APPDATA%\\RYOCS\\config.json and start RYOCS again.'
+        )
       );
       if (!v) return;
       if (!/^\d{4,8}$/.test(v[0])) return toast(L("The PIN must be 4–8 digits"));
@@ -13038,6 +13084,7 @@ const savedSun = () => {
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
       S.settings.pin = { salt, hash: await pinHash(v[0], salt) };
       save();
+      api("/api/config", { pin_reset: false });
       drawProfile();
       toast(L("PIN lock is on"));
     };
@@ -13200,7 +13247,14 @@ const savedSun = () => {
   };
   var validAlarm = (x) => x && typeof x.name === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time);
   var alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(validAlarm);
-  var alarmsCheckedTo = 0;
+  var storedAlarmMinute = () => {
+    try {
+      return +sessionStorage[STORAGE.alarmsChecked] || 0;
+    } catch {
+      return 0;
+    }
+  };
+  var alarmsCheckedTo = storedAlarmMinute();
   var repeatedMinute = (t, hm = (d) => time24(d)) => hm(new Date(t)) === hm(new Date(t - 36e5));
   function checkAlarms(d) {
     if (!S) return;
@@ -13208,6 +13262,10 @@ const savedSun = () => {
     if (minuteNow <= alarmsCheckedTo) return;
     const before = alarmsCheckedTo;
     alarmsCheckedTo = minuteNow;
+    try {
+      sessionStorage[STORAGE.alarmsChecked] = minuteNow;
+    } catch {
+    }
     if (!before) return;
     let changed = false;
     for (let t = minuteNow - before > 3 * 36e5 ? minuteNow : before + 6e4; t <= minuteNow; t += 6e4) {

@@ -10,7 +10,15 @@ import { showSummary } from './summary';
 import { notifyWeek } from './diagnostics';
 
 // Reminders: one Windows notification for due tasks and (if enabled) events starting within 10 minutes
-export const notified = new Set();
+// events already announced, kept over a page reload (a sync does one by itself)
+export const storedNotices = (): Set<string> => {
+  try {
+    return new Set(JSON.parse(sessionStorage[STORAGE.announced] || '[]'));
+  } catch {
+    return new Set();
+  }
+};
+export const notified = storedNotices();
 export const eventMinutes = () =>
   [5, 10, 15, 30].includes(+setting('eventNoticeMinutes')!) ? +setting('eventNoticeMinutes')! : 10; // reminder lead time (card setting)
 // events of the next 6 months (upcoming) without hidden calendars: reminders and the summary use these, whatever month the calendar shows
@@ -38,6 +46,9 @@ export function remind() {
         k = b - (now as DateN);
       if (k > 0 && k <= eventMinutes() * 6e4 && !notified.has(e.id + e.start.dateTime)) {
         notified.add(e.id + e.start.dateTime);
+        try {
+          sessionStorage[STORAGE.announced] = JSON.stringify([...notified]);
+        } catch {}
         notify(L('Upcoming event'), `${e.summary || L('(untitled)')} · ${formatTime(b)}`);
       }
     }

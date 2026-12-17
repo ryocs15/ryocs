@@ -729,7 +729,7 @@
 "if animations stutter: measures 3 s as is, 3 s with the background hidden": "jeśli animacje się zacinają: mierzy 3 s normalnie i 3 s z ukrytym tłem",
 "if cards overlap: lists the cards in each column and the overlaps": "jeśli karty na siebie nachodzą: wypisuje karty w każdej kolumnie i nakładania",
 "If Microsoft says the app is unverified, you can accept: you registered it yourself.": "Jeśli Microsoft poda, że aplikacja nie jest zweryfikowana, możesz to zaakceptować: zarejestrowałeś ją sam.",
-"If you forget it: delete the \"pin\" field in %APPDATA%\\RYOCS\\data.json.": "Jeśli go zapomnisz: usuń pole \"pin\" w %APPDATA%\\RYOCS\\data.json.",
+"If you forget it: exit RYOCS, add \"pinReset\": true, after the first { in %APPDATA%\\RYOCS\\config.json and start RYOCS again.": "Jeśli go zapomnisz: zamknij RYOCS, dopisz \"pinReset\": true, po pierwszym { w pliku %APPDATA%\\RYOCS\\config.json i uruchom RYOCS ponownie.",
 "Import": "Importuj",
 "Import a file": "Importuj plik",
 "Import?": "Zaimportować?",

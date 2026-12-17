@@ -56,7 +56,16 @@ export async function loadData() {
   if (r.status !== 'ok')
     recoverData(r.status); // S stays null: do not overwrite data that failed to load
   else {
-    setS(normal(fromStored(r.data)));
+    const data = normal(fromStored(r.data));
+    // a forgotten PIN: "pinReset": true typed into config.json removes it. Asked before the data is in use: nothing can lock in between
+    const pinReset = !!data.settings.pin && (await api('/api/config')).data?.pin_reset === true;
+    if (pinReset) delete data.settings.pin;
+    setS(data);
+    // that line goes only after the data is saved without the PIN
+    if (pinReset)
+      saveNow().then((r) => {
+        if (r?.status === 'ok') api('/api/config', { pin_reset: false });
+      });
     if (cachedName !== (setting('name') || '')) {
       setCachedName(setting('name') || '');
       saveCache();

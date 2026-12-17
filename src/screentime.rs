@@ -21,26 +21,19 @@ pub(crate) fn screen_add(v: &mut Value, day: &str, exe: &str, secs: u64) {
 }
 pub(crate) fn screen_data() -> std::sync::MutexGuard<'static, Option<Value>> {
     let mut e = lock(&SCREEN);
-    if e.is_none() { *e = Some(load_screen()); }
+    if e.is_none() { *e = load_screen().ok(); } // None: the file cannot be read now; tried again at the next call, nothing is saved until then
     e
 }
 /// ekran.json, or empty when there is none. A file that does not open here (another Windows account, damaged) is kept aside
-/// as ekran.bozuk.json, not overwritten by the next save.
-pub(crate) fn load_screen() -> Value {
-    let p = dir().join(stored::file::SCREEN);
-    // only "not found" is empty; any other read error (locked by antivirus or OneDrive) also keeps the file aside
-    let v = match fs::read_to_string(&p) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return json!({}),
-        r => r.ok().and_then(|s| dpapi_try_decrypt(&s)).and_then(|s| serde_json::from_str::<Value>(&s).ok()).filter(Value::is_object),
-    };
-    if v.is_none() { fs::rename(&p, p.with_extension(stored::file::DAMAGED)).ok(); }
-    v.unwrap_or_else(|| json!({}))
+/// as ekran.bozuk.json, not overwritten by the next save. An error: it cannot be read now (antivirus holds it).
+pub(crate) fn load_screen() -> Result<Value, String> {
+    read_for_update(stored::file::SCREEN)
 }
 pub(crate) fn save_screen() {
     use std::sync::atomic::Ordering::Relaxed;
     if !SCREEN_DIRTY.swap(false, Relaxed) { return; }
-    let v = screen_data().clone().unwrap_or_default();
-    if write_json(stored::file::SCREEN, &v).is_err() { SCREEN_DIRTY.store(true, Relaxed); }
+    let v = screen_data().clone();
+    if v.is_none_or(|v| write_json(stored::file::SCREEN, &v).is_err()) { SCREEN_DIRTY.store(true, Relaxed); }
 }
 /// The program of the window in front, by its readable name (program_name); None when there is none or the screen is locked.
 pub(crate) fn front_program() -> Option<String> {
@@ -148,8 +141,10 @@ pub(crate) fn watch_screen() {
         thread::sleep(Duration::from_secs(5));
         if SCREEN_ON.load(Relaxed) && !is_away() {
             if let Some(p) = front_program() {
-                screen_add(screen_data().get_or_insert_with(|| json!({})), &today(), &p, 5);
-                SCREEN_DIRTY.store(true, Relaxed);
+                if let Some(v) = screen_data().as_mut() {
+                    screen_add(v, &today(), &p, 5);
+                    SCREEN_DIRTY.store(true, Relaxed);
+                }
             }
         }
         if last_write.elapsed() >= Duration::from_secs(60) {
@@ -164,13 +159,12 @@ pub(crate) fn screen_time(b: &str) -> Value {
     let r: Value = serde_json::from_str(b).unwrap_or_default();
     if let Some(a) = r["on"].as_bool() { SCREEN_ON.store(a, Relaxed); }
     let mut e = screen_data();
-    let v = e.get_or_insert_with(|| json!({}));
     if r["delete"] == true {
-        *v = json!({});
+        *e = Some(json!({}));
         SCREEN_DIRTY.store(true, Relaxed);
     }
     let mut days = serde_json::Map::new();
-    if let Some(g) = v[stored::screen::DAYS].as_object() {
+    if let Some(g) = e.as_ref().and_then(|v| v[stored::screen::DAYS].as_object()) {
         let mut k: Vec<&String> = g.keys().collect();
         k.sort();
         for d in k.into_iter().rev().take(14) { days.insert(d.clone(), g[d].clone()); } // 14: the weekly summary compares with the week before

@@ -211,7 +211,7 @@ Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attach
 - Clipboard history is kept in memory and skips content that password managers mark as private; only the items you pin are stored, in `pano.json` (encrypted).
 - `data.json`, its backups and the client secrets are encrypted with Windows DPAPI: only your Windows account on this PC can open them. Use *Settings → Data and backups → Export* for a plain copy (moving to another PC, Windows reinstall).
 - The OneDrive copy can be password-encrypted (*Settings → Data and backups → Password…*); without a password it is plain JSON.
-- The PIN lock is a privacy screen on top of that.
+- The PIN lock is a privacy screen on top of that, not a key. If you forget the PIN: exit RYOCS from the tray icon, add `"pinReset": true,` after the first `{` in `%APPDATA%\RYOCS\config.json` and start RYOCS again. The PIN is removed, your data stays.
 - The installer is not code-signed yet, so Windows SmartScreen may warn on first run ("More info → Run anyway").
 
 ## License

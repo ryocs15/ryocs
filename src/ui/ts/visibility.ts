@@ -46,6 +46,7 @@ export function hiddenChanged(hidden: boolean) {
     idle = false;
   }
   updateSleep();
+  if (hidden && setting('pin')) lockScreen();
   if (!hidden && S) {
     setTopbarLast('');
     setLastMinute(-1);

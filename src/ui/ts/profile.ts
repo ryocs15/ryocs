@@ -1,4 +1,4 @@
-import { $, esc, toast } from './core';
+import { $, api, esc, toast } from './core';
 import { askForm } from './dialog';
 import { weatherData } from './weather';
 import { checkPlace } from './places';
@@ -9,7 +9,7 @@ import { askName, showTour } from './load';
 import { setters } from './test';
 import type { DialogEl } from './types';
 // Profile: avatar (photo or initial) and PIN lock.
-// The PIN is stored only as a salted SHA-256 hash; this is a privacy lock, data.json is not encrypted.
+// The PIN is stored only as a salted SHA-256 hash; this is a privacy screen, not a key: "pinReset": true in config.json removes it (loadData).
 export function avatarHtml() {
   const f = setting('photo'),
     a = (setting('name') || '').trim();
@@ -99,7 +99,9 @@ export function initProfile() {
         { label: L('Repeat new PIN'), type: 'pin', required: true },
       ],
       L('Save'),
-      L('If you forget it: delete the "pin" field in %APPDATA%\\RYOCS\\data.json.'),
+      L(
+        'If you forget it: exit RYOCS, add "pinReset": true, after the first { in %APPDATA%\\RYOCS\\config.json and start RYOCS again.',
+      ),
     );
     if (!v) return;
     if (!/^\d{4,8}$/.test(v[0])) return toast(L('The PIN must be 4–8 digits'));
@@ -107,6 +109,7 @@ export function initProfile() {
     const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
     S.settings.pin = { salt, hash: await pinHash(v[0], salt) };
     save();
+    api('/api/config', { pin_reset: false }); // an unused reset line would remove this new PIN at the next start
     drawProfile();
     toast(L('PIN lock is on'));
   };

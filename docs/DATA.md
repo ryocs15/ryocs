@@ -34,7 +34,7 @@ Format version: `surum` (currently **1**). A save without `surum` is format 0 (v
 |---|---|---|
 | `surum` | number | Format version. |
 | `tema` | string | Theme: `""` (light), `"dark"`, another theme name, `"auto"` (follows Windows) or `"gunes"` (follows sunrise and sunset). |
-| `todos` | array | Tasks: `{t, d, due, p, tek, ayGun, n, alt}`. `t` text · `d` done · `due` local time `YYYY-MM-DDTHH:MM` · `p` priority 1 or 2 · `tek` repeat: `gun`, `isgunu`, `hafta`, `ay` or `g:1,3,5` (weekdays, 0 = Sunday) · `ayGun` the day of the month of a monthly task (so 31 January → 28 February → 31 March) · `n` reminder already shown · `alt` subtasks `[{t, d}]` (at most 30). |
+| `todos` | array | Tasks: `{t, d, due, p, tek, ayGun, snoozedFrom, n, alt}`. `snoozedFrom`: the regular time of a repeating task that is snoozed (same format as `due`). `t` text · `d` done · `due` local time `YYYY-MM-DDTHH:MM` · `p` priority 1 or 2 · `tek` repeat: `gun`, `isgunu`, `hafta`, `ay` or `g:1,3,5` (weekdays, 0 = Sunday) · `ayGun` the day of the month of a monthly task (so 31 January → 28 February → 31 March) · `n` reminder already shown · `alt` subtasks `[{t, d}]` (at most 30). |
 | `aliskanlik` | array | Habits: `{ad, g}`, `g` = `{"YYYY-MM-DD": 1}` for ticked days. |
 | `notlar`, `aktifNot` | array, number | Notes `{ad, metin, t}` (`t` last edit, ms) and the open note's index. Format 0 had a single `notes` string. |
 | `links` | array | Quick links `{a, u}` (name, address). |
@@ -133,6 +133,8 @@ Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them 
 ```
 
 `konum` is the place chosen in the city picker (several towns can share a name). Older configs have only `sehir`; the first match for that name is used.
+
+Forgot the PIN: exit RYOCS, add `"pinReset": true,` after the first `{` and start RYOCS again. The PIN is removed from `data.json` and the line goes away.
 
 ## Per-computer settings (browser storage, not in data.json)
 

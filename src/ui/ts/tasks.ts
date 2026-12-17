@@ -154,9 +154,16 @@ export function toggleTask(i: number) {
   const t = S.todos[i],
     r = $(`#todos [data-r="${i}"]`);
   if (t.repeat && !t.done) {
-    const old = { due: t.due, n: t.reminded, alt: t.subtasks && t.subtasks.map((a) => ({ ...a })) };
-    if (t.repeat === 'month') t.monthDay ??= new Date(t.due!).getDate();
-    t.due = nextTime(t.due, t.repeat, new Date(), t.monthDay);
+    const old = {
+      due: t.due,
+      from: t.snoozedFrom,
+      n: t.reminded,
+      alt: t.subtasks && t.subtasks.map((a) => ({ ...a })),
+    };
+    const regular = t.snoozedFrom || t.due;
+    if (t.repeat === 'month') t.monthDay ??= new Date(regular!).getDate();
+    t.due = nextTime(regular, t.repeat, new Date(), t.monthDay);
+    delete t.snoozedFrom;
     delete t.reminded;
     countDone(1);
     if (t.subtasks) for (const a of t.subtasks) a.done = false; // the next time starts with its subtasks open
@@ -164,6 +171,7 @@ export function toggleTask(i: number) {
     save();
     return toast(L('Next: ') + shortDate(new Date(t.due)), L('Undo'), () => {
       t.due = old.due;
+      if (old.from) t.snoozedFrom = old.from;
       if (old.n) t.reminded = old.n;
       if (old.alt) t.subtasks = old.alt;
       countDone(-1);
@@ -237,6 +245,7 @@ export async function editTask(i: number) {
   if (due !== (t.due || '') || repeat !== (t.repeat || '')) {
     delete t.monthDay;
   } // a new date or repeat: the monthly day comes from the new date
+  if (due !== (t.due || '') || !repeat) delete t.snoozedFrom; // a new repeat alone keeps the regular time of a snoozed task
   if (due !== (t.due || '')) {
     delete t.reminded;
     if (due) t.due = due;
@@ -274,6 +283,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
           delete t.due;
           delete t.reminded;
           delete t.repeat;
+          delete t.snoozedFrom;
           drawTasks();
           save();
         },
@@ -290,7 +300,8 @@ export const taskMenu = (x: number, y: number, i: number) => {
     cardSubmenu('gorevler'),
   ]);
 };
-// Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again
+// Snooze: an hour from now, or tomorrow at the same time of day (09:00 if it had none); the reminder comes again.
+// A repeating task keeps its regular time, so snoozing today's 09:00 does not move every day after it.
 export function snooze(t: Todo, what: string) {
   const d =
     what === 'hour'
@@ -302,12 +313,15 @@ export function snooze(t: Todo, what: string) {
           y.setHours(t.due ? z.getHours() : 9, t.due ? z.getMinutes() : 0, 0, 0);
           return y;
         })();
+  if (t.repeat && t.due) t.snoozedFrom ??= t.due;
   t.due = localIso(d);
   delete t.reminded;
   drawTasks();
   save();
   toast(L('Snoozed: ') + shortDate(d));
 }
+// undo puts an earlier list back; tasks added since then stay
+const withAdded = (before: Todo[]) => [...before, ...S.todos.filter((t) => !before.includes(t))];
 // the row under the pointer; a task's subtask list counts as the task
 export const dropRow = (e: Event) =>
   (e.target as Element).closest<HTMLElement>('[data-r]') ||
@@ -456,7 +470,7 @@ export function initTasks() {
           drawTasks();
           save();
           toast(L('Sorted'), L('Undo'), () => {
-            S.todos = o;
+            S.todos = withAdded(o);
             drawTasks();
             save();
           });
@@ -471,7 +485,7 @@ export function initTasks() {
           drawTasks();
           save();
           toast(doneCount + Ln(' tasks deleted', doneCount, ' task deleted'), L('Undo'), () => {
-            S.todos = old;
+            S.todos = withAdded(old);
             drawTasks();
             save();
           });

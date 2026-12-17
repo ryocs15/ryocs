@@ -223,7 +223,8 @@ export async function saveCities(v: any) {
     .map((x) => x.trim().slice(0, 120))
     .filter(Boolean)) {
     if (ok.length >= 4) break;
-    const y = old.find((y) => fold(placeLabel(y)) === fold(t)) || (await choosePlace(t)); // an unchanged entry is kept without asking again
+    const known = old.find((y) => fold(placeLabel(y)) === fold(t)), // an unchanged entry is kept without asking again, also offline
+      y = known || (await choosePlace(t));
     if (!y) continue;
     if (y.error) {
       missing.push(t);
@@ -232,9 +233,13 @@ export async function saveCities(v: any) {
     const k = fold(y.name + '|' + (y.region || ''));
     if (g.has(k)) continue;
     g.add(k);
+    const s = y.lat != null ? { name: y.name, region: y.region || '', lat: y.lat, lon: y.lon } : y.name;
+    if (known) {
+      ok.push(s);
+      continue;
+    } // its weather comes with loadOtherWeather below
     const r: Reply<Weather> = await api('/api/weather?' + placeQuery(y) + unitQuery());
     if (r.status === 'ok') {
-      const s = y.lat != null ? { name: y.name, region: y.region || '', lat: y.lat, lon: y.lon } : y.name;
       ok.push(s);
       weatherCache[placeKey(y)] = { t: Date.now(), v: r.data };
     } else missing.push(t);

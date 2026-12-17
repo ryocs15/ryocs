@@ -69,6 +69,8 @@ mod stored {
         /// in a place, with lat and lon
         pub const NAME: &str = "ad";
         pub const REGION: &str = "bolge";
+        /// typed by hand by someone who forgot the PIN: the page removes the PIN, then this line
+        pub const PIN_RESET: &str = "pinReset";
     }
     pub mod tokens {
         pub const MAIL: &str = "posta";
@@ -883,6 +885,11 @@ fn system_info() -> Value {
     json!({ "cpu": cpu, "memory": memory, "disks": disks, "battery": battery, "uptime": unsafe { GetTickCount64() } / 1000 })
 }
 
+/// The page is ready. Only the first time, and not when started in the tray, does that open the window: the page also reloads by itself after a sync.
+fn opens_when_ready(opened: &mut bool, start_hidden: bool) -> bool {
+    !std::mem::replace(opened, true) && !start_hidden
+}
+
 fn read_config() -> Result<Value, String> {
     fs::read_to_string(dir().join(stored::file::CONFIG)).ok()
         .and_then(|s| serde_json::from_str(s.trim_start_matches('\u{feff}')).ok())
@@ -916,15 +923,21 @@ fn config_get() -> Value {
         "mail_accounts": t[stored::tokens::MAIL].as_object().into_iter().flatten()
             .map(|(e, v)| json!({ "email": e, "type": mail_kind(v), "added": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
                 "status": if v["refresh_token"].is_string() { "ok" } else { "not_connected" } })).collect::<Vec<_>>(),
+        "pin_reset": c[stored::config::PIN_RESET] == true,
         "version": env!("CARGO_PKG_VERSION"),
         "shortcut": tray::shortcut(),
         "shortcuts": tray::names(),
     })
 }
 
-/// Validates the city and writes it to config.json; returns the city name found.
+/// Validates the city and writes it to config.json; returns the city name found. {"pin_reset": false} only takes the PIN reset line out.
 fn config_set(b: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
+    if r["pin_reset"] == false {
+        let mut c = read_config()?;
+        c.as_object_mut().expect("object").remove(stored::config::PIN_RESET);
+        return write_config(&c).map(|_| Value::Null);
+    }
     // a place chosen in the picker is saved with its coordinates: the name alone can mean several towns
     let y = if r["place"].is_object() { check_place(&r["place"])? } else { locate(city_name(r["city"].as_str().unwrap_or(""))?)? };
     let mut c = read_config()?;
@@ -1351,21 +1364,23 @@ fn google_full_permission() -> bool {
     read_tokens()["google"]["scope"].as_str().is_some_and(|s| s.contains("calendar.calendarlist"))
 }
 
+/// The list of calendars, fetched again when it is older than 10 minutes. Its age counts from the fetch, not from the last use.
+fn calendar_list(fetch: impl FnOnce() -> Result<Value, String>) -> Result<Value, String> {
+    let cached = lock(&CALENDAR_LIST).as_ref().filter(|(t, _)| t.elapsed() < Duration::from_secs(600)).map(|(_, v)| v.clone());
+    if let Some(v) = cached { return Ok(v); }
+    let v = fetch()?;
+    *lock(&CALENDAR_LIST) = Some((std::time::Instant::now(), v.clone()));
+    Ok(v)
+}
+
 /// Events of all visible calendars (and the regional holidays); each event gets its calendar as "_t".
 fn calendar(req_body: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(req_body).unwrap_or_default();
     let auth = format!("Bearer {}", token(&provider("google")?)?);
     let (min, max) = (r["min"].as_str().unwrap_or(""), r["max"].as_str().unwrap_or(""));
-    let cached = lock(&CALENDAR_LIST).as_ref().filter(|(t, _)| t.elapsed() < Duration::from_secs(600)).map(|(_, v)| v.clone());
-    let list = match cached {
-        Some(v) => Ok(v),
-        None => body(AGENT.get("https://www.googleapis.com/calendar/v3/users/me/calendarList")
-            .query("fields", "items(id,summary,summaryOverride,primary,selected,backgroundColor,accessRole)")
-            .set("Authorization", &auth).call()),
-    };
-    if let Ok(v) = &list {
-        *lock(&CALENDAR_LIST) = Some((std::time::Instant::now(), v.clone()));
-    }
+    let list = calendar_list(|| body(AGENT.get("https://www.googleapis.com/calendar/v3/users/me/calendarList")
+        .query("fields", "items(id,summary,summaryOverride,primary,selected,backgroundColor,accessRole)")
+        .set("Authorization", &auth).call()));
     // 403: an old connection only has the events permission; continue with the primary calendar, the UI suggests updating the permission
     let missing_permission = matches!(&list, Err(e) if e.starts_with("403"));
     let mut calendars: Vec<Value> = match list {
@@ -2178,6 +2193,7 @@ fn main() {
         }
     };
     let mut quitting = false;
+    let mut opened = false; // the window has been opened by "ready" or by the user
     let mut minimized = false; // minimized: the web view is hidden too
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
@@ -2219,9 +2235,14 @@ fn main() {
                 tray::remove_icon();
                 *control_flow = ControlFlow::Exit;
             }
-            Event::UserEvent(AppEvent::Show(one)) if !quitting && (one || (!start_hidden && !window.is_visible())) => show(),
-            // started in the tray (`stored::START_HIDDEN`): the page is told it is hidden, or it polls and animates until the window is opened once
-            Event::UserEvent(AppEvent::Show(false)) if start_hidden && !window.is_visible() => {
+            Event::UserEvent(AppEvent::Show(true)) if !quitting => {
+                opened = true;
+                show();
+            }
+            Event::UserEvent(AppEvent::Show(false)) if !quitting && opens_when_ready(&mut opened, start_hidden) => show(),
+            // started in the tray (`stored::START_HIDDEN`), or the page reloaded there after a sync: it is told that it is hidden,
+            // or it polls and animates (and does not sync) until the window is opened
+            Event::UserEvent(AppEvent::Show(false)) if !window.is_visible() => {
                 webview.set_visible(false).ok();
                 webview.evaluate_script("window.hiddenChanged&&hiddenChanged(true)").ok();
             }
@@ -2305,9 +2326,11 @@ mod tests {
 
     #[test]
     fn outlook_needs_both_loopback_addresses() {
+        let (_k, root) = test_folder("loopback"); // the message is in the language of data.json, which other tests change meanwhile
         // the browser may send the Microsoft sign-in back to [::1]:8765: without that address held by RYOCS, another program could take it
         MS_V6.store(false, std::sync::atomic::Ordering::Relaxed);
         assert_eq!(connect(&provider("microsoft").unwrap()).unwrap_err(), l("Outlook cannot be connected: another program uses [::1]:8765. Restart RYOCS."));
+        fs::remove_dir_all(&root).ok();
     }
 
     #[test]
@@ -2473,7 +2496,7 @@ mod tests {
         assert_eq!(on_disk("pano.json"), json!([{ "m": "iki", "t": 7 }]));
         // ekran.json
         put("ekran.json", r#"{"g":{"2026-11-01":{"A":5}},"future":1}"#);
-        let mut v = load_screen();
+        let mut v = load_screen().unwrap();
         screen_add(&mut v, "2026-11-01", "A", 5);
         write_json("ekran.json", &v).unwrap();
         assert_eq!(on_disk("ekran.json"), json!({ "g": { "2026-11-01": { "A": 10 } }, "future": 1 }));
@@ -2586,19 +2609,62 @@ mod tests {
     }
 
     #[test]
+    fn calendar_list_gets_older_while_it_is_used() {
+        *lock(&CALENDAR_LIST) = None;
+        assert!(calendar_list(|| Err("offline".into())).is_err());
+        assert!(lock(&CALENDAR_LIST).is_none());
+        assert_eq!(calendar_list(|| Ok(json!(1))), Ok(json!(1)));
+        let fetched = lock(&CALENDAR_LIST).as_ref().unwrap().0;
+        assert_eq!(calendar_list(|| panic!("fetched again")), Ok(json!(1)));
+        assert_eq!(lock(&CALENDAR_LIST).as_ref().unwrap().0, fetched); // reading it does not make it younger
+        *lock(&CALENDAR_LIST) = None;
+    }
+
+    #[test]
+    fn a_reloaded_page_does_not_open_the_window() {
+        let mut opened = false;
+        assert!(opens_when_ready(&mut opened, false)); // started by hand: opens once
+        assert!(!opens_when_ready(&mut opened, false)); // the page reloaded
+        let mut opened = false;
+        assert!(!opens_when_ready(&mut opened, true)); // started in the tray
+        assert!(!opens_when_ready(&mut opened, true));
+    }
+
+    #[test]
+    fn pin_reset_is_used_once() {
+        let (_k, root) = test_folder("pin");
+        let p = root.join("RYOCS").join("config.json");
+        fs::write(&p, r#"{"sehir":"X","pinReset":true}"#).unwrap();
+        assert_eq!(config_get()["pin_reset"], true);
+        config_set(r#"{"pin_reset":false}"#).unwrap();
+        assert_eq!(config_get()["pin_reset"], false);
+        assert_eq!(serde_json::from_str::<Value>(&fs::read_to_string(&p).unwrap()).unwrap(), json!({ "sehir": "X" }));
+        fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
     fn screen_file_that_does_not_open_is_kept() {
         let (_k, root) = test_folder("ekran");
         let r = root.join("RYOCS");
-        assert_eq!(load_screen(), json!({})); // no file: empty, nothing renamed
+        assert_eq!(load_screen(), Ok(json!({}))); // no file: empty, nothing renamed
         write_json("ekran.json", &json!({ "g": { "2026-11-01": { "A": 5 } } })).unwrap();
-        assert_eq!(load_screen()["g"]["2026-11-01"]["A"], 5);
+        assert_eq!(load_screen().unwrap()["g"]["2026-11-01"]["A"], 5);
         fs::write(r.join("ekran.json"), format!("{DPAPI_PREFIX}AAAA")).unwrap(); // encrypted elsewhere
-        assert_eq!(load_screen(), json!({}));
+        assert_eq!(load_screen(), Ok(json!({})));
         assert!(!r.join("ekran.json").exists() && r.join("ekran.bozuk.json").exists());
-        fs::remove_file(r.join("ekran.bozuk.json")).unwrap();
-        fs::create_dir(r.join("ekran.json")).unwrap(); // unreadable (a read error other than "not found"): kept aside too
-        assert_eq!(load_screen(), json!({}));
-        assert!(!r.join("ekran.json").exists());
+        fs::create_dir(r.join("ekran.json")).unwrap(); // cannot be read now (like a file antivirus holds): not "empty", nothing is written over it
+        assert!(load_screen().is_err());
+        *lock(&SCREEN) = None;
+        SCREEN_DIRTY.store(true, std::sync::atomic::Ordering::Relaxed);
+        save_screen();
+        assert!(lock(&SCREEN).is_none() && SCREEN_DIRTY.load(std::sync::atomic::Ordering::Relaxed)); // tried again later
+        assert!(screen_time("{}")["days"].as_object().unwrap().is_empty());
+        assert!(lock(&SCREEN).is_none()); // asking does not turn it into an empty history
+        fs::remove_dir(r.join("ekran.json")).unwrap();
+        write_json("ekran.json", &json!({ "g": { "2026-11-01": { "A": 5 } } })).unwrap();
+        assert_eq!(screen_time("{}")["days"]["2026-11-01"]["A"], 5); // readable again: the history is there
+        *lock(&SCREEN) = None;
+        SCREEN_DIRTY.store(false, std::sync::atomic::Ordering::Relaxed);
         fs::remove_dir_all(&root).ok();
     }
 

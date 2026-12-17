@@ -2,7 +2,7 @@
   "surum": 1,
   "tema": "gunes",
   "todos": [
-    {"t": "Pay the rent", "d": false, "due": "2026-12-31T10:00", "p": 2, "tek": "ay", "ayGun": 31, "n": true, "alt": [{"t": "Check the amount", "d": true}, {"t": "gun", "d": false}]},
+    {"t": "Pay the rent", "d": false, "due": "2026-12-31T10:00", "p": 2, "tek": "ay", "ayGun": 31, "snoozedFrom": "2026-12-31T09:00", "n": true, "alt": [{"t": "Check the amount", "d": true}, {"t": "gun", "d": false}]},
     {"t": "Water the plants", "d": false, "due": "2026-12-03T09:00", "tek": "gun", "p": 1},
     {"t": "Stand-up", "d": false, "due": "2026-12-03T09:30", "tek": "isgunu"},
     {"t": "Weekly report", "d": false, "due": "2026-12-04T17:00", "tek": "hafta"},

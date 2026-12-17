@@ -156,6 +156,17 @@ export const deleteRateAlarm = (c: string) => {
   S.settings.rateAlarms = a;
   save();
 };
+// A typed number in any of the usual forms: "6.250,00", "6,250.00", "6 250", "43,5". The last sign is the decimal one, unless it repeats
+// ("1.250.000") or it is this language's thousands sign in the right place ("6.250" in Turkish is 6250, "0.250" is not). NaN if it is no number.
+export const readNumber = (text: string) => {
+  const t = text.replace(/\s/g, ''),
+    i = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
+  if (i < 0) return +t;
+  const thousands = new Intl.NumberFormat(LOC).formatToParts(1234567).find((p) => p.type === 'group')?.value,
+    whole = t.split(t[i]).length > 2 || (t[i] === thousands && /^[1-9]\d{0,2}.\d{3}$/.test(t)),
+    [n, decimals] = whole ? [t, ''] : [t.slice(0, i), t.slice(i + 1)];
+  return +((/^\d{1,3}([.,]\d{3})+$/.test(n) ? n.replace(/[.,]/g, '') : n) + '.' + decimals);
+};
 export async function editRateAlarm(c: string) {
   const alarms = rateAlarms(),
     current = rateOf(c);
@@ -165,7 +176,7 @@ export async function editRateAlarm(c: string) {
     [
       {
         label: (METALS[c] ? L('Target price') : L('Target rate')) + ` (${homeCurrency()})`,
-        v: alarms[c]?.v ?? '',
+        v: alarms[c]?.v.toLocaleString(LOC, { useGrouping: false, maximumFractionDigits: 10 }) ?? '',
         required: 1,
       },
     ],
@@ -177,7 +188,7 @@ export async function editRateAlarm(c: string) {
       : '',
   );
   if (!v) return;
-  const h = +v[0].replace(/\s/g, '').replace(',', '.');
+  const h = readNumber(v[0]);
   if (!(h > 0)) return toast(L('Enter a valid number'));
   if (h === current) return toast(L('The target must differ from the current rate'));
   S.settings.rateAlarms = {
@@ -345,7 +356,7 @@ export function drawConverter() {
     if (focused) el.querySelector<HTMLElement>('[data-swap]')!.focus();
   }
   const c = el.querySelector('select')!.value,
-    n = +el.querySelector('input')!.value.replace(/\s/g, '').replace(',', '.'),
+    n = readNumber(el.querySelector('input')!.value),
     r = rateOf(c),
     x = convertDirection ? n / r : n * r;
   el.querySelector('b')!.textContent =

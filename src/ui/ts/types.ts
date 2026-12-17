@@ -15,6 +15,7 @@ export interface Todo {
   priority?: number; // priority: 1 important, 2 urgent, missing: normal
   repeat?: string; // 'day' | 'workday' | 'week' | 'month' | 'g:1,3,5' (weekdays)
   monthDay?: number; // a monthly task's own day of the month
+  snoozedFrom?: string; // a repeating task's regular time while it is snoozed: the next time is counted from it
   reminded?: boolean; // reminder already sent
   subtasks?: Subtask[];
 }
@@ -234,6 +235,7 @@ export interface ConfigInfo {
   google_id?: string;
   spotify_id?: string;
   microsoft_id?: string;
+  pin_reset?: boolean;
   mail_accounts?: { type?: string; email: string; status: string; added?: number }[];
   version: string;
   shortcut?: string;

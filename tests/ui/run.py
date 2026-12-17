@@ -140,8 +140,12 @@ def syntax_check():
         print('SKIP js syntax (node not found)')
         return True
     s = open(os.path.join(ROOT, 'src', 'ui.gen.html'), encoding='utf-8').read()
+    scripts = re.findall(r'<script\b[^>]*>(.*?)</script>', s, re.S)
+    if not scripts:
+        print('FAIL js syntax: no scripts found in the page')
+        return False
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
-        f.write('\n'.join(re.findall(r'<script>(.*?)</script>', s, re.S)))
+        f.write('\n'.join(scripts))
     r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
     os.remove(f.name)
     # a line comment that ran into the next statement silently disables it (the hourly update check and the weather refresh were lost this way)

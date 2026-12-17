@@ -112,7 +112,15 @@ export const validAlarm = (x: Partial<Alarm> | null | undefined) =>
 export const alarms = () => (Array.isArray(S?.alarms) ? S.alarms : []).filter(validAlarm);
 // Every minute since the last check is looked at: after the PC slept through 07:30, the alarm rings on waking, marked as missed.
 // A gap over 3 hours (a night off) rings nothing late. The clock moving back (time change) rings nothing twice.
-export let alarmsCheckedTo = 0;
+// Kept over a page reload (a sync does one by itself), or an alarm in the minute of the reload would not ring.
+export const storedAlarmMinute = () => {
+  try {
+    return +sessionStorage[STORAGE.alarmsChecked] || 0;
+  } catch {
+    return 0;
+  }
+};
+export let alarmsCheckedTo = storedAlarmMinute();
 // The clocks going back repeat an hour of local times (02:00–03:00 in Poland or Spain): only its first pass rings.
 export const repeatedMinute = (t: number, hm = (d: Date) => time24(d)) => hm(new Date(t)) === hm(new Date(t - 36e5));
 export function checkAlarms(d: Date) {
@@ -121,6 +129,9 @@ export function checkAlarms(d: Date) {
   if (minuteNow <= alarmsCheckedTo) return;
   const before = alarmsCheckedTo;
   alarmsCheckedTo = minuteNow;
+  try {
+    sessionStorage[STORAGE.alarmsChecked] = minuteNow;
+  } catch {}
   if (!before) return; // the minute RYOCS starts in does not ring (an alarm for "now" would ring at every start)
   let changed = false;
   for (let t = minuteNow - before > 3 * 36e5 ? minuteNow : before + 6e4; t <= minuteNow; t += 6e4) {

@@ -13,7 +13,20 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 - A program that holds RYOCS's port no longer keeps RYOCS from starting without a message.
 - A token refresh that comes back revoked no longer deletes a connection made again in the meantime.
 
+**Fixes**
+- The window no longer opens by itself when the other computer's changes arrive while RYOCS is in the tray.
+- A forgotten PIN can be removed: add `"pinReset": true,` after the first `{` in `%APPDATA%\RYOCS\config.json` and start RYOCS again. The old advice (edit `data.json`) stopped working when the data became encrypted.
+- With a PIN set, hiding the window with the keyboard shortcut now locks it too, like the close button.
+- Snoozing a repeating task moves only that reminder; the next one comes at the regular time again.
+- Currency alerts and the converter understand thousands signs (`6.250,00` or `6,250.00`). Before, `6.250` was read as 6.25.
+- A calendar added, ticked or renamed in Google shows within about 10 minutes; it could take until a restart.
+- Screen time: the history is no longer lost when the file cannot be read for a moment.
+- An alarm is no longer skipped, nor an event announced twice, when a sync reloads the page.
+- Undo after "Sort by priority" or "Clear completed" keeps a task added in the meantime.
+- Editing the weather cities while offline no longer removes them.
+
 **Developer**
+- The JavaScript syntax check of the UI tests found no scripts since the page has a Content-Security-Policy, and passed anyway. It checks them again and fails when it finds none.
 - Releases are drafts until signed and published with `tools/sign-release.ps1`. The release build no longer leaves its GitHub token in `.git/config`, reads the tag only from an environment variable, and checks the signatures of the WebView2 bootstrapper (exact publisher) and of Inno Setup's compiler. Running the release build again never replaces the files of a release that is already published.
 
 ## 1.2.6 (2026-12-04)
