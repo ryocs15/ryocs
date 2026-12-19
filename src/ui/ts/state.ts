@@ -35,6 +35,8 @@ export const matchesSearch = (s: string) => {
 }; // accent-insensitive (see fold below)
 const isCount = (v: unknown) => typeof v === 'number' && isFinite(v) && v >= 0;
 export const isColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+export const OWN_MAX = 10;
+export const isOwnId = (v: unknown): v is string => typeof v === 'string' && /^own-[a-z0-9]{1,12}$/.test(v);
 // settings the page writes into markup as numbers (the card settings of kind 'number')
 const NUMBER_SETTINGS = ['dailyGoal', 'workMinutes', 'breakMinutes', 'longBreak', 'longBreakEvery', 'mailCount'];
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
@@ -50,6 +52,22 @@ export function normal(v: any): State {
   const settings = { ...objectOrEmpty(o.settings) };
   for (const k of NUMBER_SETTINGS) if (k in settings && !isCount(settings[k])) delete settings[k];
   if ('accent' in settings && !isColor(settings.accent)) delete settings.accent;
+  // own themes: the colour and the id go straight into a stylesheet, so a bad entry is dropped, a bad number gets its default
+  if ('ownThemes' in settings) {
+    const seen = new Set<string>(),
+      pct = (x: unknown, d: number) =>
+        Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 100 ? (x as number) : d;
+    settings.ownThemes = listOrEmpty(settings.ownThemes)
+      .filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id))
+      .slice(0, OWN_MAX)
+      .map((x) => ({
+        ...x,
+        name: typeof x.name === 'string' ? x.name.slice(0, 40) : L('My theme'),
+        dark: x.dark === true,
+        tint: pct(x.tint, 33),
+        brightness: pct(x.brightness, 50),
+      }));
+  }
   const styles = objectOrEmpty(settings.eventStyles);
   if ('eventStyles' in settings)
     settings.eventStyles = Object.fromEntries(

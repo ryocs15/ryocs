@@ -35,7 +35,7 @@ const strange = (v: any, s: any, at = ''): string[] => {
   if (!s || !v || typeof v !== 'object') return [];
   if (Array.isArray(v)) return v.flatMap((x, i) => strange(x, s['[]'], `${at}[${i}]`));
   return Object.keys(v).flatMap((k) => {
-    if (k.startsWith('future')) return [];
+    if (k.startsWith('future') || k === 'ownThemes') return []; // ownThemes is newer than 1.2.5
     const of = '*' in s ? s['*'] : s[k];
     return of === undefined ? [at + '.' + k] : strange(v[k], of, at + '.' + k);
   });

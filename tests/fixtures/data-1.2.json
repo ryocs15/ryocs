@@ -43,6 +43,7 @@
     "temaGunduz": "",
     "temaGece": "dark",
     "vurgu": "#e9a25b",
+    "ownThemes": [{ "id": "own-a1", "name": "Sunset", "color": "#c27b88", "dark": true, "tint": 40, "brightness": 60 }],
     "arka": "kabarcik",
     "cam": true,
     "anim": false,

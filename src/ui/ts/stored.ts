@@ -162,6 +162,7 @@ const SETTINGS: Shape = objectOf({
   temaGunduz: ['dayTheme', valuesOf(VALUES.theme)],
   temaGece: ['nightTheme', valuesOf(VALUES.theme)],
   vurgu: ['accent'],
+  ownThemes: ['ownThemes'],
   arka: ['background', valuesOf(VALUES.background)],
   cam: ['glass'],
   anim: ['animations'],

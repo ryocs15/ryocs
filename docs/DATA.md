@@ -56,6 +56,7 @@ Missing keys mean the default.
 | `ad`, `foto`, `pin` | Your name, profile picture (data URL), PIN lock `{tuz, oz}` (salted SHA-256, not the PIN itself). |
 | `dil` | Language `"tr"` / `"en"` / `"pl"` / `"es"`; missing = follows Windows. |
 | `cam`, `anim`, `arka`, `vurgu`, `temaGunduz`, `temaGece` | Glass look, animations, background animation (`yok` none, missing = light, `kabarcik`, `serit`, `aurora`, `geometri`, `dalga`, `yildiz`, `bokeh`, `lav`, `kar`, `ates`), accent colour, day / night themes for the automatic switch. |
+| `ownThemes` | Your own themes `[{id, name, color, dark, tint, brightness}]`, at most 10: `id` is `own-` plus 1 to 12 of `a-z0-9` (used as the theme, day and night theme), `color` `#rrggbb`, `dark` true / false, `tint` and `brightness` whole numbers 0 to 100 (defaults 33 and 50). Checked on every load; a bad entry is dropped. |
 | `uygBoyut`, `notYazi` | App icon size and note font size (`kucuk` / `""` / `buyuk`). |
 | `yerlesim` | Card columns `{sol, orta, sag}` (lists of card names). |
 | `kartYuk` | Card height: `icerik` = fit the content; missing = fill the free space. |

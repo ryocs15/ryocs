@@ -7685,6 +7685,7 @@ const savedSun = () => {
     temaGunduz: ["dayTheme", valuesOf(VALUES.theme)],
     temaGece: ["nightTheme", valuesOf(VALUES.theme)],
     vurgu: ["accent"],
+    ownThemes: ["ownThemes"],
     arka: ["background", valuesOf(VALUES.background)],
     cam: ["glass"],
     anim: ["animations"],
@@ -11987,6 +11988,8 @@ const savedSun = () => {
   };
   var isCount = (v) => typeof v === "number" && isFinite(v) && v >= 0;
   var isColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+  var OWN_MAX = 10;
+  var isOwnId = (v) => typeof v === "string" && /^own-[a-z0-9]{1,12}$/.test(v);
   var NUMBER_SETTINGS = ["dailyGoal", "workMinutes", "breakMinutes", "longBreak", "longBreakEvery", "mailCount"];
   var DATA_VERSION = 1;
   function normal(v) {
@@ -11995,6 +11998,16 @@ const savedSun = () => {
     const settings = { ...objectOrEmpty(o.settings) };
     for (const k of NUMBER_SETTINGS) if (k in settings && !isCount(settings[k])) delete settings[k];
     if ("accent" in settings && !isColor(settings.accent)) delete settings.accent;
+    if ("ownThemes" in settings) {
+      const seen = /* @__PURE__ */ new Set(), pct2 = (x, d) => Number.isInteger(x) && x >= 0 && x <= 100 ? x : d;
+      settings.ownThemes = listOrEmpty(settings.ownThemes).filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id)).slice(0, OWN_MAX).map((x) => ({
+        ...x,
+        name: typeof x.name === "string" ? x.name.slice(0, 40) : L("My theme"),
+        dark: x.dark === true,
+        tint: pct2(x.tint, 33),
+        brightness: pct2(x.brightness, 50)
+      }));
+    }
     const styles = objectOrEmpty(settings.eventStyles);
     if ("eventStyles" in settings)
       settings.eventStyles = Object.fromEntries(

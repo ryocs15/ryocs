@@ -89,6 +89,15 @@ export interface CurrencyAlarm {
   unit?: string;
 }
 
+export interface OwnTheme {
+  id: string;
+  name: string;
+  color: string;
+  dark: boolean;
+  tint: number;
+  brightness: number;
+}
+
 export interface Settings {
   name?: string;
   photo?: string;
@@ -101,6 +110,7 @@ export interface Settings {
   secondHand?: boolean;
   dayTheme?: string;
   nightTheme?: string;
+  ownThemes?: OwnTheme[];
   accent?: string;
   background?: string;
   glass?: boolean;
