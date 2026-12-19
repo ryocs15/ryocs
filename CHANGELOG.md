@@ -6,6 +6,7 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 **New**
 - Your own themes: pick a colour, light or dark and two sliders, and the text stays readable. Save up to 10, and use them as the day or night theme too.
+- Your own picture as the background: choose My picture under Settings → Appearance → Background. It works in every theme; the cards turn see-through and the text stays readable. The picture is kept on this PC only.
 
 **Fixes**
 - Button texts were unreadable with the glass look and a dark accent color, for example in the High contrast theme.
