@@ -4809,6 +4809,11 @@ kbd {
   background: var(--glass);
   backdrop-filter: blur(22px) saturate(1.6);
 }
+/* Light and Aurora are soft already: blurring them again behind every card doubled the cost and changed the colour by 4/255 at most */
+:root[data-skin='glass']:not([data-theme='dark']):is([data-background='light'], [data-background='aurora'])
+  :is(.frame, .card, nav) {
+  backdrop-filter: none;
+}
 :where(:root[data-skin='glass']:not([data-theme='dark'])) button {
   background: transparent;
 } /* :where: specificity 0, rules like .dot .swatch win */
