@@ -1,4 +1,5 @@
 // The background picture: read, scaled, measured and kept in the web view's database on this PC
+import { K } from './core';
 import { isColor } from './state';
 import { setters } from './test';
 
@@ -87,6 +88,24 @@ export const asPicture = (v: unknown): Picture | null => {
     ? { blob: p.blob, dark: p.dark, light: p.light }
     : null;
 };
+
+// the one shown behind the cards; null: none kept on this PC, or not loaded yet
+export let picture: Picture | null = null;
+let address = '';
+export function setPicture(p: Picture | null) {
+  const old = address;
+  picture = p;
+  address = p ? URL.createObjectURL(p.blob) : '';
+  if (p) K.style.setProperty('--picture', `url("${address}")`);
+  else K.style.removeProperty('--picture');
+  if (old) URL.revokeObjectURL(old);
+}
+// a damaged entry or a broken database counts as no picture
+export const loadPicture = () =>
+  pictureStore.get().then(
+    (v) => setPicture(asPicture(v)),
+    () => setPicture(null),
+  );
 
 // Test build only (the shipped build drops this label): R.set rebinds what tests replace
 TEST: Object.assign(setters, {

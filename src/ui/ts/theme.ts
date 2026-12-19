@@ -1,6 +1,8 @@
 import { sendTitleColor } from './titlebar';
 import { K, dayStr } from './core';
 import { drawDial } from './clock';
+import { picture } from './picture';
+import { pictureSurface } from './colors';
 import { weatherData } from './weather';
 import { setting, S, isOwnId } from './state';
 import { pickBackground } from './background';
@@ -47,9 +49,19 @@ export function applySettings() {
   K.dataset.theme = dark ? 'dark' : '';
   K.dataset.palette = T;
   K.dataset.anim = (setting('animations') ?? !matchMedia('(prefers-reduced-motion: reduce)').matches) ? '' : 'off';
-  K.dataset.skin = setting('glass') ? 'glass' : '';
   K.dataset.appSize = setting('appSize') || '';
-  K.dataset.background = setting('background') === 'random' ? pickBackground() : setting('background') || 'light';
+  const background = setting('background') === 'random' ? pickBackground() : setting('background') || 'light',
+    shown = background === 'picture' ? picture : null;
+  K.dataset.background = background === 'picture' && !shown ? 'light' : background;
+  K.dataset.skin = setting('glass') && !shown ? 'glass' : ''; // over a picture the cards have a surface of their own
+  if (shown) {
+    const { solid, muted } = pictureSurface(THEMES[T].r, shown.dark, shown.light);
+    K.style.setProperty('--solid', solid + '%');
+    K.style.setProperty('--pictureMuted', muted);
+  } else {
+    K.style.removeProperty('--solid');
+    K.style.removeProperty('--pictureMuted');
+  }
   if (setting('accent')) K.style.setProperty('--accent', setting('accent')!);
   else K.style.removeProperty('--accent');
   accentTextColor();
@@ -59,7 +71,7 @@ export function applySettings() {
       localStorage[STORAGE.theme] = dark ? 'dark' : 'light';
       localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
       localStorage[STORAGE.animations] = K.dataset.anim;
-      localStorage[STORAGE.skin] = setting('glass') ? 'cam' : ''; // the saved word
+      localStorage[STORAGE.skin] = K.dataset.skin ? 'cam' : ''; // the saved word
       if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
       else localStorage.removeItem(STORAGE.ownTheme);
     } catch {}

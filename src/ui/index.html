@@ -6,7 +6,7 @@
      through data would otherwise hold the key to the local API. Images may come from feeds and Spotify.
      Styles stay inline-able (the cards use style=""): injected CSS could still read a value by loading an image, which is why
      the page escapes every stored text it shows. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-__NONCE__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-__NONCE__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RYOCS</title>
 <script nonce="__NONCE__">
 <!--BOOT-->

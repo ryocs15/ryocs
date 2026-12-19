@@ -83,6 +83,7 @@ export const VALUES = {
     kar: 'snow',
     ates: 'fireflies',
     rastgele: 'random',
+    picture: 'picture',
   },
   clockStyle: {
     sade: 'plain',

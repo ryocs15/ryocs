@@ -7,7 +7,7 @@
      through data would otherwise hold the key to the local API. Images may come from feeds and Spotify.
      Styles stay inline-able (the cards use style=""): injected CSS could still read a value by loading an image, which is why
      the page escapes every stored text it shows. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-__NONCE__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-__NONCE__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RYOCS</title>
 <script nonce="__NONCE__">
 const STORAGE = {
@@ -4932,6 +4932,108 @@ kbd {
 :root[data-skin='glass']:not([data-theme='dark']) .seg::before {
   background: var(--glass);
 }
+/* A picture of the user's own behind the cards: every surface is the theme's background colour, as see-through as the text allows
+   (--solid, from pictureSurface). Inside, only transparent or more of that colour: another colour could lower the contrast that was computed */
+@media (forced-colors: none) {
+  :root[data-background='picture'] #backdrop {
+    background: var(--picture) center / cover;
+  }
+  :root[data-background='picture'] .frame {
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  :root[data-background='picture'] :is(.frame, #titlebar) {
+    --layer: color-mix(in srgb, var(--bg) 45%, transparent);
+    --mu: var(--pictureMuted);
+    --ln: color-mix(in srgb, var(--tx) 18%, transparent);
+    --hi: rgba(255, 255, 255, 0.9);
+    --lo: rgba(60, 72, 96, 0.16);
+    --up:
+      0 18px 40px -12px rgba(50, 62, 90, 0.24), 0 0 0 1px rgba(140, 152, 176, 0.22),
+      inset 0 1.5px 0 rgba(255, 255, 255, 1);
+    --up-s:
+      0 8px 20px -8px rgba(50, 62, 90, 0.26), 0 0 0 1px rgba(140, 152, 176, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    --in: inset 0 2px 6px rgba(50, 62, 90, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  }
+  :root[data-background='picture'][data-theme='dark'] :is(.frame, #titlebar) {
+    --hi: rgba(255, 255, 255, 0.08);
+    --lo: rgba(0, 0, 0, 0.35);
+    --up: 0 18px 40px -12px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --up-s: 0 8px 20px -8px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --in: inset 0 2px 6px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  :root[data-background='picture'] :is(.card, .frame > nav),
+  :root[data-background='picture'] #titlebar {
+    background: color-mix(in srgb, var(--bg) var(--solid), transparent);
+    backdrop-filter: blur(18px);
+  }
+  :root[data-background='picture'] #titlebar {
+    border-radius: 17px;
+    padding: 0 2px 0 12px;
+    box-shadow: var(--up-s);
+  }
+  :root[data-background='picture'] .card.dragged {
+    background: var(--bg);
+    backdrop-filter: none;
+    opacity: 1;
+  }
+  :where(:root[data-background='picture'] :is(.frame, #titlebar)) button {
+    background: transparent;
+  } /* :where: as with the glass look above */
+  :root[data-background='picture']
+    .frame
+    :is(.btn:not(.primary), .rb, .in, .ring, .dial, .appBtn, .seg [aria-pressed='true'], .grid .sel, .grid .today),
+  :root[data-background='picture'] .frame .seg::before,
+  :root[data-background='picture']
+    .frame
+    :is(.feedItem, .clipRow, .rateRow[data-c], .row[data-e], #events .row, .hourly.daily > div, .wx7 > div):hover {
+    background-color: var(--layer);
+  }
+  :root[data-background='picture'] .cardSpot {
+    background: var(--layer);
+  }
+  /* small empty boxes and dots: a soft shadow alone would not show on every picture */
+  :root[data-background='picture'] .frame :is(.done .dot, .subRow:not(.finished) .subDot, .habitDay:not(.on)) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--mu);
+  }
+  /* only the text and the grey text are computed to be readable: coloured texts take the text's colour, the colour moves into a line */
+  :root[data-background='picture']
+    .frame
+    :is(.rain, .subCount.whole, .late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b, .grid .sel) {
+    color: var(--tx);
+  }
+  :root[data-background='picture'] .frame :is(.late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b) {
+    text-decoration: underline 2px var(--red);
+    text-underline-offset: 3px;
+  }
+  /* faded text would fall below the computed contrast: the grey text says the same */
+  :root[data-background='picture'] .frame :is(.feedItem.read b, .feedSource, .subtask.done) {
+    opacity: 1;
+    color: var(--mu);
+  }
+  :root[data-background='picture'] .grid .sel {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  /* search results keep their solid look, without the light theme's white glow on the picture */
+  :root[data-background='picture'] .searchResults {
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+  }
+  /* the event's tint lies on the theme's colour, as without a picture */
+  :root[data-background='picture'] .grid .band::before {
+    background: linear-gradient(color-mix(in srgb, var(--bc) 18%, transparent) 0 0) var(--bg);
+  }
+  :root[data-background='picture'] .frame option {
+    background: var(--bg);
+  } /* the open list of a select is a menu: solid */
+  :root[data-background='picture'] .frame ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--tx) 30%, transparent);
+    border-color: transparent;
+    background-clip: padding-box;
+  }
+}
 /* Theme switch: a circular reveal between two snapshots (on the GPU). Meanwhile the elements' own colour/shadow transitions are off:
    the new look is captured in its final state at once, hundreds of elements do not animate one by one and stutter */
 ::view-transition-old(root),
@@ -6558,11 +6660,11 @@ const savedSun = () => {
     today: L("Today"),
     late: L("Overdue")
   };
-  function showDue(open) {
-    $("#taskDue").hidden = !open;
-    $("#taskDueBtn").setAttribute("aria-expanded", open);
-    if (!open) $("#taskDue").value = "";
-    $("#taskDueBtn").classList.toggle("full", open && !!$("#taskDue").value);
+  function showDue(open2) {
+    $("#taskDue").hidden = !open2;
+    $("#taskDueBtn").setAttribute("aria-expanded", open2);
+    if (!open2) $("#taskDue").value = "";
+    $("#taskDueBtn").classList.toggle("full", open2 && !!$("#taskDue").value);
   }
   function revealTask(t, i) {
     if (taskTab !== t) $(`#taskTabs [data-v=${t}]`).click();
@@ -6719,9 +6821,9 @@ const savedSun = () => {
       ]);
     };
     $("#taskDueBtn").onclick = () => {
-      const open = $("#taskDue").hidden;
-      showDue(open);
-      if (open) $("#taskDue").focus();
+      const open2 = $("#taskDue").hidden;
+      showDue(open2);
+      if (open2) $("#taskDue").focus();
     };
     $("#taskDue").oninput = () => $("#taskDueBtn").classList.toggle("full", !!$("#taskDue").value);
     $("#tform").onsubmit = (e) => {
@@ -7630,6 +7732,107 @@ const savedSun = () => {
     );
   }
 
+  // src/ui/ts/picture.ts
+  var open = () => new Promise((ok, no) => {
+    const q = indexedDB.open("ryocs", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("picture");
+    q.onsuccess = () => ok(q.result);
+    q.onerror = () => no(q.error);
+  });
+  var run = (mode, f) => open().then(
+    (db) => new Promise((ok, no) => {
+      const t = db.transaction("picture", mode), q = f(t.objectStore("picture"));
+      t.oncomplete = () => ok(q.result);
+      t.onabort = t.onerror = () => no(t.error || q.error);
+    }).finally(() => db.close())
+  );
+  var pictureStore = {
+    get: () => run("readonly", (s) => s.get("background")),
+    put: (p) => run("readwrite", (s) => s.put(p, "background")).then(() => {
+    }),
+    remove: () => run("readwrite", (s) => s.delete("background")).then(() => {
+    })
+  };
+  var asPicture = (v) => {
+    const p = v;
+    return p && p.blob instanceof Blob && isColor(p.dark) && isColor(p.light) ? { blob: p.blob, dark: p.dark, light: p.light } : null;
+  };
+  var picture = null;
+  var address = "";
+  function setPicture(p) {
+    const old = address;
+    picture = p;
+    address = p ? URL.createObjectURL(p.blob) : "";
+    if (p) K.style.setProperty("--picture", `url("${address}")`);
+    else K.style.removeProperty("--picture");
+    if (old) URL.revokeObjectURL(old);
+  }
+  var loadPicture = () => pictureStore.get().then(
+    (v) => setPicture(asPicture(v)),
+    () => setPicture(null)
+  );
+
+  // src/ui/ts/colors.ts
+  var rgbOf = (h) => {
+    const s = h.length === 4 ? h.replace(/[^#]/g, "$&$&") : h;
+    return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  };
+  var hexOf = (v) => "#" + v.map(
+    (x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")
+  ).join("");
+  var lin = (x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  var gam = (x) => 255 * (x <= 31308e-7 ? 12.92 * x : 1.055 * Math.max(x, 0) ** (1 / 2.4) - 0.055);
+  var luminance = (h) => {
+    const [r, g, b] = rgbOf(h).map(lin);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  function contrastOf(a, b) {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+  var mixHex = (a, b, share) => {
+    const q = rgbOf(b);
+    return hexOf(rgbOf(a).map((x, i) => x + (q[i] - x) * share));
+  };
+  function lchOf(h) {
+    const [r, g, b] = rgbOf(h).map(lin), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, c = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    return { L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, C: Math.hypot(a, c), h: Math.atan2(c, a) };
+  }
+  function toHex(L2, C, h) {
+    for (; ; ) {
+      const a = C * Math.cos(h), b = C * Math.sin(h), l = (L2 + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L2 - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L2 - 0.0894841775 * a - 1.291485548 * b) ** 3, v = [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+      ];
+      if (C <= 0 || v.every((x) => x >= -5e-4 && x <= 1.0005)) return hexOf(v.map(gam));
+      C = Math.max(0, C - 2e-3);
+    }
+  }
+  function ownColors(o) {
+    const p = lchOf(o.color), t = o.tint / 100, b = o.brightness / 100, k = Math.min(1, p.C / 0.08), d = o.dark, L2 = d ? 0.235 + 0.115 * b : 0.865 + 0.085 * b, c = (d ? 0.054 : 0.036) * t * k, h = p.h, bg = toHex(L2, c, h), away = (l, C, min) => {
+      let x = toHex(l, C, h);
+      while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex(l += d ? 0.01 : -0.01, C, h);
+      return x;
+    };
+    return [
+      bg,
+      toHex(Math.min(1, L2 + (d ? 0.05 : 0.065)), (d ? 1.1 : 0.35) * c, h),
+      toHex(L2 - (d ? 0.05 : 0.09), (d ? 0.85 : 1.5) * c, h),
+      away(d ? 0.89 : 0.39, 0.02 * k, 7.1),
+      away(d ? 0.71 : 0.5, 0.02 * k, 4.6),
+      toHex(L2 + (d ? 0.07 : -0.04), 1.15 * c, h),
+      away(Math.max(d ? 0.65 : 0.45, Math.min(d ? 0.85 : 0.68, p.L)), p.C, d ? 3 : 1.8)
+    ];
+  }
+  function pictureSurface(r, dark, light) {
+    const muted = mixHex(r[4], r[3], 0.5);
+    let solid = 60;
+    while (solid < 100 && [dark, light].some((p) => [r[3], muted].some((t) => contrastOf(mixHex(p, r[0], solid / 100), t) < 4.5)))
+      solid++;
+    return { solid, muted };
+  }
+
   // src/ui/ts/stored.ts
   var names = (pairs) => {
     const load = new Map(pairs), save2 = new Map(pairs.map(([s, en]) => [en, s]));
@@ -7691,7 +7894,8 @@ const savedSun = () => {
       lav: "lava",
       kar: "snow",
       ates: "fireflies",
-      rastgele: "random"
+      rastgele: "random",
+      picture: "picture"
     },
     clockStyle: {
       sade: "plain",
@@ -7952,56 +8156,6 @@ const savedSun = () => {
       b.onchargingchange = () => batteryChanged(b.charging);
     }).catch(() => {
     });
-  }
-
-  // src/ui/ts/colors.ts
-  var rgbOf = (h) => {
-    const s = h.length === 4 ? h.replace(/[^#]/g, "$&$&") : h;
-    return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
-  };
-  var hexOf = (v) => "#" + v.map(
-    (x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")
-  ).join("");
-  var lin = (x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-  var gam = (x) => 255 * (x <= 31308e-7 ? 12.92 * x : 1.055 * Math.max(x, 0) ** (1 / 2.4) - 0.055);
-  var luminance = (h) => {
-    const [r, g, b] = rgbOf(h).map(lin);
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  function contrastOf(a, b) {
-    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-    return (x + 0.05) / (y + 0.05);
-  }
-  function lchOf(h) {
-    const [r, g, b] = rgbOf(h).map(lin), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, c = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-    return { L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, C: Math.hypot(a, c), h: Math.atan2(c, a) };
-  }
-  function toHex(L2, C, h) {
-    for (; ; ) {
-      const a = C * Math.cos(h), b = C * Math.sin(h), l = (L2 + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L2 - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L2 - 0.0894841775 * a - 1.291485548 * b) ** 3, v = [
-        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
-      ];
-      if (C <= 0 || v.every((x) => x >= -5e-4 && x <= 1.0005)) return hexOf(v.map(gam));
-      C = Math.max(0, C - 2e-3);
-    }
-  }
-  function ownColors(o) {
-    const p = lchOf(o.color), t = o.tint / 100, b = o.brightness / 100, k = Math.min(1, p.C / 0.08), d = o.dark, L2 = d ? 0.235 + 0.115 * b : 0.865 + 0.085 * b, c = (d ? 0.054 : 0.036) * t * k, h = p.h, bg = toHex(L2, c, h), away = (l, C, min) => {
-      let x = toHex(l, C, h);
-      while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex(l += d ? 0.01 : -0.01, C, h);
-      return x;
-    };
-    return [
-      bg,
-      toHex(Math.min(1, L2 + (d ? 0.05 : 0.065)), (d ? 1.1 : 0.35) * c, h),
-      toHex(L2 - (d ? 0.05 : 0.09), (d ? 0.85 : 1.5) * c, h),
-      away(d ? 0.89 : 0.39, 0.02 * k, 7.1),
-      away(d ? 0.71 : 0.5, 0.02 * k, 4.6),
-      toHex(L2 + (d ? 0.07 : -0.04), 1.15 * c, h),
-      away(Math.max(d ? 0.65 : 0.45, Math.min(d ? 0.85 : 0.68, p.L)), p.C, d ? 3 : 1.8)
-    ];
   }
 
   // src/ui/ts/eventstyles.ts
@@ -8856,8 +9010,8 @@ const savedSun = () => {
   } catch {
   }
   async function applyClipboard(clear) {
-    const open = !!S && cardOpen("pano");
-    const r = await api("/api/clipboard", { on: open && !clipPaused, ...!open || clear ? { clear: true } : {} });
+    const open2 = !!S && cardOpen("pano");
+    const r = await api("/api/clipboard", { on: open2 && !clipPaused, ...!open2 || clear ? { clear: true } : {} });
     $("#clipPause").textContent = clipPaused ? L("Resume") : L("Pause");
     $("#clipPause").title = clipPaused ? L("Collect copied text again") : L("Stop collecting copied text");
     drawClipboard(r);
@@ -10478,10 +10632,10 @@ const savedSun = () => {
   var convertDirection = 0;
   function drawConverter() {
     const el = $("#rateConvert"), B = homeCurrency(), codes = rateCodes().filter((c2) => rateOf(c2) > 0);
-    const open = setting("converterOpen") === true, b = $("#rateConvertBtn");
-    b.setAttribute("aria-pressed", open);
-    b.title = b.ariaLabel = open ? L("Close the converter") : L("Converter");
-    el.hidden = !open || !codes.length;
+    const open2 = setting("converterOpen") === true, b = $("#rateConvertBtn");
+    b.setAttribute("aria-pressed", open2);
+    b.title = b.ariaLabel = open2 ? L("Close the converter") : L("Converter");
+    el.hidden = !open2 || !codes.length;
     if (el.hidden) return;
     const signature = B + codes.join() + convertDirection;
     if (el.dataset.i !== signature) {
@@ -10785,6 +10939,7 @@ const savedSun = () => {
       drawLinks();
       drawApps();
       applySettings();
+      if (setting("background") === "picture") loadPicture().then(applySettings);
       remind();
       drawFocus();
       drawFocusStats();
@@ -11499,9 +11654,18 @@ const savedSun = () => {
     K.dataset.theme = dark ? "dark" : "";
     K.dataset.palette = T;
     K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
-    K.dataset.skin = setting("glass") ? "glass" : "";
     K.dataset.appSize = setting("appSize") || "";
-    K.dataset.background = setting("background") === "random" ? pickBackground() : setting("background") || "light";
+    const background = setting("background") === "random" ? pickBackground() : setting("background") || "light", shown = background === "picture" ? picture : null;
+    K.dataset.background = background === "picture" && !shown ? "light" : background;
+    K.dataset.skin = setting("glass") && !shown ? "glass" : "";
+    if (shown) {
+      const { solid, muted } = pictureSurface(THEMES[T].r, shown.dark, shown.light);
+      K.style.setProperty("--solid", solid + "%");
+      K.style.setProperty("--pictureMuted", muted);
+    } else {
+      K.style.removeProperty("--solid");
+      K.style.removeProperty("--pictureMuted");
+    }
     if (setting("accent")) K.style.setProperty("--accent", setting("accent"));
     else K.style.removeProperty("--accent");
     accentTextColor();
@@ -11511,7 +11675,7 @@ const savedSun = () => {
         localStorage[STORAGE.theme] = dark ? "dark" : "light";
         localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
         localStorage[STORAGE.animations] = K.dataset.anim;
-        localStorage[STORAGE.skin] = setting("glass") ? "cam" : "";
+        localStorage[STORAGE.skin] = K.dataset.skin ? "cam" : "";
         if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
         else localStorage.removeItem(STORAGE.ownTheme);
       } catch {

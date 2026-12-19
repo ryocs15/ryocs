@@ -55,7 +55,7 @@ Missing keys mean the default.
 |---|---|
 | `ad`, `foto`, `pin` | Your name, profile picture (data URL), PIN lock `{tuz, oz}` (salted SHA-256, not the PIN itself). |
 | `dil` | Language `"tr"` / `"en"` / `"pl"` / `"es"`; missing = follows Windows. |
-| `cam`, `anim`, `arka`, `vurgu`, `temaGunduz`, `temaGece` | Glass look, animations, background animation (`yok` none, missing = light, `kabarcik`, `serit`, `aurora`, `geometri`, `dalga`, `yildiz`, `bokeh`, `lav`, `kar`, `ates`), accent colour, day / night themes for the automatic switch. |
+| `cam`, `anim`, `arka`, `vurgu`, `temaGunduz`, `temaGece` | Glass look, animations, background animation (`yok` none, missing = light, `kabarcik`, `serit`, `aurora`, `geometri`, `dalga`, `yildiz`, `bokeh`, `lav`, `kar`, `ates`, `rastgele` random, `picture` your own picture), accent colour, day / night themes for the automatic switch. |
 | `ownThemes` | Your own themes `[{id, name, color, dark, tint, brightness}]`, at most 10: `id` is `own-` plus 1 to 12 of `a-z0-9` (used as the theme, day and night theme), `color` `#rrggbb`, `dark` true / false, `tint` and `brightness` whole numbers 0 to 100 (defaults 33 and 50). Checked on every load; a bad entry is dropped. |
 | `uygBoyut`, `notYazi` | App icon size and note font size (`kucuk` / `""` / `buyuk`). |
 | `yerlesim` | Card columns `{sol, orta, sag}` (lists of card names). |
@@ -114,13 +114,15 @@ Files keep the names above, so every version can read them. The page uses Englis
 | `kurTur` | `al` = `buying` · `ef` = `banknote` |
 | `altinBirim`, `u` of a currency alert | `ons` = `ounce` |
 | `kisayol` | `yok` = `off` |
-| `arka` | `yok` = `none` · `isik` = `light` · `kabarcik` = `bubbles` · `serit` = `ribbon` · `geometri` = `geometry` · `dalga` = `waves` · `yildiz` = `stars` · `lav` = `lava` · `kar` = `snow` · `ates` = `fireflies` · `rastgele` = `random` |
+| `arka` | `yok` = `none` · `isik` = `light` · `kabarcik` = `bubbles` · `serit` = `ribbon` · `geometri` = `geometry` · `dalga` = `waves` · `yildiz` = `stars` · `lav` = `lava` · `kar` = `snow` · `ates` = `fireflies` · `rastgele` = `random` · `picture` = `picture` |
 | `saatModel` | `sade` = `plain` · `cizgi` = `ticks` · `nokta` = `dots` · `rakam` = `numbers` · `klasik` = `classic` · `dort` = `fourNumbers` · `romen` = `roman` · `romenDort` = `romanFour` · `dijital` = `digital` · `krom` = `chrome` · `gece` = `night` · `ahsap` = `wood` · `cicek` = `flower` · `istasyon` = `station` · `cam` = `glass` · `gumus` = `silver` |
 | `tema`, `temaGunduz`, `temaGece` | `kum` = `sand` · `buz` = `ice` · `adacayi` = `sage` · `lavanta` = `lavender` · `gul` = `rose` · `nane` = `mint` · `seftali` = `peach` · `kontrast` = `contrast` · `gece` = `midnight` · `orman` = `forest` · `kahve` = `coffee` · `grafit` = `graphite` · `okyanus` = `ocean` · `erik` = `plum` · `gunes` = `sun` |
 
 The same in both on purpose: card names (`saat`, `takvim`, …) and the names of a card's parts (`kartGizle`), because they are also keys and marks in the page; news categories (`sondakika`, `gundem`, …), which the server sends on; event kinds (`onemli`, `diger`, …), which are also in Google Calendar; keys that are data (days, addresses, programs, currencies, event ids).
 
 Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme, the last random background, the open settings tab (`genel`, `kartlar`, …), the focus round and the cached rates are written there in the stored words. `ownTheme` holds the 7 colours of the own theme in use (`{id, k, r}`, `r` as `#rrggbb`), so the first paint is right; it is checked when read and removed when another theme is in use.
+
+The background picture is not in `data.json`, its backups or the OneDrive copy; only the choice (`arka`: `picture`) is. The picture stays on this PC in the web view's own database (IndexedDB `ryocs`, store `picture`, key `background`) as `{blob, dark, light}`: a JPEG of at most 2560 px, not encrypted, and the colours of its darkest and lightest area. Without it the Light pattern shows.
 
 ## config.json
 
