@@ -1,10 +1,10 @@
 import { sendTitleColor } from './titlebar';
-import { K, dayStr } from './core';
+import { K, dayStr, toast } from './core';
 import { drawDial } from './clock';
 import { picture } from './picture';
 import { pictureSurface } from './colors';
 import { weatherData } from './weather';
-import { setting, S, isOwnId } from './state';
+import { setting, S, isOwnId, save } from './state';
 import { pickBackground } from './background';
 import { applyCardSettings } from './cards';
 import { setters } from './test';
@@ -96,6 +96,14 @@ export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
     })
     .catch(() => {});
   t.finished.finally(() => K.classList.remove('themeSwitch'));
+}
+// The glass look on or off (Settings and the search command); says so when it cannot show now
+export function switchGlass(on: boolean, x?: number, y?: number) {
+  S.settings.glass = on;
+  themeTransition(x, y);
+  save();
+  if (on && K.dataset.background === 'picture') toast(L('The glass look shows without a picture'));
+  else if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
 }
 // wiring, run once by main.ts at startup
 export function initTheme() {

@@ -101,7 +101,10 @@ export function normal(v: any): State {
     ...o,
     todos: listOrEmpty(o.todos)
       .filter((t) => typeof t?.text === 'string')
-      .map((t) => {
+      .map((x) => {
+        const t = { ...x };
+        for (const k of ['due', 'snoozedFrom'])
+          if (k in t && (typeof t[k] !== 'string' || isNaN(Date.parse(t[k])))) delete t[k];
         if (t.subtasks === undefined) return t;
         const subs = listOrEmpty(t.subtasks)
           .filter((a) => typeof a?.text === 'string')

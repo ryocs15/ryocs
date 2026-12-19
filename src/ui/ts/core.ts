@@ -2,6 +2,7 @@ import { upcoming, setUpcoming } from './topbar';
 import { calendarCache } from './calendar';
 import { setting } from './state';
 import { focusSilent } from './focus';
+import { locked } from './profile';
 import { drawSpotify, spLastHtml } from './spotify';
 import { cacheFromStored, cacheToStored } from './stored';
 import { setters } from './test';
@@ -21,7 +22,8 @@ export async function api<P extends string>(
   // keepalive (finishes while the page closes) only for small bodies: Chromium rejects keepalive bodies over 64 KB
   const headers = { 'X-Ryocs': window.RYOCS_KEY || '' }; // key from the app window (Rust); without it the server answers 403
   try {
-    const s = b === undefined ? null : JSON.stringify(b);
+    // half an emoji (a text cut in its middle) becomes a replacement sign: the host refuses the whole body otherwise
+    const s = b === undefined ? null : JSON.stringify(b, (_, v) => (typeof v === 'string' ? v.toWellFormed() : v));
     return await (
       await fetch(p, s === null ? { headers } : { method: 'POST', headers, body: s, keepalive: s.length < 30000 })
     ).json();
@@ -224,7 +226,15 @@ export function placeToast() {
   if (shown) t.showPopover();
 }
 export let toastTimer: ReturnType<typeof setTimeout> | undefined;
+let heldToast: Parameters<typeof toast> | null = null;
+// after the PIN: the last message that came while RYOCS was locked
+export function showHeldToast() {
+  const m = heldToast;
+  heldToast = null;
+  if (m) toast(...m);
+}
 export function toast(text: string, action?: string, fn?: () => void) {
+  if (locked) return void (heldToast = [text, action, fn]); // it would be readable above the lock screen (an alarm's name)
   const t = $('#toast');
   clearTimeout(toastTimer);
   t.innerHTML = `<span>${esc(text)}</span>` + (action ? `<button>${action}</button>` : '');

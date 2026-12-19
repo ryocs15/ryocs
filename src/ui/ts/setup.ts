@@ -8,6 +8,7 @@ import { spotify } from './spotify';
 import { loadMail, pickMailColor } from './mail';
 import { applySettings } from './theme';
 import { drawPictureRow } from './picture';
+import type { Reply } from './types';
 
 // Account setup: a step-by-step dialog; credentials are written to config.json through the server, no need to open the file by hand
 export const SERVICES: Record<
@@ -251,7 +252,8 @@ export function waitConnect(p: string) {
 }
 // Operations that replace all data: the current state is saved first, then the page reloads
 export async function replaceData(path: string, body: unknown) {
-  await saveNow();
+  const saved = (await saveNow()) as Reply | undefined; // nothing to save when the data did not open
+  if (saved && saved.status !== 'ok') return; // saveNow has said why; the latest changes are only in memory
   clearTimeout(saveTimeout);
   const old = S;
   setS(null); // S empty: no autosave during the request or on close writes the old data over the new

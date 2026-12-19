@@ -1,4 +1,4 @@
-import type { Theme } from './types';
+import type { Reply, Theme } from './types';
 import { $, ICONS, K, SVG, api, esc, placeToast, toast } from './core';
 import { openDialog, askForm } from './dialog';
 import { drawProfile } from './profile';
@@ -19,7 +19,7 @@ import { pickPlace, saveCity } from './places';
 import { setting, S, save, saveNow, isColor, isOwnId } from './state';
 import { measureFrames, measureLayout } from './diagnostics';
 import { fold } from './search';
-import { applySettings, themeTransition, targetTheme } from './theme';
+import { applySettings, switchGlass, themeTransition, targetTheme } from './theme';
 import { editTheme, endEditing } from './ownthemes';
 import { drawCardList } from './cards';
 import { SERVICES, connectService, setupService } from './setup';
@@ -381,12 +381,8 @@ export function initSettings() {
     save();
   });
   wireSwitch('#setGlass', (on) => {
-    S.settings.glass = on;
     const k = $('#setGlass').getBoundingClientRect();
-    themeTransition(k.left + k.width / 2, k.top + k.height / 2);
-    save();
-    if (on && K.dataset.background === 'picture') toast(L('The glass look shows without a picture'));
-    else if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
+    switchGlass(on, k.left + k.width / 2, k.top + k.height / 2);
   });
   wireSwitch('#setEventNotify', (on) => {
     S.settings.eventNotices = on;
@@ -486,7 +482,7 @@ export function initSettings() {
       v ? (localStorage[STORAGE.language] = v) : localStorage.removeItem(STORAGE.language);
     } catch {}
     v ? (S.settings.language = v) : delete S.settings.language;
-    await saveNow();
+    if (((await saveNow()) as Reply).status !== 'ok') return; // a reload would lose the changes
     location.reload();
   }; // Rust tray and notifications read the saved language too
 }

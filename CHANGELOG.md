@@ -10,6 +10,11 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 **Fixes**
 - Button texts were unreadable with the glass look and a dark accent color, for example in the High contrast theme.
+- An emoji cut in half at the end of a long text (a task made from the clipboard, a note's name) no longer blocks every save.
+- Restoring, importing, loading OneDrive data or a saved layout and changing the language stop if the latest changes could not be saved first; before, those changes were lost.
+- A damaged task date no longer leaves the panel empty.
+- PIN lock: messages such as an alarm's name are no longer shown above the lock screen; the last one appears after the PIN.
+- The number of unread mails is readable in every theme.
 - Windows contrast themes: cards, buttons and fields have edges again, the selected tab is marked, and open tasks no longer look crossed out.
 
 **Speed**

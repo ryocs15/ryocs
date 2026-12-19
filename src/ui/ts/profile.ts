@@ -1,4 +1,4 @@
-import { $, api, esc, toast } from './core';
+import { $, api, esc, showHeldToast, toast } from './core';
 import { askForm } from './dialog';
 import { weatherData } from './weather';
 import { checkPlace } from './places';
@@ -133,6 +133,7 @@ export function initProfile() {
       wrongPins = 0;
       locked = false;
       $('#lock').close();
+      showHeldToast();
       checkPlace();
       if (setting('name') === undefined) askName();
       else {

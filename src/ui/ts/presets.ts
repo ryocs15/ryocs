@@ -1,7 +1,7 @@
 import { $, esc, toast } from './core';
 import { askForm } from './dialog';
 import { setting, S, save, saveNow } from './state';
-import type { LayoutBackup, Settings } from './types';
+import type { LayoutBackup, Reply, Settings } from './types';
 // Layout backups (Settings → Appearance): S.settings.layoutBackups=[{name,t,v}], at most 10 of the user's own.
 // Before applying, the current state is kept as "Previous layout", which does not count: it never pushes one of the user's out.
 const AUTOMATIC = L('Previous layout (automatic)');
@@ -58,7 +58,7 @@ export function initPresets() {
     for (const k of LAYOUT_KEYS)
       y.v[k] === undefined ? delete S.settings[k] : (S.settings[k] = JSON.parse(JSON.stringify(y.v[k])));
     S.settings.layoutBackups = [before, ...l.filter((x) => x.name !== AUTOMATIC)];
-    await saveNow();
+    if (((await saveNow()) as Reply).status !== 'ok') return; // a reload would lose the changes
     location.reload(); // cards, sizes and open/closed state are rebuilt from scratch
   };
   $('#setLayoutDelete').onclick = () => {

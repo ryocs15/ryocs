@@ -1697,7 +1697,7 @@ main [data-card][hidden] {
   padding: 1px 8px;
   border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accentText, #fff);
   font-size: 11px;
   font-weight: 600;
 }
@@ -10080,7 +10080,8 @@ const savedSun = () => {
     }, 1500);
   }
   async function replaceData(path, body) {
-    await saveNow();
+    const saved = await saveNow();
+    if (saved && saved.status !== "ok") return;
     clearTimeout(saveTimeout);
     const old = S;
     setS(null);
@@ -10546,7 +10547,7 @@ const savedSun = () => {
       for (const k of LAYOUT_KEYS)
         y.v[k] === void 0 ? delete S.settings[k] : S.settings[k] = JSON.parse(JSON.stringify(y.v[k]));
       S.settings.layoutBackups = [before, ...l.filter((x) => x.name !== AUTOMATIC)];
-      await saveNow();
+      if ((await saveNow()).status !== "ok") return;
       location.reload();
     };
     $("#setLayoutDelete").onclick = () => {
@@ -11526,12 +11527,8 @@ const savedSun = () => {
       save();
     });
     wireSwitch("#setGlass", (on) => {
-      S.settings.glass = on;
       const k = $("#setGlass").getBoundingClientRect();
-      themeTransition(k.left + k.width / 2, k.top + k.height / 2);
-      save();
-      if (on && K.dataset.background === "picture") toast(L("The glass look shows without a picture"));
-      else if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
+      switchGlass(on, k.left + k.width / 2, k.top + k.height / 2);
     });
     wireSwitch("#setEventNotify", (on) => {
       S.settings.eventNotices = on;
@@ -11629,7 +11626,7 @@ const savedSun = () => {
       } catch {
       }
       v ? S.settings.language = v : delete S.settings.language;
-      await saveNow();
+      if ((await saveNow()).status !== "ok") return;
       location.reload();
     };
   }
@@ -11844,6 +11841,13 @@ const savedSun = () => {
     }).catch(() => {
     });
     t.finished.finally(() => K.classList.remove("themeSwitch"));
+  }
+  function switchGlass(on, x, y) {
+    S.settings.glass = on;
+    themeTransition(x, y);
+    save();
+    if (on && K.dataset.background === "picture") toast(L("The glass look shows without a picture"));
+    else if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
   }
   function initTheme() {
     matchMedia("(prefers-color-scheme: dark)").onchange = () => S && themeTransition();
@@ -12328,11 +12332,7 @@ const savedSun = () => {
       [
         setting("glass") ? L("Turn off glass look") : L("Turn on glass look"),
         L("glass theme skin"),
-        () => {
-          S.settings.glass = !setting("glass");
-          themeTransition();
-          save();
-        }
+        () => switchGlass(!setting("glass"))
       ],
       [focusRound.bitis ? L("Pause focus") : L("Start focus"), L("pomodoro focus timer"), () => $("#focusStart").click()],
       [L("Weekly summary"), L("summary week report stats"), () => showWeek()],
@@ -12631,7 +12631,10 @@ const savedSun = () => {
     }));
     const n = {
       ...o,
-      todos: listOrEmpty(o.todos).filter((t) => typeof t?.text === "string").map((t) => {
+      todos: listOrEmpty(o.todos).filter((t) => typeof t?.text === "string").map((x) => {
+        const t = { ...x };
+        for (const k of ["due", "snoozedFrom"])
+          if (k in t && (typeof t[k] !== "string" || isNaN(Date.parse(t[k])))) delete t[k];
         if (t.subtasks === void 0) return t;
         const subs = listOrEmpty(t.subtasks).filter((a) => typeof a?.text === "string").map((a) => ({ text: a.text, done: !!a.done }));
         const { subtasks: _, ...r } = t;
@@ -13859,6 +13862,7 @@ const savedSun = () => {
         wrongPins = 0;
         locked = false;
         $("#lock").close();
+        showHeldToast();
         checkPlace();
         if (setting("name") === void 0) askName();
         else {
@@ -14399,7 +14403,7 @@ const savedSun = () => {
   async function api(p, b) {
     const headers = { "X-Ryocs": window.RYOCS_KEY || "" };
     try {
-      const s = b === void 0 ? null : JSON.stringify(b);
+      const s = b === void 0 ? null : JSON.stringify(b, (_, v) => typeof v === "string" ? v.toWellFormed() : v);
       return await (await fetch(p, s === null ? { headers } : { method: "POST", headers, body: s, keepalive: s.length < 3e4 })).json();
     } catch (e) {
       return { status: L("Could not reach the server") };
@@ -14555,7 +14559,14 @@ const savedSun = () => {
     if (shown) t.showPopover();
   }
   var toastTimer;
+  var heldToast = null;
+  function showHeldToast() {
+    const m = heldToast;
+    heldToast = null;
+    if (m) toast(...m);
+  }
   function toast(text, action, fn) {
+    if (locked) return void (heldToast = [text, action, fn]);
     const t = $("#toast");
     clearTimeout(toastTimer);
     t.innerHTML = `<span>${esc(text)}</span>` + (action ? `<button>${action}</button>` : "");

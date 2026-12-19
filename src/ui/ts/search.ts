@@ -20,7 +20,7 @@ import { showWeek } from './summary';
 import { measureFrames, measureLayout } from './diagnostics';
 import { letterColor, openApp, addApps } from './apps';
 import { openLink } from './links';
-import { themeTransition } from './theme';
+import { switchGlass, themeTransition } from './theme';
 import { openSettings } from './settings';
 import { focusRound } from './focus';
 import { drawEventForm, addSpecialDay } from './eventdialog';
@@ -144,11 +144,7 @@ export function commands(): [string, string, () => unknown][] {
     [
       setting('glass') ? L('Turn off glass look') : L('Turn on glass look'),
       L('glass theme skin'),
-      () => {
-        S.settings.glass = !setting('glass');
-        themeTransition();
-        save();
-      },
+      () => switchGlass(!setting('glass')),
     ],
     [focusRound.bitis ? L('Pause focus') : L('Start focus'), L('pomodoro focus timer'), () => $('#focusStart').click()],
     [L('Weekly summary'), L('summary week report stats'), () => showWeek()],
