@@ -59,7 +59,8 @@
   animation-direction: alternate-reverse;
 }
 /* hidden in the tray or behind another window: endless animations pause (WebView2 keeps drawing a hidden window; glass cards re-blur a moving pattern every frame) */
-.asleep :is(#backdrop i, .wave i) {
+.asleep :is(#backdrop i, .wave i),
+.onBattery #backdrop i {
   animation-play-state: paused !important;
 }
 /* Light: two layers of blobs drift at different speeds */

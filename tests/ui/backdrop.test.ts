@@ -33,27 +33,30 @@ truthy(
   'another pattern, two animations each: all limited',
   easings().length === 12 && easings().every((e) => e.startsWith('steps(')),
 );
-// headless virtual time never runs requestAnimationFrame: a timer stands in for a screen of the given rate
-let gap = 8; // timers are coarse: about 125 Hz
-window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), gap) as unknown as number;
+// headless virtual time never runs requestAnimationFrame: a timer stands in, handing out timestamps of its own clock
+// that advance by a fixed gap (a screen of that rate), so a slow machine cannot change what is measured
+const realRaf = window.requestAnimationFrame;
+let gap = 7; // a fast screen
+let clock = 0;
+window.requestAnimationFrame = (cb) => setTimeout(() => cb((clock += gap)), 0) as unknown as number;
 const hz = await R.frameRate();
 truthy('the screen rate is measured: fast, got ' + hz, hz > 90);
-gap = 1000 / 60;
+gap = 16.7;
 truthy('the screen rate is measured: 60 Hz', Math.abs((await R.frameRate()) - 60) < 6);
 // the wiring: from the opposite state, focus and a new pattern end in the easing the measured rate calls for
 const steps = () => easings().length > 0 && easings().every((e) => e.startsWith('steps('));
 const linear = () => easings().length > 0 && easings().every((e) => e === 'linear');
-gap = 8;
+gap = 7;
 R.limitFrames(60);
 window.dispatchEvent(new Event('focus'));
 await wait(1500);
 truthy('focus on a fast screen limits', steps());
-gap = 1000 / 60;
+gap = 16.7;
 R.limitFrames(144);
 window.dispatchEvent(new Event('focus'));
 await wait(1500);
 truthy('focus on a 60 Hz screen leaves it linear', linear());
-gap = 8;
+gap = 7;
 R.limitFrames(60);
 R.S.settings.background = 'bubbles';
 R.applySettings();
@@ -61,3 +64,16 @@ R.applySettings();
 q('#backdrop')!.dispatchEvent(new Event('animationstart'));
 await wait(1500);
 truthy('a new pattern (animationstart) limits on a fast screen', steps());
+window.requestAnimationFrame = realRaf;
+// still on battery: only the pattern stops, whatever the PC is plugged into
+R.batteryChanged(true);
+R.K.classList.remove('asleep');
+const state = () => getComputedStyle(q('#backdrop i')!).animationPlayState.split(',')[0];
+equal('plugged in: it moves', [R.K.classList.contains('onBattery'), state()], [false, 'running']);
+R.batteryChanged(false);
+equal('on battery: still', state(), 'paused');
+const wave = q('.wave i');
+if (wave)
+  equal('on battery: the Spotify bars keep going', getComputedStyle(wave).animationPlayState.split(',')[0], 'running');
+R.batteryChanged(true);
+equal('plugged in: moves again', state(), 'running');

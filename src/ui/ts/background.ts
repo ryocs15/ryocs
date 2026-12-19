@@ -68,7 +68,21 @@ async function measure() {
     measuring = false;
   }
 }
+// on battery only the pattern stands still (css)
+export const batteryChanged = (charging: boolean) => K.classList.toggle('onBattery', !charging);
 export function initBackground() {
   document.getElementById('backdrop')!.addEventListener('animationstart', measure);
   window.addEventListener('focus', measure);
+  // a missing API or a failed promise changes nothing: the pattern keeps moving
+  (
+    navigator as Navigator & {
+      getBattery?: () => Promise<{ charging: boolean; onchargingchange: (() => void) | null }>;
+    }
+  )
+    .getBattery?.()
+    .then((b) => {
+      batteryChanged(b.charging);
+      b.onchargingchange = () => batteryChanged(b.charging);
+    })
+    .catch(() => {});
 }

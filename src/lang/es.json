@@ -323,7 +323,7 @@
 "Amount": "Importe",
 "An Application (client) ID looks like 8-4-4-4-12 hex characters": "Un Application (client) ID tiene la forma 8-4-4-4-12 caracteres hexadecimales",
 "An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….": "Un Application (client) ID tiene la forma 8-4-4-4-12, p. ej. 0a1b2c3d-4e5f-….",
-"animated pattern behind the cards": "patrón animado detrás de las tarjetas",
+"animated pattern behind the cards; stands still on battery": "patrón animado detrás de las tarjetas; con batería se queda quieto",
 "animation": "animación",
 "Animations": "Animaciones",
 "Anniversaries": "Aniversarios",

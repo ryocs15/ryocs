@@ -4384,7 +4384,8 @@ kbd {
   animation-direction: alternate-reverse;
 }
 /* hidden in the tray or behind another window: endless animations pause (WebView2 keeps drawing a hidden window; glass cards re-blur a moving pattern every frame) */
-.asleep :is(#backdrop i, .wave i) {
+.asleep :is(#backdrop i, .wave i),
+.onBattery #backdrop i {
   animation-play-state: paused !important;
 }
 /* Light: two layers of blobs drift at different speeds */
@@ -5300,7 +5301,7 @@ const savedSun = () => {
   <h3>Effects</h3>
   <div class="setRow"><span>Glass look<small>light themes only: translucent, glossy surfaces</small></span><button class="sw" role="switch" id="setGlass" aria-label="Glass look"></button></div>
   <div class="setRow"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="swatches" id="setAccent" role="group" aria-label="Accent color"></div></div>
-  <div class="setRow"><span>Background<small>animated pattern behind the cards</small></span><select class="in" id="setBackground" aria-label="Background animation"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option></select></div>
+  <div class="setRow"><span>Background<small>animated pattern behind the cards; stands still on battery</small></span><select class="in" id="setBackground" aria-label="Background animation"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option></select></div>
   <div class="setRow"><span>Animations</span><button class="sw" role="switch" id="setAnim" aria-label="Animations"></button></div>
   </section>
   <section class="settingsPart" data-b="kartlar" role="tabpanel" aria-label="Cards and layout" hidden>
@@ -7823,9 +7824,15 @@ const savedSun = () => {
       measuring = false;
     }
   }
+  var batteryChanged = (charging) => K.classList.toggle("onBattery", !charging);
   function initBackground() {
     document.getElementById("backdrop").addEventListener("animationstart", measure);
     window.addEventListener("focus", measure);
+    navigator.getBattery?.().then((b) => {
+      batteryChanged(b.charging);
+      b.onchargingchange = () => batteryChanged(b.charging);
+    }).catch(() => {
+    });
   }
 
   // src/ui/ts/theme.ts

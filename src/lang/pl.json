@@ -379,7 +379,7 @@
 "Amount": "Kwota",
 "An Application (client) ID looks like 8-4-4-4-12 hex characters": "Application (client) ID wygląda jak 8-4-4-4-12 znaków szesnastkowych",
 "An Application (client) ID looks like 8-4-4-4-12, e.g. 0a1b2c3d-4e5f-….": "Application (client) ID wygląda jak 8-4-4-4-12, np. 0a1b2c3d-4e5f-….",
-"animated pattern behind the cards": "ruchomy wzór za kartami",
+"animated pattern behind the cards; stands still on battery": "ruchomy wzór za kartami; na baterii stoi w miejscu",
 "animation": "animacja",
 "Animations": "Animacje",
 "Anniversaries": "Rocznice",
