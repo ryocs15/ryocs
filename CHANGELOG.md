@@ -4,7 +4,11 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 ## Unreleased
 
+**New**
+- Your own themes: pick a colour, light or dark and two sliders, and the text stays readable. Save up to 10, and use them as the day or night theme too.
+
 **Fixes**
+- Button texts were unreadable with the glass look and a dark accent color, for example in the High contrast theme.
 - Windows contrast themes: cards, buttons and fields have edges again, the selected tab is marked, and open tasks no longer look crossed out.
 
 **Speed**

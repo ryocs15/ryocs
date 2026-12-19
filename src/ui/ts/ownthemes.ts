@@ -94,6 +94,32 @@ function saveTheme() {
   save();
   focusEditButton(o.id);
 }
+export function deleteTheme(id: string) {
+  const list = S.settings.ownThemes ?? [],
+    i = list.findIndex((o) => o.id === id);
+  if (i < 0) return;
+  const o = list[i],
+    { dayTheme, nightTheme } = S.settings,
+    theme = S.theme;
+  S.settings.ownThemes = list.filter((x) => x !== o);
+  if (S.theme === id) S.theme = o.dark ? 'dark' : '';
+  if (dayTheme === id) delete S.settings.dayTheme;
+  if (nightTheme === id) delete S.settings.nightTheme;
+  applySettings();
+  if ($('#settings').open) drawThemes();
+  save();
+  toast(L('Theme deleted'), L('Undo'), () => {
+    const now = S.settings.ownThemes ?? [];
+    if (now.length >= OWN_MAX) return toast(L('10 themes are saved already. Delete one first.'));
+    S.settings.ownThemes = [...now.slice(0, i), o, ...now.slice(i)];
+    S.theme = theme;
+    S.settings.dayTheme = dayTheme;
+    S.settings.nightTheme = nightTheme;
+    applySettings();
+    if ($('#settings').open) drawThemes();
+    save();
+  });
+}
 // wiring, run once by main.ts at startup
 export function initOwnThemes() {
   // "Style" and "Light" have another meaning elsewhere: these two need their own translations
@@ -109,6 +135,12 @@ export function initOwnThemes() {
   $('#themeEditor').onsubmit = (e) => {
     e.preventDefault();
     saveTheme();
+  };
+  $('#ownDelete').onclick = () => {
+    const id = preview!.id;
+    endEditing();
+    deleteTheme(id);
+    $('#setThemeOwn [data-edit=""]')!.focus();
   };
   $('#ownCancel').onclick = () => {
     const id = preview!.id;
