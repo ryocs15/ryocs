@@ -2,10 +2,11 @@ import { sendTitleColor } from './titlebar';
 import { K, dayStr } from './core';
 import { drawDial } from './clock';
 import { weatherData } from './weather';
-import { setting, S } from './state';
+import { setting, S, isOwnId } from './state';
 import { pickBackground } from './background';
 import { applyCardSettings } from './cards';
 import { setters } from './test';
+import { PREVIEW, preview, useOwnThemes } from './ownthemes';
 
 // Theme
 // S.theme: one of THEMES (<head>) or 'auto' (follows Windows) / 'sun' (follows sunrise–sunset)
@@ -18,6 +19,7 @@ export const isNight = () => {
   return s < 7 || s >= 19;
 }; // without weather data, day is 07–19
 export function targetTheme() {
+  if (preview) return PREVIEW;
   const t = S?.theme || '';
   if (t !== 'auto' && t !== 'sun') return THEMES[t] ? t : '';
   const night = t === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : isNight(),
@@ -39,6 +41,7 @@ export function accentTextColor() {
   );
 }
 export function applySettings() {
+  useOwnThemes();
   const T = targetTheme(),
     dark = !!THEMES[T].k;
   K.dataset.theme = dark ? 'dark' : '';
@@ -51,12 +54,15 @@ export function applySettings() {
   else K.style.removeProperty('--accent');
   accentTextColor();
   applyCardSettings();
-  try {
-    localStorage[STORAGE.theme] = dark ? 'dark' : 'light';
-    localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
-    localStorage[STORAGE.animations] = K.dataset.anim;
-    localStorage[STORAGE.skin] = setting('glass') ? 'cam' : ''; // the saved word
-  } catch {}
+  if (!preview)
+    try {
+      localStorage[STORAGE.theme] = dark ? 'dark' : 'light';
+      localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
+      localStorage[STORAGE.animations] = K.dataset.anim;
+      localStorage[STORAGE.skin] = setting('glass') ? 'cam' : ''; // the saved word
+      if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
+      else localStorage.removeItem(STORAGE.ownTheme);
+    } catch {}
   drawDial();
   sendTitleColor(); // the window's title bar follows the theme too
 }

@@ -15,6 +15,7 @@ const STORAGE = {
   timerName: 'sayacAd',
   timerMinutes: 'sayacDk',
   stopwatch: 'kronometre',
+  ownTheme: 'ownTheme', // the colours of the own theme in use, so the first paint is right
   siteIcons: 'fav',
   newsTimes: 'hbT',
   readNews: 'hbOkundu',
@@ -189,20 +190,29 @@ var THEMES: Record<string, Theme> = {
     r: ['#2b2330', '#362c3c', '#1e1822', '#e6dbe9', '#ab9cb1', '#3a3040', '#c58fd6'],
   },
 };
-// :root:root → beats the dark theme's :root[data-theme=dark] rule; the glass rule (same specificity, comes later) wins for glass variables
-document.head.insertAdjacentHTML(
-  'beforeend',
-  '<style>' +
-    Object.entries(THEMES)
-      .filter(([v]) => v && v !== 'dark')
-      .map(([v, t]) => {
-        const [bg, light, dark, textColor, muted, line, accent] = t.r,
-          accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
-        return `:root:root[data-palette=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ';--glassBase:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
-      })
-      .join('') +
-    '</style>',
-);
+// The own theme in use: its 7 colours are kept in the browser storage and checked here, as they go into a stylesheet
+try {
+  const o = JSON.parse(localStorage[STORAGE.ownTheme]);
+  if (
+    /^own-[a-z0-9]{1,12}$/.test(o.id) &&
+    o.r.length === 7 &&
+    o.r.every((c: unknown) => /^#[0-9a-f]{6}$/i.test(c as string))
+  )
+    THEMES[o.id] = { name: '', k: o.k ? 1 : 0, r: o.r, glass: o.r[0] };
+} catch {}
+// :root:root → beats the dark theme's :root[data-theme=dark] rule; the glass rule (same specificity, comes later) wins for glass variables.
+// Own themes rewrite the text of this same <style> (a later one would beat the glass rules).
+function themeRules() {
+  return Object.entries(THEMES)
+    .filter(([v]) => v && v !== 'dark')
+    .map(([v, t]) => {
+      const [bg, light, dark, textColor, muted, line, accent] = t.r,
+        accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(' ');
+      return `:root:root[data-palette=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ';--glassBase:' + t.glass : ''}${t.vars ? ';' + t.vars : ''}}`;
+    })
+    .join('');
+}
+document.head.insertAdjacentHTML('beforeend', '<style id="themeRules">' + themeRules() + '</style>');
 // Apply the theme and animation preference before the data loads, so the splash screen does not flash in the wrong colour
 try {
   const t = localStorage[STORAGE.theme];

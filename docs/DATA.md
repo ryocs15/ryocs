@@ -120,7 +120,7 @@ Files keep the names above, so every version can read them. The page uses Englis
 
 The same in both on purpose: card names (`saat`, `takvim`, …) and the names of a card's parts (`kartGizle`), because they are also keys and marks in the page; news categories (`sondakika`, `gundem`, …), which the server sends on; event kinds (`onemli`, `diger`, …), which are also in Google Calendar; keys that are data (days, addresses, programs, currencies, event ids).
 
-Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme, the last random background, the open settings tab (`genel`, `kartlar`, …), the focus round and the cached rates are written there in the stored words.
+Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme, the last random background, the open settings tab (`genel`, `kartlar`, …), the focus round and the cached rates are written there in the stored words. `ownTheme` holds the 7 colours of the own theme in use (`{id, k, r}`, `r` as `#rrggbb`), so the first paint is right; it is checked when read and removed when another theme is in use.
 
 ## config.json
 

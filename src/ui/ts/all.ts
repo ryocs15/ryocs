@@ -27,6 +27,7 @@ export * from './apps';
 export * from './links';
 export * from './contextmenu';
 export * from './colors';
+export * from './ownthemes';
 export * from './theme';
 export * from './background';
 export * from './settings';

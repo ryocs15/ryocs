@@ -26,6 +26,8 @@ const STORAGE = {
   timerName: "sayacAd",
   timerMinutes: "sayacDk",
   stopwatch: "kronometre",
+  ownTheme: "ownTheme",
+  // the colours of the own theme in use, so the first paint is right
   siteIcons: "fav",
   newsTimes: "hbT",
   readNews: "hbOkundu",
@@ -178,13 +180,19 @@ var THEMES = {
     r: ["#2b2330", "#362c3c", "#1e1822", "#e6dbe9", "#ab9cb1", "#3a3040", "#c58fd6"]
   }
 };
-document.head.insertAdjacentHTML(
-  "beforeend",
-  "<style>" + Object.entries(THEMES).filter(([v]) => v && v !== "dark").map(([v, t]) => {
+try {
+  const o = JSON.parse(localStorage[STORAGE.ownTheme]);
+  if (/^own-[a-z0-9]{1,12}$/.test(o.id) && o.r.length === 7 && o.r.every((c) => /^#[0-9a-f]{6}$/i.test(c)))
+    THEMES[o.id] = { name: "", k: o.k ? 1 : 0, r: o.r, glass: o.r[0] };
+} catch {
+}
+function themeRules() {
+  return Object.entries(THEMES).filter(([v]) => v && v !== "dark").map(([v, t]) => {
     const [bg, light, dark, textColor, muted, line, accent] = t.r, accentRgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(" ");
     return `:root:root[data-palette=${v}]{--bg:${bg};--hi:${light};--lo:${dark};--tx:${textColor};--mu:${muted};--ln:${line};--accent:${accent};--accentTheme:${accent};--themeRgb:${accentRgb}${t.glass ? ";--glassBase:" + t.glass : ""}${t.vars ? ";" + t.vars : ""}}`;
-  }).join("") + "</style>"
-);
+  }).join("");
+}
+document.head.insertAdjacentHTML("beforeend", '<style id="themeRules">' + themeRules() + "</style>");
 try {
   const t = localStorage[STORAGE.theme];
   document.documentElement.dataset.theme = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "";
@@ -7870,6 +7878,70 @@ const savedSun = () => {
     });
   }
 
+  // src/ui/ts/colors.ts
+  var rgbOf = (h) => {
+    const s = h.length === 4 ? h.replace(/[^#]/g, "$&$&") : h;
+    return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  };
+  var hexOf = (v) => "#" + v.map(
+    (x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")
+  ).join("");
+  var lin = (x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  var gam = (x) => 255 * (x <= 31308e-7 ? 12.92 * x : 1.055 * Math.max(x, 0) ** (1 / 2.4) - 0.055);
+  var luminance = (h) => {
+    const [r, g, b] = rgbOf(h).map(lin);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  function contrastOf(a, b) {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+  function lchOf(h) {
+    const [r, g, b] = rgbOf(h).map(lin), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, c = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    return { L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, C: Math.hypot(a, c), h: Math.atan2(c, a) };
+  }
+  function toHex(L2, C, h) {
+    for (; ; ) {
+      const a = C * Math.cos(h), b = C * Math.sin(h), l = (L2 + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L2 - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L2 - 0.0894841775 * a - 1.291485548 * b) ** 3, v = [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+      ];
+      if (C <= 0 || v.every((x) => x >= -5e-4 && x <= 1.0005)) return hexOf(v.map(gam));
+      C = Math.max(0, C - 2e-3);
+    }
+  }
+  function ownColors(o) {
+    const p = lchOf(o.color), t = o.tint / 100, b = o.brightness / 100, k = Math.min(1, p.C / 0.08), d = o.dark, L2 = d ? 0.235 + 0.115 * b : 0.865 + 0.085 * b, c = (d ? 0.054 : 0.036) * t * k, h = p.h, bg = toHex(L2, c, h), away = (l, C, min) => {
+      let x = toHex(l, C, h);
+      while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex(l += d ? 0.01 : -0.01, C, h);
+      return x;
+    };
+    return [
+      bg,
+      toHex(Math.min(1, L2 + (d ? 0.05 : 0.065)), (d ? 1.1 : 0.35) * c, h),
+      toHex(L2 - (d ? 0.05 : 0.09), (d ? 0.85 : 1.5) * c, h),
+      away(d ? 0.89 : 0.39, 0.02 * k, 7.1),
+      away(d ? 0.71 : 0.5, 0.02 * k, 4.6),
+      toHex(L2 + (d ? 0.07 : -0.04), 1.15 * c, h),
+      away(Math.max(d ? 0.65 : 0.45, Math.min(d ? 0.85 : 0.68, p.L)), p.C, d ? 3 : 1.8)
+    ];
+  }
+
+  // src/ui/ts/ownthemes.ts
+  var PREVIEW = "ownPreview";
+  var preview = null;
+  function useOwnThemes() {
+    if (!S) return;
+    for (const k of Object.keys(THEMES)) if (k.startsWith("own")) delete THEMES[k];
+    for (const o of [...S.settings.ownThemes ?? [], ...preview ? [{ ...preview, id: PREVIEW }] : []]) {
+      const r = ownColors(o);
+      THEMES[o.id] = { name: esc(o.name), k: o.dark ? 1 : 0, r, glass: r[0] };
+    }
+    const style = document.getElementById("themeRules"), css = themeRules();
+    if (style && style.textContent !== css) style.textContent = css;
+  }
+
   // src/ui/ts/theme.ts
   var isNight = () => {
     const n = /* @__PURE__ */ new Date(), d = weatherData?.daily;
@@ -7879,6 +7951,7 @@ const savedSun = () => {
     return s < 7 || s >= 19;
   };
   function targetTheme() {
+    if (preview) return PREVIEW;
     const t = S?.theme || "";
     if (t !== "auto" && t !== "sun") return THEMES[t] ? t : "";
     const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("nightTheme") ?? "dark" : setting("dayTheme") ?? "";
@@ -7894,6 +7967,7 @@ const savedSun = () => {
     );
   }
   function applySettings() {
+    useOwnThemes();
     const T = targetTheme(), dark = !!THEMES[T].k;
     K.dataset.theme = dark ? "dark" : "";
     K.dataset.palette = T;
@@ -7905,13 +7979,16 @@ const savedSun = () => {
     else K.style.removeProperty("--accent");
     accentTextColor();
     applyCardSettings();
-    try {
-      localStorage[STORAGE.theme] = dark ? "dark" : "light";
-      localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
-      localStorage[STORAGE.animations] = K.dataset.anim;
-      localStorage[STORAGE.skin] = setting("glass") ? "cam" : "";
-    } catch {
-    }
+    if (!preview)
+      try {
+        localStorage[STORAGE.theme] = dark ? "dark" : "light";
+        localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
+        localStorage[STORAGE.animations] = K.dataset.anim;
+        localStorage[STORAGE.skin] = setting("glass") ? "cam" : "";
+        if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
+        else localStorage.removeItem(STORAGE.ownTheme);
+      } catch {
+      }
     drawDial();
     sendTitleColor();
   }

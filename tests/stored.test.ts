@@ -102,6 +102,11 @@ assert.deepStrictEqual(Object.fromEntries(Object.entries(themes).filter(([k]) =>
 const STORAGE = new Function('return ' + code['boot.ts'].match(/const STORAGE = (\{[\s\S]*?\});/)![1])();
 // the splash reads localStorage.palet before anything else; it holds the saved word, as 1.2.5 writes it
 const bootPalette = (palet:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'THEMES', 'localStorage', 'document', code['boot.ts'].match(/const palette = [\s\S]*?palette;\n/)![0])(STORAGE, themes, { palet }, document); return document.documentElement.dataset.palette; };
+// the own theme kept for the next start: only a checked one becomes an entry (the colours go into a stylesheet)
+const bootOwn = (v:any) => { const themes:any = {}; new Function('STORAGE', 'THEMES', 'localStorage', code['boot.ts'].match(/try \{\n  const o = JSON\.parse[\s\S]*?\} catch \{\n\}\n/)![0])(STORAGE, themes, { ownTheme: v }); return themes; };
+const seven = ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#abcdef'];
+assert.deepStrictEqual(bootOwn(JSON.stringify({ id: 'own-a1', k: 1, r: seven })), { 'own-a1': { name: '', k: 1, r: seven, glass: '#111111' } });
+for (const v of ['{', 'null', undefined, '{"id":"own-a","r":["red"]}', JSON.stringify({ id: 'own-a', k: 1, r: seven.map((c, i) => (i == 2 ? '#fff;}x{' : c)) }), JSON.stringify({ id: 'sand', k: 1, r: seven }), JSON.stringify({ id: 'own-a', k: 1, r: [...seven, '#000000'] })]) assert.deepStrictEqual(bootOwn(v), {}, 'own theme on the splash: ' + v);
 const bootSkin = (skin:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'localStorage', 'document', code['boot.ts'].match(/document\.documentElement\.dataset\.skin = .*/)![0])({ skin: 'skin' }, { skin }, document); return document.documentElement.dataset.skin; };
 assert.deepStrictEqual(['cam', '', undefined, 'other'].map(bootSkin), ['glass', '', '', '']); // only the saved word of the glass look turns it on
 for (const [o, en] of [...Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k)), ['', ''], ['unknown', 'unknown'], [undefined, '']] as any) assert.strictEqual(bootPalette(o), en, 'theme on the splash: ' + o);
@@ -186,7 +191,7 @@ for (const v of [null, 5, 'x', [], Object.assign([], { todos: [] }), {}, { todos
 
 // the browser storage keys are on users' computers: a renamed one silently loses a setting. They are written in one table (boot.ts).
 assert.deepStrictEqual(STORAGE, {
-  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', alarmsChecked: 'alarmsChecked', announced: 'announced', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
+  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', ownTheme: 'ownTheme', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', alarmsChecked: 'alarmsChecked', announced: 'announced', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
   timer: 'sayac', timerName: 'sayacAd', timerMinutes: 'sayacDk', stopwatch: 'kronometre', siteIcons: 'fav', newsTimes: 'hbT', readNews: 'hbOkundu', seenNews: 'hbGorulen', screenWarned: 'ekranUyar', updateChecked: 'gunT', updateShown: 'gunGoster',
   news: 'haber_', old: ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'],
 });
