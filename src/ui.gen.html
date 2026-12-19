@@ -5521,7 +5521,8 @@ const savedSun = () => {
   <h3>Effects</h3>
   <div class="setRow"><span>Glass look<small>light themes only: translucent, glossy surfaces</small></span><button class="sw" role="switch" id="setGlass" aria-label="Glass look"></button></div>
   <div class="setRow"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="swatches" id="setAccent" role="group" aria-label="Accent color"></div></div>
-  <div class="setRow"><span>Background<small>animated pattern behind the cards; stands still on battery</small></span><select class="in" id="setBackground" aria-label="Background animation"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option></select></div>
+  <div class="setRow"><span>Background<small>animated pattern behind the cards; stands still on battery</small></span><select class="in" id="setBackground" aria-label="Background animation"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="picture">My picture</option><option value="random">Random</option></select></div>
+  <div class="setRow" id="setPictureRow" hidden><span>Picture<small>kept on this PC only</small></span><div class="grp"><button class="btn" id="setPicturePick">Choose picture</button><button class="btn" id="setPictureRemove">Remove</button><input type="file" id="setPictureFile" accept="image/*" hidden></div></div>
   <div class="setRow"><span>Animations</span><button class="sw" role="switch" id="setAnim" aria-label="Animations"></button></div>
   </section>
   <section class="settingsPart" data-b="kartlar" role="tabpanel" aria-label="Cards and layout" hidden>
@@ -7733,6 +7734,17 @@ const savedSun = () => {
   }
 
   // src/ui/ts/picture.ts
+  var MAX_SIDE = 2560;
+  var hex = (v) => "#" + v.map((x) => x.toString(16).padStart(2, "0")).join("");
+  function areaRange(rgba) {
+    const lo = [255, 255, 255], hi = [0, 0, 0];
+    for (let i = 0; i < rgba.length; i += 4)
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.min(lo[c], rgba[i + c]);
+        hi[c] = Math.max(hi[c], rgba[i + c]);
+      }
+    return [hex(lo), hex(hi)];
+  }
   var open = () => new Promise((ok, no) => {
     const q = indexedDB.open("ryocs", 1);
     q.onupgradeneeded = () => q.result.createObjectStore("picture");
@@ -7753,6 +7765,35 @@ const savedSun = () => {
     remove: () => run("readwrite", (s) => s.delete("background")).then(() => {
     })
   };
+  function decodePicture(f) {
+    return createImageBitmap(f);
+  }
+  var context = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    if (!x) throw new Error("no canvas");
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, w, h);
+    return { c, x };
+  };
+  async function readPicture(f) {
+    const img = await decodePicture(f);
+    try {
+      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height)), { c, x } = context(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+      if (!blob) throw new Error("no picture");
+      const s = context(32, 18);
+      s.x.imageSmoothingQuality = "high";
+      s.x.drawImage(c, 0, 0, 32, 18);
+      const [dark, light] = areaRange(s.x.getImageData(0, 0, 32, 18).data);
+      return { blob, dark, light };
+    } finally {
+      img.close?.();
+    }
+  }
   var asPicture = (v) => {
     const p = v;
     return p && p.blob instanceof Blob && isColor(p.dark) && isColor(p.light) ? { blob: p.blob, dark: p.dark, light: p.light } : null;
@@ -7771,6 +7812,86 @@ const savedSun = () => {
     (v) => setPicture(asPicture(v)),
     () => setPicture(null)
   );
+  var latest = 0;
+  var tail = Promise.resolve();
+  var inLine = (f) => tail = tail.then(f);
+  var failed = (e) => toast(L("Could not save: ") + String(e?.message ?? e).slice(0, 120));
+  function useBackground(v) {
+    if (v) S.settings.background = v;
+    else delete S.settings.background;
+    applySettings();
+    save();
+    drawPictureRow();
+  }
+  function drawPictureRow() {
+    const b = setting("background");
+    $("#setBackground").value = b || "";
+    $("#setPictureRow").hidden = b !== "picture";
+    $("#setPictureRemove").hidden = !picture;
+    $("#setPicturePick").textContent = picture ? L("Change picture") : L("Choose picture");
+  }
+  function usePicture(f) {
+    const n = ++latest;
+    return inLine(async () => {
+      if (n !== latest) return;
+      let p;
+      try {
+        p = await readPicture(f);
+      } catch {
+        return n === latest ? toast(L("Could not open this image")) : void 0;
+      }
+      if (n !== latest) return;
+      try {
+        await pictureStore.put(p);
+      } catch (e) {
+        return n === latest ? failed(e) : void 0;
+      }
+      if (n !== latest) return;
+      setPicture(p);
+      useBackground("picture");
+      if (setting("glass")) toast(L("The glass look shows without a picture"));
+    });
+  }
+  async function choosePicture() {
+    const n = ++latest;
+    let p = picture;
+    if (!p) p = asPicture(await pictureStore.get().catch(() => null));
+    if (n !== latest) return;
+    if (!p) return $("#setPictureFile").click();
+    setPicture(p);
+    useBackground("picture");
+    if (setting("glass")) toast(L("The glass look shows without a picture"));
+  }
+  function initPicture() {
+    $("#setBackground").onchange = () => {
+      const v = $("#setBackground").value;
+      if (v !== "picture") {
+        latest++;
+        return useBackground(v);
+      }
+      drawPictureRow();
+      choosePicture();
+    };
+    $("#setPicturePick").onclick = () => $("#setPictureFile").click();
+    $("#setPictureFile").onchange = (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (f) usePicture(f);
+    };
+    $("#setPictureRemove").onclick = () => {
+      latest++;
+      return inLine(async () => {
+        try {
+          await pictureStore.remove();
+        } catch (e) {
+          return failed(e);
+        }
+        setPicture(null);
+        if (setting("background") === "picture") useBackground(void 0);
+        else drawPictureRow();
+      });
+    };
+  }
 
   // src/ui/ts/colors.ts
   var rgbOf = (h) => {
@@ -11111,7 +11232,7 @@ const savedSun = () => {
     $("#setGlass").setAttribute("aria-checked", !!setting("glass"));
     for (const b2 of $("#setAppSize").children)
       b2.setAttribute("aria-pressed", (setting("appSize") || "") === b2.dataset.v);
-    $("#setBackground").value = setting("background") || "";
+    drawPictureRow();
     drawAccents();
     drawCardHeight();
     drawCardList();
@@ -11288,7 +11409,7 @@ const savedSun = () => {
       for (const s of document.querySelectorAll(".settingsPart")) {
         let v = 0;
         for (const r of s.querySelectorAll(".setRow:not(#themeEditor *)")) {
-          const ok = fold(r.textContent).includes(q);
+          const ok = !r.hidden && fold(r.textContent).includes(q);
           r.classList.toggle("searchHidden", !ok);
           v += ok;
         }
@@ -11364,11 +11485,6 @@ const savedSun = () => {
     $("#setAccent").onchange = (e) => {
       if (e.target.type === "color") pickAccent(e.target.value);
     };
-    $("#setBackground").onchange = (e) => {
-      S.settings.background = e.target.value;
-      applySettings();
-      save();
-    };
     $("#setLayoutReset").onclick = () => {
       delete S.settings.layout;
       delete S.settings.cardWeights;
@@ -11389,7 +11505,8 @@ const savedSun = () => {
       const k = $("#setGlass").getBoundingClientRect();
       themeTransition(k.left + k.width / 2, k.top + k.height / 2);
       save();
-      if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
+      if (on && K.dataset.background === "picture") toast(L("The glass look shows without a picture"));
+      else if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
     });
     wireSwitch("#setEventNotify", (on) => {
       S.settings.eventNotices = on;
@@ -14587,6 +14704,7 @@ const savedSun = () => {
   initLayout();
   initDrag();
   initProfile();
+  initPicture();
   initLoad();
   initUpdate();
   tick();

@@ -510,6 +510,10 @@ export interface Ids {
   setGlass: HTMLButtonElement;
   setAccent: HTMLElement;
   setBackground: HTMLSelectElement;
+  setPictureRow: HTMLElement;
+  setPicturePick: HTMLButtonElement;
+  setPictureRemove: HTMLButtonElement;
+  setPictureFile: HTMLInputElement;
   setAnim: HTMLButtonElement;
   setCards: HTMLElement;
   setLayoutReset: HTMLButtonElement;

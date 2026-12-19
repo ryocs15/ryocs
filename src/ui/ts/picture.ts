@@ -1,6 +1,7 @@
 // The background picture: read, scaled, measured and kept in the web view's database on this PC
-import { K } from './core';
-import { isColor } from './state';
+import { $, K, toast } from './core';
+import { isColor, S, save, setting } from './state';
+import { applySettings } from './theme';
 import { setters } from './test';
 
 export interface Picture {
@@ -106,6 +107,89 @@ export const loadPicture = () =>
     (v) => setPicture(asPicture(v)),
     () => setPicture(null),
   );
+
+// Settings: choosing, changing and removing. The last choice wins: an older one still working gives up without changing anything
+let latest = 0,
+  tail: Promise<unknown> = Promise.resolve();
+const inLine = (f: () => Promise<void>) => (tail = tail.then(f));
+const failed = (e: unknown) => toast(L('Could not save: ') + String((e as Error)?.message ?? e).slice(0, 120));
+function useBackground(v: string | undefined) {
+  if (v) S.settings.background = v;
+  else delete S.settings.background; // Light is the missing value
+  applySettings();
+  save();
+  drawPictureRow();
+}
+export function drawPictureRow() {
+  const b = setting('background');
+  $('#setBackground').value = b || '';
+  $('#setPictureRow').hidden = b !== 'picture';
+  $('#setPictureRemove').hidden = !picture;
+  $('#setPicturePick').textContent = picture ? L('Change picture') : L('Choose picture');
+}
+export function usePicture(f: Blob) {
+  const n = ++latest;
+  return inLine(async () => {
+    if (n !== latest) return;
+    let p: Picture;
+    try {
+      p = await readPicture(f);
+    } catch {
+      return n === latest ? toast(L('Could not open this image')) : undefined;
+    }
+    if (n !== latest) return;
+    try {
+      await pictureStore.put(p);
+    } catch (e) {
+      return n === latest ? failed(e) : undefined;
+    }
+    if (n !== latest) return;
+    setPicture(p);
+    useBackground('picture');
+    if (setting('glass')) toast(L('The glass look shows without a picture'));
+  });
+}
+async function choosePicture() {
+  const n = ++latest;
+  // one kept on this PC is used as it is; the store is read before asking, quickly enough for the click to still count
+  let p = picture;
+  if (!p) p = asPicture(await pictureStore.get().catch(() => null));
+  if (n !== latest) return;
+  if (!p) return $('#setPictureFile').click();
+  setPicture(p);
+  useBackground('picture');
+  if (setting('glass')) toast(L('The glass look shows without a picture'));
+}
+export function initPicture() {
+  $('#setBackground').onchange = () => {
+    const v = $('#setBackground').value;
+    if (v !== 'picture') {
+      latest++;
+      return useBackground(v);
+    }
+    drawPictureRow(); // the old choice stays until a picture is in place, so cancelling needs no code
+    choosePicture();
+  };
+  $('#setPicturePick').onclick = () => $('#setPictureFile').click();
+  $('#setPictureFile').onchange = (e) => {
+    const f = (e.target as HTMLInputElement).files![0];
+    (e.target as HTMLInputElement).value = '';
+    if (f) usePicture(f);
+  };
+  $('#setPictureRemove').onclick = () => {
+    latest++;
+    return inLine(async () => {
+      try {
+        await pictureStore.remove();
+      } catch (e) {
+        return failed(e);
+      }
+      setPicture(null);
+      if (setting('background') === 'picture') useBackground(undefined);
+      else drawPictureRow();
+    });
+  };
+}
 
 // Test build only (the shipped build drops this label): R.set rebinds what tests replace
 TEST: Object.assign(setters, {

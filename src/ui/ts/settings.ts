@@ -2,6 +2,7 @@ import type { Theme } from './types';
 import { $, ICONS, K, SVG, api, esc, toast } from './core';
 import { openDialog, askForm } from './dialog';
 import { drawProfile } from './profile';
+import { drawPictureRow } from './picture';
 import { SECOND_CLOCKS } from './cardoptions';
 import { setTopbarLast } from './topbar';
 import {
@@ -62,7 +63,7 @@ export async function drawSettings() {
   $('#setGlass').setAttribute('aria-checked', !!setting('glass'));
   for (const b of $('#setAppSize').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (setting('appSize') || '') === b.dataset.v);
-  $('#setBackground').value = setting('background') || '';
+  drawPictureRow();
   drawAccents();
   drawCardHeight();
   drawCardList();
@@ -287,7 +288,7 @@ export function initSettings() {
     for (const s of document.querySelectorAll<HTMLElement>('.settingsPart')) {
       let v = 0;
       for (const r of s.querySelectorAll('.setRow:not(#themeEditor *)')) {
-        const ok = fold(r.textContent).includes(q);
+        const ok = !(r as HTMLElement).hidden && fold(r.textContent).includes(q);
         r.classList.toggle('searchHidden', !ok);
         v += ok as unknown as number;
       }
@@ -363,11 +364,6 @@ export function initSettings() {
   $('#setAccent').onchange = (e) => {
     if ((e.target as HTMLInputElement).type === 'color') pickAccent((e.target as HTMLInputElement).value);
   };
-  $('#setBackground').onchange = (e) => {
-    S.settings.background = (e.target as HTMLInputElement).value;
-    applySettings();
-    save();
-  };
   $('#setLayoutReset').onclick = () => {
     delete S.settings.layout;
     delete S.settings.cardWeights;
@@ -388,7 +384,8 @@ export function initSettings() {
     const k = $('#setGlass').getBoundingClientRect();
     themeTransition(k.left + k.width / 2, k.top + k.height / 2);
     save();
-    if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
+    if (on && K.dataset.background === 'picture') toast(L('The glass look shows without a picture'));
+    else if (on && K.dataset.theme === 'dark') toast(L('The glass look shows in light themes'));
   });
   wireSwitch('#setEventNotify', (on) => {
     S.settings.eventNotices = on;
