@@ -164,7 +164,7 @@ for (const id of [
   q(id).click();
 for (const id of ['#setCardHeight', '#setAppSize', '#setAuto']) q(id).lastElementChild.click();
 for (const id of ['#setDay', '#setNight', '#setBackground', '#setClock2', '#setHotkey']) {
-  q(id).value = q(id).options[q(id).options.length - 1].value;
+  q(id).value = [...q(id).options].filter((o: any) => !o.value.startsWith('own-')).at(-1).value; // own themes are newer than 1.2.5
   q(id).dispatchEvent(new Event('change'));
 }
 q('#setAccent [data-c="#8fb996"], #setAccent [data-c]:nth-child(2)').click();

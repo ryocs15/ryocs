@@ -1,5 +1,5 @@
 import type { Theme } from './types';
-import { $, K, api, esc, toast } from './core';
+import { $, ICONS, K, SVG, api, esc, toast } from './core';
 import { openDialog, askForm } from './dialog';
 import { drawProfile } from './profile';
 import { SECOND_CLOCKS } from './cardoptions';
@@ -15,10 +15,11 @@ import {
   calendars,
 } from './calendar';
 import { pickPlace, saveCity } from './places';
-import { setting, S, save, saveNow, isColor } from './state';
+import { setting, S, save, saveNow, isColor, isOwnId } from './state';
 import { measureFrames, measureLayout } from './diagnostics';
 import { fold } from './search';
 import { applySettings, themeTransition, targetTheme } from './theme';
+import { editTheme, endEditing } from './ownthemes';
 import { drawCardList } from './cards';
 import { SERVICES, connectService, setupService } from './setup';
 import {
@@ -136,6 +137,7 @@ export function drawCalendarSettings() {
 }
 // Settings categories: one category at a time; the last one opened is remembered. ↑/↓ moves between categories.
 export function settingsTab(b: string) {
+  endEditing();
   if (!$(`.settingsNav [data-b="${b}"]`)) b = 'profil';
   $('#settingsSearch').value = '';
   for (const x of document.querySelectorAll('#settings .searchHidden')) x.classList.remove('searchHidden');
@@ -166,7 +168,9 @@ export const openSettings = () => {
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.
 export const BASE_THEMES = ['', 'dark'],
-  themeList = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
+  themeList = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t)),
+  otherThemes = (dark: boolean) =>
+    themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith('own') && !!t.k === dark);
 export function drawThemes() {
   const auto = ['auto', 'sun'].includes(S.theme!),
     now = targetTheme();
@@ -177,13 +181,28 @@ export function drawThemes() {
     .join('');
   $('#setThemeOthers').innerHTML =
     L('<small>Light</small>') +
-    themeList((v, t) => !BASE_THEMES.includes(v) && !t.k)
-      .map(k)
-      .join('') +
+    otherThemes(false).map(k).join('') +
     L('<small>Dark</small>') +
-    themeList((v, t) => !BASE_THEMES.includes(v) && t.k)
-      .map(k)
-      .join('');
+    otherThemes(true).map(k).join('');
+  const own = themeList(isOwnId); // the preview is not one: its key has another form
+  $('#setThemeOwn').innerHTML =
+    own
+      .map(([v, t]) => {
+        const edit = Lf('Edit {0}', t.name);
+        return `<div class="ownTile" title="${t.name}">${k([v, t])}<button class="rb" data-edit="${v}" aria-label="${edit}" title="${edit}">✎</button></div>`;
+      })
+      .join('') +
+    `<button class="themeCard newTheme" data-edit=""><i>${SVG(ICONS.plus)}</i><span>${L('New theme')}</span></button>`;
+  const group = (name: string, l: [string, Theme][]) =>
+    `<optgroup label="${name}">${l.map(([v, t]) => `<option value="${v}">${t.name}</option>`).join('')}</optgroup>`;
+  $('#setDay').innerHTML = $('#setNight').innerHTML =
+    group(
+      L('Basic'),
+      themeList((v) => BASE_THEMES.includes(v)),
+    ) +
+    group(L('Light@theme'), otherThemes(false)) +
+    group(L('Dark'), otherThemes(true)) +
+    (own.length ? group(L('My themes'), own) : '');
   for (const b of $('#setAuto').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (auto ? S.theme : '') === b.dataset.v);
   $('#setThemePair').hidden = !auto;
@@ -252,6 +271,7 @@ export function initSettings() {
   };
   // Search across all categories: rows (.setRow) whose text matches stay, sections without a match are hidden
   $('#settingsSearch').oninput = (e) => {
+    endEditing(); // it would hide the editor's rows one by one
     const q = fold((e.target as HTMLInputElement).value.trim());
     if (!q) {
       let k;
@@ -263,7 +283,7 @@ export function initSettings() {
     let n = 0;
     for (const s of document.querySelectorAll<HTMLElement>('.settingsPart')) {
       let v = 0;
-      for (const r of s.querySelectorAll('.setRow')) {
+      for (const r of s.querySelectorAll('.setRow:not(#themeEditor *)')) {
         const ok = fold(r.textContent).includes(q);
         r.classList.toggle('searchHidden', !ok);
         v += ok as unknown as number;
@@ -278,19 +298,15 @@ export function initSettings() {
     $('.settingsBody')!.scrollTop = 0;
   };
   $('#settingsBtn').onclick = openSettings;
-  {
-    const themeOptions = (f: (v: string, t: Theme) => unknown) =>
-      themeList(f)
-        .map(([v, t]) => `<option value="${v}">${t.name}</option>`)
-        .join('');
-    $('#setDay').innerHTML = $('#setNight').innerHTML =
-      `<optgroup label="${L('Basic')}">${themeOptions((v) => BASE_THEMES.includes(v))}</optgroup><optgroup label="${L('Light@theme')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && !t.k)}</optgroup><optgroup label="${L('Dark')}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && t.k)}</optgroup>`;
-  }
   $('#setThemeArea').onclick = (e) => {
+    const edit = (e.target as Element).closest<HTMLElement>('[data-edit]');
+    if (edit) return editTheme(edit.dataset.edit);
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
     if (!b) return;
+    const from = themeFrom(b); // read first: endEditing() draws the tiles anew
+    endEditing();
     S.theme = b.dataset.t;
-    themeTransition(...themeFrom(b));
+    themeTransition(...from);
     save();
     drawThemes();
   };
@@ -306,19 +322,24 @@ export function initSettings() {
   $('#setAuto').onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (v === undefined) return;
+    endEditing(); // before targetTheme(): it would give the preview
     S.theme = v || targetTheme();
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
   $('#setDay').onchange = (e) => {
-    S.settings.dayTheme = (e.target as HTMLInputElement).value;
+    const v = (e.target as HTMLInputElement).value;
+    endEditing(); // sets the list back to the saved choice
+    S.settings.dayTheme = v;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();
   };
   $('#setNight').onchange = (e) => {
-    S.settings.nightTheme = (e.target as HTMLInputElement).value;
+    const v = (e.target as HTMLInputElement).value;
+    endEditing();
+    S.settings.nightTheme = v;
     themeTransition(...themeFrom(e.target as HTMLElement));
     save();
     drawThemes();

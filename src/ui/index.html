@@ -122,7 +122,17 @@
   <h3>Basic themes</h3>
   <div id="setThemeArea"><div class="themeBase" id="setThemeBase"></div>
   <h3>Other themes</h3>
-  <div class="themeOthers" id="setThemeOthers"></div></div>
+  <div class="themeOthers" id="setThemeOthers"></div>
+  <h3>My themes</h3>
+  <div class="themeOthers" id="setThemeOwn"></div></div>
+  <form id="themeEditor" hidden>
+  <div class="setRow"><label for="ownName">Name</label><input class="in" id="ownName" maxlength="40" placeholder="My theme" autocomplete="off"></div>
+  <div class="setRow"><label for="ownColor">Color<small id="ownHint" hidden>Your accent color from Settings is used.</small></label><input class="swatch" type="color" id="ownColor"></div>
+  <div class="setRow"><span id="ownStyleLabel">Style</span><div class="seg" id="ownStyle" role="group" aria-labelledby="ownStyleLabel"><button type="button" data-v="">Light</button><button type="button" data-v="dark">Dark</button></div></div>
+  <div class="setRow"><label for="ownTint">Tint</label><input type="range" id="ownTint"></div>
+  <div class="setRow"><label for="ownBrightness">Brightness</label><input type="range" id="ownBrightness"></div>
+  <div class="db"><button class="btn dangerBtn" type="button" id="ownDelete">Delete</button><button class="btn" type="button" id="ownCancel">Cancel</button><button class="btn primary" id="ownSave">Save</button></div>
+  </form>
   <div class="setRow"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="setAuto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="sun">Daylight</button></div></div>
   <div class="setRow" id="setThemePair" hidden><span>Day / night<small>themes used by the automatic switch</small></span><div class="grp"><select class="in" id="setDay" aria-label="Day theme"></select><select class="in" id="setNight" aria-label="Night theme"></select></div></div>
   <div class="setRow"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="setCardHeight" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="content">Fit content</button></div></div>

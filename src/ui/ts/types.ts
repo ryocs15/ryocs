@@ -490,6 +490,18 @@ export interface Ids {
   setThemeArea: HTMLElement;
   setThemeBase: HTMLElement;
   setThemeOthers: HTMLElement;
+  setThemeOwn: HTMLElement;
+  themeEditor: HTMLFormElement;
+  ownName: HTMLInputElement;
+  ownColor: HTMLInputElement;
+  ownStyleLabel: HTMLElement;
+  ownStyle: HTMLElement;
+  ownTint: HTMLInputElement;
+  ownBrightness: HTMLInputElement;
+  ownHint: HTMLElement;
+  ownDelete: HTMLButtonElement;
+  ownCancel: HTMLButtonElement;
+  ownSave: HTMLButtonElement;
   setAuto: HTMLElement;
   setThemePair: HTMLElement;
   setDay: HTMLSelectElement;

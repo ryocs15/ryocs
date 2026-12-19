@@ -276,6 +276,68 @@ dialog.closing::backdrop {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* Own themes: the edit button lies on the tile, next to the name */
+.ownTile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.ownTile .themeCard {
+  min-width: 0;
+}
+.ownTile .themeCard:hover {
+  transform: none;
+}
+.ownTile .themeCard span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 28px;
+}
+.ownTile .rb {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.newTheme i {
+  display: grid;
+  place-items: center;
+}
+.newTheme i::before,
+.newTheme i::after {
+  display: none;
+}
+.newTheme svg {
+  width: 18px;
+  fill: currentColor;
+}
+#themeEditor {
+  margin-bottom: 14px;
+  scroll-margin-bottom: 14px;
+}
+#ownHint[hidden] {
+  display: none;
+}
+#themeEditor input[type='range'] {
+  width: 190px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+#ownColor {
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+#ownColor::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#ownColor::-webkit-color-swatch {
+  border: 0;
+}
 dialog h1 {
   font:
     300 20px 'Segoe UI Variable Display',

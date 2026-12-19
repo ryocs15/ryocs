@@ -1,7 +1,9 @@
-import { esc } from './core';
-import { S } from './state';
+import { $, esc, toast } from './core';
+import { OWN_MAX, S, save, setting } from './state';
 import { ownColors } from './colors';
-import type { OwnTheme } from './types';
+import { applySettings, targetTheme } from './theme';
+import { drawThemes } from './settings';
+import type { DialogEl, OwnTheme } from './types';
 
 // Own themes: entries in THEMES next to the ready ones, plus their CSS in the style boot.ts made (see themeRules there)
 export const PREVIEW = 'ownPreview';
@@ -20,4 +22,101 @@ export function useOwnThemes() {
   const style = document.getElementById('themeRules'),
     css = themeRules();
   if (style && style.textContent !== css) style.textContent = css;
+  $('#ownHint').hidden = !setting('accent');
+}
+
+// The editor in Settings → Appearance. The draft is the preview itself, so dropping the preview drops the changes.
+const pressStyle = (dark: boolean) => {
+  for (const b of $('#ownStyle').children as HTMLCollectionOf<HTMLElement>)
+    b.setAttribute('aria-pressed', (b.dataset.v === 'dark') === dark);
+};
+const focusEditButton = (id: string) =>
+  ($(`#setThemeOwn [data-edit="${id}"]`) ?? $('#setThemeOwn [data-edit=""]'))!.focus();
+// no id: a new theme
+export function editTheme(id?: string) {
+  const list = S.settings.ownThemes ?? [],
+    saved = list.find((o) => o.id === id);
+  if (!saved && list.length >= OWN_MAX) return toast(L('10 themes are saved already. Delete one first.'));
+  endEditing();
+  let newId = 'own-' + Date.now().toString(36);
+  while (list.some((o) => o.id === newId)) newId += 'a';
+  const now = THEMES[targetTheme()],
+    o = saved ?? {
+      id: newId,
+      name: '',
+      color: setting('accent') || now.r[6],
+      dark: !!now.k,
+      tint: 33,
+      brightness: 50,
+    };
+  setPreview(o);
+  $('#ownName').value = o.name;
+  $('#ownColor').value = o.color;
+  pressStyle(o.dark);
+  $('#ownTint').value = String(o.tint);
+  $('#ownBrightness').value = String(o.brightness);
+  $('#ownDelete').hidden = !saved;
+  $('#themeEditor').hidden = false;
+  applySettings();
+  $('#themeEditor').scrollIntoView({ block: 'nearest' });
+  $('#ownName').focus();
+}
+// Drops the preview and its changes; safe to call any time
+export function endEditing() {
+  if (!preview) return;
+  setPreview(null);
+  $('#themeEditor').hidden = true;
+  applySettings();
+  drawThemes();
+}
+function readEditor() {
+  setPreview({
+    ...preview!,
+    name: $('#ownName').value,
+    color: $('#ownColor').value, // always #rrggbb: the browser's colour field takes nothing else
+    dark: $('#ownStyle [data-v="dark"]')!.getAttribute('aria-pressed') === 'true',
+    tint: +$('#ownTint').value,
+    brightness: +$('#ownBrightness').value,
+  });
+  applySettings();
+}
+function saveTheme() {
+  if (!preview) return;
+  const o = { ...preview, name: preview.name.trim() || L('My theme') },
+    list = S.settings.ownThemes ?? [],
+    isNew = !list.some((x) => x.id === o.id);
+  S.settings.ownThemes = isNew ? [...list, o] : list.map((x) => (x.id === o.id ? o : x));
+  if (isNew) {
+    if (['auto', 'sun'].includes(S.theme!)) toast(L('Saved. Choose it under Day / night.'));
+    else S.theme = o.id;
+  }
+  endEditing();
+  save();
+  focusEditButton(o.id);
+}
+// wiring, run once by main.ts at startup
+export function initOwnThemes() {
+  // "Style" and "Light" have another meaning elsewhere: these two need their own translations
+  $('#ownStyleLabel').textContent = L('Style@theme');
+  $('#ownStyle [data-v=""]')!.textContent = L('Light@theme');
+  $('#themeEditor').oninput = readEditor;
+  $('#ownStyle').onclick = (e) => {
+    const v = (e.target as HTMLElement).dataset.v;
+    if (v === undefined) return;
+    pressStyle(v === 'dark');
+    readEditor();
+  };
+  $('#themeEditor').onsubmit = (e) => {
+    e.preventDefault();
+    saveTheme();
+  };
+  $('#ownCancel').onclick = () => {
+    const id = preview!.id;
+    endEditing();
+    focusEditButton(id);
+  };
+  // both: closeDialog() reports through onDone at once, a direct close() only through the event
+  const d: DialogEl = $('#settings');
+  d.onDone = endEditing;
+  d.addEventListener('close', endEditing);
 }

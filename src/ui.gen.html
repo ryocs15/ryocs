@@ -3738,6 +3738,68 @@ dialog.closing::backdrop {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* Own themes: the edit button lies on the tile, next to the name */
+.ownTile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.ownTile .themeCard {
+  min-width: 0;
+}
+.ownTile .themeCard:hover {
+  transform: none;
+}
+.ownTile .themeCard span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 28px;
+}
+.ownTile .rb {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.newTheme i {
+  display: grid;
+  place-items: center;
+}
+.newTheme i::before,
+.newTheme i::after {
+  display: none;
+}
+.newTheme svg {
+  width: 18px;
+  fill: currentColor;
+}
+#themeEditor {
+  margin-bottom: 14px;
+  scroll-margin-bottom: 14px;
+}
+#ownHint[hidden] {
+  display: none;
+}
+#themeEditor input[type='range'] {
+  width: 190px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+#ownColor {
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+#ownColor::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#ownColor::-webkit-color-swatch {
+  border: 0;
+}
 dialog h1 {
   font:
     300 20px 'Segoe UI Variable Display',
@@ -5336,7 +5398,17 @@ const savedSun = () => {
   <h3>Basic themes</h3>
   <div id="setThemeArea"><div class="themeBase" id="setThemeBase"></div>
   <h3>Other themes</h3>
-  <div class="themeOthers" id="setThemeOthers"></div></div>
+  <div class="themeOthers" id="setThemeOthers"></div>
+  <h3>My themes</h3>
+  <div class="themeOthers" id="setThemeOwn"></div></div>
+  <form id="themeEditor" hidden>
+  <div class="setRow"><label for="ownName">Name</label><input class="in" id="ownName" maxlength="40" placeholder="My theme" autocomplete="off"></div>
+  <div class="setRow"><label for="ownColor">Color<small id="ownHint" hidden>Your accent color from Settings is used.</small></label><input class="swatch" type="color" id="ownColor"></div>
+  <div class="setRow"><span id="ownStyleLabel">Style</span><div class="seg" id="ownStyle" role="group" aria-labelledby="ownStyleLabel"><button type="button" data-v="">Light</button><button type="button" data-v="dark">Dark</button></div></div>
+  <div class="setRow"><label for="ownTint">Tint</label><input type="range" id="ownTint"></div>
+  <div class="setRow"><label for="ownBrightness">Brightness</label><input type="range" id="ownBrightness"></div>
+  <div class="db"><button class="btn dangerBtn" type="button" id="ownDelete">Delete</button><button class="btn" type="button" id="ownCancel">Cancel</button><button class="btn primary" id="ownSave">Save</button></div>
+  </form>
   <div class="setRow"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="setAuto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="sun">Daylight</button></div></div>
   <div class="setRow" id="setThemePair" hidden><span>Day / night<small>themes used by the automatic switch</small></span><div class="grp"><select class="in" id="setDay" aria-label="Day theme"></select><select class="in" id="setNight" aria-label="Night theme"></select></div></div>
   <div class="setRow"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="setCardHeight" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="content">Fit content</button></div></div>
@@ -7928,90 +8000,6 @@ const savedSun = () => {
     ];
   }
 
-  // src/ui/ts/ownthemes.ts
-  var PREVIEW = "ownPreview";
-  var preview = null;
-  function useOwnThemes() {
-    if (!S) return;
-    for (const k of Object.keys(THEMES)) if (k.startsWith("own")) delete THEMES[k];
-    for (const o of [...S.settings.ownThemes ?? [], ...preview ? [{ ...preview, id: PREVIEW }] : []]) {
-      const r = ownColors(o);
-      THEMES[o.id] = { name: esc(o.name), k: o.dark ? 1 : 0, r, glass: r[0] };
-    }
-    const style = document.getElementById("themeRules"), css = themeRules();
-    if (style && style.textContent !== css) style.textContent = css;
-  }
-
-  // src/ui/ts/theme.ts
-  var isNight = () => {
-    const n = /* @__PURE__ */ new Date(), d = weatherData?.daily;
-    if (d?.sunrise?.[0] && dayStr(new Date(d.sunrise[0])) === dayStr(n))
-      return n < new Date(d.sunrise[0]) || n >= new Date(d.sunset[0]);
-    const s = n.getHours();
-    return s < 7 || s >= 19;
-  };
-  function targetTheme() {
-    if (preview) return PREVIEW;
-    const t = S?.theme || "";
-    if (t !== "auto" && t !== "sun") return THEMES[t] ? t : "";
-    const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("nightTheme") ?? "dark" : setting("dayTheme") ?? "";
-    return THEMES[v] ? v : night ? "dark" : "";
-  }
-  function accentTextColor() {
-    const h = getComputedStyle(K).getPropertyValue("--accent").trim(), m = /^#?([\da-f]{6})$/i.exec(h);
-    if (!m) return K.style.removeProperty("--accentText");
-    const c = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4), L2 = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    K.style.setProperty(
-      "--accentText",
-      1.05 / (L2 + 0.05) >= 4.5 ? "#fff" : `color-mix(in srgb,${h},#000 ${L2 > 0.35 ? 72 : 85}%)`
-    );
-  }
-  function applySettings() {
-    useOwnThemes();
-    const T = targetTheme(), dark = !!THEMES[T].k;
-    K.dataset.theme = dark ? "dark" : "";
-    K.dataset.palette = T;
-    K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
-    K.dataset.skin = setting("glass") ? "glass" : "";
-    K.dataset.appSize = setting("appSize") || "";
-    K.dataset.background = setting("background") === "random" ? pickBackground() : setting("background") || "light";
-    if (setting("accent")) K.style.setProperty("--accent", setting("accent"));
-    else K.style.removeProperty("--accent");
-    accentTextColor();
-    applyCardSettings();
-    if (!preview)
-      try {
-        localStorage[STORAGE.theme] = dark ? "dark" : "light";
-        localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
-        localStorage[STORAGE.animations] = K.dataset.anim;
-        localStorage[STORAGE.skin] = setting("glass") ? "cam" : "";
-        if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
-        else localStorage.removeItem(STORAGE.ownTheme);
-      } catch {
-      }
-    drawDial();
-    sendTitleColor();
-  }
-  function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
-    const look = () => K.dataset.theme + "|" + K.dataset.skin + "|" + K.dataset.palette, before = look();
-    if (!document.startViewTransition || K.dataset.anim === "off") return applySettings();
-    K.classList.add("themeSwitch");
-    const t = document.startViewTransition(applySettings);
-    t.ready.then(() => {
-      if (before === look()) return;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      K.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: "cubic-bezier(.45,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
-      );
-    }).catch(() => {
-    });
-    t.finished.finally(() => K.classList.remove("themeSwitch"));
-  }
-  function initTheme() {
-    matchMedia("(prefers-color-scheme: dark)").onchange = () => S && themeTransition();
-  }
-
   // src/ui/ts/eventstyles.ts
   var KIND_ICONS = { dogum: "🎂", yildonumu: "💐", onemli: "⭐", tatil: "🎉" };
   var eventKind = (e) => e.extendedProperties?.private?.ryocs || (e.eventType === "birthday" || String(e._t).startsWith("addressbook#") ? "dogum" : String(e._t).includes("#holiday") ? "tatil" : "");
@@ -8953,6 +8941,637 @@ const savedSun = () => {
     $("#clipClear").onclick = () => applyClipboard(true);
   }
 
+  // src/ui/ts/mail.ts
+  var mailData = null;
+  var mailError = "";
+  var mailTime = 0;
+  var readMails = /* @__PURE__ */ new Set();
+  var archivedMails = /* @__PURE__ */ new Set();
+  async function loadMail(force) {
+    if (!S || !cardOpen("mail")) return;
+    if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
+    const r = await api("/api/mail?n=" + (setting("mailCount") || 15));
+    mailTime = Date.now();
+    if (r.status === "ok" && Array.isArray(r.data?.list)) {
+      mailData = r.data;
+      mailError = "";
+      for (const id of archivedMails) if (!mailData.list.some((m) => m.id === id)) archivedMails.delete(id);
+      mailData.list = mailData.list.filter(
+        (m) => !archivedMails.has(m.id) || (m.unread && changeUnread(-1, m.account), false)
+      );
+      notifyNewMail(mailData.list);
+      for (const m of mailData.list) if (readMails.has(m.id) && !m.unread) readMails.delete(m.id);
+      for (const m of mailData.list)
+        if (readMails.has(m.id) && m.unread) {
+          m.unread = false;
+          changeUnread(-1, m.account);
+        }
+    } else mailError = String(r.status);
+    drawMail();
+  }
+  var seenMails = null;
+  var seenAccounts = /* @__PURE__ */ new Set();
+  function notifyNewMail(l) {
+    const y = seenMails ? l.filter((m) => m.unread && !seenMails.has(m.id) && seenAccounts.has(m.account || "")) : [];
+    for (const m of l) seenAccounts.add(m.account || "");
+    seenMails = new Set([...l.map((m) => m.id), ...seenMails || []].slice(0, 300));
+    if (!y.length || setting("mailNotices") === false) return;
+    const many = (mailData?.accounts?.length || 0) > 1, accounts = [...new Set(y.map((m) => m.account))], oneAccount = many && accounts.length === 1 ? " · " + accounts[0] : "";
+    notify(
+      (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + oneAccount,
+      y.slice(0, 3).map(
+        (m) => (many && !oneAccount && m.account ? m.account.split("@")[0] + " · " : "") + senderName(m.from) + ": " + (m.subject || L("(no subject)"))
+      ).join("\n")
+    );
+  }
+  var mailAccounts = () => mailData?.accounts || [];
+  var selectedAccount = () => {
+    const h = setting("mailAccount") || "";
+    return mailAccounts().some((x) => x.email === h) ? h : "";
+  };
+  var mailColor = (e) => {
+    const r = setting("mailColors")?.[e];
+    return /^#[0-9a-f]{6}$/i.test(r || "") ? r : COLORS[Math.max(
+      0,
+      mailAccounts().findIndex((x) => x.email === e)
+    ) % 4];
+  };
+  async function pickMailColor(e) {
+    const v = await askForm(L("Account colour"), [{ label: e, type: "color", v: mailColor(e) }], L("Save"));
+    if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
+    S.settings.mailColors = { ...setting("mailColors"), [e]: v[0].toLowerCase() };
+    save();
+    drawMail();
+    if ($("#settings").open) drawSettings();
+  }
+  function resetMailColor(e) {
+    const o = { ...setting("mailColors") };
+    delete o[e];
+    if (Object.keys(o).length) S.settings.mailColors = o;
+    else delete S.settings.mailColors;
+    save();
+    drawMail();
+    if ($("#settings").open) drawSettings();
+  }
+  function mailAccountMenu(x, y, e) {
+    showMenu(x, y, [
+      [L("Change its colour…"), () => pickMailColor(e)],
+      setting("mailColors")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
+    ]);
+  }
+  var mailPreview = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
+  var senderName = (f) => {
+    const m = String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);
+    return m ? m[1].trim() || m[2] : String(f);
+  };
+  function drawMail() {
+    const el = $("#mail"), selected = selectedAccount(), accounts = mailAccounts(), account = accounts.find((x) => x.email === selected), unreadCount = selected ? +account?.unread || 0 : +mailData?.unread || 0;
+    $("#mailCount").textContent = !mailError && unreadCount > 0 ? unreadCount : "";
+    if (mailError === "no_permission")
+      return el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" data-connect="google">Update permission</button></div>')}`;
+    if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
+      return el.innerHTML = L(
+        '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
+      );
+    if (mailError && !mailData) return connectPrompt(el, { status: mailError }, "Google", "google");
+    if (!mailData) return setHtml("#mail", L('<p class="m loading">Loading mail…</p>'));
+    const chips = accounts.length > 1 ? `<div class="chips mailAccounts" role="group" aria-label="${L("Account")}">${[
+      { email: "" },
+      ...accounts
+    ].map((h) => {
+      const n = h.email ? +h.unread || 0 : +mailData.unread || 0;
+      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mailDot" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
+    }).join("")}</div>` : "";
+    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mail-connect>${L("Connect again")}</button></div>` : "";
+    const l = mailData.list.map((m, i) => [m, i]).filter(([m]) => !selected || m.account === selected);
+    setHtml(
+      "#mail",
+      chips + (error || l.map(
+        ([m, i]) => `<button class="feedItem${m.unread ? " isNew" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${accounts.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailPreview(m.preview)) : ""}"><span><b>${accounts.length > 1 && !selected ? `<i class="mailDot" style="--c:${mailColor(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(senderName(m.from))}${m.t ? " · " + timeAgo(m.t) : ""}</small></span></button>`
+      ).join("") || L('<p class="m">The inbox is empty.</p>'))
+    );
+    markNewRows(
+      "mail",
+      [...el.querySelectorAll("[data-m]")].map((b) => [
+        b,
+        mailData.list[+b.dataset.m]?.id ?? b.title
+      ])
+    );
+    $("#mailFoot").textContent = "Mail · " + Lf("updated {0}", timeAgo(mailTime)) + (mailError ? L(" · could not refresh") : "");
+  }
+  var changeUnread = (d, e) => {
+    mailData.unread = Math.max(0, (+mailData.unread || 0) + d);
+    const h = mailAccounts().find((x) => x.email === e);
+    if (h) h.unread = Math.max(0, (+h.unread || 0) + d);
+  };
+  async function mailAction(m, action, silent) {
+    if (!m || !mailData || action === "read" && !m.unread || action === "unread" && m.unread) return;
+    const i = mailData.list.indexOf(m), wasUnread = m.unread;
+    if (action === "read") {
+      m.unread = false;
+      readMails.add(m.id);
+      changeUnread(-1, m.account);
+    } else if (action === "unread") {
+      m.unread = true;
+      readMails.delete(m.id);
+      changeUnread(1, m.account);
+    } else {
+      mailData.list.splice(i, 1);
+      archivedMails.add(m.id);
+      if (wasUnread) changeUnread(-1, m.account);
+    }
+    drawMail();
+    const r = await api("/api/mail/action", { id: m.id, action, account: m.account || "" });
+    if (r.status === "ok" || silent) return;
+    if (action === "read") readMails.delete(m.id);
+    const g = mailData?.list.find((x) => x.id === m.id);
+    if (action === "archive") {
+      archivedMails.delete(m.id);
+      if (!g && i >= 0) {
+        mailData.list.splice(Math.min(i, mailData.list.length), 0, m);
+        if (wasUnread) changeUnread(1, m.account);
+      }
+    } else if (g && g.unread !== wasUnread) {
+      g.unread = wasUnread;
+      changeUnread(wasUnread ? 1 : -1, m.account);
+    }
+    drawMail();
+    if (r.status === "no_permission")
+      toast(L("Update the Google permission for this"), L("Update permission"), () => connectService("google"));
+    else toast(L("Could not do it: ") + r.status);
+  }
+  var markMailRead = (m, silent) => mailAction(m, "read", silent);
+  var isOutlook = (m) => !!m && !m.thread && "link" in m;
+  var openMail = (m) => {
+    if (!m) return;
+    if (isOutlook(m)) {
+      api("/api/open", {
+        url: /^https:\/\/outlook\.(live|office|office365)\.com\//.test(m.link || "") ? m.link : "https://outlook.live.com/mail/"
+      });
+      return markMailRead(m, true);
+    }
+    if (/^[0-9a-z]+$/i.test(m.thread)) {
+      api("/api/open", {
+        url: "https://mail.google.com/mail/u/" + (m.account ? encodeURIComponent(m.account) : "0") + "/#inbox/" + m.thread
+      });
+      markMailRead(m, true);
+    }
+  };
+  function mailMenu(x, y, m) {
+    showMenu(x, y, [
+      [isOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => openMail(m)],
+      null,
+      m.unread ? [L("Mark as read"), () => mailAction(m, "read")] : [L("Mark as unread"), () => mailAction(m, "unread")],
+      [L("Archive"), () => mailAction(m, "archive")],
+      null,
+      cardSubmenu("mail")
+    ]);
+  }
+  function initMail() {
+    $("#mail").onclick = (e) => {
+      const h = e.target.closest("[data-mh]");
+      if (h) {
+        if (h.dataset.mh) S.settings.mailAccount = h.dataset.mh;
+        else delete S.settings.mailAccount;
+        save();
+        drawMail();
+        return playTransition("#mail .feedItem");
+      }
+      if (e.target.closest("[data-mail-connect]")) return addMailAccount();
+      const b = e.target.closest("[data-m]");
+      openMail(b && mailData?.list[+b.dataset.m]);
+    };
+    $("#mailRefresh").onclick = () => loadMail(true);
+  }
+
+  // src/ui/ts/sync.ts
+  var syncStatus = "";
+  var setSyncStatus = (v) => {
+    syncStatus = v;
+  };
+  function showSync(r) {
+    const v = r.status === "ok" && r.data ? r.data : { status: "error" };
+    syncStatus = v.status;
+    $("#setSync").setAttribute("aria-checked", !!v.on);
+    $("#setSyncSolve").hidden = v.status !== "conflict";
+    $("#setSyncPassword").hidden = !v.on;
+    const passwordText = v.password ? L(" · password-encrypted") : L(" · copy not encrypted (Password…)");
+    $("#setSyncStatus").textContent = {
+      off: L("off") + (v.folder ? " · " + v.folder : ""),
+      ok: L("on · ") + v.folder + "\\RYOCS" + passwordText,
+      updated: L("on · ") + v.folder + "\\RYOCS" + passwordText,
+      password: L("The OneDrive copy has a password: enter it on this computer"),
+      plain: L(
+        "The OneDrive copy is not encrypted, but this computer has a password: remove it here too, or set it again on the other computer"
+      ),
+      remote_newer: L("OneDrive has newer data; it will be loaded when RYOCS restarts"),
+      unreadable: L("The OneDrive copy cannot be read right now: sync is waiting"),
+      no_folder: L("OneDrive folder not found"),
+      conflict: L("different changes on two computers: sync is waiting")
+    }[v.status] || L("could not read status: ") + String(r.status).slice(0, 80);
+    return v;
+  }
+  function notifySync() {
+    const d = syncStatus;
+    syncStatus = "";
+    if (d === "updated") toast(L("Loaded the newer data from OneDrive"));
+    else if (d === "unreadable") toast(L("The OneDrive copy cannot be read right now: sync is waiting"));
+    else if (d === "conflict") askSyncConflict();
+    else if (d === "password") toast(L("The OneDrive copy has a password: Settings → Data and backups → Password…"));
+    else if (d === "plain")
+      toast(
+        L(
+          "The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…"
+        )
+      );
+  }
+  var checking = false;
+  async function checkSync(ask) {
+    if (!S || checking) return;
+    checking = true;
+    try {
+      const v = showSync(await api("/api/sync", {}));
+      if (v.status === "remote_newer") await replaceData("/api/sync", { startup: true });
+      else if (v.status === "conflict" && ask && !locked) askSyncConflict();
+    } finally {
+      checking = false;
+    }
+  }
+  async function askSyncConflict() {
+    const d = openWindow(
+      `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="remote">The OneDrive one</button><button class="btn primary" data-es="local">This computer's</button></div></div>`)}`
+    );
+    d.onclick = async (e) => {
+      const s = e.target.dataset?.es;
+      if (!s) return;
+      closeDialog(d);
+      if (s === "remote") return replaceData("/api/sync", { keep: "remote" });
+      await saveNow();
+      const v = showSync(await api("/api/sync", { keep: "local" }));
+      toast(v.status === "ok" ? L("Wrote this computer's data to OneDrive") : L("Could not sync"));
+    };
+  }
+  function initSync() {
+    $("#setSyncSolve").onclick = askSyncConflict;
+    $("#setSyncPassword").onclick = async () => {
+      const k = await askForm(
+        L("OneDrive password"),
+        [
+          {
+            label: L("Password (at least 8 characters; empty: no encryption)"),
+            type: "password"
+          }
+        ],
+        L("Save"),
+        L(
+          "The copy on OneDrive is encrypted with this password. Enter the same password on the other computer. If you forget it the OneDrive copy cannot be opened; the data on this computer is not affected."
+        )
+      );
+      if (!k) return;
+      await saveNow();
+      const r = await api("/api/sync", { password: k[0] });
+      if (r.status !== "ok") return toast(String(r.status).slice(0, 120));
+      const v = showSync(r);
+      toast(k[0] ? L("OneDrive password saved") : L("The OneDrive copy is no longer encrypted"));
+      if (v.status === "remote_newer" || v.status === "conflict") askSyncConflict();
+    };
+    wireSwitch("#setSync", async (on) => {
+      let v = showSync(await api("/api/sync", { on }));
+      if (on && v.status === "no_folder") {
+        const k = await askForm(
+          L("OneDrive folder"),
+          [{ label: L("Folder path"), hint: L("e.g. D:\\OneDrive"), required: 1 }],
+          L("Save"),
+          L("The OneDrive folder was not found automatically. Type its full path.")
+        );
+        v = showSync(await api("/api/sync", k ? { on: true, folder: k[0] } : { on: false }));
+        if (k && v.status === "error") toast(L("Folder not found"));
+      }
+      if (v.status === "conflict") askSyncConflict();
+    });
+  }
+
+  // src/ui/ts/visibility.ts
+  var windowHidden = false;
+  var isHidden = () => windowHidden || document.hidden;
+  var IDLE_MS = 3e5;
+  var lastInput = Date.now();
+  var idle = false;
+  var updateSleep = () => K.classList.toggle("asleep", windowHidden || idle || !document.hasFocus());
+  var onInput = () => {
+    lastInput = Date.now();
+    if (idle) {
+      idle = false;
+      updateSleep();
+    }
+  };
+  var checkIdle = () => {
+    const b = !windowHidden && Date.now() - lastInput >= IDLE_MS;
+    if (b !== idle) {
+      idle = b;
+      updateSleep();
+    }
+  };
+  function hiddenChanged(hidden) {
+    windowHidden = hidden;
+    if (hidden) refreshBackground();
+    if (!hidden) {
+      lastInput = Date.now();
+      idle = false;
+    }
+    updateSleep();
+    if (hidden && setting("pin")) lockScreen();
+    if (!hidden && S) {
+      setTopbarLast("");
+      setLastMinute(-1);
+      tick();
+      drawClockExtra();
+      drawCalendarExtra();
+      noteInfo();
+      trackSeen(newsCategory());
+      drawNews();
+      spotify();
+      loadNews();
+      loadMail();
+      drawSystem();
+      pollClipboard();
+      checkSync(true);
+    }
+  }
+  function windowClosed() {
+    windowHidden = true;
+    updateSleep();
+    refreshBackground();
+    for (const d of document.querySelectorAll("dialog[open]")) closeDialog(d);
+    if (S && !setting("trayNoticeShown")) {
+      S.settings.trayNoticeShown = true;
+      api("/api/config").then(
+        (c) => notify(
+          L("RYOCS is running in the background"),
+          `${L("To open it use ")}${c.data?.shortcut ? c.data.shortcut + L(" or ") : ""}${L("the tray icon. To quit completely, right-click the icon and choose Exit.")}`
+        )
+      );
+    }
+    saveNow();
+    if (setting("pin")) lockScreen();
+  }
+  function initVisibility() {
+    for (const o of ["pointermove", "pointerdown", "keydown", "wheel"])
+      addEventListener(o, onInput, { passive: true, capture: true });
+    setInterval(checkIdle, 3e4);
+    setInterval(() => windowHidden && checkSync(false), 3e5);
+    addEventListener("blur", updateSleep);
+    addEventListener("focus", onInput);
+    addEventListener("focus", updateSleep);
+  }
+
+  // src/ui/ts/spotify.ts
+  var PLAYER_ICONS = {
+    previous: "M6 5h2v14H6zM20 5v14L9 12z",
+    next: "M16 5h2v14h-2zM4 5v14l11-7z",
+    play: "M7 4v16l13-8z",
+    pause: "M6 5h4v14H6zM14 5h4v14h-4z"
+  };
+  var PLAYER_NAMES = {
+    previous: L("Previous track"),
+    next: L("Next track"),
+    play: L("Play"),
+    pause: L("Pause")
+  };
+  var playerButton = (c) => `<button class="rb" data-c="${c}" aria-label="${PLAYER_NAMES[c]}" title="${PLAYER_NAMES[c]}"><svg viewBox="0 0 24 24"><path d="${PLAYER_ICONS[c]}"/></svg></button>`;
+  var minSec = (ms) => (ms / 6e4 | 0) + ":" + pad2((ms / 1e3 | 0) % 60);
+  var spLastHtml = "";
+  var spPos = null;
+  var volumeHold = 0;
+  var spAskedAt = 0;
+  async function spotify(error) {
+    if (spBusy && error === void 0) return;
+    if (S && !cardOpen("spotify")) return;
+    spAskedAt = Date.now();
+    const r = await api("/api/spotify");
+    if (spBusy && error === void 0) return;
+    if (r.status === OFFLINE && spPos && error === void 0) {
+      spPos.on = false;
+      return;
+    }
+    drawSpotify(r, error);
+    if (r.status === "ok" && r.data?.item?.id !== cachedTrack?.data?.item?.id) {
+      setCachedTrack(r);
+      saveCache();
+    }
+  }
+  function drawSpotify(r, error) {
+    const el = $("#sp");
+    if (connectPrompt(el, r, "Spotify", "spotify")) {
+      spLastHtml = "";
+      spPos = null;
+      $("#volume").hidden = true;
+      queueTrackId = null;
+      setHtml("#spExtra", "");
+      return;
+    }
+    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), subText = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
+    const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
+    spState = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", device: v.device?.name || "", url } : null;
+    spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
+    $("[data-card=spotify]").classList.toggle("playing", !!spPos?.on);
+    const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(error || (it ? subText : L("Open Spotify on a device")))}</span>` + (it ? `<div class="seek" id="spSeek" role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div><div class="spFoot"><small id="spTime"></small><button class="spDevice" title="${L("Device, shuffle and repeat")}">${esc(spDeviceText())}</button></div>` : "") + `<div class="ctl">${playerButton("previous")}${playerButton(v && v.is_playing ? "pause" : "play")}${playerButton("next")}${it?.uri ? `<button class="rb spLike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
+    if (h !== spLastHtml) el.innerHTML = spLastHtml = h;
+    if ((it?.id ?? null) !== queueTrackId) {
+      queueTrackId = it?.id ?? null;
+      drawQueue();
+    }
+    if ((it?.uri ?? null) !== spLiked.uri) readLiked(it?.uri ?? null);
+    else drawLiked();
+    const volume = v?.device?.volume_percent, s = $("#volume");
+    s.hidden = volume == null;
+    if (volume != null && document.activeElement !== s && Date.now() > volumeHold) {
+      s.value = volume;
+      s.title = L("Volume: ") + pct(volume);
+    }
+    drawProgress();
+  }
+  var queueTrackId = null;
+  async function drawQueue() {
+    let h = "";
+    if (queueTrackId) {
+      const r = await api("/api/spotify/queue", {});
+      if (r.status === "ok") {
+        const l = (r.data?.queue || []).slice(0, 5);
+        if (l.length)
+          h = L('<div class="spQueue"><h3>Up next</h3>') + l.map((t) => {
+            const im = (t.album || t.show)?.images?.at(-1);
+            return `<div class="row">${im ? `<img src="${esc(im.url)}" alt="">` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span><small>${esc((t.artists || []).map((a) => a.name).join(", "))}</small></div>`;
+          }).join("") + "</div>";
+      } else if (/^40[13]/.test(r.status))
+        h = L(
+          '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" data-connect="spotify">Reconnect</button></p>'
+        );
+    }
+    setHtml("#spExtra", h);
+  }
+  var progressNow = () => ({
+    ...spPos,
+    p: Math.min(spPos.d, spPos.p + (spPos.on ? Date.now() - spPos.t : 0)),
+    t: Date.now()
+  });
+  function drawProgress() {
+    const b = $("#spBar");
+    if (!spPos || !b) return;
+    const p = progressNow().p;
+    b.style.width = (spPos.d ? p / spPos.d * 100 : 0) + "%";
+    $("#spTime").textContent = minSec(p) + " / " + minSec(spPos.d);
+    const s = $("#spSeek");
+    s.ariaValueNow = Math.round(p / 1e3);
+    s.ariaValueText = minSec(p);
+    if (spPos.on && spPos.d && p >= spPos.d && !spPos.ended) {
+      spPos.ended = 1;
+      setTimeout(() => isHidden() || spotify(), 900);
+    }
+  }
+  var spState = null;
+  var spDeviceText = () => spState ? [
+    spState.device,
+    spState.shuffle && L("shuffle"),
+    spState.repeat === "track" ? L("repeat: track") : spState.repeat === "context" && L("repeat")
+  ].filter(Boolean).join(" · ") : "";
+  async function spCommand(c, b, doneText) {
+    const r = await api("/api/spotify/" + c, b || {});
+    if (r.status !== "ok") toast(L("Command refused (needs Premium and an active device)"));
+    else if (doneText) toast(doneText);
+    if (r.status === "ok") await new Promise((t) => setTimeout(t, 500));
+    spLastHtml = "";
+    spotify("");
+  }
+  async function spMenu(x, y) {
+    if (!spState) return;
+    const r = await Promise.race([
+      api("/api/spotify/devices"),
+      new Promise((t) => setTimeout(() => t({}), 1500))
+    ]), devices = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
+    const nextRepeat = {
+      off: ["context", L("Repeat the list")],
+      context: ["track", L("Repeat this track")],
+      track: ["off", L("Turn repeat off")]
+    }[spState.repeat] || ["off", L("Turn repeat off")];
+    showMenu(x, y, [
+      L("Playback"),
+      [spState.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spCommand("shuffle", { on: !spState.shuffle })],
+      [nextRepeat[1], () => spCommand("repeat", { mode: nextRepeat[0] })],
+      ...menuGroup(
+        L("Device"),
+        ...devices.map((d) => [
+          L("Play on ") + d.name,
+          () => spCommand("transfer", { id: d.id }, L("Playback moved to ") + d.name)
+        ])
+      ),
+      spState.url ? null : 0,
+      spState.url ? [L("Open in Spotify"), () => api("/api/open", { url: spState.url })] : 0,
+      null,
+      cardSubmenu("spotify")
+    ]);
+  }
+  function spSeek(ms) {
+    if (!spPos?.d) return;
+    ms = Math.max(0, Math.min(spPos.d - 1e3, Math.round(ms)));
+    spPos = { ...progressNow(), p: ms, ended: 0 };
+    drawProgress();
+    clearTimeout(spSeek.t);
+    spSeek.t = setTimeout(() => spCommand("seek", { ms }), 400);
+  }
+  var spBusy = false;
+  var spLiked = { uri: null, on: null };
+  function drawLiked() {
+    const b = $("#sp .spLike");
+    if (!b) return;
+    const on = !!spLiked.on;
+    b.setAttribute("aria-pressed", on);
+    b.title = b.ariaLabel = on ? L("Remove from Liked Songs") : L("Add to Liked Songs");
+  }
+  async function readLiked(uri) {
+    spLiked = { uri, on: null };
+    drawLiked();
+    if (!uri) return;
+    const r = await api("/api/spotify/liked", { uri });
+    if (spLiked.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
+      spLiked.on = !!r.data[0];
+      drawLiked();
+    }
+  }
+  async function toggleLiked() {
+    const { uri } = spLiked, on = !spLiked.on;
+    if (!uri) return;
+    spLiked.on = on;
+    drawLiked();
+    const r = await api("/api/spotify/" + (on ? "like" : "unlike"), { uri });
+    if (r.status === "ok") {
+      if (spLiked.uri === uri) toast(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
+      return;
+    }
+    if (spLiked.uri === uri) {
+      spLiked.on = !on;
+      drawLiked();
+    }
+    toast(
+      r.status === "no_permission" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
+    );
+  }
+  function initSpotify() {
+    $("#sp").onclick = async (e) => {
+      if (e.target.closest(".spLike")) return toggleLiked();
+      const progressBar = e.target.closest("#spSeek");
+      if (progressBar && spPos) {
+        const k = progressBar.getBoundingClientRect();
+        return spSeek((e.clientX - k.left) / k.width * spPos.d);
+      }
+      if (e.target.closest(".spDevice")) {
+        const k = e.target.getBoundingClientRect();
+        return spMenu(k.left, k.bottom + 4);
+      }
+      if (e.target.closest(".tr b[data-u]") && spState?.url)
+        return api("/api/open", { url: spState.url });
+      const b = e.target.closest("[data-c]");
+      if (!b || spBusy) return;
+      spBusy = true;
+      const c = b.dataset.c;
+      if (spPos && (c === "play" || c === "pause")) {
+        spPos = { ...progressNow(), on: c === "play" };
+        $("[data-card=spotify]").classList.toggle("playing", c === "play");
+        b.dataset.c = c === "play" ? "pause" : "play";
+        b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
+        b.querySelector("path").setAttribute("d", PLAYER_ICONS[b.dataset.c]);
+        spLastHtml = "";
+      } else if (c === "next" || c === "previous") $("#sp .tr")?.classList.add("waiting");
+      for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = true;
+      try {
+        const r = await api("/api/spotify/" + c, {});
+        await new Promise((t) => setTimeout(t, 500));
+        spLastHtml = "";
+        await spotify(r.status === "ok" ? "" : L("Command refused (needs Premium and an active device)"));
+      } finally {
+        spBusy = false;
+        for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = false;
+      }
+    };
+    $("#sp").addEventListener("keydown", (e) => {
+      if (e.target.id !== "spSeek" || !spPos) return;
+      const a = { ArrowRight: 1e4, ArrowLeft: -1e4, ArrowUp: 1e4, ArrowDown: -1e4 }[e.key];
+      if (a) {
+        e.preventDefault();
+        spSeek(progressNow().p + a);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        spSeek(0);
+      }
+    });
+    $("#volume").oninput = (e) => e.target.title = L("Volume: ") + pct(e.target.value);
+    $("#volume").onchange = async (e) => {
+      volumeHold = Date.now() + 3e3;
+      const r = await api("/api/spotify/volume", { v: +e.target.value });
+      if (r.status !== "ok") toast(L("Could not change the volume (needs Premium and a device that supports it)"));
+    };
+  }
+
   // src/ui/ts/setup.ts
   var SERVICES = {
     google: {
@@ -9252,6 +9871,329 @@ const savedSun = () => {
     };
   }
 
+  // src/ui/ts/focus.ts
+  var FOCUS_DEFAULTS = { calisma: 25, mola: 5 };
+  var focusMinutes = (m) => setting(m === "calisma" ? "workMinutes" : "breakMinutes") || FOCUS_DEFAULTS[m];
+  var focusSeconds = (m) => focusMinutes(m) * 60;
+  var focusRound;
+  var focusRestored = false;
+  var setFocusRound = (v) => {
+    focusRound = v;
+  };
+  var longBreakMinutes = () => {
+    const v = setting("longBreak");
+    return typeof v === "number" ? v : 15;
+  };
+  var longBreakEvery = () => setting("longBreakEvery") || 4;
+  var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
+  function nextRound(counted) {
+    if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+    const n = S?.focusDays[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
+    return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
+  }
+  function focusSilent() {
+    return setting("doNotDisturb") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
+  }
+  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "workLabel" : "breakLabel") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
+  var focusText = (nextMode, isLong) => {
+    const what = setting("focusTask") ? ` (${setting("focusTask")})` : "";
+    return nextMode === "mola" ? `${modeName("calisma")}${L(" done")}${what}. ${modeName("mola", isLong)}: ${isLong ? longBreakMinutes() : focusMinutes("mola")}${L(" min.")}` : `${modeName("mola")}${L(" over. Next: ")}${modeName("calisma")}${what}.`;
+  };
+  function drawFocus() {
+    if (focusRound.bitis) {
+      focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1e3));
+      if (!focusRound.kalan && S) {
+        if (focusRound.mod === "calisma") {
+          const g = dayStr(new Date(focusRound.bitis));
+          S.focusDays[g] = (S.focusDays[g] || 0) + 1;
+          (S.focusLog ??= []).push(
+            setting("focusTask") ? { day: g, minutes: focusMinutes("calisma"), task: setting("focusTask") } : { day: g, minutes: focusMinutes("calisma") }
+          );
+          save();
+          drawFocusStats();
+        }
+        const ring = $(".ring");
+        ring.classList.add("finished");
+        ring.onanimationend = () => ring.classList.remove("finished");
+        const n = heldNotices.length, y = nextRound(true), fresh = Date.now() - focusRound.bitis < 6e4;
+        if (fresh)
+          api("/api/notify", {
+            title: L("Focus"),
+            text: focusText(y.mod, y.uzun),
+            text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + heldText() : ""
+          });
+        focusRound = { ...y, bitis: setting("focusAuto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
+      }
+    }
+    if (heldNotices.length && !focusSilent()) {
+      const n = heldNotices.length;
+      api("/api/notify", {
+        title: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
+        text: heldText()
+      });
+    }
+    const roundJson = JSON.stringify(focusRound);
+    if (roundJson !== drawFocus.last) {
+      drawFocus.last = roundJson;
+      try {
+        localStorage[STORAGE.focusRound] = roundJson;
+      } catch {
+      }
+    }
+    $("#focusTime").textContent = pad2(focusRound.kalan / 60 | 0) + ":" + pad2(focusRound.kalan % 60);
+    $("#ringProgress").style.strokeDashoffset = 289 * (1 - Math.min(1, focusRound.kalan / roundSeconds()));
+    $("#ringProgress").style.stroke = focusRound.mod === "calisma" ? "var(--accent)" : "#e9a25b";
+    $("#focusMode").textContent = modeName(focusRound.mod, focusRound.uzun);
+    $(".ring").title = modeName(focusRound.mod, focusRound.uzun) + " · " + roundSeconds() / 60 + L(" min · right-click: skip, +5 min");
+    drawFocusNote();
+    const label = focusRound.bitis ? L("Pause") : focusRound.kalan < roundSeconds() ? L("Resume") : L("Start"), mainButton = $("#focusStart");
+    if (mainButton.title !== label) {
+      mainButton.title = label;
+      mainButton.setAttribute("aria-label", label);
+      mainButton.innerHTML = SVG(focusRound.bitis ? PLAYER_ICONS.pause : PLAYER_ICONS.play);
+    }
+  }
+  function drawFocusStats() {
+    if (!S) return;
+    const g = [...Array(7)].map((_, k) => {
+      const d = /* @__PURE__ */ new Date();
+      d.setDate(d.getDate() - 6 + k);
+      return [d, +S.focusDays[dayStr(d)] || 0];
+    }), max = Math.max(4, ...g.map((x) => x[1]));
+    $("#focusStats").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
+    $("#focusStats").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
+    if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
+      popNumber($("#focusStats"));
+    drawFocusStats.last = g[6][1];
+    const todayRounds = g[6][1], goal = +setting("dailyGoal") || 4;
+    let streak2 = 0;
+    for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
+      if (S.focusDays[dayStr(d)]) streak2++;
+      else if (k) break;
+    }
+    setHtml(
+      "#focusExtra",
+      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
+    );
+  }
+  function drawFocusTopics() {
+    const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
+    for (const x of S.focusLog || [])
+      if (x.day >= start) {
+        const k = x.task || L("No note");
+        t[k] = (t[k] || 0) + x.minutes;
+      }
+    const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), max = l[0]?.[1] || 1;
+    return l.length ? `<div class="focusByTask"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / max * 100}%"></i></div>`).join("")}</div>` : "";
+  }
+  var timer = null;
+  try {
+    timer = JSON.parse(localStorage[STORAGE.timer] || "null");
+  } catch {
+  }
+  var setTimer = (v) => {
+    timer = v;
+  };
+  if (!timer || typeof timer.ad !== "string" || !(timer.bitis > 0 || timer.dur > 0)) timer = null;
+  var saveTimer = () => {
+    try {
+      timer ? localStorage[STORAGE.timer] = JSON.stringify(timer) : localStorage.removeItem(STORAGE.timer);
+    } catch {
+    }
+  };
+  var setTimerLength = (k) => (k >= 3600 ? (k / 3600 | 0) + ":" + pad2(k % 3600 / 60 | 0) : pad2(k / 60 | 0)) + ":" + pad2(k % 60);
+  var timerLeft = () => timer ? Math.max(0, Math.round((timer.dur > 0 ? timer.dur : timer.bitis - Date.now()) / 1e3)) : 0;
+  function pauseTimer() {
+    if (!timer) return;
+    if (timer.dur > 0) {
+      timer.bitis = Date.now() + timer.dur;
+      delete timer.dur;
+    } else timer.dur = Math.max(1e3, timer.bitis - Date.now());
+    saveTimer();
+    drawFreeTimer();
+  }
+  function drawFreeTimer() {
+    if (timer && !(timer.dur > 0) && timer.bitis <= Date.now()) {
+      if (S) {
+        api("/api/notify", { title: L("Timer"), text: timer.ad + L(" is up.") });
+        toast(timer.ad + L(" is up"));
+      } else return;
+      timer = null;
+      saveTimer();
+    }
+    const paused = timer?.dur > 0, cancelText = L("Cancel timer"), pauseText = paused ? L("Resume@timer") : L("Pause");
+    setHtml(
+      "#freeTimer",
+      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "paused" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>` : `<button class="btn k" data-sy="new" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.plus)}${L("Timer</button>")}`
+    );
+    drawClockTimers();
+  }
+  async function startTimer() {
+    const v = await askForm(
+      L("Start timer"),
+      [
+        { label: L("Name"), v: localStorage[STORAGE.timerName] || L("Tea"), required: 1 },
+        { label: L("Duration (minutes)"), type: "number", v: localStorage[STORAGE.timerMinutes] || 10, required: 1 }
+      ],
+      L("Start")
+    );
+    if (!v) return;
+    const min = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
+    if (!v[0]) return;
+    timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
+    saveTimer();
+    try {
+      localStorage[STORAGE.timerName] = timer.ad;
+      localStorage[STORAGE.timerMinutes] = min;
+    } catch {
+    }
+    drawFreeTimer();
+  }
+  var stopwatch = null;
+  try {
+    stopwatch = JSON.parse(localStorage[STORAGE.stopwatch] || "null");
+  } catch {
+  }
+  if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
+  var saveStopwatch = () => {
+    try {
+      stopwatch ? localStorage[STORAGE.stopwatch] = JSON.stringify(stopwatch) : localStorage.removeItem(STORAGE.stopwatch);
+    } catch {
+    }
+  };
+  var stopwatchMs = () => stopwatch ? stopwatch.top + (stopwatch.bas ? Date.now() - stopwatch.bas : 0) : 0;
+  function pauseStopwatch() {
+    if (!stopwatch) return;
+    if (stopwatch.bas) {
+      stopwatch.top = stopwatchMs();
+      stopwatch.bas = 0;
+    } else stopwatch.bas = Date.now();
+    saveStopwatch();
+    drawClockTimers();
+  }
+  function startStopwatch() {
+    stopwatch = { bas: Date.now(), top: 0 };
+    saveStopwatch();
+    drawClockTimers();
+  }
+  function stopStopwatch() {
+    stopwatch = null;
+    saveStopwatch();
+    drawClockTimers();
+  }
+  function drawClockTimers() {
+    const seconds = stopwatch ? Math.floor(stopwatchMs() / 1e3) : 0, stopText = L("Stop");
+    const p = (name, cls, timeText, stopped, dataName) => `<span class="runItem ${cls}"><b class="${stopped ? "paused" : ""}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L("Resume@timer") : L("Pause")}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
+    setHtml(
+      "#clockTimers",
+      (timer ? p("⏳ " + esc(timer.ad) + " · ", "sy", setTimerLength(timerLeft()), timer.dur > 0, "sy") : "") + (stopwatch ? p("⏱ ", "kr", setTimerLength(seconds), !stopwatch.bas, "kr") : "")
+    );
+  }
+  function focusMenu(x, y) {
+    const following = nextRound(false);
+    showMenu(x, y, [
+      [
+        L("Skip round → ") + modeName(following.mod, following.uzun),
+        () => {
+          const running = !!focusRound.bitis;
+          focusRound = { ...following, bitis: running ? Date.now() + following.kalan * 1e3 : 0 };
+          drawFocus();
+        }
+      ],
+      [
+        L("+5 minutes"),
+        () => {
+          if (focusRound.bitis) focusRound.bitis += 3e5;
+          else focusRound.kalan += 300;
+          drawFocus();
+        }
+      ],
+      focusRound.bitis || focusRound.kalan !== roundSeconds() || focusRound.mod !== "calisma" ? [L("Reset"), () => $("#focusReset").click()] : 0
+    ]);
+  }
+  function drawFocusNote() {
+    const b = $("#focusWhat"), t = setting("focusTask") || "", y = t || L("+ What are you working on?");
+    if (b.textContent !== y) {
+      b.textContent = y;
+      b.classList.toggle("empty", !t);
+      b.title = t ? L("Click to change") : "";
+    }
+  }
+  function initFocus() {
+    focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+    try {
+      const o = JSON.parse(localStorage[STORAGE.focusRound] || "null");
+      if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
+        focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
+        focusRestored = true;
+      }
+    } catch {
+    }
+    $("#focusStart").onclick = () => {
+      focusRound.bitis = focusRound.bitis ? 0 : Date.now() + focusRound.kalan * 1e3;
+      drawFocus();
+    };
+    $("#clockTimers").onclick = (e) => {
+      const b = e.target.closest("[data-ss]");
+      if (!b) return;
+      ({
+        sy: pauseTimer,
+        syx: () => {
+          timer = null;
+          saveTimer();
+          drawFreeTimer();
+        },
+        kr: pauseStopwatch,
+        krx: stopStopwatch
+      })[b.dataset.ss]?.();
+    };
+    $("#clockTimers").onkeydown = (e) => {
+      if (e.key === "Enter" && e.target.dataset.ss) e.target.click();
+    };
+    $("#countdown").onclick = () => S && countdownWindow();
+    $("#countdown").onkeydown = (e) => {
+      if (e.key === "Enter" && S) countdownWindow();
+    };
+    $("#freeTimer").onclick = (e) => {
+      const b = e.target.closest("[data-sy]");
+      if (!b) return;
+      if (b.dataset.sy === "x") {
+        timer = null;
+        saveTimer();
+        return drawFreeTimer();
+      }
+      if (b.dataset.sy === "d") return pauseTimer();
+      startTimer();
+    };
+    $("#freeTimer").onkeydown = (e) => {
+      if (e.key === "Enter" && e.target.dataset.sy === "d") pauseTimer();
+    };
+    $("#focusReset").onclick = () => {
+      focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+      drawFocus();
+    };
+    $("#focusWhat").onclick = async () => {
+      if (!S) return;
+      const v = await askForm(
+        L("What you are working on@prompt"),
+        [
+          {
+            label: L("What are you working on?"),
+            v: setting("focusTask") || "",
+            hint: L("e.g. Math homework")
+          }
+        ],
+        L("Save"),
+        L("Shows on the card and in the notification when a round ends. Leave it empty to remove it.")
+      );
+      if (!v) return;
+      if (v[0]) S.settings.focusTask = v[0].slice(0, 60);
+      else delete S.settings.focusTask;
+      save();
+      drawFocusNote();
+    };
+  }
+
   // src/ui/ts/presets.ts
   var AUTOMATIC = L("Previous layout (automatic)");
   var LAYOUT_KEYS = [
@@ -9312,113 +10254,6 @@ const savedSun = () => {
       drawPresets();
       toast(L("Backup deleted"));
     };
-  }
-
-  // src/ui/ts/sync.ts
-  var syncStatus = "";
-  var setSyncStatus = (v) => {
-    syncStatus = v;
-  };
-  function showSync(r) {
-    const v = r.status === "ok" && r.data ? r.data : { status: "error" };
-    syncStatus = v.status;
-    $("#setSync").setAttribute("aria-checked", !!v.on);
-    $("#setSyncSolve").hidden = v.status !== "conflict";
-    $("#setSyncPassword").hidden = !v.on;
-    const passwordText = v.password ? L(" · password-encrypted") : L(" · copy not encrypted (Password…)");
-    $("#setSyncStatus").textContent = {
-      off: L("off") + (v.folder ? " · " + v.folder : ""),
-      ok: L("on · ") + v.folder + "\\RYOCS" + passwordText,
-      updated: L("on · ") + v.folder + "\\RYOCS" + passwordText,
-      password: L("The OneDrive copy has a password: enter it on this computer"),
-      plain: L(
-        "The OneDrive copy is not encrypted, but this computer has a password: remove it here too, or set it again on the other computer"
-      ),
-      remote_newer: L("OneDrive has newer data; it will be loaded when RYOCS restarts"),
-      unreadable: L("The OneDrive copy cannot be read right now: sync is waiting"),
-      no_folder: L("OneDrive folder not found"),
-      conflict: L("different changes on two computers: sync is waiting")
-    }[v.status] || L("could not read status: ") + String(r.status).slice(0, 80);
-    return v;
-  }
-  function notifySync() {
-    const d = syncStatus;
-    syncStatus = "";
-    if (d === "updated") toast(L("Loaded the newer data from OneDrive"));
-    else if (d === "unreadable") toast(L("The OneDrive copy cannot be read right now: sync is waiting"));
-    else if (d === "conflict") askSyncConflict();
-    else if (d === "password") toast(L("The OneDrive copy has a password: Settings → Data and backups → Password…"));
-    else if (d === "plain")
-      toast(
-        L(
-          "The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…"
-        )
-      );
-  }
-  var checking = false;
-  async function checkSync(ask) {
-    if (!S || checking) return;
-    checking = true;
-    try {
-      const v = showSync(await api("/api/sync", {}));
-      if (v.status === "remote_newer") await replaceData("/api/sync", { startup: true });
-      else if (v.status === "conflict" && ask && !locked) askSyncConflict();
-    } finally {
-      checking = false;
-    }
-  }
-  async function askSyncConflict() {
-    const d = openWindow(
-      `${L('<div class="inner"><h1>Sync conflict</h1><p class="m">The data on this computer and on OneDrive changed differently. Which one should stay? The other is not deleted: it stays in Settings → Data and backups → "Restore from backup".</p>')}${L(`<div class="db"><button class="btn" data-close>Later</button><button class="btn" data-es="remote">The OneDrive one</button><button class="btn primary" data-es="local">This computer's</button></div></div>`)}`
-    );
-    d.onclick = async (e) => {
-      const s = e.target.dataset?.es;
-      if (!s) return;
-      closeDialog(d);
-      if (s === "remote") return replaceData("/api/sync", { keep: "remote" });
-      await saveNow();
-      const v = showSync(await api("/api/sync", { keep: "local" }));
-      toast(v.status === "ok" ? L("Wrote this computer's data to OneDrive") : L("Could not sync"));
-    };
-  }
-  function initSync() {
-    $("#setSyncSolve").onclick = askSyncConflict;
-    $("#setSyncPassword").onclick = async () => {
-      const k = await askForm(
-        L("OneDrive password"),
-        [
-          {
-            label: L("Password (at least 8 characters; empty: no encryption)"),
-            type: "password"
-          }
-        ],
-        L("Save"),
-        L(
-          "The copy on OneDrive is encrypted with this password. Enter the same password on the other computer. If you forget it the OneDrive copy cannot be opened; the data on this computer is not affected."
-        )
-      );
-      if (!k) return;
-      await saveNow();
-      const r = await api("/api/sync", { password: k[0] });
-      if (r.status !== "ok") return toast(String(r.status).slice(0, 120));
-      const v = showSync(r);
-      toast(k[0] ? L("OneDrive password saved") : L("The OneDrive copy is no longer encrypted"));
-      if (v.status === "remote_newer" || v.status === "conflict") askSyncConflict();
-    };
-    wireSwitch("#setSync", async (on) => {
-      let v = showSync(await api("/api/sync", { on }));
-      if (on && v.status === "no_folder") {
-        const k = await askForm(
-          L("OneDrive folder"),
-          [{ label: L("Folder path"), hint: L("e.g. D:\\OneDrive"), required: 1 }],
-          L("Save"),
-          L("The OneDrive folder was not found automatically. Type its full path.")
-        );
-        v = showSync(await api("/api/sync", k ? { on: true, folder: k[0] } : { on: false }));
-        if (k && v.status === "error") toast(L("Folder not found"));
-      }
-      if (v.status === "conflict") askSyncConflict();
-    });
   }
 
   // src/ui/ts/currency.ts
@@ -10174,6 +11009,7 @@ const savedSun = () => {
     ).join("");
   }
   function settingsTab(b) {
+    endEditing();
     if (!$(`.settingsNav [data-b="${b}"]`)) b = "profil";
     $("#settingsSearch").value = "";
     for (const x of document.querySelectorAll("#settings .searchHidden")) x.classList.remove("searchHidden");
@@ -10205,11 +11041,22 @@ const savedSun = () => {
   };
   var BASE_THEMES = ["", "dark"];
   var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
+  var otherThemes = (dark) => themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith("own") && !!t.k === dark);
   function drawThemes() {
     const auto = ["auto", "sun"].includes(S.theme), now = targetTheme();
     const k = ([v, t]) => `<button class="themeCard" data-t="${v}" aria-pressed="${!auto && (S.theme || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
     $("#setThemeBase").innerHTML = themeList((v) => BASE_THEMES.includes(v)).map(k).join("");
-    $("#setThemeOthers").innerHTML = L("<small>Light</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && !t.k).map(k).join("") + L("<small>Dark</small>") + themeList((v, t) => !BASE_THEMES.includes(v) && t.k).map(k).join("");
+    $("#setThemeOthers").innerHTML = L("<small>Light</small>") + otherThemes(false).map(k).join("") + L("<small>Dark</small>") + otherThemes(true).map(k).join("");
+    const own = themeList(isOwnId);
+    $("#setThemeOwn").innerHTML = own.map(([v, t]) => {
+      const edit = Lf("Edit {0}", t.name);
+      return `<div class="ownTile" title="${t.name}">${k([v, t])}<button class="rb" data-edit="${v}" aria-label="${edit}" title="${edit}">✎</button></div>`;
+    }).join("") + `<button class="themeCard newTheme" data-edit=""><i>${SVG(ICONS.plus)}</i><span>${L("New theme")}</span></button>`;
+    const group = (name, l) => `<optgroup label="${name}">${l.map(([v, t]) => `<option value="${v}">${t.name}</option>`).join("")}</optgroup>`;
+    $("#setDay").innerHTML = $("#setNight").innerHTML = group(
+      L("Basic"),
+      themeList((v) => BASE_THEMES.includes(v))
+    ) + group(L("Light@theme"), otherThemes(false)) + group(L("Dark"), otherThemes(true)) + (own.length ? group(L("My themes"), own) : "");
     for (const b of $("#setAuto").children)
       b.setAttribute("aria-pressed", (auto ? S.theme : "") === b.dataset.v);
     $("#setThemePair").hidden = !auto;
@@ -10266,6 +11113,7 @@ const savedSun = () => {
       n.focus();
     };
     $("#settingsSearch").oninput = (e) => {
+      endEditing();
       const q = fold(e.target.value.trim());
       if (!q) {
         let k;
@@ -10278,7 +11126,7 @@ const savedSun = () => {
       let n = 0;
       for (const s of document.querySelectorAll(".settingsPart")) {
         let v = 0;
-        for (const r of s.querySelectorAll(".setRow")) {
+        for (const r of s.querySelectorAll(".setRow:not(#themeEditor *)")) {
           const ok = fold(r.textContent).includes(q);
           r.classList.toggle("searchHidden", !ok);
           v += ok;
@@ -10293,15 +11141,15 @@ const savedSun = () => {
       $(".settingsBody").scrollTop = 0;
     };
     $("#settingsBtn").onclick = openSettings;
-    {
-      const themeOptions = (f) => themeList(f).map(([v, t]) => `<option value="${v}">${t.name}</option>`).join("");
-      $("#setDay").innerHTML = $("#setNight").innerHTML = `<optgroup label="${L("Basic")}">${themeOptions((v) => BASE_THEMES.includes(v))}</optgroup><optgroup label="${L("Light@theme")}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && !t.k)}</optgroup><optgroup label="${L("Dark")}">${themeOptions((v, t) => !BASE_THEMES.includes(v) && t.k)}</optgroup>`;
-    }
     $("#setThemeArea").onclick = (e) => {
+      const edit = e.target.closest("[data-edit]");
+      if (edit) return editTheme(edit.dataset.edit);
       const b = e.target.closest("[data-t]");
       if (!b) return;
+      const from = themeFrom(b);
+      endEditing();
       S.theme = b.dataset.t;
-      themeTransition(...themeFrom(b));
+      themeTransition(...from);
       save();
       drawThemes();
     };
@@ -10317,19 +11165,24 @@ const savedSun = () => {
     $("#setAuto").onclick = (e) => {
       const v = e.target.dataset.v;
       if (v === void 0) return;
+      endEditing();
       S.theme = v || targetTheme();
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
     };
     $("#setDay").onchange = (e) => {
-      S.settings.dayTheme = e.target.value;
+      const v = e.target.value;
+      endEditing();
+      S.settings.dayTheme = v;
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
     };
     $("#setNight").onchange = (e) => {
-      S.settings.nightTheme = e.target.value;
+      const v = e.target.value;
+      endEditing();
+      S.settings.nightTheme = v;
       themeTransition(...themeFrom(e.target));
       save();
       drawThemes();
@@ -10478,851 +11331,177 @@ const savedSun = () => {
     };
   }
 
-  // src/ui/ts/mail.ts
-  var mailData = null;
-  var mailError = "";
-  var mailTime = 0;
-  var readMails = /* @__PURE__ */ new Set();
-  var archivedMails = /* @__PURE__ */ new Set();
-  async function loadMail(force) {
-    if (!S || !cardOpen("mail")) return;
-    if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
-    const r = await api("/api/mail?n=" + (setting("mailCount") || 15));
-    mailTime = Date.now();
-    if (r.status === "ok" && Array.isArray(r.data?.list)) {
-      mailData = r.data;
-      mailError = "";
-      for (const id of archivedMails) if (!mailData.list.some((m) => m.id === id)) archivedMails.delete(id);
-      mailData.list = mailData.list.filter(
-        (m) => !archivedMails.has(m.id) || (m.unread && changeUnread(-1, m.account), false)
-      );
-      notifyNewMail(mailData.list);
-      for (const m of mailData.list) if (readMails.has(m.id) && !m.unread) readMails.delete(m.id);
-      for (const m of mailData.list)
-        if (readMails.has(m.id) && m.unread) {
-          m.unread = false;
-          changeUnread(-1, m.account);
-        }
-    } else mailError = String(r.status);
-    drawMail();
-  }
-  var seenMails = null;
-  var seenAccounts = /* @__PURE__ */ new Set();
-  function notifyNewMail(l) {
-    const y = seenMails ? l.filter((m) => m.unread && !seenMails.has(m.id) && seenAccounts.has(m.account || "")) : [];
-    for (const m of l) seenAccounts.add(m.account || "");
-    seenMails = new Set([...l.map((m) => m.id), ...seenMails || []].slice(0, 300));
-    if (!y.length || setting("mailNotices") === false) return;
-    const many = (mailData?.accounts?.length || 0) > 1, accounts = [...new Set(y.map((m) => m.account))], oneAccount = many && accounts.length === 1 ? " · " + accounts[0] : "";
-    notify(
-      (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + oneAccount,
-      y.slice(0, 3).map(
-        (m) => (many && !oneAccount && m.account ? m.account.split("@")[0] + " · " : "") + senderName(m.from) + ": " + (m.subject || L("(no subject)"))
-      ).join("\n")
-    );
-  }
-  var mailAccounts = () => mailData?.accounts || [];
-  var selectedAccount = () => {
-    const h = setting("mailAccount") || "";
-    return mailAccounts().some((x) => x.email === h) ? h : "";
+  // src/ui/ts/ownthemes.ts
+  var PREVIEW = "ownPreview";
+  var preview = null;
+  var setPreview = (o) => {
+    preview = o;
   };
-  var mailColor = (e) => {
-    const r = setting("mailColors")?.[e];
-    return /^#[0-9a-f]{6}$/i.test(r || "") ? r : COLORS[Math.max(
-      0,
-      mailAccounts().findIndex((x) => x.email === e)
-    ) % 4];
-  };
-  async function pickMailColor(e) {
-    const v = await askForm(L("Account colour"), [{ label: e, type: "color", v: mailColor(e) }], L("Save"));
-    if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-    S.settings.mailColors = { ...setting("mailColors"), [e]: v[0].toLowerCase() };
-    save();
-    drawMail();
-    if ($("#settings").open) drawSettings();
-  }
-  function resetMailColor(e) {
-    const o = { ...setting("mailColors") };
-    delete o[e];
-    if (Object.keys(o).length) S.settings.mailColors = o;
-    else delete S.settings.mailColors;
-    save();
-    drawMail();
-    if ($("#settings").open) drawSettings();
-  }
-  function mailAccountMenu(x, y, e) {
-    showMenu(x, y, [
-      [L("Change its colour…"), () => pickMailColor(e)],
-      setting("mailColors")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
-    ]);
-  }
-  var mailPreview = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
-  var senderName = (f) => {
-    const m = String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);
-    return m ? m[1].trim() || m[2] : String(f);
-  };
-  function drawMail() {
-    const el = $("#mail"), selected = selectedAccount(), accounts = mailAccounts(), account = accounts.find((x) => x.email === selected), unreadCount = selected ? +account?.unread || 0 : +mailData?.unread || 0;
-    $("#mailCount").textContent = !mailError && unreadCount > 0 ? unreadCount : "";
-    if (mailError === "no_permission")
-      return el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" data-connect="google">Update permission</button></div>')}`;
-    if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
-      return el.innerHTML = L(
-        '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
-      );
-    if (mailError && !mailData) return connectPrompt(el, { status: mailError }, "Google", "google");
-    if (!mailData) return setHtml("#mail", L('<p class="m loading">Loading mail…</p>'));
-    const chips = accounts.length > 1 ? `<div class="chips mailAccounts" role="group" aria-label="${L("Account")}">${[
-      { email: "" },
-      ...accounts
-    ].map((h) => {
-      const n = h.email ? +h.unread || 0 : +mailData.unread || 0;
-      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mailDot" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
-    }).join("")}</div>` : "";
-    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mail-connect>${L("Connect again")}</button></div>` : "";
-    const l = mailData.list.map((m, i) => [m, i]).filter(([m]) => !selected || m.account === selected);
-    setHtml(
-      "#mail",
-      chips + (error || l.map(
-        ([m, i]) => `<button class="feedItem${m.unread ? " isNew" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${accounts.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailPreview(m.preview)) : ""}"><span><b>${accounts.length > 1 && !selected ? `<i class="mailDot" style="--c:${mailColor(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(senderName(m.from))}${m.t ? " · " + timeAgo(m.t) : ""}</small></span></button>`
-      ).join("") || L('<p class="m">The inbox is empty.</p>'))
-    );
-    markNewRows(
-      "mail",
-      [...el.querySelectorAll("[data-m]")].map((b) => [
-        b,
-        mailData.list[+b.dataset.m]?.id ?? b.title
-      ])
-    );
-    $("#mailFoot").textContent = "Mail · " + Lf("updated {0}", timeAgo(mailTime)) + (mailError ? L(" · could not refresh") : "");
-  }
-  var changeUnread = (d, e) => {
-    mailData.unread = Math.max(0, (+mailData.unread || 0) + d);
-    const h = mailAccounts().find((x) => x.email === e);
-    if (h) h.unread = Math.max(0, (+h.unread || 0) + d);
-  };
-  async function mailAction(m, action, silent) {
-    if (!m || !mailData || action === "read" && !m.unread || action === "unread" && m.unread) return;
-    const i = mailData.list.indexOf(m), wasUnread = m.unread;
-    if (action === "read") {
-      m.unread = false;
-      readMails.add(m.id);
-      changeUnread(-1, m.account);
-    } else if (action === "unread") {
-      m.unread = true;
-      readMails.delete(m.id);
-      changeUnread(1, m.account);
-    } else {
-      mailData.list.splice(i, 1);
-      archivedMails.add(m.id);
-      if (wasUnread) changeUnread(-1, m.account);
+  function useOwnThemes() {
+    if (!S) return;
+    for (const k of Object.keys(THEMES)) if (k.startsWith("own")) delete THEMES[k];
+    for (const o of [...S.settings.ownThemes ?? [], ...preview ? [{ ...preview, id: PREVIEW }] : []]) {
+      const r = ownColors(o);
+      THEMES[o.id] = { name: esc(o.name), k: o.dark ? 1 : 0, r, glass: r[0] };
     }
-    drawMail();
-    const r = await api("/api/mail/action", { id: m.id, action, account: m.account || "" });
-    if (r.status === "ok" || silent) return;
-    if (action === "read") readMails.delete(m.id);
-    const g = mailData?.list.find((x) => x.id === m.id);
-    if (action === "archive") {
-      archivedMails.delete(m.id);
-      if (!g && i >= 0) {
-        mailData.list.splice(Math.min(i, mailData.list.length), 0, m);
-        if (wasUnread) changeUnread(1, m.account);
-      }
-    } else if (g && g.unread !== wasUnread) {
-      g.unread = wasUnread;
-      changeUnread(wasUnread ? 1 : -1, m.account);
-    }
-    drawMail();
-    if (r.status === "no_permission")
-      toast(L("Update the Google permission for this"), L("Update permission"), () => connectService("google"));
-    else toast(L("Could not do it: ") + r.status);
+    const style = document.getElementById("themeRules"), css = themeRules();
+    if (style && style.textContent !== css) style.textContent = css;
+    $("#ownHint").hidden = !setting("accent");
   }
-  var markMailRead = (m, silent) => mailAction(m, "read", silent);
-  var isOutlook = (m) => !!m && !m.thread && "link" in m;
-  var openMail = (m) => {
-    if (!m) return;
-    if (isOutlook(m)) {
-      api("/api/open", {
-        url: /^https:\/\/outlook\.(live|office|office365)\.com\//.test(m.link || "") ? m.link : "https://outlook.live.com/mail/"
-      });
-      return markMailRead(m, true);
-    }
-    if (/^[0-9a-z]+$/i.test(m.thread)) {
-      api("/api/open", {
-        url: "https://mail.google.com/mail/u/" + (m.account ? encodeURIComponent(m.account) : "0") + "/#inbox/" + m.thread
-      });
-      markMailRead(m, true);
-    }
+  var pressStyle = (dark) => {
+    for (const b of $("#ownStyle").children)
+      b.setAttribute("aria-pressed", b.dataset.v === "dark" === dark);
   };
-  function mailMenu(x, y, m) {
-    showMenu(x, y, [
-      [isOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => openMail(m)],
-      null,
-      m.unread ? [L("Mark as read"), () => mailAction(m, "read")] : [L("Mark as unread"), () => mailAction(m, "unread")],
-      [L("Archive"), () => mailAction(m, "archive")],
-      null,
-      cardSubmenu("mail")
-    ]);
-  }
-  function initMail() {
-    $("#mail").onclick = (e) => {
-      const h = e.target.closest("[data-mh]");
-      if (h) {
-        if (h.dataset.mh) S.settings.mailAccount = h.dataset.mh;
-        else delete S.settings.mailAccount;
-        save();
-        drawMail();
-        return playTransition("#mail .feedItem");
-      }
-      if (e.target.closest("[data-mail-connect]")) return addMailAccount();
-      const b = e.target.closest("[data-m]");
-      openMail(b && mailData?.list[+b.dataset.m]);
+  var focusEditButton = (id) => ($(`#setThemeOwn [data-edit="${id}"]`) ?? $('#setThemeOwn [data-edit=""]')).focus();
+  function editTheme(id) {
+    const list = S.settings.ownThemes ?? [], saved = list.find((o2) => o2.id === id);
+    if (!saved && list.length >= OWN_MAX) return toast(L("10 themes are saved already. Delete one first."));
+    endEditing();
+    let newId = "own-" + Date.now().toString(36);
+    while (list.some((o2) => o2.id === newId)) newId += "a";
+    const now = THEMES[targetTheme()], o = saved ?? {
+      id: newId,
+      name: "",
+      color: setting("accent") || now.r[6],
+      dark: !!now.k,
+      tint: 33,
+      brightness: 50
     };
-    $("#mailRefresh").onclick = () => loadMail(true);
+    setPreview(o);
+    $("#ownName").value = o.name;
+    $("#ownColor").value = o.color;
+    pressStyle(o.dark);
+    $("#ownTint").value = String(o.tint);
+    $("#ownBrightness").value = String(o.brightness);
+    $("#ownDelete").hidden = !saved;
+    $("#themeEditor").hidden = false;
+    applySettings();
+    $("#themeEditor").scrollIntoView({ block: "nearest" });
+    $("#ownName").focus();
   }
-
-  // src/ui/ts/visibility.ts
-  var windowHidden = false;
-  var isHidden = () => windowHidden || document.hidden;
-  var IDLE_MS = 3e5;
-  var lastInput = Date.now();
-  var idle = false;
-  var updateSleep = () => K.classList.toggle("asleep", windowHidden || idle || !document.hasFocus());
-  var onInput = () => {
-    lastInput = Date.now();
-    if (idle) {
-      idle = false;
-      updateSleep();
-    }
-  };
-  var checkIdle = () => {
-    const b = !windowHidden && Date.now() - lastInput >= IDLE_MS;
-    if (b !== idle) {
-      idle = b;
-      updateSleep();
-    }
-  };
-  function hiddenChanged(hidden) {
-    windowHidden = hidden;
-    if (hidden) refreshBackground();
-    if (!hidden) {
-      lastInput = Date.now();
-      idle = false;
-    }
-    updateSleep();
-    if (hidden && setting("pin")) lockScreen();
-    if (!hidden && S) {
-      setTopbarLast("");
-      setLastMinute(-1);
-      tick();
-      drawClockExtra();
-      drawCalendarExtra();
-      noteInfo();
-      trackSeen(newsCategory());
-      drawNews();
-      spotify();
-      loadNews();
-      loadMail();
-      drawSystem();
-      pollClipboard();
-      checkSync(true);
-    }
+  function endEditing() {
+    if (!preview) return;
+    setPreview(null);
+    $("#themeEditor").hidden = true;
+    applySettings();
+    drawThemes();
   }
-  function windowClosed() {
-    windowHidden = true;
-    updateSleep();
-    refreshBackground();
-    for (const d of document.querySelectorAll("dialog[open]")) closeDialog(d);
-    if (S && !setting("trayNoticeShown")) {
-      S.settings.trayNoticeShown = true;
-      api("/api/config").then(
-        (c) => notify(
-          L("RYOCS is running in the background"),
-          `${L("To open it use ")}${c.data?.shortcut ? c.data.shortcut + L(" or ") : ""}${L("the tray icon. To quit completely, right-click the icon and choose Exit.")}`
-        )
-      );
-    }
-    saveNow();
-    if (setting("pin")) lockScreen();
-  }
-  function initVisibility() {
-    for (const o of ["pointermove", "pointerdown", "keydown", "wheel"])
-      addEventListener(o, onInput, { passive: true, capture: true });
-    setInterval(checkIdle, 3e4);
-    setInterval(() => windowHidden && checkSync(false), 3e5);
-    addEventListener("blur", updateSleep);
-    addEventListener("focus", onInput);
-    addEventListener("focus", updateSleep);
-  }
-
-  // src/ui/ts/spotify.ts
-  var PLAYER_ICONS = {
-    previous: "M6 5h2v14H6zM20 5v14L9 12z",
-    next: "M16 5h2v14h-2zM4 5v14l11-7z",
-    play: "M7 4v16l13-8z",
-    pause: "M6 5h4v14H6zM14 5h4v14h-4z"
-  };
-  var PLAYER_NAMES = {
-    previous: L("Previous track"),
-    next: L("Next track"),
-    play: L("Play"),
-    pause: L("Pause")
-  };
-  var playerButton = (c) => `<button class="rb" data-c="${c}" aria-label="${PLAYER_NAMES[c]}" title="${PLAYER_NAMES[c]}"><svg viewBox="0 0 24 24"><path d="${PLAYER_ICONS[c]}"/></svg></button>`;
-  var minSec = (ms) => (ms / 6e4 | 0) + ":" + pad2((ms / 1e3 | 0) % 60);
-  var spLastHtml = "";
-  var spPos = null;
-  var volumeHold = 0;
-  var spAskedAt = 0;
-  async function spotify(error) {
-    if (spBusy && error === void 0) return;
-    if (S && !cardOpen("spotify")) return;
-    spAskedAt = Date.now();
-    const r = await api("/api/spotify");
-    if (spBusy && error === void 0) return;
-    if (r.status === OFFLINE && spPos && error === void 0) {
-      spPos.on = false;
-      return;
-    }
-    drawSpotify(r, error);
-    if (r.status === "ok" && r.data?.item?.id !== cachedTrack?.data?.item?.id) {
-      setCachedTrack(r);
-      saveCache();
-    }
-  }
-  function drawSpotify(r, error) {
-    const el = $("#sp");
-    if (connectPrompt(el, r, "Spotify", "spotify")) {
-      spLastHtml = "";
-      spPos = null;
-      $("#volume").hidden = true;
-      queueTrackId = null;
-      setHtml("#spExtra", "");
-      return;
-    }
-    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), subText = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
-    const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
-    spState = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", device: v.device?.name || "", url } : null;
-    spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
-    $("[data-card=spotify]").classList.toggle("playing", !!spPos?.on);
-    const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(error || (it ? subText : L("Open Spotify on a device")))}</span>` + (it ? `<div class="seek" id="spSeek" role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div><div class="spFoot"><small id="spTime"></small><button class="spDevice" title="${L("Device, shuffle and repeat")}">${esc(spDeviceText())}</button></div>` : "") + `<div class="ctl">${playerButton("previous")}${playerButton(v && v.is_playing ? "pause" : "play")}${playerButton("next")}${it?.uri ? `<button class="rb spLike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
-    if (h !== spLastHtml) el.innerHTML = spLastHtml = h;
-    if ((it?.id ?? null) !== queueTrackId) {
-      queueTrackId = it?.id ?? null;
-      drawQueue();
-    }
-    if ((it?.uri ?? null) !== spLiked.uri) readLiked(it?.uri ?? null);
-    else drawLiked();
-    const volume = v?.device?.volume_percent, s = $("#volume");
-    s.hidden = volume == null;
-    if (volume != null && document.activeElement !== s && Date.now() > volumeHold) {
-      s.value = volume;
-      s.title = L("Volume: ") + pct(volume);
-    }
-    drawProgress();
-  }
-  var queueTrackId = null;
-  async function drawQueue() {
-    let h = "";
-    if (queueTrackId) {
-      const r = await api("/api/spotify/queue", {});
-      if (r.status === "ok") {
-        const l = (r.data?.queue || []).slice(0, 5);
-        if (l.length)
-          h = L('<div class="spQueue"><h3>Up next</h3>') + l.map((t) => {
-            const im = (t.album || t.show)?.images?.at(-1);
-            return `<div class="row">${im ? `<img src="${esc(im.url)}" alt="">` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span><small>${esc((t.artists || []).map((a) => a.name).join(", "))}</small></div>`;
-          }).join("") + "</div>";
-      } else if (/^40[13]/.test(r.status))
-        h = L(
-          '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" data-connect="spotify">Reconnect</button></p>'
-        );
-    }
-    setHtml("#spExtra", h);
-  }
-  var progressNow = () => ({
-    ...spPos,
-    p: Math.min(spPos.d, spPos.p + (spPos.on ? Date.now() - spPos.t : 0)),
-    t: Date.now()
-  });
-  function drawProgress() {
-    const b = $("#spBar");
-    if (!spPos || !b) return;
-    const p = progressNow().p;
-    b.style.width = (spPos.d ? p / spPos.d * 100 : 0) + "%";
-    $("#spTime").textContent = minSec(p) + " / " + minSec(spPos.d);
-    const s = $("#spSeek");
-    s.ariaValueNow = Math.round(p / 1e3);
-    s.ariaValueText = minSec(p);
-    if (spPos.on && spPos.d && p >= spPos.d && !spPos.ended) {
-      spPos.ended = 1;
-      setTimeout(() => isHidden() || spotify(), 900);
-    }
-  }
-  var spState = null;
-  var spDeviceText = () => spState ? [
-    spState.device,
-    spState.shuffle && L("shuffle"),
-    spState.repeat === "track" ? L("repeat: track") : spState.repeat === "context" && L("repeat")
-  ].filter(Boolean).join(" · ") : "";
-  async function spCommand(c, b, doneText) {
-    const r = await api("/api/spotify/" + c, b || {});
-    if (r.status !== "ok") toast(L("Command refused (needs Premium and an active device)"));
-    else if (doneText) toast(doneText);
-    if (r.status === "ok") await new Promise((t) => setTimeout(t, 500));
-    spLastHtml = "";
-    spotify("");
-  }
-  async function spMenu(x, y) {
-    if (!spState) return;
-    const r = await Promise.race([
-      api("/api/spotify/devices"),
-      new Promise((t) => setTimeout(() => t({}), 1500))
-    ]), devices = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
-    const nextRepeat = {
-      off: ["context", L("Repeat the list")],
-      context: ["track", L("Repeat this track")],
-      track: ["off", L("Turn repeat off")]
-    }[spState.repeat] || ["off", L("Turn repeat off")];
-    showMenu(x, y, [
-      L("Playback"),
-      [spState.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spCommand("shuffle", { on: !spState.shuffle })],
-      [nextRepeat[1], () => spCommand("repeat", { mode: nextRepeat[0] })],
-      ...menuGroup(
-        L("Device"),
-        ...devices.map((d) => [
-          L("Play on ") + d.name,
-          () => spCommand("transfer", { id: d.id }, L("Playback moved to ") + d.name)
-        ])
-      ),
-      spState.url ? null : 0,
-      spState.url ? [L("Open in Spotify"), () => api("/api/open", { url: spState.url })] : 0,
-      null,
-      cardSubmenu("spotify")
-    ]);
-  }
-  function spSeek(ms) {
-    if (!spPos?.d) return;
-    ms = Math.max(0, Math.min(spPos.d - 1e3, Math.round(ms)));
-    spPos = { ...progressNow(), p: ms, ended: 0 };
-    drawProgress();
-    clearTimeout(spSeek.t);
-    spSeek.t = setTimeout(() => spCommand("seek", { ms }), 400);
-  }
-  var spBusy = false;
-  var spLiked = { uri: null, on: null };
-  function drawLiked() {
-    const b = $("#sp .spLike");
-    if (!b) return;
-    const on = !!spLiked.on;
-    b.setAttribute("aria-pressed", on);
-    b.title = b.ariaLabel = on ? L("Remove from Liked Songs") : L("Add to Liked Songs");
-  }
-  async function readLiked(uri) {
-    spLiked = { uri, on: null };
-    drawLiked();
-    if (!uri) return;
-    const r = await api("/api/spotify/liked", { uri });
-    if (spLiked.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
-      spLiked.on = !!r.data[0];
-      drawLiked();
-    }
-  }
-  async function toggleLiked() {
-    const { uri } = spLiked, on = !spLiked.on;
-    if (!uri) return;
-    spLiked.on = on;
-    drawLiked();
-    const r = await api("/api/spotify/" + (on ? "like" : "unlike"), { uri });
-    if (r.status === "ok") {
-      if (spLiked.uri === uri) toast(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
-      return;
-    }
-    if (spLiked.uri === uri) {
-      spLiked.on = !on;
-      drawLiked();
-    }
-    toast(
-      r.status === "no_permission" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
-    );
-  }
-  function initSpotify() {
-    $("#sp").onclick = async (e) => {
-      if (e.target.closest(".spLike")) return toggleLiked();
-      const progressBar = e.target.closest("#spSeek");
-      if (progressBar && spPos) {
-        const k = progressBar.getBoundingClientRect();
-        return spSeek((e.clientX - k.left) / k.width * spPos.d);
-      }
-      if (e.target.closest(".spDevice")) {
-        const k = e.target.getBoundingClientRect();
-        return spMenu(k.left, k.bottom + 4);
-      }
-      if (e.target.closest(".tr b[data-u]") && spState?.url)
-        return api("/api/open", { url: spState.url });
-      const b = e.target.closest("[data-c]");
-      if (!b || spBusy) return;
-      spBusy = true;
-      const c = b.dataset.c;
-      if (spPos && (c === "play" || c === "pause")) {
-        spPos = { ...progressNow(), on: c === "play" };
-        $("[data-card=spotify]").classList.toggle("playing", c === "play");
-        b.dataset.c = c === "play" ? "pause" : "play";
-        b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
-        b.querySelector("path").setAttribute("d", PLAYER_ICONS[b.dataset.c]);
-        spLastHtml = "";
-      } else if (c === "next" || c === "previous") $("#sp .tr")?.classList.add("waiting");
-      for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = true;
-      try {
-        const r = await api("/api/spotify/" + c, {});
-        await new Promise((t) => setTimeout(t, 500));
-        spLastHtml = "";
-        await spotify(r.status === "ok" ? "" : L("Command refused (needs Premium and an active device)"));
-      } finally {
-        spBusy = false;
-        for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = false;
-      }
-    };
-    $("#sp").addEventListener("keydown", (e) => {
-      if (e.target.id !== "spSeek" || !spPos) return;
-      const a = { ArrowRight: 1e4, ArrowLeft: -1e4, ArrowUp: 1e4, ArrowDown: -1e4 }[e.key];
-      if (a) {
-        e.preventDefault();
-        spSeek(progressNow().p + a);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        spSeek(0);
-      }
+  function readEditor() {
+    setPreview({
+      ...preview,
+      name: $("#ownName").value,
+      color: $("#ownColor").value,
+      // always #rrggbb: the browser's colour field takes nothing else
+      dark: $('#ownStyle [data-v="dark"]').getAttribute("aria-pressed") === "true",
+      tint: +$("#ownTint").value,
+      brightness: +$("#ownBrightness").value
     });
-    $("#volume").oninput = (e) => e.target.title = L("Volume: ") + pct(e.target.value);
-    $("#volume").onchange = async (e) => {
-      volumeHold = Date.now() + 3e3;
-      const r = await api("/api/spotify/volume", { v: +e.target.value });
-      if (r.status !== "ok") toast(L("Could not change the volume (needs Premium and a device that supports it)"));
+    applySettings();
+  }
+  function saveTheme() {
+    if (!preview) return;
+    const o = { ...preview, name: preview.name.trim() || L("My theme") }, list = S.settings.ownThemes ?? [], isNew = !list.some((x) => x.id === o.id);
+    S.settings.ownThemes = isNew ? [...list, o] : list.map((x) => x.id === o.id ? o : x);
+    if (isNew) {
+      if (["auto", "sun"].includes(S.theme)) toast(L("Saved. Choose it under Day / night."));
+      else S.theme = o.id;
+    }
+    endEditing();
+    save();
+    focusEditButton(o.id);
+  }
+  function initOwnThemes() {
+    $("#ownStyleLabel").textContent = L("Style@theme");
+    $('#ownStyle [data-v=""]').textContent = L("Light@theme");
+    $("#themeEditor").oninput = readEditor;
+    $("#ownStyle").onclick = (e) => {
+      const v = e.target.dataset.v;
+      if (v === void 0) return;
+      pressStyle(v === "dark");
+      readEditor();
     };
+    $("#themeEditor").onsubmit = (e) => {
+      e.preventDefault();
+      saveTheme();
+    };
+    $("#ownCancel").onclick = () => {
+      const id = preview.id;
+      endEditing();
+      focusEditButton(id);
+    };
+    const d = $("#settings");
+    d.onDone = endEditing;
+    d.addEventListener("close", endEditing);
   }
 
-  // src/ui/ts/focus.ts
-  var FOCUS_DEFAULTS = { calisma: 25, mola: 5 };
-  var focusMinutes = (m) => setting(m === "calisma" ? "workMinutes" : "breakMinutes") || FOCUS_DEFAULTS[m];
-  var focusSeconds = (m) => focusMinutes(m) * 60;
-  var focusRound;
-  var focusRestored = false;
-  var setFocusRound = (v) => {
-    focusRound = v;
+  // src/ui/ts/theme.ts
+  var isNight = () => {
+    const n = /* @__PURE__ */ new Date(), d = weatherData?.daily;
+    if (d?.sunrise?.[0] && dayStr(new Date(d.sunrise[0])) === dayStr(n))
+      return n < new Date(d.sunrise[0]) || n >= new Date(d.sunset[0]);
+    const s = n.getHours();
+    return s < 7 || s >= 19;
   };
-  var longBreakMinutes = () => {
-    const v = setting("longBreak");
-    return typeof v === "number" ? v : 15;
-  };
-  var longBreakEvery = () => setting("longBreakEvery") || 4;
-  var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
-  function nextRound(counted) {
-    if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-    const n = S?.focusDays[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
-    return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
+  function targetTheme() {
+    if (preview) return PREVIEW;
+    const t = S?.theme || "";
+    if (t !== "auto" && t !== "sun") return THEMES[t] ? t : "";
+    const night = t === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : isNight(), v = night ? setting("nightTheme") ?? "dark" : setting("dayTheme") ?? "";
+    return THEMES[v] ? v : night ? "dark" : "";
   }
-  function focusSilent() {
-    return setting("doNotDisturb") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
+  function accentTextColor() {
+    const h = getComputedStyle(K).getPropertyValue("--accent").trim(), m = /^#?([\da-f]{6})$/i.exec(h);
+    if (!m) return K.style.removeProperty("--accentText");
+    const c = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4), L2 = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    K.style.setProperty(
+      "--accentText",
+      1.05 / (L2 + 0.05) >= 4.5 ? "#fff" : `color-mix(in srgb,${h},#000 ${L2 > 0.35 ? 72 : 85}%)`
+    );
   }
-  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "workLabel" : "breakLabel") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
-  var focusText = (nextMode, isLong) => {
-    const what = setting("focusTask") ? ` (${setting("focusTask")})` : "";
-    return nextMode === "mola" ? `${modeName("calisma")}${L(" done")}${what}. ${modeName("mola", isLong)}: ${isLong ? longBreakMinutes() : focusMinutes("mola")}${L(" min.")}` : `${modeName("mola")}${L(" over. Next: ")}${modeName("calisma")}${what}.`;
-  };
-  function drawFocus() {
-    if (focusRound.bitis) {
-      focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1e3));
-      if (!focusRound.kalan && S) {
-        if (focusRound.mod === "calisma") {
-          const g = dayStr(new Date(focusRound.bitis));
-          S.focusDays[g] = (S.focusDays[g] || 0) + 1;
-          (S.focusLog ??= []).push(
-            setting("focusTask") ? { day: g, minutes: focusMinutes("calisma"), task: setting("focusTask") } : { day: g, minutes: focusMinutes("calisma") }
-          );
-          save();
-          drawFocusStats();
-        }
-        const ring = $(".ring");
-        ring.classList.add("finished");
-        ring.onanimationend = () => ring.classList.remove("finished");
-        const n = heldNotices.length, y = nextRound(true), fresh = Date.now() - focusRound.bitis < 6e4;
-        if (fresh)
-          api("/api/notify", {
-            title: L("Focus"),
-            text: focusText(y.mod, y.uzun),
-            text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + heldText() : ""
-          });
-        focusRound = { ...y, bitis: setting("focusAuto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
-      }
-    }
-    if (heldNotices.length && !focusSilent()) {
-      const n = heldNotices.length;
-      api("/api/notify", {
-        title: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
-        text: heldText()
-      });
-    }
-    const roundJson = JSON.stringify(focusRound);
-    if (roundJson !== drawFocus.last) {
-      drawFocus.last = roundJson;
+  function applySettings() {
+    useOwnThemes();
+    const T = targetTheme(), dark = !!THEMES[T].k;
+    K.dataset.theme = dark ? "dark" : "";
+    K.dataset.palette = T;
+    K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
+    K.dataset.skin = setting("glass") ? "glass" : "";
+    K.dataset.appSize = setting("appSize") || "";
+    K.dataset.background = setting("background") === "random" ? pickBackground() : setting("background") || "light";
+    if (setting("accent")) K.style.setProperty("--accent", setting("accent"));
+    else K.style.removeProperty("--accent");
+    accentTextColor();
+    applyCardSettings();
+    if (!preview)
       try {
-        localStorage[STORAGE.focusRound] = roundJson;
+        localStorage[STORAGE.theme] = dark ? "dark" : "light";
+        localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
+        localStorage[STORAGE.animations] = K.dataset.anim;
+        localStorage[STORAGE.skin] = setting("glass") ? "cam" : "";
+        if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
+        else localStorage.removeItem(STORAGE.ownTheme);
       } catch {
       }
-    }
-    $("#focusTime").textContent = pad2(focusRound.kalan / 60 | 0) + ":" + pad2(focusRound.kalan % 60);
-    $("#ringProgress").style.strokeDashoffset = 289 * (1 - Math.min(1, focusRound.kalan / roundSeconds()));
-    $("#ringProgress").style.stroke = focusRound.mod === "calisma" ? "var(--accent)" : "#e9a25b";
-    $("#focusMode").textContent = modeName(focusRound.mod, focusRound.uzun);
-    $(".ring").title = modeName(focusRound.mod, focusRound.uzun) + " · " + roundSeconds() / 60 + L(" min · right-click: skip, +5 min");
-    drawFocusNote();
-    const label = focusRound.bitis ? L("Pause") : focusRound.kalan < roundSeconds() ? L("Resume") : L("Start"), mainButton = $("#focusStart");
-    if (mainButton.title !== label) {
-      mainButton.title = label;
-      mainButton.setAttribute("aria-label", label);
-      mainButton.innerHTML = SVG(focusRound.bitis ? PLAYER_ICONS.pause : PLAYER_ICONS.play);
-    }
+    drawDial();
+    sendTitleColor();
   }
-  function drawFocusStats() {
-    if (!S) return;
-    const g = [...Array(7)].map((_, k) => {
-      const d = /* @__PURE__ */ new Date();
-      d.setDate(d.getDate() - 6 + k);
-      return [d, +S.focusDays[dayStr(d)] || 0];
-    }), max = Math.max(4, ...g.map((x) => x[1]));
-    $("#focusStats").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
-    $("#focusStats").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
-    if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
-      popNumber($("#focusStats"));
-    drawFocusStats.last = g[6][1];
-    const todayRounds = g[6][1], goal = +setting("dailyGoal") || 4;
-    let streak2 = 0;
-    for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
-      if (S.focusDays[dayStr(d)]) streak2++;
-      else if (k) break;
-    }
-    setHtml(
-      "#focusExtra",
-      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
-    );
-  }
-  function drawFocusTopics() {
-    const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
-    for (const x of S.focusLog || [])
-      if (x.day >= start) {
-        const k = x.task || L("No note");
-        t[k] = (t[k] || 0) + x.minutes;
-      }
-    const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), max = l[0]?.[1] || 1;
-    return l.length ? `<div class="focusByTask"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / max * 100}%"></i></div>`).join("")}</div>` : "";
-  }
-  var timer = null;
-  try {
-    timer = JSON.parse(localStorage[STORAGE.timer] || "null");
-  } catch {
-  }
-  var setTimer = (v) => {
-    timer = v;
-  };
-  if (!timer || typeof timer.ad !== "string" || !(timer.bitis > 0 || timer.dur > 0)) timer = null;
-  var saveTimer = () => {
-    try {
-      timer ? localStorage[STORAGE.timer] = JSON.stringify(timer) : localStorage.removeItem(STORAGE.timer);
-    } catch {
-    }
-  };
-  var setTimerLength = (k) => (k >= 3600 ? (k / 3600 | 0) + ":" + pad2(k % 3600 / 60 | 0) : pad2(k / 60 | 0)) + ":" + pad2(k % 60);
-  var timerLeft = () => timer ? Math.max(0, Math.round((timer.dur > 0 ? timer.dur : timer.bitis - Date.now()) / 1e3)) : 0;
-  function pauseTimer() {
-    if (!timer) return;
-    if (timer.dur > 0) {
-      timer.bitis = Date.now() + timer.dur;
-      delete timer.dur;
-    } else timer.dur = Math.max(1e3, timer.bitis - Date.now());
-    saveTimer();
-    drawFreeTimer();
-  }
-  function drawFreeTimer() {
-    if (timer && !(timer.dur > 0) && timer.bitis <= Date.now()) {
-      if (S) {
-        api("/api/notify", { title: L("Timer"), text: timer.ad + L(" is up.") });
-        toast(timer.ad + L(" is up"));
-      } else return;
-      timer = null;
-      saveTimer();
-    }
-    const paused = timer?.dur > 0, cancelText = L("Cancel timer"), pauseText = paused ? L("Resume@timer") : L("Pause");
-    setHtml(
-      "#freeTimer",
-      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "paused" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>` : `<button class="btn k" data-sy="new" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.plus)}${L("Timer</button>")}`
-    );
-    drawClockTimers();
-  }
-  async function startTimer() {
-    const v = await askForm(
-      L("Start timer"),
-      [
-        { label: L("Name"), v: localStorage[STORAGE.timerName] || L("Tea"), required: 1 },
-        { label: L("Duration (minutes)"), type: "number", v: localStorage[STORAGE.timerMinutes] || 10, required: 1 }
-      ],
-      L("Start")
-    );
-    if (!v) return;
-    const min = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
-    if (!v[0]) return;
-    timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
-    saveTimer();
-    try {
-      localStorage[STORAGE.timerName] = timer.ad;
-      localStorage[STORAGE.timerMinutes] = min;
-    } catch {
-    }
-    drawFreeTimer();
-  }
-  var stopwatch = null;
-  try {
-    stopwatch = JSON.parse(localStorage[STORAGE.stopwatch] || "null");
-  } catch {
-  }
-  if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
-  var saveStopwatch = () => {
-    try {
-      stopwatch ? localStorage[STORAGE.stopwatch] = JSON.stringify(stopwatch) : localStorage.removeItem(STORAGE.stopwatch);
-    } catch {
-    }
-  };
-  var stopwatchMs = () => stopwatch ? stopwatch.top + (stopwatch.bas ? Date.now() - stopwatch.bas : 0) : 0;
-  function pauseStopwatch() {
-    if (!stopwatch) return;
-    if (stopwatch.bas) {
-      stopwatch.top = stopwatchMs();
-      stopwatch.bas = 0;
-    } else stopwatch.bas = Date.now();
-    saveStopwatch();
-    drawClockTimers();
-  }
-  function startStopwatch() {
-    stopwatch = { bas: Date.now(), top: 0 };
-    saveStopwatch();
-    drawClockTimers();
-  }
-  function stopStopwatch() {
-    stopwatch = null;
-    saveStopwatch();
-    drawClockTimers();
-  }
-  function drawClockTimers() {
-    const seconds = stopwatch ? Math.floor(stopwatchMs() / 1e3) : 0, stopText = L("Stop");
-    const p = (name, cls, timeText, stopped, dataName) => `<span class="runItem ${cls}"><b class="${stopped ? "paused" : ""}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L("Resume@timer") : L("Pause")}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
-    setHtml(
-      "#clockTimers",
-      (timer ? p("⏳ " + esc(timer.ad) + " · ", "sy", setTimerLength(timerLeft()), timer.dur > 0, "sy") : "") + (stopwatch ? p("⏱ ", "kr", setTimerLength(seconds), !stopwatch.bas, "kr") : "")
-    );
-  }
-  function focusMenu(x, y) {
-    const following = nextRound(false);
-    showMenu(x, y, [
-      [
-        L("Skip round → ") + modeName(following.mod, following.uzun),
-        () => {
-          const running = !!focusRound.bitis;
-          focusRound = { ...following, bitis: running ? Date.now() + following.kalan * 1e3 : 0 };
-          drawFocus();
-        }
-      ],
-      [
-        L("+5 minutes"),
-        () => {
-          if (focusRound.bitis) focusRound.bitis += 3e5;
-          else focusRound.kalan += 300;
-          drawFocus();
-        }
-      ],
-      focusRound.bitis || focusRound.kalan !== roundSeconds() || focusRound.mod !== "calisma" ? [L("Reset"), () => $("#focusReset").click()] : 0
-    ]);
-  }
-  function drawFocusNote() {
-    const b = $("#focusWhat"), t = setting("focusTask") || "", y = t || L("+ What are you working on?");
-    if (b.textContent !== y) {
-      b.textContent = y;
-      b.classList.toggle("empty", !t);
-      b.title = t ? L("Click to change") : "";
-    }
-  }
-  function initFocus() {
-    focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-    try {
-      const o = JSON.parse(localStorage[STORAGE.focusRound] || "null");
-      if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
-        focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
-        focusRestored = true;
-      }
-    } catch {
-    }
-    $("#focusStart").onclick = () => {
-      focusRound.bitis = focusRound.bitis ? 0 : Date.now() + focusRound.kalan * 1e3;
-      drawFocus();
-    };
-    $("#clockTimers").onclick = (e) => {
-      const b = e.target.closest("[data-ss]");
-      if (!b) return;
-      ({
-        sy: pauseTimer,
-        syx: () => {
-          timer = null;
-          saveTimer();
-          drawFreeTimer();
-        },
-        kr: pauseStopwatch,
-        krx: stopStopwatch
-      })[b.dataset.ss]?.();
-    };
-    $("#clockTimers").onkeydown = (e) => {
-      if (e.key === "Enter" && e.target.dataset.ss) e.target.click();
-    };
-    $("#countdown").onclick = () => S && countdownWindow();
-    $("#countdown").onkeydown = (e) => {
-      if (e.key === "Enter" && S) countdownWindow();
-    };
-    $("#freeTimer").onclick = (e) => {
-      const b = e.target.closest("[data-sy]");
-      if (!b) return;
-      if (b.dataset.sy === "x") {
-        timer = null;
-        saveTimer();
-        return drawFreeTimer();
-      }
-      if (b.dataset.sy === "d") return pauseTimer();
-      startTimer();
-    };
-    $("#freeTimer").onkeydown = (e) => {
-      if (e.key === "Enter" && e.target.dataset.sy === "d") pauseTimer();
-    };
-    $("#focusReset").onclick = () => {
-      focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-      drawFocus();
-    };
-    $("#focusWhat").onclick = async () => {
-      if (!S) return;
-      const v = await askForm(
-        L("What you are working on@prompt"),
-        [
-          {
-            label: L("What are you working on?"),
-            v: setting("focusTask") || "",
-            hint: L("e.g. Math homework")
-          }
-        ],
-        L("Save"),
-        L("Shows on the card and in the notification when a round ends. Leave it empty to remove it.")
+  function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
+    const look = () => K.dataset.theme + "|" + K.dataset.skin + "|" + K.dataset.palette, before = look();
+    if (!document.startViewTransition || K.dataset.anim === "off") return applySettings();
+    K.classList.add("themeSwitch");
+    const t = document.startViewTransition(applySettings);
+    t.ready.then(() => {
+      if (before === look()) return;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      K.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.45,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
       );
-      if (!v) return;
-      if (v[0]) S.settings.focusTask = v[0].slice(0, 60);
-      else delete S.settings.focusTask;
-      save();
-      drawFocusNote();
-    };
+    }).catch(() => {
+    });
+    t.finished.finally(() => K.classList.remove("themeSwitch"));
+  }
+  function initTheme() {
+    matchMedia("(prefers-color-scheme: dark)").onchange = () => S && themeTransition();
   }
 
   // src/ui/ts/cards.ts
@@ -14190,6 +14369,7 @@ const savedSun = () => {
   initContextmenu();
   initTheme();
   initSettings();
+  initOwnThemes();
   initCards();
   initSetup();
   initFocus();
