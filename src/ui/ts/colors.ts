@@ -83,3 +83,15 @@ export function ownColors(o: { color: string; dark: boolean; tint: number; brigh
     away(Math.max(d ? 0.65 : 0.45, Math.min(d ? 0.85 : 0.68, p.L)), p.C, d ? 3 : 1.8),
   ];
 }
+
+// Cards over a picture: the smallest whole solid share (60 to 100) where text and grey text reach 4.5 over both ends of the picture
+export function pictureSurface(r: string[], dark: string, light: string) {
+  const muted = mixHex(r[4], r[3], 0.5);
+  let solid = 60;
+  while (
+    solid < 100 &&
+    [dark, light].some((p) => [r[3], muted].some((t) => contrastOf(mixHex(p, r[0], solid / 100), t) < 4.5))
+  )
+    solid++;
+  return { solid, muted };
+}
