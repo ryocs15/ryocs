@@ -151,3 +151,42 @@ R.applySettings();
 q('[data-edit="own-3"]')!.click();
 truthy('hint', q('#ownHint').offsetParent);
 truthy('Delete for a saved one', !(q('#ownDelete') as any).hidden);
+// the draft survives a shortcut and a click on the category that is already open
+q('#ownTint').value = '77';
+q('#ownTint').dispatchEvent(new Event('input', { bubbles: true }));
+dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true }));
+equal('Ctrl+, keeps the draft', R.preview?.tint, 77);
+q('.settingsNav [data-b="gorunum"]').click();
+equal('the same category keeps the draft', [R.preview?.tint, q('#themeEditor').hidden], [77, false]);
+// the day / night lists are written again only when they change
+const option = q('#setDay').options[0];
+R.drawThemes();
+truthy('redraw leaves the lists alone', option === q('#setDay').options[0]);
+R.endEditing();
+R.S.settings.ownThemes = [{ id: 'own-dark', name: 'Navy', color: '#1f3fa0', dark: false, tint: 33, brightness: 50 }];
+R.applySettings();
+R.drawThemes();
+equal('lists follow the themes', q('#setDay').options[q('#setDay').options.length - 1].textContent, 'Navy');
+// glass: the primary button is white glass in light themes, so its text is the theme's, not the one made for the accent
+delete R.S.settings.accent;
+R.S.settings.glass = true;
+const colorOf = (v: string) => {
+  const p = document.createElement('i');
+  p.style.color = `var(${v})`;
+  document.body.append(p);
+  const c = getComputedStyle(p).color;
+  p.remove();
+  return c;
+};
+for (const [t, v] of [
+  ['own-dark', '--tx'],
+  ['contrast', '--tx'],
+  ['midnight', '--accentText'],
+]) {
+  R.S.theme = t;
+  R.applySettings();
+  q('#themeEditor').hidden = false;
+  await wait(500);
+  equal(`glass, ${t}: the Save button's text`, getComputedStyle(q('#ownSave')).color, colorOf(v));
+  q('#themeEditor').hidden = true;
+}

@@ -4900,6 +4900,10 @@ kbd {
     radial-gradient(130% 70% at 18% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--accent), #fff 15%), color-mix(in srgb, var(--accent), #000 6%));
 }
+/* these two keep the white glass of the rule above: the text made for the accent could be white on it */
+:root[data-skin='glass']:not([data-theme='dark']) .primary:is(.btn, .rb) {
+  color: var(--tx);
+}
 :root[data-skin='glass']:not([data-theme='dark']) :is(.in, .seg, .sw, .chip) {
   background: rgba(255, 255, 255, 0.3);
 }
@@ -11009,8 +11013,8 @@ const savedSun = () => {
     ).join("");
   }
   function settingsTab(b) {
-    endEditing();
     if (!$(`.settingsNav [data-b="${b}"]`)) b = "profil";
+    if ($('.settingsNav [aria-selected="true"]')?.dataset.b !== b) endEditing();
     $("#settingsSearch").value = "";
     for (const x of document.querySelectorAll("#settings .searchHidden")) x.classList.remove("searchHidden");
     for (const x of document.querySelectorAll(".settingsPart.settingsFound")) x.classList.remove("settingsFound");
@@ -11042,6 +11046,7 @@ const savedSun = () => {
   var BASE_THEMES = ["", "dark"];
   var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
   var otherThemes = (dark) => themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith("own") && !!t.k === dark);
+  var themeOptions = "";
   function drawThemes() {
     const auto = ["auto", "sun"].includes(S.theme), now = targetTheme();
     const k = ([v, t]) => `<button class="themeCard" data-t="${v}" aria-pressed="${!auto && (S.theme || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
@@ -11053,10 +11058,11 @@ const savedSun = () => {
       return `<div class="ownTile" title="${t.name}">${k([v, t])}<button class="rb" data-edit="${v}" aria-label="${edit}" title="${edit}">✎</button></div>`;
     }).join("") + `<button class="themeCard newTheme" data-edit=""><i>${SVG(ICONS.plus)}</i><span>${L("New theme")}</span></button>`;
     const group = (name, l) => `<optgroup label="${name}">${l.map(([v, t]) => `<option value="${v}">${t.name}</option>`).join("")}</optgroup>`;
-    $("#setDay").innerHTML = $("#setNight").innerHTML = group(
+    const options = group(
       L("Basic"),
       themeList((v) => BASE_THEMES.includes(v))
     ) + group(L("Light@theme"), otherThemes(false)) + group(L("Dark"), otherThemes(true)) + (own.length ? group(L("My themes"), own) : "");
+    if (options !== themeOptions) $("#setDay").innerHTML = $("#setNight").innerHTML = themeOptions = options;
     for (const b of $("#setAuto").children)
       b.setAttribute("aria-pressed", (auto ? S.theme : "") === b.dataset.v);
     $("#setThemePair").hidden = !auto;

@@ -137,8 +137,8 @@ export function drawCalendarSettings() {
 }
 // Settings categories: one category at a time; the last one opened is remembered. ↑/↓ moves between categories.
 export function settingsTab(b: string) {
-  endEditing();
   if (!$(`.settingsNav [data-b="${b}"]`)) b = 'profil';
+  if ($('.settingsNav [aria-selected="true"]')?.dataset.b !== b) endEditing();
   $('#settingsSearch').value = '';
   for (const x of document.querySelectorAll('#settings .searchHidden')) x.classList.remove('searchHidden');
   for (const x of document.querySelectorAll('.settingsPart.settingsFound')) x.classList.remove('settingsFound'); // a category click ends the search
@@ -171,6 +171,7 @@ export const BASE_THEMES = ['', 'dark'],
   themeList = (f: (v: string, t: Theme) => unknown) => Object.entries(THEMES).filter(([v, t]) => f(v, t)),
   otherThemes = (dark: boolean) =>
     themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith('own') && !!t.k === dark);
+let themeOptions = '';
 export function drawThemes() {
   const auto = ['auto', 'sun'].includes(S.theme!),
     now = targetTheme();
@@ -195,7 +196,7 @@ export function drawThemes() {
     `<button class="themeCard newTheme" data-edit=""><i>${SVG(ICONS.plus)}</i><span>${L('New theme')}</span></button>`;
   const group = (name: string, l: [string, Theme][]) =>
     `<optgroup label="${name}">${l.map(([v, t]) => `<option value="${v}">${t.name}</option>`).join('')}</optgroup>`;
-  $('#setDay').innerHTML = $('#setNight').innerHTML =
+  const options =
     group(
       L('Basic'),
       themeList((v) => BASE_THEMES.includes(v)),
@@ -203,6 +204,8 @@ export function drawThemes() {
     group(L('Light@theme'), otherThemes(false)) +
     group(L('Dark'), otherThemes(true)) +
     (own.length ? group(L('My themes'), own) : '');
+  // only when changed: the user may have one of these lists open
+  if (options !== themeOptions) $('#setDay').innerHTML = $('#setNight').innerHTML = themeOptions = options;
   for (const b of $('#setAuto').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (auto ? S.theme : '') === b.dataset.v);
   $('#setThemePair').hidden = !auto;

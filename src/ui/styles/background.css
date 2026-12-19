@@ -505,6 +505,10 @@
     radial-gradient(130% 70% at 18% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--accent), #fff 15%), color-mix(in srgb, var(--accent), #000 6%));
 }
+/* these two keep the white glass of the rule above: the text made for the accent could be white on it */
+:root[data-skin='glass']:not([data-theme='dark']) .primary:is(.btn, .rb) {
+  color: var(--tx);
+}
 :root[data-skin='glass']:not([data-theme='dark']) :is(.in, .seg, .sw, .chip) {
   background: rgba(255, 255, 255, 0.3);
 }
