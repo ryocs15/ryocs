@@ -26,6 +26,31 @@ for (const [skin, accent] of [
   );
   equal('no moving background' + n, css('#backdrop', 'display'), 'none');
 }
+// a picture of the user's own gives way to the contrast theme
+const jpeg = await new Promise<Blob>((r) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 8;
+  c.toBlob((b) => r(b!), 'image/jpeg');
+});
+R.S.settings.background = 'picture';
+R.setPicture({ blob: jpeg, dark: '#000000', light: '#ffffff' });
+R.applySettings();
+equal('the picture is loaded', R.K.dataset.background, 'picture');
+const probe = document.createElement('i');
+probe.style.backgroundColor = 'Canvas';
+document.body.append(probe);
+const canvas = getComputedStyle(probe).backgroundColor;
+probe.remove();
+equal('but not shown', css('#backdrop', 'display'), 'none');
+for (const s of ['.card', 'nav'])
+  equal(
+    s + ' over a picture: no blur, solid',
+    [css(s, 'backdrop-filter'), css(s, 'background-color')],
+    ['none', canvas],
+  );
+delete R.S.settings.background;
+R.setPicture(null);
+R.applySettings();
 equal(
   'an open task is not crossed out',
   css('#todos .row:not(.done) > span:nth-child(2)', 'text-decoration-line'),

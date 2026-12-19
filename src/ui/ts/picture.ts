@@ -111,7 +111,11 @@ export const loadPicture = () =>
 // Settings: choosing, changing and removing. The last choice wins: an older one still working gives up without changing anything
 let latest = 0,
   tail: Promise<unknown> = Promise.resolve();
-const inLine = (f: () => Promise<void>) => (tail = tail.then(f).catch(() => {})); // a step that throws must not stop the next one
+const inLine = (f: () => Promise<void>) => {
+  const p = tail.then(f);
+  tail = p.catch(() => {}); // a step that throws must not stop the next one; the log still hears of it through p
+  return p;
+};
 const failed = (e: unknown) => toast(L('Could not save: ') + String((e as Error)?.message ?? e).slice(0, 120));
 function useBackground(v: string | undefined) {
   if (!S) return; // the data is being replaced (an import)
@@ -125,7 +129,6 @@ export function drawPictureRow() {
   const b = setting('background');
   $('#setBackground').value = b || '';
   $('#setPictureRow').hidden = b !== 'picture';
-  $('#setPictureRow').classList.remove('searchHidden'); // choosing it while searching in Settings
   $('#setPictureRemove').hidden = !picture;
   $('#setPicturePick').textContent = picture ? L('Change picture') : L('Choose picture');
 }
@@ -178,6 +181,7 @@ export function initPicture() {
       latest++;
       return useBackground(v);
     }
+    $('#setPictureRow').classList.remove('searchHidden'); // chosen while searching in Settings
     drawPictureRow(); // the old choice stays until a picture is in place, so cancelling needs no code
     choosePicture();
   };

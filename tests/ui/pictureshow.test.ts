@@ -54,6 +54,17 @@ equal('the preview is what is shown', R.targetTheme(), R.PREVIEW);
 shown('preview');
 R.setPreview(null);
 R.applySettings();
+// under the splash screen the title bar stays as it is without a picture
+const ready = R.K.classList.contains('ready');
+R.K.classList.remove('ready');
+equal(
+  'title bar during the splash',
+  [css('#titlebar', 'border-radius'), css('#titlebar', 'padding-left')],
+  ['0px', '0px'],
+);
+R.K.classList.add('ready');
+equal('title bar afterwards', [css('#titlebar', 'border-radius'), css('#titlebar', 'padding-left')], ['17px', '12px']);
+R.K.classList.toggle('ready', ready);
 // inside the surfaces nothing but layers of the background colour: any other colour could lower the contrast
 const bgOf = (e: Element) => getComputedStyle(e).backgroundColor;
 const rgbOf = (v: string) =>
@@ -98,6 +109,7 @@ for (const t of ['', 'ocean']) {
   );
   // and only the two text colours that were computed (an event's band lies on the solid background colour)
   const readable = ['--tx', '--mu'].map((n) => JSON.stringify(rgbOf(hexRgb(css('.card', n)))));
+  // left out: #mailCount, .bandLabel b and the app letters have an opaque background of their own, the same without a picture
   const faint = [...document.querySelectorAll<HTMLElement>(':is(.card, .frame > nav, #titlebar) *')].filter(
     (e) =>
       [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim()) &&
@@ -137,3 +149,15 @@ await R.loadData();
 await wait(100);
 equal('loaded at start', [R.S.settings.background, R.K.dataset.background], ['picture', 'picture']);
 await wait(50); // a blocked blob: address would be a window error here
+// a database that never answers must not hold up the page
+R.setPicture(null);
+R.set({ pictureStore: { get: () => new Promise(() => {}) } });
+R.K.classList.remove('ready');
+if (!q('#splash')) document.body.insertAdjacentHTML('beforeend', '<div id="splash"></div>');
+R.loadData(); // not awaited: it must not hang either
+await wait(300);
+equal(
+  'a database that never answers: ready, with the Light pattern',
+  [R.K.classList.contains('ready'), R.S.settings.background, R.K.dataset.background],
+  [true, 'picture', 'light'],
+);

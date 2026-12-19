@@ -6,6 +6,8 @@ import { looksLikeSave } from './stored';
 import { drawSettings, backupName } from './settings';
 import { spotify } from './spotify';
 import { loadMail, pickMailColor } from './mail';
+import { applySettings } from './theme';
+import { drawPictureRow } from './picture';
 
 // Account setup: a step-by-step dialog; credentials are written to config.json through the server, no need to open the file by hand
 export const SERVICES: Record<
@@ -256,6 +258,10 @@ export async function replaceData(path: string, body: unknown) {
   const r = await api(path, body);
   if (r.status !== 'ok') {
     setS(old);
+    if (old) {
+      applySettings(); // a background picture may have been chosen during the request
+      drawPictureRow();
+    }
     return toast(String(r.status).slice(0, 120));
   }
   location.reload();

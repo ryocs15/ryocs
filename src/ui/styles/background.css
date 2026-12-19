@@ -574,7 +574,8 @@
     background: color-mix(in srgb, var(--bg) var(--solid), transparent);
     backdrop-filter: blur(18px);
   }
-  :root[data-background='picture'] #titlebar {
+  /* not during the splash screen: the title bar's content would move */
+  :root.ready[data-background='picture'] #titlebar {
     border-radius: 17px;
     padding: 0 2px 0 12px;
     box-shadow: var(--up-s);
@@ -628,7 +629,10 @@
   }
   /* the event's tint lies on the theme's colour, as without a picture */
   :root[data-background='picture'] .grid .band::before {
-    background: linear-gradient(color-mix(in srgb, var(--bc) 18%, transparent) 0 0) var(--bg);
+    background: linear-gradient(color-mix(in srgb, var(--bc) 20%, transparent) 0 0) var(--bg);
+  }
+  :root[data-background='picture'][data-theme='dark'] .grid .band::before {
+    background: linear-gradient(color-mix(in srgb, var(--bc) 16%, transparent) 0 0) var(--bg);
   }
   :root[data-background='picture'] .frame option {
     background: var(--bg);

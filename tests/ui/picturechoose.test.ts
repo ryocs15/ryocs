@@ -1,3 +1,4 @@
+// time: 40000
 const { equal, truthy, q, wait } = RT;
 let kept: any,
   full = false,
@@ -148,11 +149,43 @@ await R.usePicture(png);
 R.set({ S: s0 });
 await R.usePicture(png);
 equal('after the data was replaced meanwhile', [R.S.settings.background, !!R.picture], ['picture', true]);
-// the row shows although a search had hidden it
-q('#setPictureRow')!.classList.add('searchHidden');
+await reset();
+R.set({ S: { ...s0, settings: undefined } }); // no settings: the step throws after the picture is kept
+const thrown = await R.usePicture(png).then(
+  () => 'hidden',
+  (e: unknown) => (e as Error).name,
+);
+R.set({ S: s0 });
+equal('an unexpected error is not hidden from the log', thrown, 'TypeError');
+R.setPicture(null);
+await R.usePicture(png).catch(() => {});
+equal('and the next choice works', state(), ['kept', 'shown', 'picture', 'picture']);
+// an import that fails after a picture was chosen meanwhile: the page shows that picture
+await reset();
+R.S.settings.background = 'picture';
+R.applySettings();
+R.drawSettings();
+const answer = window.fetch;
+(window as any).fetch = async (p: any, o: any) => {
+  if (p !== '/api/import') return answer(p, o);
+  await R.usePicture(png);
+  return { json: async () => ({ status: 'no' }) };
+};
+await R.replaceData('/api/import', {});
+(window as any).fetch = answer;
+equal(
+  'failed import: picture, contrast values and row are drawn again',
+  [R.K.dataset.background, R.K.style.getPropertyValue('--solid'), q('#setPicturePick')!.textContent],
+  ['picture', R.pictureSurface(THEMES[''].r, R.picture.dark, R.picture.light).solid + '%', 'Change picture'],
+);
+// the row shows although a search had hidden it, but only when My picture was just chosen
+const row = q('#setPictureRow')!;
+row.classList.add('searchHidden');
+R.drawSettings();
+truthy('a redraw leaves the row to the search', row.classList.contains('searchHidden'));
 choose('');
 choose('picture');
-truthy('row not hidden by the search', !q('#setPictureRow')!.classList.contains('searchHidden'));
+truthy('row not hidden by the search', !row.classList.contains('searchHidden'));
 // a click that is too old cannot open a chooser
 await reset();
 await R.usePicture(png);
