@@ -5094,6 +5094,64 @@ kbd {
     gap: 8px;
   }
 } /* short screen: leave room for the event list, the clock stays digital */
+
+/* Windows contrast themes: shadows are gone and colours are replaced, so the theme's variables point to the system colours and
+   everything drawn only with a shadow gets a border */
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas !important;
+    --hi: Canvas !important;
+    --lo: Canvas !important;
+    --tx: CanvasText !important;
+    --mu: CanvasText !important;
+    --ln: CanvasText !important;
+    --accent: Highlight !important;
+    --accentText: HighlightText !important;
+  }
+  #backdrop,
+  .seg::before {
+    display: none !important;
+  }
+  :is(
+    .card,
+    nav,
+    .btn,
+    .rb,
+    .iconBtn,
+    .in,
+    .seg,
+    .sw,
+    .chip,
+    .appBtn,
+    .themeCard,
+    .ring,
+    dialog,
+    .menu,
+    .submenu,
+    .searchResults
+  ) {
+    border: 1px solid ButtonBorder;
+  }
+  :is(.seg, .chips, .pickList, .menu, #noteList) [aria-pressed='true'],
+  .tab[aria-pressed='true'],
+  .themeCard[aria-pressed='true'],
+  .primary {
+    background: Highlight !important;
+    color: HighlightText !important;
+    forced-color-adjust: none;
+  }
+  .grid .today {
+    outline: 1px solid Highlight;
+  }
+  /* colours that carry meaning */
+  :is(.dot, .swatch, .themeCard i, .bar7 i, .meter > i, .appBtn i),
+  .sw::after {
+    forced-color-adjust: none;
+  }
+  #todos .row:not(.done) > span:nth-child(2) {
+    text-decoration: none;
+  }
+}
 </style>
 </head>
 <body>

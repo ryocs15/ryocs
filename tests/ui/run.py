@@ -8,6 +8,7 @@ A test file is the body of an async function. Helpers on window.RT:
   RT.truthy(name, value)             truthy
   RT.wait(ms), RT.q(selector), RT.FIX (tests/fixtures/*.json by file name without .json)
 First-line options:  // lang: tr|en|pl|es, or several as pl,es (runs once per language; default en)     // time: <virtual ms>   (default 15000)
+  // contrast: on    starts Edge with --force-high-contrast (Windows contrast themes: forced-colors)
   // bundle: shipped   runs on the shipped src/ui.gen.html instead of the test build target/ui.test.html (which has window.R)
 Also on RT: NAMES (functions that must be on window: Rust's and the inline handlers'), SHIPPED (shipped page text; only if the test uses it).
 The test build is made once with npm run build:test before the tests. Tests read the page's state through window.R and set it with R.set({...}).
@@ -114,7 +115,7 @@ def strip_types(source):
 
 def run_test(file, lang):
     test = open(file, encoding='utf-8').read()
-    options = dict(re.findall(r'^//\s*(lang|time):\s*(\S+)', test, re.M))
+    options = dict(re.findall(r'^//\s*(lang|time|contrast):\s*(\S+)', test, re.M))
     # esbuild drops line comments: keep the option the page builder reads (// bundle:) from the original text
     test = ''.join(l + '\n' for l in re.findall(r'^//\s*bundle:.*$', test, re.M)) + strip_types(test)
     folder = tempfile.mkdtemp(prefix='ryocs-ui-')
@@ -123,6 +124,7 @@ def run_test(file, lang):
         open(html, 'w', encoding='utf-8').write(page_html(test, lang))
         r = subprocess.run([EDGE, '--headless=new', '--disable-gpu', '--no-first-run', '--lang=' + ('tr-TR' if lang == 'tr' else 'en-US'),
                             '--user-data-dir=' + os.path.join(folder, 'profile'), '--window-size=1456,819',
+                            *(['--force-high-contrast'] if options.get('contrast') == 'on' else []),
                             '--virtual-time-budget=' + options.get('time', '15000'), '--dump-dom', 'file:///' + html.replace('\\', '/')],
                            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=180)
         m = re.search(r'<pre id="RESULT">(.*?)</pre>', r.stdout, re.S)
