@@ -2,6 +2,15 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
+## Unreleased
+
+**Fixes**
+- Windows contrast themes: cards, buttons and fields have edges again, the selected tab is marked, and open tasks no longer look crossed out.
+
+**Speed**
+- The moving background uses much less graphics power: at most 60 steps per second on fast screens, and no second blur behind glass cards with the Light and Aurora patterns.
+- On battery the moving background stands still.
+
 ## 1.2.7 (2026-12-17)
 
 A security update: safer data files, OneDrive copies and updates, and a PIN screen that Esc no longer closes. Also fixes for repeating tasks, price alerts and the tray window.
