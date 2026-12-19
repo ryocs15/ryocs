@@ -33,9 +33,11 @@ const open = () =>
 const run = <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>) =>
   open().then((db) =>
     new Promise<T>((ok, no) => {
-      const q = f(db.transaction('picture', mode).objectStore('picture'));
-      q.onsuccess = () => ok(q.result);
-      q.onerror = () => no(q.error);
+      const t = db.transaction('picture', mode),
+        q = f(t.objectStore('picture'));
+      // the request succeeds before the data is kept: only the transaction's end counts
+      t.oncomplete = () => ok(q.result);
+      t.onabort = t.onerror = () => no(t.error || q.error);
     }).finally(() => db.close()),
   );
 
@@ -65,7 +67,7 @@ export async function readPicture(f: Blob): Promise<Picture> {
   const img = await decodePicture(f);
   try {
     const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height)),
-      { c, x } = context(Math.round(img.width * k), Math.round(img.height * k));
+      { c, x } = context(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
     x.drawImage(img, 0, 0, c.width, c.height);
     const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
     if (!blob) throw new Error('no picture');

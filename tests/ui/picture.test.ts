@@ -81,3 +81,67 @@ equal('both rejected', failed, 2);
 truthy('good', R.asPicture(two));
 for (const v of [null, {}, { ...two, dark: 'red' }, { ...two, blob: 'x' }])
   equal('not a picture', R.asPicture(v), null);
+// a save counts only when the transaction commits
+const realDb = Object.getOwnPropertyDescriptor(window, 'indexedDB')!;
+let closed = 0;
+const fake = (end: 'abort' | 'complete' | 'fail') => {
+  Object.defineProperty(window, 'indexedDB', {
+    configurable: true,
+    value: {
+      open() {
+        const q: any = {};
+        setTimeout(() => {
+          if (end === 'fail') return ((q.error = new Error('denied')), q.onerror());
+          q.result = {
+            close: () => closed++,
+            transaction() {
+              const tx: any = {
+                objectStore: () => ({
+                  get() {
+                    const g: any = { result: 'value' };
+                    setTimeout(() => g.onsuccess?.());
+                    return g;
+                  },
+                }),
+              };
+              setTimeout(
+                () =>
+                  end === 'abort'
+                    ? ((tx.error = new DOMException('full', 'QuotaExceededError')), tx.onabort())
+                    : tx.oncomplete(),
+                5,
+              );
+              return tx;
+            },
+          };
+          q.onsuccess();
+        });
+        return q;
+      },
+    },
+  });
+};
+const outcome = (p: Promise<unknown>) =>
+  p.then(
+    (v) => ['ok', v],
+    (e) => ['no', e?.name ?? e?.message],
+  );
+fake('abort');
+equal('aborted save rejects', await outcome(R.pictureStore.get()), ['no', 'QuotaExceededError']);
+equal('closed after abort', closed, 1);
+fake('complete');
+equal('committed read resolves', await outcome(R.pictureStore.get()), ['ok', 'value']);
+equal('closed after commit', closed, 2);
+fake('fail');
+equal('open failure rejects', await outcome(R.pictureStore.get()), ['no', 'Error']);
+Object.defineProperty(window, 'indexedDB', realDb);
+// a very thin picture keeps at least one pixel on each side
+const thin: number[][] = [];
+HTMLCanvasElement.prototype.toBlob = function (cb: any, type: any) {
+  thin.push([this.width, this.height]);
+  cb(new Blob(['x'], { type }));
+};
+R.set({ decodePicture: async () => canvas(10000, 1) });
+await R.readPicture(new Blob(['x']));
+HTMLCanvasElement.prototype.toBlob = real;
+equal('thin picture', thin, [[2560, 1]]);
