@@ -1,5 +1,5 @@
 import type { Theme } from './types';
-import { $, ICONS, K, SVG, api, esc, toast } from './core';
+import { $, ICONS, K, SVG, api, esc, placeToast, toast } from './core';
 import { openDialog, askForm } from './dialog';
 import { drawProfile } from './profile';
 import { drawPictureRow } from './picture';
@@ -165,6 +165,7 @@ export const openSettings = () => {
   drawSettings();
   drawCalendarSettings();
   openDialog($('#settings'));
+  placeToast();
 };
 // Theme picker: base themes (Light, Dark) in large tiles; the others in small tiles in light/dark groups.
 // A tile draws a small neumorphic card in the theme's own colours. The automatic switch is separate: picking a tile while it is on turns it off.

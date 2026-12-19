@@ -4124,6 +4124,7 @@ kbd {
   align-items: center;
   gap: 14px;
   max-width: calc(100vw - 48px);
+  user-select: none; /* an open window makes its text selectable */
 }
 #toast:popover-open {
   display: flex;
@@ -11341,6 +11342,7 @@ const savedSun = () => {
     drawSettings();
     drawCalendarSettings();
     openDialog($("#settings"));
+    placeToast();
   };
   var BASE_THEMES = ["", "dark"];
   var themeList = (f) => Object.entries(THEMES).filter(([v, t]) => f(v, t));
@@ -11702,6 +11704,7 @@ const savedSun = () => {
   function saveTheme() {
     if (!preview) return;
     const o = { ...preview, name: preview.name.trim() || L("My theme") }, list = S.settings.ownThemes ?? [], isNew = !list.some((x) => x.id === o.id);
+    if (isNew && list.length >= OWN_MAX) return toast(L("10 themes are saved already. Delete one first."));
     S.settings.ownThemes = isNew ? [...list, o] : list.map((x) => x.id === o.id ? o : x);
     if (isNew) {
       if (["auto", "sun"].includes(S.theme)) toast(L("Saved. Choose it under Day / night."));
@@ -11759,9 +11762,12 @@ const savedSun = () => {
       endEditing();
       focusEditButton(id);
     };
-    const d = $("#settings");
-    d.onDone = endEditing;
-    d.addEventListener("close", endEditing);
+    const d = $("#settings"), closed = () => {
+      placeToast();
+      endEditing();
+    };
+    d.onDone = closed;
+    d.addEventListener("close", closed);
   }
 
   // src/ui/ts/theme.ts
@@ -14540,6 +14546,13 @@ const savedSun = () => {
     el.innerHTML = r.status === "no_credentials" ? `<div><p class="m">${name}${L(' is not connected yet. The one-time setup takes a few minutes.</p><button class="btn primary" data-setup="')}${p}${L('">Connect</button></div>')}` : r.status === "not_connected" ? `<div><p class="m">${name}${L(' connection is missing or has expired.</p><button class="btn primary" data-connect="')}${p}${L('">Reconnect</button></div>')}` : r.status === OFFLINE ? offlineHtml() : `<div><p class="m">${esc(String(r.status).slice(0, 300))}</p>${retryButton()}</div>`;
     return true;
   }
+  function placeToast() {
+    const t = $("#toast"), home = $("#settings").open ? $("#settings") : document.body;
+    if (t.parentElement === home) return;
+    const shown = t.matches(":popover-open");
+    home.append(t);
+    if (shown) t.showPopover();
+  }
   var toastTimer;
   function toast(text, action, fn) {
     const t = $("#toast");
@@ -14551,6 +14564,7 @@ const savedSun = () => {
         fn();
       };
     t.hidePopover();
+    placeToast();
     t.showPopover();
     toastTimer = setTimeout(() => t.hidePopover(), 6e3);
   }

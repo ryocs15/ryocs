@@ -662,6 +662,7 @@ kbd {
   align-items: center;
   gap: 14px;
   max-width: calc(100vw - 48px);
+  user-select: none; /* an open window makes its text selectable */
 }
 #toast:popover-open {
   display: flex;

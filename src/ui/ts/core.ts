@@ -214,6 +214,15 @@ export function connectPrompt(el: HTMLElement, r: Pick<Reply, 'status'>, name: s
 }
 
 // Toast bar (with one optional action: "Undo")
+// Outside an open modal window nothing can be clicked or focused: while Settings is open the bar lives inside it.
+export function placeToast() {
+  const t = $('#toast'),
+    home = $('#settings').open ? $('#settings') : document.body;
+  if (t.parentElement === home) return;
+  const shown = t.matches(':popover-open');
+  home.append(t); // closes the popover
+  if (shown) t.showPopover();
+}
 export let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function toast(text: string, action?: string, fn?: () => void) {
   const t = $('#toast');
@@ -225,6 +234,7 @@ export function toast(text: string, action?: string, fn?: () => void) {
       fn!();
     }; // fn is given whenever action is
   t.hidePopover();
+  placeToast();
   t.showPopover(); // show again: stay above an open dialog too
   toastTimer = setTimeout(() => t.hidePopover(), 6000);
 }

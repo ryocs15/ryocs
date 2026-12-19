@@ -1,4 +1,4 @@
-import { $, esc, toast } from './core';
+import { $, esc, placeToast, toast } from './core';
 import { OWN_MAX, S, save, setting } from './state';
 import { ownColors } from './colors';
 import { applySettings, targetTheme } from './theme';
@@ -85,6 +85,8 @@ function saveTheme() {
   const o = { ...preview, name: preview.name.trim() || L('My theme') },
     list = S.settings.ownThemes ?? [],
     isNew = !list.some((x) => x.id === o.id);
+  // an Undo may have filled the list while the editor was open
+  if (isNew && list.length >= OWN_MAX) return toast(L('10 themes are saved already. Delete one first.'));
   S.settings.ownThemes = isNew ? [...list, o] : list.map((x) => (x.id === o.id ? o : x));
   if (isNew) {
     if (['auto', 'sun'].includes(S.theme!)) toast(L('Saved. Choose it under Day / night.'));
@@ -148,7 +150,11 @@ export function initOwnThemes() {
     focusEditButton(id);
   };
   // both: closeDialog() reports through onDone at once, a direct close() only through the event
-  const d: DialogEl = $('#settings');
-  d.onDone = endEditing;
-  d.addEventListener('close', endEditing);
+  const d: DialogEl = $('#settings'),
+    closed = () => {
+      placeToast();
+      endEditing();
+    };
+  d.onDone = closed;
+  d.addEventListener('close', closed);
 }

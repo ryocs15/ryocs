@@ -58,3 +58,20 @@ truthy(
 equal('the focus is on New theme', (document.activeElement as HTMLElement).dataset.edit, '');
 undo();
 truthy('Undo with Settings open redraws the tile', !!q('#settings [data-t="own-5"]'));
+// 10 saved, one deleted, New theme opened, then Undo: Save would make it 11
+R.S.settings.ownThemes = Array.from({ length: 10 }, (_, i) => own('' + i));
+R.applySettings();
+R.drawThemes();
+q('[data-edit="own-5"]')!.click();
+q('#ownDelete')!.click();
+q('[data-edit=""]')!.click();
+q('#ownName').value = 'Draft';
+q('#ownName').dispatchEvent(new Event('input', { bubbles: true }));
+undo();
+q('#ownSave')!.click();
+equal(
+  'Save at the limit: refused, the draft stays in the editor',
+  [R.S.settings.ownThemes.length, R.preview?.name, q('#themeEditor').hidden, q('#ownName').value],
+  [10, 'Draft', false, 'Draft'],
+);
+truthy('with the reason', q('#toast')!.textContent!.includes('10 themes are saved already'));
