@@ -62,7 +62,14 @@ export function normal(v: any): State {
       .slice(0, OWN_MAX)
       .map((x) => ({
         ...x,
-        name: typeof x.name === 'string' ? x.name.slice(0, 40) : L('My theme'),
+        // the host refuses to save half an emoji: none left by the cut, none from the file
+        name:
+          typeof x.name === 'string'
+            ? x.name
+                .slice(0, 40)
+                .replace(/[\ud800-\udbff]$/, '')
+                .toWellFormed()
+            : L('My theme'),
         dark: x.dark === true,
         tint: pct(x.tint, 33),
         brightness: pct(x.brightness, 50),

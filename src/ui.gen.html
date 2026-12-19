@@ -12603,7 +12603,8 @@ const savedSun = () => {
       const seen = /* @__PURE__ */ new Set(), pct2 = (x, d) => Number.isInteger(x) && x >= 0 && x <= 100 ? x : d;
       settings.ownThemes = listOrEmpty(settings.ownThemes).filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id)).slice(0, OWN_MAX).map((x) => ({
         ...x,
-        name: typeof x.name === "string" ? x.name.slice(0, 40) : L("My theme"),
+        // the host refuses to save half an emoji: none left by the cut, none from the file
+        name: typeof x.name === "string" ? x.name.slice(0, 40).replace(/[\ud800-\udbff]$/, "").toWellFormed() : L("My theme"),
         dark: x.dark === true,
         tint: pct2(x.tint, 33),
         brightness: pct2(x.brightness, 50)

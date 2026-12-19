@@ -24,6 +24,13 @@ equal(
   [{ id: 'own-b', color: '#112233', name: 'My theme', dark: false, tint: 33, brightness: 50 }],
 );
 equal('a long name is cut', load([{ ...ok, name: 'x'.repeat(60) }])[0].name.length, 40);
+// half an emoji: the host refuses to save text that is not well formed
+for (const [n, name, want] of [
+  ['cut between characters', 'x'.repeat(39) + '😀😀', 'x'.repeat(39)],
+  ['an emoji that fits stays', 'x'.repeat(38) + '😀😀', 'x'.repeat(38) + '😀'],
+  ['a half from a foreign file', 'a\ud83db\ude00c', 'a\ufffdb\ufffdc'],
+])
+  equal(n, load([{ ...ok, name }])[0].name, want);
 equal('at most 10', load(Array.from({ length: 12 }, (_, i) => ({ ...ok, id: 'own-' + i }))).length, 10);
 equal('not a list', load('x'), []);
 truthy('absent stays absent', !('ownThemes' in R.normal({ version: 1, todos: [], settings: {} }).settings));
