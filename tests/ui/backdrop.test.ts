@@ -7,6 +7,13 @@ for (const b of ['light', 'aurora']) {
   R.S.settings.background = b;
   R.applySettings();
   equal(b + ': soft already, no blur', ['.frame', '.card', 'nav'].map(blur), ['none', 'none', 'none']);
+  // the card that follows the pointer is drawn over text: it must blur it
+  q('.card')!.classList.add('dragged');
+  truthy(b + ': a dragged card blurs', blur('.card').includes('blur'));
+  q('.card')!.classList.remove('dragged');
+  R.openSettings();
+  truthy(b + ': a dialog still blurs', blur('#settings').includes('blur'));
+  document.querySelectorAll('dialog[open]').forEach((d: any) => d.close());
 }
 R.S.settings.background = 'stars';
 R.applySettings();
@@ -72,8 +79,15 @@ const state = () => getComputedStyle(q('#backdrop i')!).animationPlayState.split
 equal('plugged in: it moves', [R.K.classList.contains('onBattery'), state()], [false, 'running']);
 R.batteryChanged(false);
 equal('on battery: still', state(), 'paused');
-const wave = q('.wave i');
-if (wave)
-  equal('on battery: the Spotify bars keep going', getComputedStyle(wave).animationPlayState.split(',')[0], 'running');
+// the demo page has no Spotify card playing: a bar of its own stands in
+const wave = document.body.appendChild(document.createElement('i'));
+wave.className = 'wave';
+wave.innerHTML = '<i></i>';
+equal(
+  'on battery: the Spotify bars keep going',
+  getComputedStyle(wave.firstElementChild!).animationPlayState.split(',')[0],
+  'running',
+);
+wave.remove();
 R.batteryChanged(true);
 equal('plugged in: moves again', state(), 'running');

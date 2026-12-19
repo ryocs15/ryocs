@@ -35,3 +35,53 @@ R.S.todos[0].done = true;
 R.drawTasks();
 equal('a finished task is', css('#todos .done > span:nth-child(2)', 'text-decoration-line'), 'line-through');
 equal('today has an edge', css('.grid .today', 'outline-style'), 'solid');
+// Edge paints its own box behind text unless forced-color-adjust is none: a Canvas-on-CanvasText toast was blank
+R.toast('x');
+for (const s of ['#toast', '.avatar']) {
+  equal(s + ': keeps its own colours', css(s, 'forced-color-adjust'), 'none');
+  truthy(s + ': text differs from its background', css(s, 'color') !== css(s, 'background-color'));
+}
+// unticked checkboxes and habit days are drawn by a shadow only: they get an edge, a ticked one still differs
+R.S.habits = [{ name: 'h', days: {} }];
+R.S.todos[0].subtasks = [
+  { text: 'a', done: false },
+  { text: 'b', done: true },
+];
+R.drawTasks();
+equal('an unticked checkbox has an edge', css('.subRow:not(.finished) .subDot', 'border-top-style'), 'solid');
+R.drawHabits();
+truthy('the page shows a habit day', !!q('.habitDay'));
+R.S.habits[0].days[R.dayStr(new Date())] = true;
+R.drawHabits();
+equal('a habit day has an edge', css('.habitDay', 'border-top-style'), 'solid');
+truthy(
+  'a ticked habit day differs from an unticked one',
+  css('.habitDay.on', 'background-color') !== css('.habitDay:not(.on)', 'background-color'),
+);
+// selections: a mark besides colour
+R.openSettings();
+const cats = [...document.querySelectorAll('.settingsNav [data-b]')];
+const pick = cats.find((b) => b.getAttribute('aria-selected') === 'true')!;
+const other = cats.find((b) => b !== pick)!;
+const bg = (e: Element) => getComputedStyle(e).backgroundColor;
+equal('the selected settings category is marked like a tab', bg(pick), css(selected, 'background-color'));
+truthy('the selected settings category differs from another', bg(pick) !== bg(other));
+equal('settings: only one nav frame', css('.settingsNav', 'border-top-style'), 'none');
+document.querySelectorAll('dialog[open]').forEach((d: any) => d.close());
+q('#search').focus();
+R.S.todos = [{ text: 'abcx' }, { text: 'abcy' }];
+q('#search').value = 'abc';
+q('#search').dispatchEvent(new Event('input', { bubbles: true }));
+await wait(200);
+const hits = [...document.querySelectorAll('#searchResults [role=option]')];
+truthy('the search has results', hits.length > 1);
+equal('the selected search result is marked like a tab', bg(hits[0]), css(selected, 'background-color'));
+truthy('the selected search result differs from another', bg(hits[0]) !== bg(hits[1]));
+// calendar: a selected day carries an outline; dots keep their colour
+R.set({
+  events: [{ id: 'z', summary: 'e', start: { date: R.dayStr(new Date()) }, end: { date: R.dayStr(new Date()) } }],
+});
+R.setSelectedDate(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() === 15 ? 16 : 15)); // not today: today has an outline already
+R.drawGrid();
+equal('the selected day has an outline', css('.grid .sel', 'outline-style'), 'solid');
+equal('event dots keep their colours', css('.dayDots span', 'forced-color-adjust'), 'none');

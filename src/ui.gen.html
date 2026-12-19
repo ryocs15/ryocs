@@ -4812,7 +4812,7 @@ kbd {
 }
 /* Light and Aurora are soft already: blurring them again behind every card doubled the cost and changed the colour by 4/255 at most */
 :root[data-skin='glass']:not([data-theme='dark']):is([data-background='light'], [data-background='aurora'])
-  :is(.frame, .card, nav) {
+  :is(.frame, .card:not(.dragged), nav) {
   backdrop-filter: none;
 }
 :where(:root[data-skin='glass']:not([data-theme='dark'])) button {
@@ -5120,7 +5120,7 @@ kbd {
   }
   :is(
     .card,
-    nav,
+    nav:not(.settingsNav),
     .btn,
     .rb,
     .iconBtn,
@@ -5131,6 +5131,8 @@ kbd {
     .appBtn,
     .themeCard,
     .ring,
+    .subDot,
+    .habitDay,
     dialog,
     .menu,
     .submenu,
@@ -5146,11 +5148,43 @@ kbd {
     color: HighlightText !important;
     forced-color-adjust: none;
   }
+  .settingsNav [aria-selected='true'],
+  .searchResults [aria-selected='true'],
+  .menu button:is(:hover, :focus-visible, [aria-expanded='true']) {
+    background: Highlight !important;
+    color: HighlightText !important;
+    forced-color-adjust: none;
+  }
+  /* children (icons drawn with strokes included) follow the highlighted item */
+  :is(.settingsNav, .searchResults, #noteList) :is([aria-selected='true'], [aria-pressed='true']) *,
+  .menu button:is(:hover, :focus-visible, [aria-expanded='true']) * {
+    color: inherit;
+    fill: currentColor;
+  }
   .grid .today {
     outline: 1px solid Highlight;
   }
+  .grid .sel {
+    outline: 2px solid Highlight;
+  }
+  .wx7 > div.sel {
+    outline: 1px solid Highlight;
+  }
   /* colours that carry meaning */
-  :is(.dot, .swatch, .themeCard i, .bar7 i, .meter > i, .appBtn i),
+  :is(
+    .dot,
+    .swatch,
+    .themeCard i,
+    .bar7 i,
+    .meter > i,
+    .appBtn i,
+    .dayDots span,
+    .mailDot,
+    .colorDot,
+    #toast,
+    .avatar,
+    .okMark
+  ),
   .sw::after {
     forced-color-adjust: none;
   }
