@@ -1,4 +1,4 @@
-// Colour maths for own themes: WCAG contrast, sRGB mixing and the OKLCH formula (Björn Ottosson's matrices).
+// Colour maths for own themes: WCAG contrast, sRGB mixing and the OKLCH formula (the published OKLab matrices).
 const rgbOf = (h: string) => {
   const s = h.length === 4 ? h.replace(/[^#]/g, '$&$&') : h;
   return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
