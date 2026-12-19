@@ -111,9 +111,10 @@ export const loadPicture = () =>
 // Settings: choosing, changing and removing. The last choice wins: an older one still working gives up without changing anything
 let latest = 0,
   tail: Promise<unknown> = Promise.resolve();
-const inLine = (f: () => Promise<void>) => (tail = tail.then(f));
+const inLine = (f: () => Promise<void>) => (tail = tail.then(f).catch(() => {})); // a step that throws must not stop the next one
 const failed = (e: unknown) => toast(L('Could not save: ') + String((e as Error)?.message ?? e).slice(0, 120));
 function useBackground(v: string | undefined) {
+  if (!S) return; // the data is being replaced (an import)
   if (v) S.settings.background = v;
   else delete S.settings.background; // Light is the missing value
   applySettings();
@@ -124,8 +125,19 @@ export function drawPictureRow() {
   const b = setting('background');
   $('#setBackground').value = b || '';
   $('#setPictureRow').hidden = b !== 'picture';
+  $('#setPictureRow').classList.remove('searchHidden'); // choosing it while searching in Settings
   $('#setPictureRemove').hidden = !picture;
   $('#setPicturePick').textContent = picture ? L('Change picture') : L('Choose picture');
+}
+// n: the choice this picture belongs to. One overtaken meanwhile still becomes the picture that is kept and shown, but not the background
+function showPicture(p: Picture, n: number) {
+  setPicture(p);
+  if (n !== latest) {
+    if (S) applySettings(); // the contrast values depend on the picture
+    return drawPictureRow();
+  }
+  useBackground('picture');
+  if (setting('glass')) toast(L('The glass look shows without a picture'));
 }
 export function usePicture(f: Blob) {
   const n = ++latest;
@@ -143,22 +155,21 @@ export function usePicture(f: Blob) {
     } catch (e) {
       return n === latest ? failed(e) : undefined;
     }
-    if (n !== latest) return;
-    setPicture(p);
-    useBackground('picture');
-    if (setting('glass')) toast(L('The glass look shows without a picture'));
+    showPicture(p, n);
   });
 }
+const openChooser = () => $('#setPictureFile').click();
 async function choosePicture() {
   const n = ++latest;
   // one kept on this PC is used as it is; the store is read before asking, quickly enough for the click to still count
   let p = picture;
   if (!p) p = asPicture(await pictureStore.get().catch(() => null));
   if (n !== latest) return;
-  if (!p) return $('#setPictureFile').click();
-  setPicture(p);
-  useBackground('picture');
-  if (setting('glass')) toast(L('The glass look shows without a picture'));
+  if (p) return showPicture(p, n);
+  // a click that is too old would not open the chooser: offer it instead, so something always happens
+  if (navigator.userActivation && !navigator.userActivation.isActive)
+    return toast(L('My picture'), L('Choose picture'), openChooser);
+  openChooser();
 }
 export function initPicture() {
   $('#setBackground').onchange = () => {
@@ -170,7 +181,7 @@ export function initPicture() {
     drawPictureRow(); // the old choice stays until a picture is in place, so cancelling needs no code
     choosePicture();
   };
-  $('#setPicturePick').onclick = () => $('#setPictureFile').click();
+  $('#setPicturePick').onclick = openChooser;
   $('#setPictureFile').onchange = (e) => {
     const f = (e.target as HTMLInputElement).files![0];
     (e.target as HTMLInputElement).value = '';
@@ -185,6 +196,7 @@ export function initPicture() {
         return failed(e);
       }
       setPicture(null);
+      if (!S) return;
       if (setting('background') === 'picture') useBackground(undefined);
       else drawPictureRow();
     });

@@ -5521,7 +5521,7 @@ const savedSun = () => {
   <h3>Effects</h3>
   <div class="setRow"><span>Glass look<small>light themes only: translucent, glossy surfaces</small></span><button class="sw" role="switch" id="setGlass" aria-label="Glass look"></button></div>
   <div class="setRow"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="swatches" id="setAccent" role="group" aria-label="Accent color"></div></div>
-  <div class="setRow"><span>Background<small>animated pattern behind the cards; stands still on battery</small></span><select class="in" id="setBackground" aria-label="Background animation"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="picture">My picture</option><option value="random">Random</option></select></div>
+  <div class="setRow"><span>Background<small>pattern or picture behind the cards; patterns stand still on battery</small></span><select class="in" id="setBackground" aria-label="Background"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option><option value="picture">My picture</option></select></div>
   <div class="setRow" id="setPictureRow" hidden><span>Picture<small>kept on this PC only</small></span><div class="grp"><button class="btn" id="setPicturePick">Choose picture</button><button class="btn" id="setPictureRemove">Remove</button><input type="file" id="setPictureFile" accept="image/*" hidden></div></div>
   <div class="setRow"><span>Animations</span><button class="sw" role="switch" id="setAnim" aria-label="Animations"></button></div>
   </section>
@@ -7814,9 +7814,11 @@ const savedSun = () => {
   );
   var latest = 0;
   var tail = Promise.resolve();
-  var inLine = (f) => tail = tail.then(f);
+  var inLine = (f) => tail = tail.then(f).catch(() => {
+  });
   var failed = (e) => toast(L("Could not save: ") + String(e?.message ?? e).slice(0, 120));
   function useBackground(v) {
+    if (!S) return;
     if (v) S.settings.background = v;
     else delete S.settings.background;
     applySettings();
@@ -7827,8 +7829,18 @@ const savedSun = () => {
     const b = setting("background");
     $("#setBackground").value = b || "";
     $("#setPictureRow").hidden = b !== "picture";
+    $("#setPictureRow").classList.remove("searchHidden");
     $("#setPictureRemove").hidden = !picture;
     $("#setPicturePick").textContent = picture ? L("Change picture") : L("Choose picture");
+  }
+  function showPicture(p, n) {
+    setPicture(p);
+    if (n !== latest) {
+      if (S) applySettings();
+      return drawPictureRow();
+    }
+    useBackground("picture");
+    if (setting("glass")) toast(L("The glass look shows without a picture"));
   }
   function usePicture(f) {
     const n = ++latest;
@@ -7846,21 +7858,19 @@ const savedSun = () => {
       } catch (e) {
         return n === latest ? failed(e) : void 0;
       }
-      if (n !== latest) return;
-      setPicture(p);
-      useBackground("picture");
-      if (setting("glass")) toast(L("The glass look shows without a picture"));
+      showPicture(p, n);
     });
   }
+  var openChooser = () => $("#setPictureFile").click();
   async function choosePicture() {
     const n = ++latest;
     let p = picture;
     if (!p) p = asPicture(await pictureStore.get().catch(() => null));
     if (n !== latest) return;
-    if (!p) return $("#setPictureFile").click();
-    setPicture(p);
-    useBackground("picture");
-    if (setting("glass")) toast(L("The glass look shows without a picture"));
+    if (p) return showPicture(p, n);
+    if (navigator.userActivation && !navigator.userActivation.isActive)
+      return toast(L("My picture"), L("Choose picture"), openChooser);
+    openChooser();
   }
   function initPicture() {
     $("#setBackground").onchange = () => {
@@ -7872,7 +7882,7 @@ const savedSun = () => {
       drawPictureRow();
       choosePicture();
     };
-    $("#setPicturePick").onclick = () => $("#setPictureFile").click();
+    $("#setPicturePick").onclick = openChooser;
     $("#setPictureFile").onchange = (e) => {
       const f = e.target.files[0];
       e.target.value = "";
@@ -7887,6 +7897,7 @@ const savedSun = () => {
           return failed(e);
         }
         setPicture(null);
+        if (!S) return;
         if (setting("background") === "picture") useBackground(void 0);
         else drawPictureRow();
       });
@@ -11060,7 +11071,7 @@ const savedSun = () => {
       drawLinks();
       drawApps();
       applySettings();
-      if (setting("background") === "picture") loadPicture().then(applySettings);
+      if (setting("background") === "picture") loadPicture().then(() => (applySettings(), drawPictureRow()));
       remind();
       drawFocus();
       drawFocusStats();

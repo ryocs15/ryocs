@@ -15,7 +15,7 @@ import { showSummary } from './summary';
 import { drawApps } from './apps';
 import { drawLinks } from './links';
 import { applySettings } from './theme';
-import { loadPicture } from './picture';
+import { loadPicture, drawPictureRow } from './picture';
 import { openSettings, drawSettings, backupName } from './settings';
 import { replaceData } from './setup';
 import { focusRound, drawFocus, focusRestored, drawFocusStats, focusSeconds } from './focus';
@@ -84,7 +84,7 @@ export async function loadData() {
     drawLinks();
     drawApps();
     applySettings();
-    if (setting('background') === 'picture') loadPicture().then(applySettings); // not awaited: a slow database must not hold up the page
+    if (setting('background') === 'picture') loadPicture().then(() => (applySettings(), drawPictureRow())); // not awaited: a slow database must not hold up the page; Settings may be open already
     remind();
     drawFocus();
     drawFocusStats();

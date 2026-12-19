@@ -1,17 +1,29 @@
 const { equal, truthy, q, wait } = RT;
 let kept: any,
   full = false,
-  asked = 0;
+  asked = 0,
+  failRemove = false;
+const gate: Record<string, boolean> = {},
+  open: Record<string, () => void> = {};
+const hold = (k: string) => (gate[k] ? new Promise<void>((r) => (open[k] = r)) : undefined);
+const ua = { isActive: true };
+Object.defineProperty(navigator, 'userActivation', { value: ua, configurable: true });
 R.set({
   pictureStore: {
     get: async () => kept,
     put: async (p: any) => {
+      await hold('put');
       if (full) throw new Error('full');
       kept = p;
     },
-    remove: async () => void (kept = undefined),
+    remove: async () => {
+      await hold('remove');
+      if (failRemove) throw new Error('locked');
+      kept = undefined;
+    },
   },
   decodePicture: async (f: Blob) => {
+    await hold('decode');
     if (f.type !== 'image/png') throw new Error('no picture');
     const c = document.createElement('canvas');
     c.width = c.height = 8;
@@ -72,31 +84,85 @@ truthy(
     (q('#setPictureRemove') as any).hidden &&
     q('#setPicturePick')!.textContent === 'Choose picture',
 );
-// the last choice wins
-R.S.settings.background = 'snow';
-R.applySettings();
-R.drawSettings();
-const late = R.usePicture(png);
-choose('bubbles');
-await late;
-equal('another background chosen meanwhile: it stays', [R.S.settings.background, sel.value], ['bubbles', 'bubbles']);
-const a = R.usePicture(png),
-  b = R.usePicture(png);
-await Promise.all([a, b]);
-equal('two files: one result', [R.S.settings.background, R.K.dataset.background], ['picture', 'picture']);
-R.set({
-  pictureStore: {
-    get: async () => kept,
-    put: async () => {},
-    remove: async () => {
-      throw new Error('locked');
-    },
-  },
-});
-q('#setPictureRemove')!.click();
-await wait(50);
-equal(
-  'removing failed: nothing changes, and says so',
-  [R.S.settings.background, !!R.picture, q('#toast')!.textContent],
-  ['picture', true, 'Could not save: locked'],
-);
+// the last choice wins, at every moment
+const text = new Blob(['x'], { type: 'text/plain' }),
+  state = () => [kept ? 'kept' : 'none', R.picture ? 'shown' : 'null', R.S.settings.background ?? '', sel.value];
+const reset = async () => {
+  for (const k in gate) gate[k] = false;
+  failRemove = false;
+  await wait(20);
+  kept = undefined;
+  R.setPicture(null);
+  R.S.settings.background = 'snow';
+  R.applySettings();
+  R.drawSettings();
+};
+const at = async (k: string, f: () => void) => {
+  gate[k] = true;
+  delete open[k];
+  const p = R.usePicture(png);
+  while (!open[k]) await wait(5); // reading the picture takes a moment
+  f();
+  gate[k] = false;
+  open[k]();
+  await p;
+  await wait(20);
+};
+await reset();
+await at('decode', () => choose('bubbles'));
+equal('read, then another background', state(), ['none', 'null', 'bubbles', 'bubbles']);
+await reset();
+await at('put', () => choose('bubbles'));
+equal('kept, then another background: shown and kept alike', state(), ['kept', 'shown', 'bubbles', 'bubbles']);
+truthy('and the picture is the one kept', kept.blob === R.picture.blob);
+await reset();
+let other: Promise<void>;
+await at('put', () => (other = R.usePicture(png)));
+await other!;
+equal('kept, then another file', state(), ['kept', 'shown', 'picture', 'picture']);
+truthy('and the picture is the last one kept', kept.blob === R.picture.blob);
+await reset();
+gate.decode = true;
+delete open.decode;
+const first = R.usePicture(png);
+while (!open.decode) await wait(5);
+const second = R.usePicture(text);
+gate.decode = false;
+open.decode();
+await Promise.all([first, second]);
+equal('read, then an unreadable file', state(), ['none', 'null', 'snow', 'snow']);
+equal('and says so', q('#toast')!.textContent, 'Could not open this image');
+await reset();
+await at('put', () => q('#setPictureRemove')!.click());
+equal('kept, then Remove', state(), ['none', 'null', 'snow', 'snow']);
+await reset();
+failRemove = true;
+await at('put', () => q('#setPictureRemove')!.click());
+equal('kept, then Remove that fails: kept and shown alike', state(), ['kept', 'shown', 'snow', 'snow']);
+truthy('and says so', q('#toast')!.textContent!.startsWith('Could not save: locked'));
+// a step that throws must not stop the next choice
+await reset();
+const s0 = R.S;
+R.set({ S: null });
+await R.usePicture(png);
+R.set({ S: s0 });
+await R.usePicture(png);
+equal('after the data was replaced meanwhile', [R.S.settings.background, !!R.picture], ['picture', true]);
+// the row shows although a search had hidden it
+q('#setPictureRow')!.classList.add('searchHidden');
+choose('');
+choose('picture');
+truthy('row not hidden by the search', !q('#setPictureRow')!.classList.contains('searchHidden'));
+// a click that is too old cannot open a chooser
+await reset();
+await R.usePicture(png);
+await reset();
+kept = undefined;
+ua.isActive = false;
+const before = asked;
+choose('picture');
+await wait(20);
+equal('old click: offers instead of opening', [asked, q('#toast')!.textContent], [before, 'My pictureChoose picture']);
+q('#toast button')!.click();
+equal('and the button opens it', asked, before + 1);
+ua.isActive = true;
