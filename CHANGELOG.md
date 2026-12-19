@@ -2,7 +2,9 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
-## Unreleased
+## 1.3.0 (2026-12-19)
+
+Make your own themes and put your own picture behind the cards. Also safer saving, easier to read texts and a lighter moving background.
 
 **New**
 - Your own themes: pick a colour, light or dark and two sliders, and the text stays readable. Save up to 10, and use them as the day or night theme too.
