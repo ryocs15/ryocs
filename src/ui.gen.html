@@ -7796,6 +7796,37 @@ const savedSun = () => {
     randomBackground = "";
     if (S && setting("background") === "random") K.dataset.background = pickBackground();
   };
+  var frameRate = () => new Promise((done) => {
+    const t = [];
+    const step = (now) => {
+      t.push(now);
+      if (t.length < 31) return requestAnimationFrame(step);
+      const g = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
+      done(1e3 / g[g.length >> 1]);
+    };
+    requestAnimationFrame(step);
+  });
+  function limitFrames(fps) {
+    for (const e of document.querySelectorAll("#backdrop i"))
+      for (const a of e.getAnimations()) {
+        const ms = Number(a.effect.getTiming().duration);
+        a.effect.updateTiming({ easing: fps > 90 ? "steps(" + Math.round(ms / 1e3 * 60) + ")" : "linear" });
+      }
+  }
+  var measuring = false;
+  async function measure() {
+    if (measuring) return;
+    measuring = true;
+    try {
+      limitFrames(await frameRate());
+    } finally {
+      measuring = false;
+    }
+  }
+  function initBackground() {
+    document.getElementById("backdrop").addEventListener("animationstart", measure);
+    window.addEventListener("focus", measure);
+  }
 
   // src/ui/ts/theme.ts
   var isNight = () => {
@@ -14018,6 +14049,7 @@ const savedSun = () => {
   initDialog();
   initClock();
   initVisibility();
+  initBackground();
   initWeather();
   initTasks();
   initNotes();
