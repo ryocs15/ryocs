@@ -864,3 +864,12 @@ main [data-card][hidden] {
   gap: 8px;
   padding: 2px;
 }
+.planPlay {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.planPlay svg {
+  width: 11px;
+  height: 11px;
+}

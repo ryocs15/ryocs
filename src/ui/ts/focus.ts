@@ -5,6 +5,7 @@ import { countdownWindow } from './clock';
 import { weekBars, setHtml, durationText } from './extras';
 import { setting, S, save } from './state';
 import { popNumber } from './tasks';
+import { drawPlan } from './plan';
 import { PLAYER_ICONS } from './spotify';
 import { setters } from './test';
 
@@ -58,7 +59,37 @@ export const focusText = (nextMode: string, isLong?: boolean | number) => {
     ? `${modeName('calisma')}${L(' done')}${what}. ${modeName('mola', isLong)}: ${isLong ? longBreakMinutes() : focusMinutes('mola')}${L(' min.')}`
     : `${modeName('mola')}${L(' over. Next: ')}${modeName('calisma')}${what}.`;
 };
-type DrawFocusEx = typeof drawFocus & { last?: string };
+// ===== Focus on a task. Tasks and rounds are matched by name: two tasks with the same name share their minutes.
+// The note holds 60 characters; the host refuses to save half an emoji
+export const focusName = (text: string) => text.slice(0, 60).replace(/[\ud800-\udbff]$/, '');
+export const focusingOn = (text: string) =>
+  focusRound.mod === 'calisma' && focusRound.bitis > Date.now() && setting('focusTask') === focusName(text);
+export const minutesOn = (text: string, day: string) =>
+  (S.focusLog || []).reduce((n, x) => n + (x.day === day && x.task === focusName(text) ? x.minutes : 0), 0);
+// starts a work round for the task, or pauses the one that runs for it
+export function focusOn(text: string) {
+  const same = setting('focusTask') === focusName(text);
+  if (focusingOn(text)) focusRound.bitis = 0;
+  else if (focusRound.mod !== 'calisma' || !focusRound.bitis) {
+    // a paused round goes on only for its own task
+    if (!same || focusRound.mod !== 'calisma')
+      focusRound = { mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 };
+    focusRound.bitis = Date.now() + focusRound.kalan * 1000;
+  } // a round that runs for something else goes on and counts for this task, as when the note is changed by hand
+  S.settings.focusTask = focusName(text);
+  save();
+  drawFocus();
+  drawPlan();
+}
+export function renameFocus(from: string, to: string) {
+  const a = focusName(from),
+    b = focusName(to);
+  for (const x of S.focusLog || []) if (x.task === a) x.task = b;
+  if (setting('focusTask') === a) S.settings.focusTask = b;
+  drawFocusNote();
+  drawFocusStats();
+}
+type DrawFocusEx = typeof drawFocus & { last?: string; state?: string };
 type FocusStatsEx = typeof drawFocusStats & { last?: number };
 export function drawFocus() {
   if (focusRound.bitis) {
@@ -113,6 +144,11 @@ export function drawFocus() {
   $('.ring')!.title =
     modeName(focusRound.mod, focusRound.uzun) + ' · ' + roundSeconds() / 60 + L(' min · right-click: skip, +5 min');
   drawFocusNote();
+  const state = focusRound.mod + !!focusRound.bitis;
+  if (state !== (drawFocus as DrawFocusEx).state) {
+    (drawFocus as DrawFocusEx).state = state;
+    drawPlan();
+  }
   const label = focusRound.bitis ? L('Pause') : focusRound.kalan < roundSeconds() ? L('Resume') : L('Start'),
     mainButton = $('#focusStart');
   if (mainButton.title !== label) {
@@ -123,6 +159,7 @@ export function drawFocus() {
 }
 export function drawFocusStats() {
   if (!S) return;
+  drawPlan();
   const g = [...Array(7)].map((_, k): [Date, number] => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + k);
@@ -313,6 +350,7 @@ export function drawFocusNote() {
     y = t || L('+ What are you working on?');
   if (b.textContent !== y) {
     b.textContent = y;
+    drawPlan();
     b.classList.toggle('empty', !t);
     b.title = t ? L('Click to change') : '';
   }
@@ -387,7 +425,7 @@ export function initFocus() {
       L('Shows on the card and in the notification when a round ends. Leave it empty to remove it.'),
     );
     if (!v) return;
-    if (v[0]) S.settings.focusTask = v[0].slice(0, 60);
+    if (v[0]) S.settings.focusTask = focusName(v[0]);
     else delete S.settings.focusTask;
     save();
     drawFocusNote();

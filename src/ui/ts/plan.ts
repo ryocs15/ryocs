@@ -5,10 +5,12 @@ import { cardSubmenu } from './clock';
 import { askForm } from './dialog';
 import { eventColor } from './eventstyles';
 import { durationText, setHtml } from './extras';
+import { focusingOn, focusOn, focusRound, minutesOn } from './focus';
 import { showMenu } from './menu';
 import { upcomingVisible } from './reminders';
 import { save, setting, S } from './state';
 import { draggedTask, drawTasks, editTask, endTaskDrag, toggleTask } from './tasks';
+import { PLAYER_ICONS } from './spotify';
 import { setters } from './test';
 import type { CalEvent, MenuItem, Todo } from './types';
 import { isHidden } from './visibility';
@@ -68,7 +70,8 @@ export function freeSlots(day: string, skip?: Todo[]): Slot[] {
 export const firstFit = (day: string, minutes: number, skip?: Todo[]): number | null =>
   freeSlots(day, skip).find((s) => s.to - s.from >= minutes * MIN)?.from ?? null;
 // open tasks whose planned time has passed, today or on an earlier day
-export const leftOver = () => S.todos.filter((t) => t.plan && !t.done && !t.plan.done && planSlot(t).to <= +planNow());
+export const leftOver = () =>
+  S.todos.filter((t) => t.plan && !t.done && !t.plan.done && planSlot(t).to <= +planNow() && !focusingOn(t.text));
 // ===== The card
 export let planTab: 'today' | 'tomorrow' = 'today';
 export const planDay = (tab: string = planTab) => {
@@ -87,8 +90,11 @@ function taskRow(t: Todo, overlaps: boolean, late = false) {
     p = PRIORITIES[t.priority!] || PRIORITIES[0],
     done = isDone(t),
     // a finished repeating task has moved on to its next time: only the message's Undo brings it back
-    fixed = !t.done && done;
-  return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}" draggable="${!done}">${late ? '' : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L('overlaps')].filter(Boolean).join(' · ')}</small></span></div>`;
+    fixed = !t.done && done,
+    running = !done && focusingOn(t.text),
+    minutes = minutesOn(t.text, dayStr(planNow())),
+    play = running ? L('Pause') : L('Start focus');
+  return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}" draggable="${!done}">${late ? '' : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L('overlaps'), minutes && durationText(minutes * MIN), running && Lf('{0} min left', Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(' · ')}</small></span>${done ? '' : `<button class="rb k planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
 }
 export function drawPlan() {
   if (!S || !cardOpen('plan') || isHidden() || dragged || draggedTask !== null) return; // a drag must keep its row; its end draws
@@ -134,14 +140,16 @@ export function drawPlan() {
     at = next < 0 ? items.length : next;
   if (day === dayStr(new Date(now)) && at > 0)
     items.splice(at, 0, [now, `<div class="planNow"><span>${formatTime(new Date(now))}</span></div>`]);
+  // each name once: tasks with the same name share their minutes
+  const focused = [...new Set(planned.map((t) => t.text))].reduce((n, x) => n + minutesOn(x, day), 0);
   const allDay = onDay.filter((e) => !e.start.dateTime),
     buttons = () => [...$('#plan').querySelectorAll('button')],
-    focused = buttons().indexOf(document.activeElement as HTMLButtonElement);
+    focusedAt = buttons().indexOf(document.activeElement as HTMLButtonElement);
   $('#plan').classList.toggle('h12', is12h());
   setHtml(
     '#plan',
     (planned.length
-      ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}</div>`
+      ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}${focused ? ` · ${durationText(focused * MIN)}${L(' focus@plan')}` : ''}</div>`
       : '') +
       (allDay.length
         ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join('')}</div>`
@@ -154,7 +162,7 @@ export function drawPlan() {
         ? ''
         : ` <p class="m">${L('Drag a task here, or click a free time.')}</p>`),
   );
-  if (focused >= 0 && !$('#plan').contains(document.activeElement)) buttons()[focused]?.focus(); // redrawn under the keyboard
+  if (focusedAt >= 0 && !$('#plan').contains(document.activeElement)) buttons()[focusedAt]?.focus(); // redrawn under the keyboard
 }
 // ===== Planning a task
 const LENGTH = 30; // minutes, for a task that had no plan before
@@ -248,6 +256,7 @@ export function planMenu(x: number, y: number, i: number) {
     ...(isDone(t)
       ? []
       : ([
+          [focusingOn(t.text) ? L('Pause') : L('Start focus'), () => focusOn(t.text)],
           [L('Choose a time…'), () => askPlan(t)],
           [
             L('Length'),
@@ -317,6 +326,7 @@ export function initPlan() {
     if (b.dataset.planev) return openEvent(shownEvents[+b.dataset.planev]);
     const i = b.closest<HTMLElement>('[data-plan]')?.dataset.plan;
     if (i && b.classList.contains('dot')) toggleTask(+i);
+    else if (i) focusOn(S.todos[+i].text);
   };
   $('#plan').ondragstart = (e) => {
     const r = (e.target as Element).closest<HTMLElement>('[data-plan]');

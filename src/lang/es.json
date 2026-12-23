@@ -1341,5 +1341,7 @@
 " tasks moved": " tareas movidas",
 " tasks moved#one": " tarea movida",
 "Later today": "Más tarde hoy",
-"Left over": "Pendientes"
+"Left over": "Pendientes",
+" focus@plan": " de enfoque",
+"{0} min left": "quedan {0} min"
 }

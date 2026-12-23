@@ -24,6 +24,7 @@ import { parseTask, nextTime } from './taskdates';
 import { drawHabits } from './habits';
 import { addSubtask, toggleSubtask } from './subtasks';
 import { drawNoteCount } from './notes';
+import { renameFocus } from './focus';
 import { drawPlan, planMenuItems, planNow } from './plan';
 import { setters } from './test';
 import type { MenuItem, Todo } from './types';
@@ -260,7 +261,9 @@ export async function editTask(i: number) {
     if (due) t.due = due;
     else delete t.due;
   } // remind again if the time changed
+  const oldName = t.text;
   t.text = name.slice(0, 200);
+  if (t.text !== oldName) renameFocus(oldName, t.text);
   if (+p) t.priority = +p;
   else delete t.priority;
   if (repeat) t.repeat = repeat;

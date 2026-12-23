@@ -1311,5 +1311,7 @@
 " did not fit": " sığmadı",
 " tasks moved": " görev taşındı",
 "Later today": "Bugün sonra",
-"Left over": "Kalanlar"
+"Left over": "Kalanlar",
+" focus@plan": " odak",
+"{0} min left": "{0} dk kaldı"
 }

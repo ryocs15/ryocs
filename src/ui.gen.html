@@ -1892,6 +1892,15 @@ main [data-card][hidden] {
   gap: 8px;
   padding: 2px;
 }
+.planPlay {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.planPlay svg {
+  width: 11px;
+  height: 11px;
+}
 /* dragging */
 main [data-card] > h2,
 main .head h1,
@@ -10221,329 +10230,6 @@ const savedSun = () => {
     toast(L("Your weekly summary is ready"), L("Open"), () => showWeek(start, true));
   }
 
-  // src/ui/ts/focus.ts
-  var FOCUS_DEFAULTS = { calisma: 25, mola: 5 };
-  var focusMinutes = (m) => setting(m === "calisma" ? "workMinutes" : "breakMinutes") || FOCUS_DEFAULTS[m];
-  var focusSeconds = (m) => focusMinutes(m) * 60;
-  var focusRound;
-  var focusRestored = false;
-  var setFocusRound = (v) => {
-    focusRound = v;
-  };
-  var longBreakMinutes = () => {
-    const v = setting("longBreak");
-    return typeof v === "number" ? v : 15;
-  };
-  var longBreakEvery = () => setting("longBreakEvery") || 4;
-  var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
-  function nextRound(counted) {
-    if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-    const n = S?.focusDays[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
-    return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
-  }
-  function focusSilent() {
-    return setting("doNotDisturb") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
-  }
-  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "workLabel" : "breakLabel") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
-  var focusText = (nextMode, isLong) => {
-    const what = setting("focusTask") ? ` (${setting("focusTask")})` : "";
-    return nextMode === "mola" ? `${modeName("calisma")}${L(" done")}${what}. ${modeName("mola", isLong)}: ${isLong ? longBreakMinutes() : focusMinutes("mola")}${L(" min.")}` : `${modeName("mola")}${L(" over. Next: ")}${modeName("calisma")}${what}.`;
-  };
-  function drawFocus() {
-    if (focusRound.bitis) {
-      focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1e3));
-      if (!focusRound.kalan && S) {
-        if (focusRound.mod === "calisma") {
-          const g = dayStr(new Date(focusRound.bitis));
-          S.focusDays[g] = (S.focusDays[g] || 0) + 1;
-          (S.focusLog ??= []).push(
-            setting("focusTask") ? { day: g, minutes: focusMinutes("calisma"), task: setting("focusTask") } : { day: g, minutes: focusMinutes("calisma") }
-          );
-          save();
-          drawFocusStats();
-        }
-        const ring = $(".ring");
-        ring.classList.add("finished");
-        ring.onanimationend = () => ring.classList.remove("finished");
-        const n = heldNotices.length, y = nextRound(true), fresh = Date.now() - focusRound.bitis < 6e4;
-        if (fresh)
-          api("/api/notify", {
-            title: L("Focus"),
-            text: focusText(y.mod, y.uzun),
-            text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + heldText() : ""
-          });
-        focusRound = { ...y, bitis: setting("focusAuto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
-      }
-    }
-    if (heldNotices.length && !focusSilent()) {
-      const n = heldNotices.length;
-      api("/api/notify", {
-        title: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
-        text: heldText()
-      });
-    }
-    const roundJson = JSON.stringify(focusRound);
-    if (roundJson !== drawFocus.last) {
-      drawFocus.last = roundJson;
-      try {
-        localStorage[STORAGE.focusRound] = roundJson;
-      } catch {
-      }
-    }
-    $("#focusTime").textContent = pad2(focusRound.kalan / 60 | 0) + ":" + pad2(focusRound.kalan % 60);
-    $("#ringProgress").style.strokeDashoffset = 289 * (1 - Math.min(1, focusRound.kalan / roundSeconds()));
-    $("#ringProgress").style.stroke = focusRound.mod === "calisma" ? "var(--accent)" : "#e9a25b";
-    $("#focusMode").textContent = modeName(focusRound.mod, focusRound.uzun);
-    $(".ring").title = modeName(focusRound.mod, focusRound.uzun) + " · " + roundSeconds() / 60 + L(" min · right-click: skip, +5 min");
-    drawFocusNote();
-    const label = focusRound.bitis ? L("Pause") : focusRound.kalan < roundSeconds() ? L("Resume") : L("Start"), mainButton = $("#focusStart");
-    if (mainButton.title !== label) {
-      mainButton.title = label;
-      mainButton.setAttribute("aria-label", label);
-      mainButton.innerHTML = SVG(focusRound.bitis ? PLAYER_ICONS.pause : PLAYER_ICONS.play);
-    }
-  }
-  function drawFocusStats() {
-    if (!S) return;
-    const g = [...Array(7)].map((_, k) => {
-      const d = /* @__PURE__ */ new Date();
-      d.setDate(d.getDate() - 6 + k);
-      return [d, +S.focusDays[dayStr(d)] || 0];
-    }), max = Math.max(4, ...g.map((x) => x[1]));
-    $("#focusStats").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
-    $("#focusStats").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
-    if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
-      popNumber($("#focusStats"));
-    drawFocusStats.last = g[6][1];
-    const todayRounds = g[6][1], goal = +setting("dailyGoal") || 4;
-    let streak2 = 0;
-    for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
-      if (S.focusDays[dayStr(d)]) streak2++;
-      else if (k) break;
-    }
-    setHtml(
-      "#focusExtra",
-      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
-    );
-  }
-  function drawFocusTopics() {
-    const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
-    for (const x of S.focusLog || [])
-      if (x.day >= start) {
-        const k = x.task || L("No note");
-        t[k] = (t[k] || 0) + x.minutes;
-      }
-    const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), max = l[0]?.[1] || 1;
-    return l.length ? `<div class="focusByTask"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / max * 100}%"></i></div>`).join("")}</div>` : "";
-  }
-  var timer = null;
-  try {
-    timer = JSON.parse(localStorage[STORAGE.timer] || "null");
-  } catch {
-  }
-  var setTimer = (v) => {
-    timer = v;
-  };
-  if (!timer || typeof timer.ad !== "string" || !(timer.bitis > 0 || timer.dur > 0)) timer = null;
-  var saveTimer = () => {
-    try {
-      timer ? localStorage[STORAGE.timer] = JSON.stringify(timer) : localStorage.removeItem(STORAGE.timer);
-    } catch {
-    }
-  };
-  var setTimerLength = (k) => (k >= 3600 ? (k / 3600 | 0) + ":" + pad2(k % 3600 / 60 | 0) : pad2(k / 60 | 0)) + ":" + pad2(k % 60);
-  var timerLeft = () => timer ? Math.max(0, Math.round((timer.dur > 0 ? timer.dur : timer.bitis - Date.now()) / 1e3)) : 0;
-  function pauseTimer() {
-    if (!timer) return;
-    if (timer.dur > 0) {
-      timer.bitis = Date.now() + timer.dur;
-      delete timer.dur;
-    } else timer.dur = Math.max(1e3, timer.bitis - Date.now());
-    saveTimer();
-    drawFreeTimer();
-  }
-  function drawFreeTimer() {
-    if (timer && !(timer.dur > 0) && timer.bitis <= Date.now()) {
-      if (S) {
-        api("/api/notify", { title: L("Timer"), text: timer.ad + L(" is up.") });
-        toast(timer.ad + L(" is up"));
-      } else return;
-      timer = null;
-      saveTimer();
-    }
-    const paused = timer?.dur > 0, cancelText = L("Cancel timer"), pauseText = paused ? L("Resume@timer") : L("Pause");
-    setHtml(
-      "#freeTimer",
-      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "paused" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>` : `<button class="btn k" data-sy="new" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.plus)}${L("Timer</button>")}`
-    );
-    drawClockTimers();
-  }
-  async function startTimer() {
-    const v = await askForm(
-      L("Start timer"),
-      [
-        { label: L("Name"), v: localStorage[STORAGE.timerName] || L("Tea"), required: 1 },
-        { label: L("Duration (minutes)"), type: "number", v: localStorage[STORAGE.timerMinutes] || 10, required: 1 }
-      ],
-      L("Start")
-    );
-    if (!v) return;
-    const min = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
-    if (!v[0]) return;
-    timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
-    saveTimer();
-    try {
-      localStorage[STORAGE.timerName] = timer.ad;
-      localStorage[STORAGE.timerMinutes] = min;
-    } catch {
-    }
-    drawFreeTimer();
-  }
-  var stopwatch = null;
-  try {
-    stopwatch = JSON.parse(localStorage[STORAGE.stopwatch] || "null");
-  } catch {
-  }
-  if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
-  var saveStopwatch = () => {
-    try {
-      stopwatch ? localStorage[STORAGE.stopwatch] = JSON.stringify(stopwatch) : localStorage.removeItem(STORAGE.stopwatch);
-    } catch {
-    }
-  };
-  var stopwatchMs = () => stopwatch ? stopwatch.top + (stopwatch.bas ? Date.now() - stopwatch.bas : 0) : 0;
-  function pauseStopwatch() {
-    if (!stopwatch) return;
-    if (stopwatch.bas) {
-      stopwatch.top = stopwatchMs();
-      stopwatch.bas = 0;
-    } else stopwatch.bas = Date.now();
-    saveStopwatch();
-    drawClockTimers();
-  }
-  function startStopwatch() {
-    stopwatch = { bas: Date.now(), top: 0 };
-    saveStopwatch();
-    drawClockTimers();
-  }
-  function stopStopwatch() {
-    stopwatch = null;
-    saveStopwatch();
-    drawClockTimers();
-  }
-  function drawClockTimers() {
-    const seconds = stopwatch ? Math.floor(stopwatchMs() / 1e3) : 0, stopText = L("Stop");
-    const p = (name, cls, timeText, stopped, dataName) => `<span class="runItem ${cls}"><b class="${stopped ? "paused" : ""}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L("Resume@timer") : L("Pause")}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
-    setHtml(
-      "#clockTimers",
-      (timer ? p("⏳ " + esc(timer.ad) + " · ", "sy", setTimerLength(timerLeft()), timer.dur > 0, "sy") : "") + (stopwatch ? p("⏱ ", "kr", setTimerLength(seconds), !stopwatch.bas, "kr") : "")
-    );
-  }
-  function focusMenu(x, y) {
-    const following = nextRound(false);
-    showMenu(x, y, [
-      [
-        L("Skip round → ") + modeName(following.mod, following.uzun),
-        () => {
-          const running = !!focusRound.bitis;
-          focusRound = { ...following, bitis: running ? Date.now() + following.kalan * 1e3 : 0 };
-          drawFocus();
-        }
-      ],
-      [
-        L("+5 minutes"),
-        () => {
-          if (focusRound.bitis) focusRound.bitis += 3e5;
-          else focusRound.kalan += 300;
-          drawFocus();
-        }
-      ],
-      focusRound.bitis || focusRound.kalan !== roundSeconds() || focusRound.mod !== "calisma" ? [L("Reset"), () => $("#focusReset").click()] : 0
-    ]);
-  }
-  function drawFocusNote() {
-    const b = $("#focusWhat"), t = setting("focusTask") || "", y = t || L("+ What are you working on?");
-    if (b.textContent !== y) {
-      b.textContent = y;
-      b.classList.toggle("empty", !t);
-      b.title = t ? L("Click to change") : "";
-    }
-  }
-  function initFocus() {
-    focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-    try {
-      const o = JSON.parse(localStorage[STORAGE.focusRound] || "null");
-      if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
-        focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
-        focusRestored = true;
-      }
-    } catch {
-    }
-    $("#focusStart").onclick = () => {
-      focusRound.bitis = focusRound.bitis ? 0 : Date.now() + focusRound.kalan * 1e3;
-      drawFocus();
-    };
-    $("#clockTimers").onclick = (e) => {
-      const b = e.target.closest("[data-ss]");
-      if (!b) return;
-      ({
-        sy: pauseTimer,
-        syx: () => {
-          timer = null;
-          saveTimer();
-          drawFreeTimer();
-        },
-        kr: pauseStopwatch,
-        krx: stopStopwatch
-      })[b.dataset.ss]?.();
-    };
-    $("#clockTimers").onkeydown = (e) => {
-      if (e.key === "Enter" && e.target.dataset.ss) e.target.click();
-    };
-    $("#countdown").onclick = () => S && countdownWindow();
-    $("#countdown").onkeydown = (e) => {
-      if (e.key === "Enter" && S) countdownWindow();
-    };
-    $("#freeTimer").onclick = (e) => {
-      const b = e.target.closest("[data-sy]");
-      if (!b) return;
-      if (b.dataset.sy === "x") {
-        timer = null;
-        saveTimer();
-        return drawFreeTimer();
-      }
-      if (b.dataset.sy === "d") return pauseTimer();
-      startTimer();
-    };
-    $("#freeTimer").onkeydown = (e) => {
-      if (e.key === "Enter" && e.target.dataset.sy === "d") pauseTimer();
-    };
-    $("#focusReset").onclick = () => {
-      focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
-      drawFocus();
-    };
-    $("#focusWhat").onclick = async () => {
-      if (!S) return;
-      const v = await askForm(
-        L("What you are working on@prompt"),
-        [
-          {
-            label: L("What are you working on?"),
-            v: setting("focusTask") || "",
-            hint: L("e.g. Math homework")
-          }
-        ],
-        L("Save"),
-        L("Shows on the card and in the notification when a round ends. Leave it empty to remove it.")
-      );
-      if (!v) return;
-      if (v[0]) S.settings.focusTask = v[0].slice(0, 60);
-      else delete S.settings.focusTask;
-      save();
-      drawFocusNote();
-    };
-  }
-
   // src/ui/ts/presets.ts
   var AUTOMATIC = L("Previous layout (automatic)");
   var LAYOUT_KEYS = [
@@ -11915,7 +11601,7 @@ const savedSun = () => {
     return free;
   }
   var firstFit = (day, minutes, skip) => freeSlots(day, skip).find((s) => s.to - s.from >= minutes * MIN)?.from ?? null;
-  var leftOver = () => S.todos.filter((t) => t.plan && !t.done && !t.plan.done && planSlot(t).to <= +planNow());
+  var leftOver = () => S.todos.filter((t) => t.plan && !t.done && !t.plan.done && planSlot(t).to <= +planNow() && !focusingOn(t.text));
   var planTab = "today";
   var planDay = (tab = planTab) => {
     const d = planNow();
@@ -11928,8 +11614,8 @@ const savedSun = () => {
   var shownEvents = [];
   var dragged = null;
   function taskRow(t, overlaps, late = false) {
-    const i = S.todos.indexOf(t), s = planSlot(t), p = PRIORITIES[t.priority] || PRIORITIES[0], done = isDone(t), fixed = !t.done && done;
-    return `<div class="planRow planTask${done ? " done" : ""}" data-plan="${i}" draggable="${!done}">${late ? "" : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? " disabled" : ""} aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L("overlaps")].filter(Boolean).join(" · ")}</small></span></div>`;
+    const i = S.todos.indexOf(t), s = planSlot(t), p = PRIORITIES[t.priority] || PRIORITIES[0], done = isDone(t), fixed = !t.done && done, running = !done && focusingOn(t.text), minutes = minutesOn(t.text, dayStr(planNow())), play = running ? L("Pause") : L("Start focus");
+    return `<div class="planRow planTask${done ? " done" : ""}" data-plan="${i}" draggable="${!done}">${late ? "" : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? " disabled" : ""} aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L("overlaps"), minutes && durationText(minutes * MIN), running && Lf("{0} min left", Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(" · ")}</small></span>${done ? "" : `<button class="rb k planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
   }
   function drawPlan() {
     if (!S || !cardOpen("plan") || isHidden() || dragged || draggedTask !== null) return;
@@ -11964,13 +11650,14 @@ const savedSun = () => {
     const next = items.findIndex((x) => x[0] >= now), at = next < 0 ? items.length : next;
     if (day === dayStr(new Date(now)) && at > 0)
       items.splice(at, 0, [now, `<div class="planNow"><span>${formatTime(new Date(now))}</span></div>`]);
-    const allDay = onDay.filter((e) => !e.start.dateTime), buttons = () => [...$("#plan").querySelectorAll("button")], focused = buttons().indexOf(document.activeElement);
+    const focused = [...new Set(planned.map((t) => t.text))].reduce((n, x) => n + minutesOn(x, day), 0);
+    const allDay = onDay.filter((e) => !e.start.dateTime), buttons = () => [...$("#plan").querySelectorAll("button")], focusedAt = buttons().indexOf(document.activeElement);
     $("#plan").classList.toggle("h12", is12h());
     setHtml(
       "#plan",
-      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
+      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}${focused ? ` · ${durationText(focused * MIN)}${L(" focus@plan")}` : ""}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
     );
-    if (focused >= 0 && !$("#plan").contains(document.activeElement)) buttons()[focused]?.focus();
+    if (focusedAt >= 0 && !$("#plan").contains(document.activeElement)) buttons()[focusedAt]?.focus();
   }
   var LENGTH = 30;
   function planAt(t, start, minutes = t.plan?.minutes ?? LENGTH) {
@@ -12055,6 +11742,7 @@ const savedSun = () => {
     const t = S.todos[i];
     showMenu(x, y, [
       ...isDone(t) ? [] : [
+        [focusingOn(t.text) ? L("Pause") : L("Start focus"), () => focusOn(t.text)],
         [L("Choose a time…"), () => askPlan(t)],
         [
           L("Length"),
@@ -12117,6 +11805,7 @@ const savedSun = () => {
       if (b.dataset.planev) return openEvent(shownEvents[+b.dataset.planev]);
       const i = b.closest("[data-plan]")?.dataset.plan;
       if (i && b.classList.contains("dot")) toggleTask(+i);
+      else if (i) focusOn(S.todos[+i].text);
     };
     $("#plan").ondragstart = (e) => {
       const r = e.target.closest("[data-plan]");
@@ -12139,6 +11828,359 @@ const savedSun = () => {
     };
     $("#plan").ondragend = endDrag;
     addEventListener("pointermove", () => (dragged || draggedTask !== null) && endDrag());
+  }
+
+  // src/ui/ts/focus.ts
+  var FOCUS_DEFAULTS = { calisma: 25, mola: 5 };
+  var focusMinutes = (m) => setting(m === "calisma" ? "workMinutes" : "breakMinutes") || FOCUS_DEFAULTS[m];
+  var focusSeconds = (m) => focusMinutes(m) * 60;
+  var focusRound;
+  var focusRestored = false;
+  var setFocusRound = (v) => {
+    focusRound = v;
+  };
+  var longBreakMinutes = () => {
+    const v = setting("longBreak");
+    return typeof v === "number" ? v : 15;
+  };
+  var longBreakEvery = () => setting("longBreakEvery") || 4;
+  var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
+  function nextRound(counted) {
+    if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+    const n = S?.focusDays[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
+    return isLong ? { mod: "mola", uzun: 1, kalan: longBreakMinutes() * 60, bitis: 0 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 };
+  }
+  function focusSilent() {
+    return setting("doNotDisturb") !== false && focusRound.mod === "calisma" && focusRound.bitis > Date.now();
+  }
+  var modeName = (m, isLong) => isLong ? L("Long break") : String(setting(m === "calisma" ? "workLabel" : "breakLabel") || "").trim().slice(0, 20) || (m === "calisma" ? L("Work") : L("Break"));
+  var focusText = (nextMode, isLong) => {
+    const what = setting("focusTask") ? ` (${setting("focusTask")})` : "";
+    return nextMode === "mola" ? `${modeName("calisma")}${L(" done")}${what}. ${modeName("mola", isLong)}: ${isLong ? longBreakMinutes() : focusMinutes("mola")}${L(" min.")}` : `${modeName("mola")}${L(" over. Next: ")}${modeName("calisma")}${what}.`;
+  };
+  var focusName = (text) => text.slice(0, 60).replace(/[\ud800-\udbff]$/, "");
+  var focusingOn = (text) => focusRound.mod === "calisma" && focusRound.bitis > Date.now() && setting("focusTask") === focusName(text);
+  var minutesOn = (text, day) => (S.focusLog || []).reduce((n, x) => n + (x.day === day && x.task === focusName(text) ? x.minutes : 0), 0);
+  function focusOn(text) {
+    const same = setting("focusTask") === focusName(text);
+    if (focusingOn(text)) focusRound.bitis = 0;
+    else if (focusRound.mod !== "calisma" || !focusRound.bitis) {
+      if (!same || focusRound.mod !== "calisma")
+        focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+      focusRound.bitis = Date.now() + focusRound.kalan * 1e3;
+    }
+    S.settings.focusTask = focusName(text);
+    save();
+    drawFocus();
+    drawPlan();
+  }
+  function renameFocus(from, to) {
+    const a = focusName(from), b = focusName(to);
+    for (const x of S.focusLog || []) if (x.task === a) x.task = b;
+    if (setting("focusTask") === a) S.settings.focusTask = b;
+    drawFocusNote();
+    drawFocusStats();
+  }
+  function drawFocus() {
+    if (focusRound.bitis) {
+      focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1e3));
+      if (!focusRound.kalan && S) {
+        if (focusRound.mod === "calisma") {
+          const g = dayStr(new Date(focusRound.bitis));
+          S.focusDays[g] = (S.focusDays[g] || 0) + 1;
+          (S.focusLog ??= []).push(
+            setting("focusTask") ? { day: g, minutes: focusMinutes("calisma"), task: setting("focusTask") } : { day: g, minutes: focusMinutes("calisma") }
+          );
+          save();
+          drawFocusStats();
+        }
+        const ring = $(".ring");
+        ring.classList.add("finished");
+        ring.onanimationend = () => ring.classList.remove("finished");
+        const n = heldNotices.length, y = nextRound(true), fresh = Date.now() - focusRound.bitis < 6e4;
+        if (fresh)
+          api("/api/notify", {
+            title: L("Focus"),
+            text: focusText(y.mod, y.uzun),
+            text2: n ? `${L("During focus ")}${n}${Ln(" notifications: ", n, " notification: ")}` + heldText() : ""
+          });
+        focusRound = { ...y, bitis: setting("focusAuto") && fresh ? Date.now() + y.kalan * 1e3 : 0 };
+      }
+    }
+    if (heldNotices.length && !focusSilent()) {
+      const n = heldNotices.length;
+      api("/api/notify", {
+        title: `${L("During focus ")}${n}${Ln(" notifications", n, " notification")}`,
+        text: heldText()
+      });
+    }
+    const roundJson = JSON.stringify(focusRound);
+    if (roundJson !== drawFocus.last) {
+      drawFocus.last = roundJson;
+      try {
+        localStorage[STORAGE.focusRound] = roundJson;
+      } catch {
+      }
+    }
+    $("#focusTime").textContent = pad2(focusRound.kalan / 60 | 0) + ":" + pad2(focusRound.kalan % 60);
+    $("#ringProgress").style.strokeDashoffset = 289 * (1 - Math.min(1, focusRound.kalan / roundSeconds()));
+    $("#ringProgress").style.stroke = focusRound.mod === "calisma" ? "var(--accent)" : "#e9a25b";
+    $("#focusMode").textContent = modeName(focusRound.mod, focusRound.uzun);
+    $(".ring").title = modeName(focusRound.mod, focusRound.uzun) + " · " + roundSeconds() / 60 + L(" min · right-click: skip, +5 min");
+    drawFocusNote();
+    const state = focusRound.mod + !!focusRound.bitis;
+    if (state !== drawFocus.state) {
+      drawFocus.state = state;
+      drawPlan();
+    }
+    const label = focusRound.bitis ? L("Pause") : focusRound.kalan < roundSeconds() ? L("Resume") : L("Start"), mainButton = $("#focusStart");
+    if (mainButton.title !== label) {
+      mainButton.title = label;
+      mainButton.setAttribute("aria-label", label);
+      mainButton.innerHTML = SVG(focusRound.bitis ? PLAYER_ICONS.pause : PLAYER_ICONS.play);
+    }
+  }
+  function drawFocusStats() {
+    if (!S) return;
+    drawPlan();
+    const g = [...Array(7)].map((_, k) => {
+      const d = /* @__PURE__ */ new Date();
+      d.setDate(d.getDate() - 6 + k);
+      return [d, +S.focusDays[dayStr(d)] || 0];
+    }), max = Math.max(4, ...g.map((x) => x[1]));
+    $("#focusStats").innerHTML = `${L('<span class="spark" role="img" aria-label="Last 7 days: ')}${g.map(([d, n]) => d.toLocaleDateString(LOC, { weekday: "short" }) + " " + n).join(", ")}">${g.map(([d, n]) => `<i style="height:${Math.max(2, n / max * 14)}px" title="${d.toLocaleDateString(LOC, { weekday: "long" })}: ${n}${Ln(" rounds", n, " round")}"></i>`).join("")}</span>${g[6][1]}${Ln(" rounds", g[6][1], " round")}`;
+    $("#focusStats").title = `${L("Today ")}${g[6][1]}${Ln(" focus rounds", g[6][1], " focus round")}`;
+    if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
+      popNumber($("#focusStats"));
+    drawFocusStats.last = g[6][1];
+    const todayRounds = g[6][1], goal = +setting("dailyGoal") || 4;
+    let streak2 = 0;
+    for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
+      if (S.focusDays[dayStr(d)]) streak2++;
+      else if (k) break;
+    }
+    setHtml(
+      "#focusExtra",
+      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
+    );
+  }
+  function drawFocusTopics() {
+    const start = dayStr(new Date(Date.now() - 6 * 864e5)), t = {};
+    for (const x of S.focusLog || [])
+      if (x.day >= start) {
+        const k = x.task || L("No note");
+        t[k] = (t[k] || 0) + x.minutes;
+      }
+    const l = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), max = l[0]?.[1] || 1;
+    return l.length ? `<div class="focusByTask"><h3>${L("This week by task")}</h3>${l.map(([k, v]) => `<div><span title="${esc(k)}">${esc(k)}</span><small>${durationText(v * 6e4)}</small><i style="width:${v / max * 100}%"></i></div>`).join("")}</div>` : "";
+  }
+  var timer = null;
+  try {
+    timer = JSON.parse(localStorage[STORAGE.timer] || "null");
+  } catch {
+  }
+  var setTimer = (v) => {
+    timer = v;
+  };
+  if (!timer || typeof timer.ad !== "string" || !(timer.bitis > 0 || timer.dur > 0)) timer = null;
+  var saveTimer = () => {
+    try {
+      timer ? localStorage[STORAGE.timer] = JSON.stringify(timer) : localStorage.removeItem(STORAGE.timer);
+    } catch {
+    }
+  };
+  var setTimerLength = (k) => (k >= 3600 ? (k / 3600 | 0) + ":" + pad2(k % 3600 / 60 | 0) : pad2(k / 60 | 0)) + ":" + pad2(k % 60);
+  var timerLeft = () => timer ? Math.max(0, Math.round((timer.dur > 0 ? timer.dur : timer.bitis - Date.now()) / 1e3)) : 0;
+  function pauseTimer() {
+    if (!timer) return;
+    if (timer.dur > 0) {
+      timer.bitis = Date.now() + timer.dur;
+      delete timer.dur;
+    } else timer.dur = Math.max(1e3, timer.bitis - Date.now());
+    saveTimer();
+    drawFreeTimer();
+  }
+  function drawFreeTimer() {
+    if (timer && !(timer.dur > 0) && timer.bitis <= Date.now()) {
+      if (S) {
+        api("/api/notify", { title: L("Timer"), text: timer.ad + L(" is up.") });
+        toast(timer.ad + L(" is up"));
+      } else return;
+      timer = null;
+      saveTimer();
+    }
+    const paused = timer?.dur > 0, cancelText = L("Cancel timer"), pauseText = paused ? L("Resume@timer") : L("Pause");
+    setHtml(
+      "#freeTimer",
+      timer ? `<span>${esc(timer.ad)} · <b class="${paused ? "paused" : ""}" data-sy="d" role="button" tabindex="0" title="${pauseText}" aria-label="${pauseText}: ${setTimerLength(timerLeft())}">${setTimerLength(timerLeft())}</b></span><button class="mb" data-sy="x" aria-label="${cancelText}" title="${cancelText}">${SVG(ICONS.close)}</button>` : `<button class="btn k" data-sy="new" title="${L("Start a free timer (e.g. 10 min tea)")}">${SVG(ICONS.plus)}${L("Timer</button>")}`
+    );
+    drawClockTimers();
+  }
+  async function startTimer() {
+    const v = await askForm(
+      L("Start timer"),
+      [
+        { label: L("Name"), v: localStorage[STORAGE.timerName] || L("Tea"), required: 1 },
+        { label: L("Duration (minutes)"), type: "number", v: localStorage[STORAGE.timerMinutes] || 10, required: 1 }
+      ],
+      L("Start")
+    );
+    if (!v) return;
+    const min = Math.min(600, Math.max(1, Math.round(+v[1]) || 0));
+    if (!v[0]) return;
+    timer = { ad: v[0].slice(0, 40), bitis: Date.now() + min * 6e4 };
+    saveTimer();
+    try {
+      localStorage[STORAGE.timerName] = timer.ad;
+      localStorage[STORAGE.timerMinutes] = min;
+    } catch {
+    }
+    drawFreeTimer();
+  }
+  var stopwatch = null;
+  try {
+    stopwatch = JSON.parse(localStorage[STORAGE.stopwatch] || "null");
+  } catch {
+  }
+  if (!stopwatch || !(stopwatch.bas >= 0) || !(stopwatch.top >= 0)) stopwatch = null;
+  var saveStopwatch = () => {
+    try {
+      stopwatch ? localStorage[STORAGE.stopwatch] = JSON.stringify(stopwatch) : localStorage.removeItem(STORAGE.stopwatch);
+    } catch {
+    }
+  };
+  var stopwatchMs = () => stopwatch ? stopwatch.top + (stopwatch.bas ? Date.now() - stopwatch.bas : 0) : 0;
+  function pauseStopwatch() {
+    if (!stopwatch) return;
+    if (stopwatch.bas) {
+      stopwatch.top = stopwatchMs();
+      stopwatch.bas = 0;
+    } else stopwatch.bas = Date.now();
+    saveStopwatch();
+    drawClockTimers();
+  }
+  function startStopwatch() {
+    stopwatch = { bas: Date.now(), top: 0 };
+    saveStopwatch();
+    drawClockTimers();
+  }
+  function stopStopwatch() {
+    stopwatch = null;
+    saveStopwatch();
+    drawClockTimers();
+  }
+  function drawClockTimers() {
+    const seconds = stopwatch ? Math.floor(stopwatchMs() / 1e3) : 0, stopText = L("Stop");
+    const p = (name, cls, timeText, stopped, dataName) => `<span class="runItem ${cls}"><b class="${stopped ? "paused" : ""}" data-ss="${dataName}" role="button" tabindex="0" title="${stopped ? L("Resume@timer") : L("Pause")}">${name}${timeText}</b><button class="mb" data-ss="${dataName}x" aria-label="${stopText}" title="${stopText}">${SVG(ICONS.close)}</button></span>`;
+    setHtml(
+      "#clockTimers",
+      (timer ? p("⏳ " + esc(timer.ad) + " · ", "sy", setTimerLength(timerLeft()), timer.dur > 0, "sy") : "") + (stopwatch ? p("⏱ ", "kr", setTimerLength(seconds), !stopwatch.bas, "kr") : "")
+    );
+  }
+  function focusMenu(x, y) {
+    const following = nextRound(false);
+    showMenu(x, y, [
+      [
+        L("Skip round → ") + modeName(following.mod, following.uzun),
+        () => {
+          const running = !!focusRound.bitis;
+          focusRound = { ...following, bitis: running ? Date.now() + following.kalan * 1e3 : 0 };
+          drawFocus();
+        }
+      ],
+      [
+        L("+5 minutes"),
+        () => {
+          if (focusRound.bitis) focusRound.bitis += 3e5;
+          else focusRound.kalan += 300;
+          drawFocus();
+        }
+      ],
+      focusRound.bitis || focusRound.kalan !== roundSeconds() || focusRound.mod !== "calisma" ? [L("Reset"), () => $("#focusReset").click()] : 0
+    ]);
+  }
+  function drawFocusNote() {
+    const b = $("#focusWhat"), t = setting("focusTask") || "", y = t || L("+ What are you working on?");
+    if (b.textContent !== y) {
+      b.textContent = y;
+      drawPlan();
+      b.classList.toggle("empty", !t);
+      b.title = t ? L("Click to change") : "";
+    }
+  }
+  function initFocus() {
+    focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+    try {
+      const o = JSON.parse(localStorage[STORAGE.focusRound] || "null");
+      if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
+        focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
+        focusRestored = true;
+      }
+    } catch {
+    }
+    $("#focusStart").onclick = () => {
+      focusRound.bitis = focusRound.bitis ? 0 : Date.now() + focusRound.kalan * 1e3;
+      drawFocus();
+    };
+    $("#clockTimers").onclick = (e) => {
+      const b = e.target.closest("[data-ss]");
+      if (!b) return;
+      ({
+        sy: pauseTimer,
+        syx: () => {
+          timer = null;
+          saveTimer();
+          drawFreeTimer();
+        },
+        kr: pauseStopwatch,
+        krx: stopStopwatch
+      })[b.dataset.ss]?.();
+    };
+    $("#clockTimers").onkeydown = (e) => {
+      if (e.key === "Enter" && e.target.dataset.ss) e.target.click();
+    };
+    $("#countdown").onclick = () => S && countdownWindow();
+    $("#countdown").onkeydown = (e) => {
+      if (e.key === "Enter" && S) countdownWindow();
+    };
+    $("#freeTimer").onclick = (e) => {
+      const b = e.target.closest("[data-sy]");
+      if (!b) return;
+      if (b.dataset.sy === "x") {
+        timer = null;
+        saveTimer();
+        return drawFreeTimer();
+      }
+      if (b.dataset.sy === "d") return pauseTimer();
+      startTimer();
+    };
+    $("#freeTimer").onkeydown = (e) => {
+      if (e.key === "Enter" && e.target.dataset.sy === "d") pauseTimer();
+    };
+    $("#focusReset").onclick = () => {
+      focusRound = { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
+      drawFocus();
+    };
+    $("#focusWhat").onclick = async () => {
+      if (!S) return;
+      const v = await askForm(
+        L("What you are working on@prompt"),
+        [
+          {
+            label: L("What are you working on?"),
+            v: setting("focusTask") || "",
+            hint: L("e.g. Math homework")
+          }
+        ],
+        L("Save"),
+        L("Shows on the card and in the notification when a round ends. Leave it empty to remove it.")
+      );
+      if (!v) return;
+      if (v[0]) S.settings.focusTask = focusName(v[0]);
+      else delete S.settings.focusTask;
+      save();
+      drawFocusNote();
+    };
   }
 
   // src/ui/ts/tasks.ts
@@ -12338,7 +12380,9 @@ const savedSun = () => {
       if (due) t.due = due;
       else delete t.due;
     }
+    const oldName = t.text;
     t.text = name.slice(0, 200);
+    if (t.text !== oldName) renameFocus(oldName, t.text);
     if (+p) t.priority = +p;
     else delete t.priority;
     if (repeat) t.repeat = repeat;

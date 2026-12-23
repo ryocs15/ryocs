@@ -1401,5 +1401,7 @@
 " tasks moved#many": " zadań przeniesiono",
 " tasks moved#one": " zadanie przeniesiono",
 "Later today": "Później dziś",
-"Left over": "Pozostałe"
+"Left over": "Pozostałe",
+" focus@plan": " skupienia",
+"{0} min left": "zostało {0} min"
 }
