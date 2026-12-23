@@ -16,8 +16,8 @@ equal(
   '0.2: later cards start closed',
   [a.settings.closedCards, a.settings.knownCards],
   [
-    ['kur', 'sistem', 'pano', 'mail', 'ekran'],
-    ['kur', 'sistem', 'pano', 'mail', 'ekran'],
+    ['kur', 'sistem', 'pano', 'mail', 'ekran', 'plan'],
+    ['kur', 'sistem', 'pano', 'mail', 'ekran', 'plan'],
   ],
 );
 equal('0.2: days older than 90 removed', [a.focusDays, a.doneDays], [{}, {}]);
@@ -31,8 +31,8 @@ equal(
   '0.3: only the new card closes',
   [b.settings.closedCards, b.settings.knownCards],
   [
-    ['pano', 'mail', 'ekran'],
-    ['kur', 'sistem', 'pano', 'mail', 'ekran'],
+    ['pano', 'mail', 'ekran', 'plan'],
+    ['kur', 'sistem', 'pano', 'mail', 'ekran', 'plan'],
   ],
 );
 equal('0.3: unknown fields kept', b.gelecekAlan, 'kept as is');
@@ -41,9 +41,9 @@ equal('0.3: layout untouched', b.settings.layout.middle, ['gorevler', 'notlar'])
 // 0.4: extra weather cities as names and as places, plus broken entries
 const c = R.normal(R.fromStored(RT.FIX['data-0.4']));
 equal(
-  '0.4: nothing reopened, only the screen time card closes',
+  '0.4: nothing reopened, only the screen time and My day cards close',
   [c.settings.closedCards, c.settings.secondClock],
-  [['ekran'], 'Asia/Tokyo'],
+  [['ekran', 'plan'], 'Asia/Tokyo'],
 );
 const before = R.S;
 R.set({ S: c });

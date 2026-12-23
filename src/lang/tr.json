@@ -1289,5 +1289,13 @@
 "Outlook cannot be connected: another program uses [::1]:8765. Restart RYOCS.": "Outlook bağlanamıyor: [::1]:8765 adresini başka bir program kullanıyor. RYOCS'u yeniden başlat.",
 "The copy on OneDrive differs from the data here. Bring them in step first, then set the password.": "OneDrive'daki kopya buradaki verilerden farklı. Önce ikisini eşitle, sonra parolayı koy.",
 "The OneDrive copy is not encrypted, but this computer has a password: remove it here too, or set it again on the other computer": "OneDrive kopyası şifreli değil ama bu bilgisayarda parola var: burada da kaldır ya da diğer bilgisayarda yeniden koy",
-"The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…": "OneDrive kopyası şifreli değil ama bu bilgisayarda parola var: Ayarlar → Veri ve yedekler → Parola…"
+"The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…": "OneDrive kopyası şifreli değil ama bu bilgisayarda parola var: Ayarlar → Veri ve yedekler → Parola…",
+" done@plan": " bitti",
+"Day": "Gün",
+"Day ends at (hour, 1–24)": "Gün bitişi (saat, 1–24)",
+"Day starts at (hour, 0–23)": "Gün başlangıcı (saat, 0–23)",
+"Drag a task here, or click a free time.": "Buraya bir görev sürükle ya da boş bir saate tıkla.",
+"Free": "Boş",
+"My day": "Günüm",
+"overlaps": "çakışıyor"
 }

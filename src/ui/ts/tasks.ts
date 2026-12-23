@@ -24,6 +24,7 @@ import { parseTask, nextTime } from './taskdates';
 import { drawHabits } from './habits';
 import { addSubtask, toggleSubtask } from './subtasks';
 import { drawNoteCount } from './notes';
+import { drawPlan, planNow } from './plan';
 import { setters } from './test';
 import type { MenuItem, Todo } from './types';
 export let newTask: Todo | null = null;
@@ -56,6 +57,7 @@ export function drawTasks() {
 }
 // Tasks extra (when the card is large): today's progress ring, overdue tasks, completed in the last 7 days
 export function drawTaskExtra() {
+  drawPlan();
   let h = '';
   if (taskTab === 'task' && S.todos.length) {
     const todayStr = dayStr(new Date()),
@@ -160,6 +162,8 @@ export function toggleTask(i: number) {
       n: t.reminded,
       alt: t.subtasks && t.subtasks.map((a) => ({ ...a })),
     };
+    const plan = t.plan && !t.plan.done && t.plan.start.slice(0, 10) <= dayStr(planNow()) ? t.plan : null; // not tomorrow's
+    if (plan) plan.done = true;
     const regular = t.snoozedFrom || t.due;
     if (t.repeat === 'month') t.monthDay ??= new Date(regular!).getDate();
     t.due = nextTime(regular, t.repeat, new Date(), t.monthDay);
@@ -174,6 +178,7 @@ export function toggleTask(i: number) {
       if (old.from) t.snoozedFrom = old.from;
       if (old.n) t.reminded = old.n;
       if (old.alt) t.subtasks = old.alt;
+      if (plan) delete plan.done;
       countDone(-1);
       drawTasks();
       save();

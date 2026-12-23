@@ -71,6 +71,7 @@ export const CARD_NAMES: Record<string, string> = {
   notlar: L('Notes'),
   haber: L('News'),
   hava: L('Weather'),
+  plan: L('My day'),
   spotify: 'Spotify',
   odak: L('Focus'),
   kur: L('Currency and gold'),
@@ -269,6 +270,13 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
   gorevler: {
     settings: [['hideDone', L('Hide completed tasks'), 'sw', 0, false]],
     parts: [['ek', L('Progress ring and 7-day chart (when the card is large)'), '#taskExtra']],
+  },
+  plan: {
+    settings: [
+      ['planStart', L('Day starts at (hour, 0–23)'), 'number', [0, 23], 8],
+      ['planEnd', L('Day ends at (hour, 1–24)'), 'number', [1, 24], 22],
+    ],
+    parts: [],
   },
   notlar: {
     settings: [['noteSize', L('Font size'), 'seg', SIZES, '']],

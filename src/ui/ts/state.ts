@@ -160,7 +160,7 @@ export function normal(v: any): State {
   n.version = Math.max(s, DATA_VERSION); // a save from a newer RYOCS keeps its number
   // a new card unknown to an old save is marked "closed" once; if the user opens it, it stays open
   const knownCards = listOrEmpty(n.settings.knownCards),
-    newCards = ['kur', 'sistem', 'pano', 'mail', 'ekran'].filter((k) => !knownCards.includes(k));
+    newCards = ['kur', 'sistem', 'pano', 'mail', 'ekran', 'plan'].filter((k) => !knownCards.includes(k));
   if (newCards.length) {
     n.settings.closedCards = [...new Set([...listOrEmpty(n.settings.closedCards), ...newCards])];
     n.settings.knownCards = [...knownCards, ...newCards];

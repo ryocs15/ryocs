@@ -661,6 +661,7 @@ main [data-card][hidden] {
   margin-top: 2px;
 }
 #clips,
+#plan,
 #mail {
   flex: 1;
   min-height: 0;
@@ -738,4 +739,113 @@ main [data-card][hidden] {
   font-size: 11px;
   margin-top: 6px;
   opacity: 0.8;
+}
+
+/* My day: a column of times, then the task, event or free time */
+.planCard h2 .seg {
+  margin-left: auto;
+}
+#plan {
+  gap: 4px;
+  padding: 2px;
+}
+.planRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 13px;
+}
+.planTime {
+  flex: none;
+  width: 36px;
+  color: var(--mu);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#plan.h12 .planTime {
+  width: 58px;
+}
+.planWhat {
+  flex: 1;
+  min-width: 0;
+}
+.planWhat b {
+  display: block;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planWhat small,
+.planSum {
+  color: var(--mu);
+  font-size: 11px;
+}
+.planSum {
+  flex: none;
+  padding: 0 8px;
+}
+.planTask {
+  box-shadow: var(--up-s);
+}
+.planTask.done b {
+  color: var(--mu);
+  text-decoration: line-through;
+}
+.planEvent .planWhat {
+  border-left: 3px solid var(--c);
+  padding-left: 8px;
+}
+.planGap {
+  color: var(--mu);
+  box-shadow: inset 0 0 0 1px var(--ln);
+}
+.planGap svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.planGap:hover,
+.planGap.rowOver {
+  color: var(--tx);
+  box-shadow: var(--in);
+}
+.planNow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  color: color-mix(in srgb, var(--accent), var(--tx) 45%);
+  font-size: 11px;
+}
+.planNow::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--accent);
+}
+.planAllDay {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 6px;
+}
+.planAllDay button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  border-left: 3px solid var(--c);
+  padding: 1px 6px;
 }

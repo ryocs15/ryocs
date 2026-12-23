@@ -176,14 +176,16 @@
     "gorunum": "hafta",
     "kartKapali": [
       "pano",
-      "ekran"
+      "ekran",
+      "plan"
     ],
     "kartBilinen": [
       "kur",
       "sistem",
       "pano",
       "mail",
-      "ekran"
+      "ekran",
+      "plan"
     ],
     "kartGizle": {
       "hava": [

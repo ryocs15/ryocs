@@ -9,9 +9,9 @@ export const COLUMNS: Record<string, string> = { left: '.left', middle: '.middle
 export const DEFAULT_LAYOUT: Record<string, string[]> = {
   left: ['saat', 'takvim'],
   middle: ['uygulamalar', 'gorevler', 'notlar', 'haber'],
-  right: ['hava', 'spotify', 'odak', 'kur', 'sistem', 'ekran', 'pano', 'mail'],
+  right: ['hava', 'plan', 'spotify', 'odak', 'kur', 'sistem', 'ekran', 'pano', 'mail'],
 };
-export const GROWING = new Set(['takvim', 'gorevler', 'notlar', 'spotify', 'odak', 'haber', 'pano', 'mail']); // cards whose content scrolls or is centred
+export const GROWING = new Set(['takvim', 'gorevler', 'notlar', 'spotify', 'odak', 'haber', 'pano', 'mail', 'plan']); // cards whose content scrolls or is centred
 export const WIDE = new Set(['uygulamalar', 'takvim']); // a row of its own in the middle
 export const cardName = (el: HTMLElement): string =>
   (el.classList.contains('dragged') || el.hidden ? undefined : el.dataset.card || el.dataset.place) as string; // a moved or closed card does not count in the layout (a placeholder holds the moved card's place)

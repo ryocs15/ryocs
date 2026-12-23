@@ -42,12 +42,14 @@
       "sistem",
       "pano",
       "mail",
-      "ekran"
+      "ekran",
+      "plan"
     ],
     "kartKapali": [
       "pano",
       "mail",
-      "ekran"
+      "ekran",
+      "plan"
     ],
     "yerlesim": {
       "sol": [

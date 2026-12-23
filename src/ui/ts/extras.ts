@@ -5,6 +5,7 @@ import { eventName, eventOnDay, hiddenCalendars, eventStart } from './calendar';
 import { shownWeather } from './places';
 import { filterApps } from './apps';
 import { partHidden } from './cards';
+import { drawPlan } from './plan';
 // If none fits the extra does not grow; the space stays with the card's own list. The card size does not change: no ResizeObserver loop.
 export function fitExtra(k: HTMLElement) {
   // if turned off in the card settings, the wide note list / large cover layout is not used
@@ -168,6 +169,7 @@ export function drawClockExtra() {
 }
 // Calendar extra: next 7 days (from the 6-month data of the top panel)
 export function drawCalendarExtra() {
+  drawPlan(); // the same moments: a new minute, new events, the window shown again
   let h = '';
   if (upcoming.length) {
     const hidden = hiddenCalendars(),

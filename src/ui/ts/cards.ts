@@ -19,6 +19,7 @@ import { drawSystem } from './system';
 import { applyScreenTime } from './screentime';
 import { applyClipboard } from './clipboard';
 import { loadMail } from './mail';
+import { drawPlan } from './plan';
 import { sizeCards } from './layout';
 import { withSlide } from './drag';
 export const partHidden = (el: HTMLElement, id: string) => (el.dataset.hide || '').split(' ').includes(id);
@@ -44,6 +45,7 @@ export function setCardOpen(k: string, on: boolean) {
   if (on && k === 'kur') loadRates(true);
   if (on && k === 'sistem') drawSystem();
   if (on && k === 'mail') loadMail(true);
+  if (k === 'plan') drawPlan();
   if (k === 'pano') applyClipboard();
   if (k === 'ekran') applyScreenTime();
   if ($('#settings').open) drawCardList();
@@ -98,6 +100,8 @@ export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
   },
   appSize: () => applySettings(),
   hideDone: () => drawTasks(),
+  planStart: () => drawPlan(),
+  planEnd: () => drawPlan(),
   noteSize: () => applyCardSettings(),
   threeDayWeather: () => drawWeather(),
   dailyGoal: () => drawFocusStats(),

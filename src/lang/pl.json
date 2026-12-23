@@ -1373,5 +1373,13 @@
 "Outlook cannot be connected: another program uses [::1]:8765. Restart RYOCS.": "Nie można połączyć Outlooka: inny program używa adresu [::1]:8765. Uruchom RYOCS ponownie.",
 "The copy on OneDrive differs from the data here. Bring them in step first, then set the password.": "Kopia na OneDrive różni się od danych tutaj. Najpierw je zsynchronizuj, potem ustaw hasło.",
 "The OneDrive copy is not encrypted, but this computer has a password: remove it here too, or set it again on the other computer": "Kopia na OneDrive nie jest zaszyfrowana, ale ten komputer ma hasło: usuń je też tutaj albo ustaw je ponownie na drugim komputerze",
-"The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…": "Kopia na OneDrive nie jest zaszyfrowana, ale ten komputer ma hasło: Ustawienia → Dane i kopie zapasowe → Hasło…"
+"The OneDrive copy is not encrypted, but this computer has a password: Settings → Data and backups → Password…": "Kopia na OneDrive nie jest zaszyfrowana, ale ten komputer ma hasło: Ustawienia → Dane i kopie zapasowe → Hasło…",
+" done@plan": " zrobione",
+"Day": "Dzień",
+"Day ends at (hour, 1–24)": "Koniec dnia (godzina, 1–24)",
+"Day starts at (hour, 0–23)": "Początek dnia (godzina, 0–23)",
+"Drag a task here, or click a free time.": "Przeciągnij tu zadanie albo kliknij wolny czas.",
+"Free": "Wolne",
+"My day": "Mój dzień",
+"overlaps": "nakłada się"
 }

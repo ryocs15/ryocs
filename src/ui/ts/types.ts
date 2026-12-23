@@ -450,6 +450,8 @@ export interface Ids {
   taskMenu: HTMLButtonElement;
   todos: HTMLElement;
   taskExtra: HTMLElement;
+  planDay: HTMLElement;
+  plan: HTMLElement;
   tform: HTMLFormElement;
   newTask: HTMLInputElement;
   taskDueBtn: HTMLButtonElement;

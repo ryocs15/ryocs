@@ -65,7 +65,10 @@ for (const f of fs.readdirSync(dir).filter((f:any) => f.endsWith('.json'))) {
   same(toStored(n), read('normal/' + f), f + ': normal()');
   assert.strictEqual(keyCount(toStored(n)), keyCount(n), f + ': two names of the page are saved under one stored name');
   same(n, kept, f + ': save changed the state');
-  same(normal125(toStored(n)), normal125(read(f)), f + ': version 1.2.5 opens what this version saves as it opens the old file');
+  // the My day card is newer than 1.2.5: that version keeps its name in the two lists and does nothing with it
+  const opened = normal125(toStored(n));
+  for (const k of ['kartKapali', 'kartBilinen']) opened.ayar[k] = opened.ayar[k].filter((c:any) => c !== 'plan');
+  same(opened, normal125(read(f)), f + ': version 1.2.5 opens what this version saves as it opens the old file');
 }
 
 // after loading, the full example has exactly the fields of types.ts, at every level: a name changed in only one of SHAPE and types.ts shows here

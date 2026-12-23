@@ -62,6 +62,12 @@ const still = (v: any) => ({
   havaUyari: 0,
   havaAksam: 0,
   todos: v.todos.map((t: any) => ({ ...t, n: 0 })),
+  // the My day card is newer than 1.2.5
+  ayar: {
+    ...v.ayar,
+    kartKapali: v.ayar.kartKapali.filter((k: string) => k !== 'plan'),
+    kartBilinen: v.ayar.kartBilinen.filter((k: string) => k !== 'plan'),
+  },
 });
 equal('saved without a change', still(await saved()), still(normal125(save125())));
 

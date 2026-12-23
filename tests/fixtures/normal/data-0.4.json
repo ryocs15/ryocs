@@ -15,10 +15,12 @@
       "sistem",
       "pano",
       "mail",
-      "ekran"
+      "ekran",
+      "plan"
     ],
     "kartKapali": [
-      "ekran"
+      "ekran",
+      "plan"
     ],
     "sehirler": [
       "Ankara",
