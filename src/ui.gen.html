@@ -21505,7 +21505,7 @@ END:VCALENDAR`));
     if (r.data.google_status === "no_credentials" && !calendars.some((c) => c.link))
       el.insertAdjacentHTML(
         "beforeend",
-        `<div class="calConnect"><p class="m">${L("Your own calendar: view only in about a minute, or everything in about 10.")}</p><button class="btn primary" data-addlink>${L("Show my calendar")}</button><button class="btn" data-setup="google">${L("Connect fully")}</button></div>`
+        `<div class="calConnect"><p class="m">${L("Your own calendar: view only in about a minute, or everything in about 10.")}</p><button class="btn k primary" data-addlink>${L("Show my calendar")}</button><button class="btn k" data-setup="google">${L("Connect fully")}</button></div>`
       );
     drawEventForm();
     $("#events").insertAdjacentHTML("afterend", '<div id="calendarExtra"></div>');
