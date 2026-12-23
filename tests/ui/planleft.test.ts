@@ -28,7 +28,11 @@ R.S.todos = [
 R.setCardOpen('plan', true);
 R.drawTasks();
 equal('left over', names('#plan .planLeft [data-plan] b'), ['Call', 'Bill']);
-truthy('counted', q('#plan .planLeft h3').textContent.includes('(2)'));
+equal(
+  'counted',
+  [q('#plan .planLeft h3').textContent, q('#planSum').textContent],
+  ['Left over (2)', '1/3 done · 2 left over'],
+);
 equal('not in the day above', names('#plan > [data-plan] b'), ['Done', 'Later']);
 R.set({ planTab: 'tomorrow' });
 R.drawPlan();

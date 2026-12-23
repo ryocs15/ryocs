@@ -53,7 +53,7 @@ truthy('paused, then another task: a full round', Math.abs(R.focusRound.bitis - 
 // a finished round, then a break, then again
 finish();
 truthy('its minutes', row(0).includes('25 min') && !row(1).includes('25 min'));
-truthy('in the line at the top', q('#plan .planSum').textContent.includes('25 min focus'));
+truthy('in the line at the top', q('#planSum').textContent.includes('25 min focus'));
 equal('a break is next', R.focusRound.mod, 'mola');
 R.focusRound.bitis = Date.now() + 2e5;
 play(0).click();
@@ -68,7 +68,7 @@ equal(
   [R.setting('focusTask'), R.S.focusLog.map((x: any) => x.task)],
   ['Big report', ['Big report', 'Call']],
 );
-truthy('the minutes stay', q('#plan .planSum').textContent.includes('30 min focus') && play(0).title === 'Pause');
+truthy('the minutes stay', q('#planSum').textContent.includes('30 min focus') && play(0).title === 'Pause');
 
 // a long name whose cut falls into an emoji
 const long = 'x'.repeat(59) + '😀 end';

@@ -84,6 +84,7 @@ const isDone = (t: Todo) => t.done || !!t.plan!.done,
   range = (s: Slot) => formatTime(new Date(s.from)) + '–' + formatTime(new Date(s.to)),
   timeCell = (ms: number) => `<span class="planTime">${formatTime(new Date(ms))}</span> `;
 let shownEvents: CalEvent[] = [],
+  scrolledTo = '', // the day whose list was scrolled to the current time
   dragged: Todo | null = null; // a planned row on its way to another free time
 function taskRow(t: Todo, overlaps: boolean, late = false) {
   const i = S.todos.indexOf(t),
@@ -95,9 +96,10 @@ function taskRow(t: Todo, overlaps: boolean, late = false) {
     running = !done && focusingOn(t.text),
     minutes = minutesOn(t.text, dayStr(planNow())),
     play = running ? L('Pause') : L('Start focus');
-  return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}" draggable="${!done}">${late ? '' : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L('overlaps'), minutes && durationText(minutes * MIN), running && Lf('{0} min left', Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(' · ')}</small></span>${done ? '' : `<button class="rb k planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
+  return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}" draggable="${!done}">${late ? '' : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : !running && durationText(s.to - s.from), overlaps && L('overlaps'), minutes && durationText(minutes * MIN) + L(' focus'), running && Lf('{0} min left', Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(' · ')}</small></span>${done ? '' : `<button class="rb planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
 }
 export function drawPlan() {
+  if (!cardOpen('plan') || isHidden()) scrolledTo = ''; // opened again: from the current time
   if (!S || !cardOpen('plan') || isHidden() || dragged || draggedTask !== null) return; // a drag must keep its row; its end draws
   for (const b of $('#planDay').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === planTab);
@@ -117,7 +119,7 @@ export function drawPlan() {
         from = Math.max(s.from, dayStart); // started the day before
       return [
         from,
-        `<button class="planRow planEvent" data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${timeCell(from)}<span class="planWhat"><b title="${esc(eventName(e))}">${esc(eventName(e))}</b><small>${range(s)}</small></span></button>`,
+        `<button class="planRow planEvent" data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${timeCell(from)}<span class="planWhat"><b title="${esc(eventName(e))}">${esc(eventName(e))}</b><small>${durationText(s.to - s.from)}</small></span></button>`,
       ];
     }),
     ...planned
@@ -143,19 +145,23 @@ export function drawPlan() {
     items.splice(at, 0, [now, `<div class="planNow"><span>${formatTime(new Date(now))}</span></div>`]);
   // each name once: tasks with the same name share their minutes
   const focused = [...new Set(planned.map((t) => t.text))].reduce((n, x) => n + minutesOn(x, day), 0);
-  const focusPart = focused ? ' · ' + durationText(focused * MIN) + L(' focus') : '';
+  $('#planSum').textContent = [
+    planned.length && `${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}`,
+    focused && durationText(focused * MIN) + L(' focus'),
+    late.length && `${late.length}${L(' left over')}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const allDay = onDay.filter((e) => !e.start.dateTime),
     buttons = () => [...$('#plan').querySelectorAll('button')],
     focusedAt = buttons().indexOf(document.activeElement as HTMLButtonElement);
   $('#plan').classList.toggle('h12', is12h());
   setHtml(
     '#plan',
-    (planned.length
-      ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}${focusPart}</div>`
+
+    (allDay.length
+      ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join('')}</div>`
       : '') +
-      (allDay.length
-        ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join('')}</div>`
-        : '') +
       items.map((x) => x[1]).join('') +
       (late.length
         ? `<div class="planLeft"><h3>${L('Left over')} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join('')}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? '' : ' disabled'}>${L('Later today')}</button><button class="btn k" data-left="tomorrow">${L('Tomorrow')}</button></div></div>`
@@ -164,6 +170,12 @@ export function drawPlan() {
         ? ''
         : ` <p class="m">${L('Drag a task here, or click a free time.')}</p>`),
   );
+  if (scrolledTo !== day) {
+    scrolledTo = day;
+    const now = $('#plan .planNow'),
+      before = now?.previousElementSibling as HTMLElement | null; // the row that is going on stays in view
+    $('#plan').scrollTop = before ? before.offsetTop - $('#plan').offsetTop - 4 : 0;
+  }
   if (focusedAt >= 0 && !$('#plan').contains(document.activeElement)) buttons()[focusedAt]?.focus(); // redrawn under the keyboard
 }
 // ===== Planning a task

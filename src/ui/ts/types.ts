@@ -451,6 +451,7 @@ export interface Ids {
   todos: HTMLElement;
   taskExtra: HTMLElement;
   planDay: HTMLElement;
+  planSum: HTMLElement;
   plan: HTMLElement;
   tform: HTMLFormElement;
   newTask: HTMLInputElement;

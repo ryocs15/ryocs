@@ -746,6 +746,7 @@ main [data-card][hidden] {
   margin-left: auto;
 }
 #plan {
+  min-height: 270px; /* about six rows: a day in two rows helps nobody */
   gap: 4px;
   padding: 2px;
 }
@@ -776,23 +777,36 @@ main [data-card][hidden] {
   min-width: 0;
 }
 .planWhat b {
-  display: block;
   font-weight: 500;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.planWhat small {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .planWhat small,
-.planSum {
+#planSum {
   color: var(--mu);
   font-size: 11px;
 }
-.planSum {
+#planSum:empty {
+  display: none;
+}
+#planSum {
   flex: none;
-  padding: 0 8px;
+  margin: -4px 0 6px;
 }
 .planTask {
   box-shadow: var(--up-s);
+}
+.planTask.done > span {
+  text-decoration: none; /* only the name is crossed out */
 }
 .planTask.done b {
   color: var(--mu);
@@ -864,7 +878,7 @@ main [data-card][hidden] {
   gap: 8px;
   padding: 2px;
 }
-.planPlay {
+.rb.planPlay {
   flex: none;
   width: 26px;
   height: 26px;

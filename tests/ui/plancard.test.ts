@@ -71,19 +71,19 @@ equal(
 );
 truthy('all-day event: above, without a time', text(q('#plan .planAllDay')).includes('Birthday'));
 truthy('all-day event not in the list', !rows().some((e: any) => text(e).includes('Birthday')));
-truthy('planned time', text(q('#plan [data-plan]')).includes('10:00–11:00'));
+equal('start, name and length', text(q('#plan [data-plan]')), '10:00 Report1 h');
 
 // ticking is the same as in the Tasks card
-equal('nothing done', text(q('#plan .planSum')), '0/1 done');
+equal('nothing done', text(q('#planSum')), '0/1 done');
 q('#plan [data-plan] .dot').click();
 equal(
   'ticked',
-  [R.S.todos[1].done, text(q('#plan .planSum')), q('#plan [data-plan]').classList.contains('done')],
+  [R.S.todos[1].done, text(q('#planSum')), q('#plan [data-plan]').classList.contains('done')],
   [true, '1/1 done', true],
 );
 truthy('ticked in the Tasks card too', q('#todos [data-r="1"]').classList.contains('done'));
 q('#plan [data-plan] .dot').click();
-equal('ticked back', [R.S.todos[1].done, text(q('#plan .planSum'))], [false, '0/1 done']);
+equal('ticked back', [R.S.todos[1].done, text(q('#planSum'))], [false, '0/1 done']);
 
 // a repeating task moves on; its row stays as done
 const rep = {
@@ -97,7 +97,7 @@ R.S.todos = [rep];
 draw();
 q('#plan [data-plan] .dot').click();
 truthy('repeating: next time', rep.due > D + 'T09:00' && !rep.done);
-equal('repeating: done in the plan', [(rep.plan as any).done, text(q('#plan .planSum'))], [true, '1/1 done']);
+equal('repeating: done in the plan', [(rep.plan as any).done, text(q('#planSum'))], [true, '1/1 done']);
 q('#toast button').click();
 equal('repeating: undone', [rep.due, rep.plan], [D + 'T09:00', { start: D + 'T11:00', minutes: 30 }]);
 q('#plan [data-plan] .dot').click();
@@ -144,6 +144,24 @@ await wait(400);
 equal('a deleted task goes', kinds().includes('task'), false);
 q('#toast button').click();
 equal('undo brings it back', kinds().includes('task'), true);
+
+// a long day opens at the current time
+R.set({ upcoming: [] });
+R.S.todos = [...Array(14)].map((_, k) => ({
+  text: 't' + k,
+  done: true,
+  plan: { start: `${D}T${String(8 + k).padStart(2, '0')}:00`, minutes: 60 },
+}));
+clock('16:30');
+R.setCardOpen('plan', false);
+R.setCardOpen('plan', true);
+const nowTop = q('#plan .planNow').getBoundingClientRect().top,
+  box = body.getBoundingClientRect();
+truthy('the current time is in view', nowTop > box.top && nowTop < box.top + 120);
+body.scrollTop = 0;
+R.S.todos[0].text = 'changed';
+R.drawPlan();
+equal('a redraw does not scroll', body.scrollTop, 0);
 
 // the one-time message
 const said = () => (q('#toast').matches(':popover-open') ? q('#toast span').textContent : '');

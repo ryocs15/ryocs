@@ -2,6 +2,11 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
+## Unreleased
+
+**New**
+- My day: a card that shows today's events with your planned tasks between them. Drag a task into a free time, or click the free time to pick one; ▶ starts the focus timer on it and its time is added up. What is left over moves to later today or tomorrow with one click. A plan never changes a task's reminder, and it works without a Google account. The card is closed until you open it (Settings → Cards and layout).
+
 ## 1.3.0 (2026-12-19)
 
 Make your own themes and put your own picture behind the cards. Also safer saving, easier to read texts and a lighter moving background.

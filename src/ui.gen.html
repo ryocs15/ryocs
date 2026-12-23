@@ -1774,6 +1774,7 @@ main [data-card][hidden] {
   margin-left: auto;
 }
 #plan {
+  min-height: 270px; /* about six rows: a day in two rows helps nobody */
   gap: 4px;
   padding: 2px;
 }
@@ -1804,23 +1805,36 @@ main [data-card][hidden] {
   min-width: 0;
 }
 .planWhat b {
-  display: block;
   font-weight: 500;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.planWhat small {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .planWhat small,
-.planSum {
+#planSum {
   color: var(--mu);
   font-size: 11px;
 }
-.planSum {
+#planSum:empty {
+  display: none;
+}
+#planSum {
   flex: none;
-  padding: 0 8px;
+  margin: -4px 0 6px;
 }
 .planTask {
   box-shadow: var(--up-s);
+}
+.planTask.done > span {
+  text-decoration: none; /* only the name is crossed out */
 }
 .planTask.done b {
   color: var(--mu);
@@ -1892,7 +1906,7 @@ main [data-card][hidden] {
   gap: 8px;
   padding: 2px;
 }
-.planPlay {
+.rb.planPlay {
   flex: none;
   width: 26px;
   height: 26px;
@@ -5619,7 +5633,7 @@ const savedSun = () => {
     </div>
     <div class="rightCol">
       <section class="card" data-card="hava" aria-label="Weather" id="weather"><p class="m loading">Loading weather…</p></section>
-      <section class="card planCard" data-card="plan" aria-label="My day"><h2>My day<div class="seg k" id="planDay" role="group" aria-label="Day"><button data-v="today">Today</button><button data-v="tomorrow">Tomorrow</button></div></h2><div id="plan"></div></section>
+      <section class="card planCard" data-card="plan" aria-label="My day"><h2>My day<div class="seg k" id="planDay" role="group" aria-label="Day"><button data-v="today">Today</button><button data-v="tomorrow">Tomorrow</button></div></h2><small id="planSum"></small><div id="plan"></div></section>
       <section class="card" data-card="spotify" aria-label="Spotify"><h2>Spotify<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input type="range" id="volume" min="0" max="100" hidden aria-label="Volume" title="Volume"></h2><div id="sp"></div><div class="extra" id="spExtra"></div></section>
       <section class="card" data-card="odak" aria-label="Focus"><h2>Focus <span id="focusStats"></span></h2>
           <div class="focusBody">
@@ -11614,12 +11628,14 @@ const savedSun = () => {
   var range = (s) => formatTime(new Date(s.from)) + "–" + formatTime(new Date(s.to));
   var timeCell = (ms) => `<span class="planTime">${formatTime(new Date(ms))}</span> `;
   var shownEvents = [];
+  var scrolledTo = "";
   var dragged = null;
   function taskRow(t, overlaps, late = false) {
     const i = S.todos.indexOf(t), s = planSlot(t), p = PRIORITIES[t.priority] || PRIORITIES[0], done = isDone(t), fixed = !t.done && done, running = !done && focusingOn(t.text), minutes = minutesOn(t.text, dayStr(planNow())), play = running ? L("Pause") : L("Start focus");
-    return `<div class="planRow planTask${done ? " done" : ""}" data-plan="${i}" draggable="${!done}">${late ? "" : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? " disabled" : ""} aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L("overlaps"), minutes && durationText(minutes * MIN), running && Lf("{0} min left", Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(" · ")}</small></span>${done ? "" : `<button class="rb k planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
+    return `<div class="planRow planTask${done ? " done" : ""}" data-plan="${i}" draggable="${!done}">${late ? "" : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? " disabled" : ""} aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : !running && durationText(s.to - s.from), overlaps && L("overlaps"), minutes && durationText(minutes * MIN) + L(" focus"), running && Lf("{0} min left", Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(" · ")}</small></span>${done ? "" : `<button class="rb planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
   }
   function drawPlan() {
+    if (!cardOpen("plan") || isHidden()) scrolledTo = "";
     if (!S || !cardOpen("plan") || isHidden() || dragged || draggedTask !== null) return;
     for (const b of $("#planDay").children)
       b.setAttribute("aria-pressed", b.dataset.v === planTab);
@@ -11631,7 +11647,7 @@ const savedSun = () => {
         const s = slotOf(e), from = Math.max(s.from, dayStart);
         return [
           from,
-          `<button class="planRow planEvent" data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${timeCell(from)}<span class="planWhat"><b title="${esc(eventName(e))}">${esc(eventName(e))}</b><small>${range(s)}</small></span></button>`
+          `<button class="planRow planEvent" data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${timeCell(from)}<span class="planWhat"><b title="${esc(eventName(e))}">${esc(eventName(e))}</b><small>${durationText(s.to - s.from)}</small></span></button>`
         ];
       }),
       ...planned.filter((t) => !late.includes(t)).map((t) => {
@@ -11653,13 +11669,22 @@ const savedSun = () => {
     if (day === dayStr(new Date(now)) && at > 0)
       items.splice(at, 0, [now, `<div class="planNow"><span>${formatTime(new Date(now))}</span></div>`]);
     const focused = [...new Set(planned.map((t) => t.text))].reduce((n, x) => n + minutesOn(x, day), 0);
-    const focusPart = focused ? " · " + durationText(focused * MIN) + L(" focus") : "";
+    $("#planSum").textContent = [
+      planned.length && `${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}`,
+      focused && durationText(focused * MIN) + L(" focus"),
+      late.length && `${late.length}${L(" left over")}`
+    ].filter(Boolean).join(" · ");
     const allDay = onDay.filter((e) => !e.start.dateTime), buttons = () => [...$("#plan").querySelectorAll("button")], focusedAt = buttons().indexOf(document.activeElement);
     $("#plan").classList.toggle("h12", is12h());
     setHtml(
       "#plan",
-      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}${focusPart}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
+      (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
     );
+    if (scrolledTo !== day) {
+      scrolledTo = day;
+      const now2 = $("#plan .planNow"), before = now2?.previousElementSibling;
+      $("#plan").scrollTop = before ? before.offsetTop - $("#plan").offsetTop - 4 : 0;
+    }
     if (focusedAt >= 0 && !$("#plan").contains(document.activeElement)) buttons()[focusedAt]?.focus();
   }
   var LENGTH = 30;
