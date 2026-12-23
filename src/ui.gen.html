@@ -1877,6 +1877,21 @@ main [data-card][hidden] {
   border-left: 3px solid var(--c);
   padding: 1px 6px;
 }
+.planLeft {
+  flex: none;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.planLeft h3 {
+  margin: 0 8px;
+}
+.planMove {
+  display: flex;
+  gap: 8px;
+  padding: 2px;
+}
 /* dragging */
 main [data-card] > h2,
 main .head h1,
@@ -11899,25 +11914,29 @@ const savedSun = () => {
     }
     return free;
   }
+  var firstFit = (day, minutes, skip) => freeSlots(day, skip).find((s) => s.to - s.from >= minutes * MIN)?.from ?? null;
+  var leftOver = () => S.todos.filter((t) => t.plan && !t.done && !t.plan.done && planSlot(t).to <= +planNow());
   var planTab = "today";
-  var planDay = () => {
+  var planDay = (tab = planTab) => {
     const d = planNow();
-    if (planTab === "tomorrow") d.setDate(d.getDate() + 1);
+    if (tab === "tomorrow") d.setDate(d.getDate() + 1);
     return dayStr(d);
   };
   var isDone = (t) => t.done || !!t.plan.done;
   var range = (s) => formatTime(new Date(s.from)) + "–" + formatTime(new Date(s.to));
   var timeCell = (ms) => `<span class="planTime">${formatTime(new Date(ms))}</span> `;
   var shownEvents = [];
-  function taskRow(t, overlaps) {
+  var dragged = null;
+  function taskRow(t, overlaps, late = false) {
     const i = S.todos.indexOf(t), s = planSlot(t), p = PRIORITIES[t.priority] || PRIORITIES[0], done = isDone(t), fixed = !t.done && done;
-    return `<div class="planRow planTask${done ? " done" : ""}" data-plan="${i}">${timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? " disabled" : ""} aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[range(s), overlaps && L("overlaps")].filter(Boolean).join(" · ")}</small></span></div>`;
+    return `<div class="planRow planTask${done ? " done" : ""}" data-plan="${i}" draggable="${!done}">${late ? "" : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? " disabled" : ""} aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L("overlaps")].filter(Boolean).join(" · ")}</small></span></div>`;
   }
   function drawPlan() {
-    if (!S || !cardOpen("plan") || isHidden()) return;
+    if (!S || !cardOpen("plan") || isHidden() || dragged || draggedTask !== null) return;
     for (const b of $("#planDay").children)
       b.setAttribute("aria-pressed", b.dataset.v === planTab);
     const day = planDay(), now = +planNow(), dayStart = +/* @__PURE__ */ new Date(day + "T00:00"), onDay = upcomingVisible().filter((e) => eventOnDay(e, day)), timed = onDay.filter((e) => e.start.dateTime), slotOf = (e) => ({ from: +eventStart(e), to: +new Date(e.end?.dateTime || e.start.dateTime) }), planned = S.todos.filter((t) => t.plan?.start.slice(0, 10) === day), crosses = (a, b) => a.from < b.to && b.from < a.to;
+    const late = planTab === "today" ? leftOver() : [];
     shownEvents = onDay;
     const items = [
       ...timed.map((e) => {
@@ -11927,11 +11946,14 @@ const savedSun = () => {
           `<button class="planRow planEvent" data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${timeCell(from)}<span class="planWhat"><b title="${esc(eventName(e))}">${esc(eventName(e))}</b><small>${range(s)}</small></span></button>`
         ];
       }),
-      ...planned.map((t) => {
+      ...planned.filter((t) => !late.includes(t)).map((t) => {
         const s = planSlot(t);
         return [
           s.from,
-          taskRow(t, timed.some((e) => crosses(slotOf(e), s)) || planned.some((x) => x !== t && crosses(planSlot(x), s)))
+          taskRow(
+            t,
+            timed.some((e) => crosses(slotOf(e), s)) || planned.some((x) => x !== t && crosses(planSlot(x), s))
+          )
         ];
       }),
       ...freeSlots(day).map((s) => [
@@ -11946,10 +11968,137 @@ const savedSun = () => {
     $("#plan").classList.toggle("h12", is12h());
     setHtml(
       "#plan",
-      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (planned.length || onDay.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
+      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
     );
     if (focused >= 0 && !$("#plan").contains(document.activeElement)) buttons()[focused]?.focus();
   }
+  var LENGTH = 30;
+  function planAt(t, start, minutes = t.plan?.minutes ?? LENGTH) {
+    t.plan = { start: localIso(new Date(start)), minutes };
+    drawPlan();
+    save();
+  }
+  var noRoom = () => {
+    toast(L("No free time left"));
+    return false;
+  };
+  function planInGap(t, start) {
+    const gap = freeSlots(dayStr(new Date(start)), [t]).find((s) => s.to > start);
+    if (!gap) return noRoom();
+    const from = Math.max(start, gap.from);
+    planAt(t, from, Math.min(t.plan?.minutes ?? LENGTH, Math.max(5, Math.floor((gap.to - from) / MIN))));
+    return true;
+  }
+  function planFirst(t, day) {
+    const start = firstFit(day, t.plan?.minutes ?? LENGTH, [t]) ?? freeSlots(day, [t])[0]?.from;
+    if (start === void 0) return noRoom();
+    planInGap(t, start);
+    const s = planSlot(t);
+    toast(`${L("Planned: ")}${day === planDay("tomorrow") ? L("tomorrow ") : ""}${range(s)}`);
+    return true;
+  }
+  function unplan(t) {
+    const old = t.plan;
+    delete t.plan;
+    drawPlan();
+    save();
+    toast(L("Taken off the plan"), L("Undo"), () => {
+      t.plan = old;
+      drawPlan();
+      save();
+    });
+  }
+  function moveLeftOver(day) {
+    const l = leftOver(), old = l.map((t) => t.plan);
+    l.forEach((t, k) => {
+      const start = firstFit(day, t.plan.minutes, l.slice(k));
+      if (start !== null) t.plan = { ...t.plan, start: localIso(new Date(start)) };
+    });
+    const stay = l.filter((t, k) => t.plan === old[k]).length, n = l.length - stay;
+    drawPlan();
+    save();
+    toast(
+      `${n}${Ln(" tasks moved", n, " task moved")}${stay ? `, ${stay}${Ln(" did not fit", stay)}` : ""}`,
+      L("Undo"),
+      () => {
+        l.forEach((t, k) => t.plan = old[k]);
+        drawPlan();
+        save();
+      }
+    );
+  }
+  async function askPlan(t) {
+    const tomorrow = planDay("tomorrow"), first = firstFit(planDay("today"), LENGTH, [t]), v = await askForm(L("Plan"), [
+      {
+        label: L("Day"),
+        options: { today: L("Today"), tomorrow: L("Tomorrow") },
+        v: t.plan?.start.startsWith(tomorrow) ? "tomorrow" : "today"
+      },
+      {
+        label: L("Start time"),
+        type: "time",
+        v: t.plan ? t.plan.start.slice(11) : first ? time24(new Date(first)) : "",
+        required: 1
+      },
+      { label: L("Duration (minutes)"), type: "number", v: t.plan?.minutes ?? LENGTH, required: 1 }
+    ]);
+    if (!v || !/^\d\d:\d\d$/.test(v[1])) return;
+    planAt(t, +/* @__PURE__ */ new Date(planDay(v[0]) + "T" + v[1]), Math.min(720, Math.max(5, Math.round(+v[2]) || LENGTH)));
+  }
+  var planMenuItems = (t) => [
+    [L("Today"), () => planFirst(t, planDay("today"))],
+    [L("Tomorrow"), () => planFirst(t, planDay("tomorrow"))],
+    [L("Choose a time…"), () => askPlan(t)],
+    ...t.plan ? [[L("Take off the plan"), () => unplan(t)]] : []
+  ];
+  function planMenu(x, y, i) {
+    const t = S.todos[i];
+    showMenu(x, y, [
+      ...isDone(t) ? [] : [
+        [L("Choose a time…"), () => askPlan(t)],
+        [
+          L("Length"),
+          [15, 30, 45, 60, 90, 120].map((m) => [
+            durationText(m * MIN),
+            () => planAt(t, planSlot(t).from, m),
+            t.plan.minutes === m ? "sel" : ""
+          ])
+        ]
+      ],
+      [L("Take off the plan"), () => unplan(t)],
+      [L("Edit task…"), () => editTask(i)],
+      null,
+      cardSubmenu("plan")
+    ]);
+  }
+  function gapMenu(x, y, start) {
+    const day = dayStr(new Date(start)), due = (t) => t.due && t.due.slice(0, 10) <= day ? t.due : "~", l = S.todos.filter((t) => !t.done && t.plan?.start.slice(0, 10) !== day).sort((a, b) => due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : (b.priority || 0) - (a.priority || 0)).slice(0, 12);
+    showMenu(x, y, [
+      ...l.map((t) => [
+        t.text.length > 50 ? [...t.text].slice(0, 49).join("") + "…" : t.text,
+        () => planInGap(t, start)
+      ]),
+      null,
+      [
+        L("New task…"),
+        async () => {
+          const v = await askForm(L("New task"), [{ label: L("Task"), required: 1 }]);
+          if (!v?.[0]) return;
+          const t = { text: v[0].slice(0, 200), done: false };
+          S.todos.push(t);
+          planInGap(t, start);
+          drawTasks();
+          save();
+        }
+      ]
+    ]);
+  }
+  var endDrag = () => {
+    for (const x of document.querySelectorAll("#plan .rowOver")) x.classList.remove("rowOver");
+    dragged = null;
+    endTaskDrag();
+    drawPlan();
+  };
   function initPlan() {
     $("#planDay").onclick = (e) => {
       const v = e.target.dataset.v;
@@ -11960,10 +12109,36 @@ const savedSun = () => {
     $("#plan").onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.dataset.left) return moveLeftOver(planDay(b.dataset.left));
+      if (b.dataset.gap) {
+        const r = b.getBoundingClientRect();
+        return gapMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +b.dataset.gap);
+      }
       if (b.dataset.planev) return openEvent(shownEvents[+b.dataset.planev]);
       const i = b.closest("[data-plan]")?.dataset.plan;
       if (i && b.classList.contains("dot")) toggleTask(+i);
     };
+    $("#plan").ondragstart = (e) => {
+      const r = e.target.closest("[data-plan]");
+      if (!r) return;
+      dragged = S.todos[+r.dataset.plan];
+      e.dataTransfer.effectAllowed = "move";
+    };
+    $("#plan").ondragover = (e) => {
+      const gap = e.target.closest("[data-gap]");
+      for (const x of document.querySelectorAll("#plan .rowOver")) if (x !== gap) x.classList.remove("rowOver");
+      if (!gap || !dragged && draggedTask === null) return;
+      e.preventDefault();
+      gap.classList.add("rowOver");
+    };
+    $("#plan").ondrop = (e) => {
+      const gap = e.target.closest("[data-gap]"), t = dragged ?? (draggedTask === null ? null : S.todos[draggedTask]);
+      if (!gap || !t || t.done) return;
+      e.preventDefault();
+      planInGap(t, +gap.dataset.gap);
+    };
+    $("#plan").ondragend = endDrag;
+    addEventListener("pointermove", () => (dragged || draggedTask !== null) && endDrag());
   }
 
   // src/ui/ts/tasks.ts
@@ -11971,6 +12146,10 @@ const savedSun = () => {
   var taskTab = "task";
   var taskFilter = "all";
   var draggedTask = null;
+  var endTaskDrag = () => {
+    draggedTask = null;
+  };
+  var canReorder = () => !searchText() && taskFilter === "all";
   function taskVisible(t) {
     if (!matchesSearch(t.text) && !(searchText() && t.subtasks?.some((a) => matchesSearch(a.text)))) return false;
     if (t.done && setting("hideDone") && !searchText()) return false;
@@ -12004,12 +12183,12 @@ const savedSun = () => {
     setHtml("#taskExtra", h);
   }
   function drawTaskList() {
-    const now = /* @__PURE__ */ new Date(), movable = !searchText() && taskFilter === "all";
+    const now = /* @__PURE__ */ new Date(), movable = canReorder();
     const row = (t, i) => {
       const z = t.due && new Date(t.due), p = PRIORITIES[t.priority] || PRIORITIES[0];
       const dueText = z ? `<small class="${!t.done && z < now ? "late" : ""}">${t.repeat ? `<span title="${repeatName(t.repeat)}">${SVG(ICONS.repeat)}</span>` : ""}${shortDate(z)}</small>` : "";
       const subs = t.subtasks || [], subsDone = subs.filter((a) => a.done).length;
-      return `<div class="row${t.done ? " done" : ""}${t === newTask ? " isNew" : ""}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="subCount${subsDone === subs.length ? " whole" : ""}">${subsDone}/${subs.length}</small>` : ""}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` + (subs.length ? `<div class="subtask${t.done ? " done" : ""}" data-ar="${i}">${subs.map((a, j) => `<div class="subRow${a.done ? " finished" : ""}" data-ao="${i}:${j}"><button class="subDot" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join("")}</div>` : "");
+      return `<div class="row${t.done ? " done" : ""}${t === newTask ? " isNew" : ""}" data-r="${i}" draggable="${movable || !t.done}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L("Undo") : L("Complete")}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="subCount${subsDone === subs.length ? " whole" : ""}">${subsDone}/${subs.length}</small>` : ""}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` + (subs.length ? `<div class="subtask${t.done ? " done" : ""}" data-ar="${i}">${subs.map((a, j) => `<div class="subRow${a.done ? " finished" : ""}" data-ao="${i}:${j}"><button class="subDot" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join("")}</div>` : "");
     };
     const html = S.todos.map((t, i) => taskVisible(t) ? row(t, i) : "").join("");
     $("#todos").innerHTML = html || `<p class="m">${searchText() || taskFilter !== "all" ? L("No matching tasks.") : L("The list is empty. Add one below.")}</p>`;
@@ -12179,6 +12358,7 @@ const savedSun = () => {
       [L("Edit…"), () => editTask(i)],
       [L("Add subtask…"), () => addSubtask(i)],
       null,
+      t.done ? 0 : [L("Plan"), planMenuItems(t)],
       [L("Priority"), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? "sel" : ""])],
       ...menuGroup(
         L("Reminder"),
@@ -12293,7 +12473,7 @@ const savedSun = () => {
       e.dataTransfer.effectAllowed = "move";
     };
     $("#todos").ondragover = (e) => {
-      if (draggedTask === null) return;
+      if (draggedTask === null || !canReorder()) return;
       e.preventDefault();
       const r = dropRow(e);
       for (const x of document.querySelectorAll(".rowOver")) if (x !== r) x.classList.remove("rowOver");
@@ -12302,7 +12482,7 @@ const savedSun = () => {
     $("#todos").ondrop = (e) => {
       e.preventDefault();
       const r = dropRow(e);
-      if (r && draggedTask !== null) {
+      if (r && draggedTask !== null && canReorder()) {
         const a = draggedTask;
         draggedTask = null;
         moveTask(a, +r.dataset.r);
@@ -14882,6 +15062,11 @@ const savedSun = () => {
       if (mailItem) {
         const r = mailRow.getBoundingClientRect();
         return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mailItem);
+      }
+      const planEl = e.target.closest("#plan [data-plan]");
+      if (planEl) {
+        const r = planEl.getBoundingClientRect();
+        return planMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +planEl.dataset.plan);
       }
       const subtaskEl = e.target.closest("#todos [data-ao]");
       if (subtaskEl) {

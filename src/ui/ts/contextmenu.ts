@@ -1,3 +1,4 @@
+import { planMenu } from './plan';
 import type { MenuEntry } from './types';
 import { showMenu } from './menu';
 import { askForm } from './dialog';
@@ -61,6 +62,11 @@ export function initContextmenu() {
     if (mailItem) {
       const r = mailRow.getBoundingClientRect();
       return mailMenu(e.clientX || r.left + 12, e.clientY || r.bottom, mailItem);
+    }
+    const planEl = (e.target as Element).closest<HTMLElement>('#plan [data-plan]');
+    if (planEl) {
+      const r = planEl.getBoundingClientRect();
+      return planMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +planEl.dataset.plan!);
     }
     const subtaskEl = (e.target as Element).closest<HTMLElement>('#todos [data-ao]');
     if (subtaskEl) {

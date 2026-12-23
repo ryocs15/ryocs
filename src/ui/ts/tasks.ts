@@ -24,7 +24,7 @@ import { parseTask, nextTime } from './taskdates';
 import { drawHabits } from './habits';
 import { addSubtask, toggleSubtask } from './subtasks';
 import { drawNoteCount } from './notes';
-import { drawPlan, planNow } from './plan';
+import { drawPlan, planMenuItems, planNow } from './plan';
 import { setters } from './test';
 import type { MenuItem, Todo } from './types';
 export let newTask: Todo | null = null;
@@ -33,6 +33,10 @@ export let newTask: Todo | null = null;
 export let taskTab = 'task',
   taskFilter = 'all',
   draggedTask: number | null = null;
+export const endTaskDrag = () => {
+  draggedTask = null;
+}; // other modules assign through this (an imported binding is read-only)
+const canReorder = () => !searchText() && taskFilter === 'all';
 export function taskVisible(t: Todo) {
   if (!matchesSearch(t.text) && !(searchText() && t.subtasks?.some((a) => matchesSearch(a.text)))) return false; // search finds a task by its subtasks too
   if (t.done && setting('hideDone') && !searchText()) return false; // card setting: completed tasks hidden (still found by search)
@@ -74,7 +78,7 @@ export function drawTaskExtra() {
 }
 export function drawTaskList() {
   const now = new Date(),
-    movable = !searchText() && taskFilter === 'all';
+    movable = canReorder();
   const row = (t: Todo, i: number) => {
     const z = t.due && new Date(t.due),
       p = PRIORITIES[t.priority!] || PRIORITIES[0];
@@ -84,7 +88,7 @@ export function drawTaskList() {
     const subs = t.subtasks || [],
       subsDone = subs.filter((a) => a.done).length;
     return (
-      `<div class="row${t.done ? ' done' : ''}${t === newTask ? ' isNew' : ''}" data-r="${i}" draggable="${movable}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="subCount${subsDone === subs.length ? ' whole' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
+      `<div class="row${t.done ? ' done' : ''}${t === newTask ? ' isNew' : ''}" data-r="${i}" draggable="${movable || !t.done}"><button class="dot" style="--c:${p.c}" data-i="${i}" aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span title="${esc(t.text)}">${esc(t.text)}</span>${subs.length ? `<small class="subCount${subsDone === subs.length ? ' whole' : ''}">${subsDone}/${subs.length}</small>` : ''}${dueText}<button class="x" data-x="${i}${L('" aria-label="Delete: ')}${esc(t.text)}${L('" title="Delete">')}${SVG(ICONS.close)}</button></div>` +
       (subs.length
         ? `<div class="subtask${t.done ? ' done' : ''}" data-ar="${i}">${subs.map((a, j) => `<div class="subRow${a.done ? ' finished' : ''}" data-ao="${i}:${j}"><button class="subDot" data-ai="${i}:${j}" role="checkbox" aria-checked="${!!a.done}" aria-label="${esc(a.text)}"></button><span>${esc(a.text)}</span></div>`).join('')}</div>`
         : '')
@@ -277,6 +281,7 @@ export const taskMenu = (x: number, y: number, i: number) => {
     [L('Edit…'), () => editTask(i)],
     [L('Add subtask…'), () => addSubtask(i)],
     null,
+    t.done ? 0 : [L('Plan'), planMenuItems(t)],
     [L('Priority'), PRIORITIES.map((p, k) => [p.name, setPriority(k), (t.priority || 0) === k ? 'sel' : ''])],
     ...menuGroup(
       L('Reminder'),
@@ -402,7 +407,7 @@ export function initTasks() {
     e.dataTransfer!.effectAllowed = 'move';
   };
   $('#todos').ondragover = (e) => {
-    if (draggedTask === null) return;
+    if (draggedTask === null || !canReorder()) return; // filtered: a row can only go to the My day card
     e.preventDefault();
     const r = dropRow(e);
     for (const x of document.querySelectorAll('.rowOver')) if (x !== r) x.classList.remove('rowOver');
@@ -411,7 +416,7 @@ export function initTasks() {
   $('#todos').ondrop = (e) => {
     e.preventDefault();
     const r = dropRow(e);
-    if (r && draggedTask !== null) {
+    if (r && draggedTask !== null && canReorder()) {
       const a = draggedTask;
       draggedTask = null;
       moveTask(a, +r.dataset.r!);

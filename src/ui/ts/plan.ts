@@ -1,13 +1,16 @@
-import { $, ICONS, PRIORITIES, SVG, dayStr, esc, formatTime, is12h } from './core';
+import { $, ICONS, PRIORITIES, SVG, dayStr, esc, formatTime, is12h, localIso, shortDate, time24, toast } from './core';
 import { eventName, eventOnDay, eventStart, openEvent } from './calendar';
 import { cardOpen } from './cards';
+import { cardSubmenu } from './clock';
+import { askForm } from './dialog';
 import { eventColor } from './eventstyles';
 import { durationText, setHtml } from './extras';
+import { showMenu } from './menu';
 import { upcomingVisible } from './reminders';
-import { setting, S } from './state';
-import { toggleTask } from './tasks';
+import { save, setting, S } from './state';
+import { draggedTask, drawTasks, editTask, endTaskDrag, toggleTask } from './tasks';
 import { setters } from './test';
-import type { CalEvent, Todo } from './types';
+import type { CalEvent, MenuItem, Todo } from './types';
 import { isHidden } from './visibility';
 // My day: today's (or tomorrow's) events with planned tasks between them. A plan is Todo.plan; the reminder (Todo.due) is never touched.
 
@@ -68,26 +71,27 @@ export const firstFit = (day: string, minutes: number, skip?: Todo[]): number | 
 export const leftOver = () => S.todos.filter((t) => t.plan && !t.done && !t.plan.done && planSlot(t).to <= +planNow());
 // ===== The card
 export let planTab: 'today' | 'tomorrow' = 'today';
-export const planDay = () => {
+export const planDay = (tab: string = planTab) => {
   const d = planNow();
-  if (planTab === 'tomorrow') d.setDate(d.getDate() + 1);
+  if (tab === 'tomorrow') d.setDate(d.getDate() + 1);
   return dayStr(d);
 };
 const isDone = (t: Todo) => t.done || !!t.plan!.done,
   range = (s: Slot) => formatTime(new Date(s.from)) + '–' + formatTime(new Date(s.to)),
   timeCell = (ms: number) => `<span class="planTime">${formatTime(new Date(ms))}</span> `;
-let shownEvents: CalEvent[] = [];
-function taskRow(t: Todo, overlaps: boolean) {
+let shownEvents: CalEvent[] = [],
+  dragged: Todo | null = null; // a planned row on its way to another free time
+function taskRow(t: Todo, overlaps: boolean, late = false) {
   const i = S.todos.indexOf(t),
     s = planSlot(t),
     p = PRIORITIES[t.priority!] || PRIORITIES[0],
     done = isDone(t),
     // a finished repeating task has moved on to its next time: only the message's Undo brings it back
     fixed = !t.done && done;
-  return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}">${timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[range(s), overlaps && L('overlaps')].filter(Boolean).join(' · ')}</small></span></div>`;
+  return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}" draggable="${!done}">${late ? '' : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : range(s), overlaps && L('overlaps')].filter(Boolean).join(' · ')}</small></span></div>`;
 }
 export function drawPlan() {
-  if (!S || !cardOpen('plan') || isHidden()) return;
+  if (!S || !cardOpen('plan') || isHidden() || dragged || draggedTask !== null) return; // a drag must keep its row; its end draws
   for (const b of $('#planDay').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', b.dataset.v === planTab);
   const day = planDay(),
@@ -98,6 +102,7 @@ export function drawPlan() {
     slotOf = (e: CalEvent) => ({ from: +eventStart(e), to: +new Date(e.end?.dateTime || e.start.dateTime!) }),
     planned = S.todos.filter((t) => t.plan?.start.slice(0, 10) === day),
     crosses = (a: Slot, b: Slot) => a.from < b.to && b.from < a.to;
+  const late = planTab === 'today' ? leftOver() : [];
   shownEvents = onDay;
   const items: [number, string][] = [
     ...timed.map((e): [number, string] => {
@@ -108,13 +113,18 @@ export function drawPlan() {
         `<button class="planRow planEvent" data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${timeCell(from)}<span class="planWhat"><b title="${esc(eventName(e))}">${esc(eventName(e))}</b><small>${range(s)}</small></span></button>`,
       ];
     }),
-    ...planned.map((t): [number, string] => {
-      const s = planSlot(t);
-      return [
-        s.from,
-        taskRow(t, timed.some((e) => crosses(slotOf(e), s)) || planned.some((x) => x !== t && crosses(planSlot(x), s))),
-      ];
-    }),
+    ...planned
+      .filter((t) => !late.includes(t))
+      .map((t): [number, string] => {
+        const s = planSlot(t);
+        return [
+          s.from,
+          taskRow(
+            t,
+            timed.some((e) => crosses(slotOf(e), s)) || planned.some((x) => x !== t && crosses(planSlot(x), s)),
+          ),
+        ];
+      }),
     ...freeSlots(day).map((s): [number, string] => [
       s.from,
       `<button class="planRow planGap" data-gap="${s.from}">${timeCell(s.from)}<span class="planWhat">${SVG(ICONS.plus)}${L('Free')} · ${durationText(s.to - s.from)}</span></button>`,
@@ -137,10 +147,157 @@ export function drawPlan() {
         ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join('')}</div>`
         : '') +
       items.map((x) => x[1]).join('') +
-      (planned.length || onDay.length ? '' : ` <p class="m">${L('Drag a task here, or click a free time.')}</p>`),
+      (late.length
+        ? `<div class="planLeft"><h3>${L('Left over')} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join('')}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? '' : ' disabled'}>${L('Later today')}</button><button class="btn k" data-left="tomorrow">${L('Tomorrow')}</button></div></div>`
+        : '') +
+      (planned.length || onDay.length || late.length
+        ? ''
+        : ` <p class="m">${L('Drag a task here, or click a free time.')}</p>`),
   );
   if (focused >= 0 && !$('#plan').contains(document.activeElement)) buttons()[focused]?.focus(); // redrawn under the keyboard
 }
+// ===== Planning a task
+const LENGTH = 30; // minutes, for a task that had no plan before
+export function planAt(t: Todo, start: number, minutes = t.plan?.minutes ?? LENGTH) {
+  t.plan = { start: localIso(new Date(start)), minutes };
+  drawPlan();
+  save();
+}
+const noRoom = () => {
+  toast(L('No free time left'));
+  return false;
+};
+// in the gap at that time: as long as last time, but never longer than the gap (the gap may have begun since it was drawn)
+export function planInGap(t: Todo, start: number) {
+  const gap = freeSlots(dayStr(new Date(start)), [t]).find((s) => s.to > start);
+  if (!gap) return noRoom();
+  const from = Math.max(start, gap.from);
+  planAt(t, from, Math.min(t.plan?.minutes ?? LENGTH, Math.max(5, Math.floor((gap.to - from) / MIN))));
+  return true;
+}
+export function planFirst(t: Todo, day: string) {
+  const start = firstFit(day, t.plan?.minutes ?? LENGTH, [t]) ?? freeSlots(day, [t])[0]?.from;
+  if (start === undefined) return noRoom();
+  planInGap(t, start);
+  const s = planSlot(t);
+  toast(`${L('Planned: ')}${day === planDay('tomorrow') ? L('tomorrow ') : ''}${range(s)}`);
+  return true;
+}
+export function unplan(t: Todo) {
+  const old = t.plan;
+  delete t.plan;
+  drawPlan();
+  save();
+  toast(L('Taken off the plan'), L('Undo'), () => {
+    t.plan = old;
+    drawPlan();
+    save();
+  });
+}
+// all left over tasks, in order, into the first gaps that hold them; what does not fit stays
+export function moveLeftOver(day: string) {
+  const l = leftOver(),
+    old = l.map((t) => t.plan);
+  l.forEach((t, k) => {
+    const start = firstFit(day, t.plan!.minutes, l.slice(k));
+    if (start !== null) t.plan = { ...t.plan!, start: localIso(new Date(start)) };
+  });
+  const stay = l.filter((t, k) => t.plan === old[k]).length,
+    n = l.length - stay;
+  drawPlan();
+  save();
+  toast(
+    `${n}${Ln(' tasks moved', n, ' task moved')}${stay ? `, ${stay}${Ln(' did not fit', stay)}` : ''}`,
+    L('Undo'),
+    () => {
+      l.forEach((t, k) => (t.plan = old[k]));
+      drawPlan();
+      save();
+    },
+  );
+}
+export async function askPlan(t: Todo) {
+  const tomorrow = planDay('tomorrow'),
+    first = firstFit(planDay('today'), LENGTH, [t]),
+    v = await askForm(L('Plan'), [
+      {
+        label: L('Day'),
+        options: { today: L('Today'), tomorrow: L('Tomorrow') },
+        v: t.plan?.start.startsWith(tomorrow) ? 'tomorrow' : 'today',
+      },
+      {
+        label: L('Start time'),
+        type: 'time',
+        v: t.plan ? t.plan.start.slice(11) : first ? time24(new Date(first)) : '',
+        required: 1,
+      },
+      { label: L('Duration (minutes)'), type: 'number', v: t.plan?.minutes ?? LENGTH, required: 1 },
+    ]);
+  if (!v || !/^\d\d:\d\d$/.test(v[1])) return;
+  planAt(t, +new Date(planDay(v[0]) + 'T' + v[1]), Math.min(720, Math.max(5, Math.round(+v[2]) || LENGTH)));
+}
+export const planMenuItems = (t: Todo): MenuItem[] => [
+  [L('Today'), () => planFirst(t, planDay('today'))],
+  [L('Tomorrow'), () => planFirst(t, planDay('tomorrow'))],
+  [L('Choose a time…'), () => askPlan(t)],
+  ...(t.plan ? [[L('Take off the plan'), () => unplan(t)] as MenuItem] : []),
+];
+export function planMenu(x: number, y: number, i: number) {
+  const t = S.todos[i];
+  showMenu(x, y, [
+    ...(isDone(t)
+      ? []
+      : ([
+          [L('Choose a time…'), () => askPlan(t)],
+          [
+            L('Length'),
+            [15, 30, 45, 60, 90, 120].map((m): MenuItem => [
+              durationText(m * MIN),
+              () => planAt(t, planSlot(t).from, m),
+              t.plan!.minutes === m ? 'sel' : '',
+            ]),
+          ],
+        ] as MenuItem[])),
+    [L('Take off the plan'), () => unplan(t)],
+    [L('Edit task…'), () => editTask(i)],
+    null,
+    cardSubmenu('plan'),
+  ]);
+}
+// tasks for a free time: overdue and due that day first, then by priority
+export function gapMenu(x: number, y: number, start: number) {
+  const day = dayStr(new Date(start)),
+    due = (t: Todo) => (t.due && t.due.slice(0, 10) <= day ? t.due : '~'),
+    l = S.todos
+      .filter((t) => !t.done && t.plan?.start.slice(0, 10) !== day)
+      .sort((a, b) => (due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : (b.priority || 0) - (a.priority || 0)))
+      .slice(0, 12);
+  showMenu(x, y, [
+    ...l.map((t): MenuItem => [
+      t.text.length > 50 ? [...t.text].slice(0, 49).join('') + '…' : t.text,
+      () => planInGap(t, start),
+    ]),
+    null,
+    [
+      L('New task…'),
+      async () => {
+        const v = await askForm(L('New task'), [{ label: L('Task'), required: 1 }]);
+        if (!v?.[0]) return;
+        const t: Todo = { text: v[0].slice(0, 200), done: false };
+        S.todos.push(t);
+        planInGap(t, start);
+        drawTasks();
+        save();
+      },
+    ],
+  ]);
+}
+const endDrag = () => {
+  for (const x of document.querySelectorAll('#plan .rowOver')) x.classList.remove('rowOver');
+  dragged = null;
+  endTaskDrag();
+  drawPlan();
+};
 // wiring, run once by main.ts at startup
 export function initPlan() {
   $('#planDay').onclick = (e) => {
@@ -152,10 +309,38 @@ export function initPlan() {
   $('#plan').onclick = (e) => {
     const b = (e.target as Element).closest('button');
     if (!b) return;
+    if (b.dataset.left) return moveLeftOver(planDay(b.dataset.left));
+    if (b.dataset.gap) {
+      const r = b.getBoundingClientRect();
+      return gapMenu(e.clientX || r.left + 12, e.clientY || r.bottom, +b.dataset.gap);
+    }
     if (b.dataset.planev) return openEvent(shownEvents[+b.dataset.planev]);
     const i = b.closest<HTMLElement>('[data-plan]')?.dataset.plan;
     if (i && b.classList.contains('dot')) toggleTask(+i);
   };
+  $('#plan').ondragstart = (e) => {
+    const r = (e.target as Element).closest<HTMLElement>('[data-plan]');
+    if (!r) return;
+    dragged = S.todos[+r.dataset.plan!];
+    e.dataTransfer!.effectAllowed = 'move';
+  };
+  $('#plan').ondragover = (e) => {
+    const gap = (e.target as Element).closest('[data-gap]');
+    for (const x of document.querySelectorAll('#plan .rowOver')) if (x !== gap) x.classList.remove('rowOver');
+    if (!gap || (!dragged && draggedTask === null)) return;
+    e.preventDefault();
+    gap.classList.add('rowOver');
+  };
+  $('#plan').ondrop = (e) => {
+    const gap = (e.target as Element).closest<HTMLElement>('[data-gap]'),
+      t = dragged ?? (draggedTask === null ? null : S.todos[draggedTask]);
+    if (!gap || !t || t.done) return;
+    e.preventDefault();
+    planInGap(t, +gap.dataset.gap!); // drawn by the end of the drag
+  };
+  $('#plan').ondragend = endDrag;
+  // the list was redrawn under a drag, so its end never came: no pointer moves while something is dragged
+  addEventListener('pointermove', () => (dragged || draggedTask !== null) && endDrag());
 }
 // Test build only (the shipped build drops this label): R.set rebinds the state tests replace
 TEST: Object.assign(setters, {

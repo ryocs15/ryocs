@@ -1297,5 +1297,19 @@
 "Drag a task here, or click a free time.": "Buraya bir görev sürükle ya da boş bir saate tıkla.",
 "Free": "Boş",
 "My day": "Günüm",
-"overlaps": "çakışıyor"
+"overlaps": "çakışıyor",
+"Choose a time…": "Saat seç…",
+"Edit task…": "Görevi düzenle…",
+"Length": "Süre",
+"New task…": "Yeni görev…",
+"No free time left": "Boş zaman kalmadı",
+"Plan": "Planla",
+"Planned: ": "Planlandı: ",
+"Start time": "Başlangıç saati",
+"Take off the plan": "Plandan çıkar",
+"Taken off the plan": "Plandan çıkarıldı",
+" did not fit": " sığmadı",
+" tasks moved": " görev taşındı",
+"Later today": "Bugün sonra",
+"Left over": "Kalanlar"
 }

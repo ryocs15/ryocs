@@ -1325,5 +1325,21 @@
 "Drag a task here, or click a free time.": "Arrastra aquí una tarea o haz clic en un hueco libre.",
 "Free": "Libre",
 "My day": "Mi día",
-"overlaps": "se solapa"
+"overlaps": "se solapa",
+"Choose a time…": "Elegir hora…",
+"Edit task…": "Editar tarea…",
+"Length": "Duración",
+"New task…": "Nueva tarea…",
+"No free time left": "No queda tiempo libre",
+"Plan": "Planificar",
+"Planned: ": "Planificado: ",
+"Start time": "Hora de inicio",
+"Take off the plan": "Quitar del plan",
+"Taken off the plan": "Quitada del plan",
+" did not fit": " no cupieron",
+" did not fit#one": " no cupo",
+" tasks moved": " tareas movidas",
+" tasks moved#one": " tarea movida",
+"Later today": "Más tarde hoy",
+"Left over": "Pendientes"
 }
