@@ -31,6 +31,7 @@ import { initFocus } from './focus';
 import { initEventstyles } from './eventstyles';
 import { initEventdialog } from './eventdialog';
 import { initSpotify, spAskedAt, spPos, spotify } from './spotify';
+import { musicSource } from './music';
 import { loadNews, initNews } from './news';
 import { initCurrency, loadRates } from './currency';
 import { drawSystem } from './system';
@@ -136,7 +137,11 @@ setInterval(pollScreenTime, 6e4);
 setInterval(() => (!isHidden() || setting('mailNotices') !== false) && loadMail(), 6e4); // in the tray too while new-mail notifications are on (every 5 min)
 setInterval(pollClipboard, 2000);
 setInterval(loadRates, 18e5);
-setInterval(() => isHidden() || (!spPos?.on && Date.now() - spAskedAt < 14e3) || spotify(), 5000); // paused or nothing playing: every 15 s
+setInterval(
+  () => isHidden() || musicSource === 'windows' || (!spPos?.on && Date.now() - spAskedAt < 14e3) || spotify(),
+  5000,
+); // paused or nothing playing: every 15 s
+setInterval(() => isHidden() || musicSource !== 'windows' || spotify(), 3000); // asked on this PC only
 setInterval(loadWeather, 9e5);
 setInterval(() => isHidden() || loadNews(), 18e4);
 setInterval(() => {

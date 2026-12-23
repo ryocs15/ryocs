@@ -162,6 +162,7 @@
     "planTip": true,
     "planStart": 7,
     "planEnd": 20,
+    "otherPlayers": true,
     "saatBicim": "h24",
     "saat2": "Asia/Tokyo",
     "saatModel": "romen",

@@ -326,16 +326,16 @@ dialog.closing::backdrop {
   accent-color: var(--accent);
   margin: 0;
 }
-#ownColor {
+input.swatch {
   border: 0;
   padding: 0;
   overflow: hidden;
   cursor: pointer;
 }
-#ownColor::-webkit-color-swatch-wrapper {
+input.swatch::-webkit-color-swatch-wrapper {
   padding: 0;
 }
-#ownColor::-webkit-color-swatch {
+input.swatch::-webkit-color-swatch {
   border: 0;
 }
 dialog h1 {

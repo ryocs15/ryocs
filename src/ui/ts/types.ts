@@ -112,6 +112,7 @@ export interface Settings {
   language?: string;
   tipsShown?: number;
   planTip?: boolean;
+  otherPlayers?: boolean;
   planStart?: number;
   planEnd?: number;
   timeFormat?: 'h24' | 'h12';

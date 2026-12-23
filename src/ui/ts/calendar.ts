@@ -355,8 +355,8 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
         '</p>');
   // nothing of the user's own yet: the quick way and the full one
   if (r.data.google_status === 'no_credentials' && !calendars.some((c) => c.link))
-    $('#events')!.insertAdjacentHTML(
-      'afterend',
+    el.insertAdjacentHTML(
+      'beforeend',
       `<div class="calConnect"><p class="m">${L('Your own calendar: view only in about a minute, or everything in about 10.')}</p><button class="btn primary" data-addlink>${L('Show my calendar')}</button><button class="btn" data-setup="google">${L('Connect fully')}</button></div>`,
     );
   drawEventForm();

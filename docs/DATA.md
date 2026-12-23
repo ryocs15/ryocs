@@ -5,7 +5,7 @@ Everything RYOCS stores lives in `%APPDATA%\RYOCS`. Nothing is sent anywhere exc
 | File | What it holds |
 |---|---|
 | `data.json` | Your tasks, notes, settings and layout (below). Written by the app on every change. Encrypted (see below). |
-| `config.json` | Weather city and the Google / Spotify / Microsoft (Outlook) keys you created. Plain JSON you can edit; only `client_secret` is stored encrypted. |
+| `config.json` | Weather city and the Google / Spotify / Microsoft (Outlook) keys you created. Plain JSON you can edit; only `client_secret` and the addresses of calendar links are stored encrypted. |
 | `onbellek.json` | Cached for a fast start: calendar events, held notifications, the last weather (with the place), the last Spotify track, your name for the start screen. Encrypted. |
 | `tokens.json` | Sign-in tokens for Google and Spotify, and under `posta` those of extra mail accounts by address (mail only; `tur`: `gmail` or `microsoft`), encrypted with Windows DPAPI (only your Windows account on this PC can read them; deleted by *Disconnect*). |
 | `esitle.json` | OneDrive sync: on/off, folder, last synced fingerprint, the OneDrive password (`parola`, encrypted). |
@@ -72,6 +72,7 @@ Missing keys mean the default.
 | `mailHesap`, `mailRenk`, `mailBildir`, `mailSayi` | Mail: the address shown (missing = all), colour per address, notification for new mail (missing = on), emails per account (5 to 50, missing = 15). |
 | `ekranGizli`, `ekranSinir`, `ekranToplam`, `ekranAd` | Screen time: hidden programs, daily limit per program (minutes), total daily limit (minutes), your own names for programs. |
 | `kurTaban`, `kurListe`, `kurTur`, `altinBirim`, `gumus`, `kurDegisim` | Currency card: home currency (ISO code; missing = from the Windows country, e.g. TRY in Turkey, EUR in Germany, else USD; TRY uses TCMB, any other ECB), codes to show (comma separated; missing = USD, EUR or the two of USD/EUR/GBP that are not home), rate type `''` selling / `al` buying / `ef` banknote (TRY only), gold unit `gram` / `ons` (missing = ounce in US, GB, CA, AU, else gram), silver row, change since the previous day (missing = on). Codes the central bank feed lacks (e.g. PLN) are cross rates from open.er-api.com. |
+| `otherPlayers` | Music card: show other players than Spotify (missing = yes without a Spotify connection, no with one). |
 | `planStart`, `planEnd`, `planTip` | My day: the hours between which free time is counted (missing = 8 and 22), the one-time message about the card was shown. |
 | `calisma`, `mola`, `uzunMola`, `uzunAralik`, `hedef`, `odakOto`, `rahatsiz`, `calismaAd`, `molaAd`, `odakNe` | Focus: work and break minutes, long break minutes (missing = 15, 0 = off), a long break after this many rounds (missing = 4), daily goal, auto start, do not disturb, own labels, "working on" note. |
 | `ozet`, `haftaOzet`, `gelistirici`, `tepsiBilgi`, `tur` | Morning summary on/off, weekly summary (missing = on), developer tools shown, "running in the tray" notice already shown, first-run tips already shown. |
@@ -139,6 +140,8 @@ The background picture is not in `data.json`, its backups or the OneDrive copy; 
 `konum` is the place chosen in the city picker (several towns can share a name). Older configs have only `sehir`; the first match for that name is used.
 
 Forgot the PIN: exit RYOCS, add `"pinReset": true,` after the first `{` and start RYOCS again. The PIN is removed from `data.json` and the line goes away.
+
+`calendar_links`: calendars shown from a link, `[{id, name, color, url}]`, at most 5; `url` is encrypted (`RYOCS-DPAPI1:`). A missing list means none.
 
 ## Per-computer settings (browser storage, not in data.json)
 

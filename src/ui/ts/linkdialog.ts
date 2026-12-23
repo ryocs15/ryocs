@@ -18,7 +18,7 @@ export function addLinkWindow() {
         `<ol class="steps">${step(L('Open the settings of Google Calendar.'), `<button type="button" class="btn k" data-ac title="${L('Open in browser')}">${L('Open ↗')}</button>`)}${step(L('On the left, choose your calendar.'))}${step(L('Under “Integrate calendar”, copy the “Secret address in iCal format”. If it is not there, your work or school may have turned it off.'))}</ol>` +
         `<label>${L('Link')}<input class="in" name="url" required maxlength="2000" autocomplete="off" spellcheck="false" placeholder="https://…/basic.ics"></label>` +
         `<label>${L('Name')}<input class="in" name="name" maxlength="60" autocomplete="off" placeholder="${L('empty: the calendar’s own name')}"></label>` +
-        `<label>${L('Color')}<input class="in" name="color" type="color" value="${FIRST_COLOR}"></label>` +
+        `<label>${L('Color')}<input class="swatch" name="color" type="color" value="${FIRST_COLOR}"></label>` +
         `<p class="m small">${L('View only. Links from Outlook, Apple and others work too. Anyone who has this link can read the calendar; RYOCS keeps it encrypted on this PC.')}</p>` +
         `<p class="errorText" role="alert"></p><div class="db"><button class="btn" type="button" data-close>${L('Cancel')}</button><button class="btn primary">${L('Add')}</button></div></form>`,
       true,

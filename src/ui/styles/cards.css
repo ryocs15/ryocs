@@ -887,3 +887,15 @@ main [data-card][hidden] {
   width: 11px;
   height: 11px;
 }
+
+/* Calendar without an account: the quick way and the full one */
+.calConnect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px;
+}
+.calConnect p {
+  flex: 1 1 100%;
+  margin: 0;
+}

@@ -60,7 +60,7 @@ export const SERVICES: Record<
       ],
       [L('Paste the Client ID from the app’s Settings page below. No secret is needed.')],
     ],
-    note: L('Play/pause and volume control require Spotify Premium.'),
+    note: L('Spotify asks for Premium: for a new key since 2026, and for play, pause and volume.'),
   },
   // Outlook / Hotmail: a free app registration in Azure (Microsoft Entra); a public client, so no secret
   microsoft: {

@@ -124,7 +124,7 @@ equal('right-click on the player: player menu', items()[0], 'Karışık çalmay�
 q('#menu').hidePopover();
 q('[data-card=spotify] h2').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 20, clientY: 20 }));
 await wait(80);
-equal('right-click on the title: card menu', items()[0], 'Spotify ayarları…');
+equal('right-click on the title: card menu', items()[0], 'Müzik ayarları…');
 q('#menu').hidePopover();
 // a refused seek: the real position comes back
 {

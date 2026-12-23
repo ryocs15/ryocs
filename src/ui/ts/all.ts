@@ -40,6 +40,7 @@ export * from './setup';
 export * from './focus';
 export * from './eventstyles';
 export * from './eventdialog';
+export * from './music';
 export * from './spotify';
 export * from './news';
 export * from './currency';

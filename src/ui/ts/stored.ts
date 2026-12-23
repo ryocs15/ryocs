@@ -158,6 +158,7 @@ const SETTINGS: Shape = objectOf({
   dil: ['language'],
   tur: ['tipsShown'],
   planTip: ['planTip'],
+  otherPlayers: ['otherPlayers'],
   planStart: ['planStart'],
   planEnd: ['planEnd'],
   saatBicim: ['timeFormat'],

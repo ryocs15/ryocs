@@ -1915,6 +1915,18 @@ main [data-card][hidden] {
   width: 11px;
   height: 11px;
 }
+
+/* Calendar without an account: the quick way and the full one */
+.calConnect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px;
+}
+.calConnect p {
+  flex: 1 1 100%;
+  margin: 0;
+}
 /* dragging */
 main [data-card] > h2,
 main .head h1,
@@ -3943,16 +3955,16 @@ dialog.closing::backdrop {
   accent-color: var(--accent);
   margin: 0;
 }
-#ownColor {
+input.swatch {
   border: 0;
   padding: 0;
   overflow: hidden;
   cursor: pointer;
 }
-#ownColor::-webkit-color-swatch-wrapper {
+input.swatch::-webkit-color-swatch-wrapper {
   padding: 0;
 }
-#ownColor::-webkit-color-swatch {
+input.swatch::-webkit-color-swatch {
   border: 0;
 }
 dialog h1 {
@@ -5634,7 +5646,7 @@ const savedSun = () => {
     <div class="rightCol">
       <section class="card" data-card="hava" aria-label="Weather" id="weather"><p class="m loading">Loading weather…</p></section>
       <section class="card planCard" data-card="plan" aria-label="My day"><h2>My day<div class="seg k" id="planDay" role="group" aria-label="Day"><button data-v="today">Today</button><button data-v="tomorrow">Tomorrow</button></div></h2><small id="planSum"></small><div id="plan"></div></section>
-      <section class="card" data-card="spotify" aria-label="Spotify"><h2>Spotify<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input type="range" id="volume" min="0" max="100" hidden aria-label="Volume" title="Volume"></h2><div id="sp"></div><div class="extra" id="spExtra"></div></section>
+      <section class="card" data-card="spotify" aria-label="Music"><h2>Music<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input type="range" id="volume" min="0" max="100" hidden aria-label="Volume" title="Volume"></h2><div id="sp"></div><div class="extra" id="spExtra"></div></section>
       <section class="card" data-card="odak" aria-label="Focus"><h2>Focus <span id="focusStats"></span></h2>
           <div class="focusBody">
             <div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--ln)" stroke-width="6"/><circle id="ringProgress" cx="55" cy="55" r="46" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><b id="focusTime">25:00</b><small id="focusMode"></small></div>
@@ -7143,6 +7155,7 @@ const savedSun = () => {
     dil: ["language"],
     tur: ["tipsShown"],
     planTip: ["planTip"],
+    otherPlayers: ["otherPlayers"],
     planStart: ["planStart"],
     planEnd: ["planEnd"],
     saatBicim: ["timeFormat"],
@@ -7747,380 +7760,207 @@ const savedSun = () => {
     };
   }
 
-  // src/ui/ts/spotify.ts
-  var PLAYER_ICONS = {
-    previous: "M6 5h2v14H6zM20 5v14L9 12z",
-    next: "M16 5h2v14h-2zM4 5v14l11-7z",
-    play: "M7 4v16l13-8z",
-    pause: "M6 5h4v14H6zM14 5h4v14h-4z"
+  // src/ui/ts/mail.ts
+  var mailData = null;
+  var mailError = "";
+  var mailTime = 0;
+  var readMails = /* @__PURE__ */ new Set();
+  var archivedMails = /* @__PURE__ */ new Set();
+  async function loadMail(force) {
+    if (!S || !cardOpen("mail")) return;
+    if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
+    const r = await api("/api/mail?n=" + (setting("mailCount") || 15));
+    mailTime = Date.now();
+    if (r.status === "ok" && Array.isArray(r.data?.list)) {
+      mailData = r.data;
+      mailError = "";
+      for (const id of archivedMails) if (!mailData.list.some((m) => m.id === id)) archivedMails.delete(id);
+      mailData.list = mailData.list.filter(
+        (m) => !archivedMails.has(m.id) || (m.unread && changeUnread(-1, m.account), false)
+      );
+      notifyNewMail(mailData.list);
+      for (const m of mailData.list) if (readMails.has(m.id) && !m.unread) readMails.delete(m.id);
+      for (const m of mailData.list)
+        if (readMails.has(m.id) && m.unread) {
+          m.unread = false;
+          changeUnread(-1, m.account);
+        }
+    } else mailError = String(r.status);
+    drawMail();
+  }
+  var seenMails = null;
+  var seenAccounts = /* @__PURE__ */ new Set();
+  function notifyNewMail(l) {
+    const y = seenMails ? l.filter((m) => m.unread && !seenMails.has(m.id) && seenAccounts.has(m.account || "")) : [];
+    for (const m of l) seenAccounts.add(m.account || "");
+    seenMails = new Set([...l.map((m) => m.id), ...seenMails || []].slice(0, 300));
+    if (!y.length || setting("mailNotices") === false) return;
+    const many = (mailData?.accounts?.length || 0) > 1, accounts = [...new Set(y.map((m) => m.account))], oneAccount = many && accounts.length === 1 ? " · " + accounts[0] : "";
+    notify(
+      (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + oneAccount,
+      y.slice(0, 3).map(
+        (m) => (many && !oneAccount && m.account ? m.account.split("@")[0] + " · " : "") + senderName(m.from) + ": " + (m.subject || L("(no subject)"))
+      ).join("\n")
+    );
+  }
+  var mailAccounts = () => mailData?.accounts || [];
+  var selectedAccount = () => {
+    const h = setting("mailAccount") || "";
+    return mailAccounts().some((x) => x.email === h) ? h : "";
   };
-  var PLAYER_NAMES = {
-    previous: L("Previous track"),
-    next: L("Next track"),
-    play: L("Play"),
-    pause: L("Pause")
+  var mailColor = (e) => {
+    const r = setting("mailColors")?.[e];
+    return /^#[0-9a-f]{6}$/i.test(r || "") ? r : COLORS[Math.max(
+      0,
+      mailAccounts().findIndex((x) => x.email === e)
+    ) % 4];
   };
-  var playerButton = (c) => `<button class="rb" data-c="${c}" aria-label="${PLAYER_NAMES[c]}" title="${PLAYER_NAMES[c]}"><svg viewBox="0 0 24 24"><path d="${PLAYER_ICONS[c]}"/></svg></button>`;
-  var minSec = (ms) => (ms / 6e4 | 0) + ":" + pad2((ms / 1e3 | 0) % 60);
-  var spLastHtml = "";
-  var spPos = null;
-  var volumeHold = 0;
-  var spAskedAt = 0;
-  async function spotify(error) {
-    if (spBusy && error === void 0) return;
-    if (S && !cardOpen("spotify")) return;
-    spAskedAt = Date.now();
-    const r = await api("/api/spotify");
-    if (spBusy && error === void 0) return;
-    if (r.status === OFFLINE && spPos && error === void 0) {
-      spPos.on = false;
-      return;
-    }
-    drawSpotify(r, error);
-    if (r.status === "ok" && r.data?.item?.id !== cachedTrack?.data?.item?.id) {
-      setCachedTrack(r);
-      saveCache();
-    }
+  async function pickMailColor(e) {
+    const v = await askForm(L("Account colour"), [{ label: e, type: "color", v: mailColor(e) }], L("Save"));
+    if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
+    S.settings.mailColors = { ...setting("mailColors"), [e]: v[0].toLowerCase() };
+    save();
+    drawMail();
+    if ($("#settings").open) drawSettings();
   }
-  function drawSpotify(r, error) {
-    const el = $("#sp");
-    if (connectPrompt(el, r, "Spotify", "spotify")) {
-      spLastHtml = "";
-      spPos = null;
-      $("#volume").hidden = true;
-      queueTrackId = null;
-      setHtml("#spExtra", "");
-      return;
-    }
-    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), subText = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
-    const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
-    spState = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", device: v.device?.name || "", url } : null;
-    spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
-    $("[data-card=spotify]").classList.toggle("playing", !!spPos?.on);
-    const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(error || (it ? subText : L("Open Spotify on a device")))}</span>` + (it ? `<div class="seek" id="spSeek" role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"><span><i id="spBar"></i></span></div><div class="spFoot"><small id="spTime"></small><button class="spDevice" title="${L("Device, shuffle and repeat")}">${esc(spDeviceText())}</button></div>` : "") + `<div class="ctl">${playerButton("previous")}${playerButton(v && v.is_playing ? "pause" : "play")}${playerButton("next")}${it?.uri ? `<button class="rb spLike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
-    if (h !== spLastHtml) el.innerHTML = spLastHtml = h;
-    if ((it?.id ?? null) !== queueTrackId) {
-      queueTrackId = it?.id ?? null;
-      drawQueue();
-    }
-    if ((it?.uri ?? null) !== spLiked.uri) readLiked(it?.uri ?? null);
-    else drawLiked();
-    const volume = v?.device?.volume_percent, s = $("#volume");
-    s.hidden = volume == null;
-    if (volume != null && document.activeElement !== s && Date.now() > volumeHold) {
-      s.value = volume;
-      s.title = L("Volume: ") + pct(volume);
-    }
-    drawProgress();
+  function resetMailColor(e) {
+    const o = { ...setting("mailColors") };
+    delete o[e];
+    if (Object.keys(o).length) S.settings.mailColors = o;
+    else delete S.settings.mailColors;
+    save();
+    drawMail();
+    if ($("#settings").open) drawSettings();
   }
-  var queueTrackId = null;
-  async function drawQueue() {
-    let h = "";
-    if (queueTrackId) {
-      const r = await api("/api/spotify/queue", {});
-      if (r.status === "ok") {
-        const l = (r.data?.queue || []).slice(0, 5);
-        if (l.length)
-          h = L('<div class="spQueue"><h3>Up next</h3>') + l.map((t) => {
-            const im = (t.album || t.show)?.images?.at(-1);
-            return `<div class="row">${im ? `<img src="${esc(im.url)}" alt="">` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span><small>${esc((t.artists || []).map((a) => a.name).join(", "))}</small></div>`;
-          }).join("") + "</div>";
-      } else if (/^40[13]/.test(r.status))
-        h = L(
-          '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" data-connect="spotify">Reconnect</button></p>'
-        );
-    }
-    setHtml("#spExtra", h);
-  }
-  var progressNow = () => ({
-    ...spPos,
-    p: Math.min(spPos.d, spPos.p + (spPos.on ? Date.now() - spPos.t : 0)),
-    t: Date.now()
-  });
-  function drawProgress() {
-    const b = $("#spBar");
-    if (!spPos || !b) return;
-    const p = progressNow().p;
-    b.style.width = (spPos.d ? p / spPos.d * 100 : 0) + "%";
-    $("#spTime").textContent = minSec(p) + " / " + minSec(spPos.d);
-    const s = $("#spSeek");
-    s.ariaValueNow = Math.round(p / 1e3);
-    s.ariaValueText = minSec(p);
-    if (spPos.on && spPos.d && p >= spPos.d && !spPos.ended) {
-      spPos.ended = 1;
-      setTimeout(() => isHidden() || spotify(), 900);
-    }
-  }
-  var spState = null;
-  var spDeviceText = () => spState ? [
-    spState.device,
-    spState.shuffle && L("shuffle"),
-    spState.repeat === "track" ? L("repeat: track") : spState.repeat === "context" && L("repeat")
-  ].filter(Boolean).join(" · ") : "";
-  async function spCommand(c, b, doneText) {
-    const r = await api("/api/spotify/" + c, b || {});
-    if (r.status !== "ok") toast(L("Command refused (needs Premium and an active device)"));
-    else if (doneText) toast(doneText);
-    if (r.status === "ok") await new Promise((t) => setTimeout(t, 500));
-    spLastHtml = "";
-    spotify("");
-  }
-  async function spMenu(x, y) {
-    if (!spState) return;
-    const r = await Promise.race([
-      api("/api/spotify/devices"),
-      new Promise((t) => setTimeout(() => t({}), 1500))
-    ]), devices = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
-    const nextRepeat = {
-      off: ["context", L("Repeat the list")],
-      context: ["track", L("Repeat this track")],
-      track: ["off", L("Turn repeat off")]
-    }[spState.repeat] || ["off", L("Turn repeat off")];
+  function mailAccountMenu(x, y, e) {
     showMenu(x, y, [
-      L("Playback"),
-      [spState.shuffle ? L("Turn shuffle off") : L("Shuffle"), () => spCommand("shuffle", { on: !spState.shuffle })],
-      [nextRepeat[1], () => spCommand("repeat", { mode: nextRepeat[0] })],
-      ...menuGroup(
-        L("Device"),
-        ...devices.map((d) => [
-          L("Play on ") + d.name,
-          () => spCommand("transfer", { id: d.id }, L("Playback moved to ") + d.name)
-        ])
-      ),
-      spState.url ? null : 0,
-      spState.url ? [L("Open in Spotify"), () => api("/api/open", { url: spState.url })] : 0,
-      null,
-      cardSubmenu("spotify")
+      [L("Change its colour…"), () => pickMailColor(e)],
+      setting("mailColors")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
     ]);
   }
-  function spSeek(ms) {
-    if (!spPos?.d) return;
-    ms = Math.max(0, Math.min(spPos.d - 1e3, Math.round(ms)));
-    spPos = { ...progressNow(), p: ms, ended: 0 };
-    drawProgress();
-    clearTimeout(spSeek.t);
-    spSeek.t = setTimeout(() => spCommand("seek", { ms }), 400);
-  }
-  var spBusy = false;
-  var spLiked = { uri: null, on: null };
-  function drawLiked() {
-    const b = $("#sp .spLike");
-    if (!b) return;
-    const on = !!spLiked.on;
-    b.setAttribute("aria-pressed", on);
-    b.title = b.ariaLabel = on ? L("Remove from Liked Songs") : L("Add to Liked Songs");
-  }
-  async function readLiked(uri) {
-    spLiked = { uri, on: null };
-    drawLiked();
-    if (!uri) return;
-    const r = await api("/api/spotify/liked", { uri });
-    if (spLiked.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
-      spLiked.on = !!r.data[0];
-      drawLiked();
-    }
-  }
-  async function toggleLiked() {
-    const { uri } = spLiked, on = !spLiked.on;
-    if (!uri) return;
-    spLiked.on = on;
-    drawLiked();
-    const r = await api("/api/spotify/" + (on ? "like" : "unlike"), { uri });
-    if (r.status === "ok") {
-      if (spLiked.uri === uri) toast(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
-      return;
-    }
-    if (spLiked.uri === uri) {
-      spLiked.on = !on;
-      drawLiked();
-    }
-    toast(
-      r.status === "no_permission" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
-    );
-  }
-  function initSpotify() {
-    $("#sp").onclick = async (e) => {
-      if (e.target.closest(".spLike")) return toggleLiked();
-      const progressBar = e.target.closest("#spSeek");
-      if (progressBar && spPos) {
-        const k = progressBar.getBoundingClientRect();
-        return spSeek((e.clientX - k.left) / k.width * spPos.d);
-      }
-      if (e.target.closest(".spDevice")) {
-        const k = e.target.getBoundingClientRect();
-        return spMenu(k.left, k.bottom + 4);
-      }
-      if (e.target.closest(".tr b[data-u]") && spState?.url)
-        return api("/api/open", { url: spState.url });
-      const b = e.target.closest("[data-c]");
-      if (!b || spBusy) return;
-      spBusy = true;
-      const c = b.dataset.c;
-      if (spPos && (c === "play" || c === "pause")) {
-        spPos = { ...progressNow(), on: c === "play" };
-        $("[data-card=spotify]").classList.toggle("playing", c === "play");
-        b.dataset.c = c === "play" ? "pause" : "play";
-        b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
-        b.querySelector("path").setAttribute("d", PLAYER_ICONS[b.dataset.c]);
-        spLastHtml = "";
-      } else if (c === "next" || c === "previous") $("#sp .tr")?.classList.add("waiting");
-      for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = true;
-      try {
-        const r = await api("/api/spotify/" + c, {});
-        await new Promise((t) => setTimeout(t, 500));
-        spLastHtml = "";
-        await spotify(r.status === "ok" ? "" : L("Command refused (needs Premium and an active device)"));
-      } finally {
-        spBusy = false;
-        for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = false;
-      }
-    };
-    $("#sp").addEventListener("keydown", (e) => {
-      if (e.target.id !== "spSeek" || !spPos) return;
-      const a = { ArrowRight: 1e4, ArrowLeft: -1e4, ArrowUp: 1e4, ArrowDown: -1e4 }[e.key];
-      if (a) {
-        e.preventDefault();
-        spSeek(progressNow().p + a);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        spSeek(0);
-      }
-    });
-    $("#volume").oninput = (e) => e.target.title = L("Volume: ") + pct(e.target.value);
-    $("#volume").onchange = async (e) => {
-      volumeHold = Date.now() + 3e3;
-      const r = await api("/api/spotify/volume", { v: +e.target.value });
-      if (r.status !== "ok") toast(L("Could not change the volume (needs Premium and a device that supports it)"));
-    };
-  }
-
-  // src/ui/ts/system.ts
-  var cpuHistory = [];
-  var cpuLastTime = 0;
-  async function drawSystem() {
-    if (!S || !cardOpen("sistem") || isHidden()) return;
-    const r = await api("/api/system"), v = r.status === "ok" && r.data;
-    if (!v) return setHtml("#system", L('<p class="m">Could not read system info.</p>'));
-    if (Date.now() - cpuLastTime > 1e4) cpuHistory = [];
-    cpuLastTime = Date.now();
-    if (typeof v.cpu === "number") cpuHistory = [...cpuHistory, v.cpu].slice(-20);
-    const gb = (b) => (b / 2 ** 30).toLocaleString(LOC, { maximumFractionDigits: b < 1e10 ? 1 : 0 });
-    const bar = (name, percent, text, extra = "") => `<div class="sysRow"><span>${name}${extra}</span><small>${text}</small></div><div class="meter${percent >= 90 ? " full" : ""}"><i style="width:${Math.min(100, Math.max(0, percent))}%"></i></div>`;
-    const curve = cpuHistory.length > 1 ? `<svg class="sysCurve" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuHistory.map((c, i) => `${(i + 20 - cpuHistory.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(" ")}"/></svg>` : "";
-    const battery = v.battery, remaining = battery?.remaining > 0 ? " · " + durationText(battery.remaining * 1e3) + L(" left") : "";
+  var mailPreview = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
+  var senderName = (f) => {
+    const m = String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);
+    return m ? m[1].trim() || m[2] : String(f);
+  };
+  function drawMail() {
+    const el = $("#mail"), selected = selectedAccount(), accounts = mailAccounts(), account = accounts.find((x) => x.email === selected), unreadCount = selected ? +account?.unread || 0 : +mailData?.unread || 0;
+    $("#mailCount").textContent = !mailError && unreadCount > 0 ? unreadCount : "";
+    if (mailError === "no_permission")
+      return el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" data-connect="google">Update permission</button></div>')}`;
+    if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
+      return el.innerHTML = L(
+        '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
+      );
+    if (mailError && !mailData) return connectPrompt(el, { status: mailError }, "Google", "google");
+    if (!mailData) return setHtml("#mail", L('<p class="m loading">Loading mail…</p>'));
+    const chips = accounts.length > 1 ? `<div class="chips mailAccounts" role="group" aria-label="${L("Account")}">${[
+      { email: "" },
+      ...accounts
+    ].map((h) => {
+      const n = h.email ? +h.unread || 0 : +mailData.unread || 0;
+      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mailDot" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
+    }).join("")}</div>` : "";
+    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mail-connect>${L("Connect again")}</button></div>` : "";
+    const l = mailData.list.map((m, i) => [m, i]).filter(([m]) => !selected || m.account === selected);
     setHtml(
-      "#system",
-      (typeof v.cpu === "number" ? bar(L("CPU"), v.cpu, pct(Math.round(v.cpu)), curve) : bar(L("CPU"), 0, L("measuring…"))) + (v.memory ? bar(
-        L("Memory"),
-        100 * (1 - v.memory.free / v.memory.total),
-        `${gb(v.memory.total - v.memory.free)} / ${gb(v.memory.total)} GB`
-      ) : "") + (Array.isArray(v.disks) ? v.disks : v.disk ? [{ name: "", ...v.disk }] : []).map(
-        (d) => bar(
-          "Disk" + (d.name ? " " + esc(d.name) : ""),
-          100 * (1 - d.free / d.total),
-          `${gb(d.free)}${L(" GB free / ")}${gb(d.total)} GB`
-        )
-      ).join("") + (battery ? bar(L("Battery"), battery.percent, pct(battery.percent) + (battery.charging ? L(" · charging") : remaining)) : "") + (v.uptime > 0 ? `<small class="sysOpen">${L("Up for ")}${v.uptime < 86400 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 86400) + L(" d ") + Math.floor(v.uptime % 86400 / 3600) + L(" h")}</small>` : "")
-    );
-  }
-
-  // src/ui/ts/clipboard.ts
-  var clipList = [];
-  var clipPaused = false;
-  var clipVersion = 0;
-  var clipDrawnAt = 0;
-  try {
-    clipPaused = localStorage[STORAGE.clipboardPaused] === "1";
-  } catch {
-  }
-  async function applyClipboard(clear) {
-    const open2 = !!S && cardOpen("pano");
-    const r = await api("/api/clipboard", { on: open2 && !clipPaused, ...!open2 || clear ? { clear: true } : {} });
-    $("#clipPause").textContent = clipPaused ? L("Resume") : L("Pause");
-    $("#clipPause").title = clipPaused ? L("Collect copied text again") : L("Stop collecting copied text");
-    drawClipboard(r);
-  }
-  async function pollClipboard() {
-    if (S && cardOpen("pano") && !isHidden()) drawClipboard(await api("/api/clipboard", { version: clipVersion }));
-  }
-  function drawClipboard(r) {
-    if (r.status !== "ok" || !Array.isArray(r.data?.list) && r.data?.version !== clipVersion)
-      return setHtml("#clips", L('<p class="m">Could not read the clipboard.</p>'));
-    if (Array.isArray(r.data.list)) {
-      clipList = r.data.list.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
-      clipVersion = r.data.version || 0;
-    } else if (Date.now() - clipDrawnAt < 6e4) return;
-    clipDrawnAt = Date.now();
-    setHtml(
-      "#clips",
-      clipList.map(
-        ({ m, t, s }, i) => `<button class="clipRow${s ? " pinned" : ""}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? "📌 " : ""}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ""}</button>`
-      ).join("") || `<p class="m">${clipPaused ? L("Paused: your copies are not being collected.") : L("Text you copy appears here. Cleared when RYOCS closes; what you pin stays.")}</p>`
+      "#mail",
+      chips + (error || l.map(
+        ([m, i]) => `<button class="feedItem${m.unread ? " isNew" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${accounts.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailPreview(m.preview)) : ""}"><span><b>${accounts.length > 1 && !selected ? `<i class="mailDot" style="--c:${mailColor(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(senderName(m.from))}${m.t ? " · " + timeAgo(m.t) : ""}</small></span></button>`
+      ).join("") || L('<p class="m">The inbox is empty.</p>'))
     );
     markNewRows(
-      "pano",
-      [...$("#clips").querySelectorAll("[data-p]")].map((b) => [
+      "mail",
+      [...el.querySelectorAll("[data-m]")].map((b) => [
         b,
-        clipList[+b.dataset.p]?.m
+        mailData.list[+b.dataset.m]?.id ?? b.title
       ])
     );
+    $("#mailFoot").textContent = "Mail · " + Lf("updated {0}", timeAgo(mailTime)) + (mailError ? L(" · could not refresh") : "");
   }
-  var clipboardAction = async (b) => {
-    drawClipboard(await api("/api/clipboard", b));
+  var changeUnread = (d, e) => {
+    mailData.unread = Math.max(0, (+mailData.unread || 0) + d);
+    const h = mailAccounts().find((x) => x.email === e);
+    if (h) h.unread = Math.max(0, (+h.unread || 0) + d);
   };
-  function clipboardMenu(x, y, m) {
-    const o = clipList.find((x2) => x2.m === m);
+  async function mailAction(m, action, silent) {
+    if (!m || !mailData || action === "read" && !m.unread || action === "unread" && m.unread) return;
+    const i = mailData.list.indexOf(m), wasUnread = m.unread;
+    if (action === "read") {
+      m.unread = false;
+      readMails.add(m.id);
+      changeUnread(-1, m.account);
+    } else if (action === "unread") {
+      m.unread = true;
+      readMails.delete(m.id);
+      changeUnread(1, m.account);
+    } else {
+      mailData.list.splice(i, 1);
+      archivedMails.add(m.id);
+      if (wasUnread) changeUnread(-1, m.account);
+    }
+    drawMail();
+    const r = await api("/api/mail/action", { id: m.id, action, account: m.account || "" });
+    if (r.status === "ok" || silent) return;
+    if (action === "read") readMails.delete(m.id);
+    const g = mailData?.list.find((x) => x.id === m.id);
+    if (action === "archive") {
+      archivedMails.delete(m.id);
+      if (!g && i >= 0) {
+        mailData.list.splice(Math.min(i, mailData.list.length), 0, m);
+        if (wasUnread) changeUnread(1, m.account);
+      }
+    } else if (g && g.unread !== wasUnread) {
+      g.unread = wasUnread;
+      changeUnread(wasUnread ? 1 : -1, m.account);
+    }
+    drawMail();
+    if (r.status === "no_permission")
+      toast(L("Update the Google permission for this"), L("Update permission"), () => connectService("google"));
+    else toast(L("Could not do it: ") + r.status);
+  }
+  var markMailRead = (m, silent) => mailAction(m, "read", silent);
+  var isOutlook = (m) => !!m && !m.thread && "link" in m;
+  var openMail = (m) => {
+    if (!m) return;
+    if (isOutlook(m)) {
+      api("/api/open", {
+        url: /^https:\/\/outlook\.(live|office|office365)\.com\//.test(m.link || "") ? m.link : "https://outlook.live.com/mail/"
+      });
+      return markMailRead(m, true);
+    }
+    if (/^[0-9a-z]+$/i.test(m.thread)) {
+      api("/api/open", {
+        url: "https://mail.google.com/mail/u/" + (m.account ? encodeURIComponent(m.account) : "0") + "/#inbox/" + m.thread
+      });
+      markMailRead(m, true);
+    }
+  };
+  function mailMenu(x, y, m) {
     showMenu(x, y, [
-      o ? [o.s ? L("Unpin") : L("Pin"), () => clipboardAction({ pin: { m, on: !o.s } })] : 0,
-      o ? [
-        L("Delete"),
-        () => rowsOut([$(`#clips [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
-        "danger"
-      ] : 0,
+      [isOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => openMail(m)],
       null,
-      L("Send to"),
-      [
-        L("Add as task"),
-        () => {
-          S.todos.push({ text: m.split("\n")[0].slice(0, 300), done: false });
-          drawTasks();
-          save();
-          toast(L("Added to tasks"));
-        }
-      ],
-      [
-        L("Add to note"),
-        () => {
-          const n = S.noteList[S.activeNote];
-          n.text += (n.text && !n.text.endsWith("\n") ? "\n" : "") + m;
-          n.t = Date.now();
-          drawNotes();
-          save();
-          toast(`"${n.name}" ${L("note updated")}`);
-        }
-      ],
+      m.unread ? [L("Mark as read"), () => mailAction(m, "read")] : [L("Mark as unread"), () => mailAction(m, "unread")],
+      [L("Archive"), () => mailAction(m, "archive")],
       null,
-      cardSubmenu("pano")
+      cardSubmenu("mail")
     ]);
   }
-  function initClipboard() {
-    $("#clips").onclick = (e) => {
-      const b = e.target.closest("[data-p]"), m = b && clipList[+b.dataset.p]?.m;
-      if (m)
-        navigator.clipboard.writeText(m).then(
-          () => toast(L("Copied to clipboard")),
-          () => toast(L("Could not copy"))
-        );
-    };
-    $("#clipPause").onclick = () => {
-      clipPaused = !clipPaused;
-      try {
-        localStorage[STORAGE.clipboardPaused] = clipPaused ? "1" : "";
-      } catch {
+  function initMail() {
+    $("#mail").onclick = (e) => {
+      const h = e.target.closest("[data-mh]");
+      if (h) {
+        if (h.dataset.mh) S.settings.mailAccount = h.dataset.mh;
+        else delete S.settings.mailAccount;
+        save();
+        drawMail();
+        return playTransition("#mail .feedItem");
       }
-      applyClipboard();
+      if (e.target.closest("[data-mail-connect]")) return addMailAccount();
+      const b = e.target.closest("[data-m]");
+      openMail(b && mailData?.list[+b.dataset.m]);
     };
-    $("#clipClear").onclick = () => applyClipboard(true);
+    $("#mailRefresh").onclick = () => loadMail(true);
   }
 
   // src/ui/ts/setup.ts
@@ -8170,7 +8010,7 @@ const savedSun = () => {
         ],
         [L("Paste the Client ID from the app’s Settings page below. No secret is needed.")]
       ],
-      note: L("Play/pause and volume control require Spotify Premium.")
+      note: L("Spotify asks for Premium: for a new key since 2026, and for play, pause and volume.")
     },
     // Outlook / Hotmail: a free app registration in Azure (Microsoft Entra); a public client, so no secret
     microsoft: {
@@ -8427,207 +8267,451 @@ const savedSun = () => {
     };
   }
 
-  // src/ui/ts/mail.ts
-  var mailData = null;
-  var mailError = "";
-  var mailTime = 0;
-  var readMails = /* @__PURE__ */ new Set();
-  var archivedMails = /* @__PURE__ */ new Set();
-  async function loadMail(force) {
-    if (!S || !cardOpen("mail")) return;
-    if (!force && mailData && Date.now() - mailTime < 3e5) return drawMail();
-    const r = await api("/api/mail?n=" + (setting("mailCount") || 15));
-    mailTime = Date.now();
-    if (r.status === "ok" && Array.isArray(r.data?.list)) {
-      mailData = r.data;
-      mailError = "";
-      for (const id of archivedMails) if (!mailData.list.some((m) => m.id === id)) archivedMails.delete(id);
-      mailData.list = mailData.list.filter(
-        (m) => !archivedMails.has(m.id) || (m.unread && changeUnread(-1, m.account), false)
-      );
-      notifyNewMail(mailData.list);
-      for (const m of mailData.list) if (readMails.has(m.id) && !m.unread) readMails.delete(m.id);
-      for (const m of mailData.list)
-        if (readMails.has(m.id) && m.unread) {
-          m.unread = false;
-          changeUnread(-1, m.account);
-        }
-    } else mailError = String(r.status);
-    drawMail();
+  // src/ui/ts/music.ts
+  var musicSource = "spotify";
+  var windowsPlayer = null;
+  var spotifyConnected = false;
+  var setMusicSource = (v) => {
+    musicSource = v;
+  };
+  var setSpotifyConnected = (v) => {
+    spotifyConnected = v;
+  };
+  var otherPlayers = () => setting("otherPlayers") ?? !spotifyConnected;
+  var cover = { key: "", url: null };
+  async function askWindows() {
+    const r = await api(`/api/music?cover=${encodeURIComponent(cover.key)}${otherPlayers() ? "" : "&spotify=1"}`);
+    if (r.status !== "ok") return r;
+    const v = r.data;
+    if (v && v.key !== cover.key) cover = { key: v.key, url: v.cover || null };
+    windowsPlayer = v;
+    return r;
   }
-  var seenMails = null;
-  var seenAccounts = /* @__PURE__ */ new Set();
-  function notifyNewMail(l) {
-    const y = seenMails ? l.filter((m) => m.unread && !seenMails.has(m.id) && seenAccounts.has(m.account || "")) : [];
-    for (const m of l) seenAccounts.add(m.account || "");
-    seenMails = new Set([...l.map((m) => m.id), ...seenMails || []].slice(0, 300));
-    if (!y.length || setting("mailNotices") === false) return;
-    const many = (mailData?.accounts?.length || 0) > 1, accounts = [...new Set(y.map((m) => m.account))], oneAccount = many && accounts.length === 1 ? " · " + accounts[0] : "";
-    notify(
-      (y.length > 1 ? y.length + Ln(" new emails", y.length, " new email") : L("New email")) + oneAccount,
-      y.slice(0, 3).map(
-        (m) => (many && !oneAccount && m.account ? m.account.split("@")[0] + " · " : "") + senderName(m.from) + ": " + (m.subject || L("(no subject)"))
-      ).join("\n")
+  var musicAsPlayer = (v) => ({
+    is_playing: v.playing,
+    progress_ms: v.position,
+    shuffle_state: v.shuffle,
+    repeat_state: v.repeat,
+    device: { name: v.app },
+    item: {
+      id: "windows:" + v.key,
+      name: v.title,
+      duration_ms: v.duration,
+      artists: v.artist ? [{ name: v.artist }] : [],
+      album: { images: cover.url ? [{ url: cover.url }] : [] }
+    }
+  });
+  var playerAllows = (c) => musicSource === "spotify" || !!windowsPlayer?.can[c];
+  var musicCommand = (c, b = {}) => musicSource === "windows" ? api("/api/music/" + c, { ...b, id: windowsPlayer?.id }) : api("/api/spotify/" + c, b);
+
+  // src/ui/ts/spotify.ts
+  var PLAYER_ICONS = {
+    previous: "M6 5h2v14H6zM20 5v14L9 12z",
+    next: "M16 5h2v14h-2zM4 5v14l11-7z",
+    play: "M7 4v16l13-8z",
+    pause: "M6 5h4v14H6zM14 5h4v14h-4z"
+  };
+  var PLAYER_NAMES = {
+    previous: L("Previous track"),
+    next: L("Next track"),
+    play: L("Play"),
+    pause: L("Pause")
+  };
+  var playerButton = (c) => `<button class="rb" data-c="${c}" aria-label="${PLAYER_NAMES[c]}" title="${PLAYER_NAMES[c]}"${playerAllows(c) ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="${PLAYER_ICONS[c]}"/></svg></button>`;
+  var minSec = (ms) => (ms / 6e4 | 0) + ":" + pad2((ms / 1e3 | 0) % 60);
+  var spLastHtml = "";
+  var spPos = null;
+  var volumeHold = 0;
+  var spAskedAt = 0;
+  async function spotify(error) {
+    if (spBusy && error === void 0) return;
+    if (S && !cardOpen("spotify")) return;
+    spAskedAt = Date.now();
+    const silent = musicSource === "windows" && spotifyConnected && Date.now() - silentAt < 14e3 && error === void 0, r = silent ? { status: "ok", data: null } : await api("/api/spotify");
+    if (spBusy && error === void 0) return;
+    setSpotifyConnected(r.status !== "no_credentials" && r.status !== "not_connected");
+    if (!spotifyConnected || r.status === "ok" && !r.data?.item && otherPlayers()) {
+      if (!silent) silentAt = Date.now();
+      const w = await askWindows();
+      if (spBusy && error === void 0) return;
+      if (w.status === "ok" && w.data) {
+        setMusicSource("windows");
+        return drawSpotify({ status: "ok", data: musicAsPlayer(w.data) }, error);
+      }
+      if (w.status !== "ok" && w.status !== NO_MEDIA && musicSource === "windows" && spPos) return;
+      setMusicSource(spotifyConnected ? "spotify" : "windows");
+      if (!spotifyConnected) return drawNoMusic(r, w.status === NO_MEDIA);
+    } else setMusicSource("spotify");
+    if (r.status === OFFLINE && spPos && error === void 0) {
+      spPos.on = false;
+      return;
+    }
+    drawSpotify(r, error);
+    if (r.status === "ok" && r.data?.item?.id !== cachedTrack?.data?.item?.id) {
+      setCachedTrack(r);
+      saveCache();
+    }
+  }
+  var NO_MEDIA = "no_media";
+  var silentAt = 0;
+  function drawNoMusic(r, noMedia) {
+    const expired = r.status === "not_connected", h = expired ? r.status : `<div><p class="m">${noMedia ? L("This Windows cannot tell what is playing. Connect Spotify to see it here.") : L("Nothing is playing right now")}</p><button class="btn k" data-setup="spotify">${L("Connect Spotify")}</button></div>`;
+    if (h === spLastHtml) return;
+    drawSpotify({ status: r.status, data: null });
+    if (!expired) $("#sp").innerHTML = h;
+    spLastHtml = h;
+  }
+  function drawSpotify(r, error) {
+    const el = $("#sp");
+    if (connectPrompt(el, r, "Spotify", "spotify")) {
+      spLastHtml = "";
+      spPos = null;
+      $("#volume").hidden = true;
+      queueTrackId = null;
+      setHtml("#spExtra", "");
+      return;
+    }
+    const v = r.data, it = v && v.item, img = it && (it.album?.images?.[0] || it.images?.[0] || it.show?.images?.[0]), subText = it ? (it.artists || []).map((a) => a.name).join(", ") || it.show?.name || "" : "";
+    const url = /^https:\/\/open\.spotify\.com\//.test(it?.external_urls?.spotify || "") ? it.external_urls.spotify : "";
+    spState = v ? { shuffle: !!v.shuffle_state, repeat: v.repeat_state || "off", device: v.device?.name || "", url } : null;
+    spPos = it ? { p: v.progress_ms || 0, d: it.duration_ms || 0, t: Date.now(), on: !!v.is_playing } : null;
+    $("[data-card=spotify]").classList.toggle("playing", !!spPos?.on);
+    const h = (img ? `<img src="${esc(img.url)}" alt="">` : '<div class="noart"></div>') + `<div class="tr"><b${url ? ` data-u title="${L("Open in Spotify")}"` : ""}>${esc(it ? it.name : L("Nothing is playing right now"))}</b><span>${esc(error || (it ? subText : L("Open Spotify on a device")))}</span>` + (it ? (it.duration_ms || musicSource === "spotify" ? `<div class="seek" id="spSeek"${playerAllows("seek") ? ` role="slider" tabindex="0" aria-label="${L("Position in the track")}" aria-valuemin="0" aria-valuemax="${Math.round((it.duration_ms || 0) / 1e3)}"` : ""}><span><i id="spBar"></i></span></div>` : "") + `<div class="spFoot"><small id="spTime"></small><button class="spDevice" title="${L("Device, shuffle and repeat")}">${esc(spDeviceText())}</button></div>` : "") + `<div class="ctl">${playerButton("previous")}${playerButton(v && v.is_playing ? "pause" : "play")}${playerButton("next")}${it?.uri ? `<button class="rb spLike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.6 7.8 3.8 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.3 0 5.5 3.3 4.4 6.6-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>` : ""}</div></div>`;
+    if (h !== spLastHtml) el.innerHTML = spLastHtml = h;
+    const queueOf = musicSource === "spotify" ? it?.id ?? null : null;
+    if (queueOf !== queueTrackId) {
+      queueTrackId = queueOf;
+      drawQueue();
+    }
+    if ((it?.uri ?? null) !== spLiked.uri) readLiked(it?.uri ?? null);
+    else drawLiked();
+    const volume = v?.device?.volume_percent, s = $("#volume");
+    s.hidden = volume == null;
+    if (volume != null && document.activeElement !== s && Date.now() > volumeHold) {
+      s.value = volume;
+      s.title = L("Volume: ") + pct(volume);
+    }
+    drawProgress();
+  }
+  var queueTrackId = null;
+  async function drawQueue() {
+    let h = "";
+    if (queueTrackId) {
+      const r = await api("/api/spotify/queue", {});
+      if (r.status === "ok") {
+        const l = (r.data?.queue || []).slice(0, 5);
+        if (l.length)
+          h = L('<div class="spQueue"><h3>Up next</h3>') + l.map((t) => {
+            const im = (t.album || t.show)?.images?.at(-1);
+            return `<div class="row">${im ? `<img src="${esc(im.url)}" alt="">` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span><small>${esc((t.artists || []).map((a) => a.name).join(", "))}</small></div>`;
+          }).join("") + "</div>";
+      } else if (/^40[13]/.test(r.status))
+        h = L(
+          '<p class="m">Reconnect Spotify to see upcoming songs. <button class="btn k" data-connect="spotify">Reconnect</button></p>'
+        );
+    }
+    setHtml("#spExtra", h);
+  }
+  var progressNow = () => ({
+    ...spPos,
+    p: Math.min(spPos.d, spPos.p + (spPos.on ? Date.now() - spPos.t : 0)),
+    t: Date.now()
+  });
+  function drawProgress() {
+    const b = $("#spBar");
+    if (!spPos || !b) return;
+    const p = progressNow().p;
+    b.style.width = (spPos.d ? p / spPos.d * 100 : 0) + "%";
+    $("#spTime").textContent = minSec(p) + " / " + minSec(spPos.d);
+    const s = $("#spSeek");
+    s.ariaValueNow = Math.round(p / 1e3);
+    s.ariaValueText = minSec(p);
+    if (spPos.on && spPos.d && p >= spPos.d && !spPos.ended) {
+      spPos.ended = 1;
+      setTimeout(() => isHidden() || spotify(), 900);
+    }
+  }
+  var spState = null;
+  var spDeviceText = () => spState ? [
+    spState.device,
+    spState.shuffle && L("shuffle"),
+    spState.repeat === "track" ? L("repeat: track") : spState.repeat === "context" && L("repeat")
+  ].filter(Boolean).join(" · ") : "";
+  var refused = (r) => musicSource === "windows" ? String(r.status).slice(0, 120) : L("Command refused (needs Premium and an active device)");
+  async function spCommand(c, b, doneText) {
+    const r = await musicCommand(c, b || {});
+    if (r.status !== "ok") toast(refused(r));
+    else if (doneText) toast(doneText);
+    if (r.status === "ok") await new Promise((t) => setTimeout(t, 500));
+    spLastHtml = "";
+    spotify("");
+  }
+  async function spMenu(x, y) {
+    if (!spState) return;
+    const r = await Promise.race([
+      musicSource === "spotify" ? api("/api/spotify/devices") : Promise.resolve({}),
+      new Promise((t) => setTimeout(() => t({}), 1500))
+    ]), devices = r.status === "ok" ? (r.data?.devices || []).filter((d) => d.id && !d.is_active && !d.is_restricted) : [];
+    const nextRepeat = {
+      off: ["context", L("Repeat the list")],
+      context: ["track", L("Repeat this track")],
+      track: ["off", L("Turn repeat off")]
+    }[spState.repeat] || ["off", L("Turn repeat off")];
+    const items = [
+      playerAllows("shuffle") || playerAllows("repeat") ? L("Playback") : 0,
+      playerAllows("shuffle") && [
+        spState.shuffle ? L("Turn shuffle off") : L("Shuffle"),
+        () => spCommand("shuffle", { on: !spState.shuffle })
+      ],
+      playerAllows("repeat") && [nextRepeat[1], () => spCommand("repeat", { mode: nextRepeat[0] })],
+      ...menuGroup(
+        L("Device"),
+        ...devices.map((d) => [
+          L("Play on ") + d.name,
+          () => spCommand("transfer", { id: d.id }, L("Playback moved to ") + d.name)
+        ])
+      ),
+      spotifyConnected ? 0 : [L("Connect Spotify for likes, queue and other devices"), () => connectService("spotify")],
+      spState.url ? null : 0,
+      spState.url ? [L("Open in Spotify"), () => api("/api/open", { url: spState.url })] : 0,
+      null,
+      cardSubmenu("spotify")
+    ];
+    showMenu(
+      x,
+      y,
+      items.filter((o) => o !== false)
     );
   }
-  var mailAccounts = () => mailData?.accounts || [];
-  var selectedAccount = () => {
-    const h = setting("mailAccount") || "";
-    return mailAccounts().some((x) => x.email === h) ? h : "";
-  };
-  var mailColor = (e) => {
-    const r = setting("mailColors")?.[e];
-    return /^#[0-9a-f]{6}$/i.test(r || "") ? r : COLORS[Math.max(
-      0,
-      mailAccounts().findIndex((x) => x.email === e)
-    ) % 4];
-  };
-  async function pickMailColor(e) {
-    const v = await askForm(L("Account colour"), [{ label: e, type: "color", v: mailColor(e) }], L("Save"));
-    if (!v || !/^#[0-9a-f]{6}$/i.test(v[0])) return;
-    S.settings.mailColors = { ...setting("mailColors"), [e]: v[0].toLowerCase() };
-    save();
-    drawMail();
-    if ($("#settings").open) drawSettings();
+  function spSeek(ms) {
+    if (!spPos?.d || !playerAllows("seek")) return;
+    ms = Math.max(0, Math.min(spPos.d - 1e3, Math.round(ms)));
+    spPos = { ...progressNow(), p: ms, ended: 0 };
+    drawProgress();
+    clearTimeout(spSeek.t);
+    spSeek.t = setTimeout(() => spCommand("seek", { ms }), 400);
   }
-  function resetMailColor(e) {
-    const o = { ...setting("mailColors") };
-    delete o[e];
-    if (Object.keys(o).length) S.settings.mailColors = o;
-    else delete S.settings.mailColors;
-    save();
-    drawMail();
-    if ($("#settings").open) drawSettings();
+  var spBusy = false;
+  var spLiked = { uri: null, on: null };
+  function drawLiked() {
+    const b = $("#sp .spLike");
+    if (!b) return;
+    const on = !!spLiked.on;
+    b.setAttribute("aria-pressed", on);
+    b.title = b.ariaLabel = on ? L("Remove from Liked Songs") : L("Add to Liked Songs");
   }
-  function mailAccountMenu(x, y, e) {
-    showMenu(x, y, [
-      [L("Change its colour…"), () => pickMailColor(e)],
-      setting("mailColors")?.[e] ? [L("Default colour"), () => resetMailColor(e)] : 0
-    ]);
+  async function readLiked(uri) {
+    spLiked = { uri, on: null };
+    drawLiked();
+    if (!uri) return;
+    const r = await api("/api/spotify/liked", { uri });
+    if (spLiked.uri === uri && r.status === "ok" && Array.isArray(r.data)) {
+      spLiked.on = !!r.data[0];
+      drawLiked();
+    }
   }
-  var mailPreview = (t) => t ? new DOMParser().parseFromString(String(t), "text/html").documentElement.textContent.trim() : "";
-  var senderName = (f) => {
-    const m = String(f).match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/);
-    return m ? m[1].trim() || m[2] : String(f);
-  };
-  function drawMail() {
-    const el = $("#mail"), selected = selectedAccount(), accounts = mailAccounts(), account = accounts.find((x) => x.email === selected), unreadCount = selected ? +account?.unread || 0 : +mailData?.unread || 0;
-    $("#mailCount").textContent = !mailError && unreadCount > 0 ? unreadCount : "";
-    if (mailError === "no_permission")
-      return el.innerHTML = `${L('<div><p class="m">Update the Google permission for Gmail. RYOCS reads your mail and can mark it read or unread and archive it; it cannot delete or send.</p><button class="btn primary" data-connect="google">Update permission</button></div>')}`;
-    if (mailError && /^403/.test(mailError) && /Gmail API|accessNotConfigured|has not been used/i.test(mailError))
-      return el.innerHTML = L(
-        '<p class="m">The Gmail API is turned off in your Google Cloud project. console.cloud.google.com → APIs &amp; Services → Library → "Gmail API" → Enable, then refresh.</p>'
-      );
-    if (mailError && !mailData) return connectPrompt(el, { status: mailError }, "Google", "google");
-    if (!mailData) return setHtml("#mail", L('<p class="m loading">Loading mail…</p>'));
-    const chips = accounts.length > 1 ? `<div class="chips mailAccounts" role="group" aria-label="${L("Account")}">${[
-      { email: "" },
-      ...accounts
-    ].map((h) => {
-      const n = h.email ? +h.unread || 0 : +mailData.unread || 0;
-      return `<button data-mh="${esc(h.email)}" aria-pressed="${h.email === selected}" title="${esc(h.email || L("All accounts"))}">${h.email ? `<i class="mailDot" style="--c:${mailColor(h.email)}"></i>${esc(h.email.split("@")[0])}` : L("All")}${h.error ? " !" : n ? " · " + n : ""}</button>`;
-    }).join("")}</div>` : "";
-    const error = account?.error ? `<div><p class="m">${esc(selected)}${account.error === "not_connected" ? L(" was disconnected. Connect it again.") : L(" could not be read: ") + esc(String(account.error).slice(0, 120))}</p><button class="btn primary" data-mail-connect>${L("Connect again")}</button></div>` : "";
-    const l = mailData.list.map((m, i) => [m, i]).filter(([m]) => !selected || m.account === selected);
+  async function toggleLiked() {
+    const { uri } = spLiked, on = !spLiked.on;
+    if (!uri) return;
+    spLiked.on = on;
+    drawLiked();
+    const r = await api("/api/spotify/" + (on ? "like" : "unlike"), { uri });
+    if (r.status === "ok") {
+      if (spLiked.uri === uri) toast(on ? L("Added to Liked Songs") : L("Removed from Liked Songs"));
+      return;
+    }
+    if (spLiked.uri === uri) {
+      spLiked.on = !on;
+      drawLiked();
+    }
+    toast(
+      r.status === "no_permission" ? L("To like songs, connect Spotify again once (Settings → Accounts)") : L("Spotify could not save the like")
+    );
+  }
+  function initSpotify() {
+    $("#sp").onclick = async (e) => {
+      if (e.target.closest(".spLike")) return toggleLiked();
+      const progressBar = e.target.closest("#spSeek");
+      if (progressBar && spPos) {
+        const k = progressBar.getBoundingClientRect();
+        return spSeek((e.clientX - k.left) / k.width * spPos.d);
+      }
+      if (e.target.closest(".spDevice")) {
+        const k = e.target.getBoundingClientRect();
+        return spMenu(k.left, k.bottom + 4);
+      }
+      if (e.target.closest(".tr b[data-u]") && spState?.url)
+        return api("/api/open", { url: spState.url });
+      const b = e.target.closest("[data-c]");
+      if (!b || spBusy) return;
+      spBusy = true;
+      const c = b.dataset.c;
+      if (spPos && (c === "play" || c === "pause")) {
+        spPos = { ...progressNow(), on: c === "play" };
+        $("[data-card=spotify]").classList.toggle("playing", c === "play");
+        b.dataset.c = c === "play" ? "pause" : "play";
+        b.title = b.ariaLabel = PLAYER_NAMES[b.dataset.c];
+        b.querySelector("path").setAttribute("d", PLAYER_ICONS[b.dataset.c]);
+        spLastHtml = "";
+      } else if (c === "next" || c === "previous") $("#sp .tr")?.classList.add("waiting");
+      for (const x of $("#sp").querySelectorAll("[data-c]")) x.disabled = true;
+      try {
+        const r = await musicCommand(c);
+        await new Promise((t) => setTimeout(t, 500));
+        spLastHtml = "";
+        await spotify(r.status === "ok" ? "" : refused(r));
+      } finally {
+        spBusy = false;
+        for (const x of $("#sp").querySelectorAll("[data-c]"))
+          x.disabled = !playerAllows(x.dataset.c);
+      }
+    };
+    $("#sp").addEventListener("keydown", (e) => {
+      if (e.target.id !== "spSeek" || !spPos) return;
+      const a = { ArrowRight: 1e4, ArrowLeft: -1e4, ArrowUp: 1e4, ArrowDown: -1e4 }[e.key];
+      if (a) {
+        e.preventDefault();
+        spSeek(progressNow().p + a);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        spSeek(0);
+      }
+    });
+    $("#volume").oninput = (e) => e.target.title = L("Volume: ") + pct(e.target.value);
+    $("#volume").onchange = async (e) => {
+      volumeHold = Date.now() + 3e3;
+      const r = await api("/api/spotify/volume", { v: +e.target.value });
+      if (r.status !== "ok") toast(L("Could not change the volume (needs Premium and a device that supports it)"));
+    };
+  }
+
+  // src/ui/ts/system.ts
+  var cpuHistory = [];
+  var cpuLastTime = 0;
+  async function drawSystem() {
+    if (!S || !cardOpen("sistem") || isHidden()) return;
+    const r = await api("/api/system"), v = r.status === "ok" && r.data;
+    if (!v) return setHtml("#system", L('<p class="m">Could not read system info.</p>'));
+    if (Date.now() - cpuLastTime > 1e4) cpuHistory = [];
+    cpuLastTime = Date.now();
+    if (typeof v.cpu === "number") cpuHistory = [...cpuHistory, v.cpu].slice(-20);
+    const gb = (b) => (b / 2 ** 30).toLocaleString(LOC, { maximumFractionDigits: b < 1e10 ? 1 : 0 });
+    const bar = (name, percent, text, extra = "") => `<div class="sysRow"><span>${name}${extra}</span><small>${text}</small></div><div class="meter${percent >= 90 ? " full" : ""}"><i style="width:${Math.min(100, Math.max(0, percent))}%"></i></div>`;
+    const curve = cpuHistory.length > 1 ? `<svg class="sysCurve" viewBox="0 0 57 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cpuHistory.map((c, i) => `${(i + 20 - cpuHistory.length) * 3},${(13 - c * 0.12).toFixed(1)}`).join(" ")}"/></svg>` : "";
+    const battery = v.battery, remaining = battery?.remaining > 0 ? " · " + durationText(battery.remaining * 1e3) + L(" left") : "";
     setHtml(
-      "#mail",
-      chips + (error || l.map(
-        ([m, i]) => `<button class="feedItem${m.unread ? " isNew" : ""}" data-m="${i}" title="${esc(m.subject || L("(no subject)"))} — ${esc(m.from)}${accounts.length > 1 && m.account ? " → " + esc(m.account) : ""}${m.preview ? "\n\n" + esc(mailPreview(m.preview)) : ""}"><span><b>${accounts.length > 1 && !selected ? `<i class="mailDot" style="--c:${mailColor(m.account)}" aria-hidden="true"></i>` : ""}${esc(m.subject || L("(no subject)"))}</b><small>${esc(senderName(m.from))}${m.t ? " · " + timeAgo(m.t) : ""}</small></span></button>`
-      ).join("") || L('<p class="m">The inbox is empty.</p>'))
+      "#system",
+      (typeof v.cpu === "number" ? bar(L("CPU"), v.cpu, pct(Math.round(v.cpu)), curve) : bar(L("CPU"), 0, L("measuring…"))) + (v.memory ? bar(
+        L("Memory"),
+        100 * (1 - v.memory.free / v.memory.total),
+        `${gb(v.memory.total - v.memory.free)} / ${gb(v.memory.total)} GB`
+      ) : "") + (Array.isArray(v.disks) ? v.disks : v.disk ? [{ name: "", ...v.disk }] : []).map(
+        (d) => bar(
+          "Disk" + (d.name ? " " + esc(d.name) : ""),
+          100 * (1 - d.free / d.total),
+          `${gb(d.free)}${L(" GB free / ")}${gb(d.total)} GB`
+        )
+      ).join("") + (battery ? bar(L("Battery"), battery.percent, pct(battery.percent) + (battery.charging ? L(" · charging") : remaining)) : "") + (v.uptime > 0 ? `<small class="sysOpen">${L("Up for ")}${v.uptime < 86400 ? durationText(v.uptime * 1e3) : Math.floor(v.uptime / 86400) + L(" d ") + Math.floor(v.uptime % 86400 / 3600) + L(" h")}</small>` : "")
+    );
+  }
+
+  // src/ui/ts/clipboard.ts
+  var clipList = [];
+  var clipPaused = false;
+  var clipVersion = 0;
+  var clipDrawnAt = 0;
+  try {
+    clipPaused = localStorage[STORAGE.clipboardPaused] === "1";
+  } catch {
+  }
+  async function applyClipboard(clear) {
+    const open2 = !!S && cardOpen("pano");
+    const r = await api("/api/clipboard", { on: open2 && !clipPaused, ...!open2 || clear ? { clear: true } : {} });
+    $("#clipPause").textContent = clipPaused ? L("Resume") : L("Pause");
+    $("#clipPause").title = clipPaused ? L("Collect copied text again") : L("Stop collecting copied text");
+    drawClipboard(r);
+  }
+  async function pollClipboard() {
+    if (S && cardOpen("pano") && !isHidden()) drawClipboard(await api("/api/clipboard", { version: clipVersion }));
+  }
+  function drawClipboard(r) {
+    if (r.status !== "ok" || !Array.isArray(r.data?.list) && r.data?.version !== clipVersion)
+      return setHtml("#clips", L('<p class="m">Could not read the clipboard.</p>'));
+    if (Array.isArray(r.data.list)) {
+      clipList = r.data.list.map((x) => typeof x === "string" ? { m: x } : x).filter((x) => typeof x?.m === "string");
+      clipVersion = r.data.version || 0;
+    } else if (Date.now() - clipDrawnAt < 6e4) return;
+    clipDrawnAt = Date.now();
+    setHtml(
+      "#clips",
+      clipList.map(
+        ({ m, t, s }, i) => `<button class="clipRow${s ? " pinned" : ""}" data-p="${i}" title="${esc(m.slice(0, 300))}"><span>${s ? "📌 " : ""}${esc(m.trim().slice(0, 160))}</span>${t ? `<small>${timeAgo(t)}</small>` : ""}</button>`
+      ).join("") || `<p class="m">${clipPaused ? L("Paused: your copies are not being collected.") : L("Text you copy appears here. Cleared when RYOCS closes; what you pin stays.")}</p>`
     );
     markNewRows(
-      "mail",
-      [...el.querySelectorAll("[data-m]")].map((b) => [
+      "pano",
+      [...$("#clips").querySelectorAll("[data-p]")].map((b) => [
         b,
-        mailData.list[+b.dataset.m]?.id ?? b.title
+        clipList[+b.dataset.p]?.m
       ])
     );
-    $("#mailFoot").textContent = "Mail · " + Lf("updated {0}", timeAgo(mailTime)) + (mailError ? L(" · could not refresh") : "");
   }
-  var changeUnread = (d, e) => {
-    mailData.unread = Math.max(0, (+mailData.unread || 0) + d);
-    const h = mailAccounts().find((x) => x.email === e);
-    if (h) h.unread = Math.max(0, (+h.unread || 0) + d);
+  var clipboardAction = async (b) => {
+    drawClipboard(await api("/api/clipboard", b));
   };
-  async function mailAction(m, action, silent) {
-    if (!m || !mailData || action === "read" && !m.unread || action === "unread" && m.unread) return;
-    const i = mailData.list.indexOf(m), wasUnread = m.unread;
-    if (action === "read") {
-      m.unread = false;
-      readMails.add(m.id);
-      changeUnread(-1, m.account);
-    } else if (action === "unread") {
-      m.unread = true;
-      readMails.delete(m.id);
-      changeUnread(1, m.account);
-    } else {
-      mailData.list.splice(i, 1);
-      archivedMails.add(m.id);
-      if (wasUnread) changeUnread(-1, m.account);
-    }
-    drawMail();
-    const r = await api("/api/mail/action", { id: m.id, action, account: m.account || "" });
-    if (r.status === "ok" || silent) return;
-    if (action === "read") readMails.delete(m.id);
-    const g = mailData?.list.find((x) => x.id === m.id);
-    if (action === "archive") {
-      archivedMails.delete(m.id);
-      if (!g && i >= 0) {
-        mailData.list.splice(Math.min(i, mailData.list.length), 0, m);
-        if (wasUnread) changeUnread(1, m.account);
-      }
-    } else if (g && g.unread !== wasUnread) {
-      g.unread = wasUnread;
-      changeUnread(wasUnread ? 1 : -1, m.account);
-    }
-    drawMail();
-    if (r.status === "no_permission")
-      toast(L("Update the Google permission for this"), L("Update permission"), () => connectService("google"));
-    else toast(L("Could not do it: ") + r.status);
-  }
-  var markMailRead = (m, silent) => mailAction(m, "read", silent);
-  var isOutlook = (m) => !!m && !m.thread && "link" in m;
-  var openMail = (m) => {
-    if (!m) return;
-    if (isOutlook(m)) {
-      api("/api/open", {
-        url: /^https:\/\/outlook\.(live|office|office365)\.com\//.test(m.link || "") ? m.link : "https://outlook.live.com/mail/"
-      });
-      return markMailRead(m, true);
-    }
-    if (/^[0-9a-z]+$/i.test(m.thread)) {
-      api("/api/open", {
-        url: "https://mail.google.com/mail/u/" + (m.account ? encodeURIComponent(m.account) : "0") + "/#inbox/" + m.thread
-      });
-      markMailRead(m, true);
-    }
-  };
-  function mailMenu(x, y, m) {
+  function clipboardMenu(x, y, m) {
+    const o = clipList.find((x2) => x2.m === m);
     showMenu(x, y, [
-      [isOutlook(m) ? L("Open in Outlook") : L("Open in Gmail"), () => openMail(m)],
+      o ? [o.s ? L("Unpin") : L("Pin"), () => clipboardAction({ pin: { m, on: !o.s } })] : 0,
+      o ? [
+        L("Delete"),
+        () => rowsOut([$(`#clips [data-p="${clipList.indexOf(o)}"]`)], () => clipboardAction({ delete: m })),
+        "danger"
+      ] : 0,
       null,
-      m.unread ? [L("Mark as read"), () => mailAction(m, "read")] : [L("Mark as unread"), () => mailAction(m, "unread")],
-      [L("Archive"), () => mailAction(m, "archive")],
+      L("Send to"),
+      [
+        L("Add as task"),
+        () => {
+          S.todos.push({ text: m.split("\n")[0].slice(0, 300), done: false });
+          drawTasks();
+          save();
+          toast(L("Added to tasks"));
+        }
+      ],
+      [
+        L("Add to note"),
+        () => {
+          const n = S.noteList[S.activeNote];
+          n.text += (n.text && !n.text.endsWith("\n") ? "\n" : "") + m;
+          n.t = Date.now();
+          drawNotes();
+          save();
+          toast(`"${n.name}" ${L("note updated")}`);
+        }
+      ],
       null,
-      cardSubmenu("mail")
+      cardSubmenu("pano")
     ]);
   }
-  function initMail() {
-    $("#mail").onclick = (e) => {
-      const h = e.target.closest("[data-mh]");
-      if (h) {
-        if (h.dataset.mh) S.settings.mailAccount = h.dataset.mh;
-        else delete S.settings.mailAccount;
-        save();
-        drawMail();
-        return playTransition("#mail .feedItem");
-      }
-      if (e.target.closest("[data-mail-connect]")) return addMailAccount();
-      const b = e.target.closest("[data-m]");
-      openMail(b && mailData?.list[+b.dataset.m]);
+  function initClipboard() {
+    $("#clips").onclick = (e) => {
+      const b = e.target.closest("[data-p]"), m = b && clipList[+b.dataset.p]?.m;
+      if (m)
+        navigator.clipboard.writeText(m).then(
+          () => toast(L("Copied to clipboard")),
+          () => toast(L("Could not copy"))
+        );
     };
-    $("#mailRefresh").onclick = () => loadMail(true);
+    $("#clipPause").onclick = () => {
+      clipPaused = !clipPaused;
+      try {
+        localStorage[STORAGE.clipboardPaused] = clipPaused ? "1" : "";
+      } catch {
+      }
+      applyClipboard();
+    };
+    $("#clipClear").onclick = () => applyClipboard(true);
   }
 
   // src/ui/ts/sync.ts
@@ -10313,7 +10397,7 @@ const savedSun = () => {
   var FIRST_COLOR = "#8fb996";
   function addLinkWindow() {
     const step = (t, more = "") => `<li><span>${t}</span>${more}</li>`, d = openWindow(
-      `<form class="inner linkForm"><div class="dh"><h1>${L("Show my calendar")}</h1><button class="rb" type="button" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><ol class="steps">${step(L("Open the settings of Google Calendar."), `<button type="button" class="btn k" data-ac title="${L("Open in browser")}">${L("Open ↗")}</button>`)}${step(L("On the left, choose your calendar."))}${step(L("Under “Integrate calendar”, copy the “Secret address in iCal format”. If it is not there, your work or school may have turned it off."))}</ol><label>${L("Link")}<input class="in" name="url" required maxlength="2000" autocomplete="off" spellcheck="false" placeholder="https://…/basic.ics"></label><label>${L("Name")}<input class="in" name="name" maxlength="60" autocomplete="off" placeholder="${L("empty: the calendar’s own name")}"></label><label>${L("Color")}<input class="in" name="color" type="color" value="${FIRST_COLOR}"></label><p class="m small">${L("View only. Links from Outlook, Apple and others work too. Anyone who has this link can read the calendar; RYOCS keeps it encrypted on this PC.")}</p><p class="errorText" role="alert"></p><div class="db"><button class="btn" type="button" data-close>${L("Cancel")}</button><button class="btn primary">${L("Add")}</button></div></form>`,
+      `<form class="inner linkForm"><div class="dh"><h1>${L("Show my calendar")}</h1><button class="rb" type="button" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><ol class="steps">${step(L("Open the settings of Google Calendar."), `<button type="button" class="btn k" data-ac title="${L("Open in browser")}">${L("Open ↗")}</button>`)}${step(L("On the left, choose your calendar."))}${step(L("Under “Integrate calendar”, copy the “Secret address in iCal format”. If it is not there, your work or school may have turned it off."))}</ol><label>${L("Link")}<input class="in" name="url" required maxlength="2000" autocomplete="off" spellcheck="false" placeholder="https://…/basic.ics"></label><label>${L("Name")}<input class="in" name="name" maxlength="60" autocomplete="off" placeholder="${L("empty: the calendar’s own name")}"></label><label>${L("Color")}<input class="swatch" name="color" type="color" value="${FIRST_COLOR}"></label><p class="m small">${L("View only. Links from Outlook, Apple and others work too. Anyone who has this link can read the calendar; RYOCS keeps it encrypted on this PC.")}</p><p class="errorText" role="alert"></p><div class="db"><button class="btn" type="button" data-close>${L("Cancel")}</button><button class="btn primary">${L("Add")}</button></div></form>`,
       true
     ), f = d.firstChild, field = (n) => f.querySelector(`[name=${n}]`), button = f.querySelector(".primary"), showError = (t) => f.querySelector(".errorText").textContent = t;
     field("url").focus();
@@ -11531,6 +11615,7 @@ const savedSun = () => {
     },
     appSize: () => applySettings(),
     hideDone: () => drawTasks(),
+    otherPlayers: () => spotify(),
     planStart: () => drawPlan(),
     planEnd: () => drawPlan(),
     noteSize: () => applyCardSettings(),
@@ -11569,7 +11654,7 @@ const savedSun = () => {
     }
   };
   function cardSettings(k) {
-    const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ name: weatherData.city, region: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : setting(key) ?? fallback;
+    const a = CARD_OPTIONS[k], hidden = setting("hiddenParts")?.[k] || [], valueFor = (key, fallback) => key === "city" ? weatherData ? placeLabel({ name: weatherData.city, region: weatherData.region }) : "" : key === "cities" ? extraCities().map(placeLabel).join(", ") : key === "otherPlayers" ? otherPlayers() : setting(key) ?? fallback;
     const settingRow = ([key, name, kind, choices, fallback]) => {
       const v = valueFor(key, fallback), s = v === true ? "days" : v === false ? "" : String(v);
       return `<div class="setRow"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "select" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "number" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${esc(v)}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
@@ -13349,7 +13434,7 @@ const savedSun = () => {
     haber: L("News"),
     hava: L("Weather"),
     plan: L("My day"),
-    spotify: "Spotify",
+    spotify: L("Music"),
     odak: L("Focus"),
     kur: L("Currency and gold"),
     sistem: L("System"),
@@ -13571,7 +13656,7 @@ const savedSun = () => {
       ]
     },
     spotify: {
-      settings: [],
+      settings: [["otherPlayers", L("Show other players, such as videos in the browser"), "sw", 0, false]],
       parts: [
         ["ses", L("Volume slider"), "#volume"],
         ["kapak", L("Large cover (when the card is tall)"), null],
@@ -21368,8 +21453,8 @@ END:VCALENDAR`));
       ([e, i]) => `<div class="row" data-e="${i}" tabindex="0" role="button" aria-label="${esc(eventName(e))}${L(' details"><span class="dot" style="--c:')}${esc(eventColor(e))}"></span><span title="${esc(eventName(e))}${calendarInfo(e).name ? " · " + esc(calendarInfo(e).name) : ""}">${esc(eventName(e))}</span><small${eventDays(e).length > 1 ? ` title="${timeRangeText(e)}"` : ""}>${eventDays(e).length > 1 ? progressText(e) : eventStart(e).toLocaleDateString(LOC, { day: "numeric", month: "short" }) + (e.start.dateTime ? " " + formatTime(eventStart(e)) : "")}</small></div>`
     ).join("") || '<p class="m">' + (calendarView === "month" ? L("No upcoming events this month.") : L("No upcoming events this week.")) + "</p>");
     if (r.data.google_status === "no_credentials" && !calendars.some((c) => c.link))
-      $("#events").insertAdjacentHTML(
-        "afterend",
+      el.insertAdjacentHTML(
+        "beforeend",
         `<div class="calConnect"><p class="m">${L("Your own calendar: view only in about a minute, or everything in about 10.")}</p><button class="btn primary" data-addlink>${L("Show my calendar")}</button><button class="btn" data-setup="google">${L("Connect fully")}</button></div>`
       );
     drawEventForm();
@@ -22911,7 +22996,11 @@ END:VCALENDAR`));
   setInterval(() => (!isHidden() || setting("mailNotices") !== false) && loadMail(), 6e4);
   setInterval(pollClipboard, 2e3);
   setInterval(loadRates, 18e5);
-  setInterval(() => isHidden() || !spPos?.on && Date.now() - spAskedAt < 14e3 || spotify(), 5e3);
+  setInterval(
+    () => isHidden() || musicSource === "windows" || !spPos?.on && Date.now() - spAskedAt < 14e3 || spotify(),
+    5e3
+  );
+  setInterval(() => isHidden() || musicSource !== "windows" || spotify(), 3e3);
   setInterval(loadWeather, 9e5);
   setInterval(() => isHidden() || loadNews(), 18e4);
   setInterval(() => {

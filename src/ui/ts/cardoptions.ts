@@ -72,7 +72,7 @@ export const CARD_NAMES: Record<string, string> = {
   haber: L('News'),
   hava: L('Weather'),
   plan: L('My day'),
-  spotify: 'Spotify',
+  spotify: L('Music'),
   odak: L('Focus'),
   kur: L('Currency and gold'),
   sistem: L('System'),
@@ -318,7 +318,7 @@ export const CARD_OPTIONS: Record<string, { settings: CardSetting[]; parts: [str
     ],
   },
   spotify: {
-    settings: [],
+    settings: [['otherPlayers', L('Show other players, such as videos in the browser'), 'sw', 0, false]],
     parts: [
       ['ses', L('Volume slider'), '#volume'],
       ['kapak', L('Large cover (when the card is tall)'), null],

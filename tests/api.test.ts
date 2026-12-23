@@ -12,7 +12,7 @@ const fn = (name:string):string => { const i = rust.search(new RegExp('^(?:pub(?
 // routes: "/api/creds/google" is "/api/creds/*" (the name after it is added in the code); a query string is not part of the route
 const handle = fn('handle');
 const served = set([...handle.matchAll(/"(\/api\/[^"?]*)"/g)].map((m:any) => m[1].replace(/\/$/, '/*')));
-const asked = set([...page.matchAll(/['"`](\/api\/[^'"`?]*)/g)].map((m:any) => m[1].replace(/\/$/, '/*').replace(/^\/api\/spotify\/\w+$/, '/api/spotify/*')));
+const asked = set([...page.matchAll(/['"`](\/api\/[^'"`?]*)/g)].map((m:any) => m[1].replace(/\/$/, '/*').replace(/^\/api\/(spotify|music)\/\w+$/, '/api/$1/*')));
 // only a second RYOCS asks for /api/show
 assert.deepStrictEqual(served.filter((r) => r !== '/api/show'), asked, 'routes of the server and of the page');
 assert(served.length > 30, 'routes were not read');
@@ -33,6 +33,8 @@ const FIELDS: [string, string, string, string][] = [
   ['restore_backup', '', 'name', 'load.ts setup.ts'],
   ['notify', '', 'title text text2', 'core.ts clock.ts focus.ts'],
   ['spotify_value', '', 'v ms on mode id uri', 'spotify.ts'],
+  ['media', 'id app key title artist album playing position duration can play pause next previous seek shuffle repeat cover', '', 'music.ts spotify.ts'],
+  ['media_command', '', 'id', 'music.ts'],
   ['news_category', '', 'category', 'news.ts'],
   ['collect_rates', 'gold silver world', '', 'currency.ts'],
   ['check_update', 'version latest newer', '', 'update.ts'],
@@ -77,6 +79,7 @@ const VALUES: [string, string][] = [
   ['read unread archive', 'mail.ts'],
   ['none', 'cardoptions.ts'],
   ['like unlike liked', 'spotify.ts'],
+  ['no_media', 'spotify.ts'],
   ['off no_folder remote_newer conflict unreadable password updated remote local', 'sync.ts'],
   ['no_credentials not_connected no_permission', 'core.ts setup.ts settings.ts mail.ts'],
 ];

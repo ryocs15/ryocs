@@ -243,6 +243,8 @@ const f0 = window.fetch;
 let devices: any = [];
 (window as any).fetch = async (p: any, a: any) =>
   p === '/api/spotify/devices' ? { json: async () => ({ status: 'ok', data: { devices: devices } }) } : f0(p, a);
+R.setSpotifyConnected(true); // as after an answer of Spotify
+R.setMusicSource('spotify');
 const sp0 = R.spState;
 R.set({ spState: { shuffle: false, repeat: 'off', url: 'https://open.spotify.com/x' } });
 await R.spMenu(1, 1);

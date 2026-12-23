@@ -12,6 +12,7 @@ import { drawTasks } from './tasks';
 import { filterApps } from './apps';
 import { applySettings } from './theme';
 import { focusRound, drawFocus, drawFocusStats, setFocusRound, focusSeconds, longBreakMinutes } from './focus';
+import { otherPlayers } from './music';
 import { spotify } from './spotify';
 import { loadNews, drawNews } from './news';
 import { loadRates, drawRates, rateCodes, rates } from './currency';
@@ -100,6 +101,7 @@ export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
   },
   appSize: () => applySettings(),
   hideDone: () => drawTasks(),
+  otherPlayers: () => spotify(),
   planStart: () => drawPlan(),
   planEnd: () => drawPlan(),
   noteSize: () => applyCardSettings(),
@@ -149,7 +151,9 @@ export function cardSettings(k: string) {
           : ''
         : key === 'cities'
           ? extraCities().map(placeLabel).join(', ')
-          : (setting(key) ?? fallback);
+          : key === 'otherPlayers'
+            ? otherPlayers()
+            : (setting(key) ?? fallback);
   const settingRow = ([key, name, kind, choices, fallback]: CardSetting) => {
     const v = valueFor(key, fallback),
       s = v === true ? 'days' : v === false ? '' : String(v);

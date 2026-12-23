@@ -6,7 +6,7 @@
 
 **Your day, on one calm screen.**
 
-A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, Spotify, mail, a focus timer and more, one click away in the tray.
+A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, music, mail, a focus timer and more, one click away in the tray.
 
 [![Latest release](https://img.shields.io/github/v/release/ryocs15/ryocs?style=flat-square&color=6c8cff)](https://github.com/ryocs15/ryocs/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/ryocs15/ryocs/total?style=flat-square&color=6c8cff)](https://github.com/ryocs15/ryocs/releases)
@@ -51,13 +51,13 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 <summary><b>Everything on the dashboard</b></summary>
 
 - **Clock** with many dial styles (plain ones and seven Win7-style dials: Chrome, Night, Wood, Flower, Station, Glass, Silver), alarms, a second clock (about 35 cities), sunrise/sunset, countdowns, a free timer you can pause and a stopwatch
-- **Google Calendar**: month and week views, add, edit and delete events, birthdays and important dates, regional holidays
+- **Calendar**: month and week views and regional holidays without an account; your own calendars from a link (Google, Outlook, Apple …, view only), or a full Google Calendar connection to add, edit and delete events, birthdays and important dates
 - **Tasks and habits** with reminders (type "tomorrow 15:00" at the end of a task), snooze, repeats (daily, weekdays, weekly, monthly or specific days), subtasks and streaks
 - **My day**: today's or tomorrow's events with the tasks you planned between them; drag a task into a free time, start the focus timer on it, and move what is left over with one click (closed until you open it)
 - **Notes** with checklists
 - **Weather** from Open-Meteo for up to five cities (switch in the card; when several places share a name you pick the right one, or pick country → province → district from a list): hourly and 7-day forecast (click a day for its hours), when rain starts or stops, the difference from yesterday, air quality and pollen, a morning alert (rain, frost, storms, snow, wind, heat, poor air) and an evening note for tomorrow
 - **News**: BBC News in English, El País in Spanish, Polsat News in Polish, Bundle in Turkish, and breaking news from seven Turkish outlets in one list (the same story from several outlets is one row); a small dot marks what came since you last looked; keyword filter, hidden sources, save for later
-- **Spotify** now playing (podcasts too), controls, seeking, shuffle and repeat, moving playback to another device, up next, and a heart to add the song to your Liked Songs
+- **Music**: what is playing on this PC in Spotify, a browser or another player, with its buttons, no sign-in needed; connect Spotify to see what plays on your other devices too, move playback between them, set the volume, see what is up next and add songs to your Liked Songs
 - **Focus timer** (pomodoro) with long breaks, skipping a round or adding 5 minutes (right-click), daily goal, streak, your own labels, a *what am I working on* note with a weekly breakdown, and *do not disturb* (notifications wait until the round ends)
 - **Mail** (Gmail): the last 15 inbox messages (5 to 50 in the card settings), unread ones in bold, a notification for new mail; right-click to mark as read or unread, or to archive; extra Gmail accounts (Settings → Accounts → Add Gmail) show together or one at a time
 - **Currency and gold** with a converter and rate, gold and silver alerts, in your home currency (about 160 currencies; TCMB for TRY, ECB and world rates otherwise), **system** info (CPU with its last minute, memory, every drive, battery time left, uptime), **clipboard history** (pinned items are kept, encrypted; delete)
@@ -79,7 +79,19 @@ The installer is not code-signed yet, so Windows SmartScreen may warn on first r
 
 ## Connecting accounts
 
-Weather, news, currency rates, notes, tasks and the focus timer work right away. You only need this section if you want to see your **Google Calendar**, **Gmail** or **Spotify** inside RYOCS.
+Weather, news, currency rates, notes, tasks, the focus timer, public holidays and the music playing on this PC work right away.
+
+### Your calendar in a minute: paste a link
+
+To *see* your calendar you need no key and no sign-in:
+
+1. In RYOCS click **Show my calendar** on the calendar card (or **Settings → Accounts → Add link**).
+2. On a computer open the [settings of Google Calendar](https://calendar.google.com/calendar/u/0/r/settings) and choose your calendar on the left.
+3. Under **Integrate calendar** copy the **Secret address in iCal format**, paste it into RYOCS and click **Add**.
+
+Calendars of Outlook, Apple and others work the same way if they give you a link that starts with `https://` or `webcal://`. You can add five. The events are view only and are fetched again every 10 minutes. Whoever has such a link can read the calendar: RYOCS keeps it encrypted on this PC and never shows it again. If the secret address is missing, your work or school may have turned it off.
+
+The rest of this section is for the full connections: adding and editing **Google Calendar** events, **Gmail**, and **Spotify** on all your devices.
 
 ### Why is there a setup step?
 
@@ -136,7 +148,9 @@ It is free, it needs no credit card, and the key stays on your computer in `%APP
 </details>
 
 <details>
-<summary><b>Spotify</b> (about 3 minutes)</summary>
+<summary><b>Spotify</b> (about 3 minutes, needs Premium)</summary>
+
+The Music card shows and controls what plays on this PC without this. Connect Spotify for your other devices, volume, up next and Liked Songs. Since 2026 Spotify only gives a key to accounts with **Premium**.
 
 1. Open **[developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)** and log in with your normal Spotify account. Accept the terms if asked.
 2. Click **Create app** and fill in:
@@ -151,7 +165,7 @@ It is free, it needs no credit card, and the key stays on your computer in `%APP
 4. In RYOCS open **Settings → Accounts** → next to *Spotify* click **Set up and connect**, paste the Client ID → **Save and connect**.
 5. Your browser opens: click **Agree**. Close the tab and go back to RYOCS.
 
-Start a song on any device (phone, PC, speaker) and it shows up on the Spotify card. Seeing what is playing works with a free account; **play, pause, skip and volume need Spotify Premium** (a Spotify rule).
+Start a song on any device (phone, PC, speaker) and it shows up on the Music card. To see other players too while Spotify is silent, turn on *Show other players* in the card's settings.
 
 </details>
 
@@ -163,7 +177,7 @@ Outlook mail is in the app but hidden: Microsoft no longer lets a personal accou
 
 **Settings → Accounts → Disconnect** removes the sign-in from RYOCS. To remove the key completely, also delete the project on Google Cloud or the app on the Spotify dashboard.
 
-Weather, news and currency rates need no account.
+Weather, news, currency rates, calendar links and the music of this PC need no account.
 
 ## Build from source
 
@@ -208,6 +222,9 @@ Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attach
 
 - Data, credentials and tokens are stored only in `%APPDATA%\RYOCS` ([what is in each file](docs/DATA.md)).
 - The local server answers only requests from its own page.
+- Without a Google connection the public holidays come from Google's public calendar of your country (no account data is sent; *Public holidays: Off* in the calendar card's settings stops it).
+- Calendar links are stored encrypted in `config.json` on this PC, not in the backups or the OneDrive copy. RYOCS never writes them into messages or its log.
+- The Music card reads titles from Windows only to show them: they are not saved, logged or sent.
 - Screen time is measured only while its card is open, stays in `ekran.json` on this PC (encrypted, not synced) and can be deleted from the card's right-click menu.
 - Clipboard history is kept in memory and skips content that password managers mark as private; only the items you pin are stored, in `pano.json` (encrypted).
 - `data.json`, its backups and the client secrets are encrypted with Windows DPAPI: only your Windows account on this PC can open them. Use *Settings → Data and backups → Export* for a plain copy (moving to another PC, Windows reinstall).
@@ -218,4 +235,4 @@ Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attach
 
 ## License
 
-[MIT](LICENSE). The bundled Poppins font is under the [SIL Open Font License](assets/fonts/OFL.txt). The country, province and district lists (`data/places.tsv`, built by `tools/places.py`) come from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[MIT](LICENSE). The page contains [ical.js](https://github.com/kewisch/ical.js) 2.2.1, unchanged, under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). The bundled Poppins font is under the [SIL Open Font License](assets/fonts/OFL.txt). The country, province and district lists (`data/places.tsv`, built by `tools/places.py`) come from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
