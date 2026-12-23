@@ -183,7 +183,7 @@ mod tests {
 
     fn folder(name: &str) -> (std::sync::MutexGuard<'static, ()>, PathBuf) {
         let (k, root) = crate::tests::test_folder(name);
-        fs::write(root.join("RYOCS").join("config.json"), r#"{"sehir":"A","future":1}"#).unwrap();
+        fs::write(root.join("RYOCS").join("config.json"), json!({ stored::config::CITY: "A", "future": 1 }).to_string()).unwrap();
         lock(&FILES).clear();
         (k, root)
     }
@@ -192,7 +192,7 @@ mod tests {
     fn link_addresses() {
         assert_eq!(link_url(&format!(" {SECRET} ")).unwrap().as_str(), SECRET);
         assert_eq!(link_url("WebCal://p01.example.com/a?b=c").unwrap().as_str(), "https://p01.example.com/a?b=c");
-        for bad in ["http://example.com/a.ics", "file:///C:/a.ics", "https://me:pw@example.com/a.ics", "https://me@example.com/a.ics", "hello", "", "https://", "ğğğğğğğğğ"] {
+        for bad in ["http://example.com/a.ics", "file:///C:/a.ics", "https://me:pw@example.com/a.ics", "https://me@example.com/a.ics", "hello", "", "https://", "ééééééééé"] {
             assert!(link_url(bad).is_err(), "{bad}");
         }
         assert!(link_url(&format!("https://example.com/{}", "a".repeat(2000))).is_err());
@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn calendar_files_are_checked() {
         assert_eq!(check_calendar(format!("\u{feff}{ICS}").into_bytes()).unwrap(), ICS);
-        assert!(check_calendar(b"<!doctype html>".to_vec()).is_err() && check_calendar(vec![]).is_err() && check_calendar("BEGIN:VCALENDAğ".into()).is_err());
+        assert!(check_calendar(b"<!doctype html>".to_vec()).is_err() && check_calendar(vec![]).is_err() && check_calendar("BEGIN:VCALENDAé".into()).is_err());
         assert!(check_calendar([ICS.as_bytes(), &vec![b' '; 5 << 20]].concat()).is_err());
         assert_eq!(calendar_name(ICS).unwrap(), "Work, home");
         assert_eq!(calendar_name("BEGIN:VCALENDAR\nX-WR-CALNAME:\n"), None);

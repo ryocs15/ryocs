@@ -27,6 +27,7 @@ export * from './diagnostics';
 export * from './search';
 export * from './apps';
 export * from './links';
+export * from './linkdialog';
 export * from './contextmenu';
 export * from './colors';
 export * from './ownthemes';

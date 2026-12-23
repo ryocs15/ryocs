@@ -1329,5 +1329,22 @@
 "”.</p>": "” için sonuç yok.</p>",
 "⭐ Important day": "⭐ Önemli gün",
 "🎂 Birthday": "🎂 Doğum günü",
-"💐 Anniversary": "💐 Yıldönümü"
+"💐 Anniversary": "💐 Yıldönümü",
+"Open the settings of Google Calendar.": "Google Takvim'in ayarlarını aç.",
+"On the left, choose your calendar.": "Solda takvimini seç.",
+"Under “Integrate calendar”, copy the “Secret address in iCal format”. If it is not there, your work or school may have turned it off.": "“Takvimi entegre et” altında “iCal biçimindeki gizli adres”i kopyala. Orada yoksa iş yerin ya da okulun kapatmış olabilir.",
+"Link": "Bağlantı",
+"empty: the calendar’s own name": "boş: takvimin kendi adı",
+"View only. Links from Outlook, Apple and others work too. Anyone who has this link can read the calendar; RYOCS keeps it encrypted on this PC.": "Yalnız görüntüleme. Outlook, Apple ve başkalarının bağlantıları da olur. Bu bağlantıya sahip olan herkes takvimi okuyabilir; RYOCS onu bu bilgisayarda şifreli saklar.",
+"This is the calendar’s web page. Copy the secret address in iCal format instead.": "Bu takvimin web sayfası. Bunun yerine iCal biçimindeki gizli adresi kopyala.",
+"not needed while Google is connected": "Google bağlıyken gerekmez",
+"Remove this calendar?": "Bu takvim kaldırılsın mı?",
+"Only RYOCS stops showing it; the calendar itself stays. To show it again you need its link.": "Yalnız RYOCS göstermeyi bırakır; takvimin kendisi kalır. Yeniden göstermek için bağlantısı gerekir.",
+"Calendars from a link": "Bağlantıdan takvimler",
+"view only, no account needed; up to 5": "yalnız görüntüleme, hesap gerekmez; en çok 5",
+"Open in browser": "Tarayıcıda aç",
+"Open ↗": "Aç ↗",
+"The player does not answer": "Oynatıcı yanıt vermiyor",
+"The player refused this": "Oynatıcı bunu kabul etmedi",
+"This player is no longer open": "Bu oynatıcı artık açık değil"
 }

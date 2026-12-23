@@ -5744,6 +5744,8 @@ const savedSun = () => {
   </section>
   <section class="settingsPart" data-b="hesaplar" role="tabpanel" aria-label="Accounts" hidden>
   <div class="setRow"><span>Google Calendar<small id="h_google"></small></span><div class="grp"><button class="btn" id="k_google" hidden title="Setup steps and client ID">Credentials</button><button class="btn" id="b_google">Connect</button></div></div>
+  <div class="setRow"><span>Calendars from a link<small>view only, no account needed; up to 5</small></span><button class="btn" id="b_link">Add link</button></div>
+  <div id="setCalendarLinks"></div>
   <div class="setRow"><span>Extra Gmail accounts<small>mail only; the calendar stays with the main Google account</small></span><div class="grp"><button class="btn" id="k_microsoft" hidden title="Outlook app registration and setup steps">Outlook ID</button><button class="btn" id="b_mail">Add Gmail</button><button class="btn" id="b_outlook" hidden>Add Outlook</button></div></div>
   <div id="setMail"></div>
   <div class="setRow"><span>Spotify<small id="h_spotify"></small></span><div class="grp"><button class="btn" id="k_spotify" hidden title="Setup steps and client ID">Credentials</button><button class="btn" id="b_spotify">Connect</button></div></div>
@@ -9356,16 +9358,16 @@ const savedSun = () => {
     const totalLimit = +setting("screenTimeLimit") > 0 ? +setting("screenTimeLimit") * 60 : 0, todayTotal = week[6].t, state = !totalLimit ? "" : todayTotal >= totalLimit * 0.9 ? "over" : todayTotal >= totalLimit * 0.75 ? "near" : "", reached = totalLimit && todayTotal >= totalLimit;
     warnScreenTime(sumDay(screenData.today), limits, totalLimit && todayTotal);
     $("[data-card=ekran]").classList.toggle("scrOver", !!reached);
-    const shown = week.find((x) => x.g === screenDay) || week[6];
-    if (shown === week[6]) screenDay = null;
-    const l = countOf(shown.g).sort((a, b) => b[1] - a[1]), total = shown.t, max = l[0]?.[1] || 1;
+    const shown2 = week.find((x) => x.g === screenDay) || week[6];
+    if (shown2 === week[6]) screenDay = null;
+    const l = countOf(shown2.g).sort((a, b) => b[1] - a[1]), total = shown2.t, max = l[0]?.[1] || 1;
     const earlier = week.slice(0, 6).filter((g) => g.t > 0), average = earlier.length ? earlier.reduce((t, g) => t + g.t, 0) / earlier.length : 0, diff = total - average;
     setHtml(
       "#screenTime",
-      `<div class="scrTotal${reached && !screenDay ? " over" : ""}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown.long) : L("today")}</small></div>` + (totalLimit && !screenDay ? `<div class="scrApp ${state}" title="${L("Daily total limit")}"><div class="meter"><i style="width:${Math.min(100, 100 * todayTotal / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(" · limit reached") : ""}</small></div>` : "") + (l.length ? l.slice(0, 6).map(([p, s]) => {
+      `<div class="scrTotal${reached && !screenDay ? " over" : ""}"><b>${screenDuration(total)}</b><small>${screenDay ? esc(shown2.long) : L("today")}</small></div>` + (totalLimit && !screenDay ? `<div class="scrApp ${state}" title="${L("Daily total limit")}"><div class="meter"><i style="width:${Math.min(100, 100 * todayTotal / totalLimit)}%"></i></div><small>${screenDuration(todayTotal)} / ${durationText(totalLimit * 1e3)}${reached ? L(" · limit reached") : ""}</small></div>` : "") + (l.length ? l.slice(0, 6).map(([p, s]) => {
         const min = +limits[p] > 0 ? +limits[p] : 0;
         return `<div data-e="${esc(p)}" tabindex="0"><div class="sysRow"><span>${esc(p)}</span><small>${screenDuration(s)}${min ? " / " + durationText(min * 6e4) : ""}</small></div><div class="meter${min && s >= min * 60 ? " full" : ""}"><i style="width:${100 * s / max}%"></i></div></div>`;
-      }).join("") : screenDay ? L('<p class="m">Nothing measured that day.</p>') : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) + `<div class="scrWeekBox"><div class="scrWeek" role="group" aria-label="${L("Last 7 days")}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown ? "current" : ""}" aria-pressed="${g === shown}" style="height:${Math.max(6, 100 * g.t / maxDay)}%" title="${g.name}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.long)}: ${durationText(g.t * 1e3)}"></button>`).join("")}</div>` + (average ? `<small class="scrAverage">${L("Daily avg. ") + screenDuration(average)}${total && Math.abs(diff) >= 60 ? " · " + (diff > 0 ? Lf("{0} above average", screenDuration(diff)) : Lf("{0} below average", screenDuration(-diff))) : ""}</small>` : "") + "</div>"
+      }).join("") : screenDay ? L('<p class="m">Nothing measured that day.</p>') : L('<p class="m">Nothing measured yet. Time spent in programs adds up here while this card is open.</p>')) + `<div class="scrWeekBox"><div class="scrWeek" role="group" aria-label="${L("Last 7 days")}">${week.map((g) => `<button type="button" data-g="${g.g}" class="${g === shown2 ? "current" : ""}" aria-pressed="${g === shown2}" style="height:${Math.max(6, 100 * g.t / maxDay)}%" title="${g.name}: ${durationText(g.t * 1e3)}" aria-label="${esc(g.long)}: ${durationText(g.t * 1e3)}"></button>`).join("")}</div>` + (average ? `<small class="scrAverage">${L("Daily avg. ") + screenDuration(average)}${total && Math.abs(diff) >= 60 ? " · " + (diff > 0 ? Lf("{0} above average", screenDuration(diff)) : Lf("{0} below average", screenDuration(-diff))) : ""}</small>` : "") + "</div>"
     );
     $("#screenTime .scrWeek").onclick = (e) => {
       const b = e.target.closest("[data-g]");
@@ -10306,6 +10308,76 @@ const savedSun = () => {
     };
   }
 
+  // src/ui/ts/linkdialog.ts
+  var GOOGLE_SETTINGS = "https://calendar.google.com/calendar/u/0/r/settings";
+  var FIRST_COLOR = "#8fb996";
+  function addLinkWindow() {
+    const step = (t, more = "") => `<li><span>${t}</span>${more}</li>`, d = openWindow(
+      `<form class="inner linkForm"><div class="dh"><h1>${L("Show my calendar")}</h1><button class="rb" type="button" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><ol class="steps">${step(L("Open the settings of Google Calendar."), `<button type="button" class="btn k" data-ac title="${L("Open in browser")}">${L("Open ↗")}</button>`)}${step(L("On the left, choose your calendar."))}${step(L("Under “Integrate calendar”, copy the “Secret address in iCal format”. If it is not there, your work or school may have turned it off."))}</ol><label>${L("Link")}<input class="in" name="url" required maxlength="2000" autocomplete="off" spellcheck="false" placeholder="https://…/basic.ics"></label><label>${L("Name")}<input class="in" name="name" maxlength="60" autocomplete="off" placeholder="${L("empty: the calendar’s own name")}"></label><label>${L("Color")}<input class="in" name="color" type="color" value="${FIRST_COLOR}"></label><p class="m small">${L("View only. Links from Outlook, Apple and others work too. Anyone who has this link can read the calendar; RYOCS keeps it encrypted on this PC.")}</p><p class="errorText" role="alert"></p><div class="db"><button class="btn" type="button" data-close>${L("Cancel")}</button><button class="btn primary">${L("Add")}</button></div></form>`,
+      true
+    ), f = d.firstChild, field = (n) => f.querySelector(`[name=${n}]`), button = f.querySelector(".primary"), showError = (t) => f.querySelector(".errorText").textContent = t;
+    field("url").focus();
+    f.querySelector("[data-ac]").onclick = () => api("/api/open", { url: GOOGLE_SETTINGS });
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (button.disabled) return;
+      const url = field("url").value.trim();
+      if (/^https:\/\/calendar\.google\.com\/calendar\/(?!ical\/)/i.test(url))
+        return showError(L("This is the calendar’s web page. Copy the secret address in iCal format instead."));
+      button.disabled = true;
+      showError("");
+      const r = await api("/api/calendar/links/add", {
+        url,
+        name: field("name").value.trim(),
+        color: field("color").value
+      });
+      button.disabled = false;
+      if (r.status !== "ok") return showError(String(r.status).slice(0, 200));
+      if (f.isConnected) closeDialog(d);
+      toast(`${r.data.name}${L(" added")}`);
+      linksChanged();
+    };
+  }
+  function linksChanged() {
+    reloadCalendar();
+    if ($("#settings").open) drawSettings();
+  }
+  var shown = [];
+  function drawCalendarLinks(l, googleOk) {
+    shown = l;
+    $("#setCalendarLinks").innerHTML = l.map(
+      (x) => `<div class="setRow nested"><span><span class="dot" style="--c:${esc(x.color)}"></span>${esc(x.name)}${x.google && googleOk ? `<small>${L("not needed while Google is connected")}</small>` : ""}</span><div class="grp"><button class="btn" data-linkedit="${esc(x.id)}" aria-label="${L("Edit")}: ${esc(x.name)}">${L("Edit")}</button><button class="btn" data-linkremove="${esc(x.id)}" aria-label="${L("Remove")}: ${esc(x.name)}">${L("Remove")}</button></div></div>`
+    ).join("");
+  }
+  async function changeLink(b) {
+    const remove = b.dataset.linkremove, x = shown.find((k) => k.id === (remove || b.dataset.linkedit));
+    if (!x) return;
+    const v = remove ? await askForm(
+      L("Remove this calendar?"),
+      [],
+      L("Remove"),
+      L("Only RYOCS stops showing it; the calendar itself stays. To show it again you need its link."),
+      true
+    ) : await askForm(L("Calendar"), [
+      { label: L("Name"), v: x.name, required: 1 },
+      { label: L("Color"), type: "color", v: x.color }
+    ]);
+    if (!v) return;
+    const r = await api(
+      "/api/calendar/links/change",
+      remove ? { id: x.id, remove: true } : { id: x.id, name: v[0], color: v[1] }
+    );
+    if (r.status !== "ok") toast(String(r.status).slice(0, 200));
+    linksChanged();
+  }
+  function initLinkdialog() {
+    $("#b_link").onclick = () => addLinkWindow();
+    $("#setCalendarLinks").onclick = (e) => {
+      const b = e.target.closest("[data-linkedit],[data-linkremove]");
+      if (b) changeLink(b);
+    };
+  }
+
   // src/ui/ts/currency.ts
   var rates = null;
   var ratesError = false;
@@ -10825,6 +10897,7 @@ const savedSun = () => {
     $("#setHotkeyNote").textContent = c.data.shortcut ? L("anywhere") : setting("shortcut") === "off" ? L("off") : L("unavailable: every shortcut tried is used by other apps");
     $("#version").textContent = "RYOCS " + c.data.version;
     showUpdate();
+    drawCalendarLinks(c.data.calendar_links || [], c.data.google === "ok");
     const accounts = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
     $("#setMail").innerHTML = accounts.map((h) => {
       const kind = h.type === "microsoft" ? "microsoft" : "gmail";
@@ -11330,11 +11403,11 @@ const savedSun = () => {
     K.dataset.palette = T;
     K.dataset.anim = setting("animations") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : "off";
     K.dataset.appSize = setting("appSize") || "";
-    const background = setting("background") === "random" ? pickBackground() : setting("background") || "light", shown = background === "picture" ? picture : null;
-    K.dataset.background = background === "picture" && !shown ? "light" : background;
-    K.dataset.skin = setting("glass") && !shown ? "glass" : "";
-    if (shown) {
-      const { solid, muted } = pictureSurface(THEMES[T].r, shown.dark, shown.light);
+    const background = setting("background") === "random" ? pickBackground() : setting("background") || "light", shown2 = background === "picture" ? picture : null;
+    K.dataset.background = background === "picture" && !shown2 ? "light" : background;
+    K.dataset.skin = setting("glass") && !shown2 ? "glass" : "";
+    if (shown2) {
+      const { solid, muted } = pictureSurface(THEMES[T].r, shown2.dark, shown2.light);
       K.style.setProperty("--solid", solid + "%");
       K.style.setProperty("--pictureMuted", muted);
     } else {
@@ -22601,9 +22674,9 @@ END:VCALENDAR`));
   function placeToast() {
     const t = $("#toast"), home = $("#settings").open ? $("#settings") : document.body;
     if (t.parentElement === home) return;
-    const shown = t.matches(":popover-open");
+    const shown2 = t.matches(":popover-open");
     home.append(t);
-    if (shown) t.showPopover();
+    if (shown2) t.showPopover();
   }
   var toastTimer;
   var heldToast = null;
@@ -22784,6 +22857,7 @@ END:VCALENDAR`));
   initSearch();
   initApps();
   initLinks();
+  initLinkdialog();
   initContextmenu();
   initTheme();
   initSettings();
@@ -22818,9 +22892,10 @@ END:VCALENDAR`));
   }).then(checkUpdateDaily);
   addEventListener("online", refreshAll);
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-connect],[data-setup],[data-retry]");
+    const b = e.target.closest("[data-connect],[data-setup],[data-retry],[data-addlink]");
     if (b?.dataset.connect) connectService(b.dataset.connect);
     else if (b?.dataset.setup) setupService(b.dataset.setup);
+    else if (b?.dataset.addlink !== void 0) addLinkWindow();
     else if (b) refreshAll();
   });
   addEventListener(

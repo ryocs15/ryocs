@@ -36,6 +36,7 @@ import { PALETTE, drawStyleSettings } from './eventstyles';
 import { spotify } from './spotify';
 import { mailColor } from './mail';
 import { drawPresets } from './presets';
+import { drawCalendarLinks } from './linkdialog';
 import { showSync } from './sync';
 import { sizeCards, applyLayout } from './layout';
 import { withSlide } from './drag';
@@ -109,6 +110,7 @@ export async function drawSettings() {
       : L('unavailable: every shortcut tried is used by other apps');
   $('#version').textContent = 'RYOCS ' + c.data.version;
   showUpdate();
+  drawCalendarLinks(c.data.calendar_links || [], c.data.google === 'ok');
   const accounts = Array.isArray(c.data.mail_accounts) ? c.data.mail_accounts : [];
   $('#setMail').innerHTML = accounts
     .map((h: { type?: string; email: string; status: string }) => {

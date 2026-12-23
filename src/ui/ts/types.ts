@@ -247,6 +247,7 @@ export interface SystemInfo {
 }
 export interface ConfigInfo {
   city: string;
+  calendar_links?: { id: string; name: string; color: string; google: boolean }[];
   located?: boolean;
   google?: string;
   spotify?: string;
@@ -456,6 +457,8 @@ export interface Ids {
   todos: HTMLElement;
   taskExtra: HTMLElement;
   planDay: HTMLElement;
+  b_link: HTMLButtonElement;
+  setCalendarLinks: HTMLElement;
   planSum: HTMLElement;
   plan: HTMLElement;
   tform: HTMLFormElement;

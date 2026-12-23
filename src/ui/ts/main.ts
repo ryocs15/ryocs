@@ -20,6 +20,7 @@ import { remind } from './reminders';
 import { initSearch } from './search';
 import { initApps } from './apps';
 import { initLinks } from './links';
+import { addLinkWindow, initLinkdialog } from './linkdialog';
 import { initContextmenu } from './contextmenu';
 import { initTheme } from './theme';
 import { initSettings } from './settings';
@@ -77,6 +78,7 @@ initNotes();
 initSearch();
 initApps();
 initLinks();
+initLinkdialog();
 initContextmenu();
 initTheme();
 initSettings();
@@ -115,9 +117,10 @@ addEventListener('online', refreshAll);
 // Buttons drawn into cards (connect, set up, try again) and favicons that fail: listened to here, because the page's security policy
 // lets no inline handler (onclick="…") run
 document.addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('[data-connect],[data-setup],[data-retry]');
+  const b = (e.target as Element).closest<HTMLElement>('[data-connect],[data-setup],[data-retry],[data-addlink]');
   if (b?.dataset.connect) connectService(b.dataset.connect);
   else if (b?.dataset.setup) setupService(b.dataset.setup);
+  else if (b?.dataset.addlink !== undefined) addLinkWindow();
   else if (b) refreshAll();
 });
 addEventListener(

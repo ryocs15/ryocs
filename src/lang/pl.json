@@ -1422,5 +1422,22 @@
 "”.</p>": "”.</p>",
 "⭐ Important day": "⭐ Ważny dzień",
 "🎂 Birthday": "🎂 Urodziny",
-"💐 Anniversary": "💐 Rocznica"
+"💐 Anniversary": "💐 Rocznica",
+"Open the settings of Google Calendar.": "Otwórz ustawienia Kalendarza Google.",
+"On the left, choose your calendar.": "Po lewej wybierz swój kalendarz.",
+"Under “Integrate calendar”, copy the “Secret address in iCal format”. If it is not there, your work or school may have turned it off.": "W sekcji „Integracja kalendarza” skopiuj „Prywatny adres w formacie iCal”. Jeśli go nie ma, mogła go wyłączyć firma lub szkoła.",
+"Link": "Link",
+"empty: the calendar’s own name": "puste: własna nazwa kalendarza",
+"View only. Links from Outlook, Apple and others work too. Anyone who has this link can read the calendar; RYOCS keeps it encrypted on this PC.": "Tylko podgląd. Działają też linki z Outlooka, Apple i innych. Każdy, kto ma ten link, może czytać kalendarz; RYOCS trzyma go zaszyfrowany na tym komputerze.",
+"This is the calendar’s web page. Copy the secret address in iCal format instead.": "To strona internetowa kalendarza. Skopiuj zamiast niej prywatny adres w formacie iCal.",
+"not needed while Google is connected": "niepotrzebne, gdy Google jest połączone",
+"Remove this calendar?": "Usunąć ten kalendarz?",
+"Only RYOCS stops showing it; the calendar itself stays. To show it again you need its link.": "Tylko RYOCS przestanie go pokazywać; sam kalendarz zostaje. Aby pokazać go znowu, potrzebny jest link.",
+"Calendars from a link": "Kalendarze z linku",
+"view only, no account needed; up to 5": "tylko podgląd, bez konta; do 5",
+"Open in browser": "Otwórz w przeglądarce",
+"Open ↗": "Otwórz ↗",
+"The player does not answer": "Odtwarzacz nie odpowiada",
+"The player refused this": "Odtwarzacz tego nie przyjął",
+"This player is no longer open": "Ten odtwarzacz nie jest już otwarty"
 }

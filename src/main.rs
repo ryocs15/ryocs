@@ -11,11 +11,13 @@ use tiny_http::{Header, Method, Request, Response, Server};
 mod accounts;
 mod clipboard;
 mod links;
+mod media;
 mod screentime;
 mod sync;
 use accounts::*;
 use clipboard::*;
 use links::*;
+use media::*;
 use screentime::*;
 use sync::*;
 
@@ -1880,6 +1882,11 @@ fn handle(mut req: Request) {
         news(&b)
     } else if post && path == "/api/calendar" {
         calendar(&b)
+    } else if !post && path == "/api/music" {
+        let q = |k: &str| url.split_once('?').and_then(|(_, s)| url::form_urlencoded::parse(s.as_bytes()).find(|(a, _)| a == k).map(|(_, v)| v.into_owned())).unwrap_or_default();
+        media(&q("cover"), q("spotify") == "1")
+    } else if let (true, Some(c)) = (post, path.strip_prefix("/api/music/")) {
+        media_command(c, &b)
     } else if !post && path == "/api/spotify" {
         spotify("", "")
     } else if let (true, Some(c)) = (post, path.strip_prefix("/api/spotify/")) {
