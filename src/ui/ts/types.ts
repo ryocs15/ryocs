@@ -8,6 +8,12 @@ export interface Subtask {
   text: string;
   done: boolean;
 }
+// when a task is planned on the My day card; the task's own reminder time stays in Todo.due
+export interface TaskPlan {
+  start: string; // local time, 'YYYY-MM-DDTHH:MM'
+  minutes: number;
+  done?: boolean; // a repeating task finished in this plan (the task itself has moved on to its next time)
+}
 export interface Todo {
   text: string;
   done: boolean;
@@ -18,6 +24,7 @@ export interface Todo {
   snoozedFrom?: string; // a repeating task's regular time while it is snoozed: the next time is counted from it
   reminded?: boolean; // reminder already sent
   subtasks?: Subtask[];
+  plan?: TaskPlan;
 }
 export interface Note {
   name: string;
@@ -104,6 +111,9 @@ export interface Settings {
   pin?: { salt: string; hash: string };
   language?: string;
   tipsShown?: number;
+  planTip?: boolean;
+  planStart?: number;
+  planEnd?: number;
   timeFormat?: 'h24' | 'h12';
   secondClock?: string;
   clockStyle?: string;

@@ -16,6 +16,7 @@ export * from './state';
 export * from './stored';
 export * from './tasks';
 export * from './taskdates';
+export * from './plan';
 export * from './habits';
 export * from './subtasks';
 export * from './notes';

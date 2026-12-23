@@ -11,6 +11,11 @@
       "ayGun": 31,
       "snoozedFrom": "2026-12-31T09:00",
       "n": true,
+      "plan": {
+        "start": "2026-12-31T11:00",
+        "minutes": 45,
+        "done": true
+      },
       "alt": [
         {
           "t": "Check the amount",
@@ -154,6 +159,9 @@
     },
     "dil": "en",
     "tur": 1,
+    "planTip": true,
+    "planStart": 7,
+    "planEnd": 20,
     "saatBicim": "h24",
     "saat2": "Asia/Tokyo",
     "saatModel": "romen",

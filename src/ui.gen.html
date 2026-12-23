@@ -8087,7 +8087,8 @@ const savedSun = () => {
     tek: ["repeat", valuesOf(VALUES.repeat)],
     ayGun: ["monthDay"],
     n: ["reminded"],
-    alt: ["subtasks", listOf(SUBTASK)]
+    alt: ["subtasks", listOf(SUBTASK)],
+    plan: ["plan"]
   });
   var EVENT_STYLE = objectOf({ c: ["color"], i: ["icon"], ad: ["name"] });
   var RATE_ALARM = objectOf({ y: ["when"], b: ["base"], u: ["unit", valuesOf(VALUES.goldUnit)] });
@@ -8107,6 +8108,9 @@ const savedSun = () => {
     pin: ["pin", objectOf({ tuz: ["salt"], oz: ["hash"] })],
     dil: ["language"],
     tur: ["tipsShown"],
+    planTip: ["planTip"],
+    planStart: ["planStart"],
+    planEnd: ["planEnd"],
     saatBicim: ["timeFormat"],
     saat2: ["secondClock"],
     saatModel: ["clockStyle", valuesOf(VALUES.clockStyle)],
@@ -12591,7 +12595,16 @@ const savedSun = () => {
   var isColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
   var OWN_MAX = 10;
   var isOwnId = (v) => typeof v === "string" && /^own-[a-z0-9]{1,12}$/.test(v);
-  var NUMBER_SETTINGS = ["dailyGoal", "workMinutes", "breakMinutes", "longBreak", "longBreakEvery", "mailCount"];
+  var NUMBER_SETTINGS = [
+    "dailyGoal",
+    "workMinutes",
+    "breakMinutes",
+    "longBreak",
+    "longBreakEvery",
+    "mailCount",
+    "planStart",
+    "planEnd"
+  ];
   var DATA_VERSION = 1;
   function normal(v) {
     const o = v && typeof v === "object" && !Array.isArray(v) ? v : {}, listOrEmpty = (x) => Array.isArray(x) ? x : [], objectOrEmpty = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
@@ -12635,6 +12648,12 @@ const savedSun = () => {
         const t = { ...x };
         for (const k of ["due", "snoozedFrom"])
           if (k in t && (typeof t[k] !== "string" || isNaN(Date.parse(t[k])))) delete t[k];
+        if ("plan" in t) {
+          const { start, minutes, done } = objectOrEmpty(t.plan);
+          if (typeof start === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(start) && !isNaN(Date.parse(start)) && Number.isInteger(minutes) && minutes >= 5 && minutes <= 720)
+            t.plan = { start, minutes, ...done === true ? { done } : {} };
+          else delete t.plan;
+        }
         if (t.subtasks === void 0) return t;
         const subs = listOrEmpty(t.subtasks).filter((a) => typeof a?.text === "string").map((a) => ({ text: a.text, done: !!a.done }));
         const { subtasks: _, ...r } = t;
@@ -14702,6 +14721,10 @@ const savedSun = () => {
       } else if (d.n !== "+") noteMenu(x, y, +d.n);
     });
   }
+
+  // src/ui/ts/plan.ts
+  var MIN = 6e4;
+  var SHORTEST = 15 * MIN;
 
   // src/ui/ts/main.ts
   publish({

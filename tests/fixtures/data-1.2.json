@@ -2,7 +2,7 @@
   "surum": 1,
   "tema": "gunes",
   "todos": [
-    {"t": "Pay the rent", "d": false, "due": "2026-12-31T10:00", "p": 2, "tek": "ay", "ayGun": 31, "snoozedFrom": "2026-12-31T09:00", "n": true, "alt": [{"t": "Check the amount", "d": true}, {"t": "gun", "d": false}]},
+    {"t": "Pay the rent", "d": false, "due": "2026-12-31T10:00", "p": 2, "tek": "ay", "ayGun": 31, "snoozedFrom": "2026-12-31T09:00", "n": true, "alt": [{"t": "Check the amount", "d": true}, {"t": "gun", "d": false}], "plan": {"start": "2026-12-31T11:00", "minutes": 45, "done": true}},
     {"t": "Water the plants", "d": false, "due": "2026-12-03T09:00", "tek": "gun", "p": 1},
     {"t": "Stand-up", "d": false, "due": "2026-12-03T09:30", "tek": "isgunu"},
     {"t": "Weekly report", "d": false, "due": "2026-12-04T17:00", "tek": "hafta"},
@@ -35,7 +35,7 @@
     "foto": "data:image/jpeg;base64,/9j/4AAQ",
     "pin": {"tuz": "00112233", "oz": "aabbccdd"},
     "dil": "en",
-    "tur": 1,
+    "tur": 1, "planTip": true, "planStart": 7, "planEnd": 20,
     "saatBicim": "h24",
     "saat2": "Asia/Tokyo",
     "saatModel": "romen",

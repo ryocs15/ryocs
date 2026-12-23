@@ -38,7 +38,16 @@ export const isColor = (c: unknown): c is string => typeof c === 'string' && /^#
 export const OWN_MAX = 10;
 export const isOwnId = (v: unknown): v is string => typeof v === 'string' && /^own-[a-z0-9]{1,12}$/.test(v);
 // settings the page writes into markup as numbers (the card settings of kind 'number')
-const NUMBER_SETTINGS = ['dailyGoal', 'workMinutes', 'breakMinutes', 'longBreak', 'longBreakEvery', 'mailCount'];
+const NUMBER_SETTINGS = [
+  'dailyGoal',
+  'workMinutes',
+  'breakMinutes',
+  'longBreak',
+  'longBreakEvery',
+  'mailCount',
+  'planStart',
+  'planEnd',
+];
 // data.json format version. When the format changes: bump it and add a step to normal() (old saves must keep opening).
 export const DATA_VERSION = 1;
 export function normal(v: any): State {
@@ -105,6 +114,19 @@ export function normal(v: any): State {
         const t = { ...x };
         for (const k of ['due', 'snoozedFrom'])
           if (k in t && (typeof t[k] !== 'string' || isNaN(Date.parse(t[k])))) delete t[k];
+        if ('plan' in t) {
+          const { start, minutes, done } = objectOrEmpty(t.plan);
+          if (
+            typeof start === 'string' &&
+            /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(start) &&
+            !isNaN(Date.parse(start)) &&
+            Number.isInteger(minutes) &&
+            minutes >= 5 &&
+            minutes <= 720
+          )
+            t.plan = { start, minutes, ...(done === true ? { done } : {}) };
+          else delete t.plan;
+        }
         if (t.subtasks === undefined) return t;
         const subs = listOrEmpty(t.subtasks)
           .filter((a) => typeof a?.text === 'string')

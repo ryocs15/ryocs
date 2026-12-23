@@ -136,6 +136,7 @@ const TODO = objectOf({
   ayGun: ['monthDay'],
   n: ['reminded'],
   alt: ['subtasks', listOf(SUBTASK)],
+  plan: ['plan'],
 });
 const EVENT_STYLE = objectOf({ c: ['color'], i: ['icon'], ad: ['name'] });
 const RATE_ALARM = objectOf({ y: ['when'], b: ['base'], u: ['unit', valuesOf(VALUES.goldUnit)] });
@@ -156,6 +157,9 @@ const SETTINGS: Shape = objectOf({
   pin: ['pin', objectOf({ tuz: ['salt'], oz: ['hash'] })],
   dil: ['language'],
   tur: ['tipsShown'],
+  planTip: ['planTip'],
+  planStart: ['planStart'],
+  planEnd: ['planEnd'],
   saatBicim: ['timeFormat'],
   saat2: ['secondClock'],
   saatModel: ['clockStyle', valuesOf(VALUES.clockStyle)],
