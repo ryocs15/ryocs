@@ -59,10 +59,15 @@ truthy('the bar', q('#spTime').textContent.startsWith('0:30 / 3:20'));
 
 // the same song again: the cover is not sent and stays; another one: never the old cover
 const { cover: _, ...again } = song;
+music = { status: 'ok', data: { ...again, cover: 'data:image/png;base64,BBBB' } };
+await load();
+equal('just after a new song the cover is asked for again', paths().at(-1), '/api/music?cover=');
+equal('a late cover replaces the old one', q('#sp img')?.getAttribute('src'), 'data:image/png;base64,BBBB');
 music = { status: 'ok', data: again };
+R.coverAge(5000);
 await load();
 equal('asks with the key it has', paths().at(-1), '/api/music?cover=k1');
-equal('the cover stays', q('#sp img')?.getAttribute('src'), song.cover);
+equal('the cover stays', q('#sp img')?.getAttribute('src'), 'data:image/png;base64,BBBB');
 music = { status: 'ok', data: video };
 await load();
 equal(
@@ -127,6 +132,7 @@ await wait(600);
 // nothing, an old Windows, a player that hangs
 music = { status: 'ok', data: null };
 await load();
+equal('the sound wave stops', q('[data-card=spotify]').classList.contains('playing'), false);
 truthy('nothing plays', q('#sp').textContent.includes('Nothing is playing right now'));
 truthy('the connection is offered', !!q('#sp [data-setup=spotify]'));
 music = { status: 'no_media' };
@@ -178,7 +184,14 @@ await load();
 equal('switched on: the other player', title(), 'Song <b>one</b>');
 asked = [];
 await R.spotify();
-equal('Spotify is not asked every 3 seconds then', paths(), ['/api/music?cover=k1']);
+equal('Spotify is not asked every 3 seconds then', paths().length === 1 && paths()[0].startsWith('/api/music?'), true);
+sp = { status: R.OFFLINE };
+await load();
+asked = [];
+button('pause').click();
+await wait(20);
+equal('offline: the buttons stay with the player shown', asked[0]?.[0], '/api/music/pause');
+await wait(700);
 delete R.S.settings.otherPlayers;
 
 // an expired connection

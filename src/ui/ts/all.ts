@@ -11,6 +11,7 @@ export * from './topbar';
 export * from './extras';
 export * from './calendar';
 export * from './calendarlinks';
+export * from './icsfile';
 export * from './weather';
 export * from './places';
 export * from './state';

@@ -99,7 +99,7 @@ fn add_with(b: &str, fetch: impl Fn(&url::Url) -> Result<String, String>) -> Res
         Ok(l0)
     };
     check(&read_config()?)?;
-    let text = fetch(&u)?;
+    let text = fetch(&u).map_err(|e| if e == OFFLINE { l("This address could not be reached. Check the link and your internet connection.").into() } else { e })?;
     let given = clean_name(r["name"].as_str().unwrap_or(""));
     let name = if given.is_empty() { clean_name(&calendar_name(&text).unwrap_or(l("Calendar").into())) } else { given };
     let mut c = read_config()?; // read again: fetching took a while
@@ -221,6 +221,7 @@ mod tests {
         // refused: twice the same, a failing address, a sixth
         let twice = add(&SECRET.replace("https", "webcal"), "", "").unwrap_err();
         let failed = add_with(&json!({ "url": "https://example.com/private-0123456789abcdef" }).to_string(), |_| Err(OFFLINE.into())).unwrap_err();
+        assert_ne!(failed, OFFLINE); // a wrong address is the likely reason
         for i in 0..4 { add(&format!("https://example.com/{i}"), &"n".repeat(99), "#a1B2c3").unwrap(); }
         let sixth = add("https://example.com/9", "", "").unwrap_err();
         assert_eq!(link_list(&read_config().unwrap())[4], json!({ "id": link_list(&read_config().unwrap())[4]["id"], "name": "n".repeat(60), "color": "#a1B2c3", "google": false }));

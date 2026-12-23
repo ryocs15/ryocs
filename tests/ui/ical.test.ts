@@ -165,22 +165,34 @@ truthy(
     .includes('2026-12-11T08:00:00.000Z'),
 );
 
-// speed
-const time = (fn: () => any[]): [number, number] => {
-  const t = performance.now(),
-    n = fn().length;
-  return [n, performance.now() - t];
-};
-const [n1, t1] = time(() => read(rule('FREQ=DAILY', '20050101T090000')));
-equal('daily since 2005', n1, 31);
-truthy('daily since 2005: quick, took ' + t1, t1 < 200);
-const many = cal(
-  ...[...Array(3000)].map((_, k) =>
-    ev('DTSTART:2026' + String(1 + (k % 12)).padStart(2, '0') + '10T090000', 'DURATION:PT1H').replace('u1', 'm' + k),
-  ),
+// (how long a big file takes: tests/icsspeed.test.ts)
+equal('daily since 2005', read(rule('FREQ=DAILY', '20050101T090000')).length, 31);
+
+// repeats: what ical.js leaves out
+const days = (t: string) => starts(t).map((x: string) => x.slice(8, 10));
+equal(
+  'dates only: the first day too',
+  days(cal(ev('DTSTART:20261202T090000', 'DURATION:PT1H', 'RDATE:20261205T090000,20261207T090000'))),
+  ['02', '05', '07'],
 );
-const [n2, t2] = time(() => read(many));
-equal('3,000 events', n2, 250);
-truthy('3,000 events: under a second, took ' + t2, t2 < 1000);
-const [, t3] = time(() => read(many, '2026-11-01', '2026-12-01'));
-truthy('another month of the same file: quick, took ' + t3, t3 < 100);
+equal('until a day: that day too', days(rule('FREQ=DAILY;UNTIL=20261203')), ['01', '02', '03']);
+equal(
+  'until a day, all day',
+  starts(cal(ev('DTSTART;VALUE=DATE:20261201', 'RRULE:FREQ=DAILY;UNTIL=20261203'))).length,
+  3,
+);
+equal(
+  'a left out day that never was, then one that was',
+  days(rule('FREQ=WEEKLY', '20261201T090000', 'EXDATE:20261203T090000', 'EXDATE:20261208T090000')),
+  ['01', '15', '22', '29'],
+);
+equal(
+  'repeats belong together',
+  [...new Set(read(rule('FREQ=DAILY;COUNT=3')).map((e: any) => e.recurringEventId))],
+  ['link-L-u1'],
+);
+equal('a single event does not', read(cal(ev('DTSTART:20261210T090000')))[0].recurringEventId, undefined);
+
+// rules that still match
+equal('daily on Mondays', days(rule('FREQ=DAILY;BYDAY=MO')), ['01', '07', '14', '21', '28']);
+equal('daily with a time', days(rule('FREQ=DAILY;BYHOUR=9;BYMINUTE=0;COUNT=2')), ['01', '02']);

@@ -42,7 +42,7 @@ export async function fetchUpcoming(force?: boolean) {
   b.setHours(0, 0, 0, 0);
   const s = new Date(b);
   s.setDate(s.getDate() + 183);
-  const r = await loadEvents(b, s, force);
+  const r = await loadEvents(b, s, force, upcoming);
   setCalendarTried(true);
   if (r.status !== 'ok') return;
   upcomingTime = Date.now();

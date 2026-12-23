@@ -8278,12 +8278,16 @@ const savedSun = () => {
     spotifyConnected = v;
   };
   var otherPlayers = () => setting("otherPlayers") ?? !spotifyConnected;
-  var cover = { key: "", url: null };
+  var cover = { key: "", url: null, since: 0 };
+  var coverSettled = () => Date.now() - cover.since > (cover.url ? 4e3 : 15e3);
   async function askWindows() {
-    const r = await api(`/api/music?cover=${encodeURIComponent(cover.key)}${otherPlayers() ? "" : "&spotify=1"}`);
+    const r = await api(
+      `/api/music?cover=${encodeURIComponent(coverSettled() ? cover.key : "")}${otherPlayers() ? "" : "&spotify=1"}`
+    );
     if (r.status !== "ok") return r;
     const v = r.data;
-    if (v && v.key !== cover.key) cover = { key: v.key, url: v.cover || null };
+    if (v && v.key !== cover.key) cover = { key: v.key, url: v.cover || null, since: Date.now() };
+    else if (v?.cover) cover.url = v.cover;
     windowsPlayer = v;
     return r;
   }
@@ -8330,7 +8334,7 @@ const savedSun = () => {
     const silent = musicSource === "windows" && spotifyConnected && Date.now() - silentAt < 14e3 && error === void 0, r = silent ? { status: "ok", data: null } : await api("/api/spotify");
     if (spBusy && error === void 0) return;
     setSpotifyConnected(r.status !== "no_credentials" && r.status !== "not_connected");
-    if (!spotifyConnected || r.status === "ok" && !r.data?.item && otherPlayers()) {
+    if (!spotifyConnected || (r.status === "ok" && !r.data?.item || r.status === OFFLINE) && otherPlayers()) {
       if (!silent) silentAt = Date.now();
       const w = await askWindows();
       if (spBusy && error === void 0) return;
@@ -8358,6 +8362,7 @@ const savedSun = () => {
     const expired = r.status === "not_connected", h = expired ? r.status : `<div><p class="m">${noMedia ? L("This Windows cannot tell what is playing. Connect Spotify to see it here.") : L("Nothing is playing right now")}</p><button class="btn k" data-setup="spotify">${L("Connect Spotify")}</button></div>`;
     if (h === spLastHtml) return;
     drawSpotify({ status: r.status, data: null });
+    $("[data-card=spotify]").classList.remove("playing");
     if (!expired) $("#sp").innerHTML = h;
     spLastHtml = h;
   }
@@ -10416,8 +10421,10 @@ const savedSun = () => {
         color: field("color").value
       });
       button.disabled = false;
-      if (r.status !== "ok") return showError(String(r.status).slice(0, 200));
-      if (f.isConnected) closeDialog(d);
+      const cancelled = !f.isConnected || !d.open;
+      if (r.status !== "ok") return cancelled ? void 0 : showError(String(r.status).slice(0, 200));
+      if (cancelled) return void api("/api/calendar/links/change", { id: r.data.id, remove: true });
+      closeDialog(d);
       toast(`${r.data.name}${L(" added")}`);
       linksChanged();
     };
@@ -21097,7 +21104,7 @@ const savedSun = () => {
     helpers
   };
 
-  // src/ui/ts/calendarlinks.ts
+  // src/ui/ts/icsfile.ts
   var files = /* @__PURE__ */ new Map();
   var STEPS = 5e3;
   var seconds = (t) => t.toUnixTime();
@@ -21124,15 +21131,49 @@ END:VCALENDAR`));
     const changed = /* @__PURE__ */ new Map(), l = [];
     for (const c of all2)
       try {
-        const e = new ICALmodule.Event(c);
+        const e = new ICALmodule.Event(c, { exceptions: [] });
         if (!e.startDate) continue;
         if (!changed.has(e.uid)) changed.set(e.uid, /* @__PURE__ */ new Set());
         if (e.recurrenceId) changed.get(e.uid).add(seconds(e.recurrenceId));
-        if (String(c.getFirstPropertyValue("status")).toUpperCase() !== "CANCELLED")
-          l.push({ e, repeats: e.isRecurring() && !e.recurrenceId, changed: changed.get(e.uid) });
+        if (String(c.getFirstPropertyValue("status")).toUpperCase() === "CANCELLED") continue;
+        const rules = c.getAllProperties("rrule").map((p) => p.getFirstValue());
+        for (const x of c.getAllProperties("exdate"))
+          for (const t of x.getValues()) changed.get(e.uid).add(seconds(t));
+        for (const x of rules)
+          if (x.until?.isDate && !e.startDate.isDate) {
+            const t = e.startDate.clone();
+            Object.assign(t, {
+              year: x.until.year,
+              month: x.until.month,
+              day: x.until.day,
+              hour: 23,
+              minute: 59,
+              second: 59
+            });
+            x.until = t;
+          }
+        l.push({
+          e,
+          repeats: e.isRecurring() && !e.recurrenceId && rules.every((x) => ["MONTHLY", "YEARLY"].includes(x.freq) || canMatch(e, x)),
+          changed: changed.get(e.uid)
+        });
       } catch {
       }
     return l;
+  }
+  function canMatch(e, rule) {
+    const part = (k) => rule.getComponent(k).map(String), byDay = part("BYDAY"), byMonth = part("BYMONTH"), byMonthDay = part("BYMONTHDAY"), daily = rule.freq === "DAILY";
+    if (part("BYYEARDAY").length || part("BYWEEKNO").length) return false;
+    if (!byMonth.length && !byMonthDay.length && !(daily && byDay.length)) return true;
+    if (!daily && rule.freq !== "WEEKLY") return false;
+    const names2 = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], s = e.startDate, step = rule.interval || 1;
+    for (let k = 0; k < 3e3; k++)
+      for (let w = 0; w < (daily ? 1 : 7); w++) {
+        const d = new Date(Date.UTC(s.year, s.month - 1, s.day + k * step * (daily ? 1 : 7) + w)), last2 = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), day = d.getUTCDate();
+        if ((!byDay.length || byDay.some((x) => x.endsWith(names2[d.getUTCDay()]))) && (!byMonth.length || byMonth.includes(String(d.getUTCMonth() + 1))) && (!byMonthDay.length || byMonthDay.includes(String(day)) || byMonthDay.includes(String(day - last2 - 1))))
+          return true;
+      }
+    return false;
   }
   function lateStart(e, before) {
     const rules = e.component.getAllProperties("rrule").map((p) => p.getFirstValue());
@@ -21156,6 +21197,8 @@ END:VCALENDAR`));
           out.push({
             id: `link-${link.id}-${e.uid}-${start.toString()}`,
             _t: link.id,
+            recurringEventId: repeats || e.recurrenceId ? `link-${link.id}-${e.uid}` : void 0,
+            // a colour is for all of them
             summary: e.summary || void 0,
             start: when(start),
             end: when(end),
@@ -21170,9 +21213,11 @@ END:VCALENDAR`));
         }
         const length = e.duration, i = e.iterator(lateStart(e, +min / 1e3 - length.toSeconds()));
         let t;
+        if (!e.component.hasProperty("rrule") && !changed.has(seconds(e.startDate))) add(e.startDate, e.endDate);
         for (let n = 0; n < STEPS && (t = i.next()); n++) {
           if (t.toJSDate() >= max) break;
-          if (changed.has(seconds(t))) continue;
+          if (changed.has(seconds(t)) || !e.component.hasProperty("rrule") && seconds(t) === seconds(e.startDate))
+            continue;
           const end = t.clone();
           end.addDuration(length);
           add(t, end);
@@ -21181,6 +21226,8 @@ END:VCALENDAR`));
       }
     return out;
   }
+
+  // src/ui/ts/calendarlinks.ts
   var KEEP = 3e5;
   var last = null;
   var pending = null;
@@ -21201,7 +21248,7 @@ END:VCALENDAR`));
     });
     return pending = p;
   }
-  async function loadEvents(min, max, force) {
+  async function loadEvents(min, max, force, before = []) {
     const [r, first] = await Promise.all([
       api("/api/calendar", { min: min.toISOString(), max: max.toISOString(), holidays: holidayId() }),
       linkFiles(force)
@@ -21222,7 +21269,10 @@ END:VCALENDAR`));
         ...d,
         connected,
         google_status: r.status,
-        items: [...d.items || [], ...l.files.flatMap((f) => f.text ? readIcs(f.text, f, min, max) : [])],
+        items: [
+          ...d.items || [],
+          ...l.files.flatMap((f) => f.text ? readIcs(f.text, f, min, max) : before.filter((e) => e._t === f.id))
+        ],
         calendars: [
           ...d.calendars || [],
           ...l.files.map((f) => ({ id: f.id, name: f.name, color: f.color, writable: false, link: !f.id.includes("#") }))
@@ -21386,7 +21436,7 @@ END:VCALENDAR`));
   async function fetchCalendar(start, end, force) {
     const k = rangeKey(start, end), c = calendarCache.get(k);
     if (c && !force && Date.now() - c.t < 6e4) return c.r;
-    const r = await loadEvents(start, end, force);
+    const r = await loadEvents(start, end, force, c?.r.data?.items);
     if (r.status === "ok") {
       calendarCache.delete(k);
       calendarCache.set(k, { t: Date.now(), r });
@@ -22510,7 +22560,7 @@ END:VCALENDAR`));
     b.setHours(0, 0, 0, 0);
     const s = new Date(b);
     s.setDate(s.getDate() + 183);
-    const r = await loadEvents(b, s, force);
+    const r = await loadEvents(b, s, force, upcoming);
     setCalendarTried(true);
     if (r.status !== "ok") return;
     upcomingTime = Date.now();

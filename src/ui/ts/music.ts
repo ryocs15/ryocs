@@ -36,12 +36,20 @@ export const setMusicSource = (v: typeof musicSource) => {
   }; // other modules assign through these (an imported binding is read-only)
 // other players than Spotify: on without a Spotify connection; with one only when the user turns them on
 export const otherPlayers = () => setting('otherPlayers') ?? !spotifyConnected;
-let cover: { key: string; url: string | null } = { key: '', url: null };
+let cover: { key: string; url: string | null; since: number } = { key: '', url: null, since: 0 };
+// A new song often comes before its picture (none yet, or still the last one): the first seconds ask for it again each time
+const coverSettled = () => Date.now() - cover.since > (cover.url ? 4e3 : 15e3);
+export const coverAge = (ms: number) => {
+  cover.since = Date.now() - ms;
+};
 export async function askWindows(): Promise<Reply<WindowsPlayer | null>> {
-  const r = await api(`/api/music?cover=${encodeURIComponent(cover.key)}${otherPlayers() ? '' : '&spotify=1'}`);
+  const r = await api(
+    `/api/music?cover=${encodeURIComponent(coverSettled() ? cover.key : '')}${otherPlayers() ? '' : '&spotify=1'}`,
+  );
   if (r.status !== 'ok') return r;
   const v: WindowsPlayer | null = r.data;
-  if (v && v.key !== cover.key) cover = { key: v.key, url: v.cover || null };
+  if (v && v.key !== cover.key) cover = { key: v.key, url: v.cover || null, since: Date.now() };
+  else if (v?.cover) cover.url = v.cover;
   windowsPlayer = v;
   return r;
 }

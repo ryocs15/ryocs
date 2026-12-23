@@ -43,8 +43,10 @@ export function addLinkWindow() {
       color: field('color').value,
     });
     button.disabled = false;
-    if (r.status !== 'ok') return showError(String(r.status).slice(0, 200));
-    if (f.isConnected) closeDialog(d);
+    const cancelled = !f.isConnected || !d.open;
+    if (r.status !== 'ok') return cancelled ? undefined : showError(String(r.status).slice(0, 200));
+    if (cancelled) return void api('/api/calendar/links/change', { id: r.data.id, remove: true });
+    closeDialog(d);
     toast(`${r.data.name}${L(' added')}`);
     linksChanged();
   };

@@ -72,6 +72,21 @@ equal('the window closes', win(), null);
 truthy('said with its name', q('#toast').textContent.includes('Work, home'));
 truthy('the calendar is loaded again', calls('/files').length > 0);
 
+// Cancel while it loads: the link does not stay
+hold = new Promise((r) => (go = r));
+asked.length = 0;
+R.addLinkWindow();
+win().querySelector('[name=url]').value = 'https://example.com/late.ics';
+submit();
+q('#ask [data-close]').click();
+await wait(400);
+q('#toast').hidePopover();
+go();
+await wait(100);
+equal('taken back', calls('/change'), [{ id: 'n1', remove: true }]);
+equal('nothing is said', q('#toast').matches(':popover-open'), false);
+hold = null;
+
 // the list in Settings
 links = [
   { id: 'n1', name: 'Work <b>x</b>', color: '#112233', google: true },

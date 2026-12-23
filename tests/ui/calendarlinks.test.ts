@@ -98,9 +98,24 @@ equal('no new request while going through the months', asked.filter((x) => x[0].
 
 // a link that fails: the last file is shown, the message has the name
 files = [file('w1', 'Work', undefined, true), holidays];
+R.set({ upcoming: [] });
 await load();
 truthy('the others stay', has('#dayEvents', 'Big holiday'));
 truthy('the failing one is named', has('#dayEvents .notice', 'Work: could not be loaded'));
+
+// after a restart the server has no last file: the events shown before stay, in the list and in the coming ones
+files = [work, holidays];
+await load();
+files = [file('w1', 'Work', undefined, true), holidays];
+R.dropLinkFiles();
+await R.loadCalendar(true);
+await R.fetchUpcoming(true);
+await wait(50);
+truthy('its last known events stay', has('#dayEvents', 'Stand-up'));
+truthy(
+  'in the coming events too',
+  R.upcoming.some((x: any) => x.summary === 'Stand-up'),
+);
 
 // Google connected: its request is the same as ever, links stand beside it
 connected = true;

@@ -49,7 +49,7 @@ export async function spotify(error?: boolean | string) {
     r: Reply = silent ? { status: 'ok', data: null } : await api('/api/spotify');
   if (spBusy && error === undefined) return; // a slow response must not undo the optimistic view of a command given meanwhile
   setSpotifyConnected(r.status !== 'no_credentials' && r.status !== 'not_connected');
-  if (!spotifyConnected || (r.status === 'ok' && !r.data?.item && otherPlayers())) {
+  if (!spotifyConnected || (((r.status === 'ok' && !r.data?.item) || r.status === OFFLINE) && otherPlayers())) {
     if (!silent) silentAt = Date.now();
     const w = await askWindows();
     if (spBusy && error === undefined) return;
@@ -81,6 +81,7 @@ function drawNoMusic(r: Reply, noMedia: boolean) {
       : `<div><p class="m">${noMedia ? L('This Windows cannot tell what is playing. Connect Spotify to see it here.') : L('Nothing is playing right now')}</p><button class="btn k" data-setup="spotify">${L('Connect Spotify')}</button></div>`;
   if (h === spLastHtml) return; // asked every 3 s: the button must not be replaced under the pointer
   drawSpotify({ status: r.status, data: null }); // clears the bar, volume and queue, and offers to reconnect
+  $('[data-card=spotify]')!.classList.remove('playing');
   if (!expired) $('#sp').innerHTML = h;
   spLastHtml = h;
 }

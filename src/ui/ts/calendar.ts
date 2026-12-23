@@ -256,7 +256,7 @@ export async function fetchCalendar(start: Date, end: Date, force?: boolean) {
   const k = rangeKey(start, end),
     c = calendarCache.get(k);
   if (c && !force && Date.now() - c.t < 6e4) return c.r;
-  const r = await loadEvents(start, end, force);
+  const r = await loadEvents(start, end, force, c?.r.data?.items);
   if (r.status === 'ok') {
     calendarCache.delete(k);
     calendarCache.set(k, { t: Date.now(), r });
