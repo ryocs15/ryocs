@@ -1,7 +1,7 @@
 import { $, OFFLINE, ICONS, K, SVG, api, esc, toast } from './core';
 import { showMenu } from './menu';
 import { askForm } from './dialog';
-import { goMonth, googleConnected, drawGrid, selectedDate, setSelectedDate } from './calendar';
+import { goMonth, googleConnected, needGoogle, drawGrid, selectedDate, setSelectedDate } from './calendar';
 import { S, save } from './state';
 import { taskTab } from './tasks';
 import { drawEventForm, addSpecialDay } from './eventdialog';
@@ -188,7 +188,7 @@ export function initLinks() {
       [
         L('Add event'),
         async () => {
-          if (!googleConnected) return toast(L('Connect Google Calendar first to add events'));
+          if (!googleConnected) return needGoogle();
           await goMonth(0);
           setSelectedDate(new Date());
           selectedDate!.setHours(0, 0, 0, 0);
@@ -197,7 +197,7 @@ export function initLinks() {
           $('#eventName')?.focus();
         },
       ],
-      [L('Add important date'), () => (googleConnected ? addSpecialDay() : toast(L('Connect Google Calendar first')))],
+      [L('Add important date'), () => (googleConnected ? addSpecialDay() : needGoogle())],
       [L('New note'), () => $('#noteTabs [data-n="+"]')!.click()],
       null,
       [L('Add quick link…'), () => editLink(-1)],

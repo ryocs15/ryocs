@@ -1,10 +1,12 @@
-import { $, DAYS_SHORT, ICONS, SVG, api, connectPrompt, esc, dayStr, saveCache, formatTime, toast } from './core';
+import { $, DAYS_SHORT, ICONS, SVG, connectPrompt, esc, dayStr, saveCache, formatTime, toast } from './core';
 import { alarmWindow } from './clock';
 import { holidayId } from './cardoptions';
 import { fetchUpcoming } from './topbar';
 import { weekNumber, drawCalendarExtra } from './extras';
 import { setting, S, save } from './state';
 import { drawCalendarSettings } from './settings';
+import { connectService } from './setup';
+import { dropLinkFiles, loadEvents } from './calendarlinks';
 import { cardOpen } from './cards';
 import { eventColor, eventIcon, calendarInfo, eventKind } from './eventstyles';
 import { eventDetails, drawEventForm } from './eventdialog';
@@ -91,6 +93,9 @@ export const progressText = (e: CalEvent) => {
       ? L('last day')
       : L('to the end ') + (g.length - 1 - b) + Ln(' days', g.length - 1 - b, ' day');
 };
+// adding events needs the full connection
+export const needGoogle = () =>
+  toast(L('Connect Google Calendar first to add events'), L('Connect'), () => connectService('google'));
 export let calendars: CalInfo[] = [],
   missingPermission = false;
 export let calendarTried = false; // a calendar fetch has finished: the morning summary waits for it
@@ -251,19 +256,17 @@ export async function fetchCalendar(start: Date, end: Date, force?: boolean) {
   const k = rangeKey(start, end),
     c = calendarCache.get(k);
   if (c && !force && Date.now() - c.t < 6e4) return c.r;
-  const r = await api('/api/calendar', { min: start.toISOString(), max: end.toISOString(), holidays: holidayId() });
+  const r = await loadEvents(start, end, force);
   if (r.status === 'ok') {
     calendarCache.delete(k);
     calendarCache.set(k, { t: Date.now(), r });
-    saveCalendarCache();
-  } else if (r.status === 'no_credentials' || r.status === 'not_connected') {
-    calendarCache.clear();
     saveCalendarCache();
   } else if (c) return { ...c.r, stale: true }; // network error: keep showing the last known data
   return r;
 }
 export let calendarWarned = false;
 export const reloadCalendar = () => {
+  dropLinkFiles();
   calendarCache.clear();
   saveCalendarCache();
   fetchUpcoming(true);
@@ -306,7 +309,7 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
   if (isCurrent) calendarTried = true;
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')
     return; // refresh while the form is being typed
-  googleConnected = r.status === 'ok';
+  googleConnected = r.status === 'ok' && r.data.connected !== false; // undefined: kept from an older version, which had only Google's
   if (connectPrompt(el, r, L('Google Calendar'), 'google')) {
     el.insertAdjacentHTML('afterbegin', L('<h2>Events</h2>'));
     return;
@@ -324,9 +327,17 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
     .map((e, i): [CalEvent, number] => [e, i])
     .filter(([e]) => new Date(eventDays(e).at(-1) + 'T00:00') >= todayStart || start > todayStart || end <= todayStart); // periods that started but have not ended too
   el.innerHTML =
-    L('<h2>Events <button class="btn k" id="specialAdd" title="Add a birthday, anniversary or important day">') +
-    SVG(ICONS.plus) +
-    L('Important date</button></h2>') +
+    (googleConnected
+      ? L('<h2>Events <button class="btn k" id="specialAdd" title="Add a birthday, anniversary or important day">') +
+        SVG(ICONS.plus) +
+        L('Important date</button></h2>')
+      : L('<h2>Events</h2>')) +
+    (r.data.google_status === 'not_connected'
+      ? `<div class="notice"><span>${L('The Google connection is missing or has expired.')}</span><button class="btn k" data-connect="google">${L('Reconnect')}</button></div>`
+      : '') +
+    (r.data.link_errors?.length
+      ? `<div class="notice"><span>${esc(r.data.link_errors.join(', '))}${L(': could not be loaded')}</span></div>`
+      : '') +
     (missingPermission
       ? L(
           '<div class="notice"><span>Update the Google permission to see birthdays, holidays and your other calendars.</span><button class="btn k" data-connect="google">Update</button></div>',
@@ -342,6 +353,12 @@ export function drawCalendar(r: Reply<CalData>, start: Date, end: Date) {
       '<p class="m">' +
         (calendarView === 'month' ? L('No upcoming events this month.') : L('No upcoming events this week.')) +
         '</p>');
+  // nothing of the user's own yet: the quick way and the full one
+  if (r.data.google_status === 'no_credentials' && !calendars.some((c) => c.link))
+    $('#events')!.insertAdjacentHTML(
+      'afterend',
+      `<div class="calConnect"><p class="m">${L('Your own calendar: view only in about a minute, or everything in about 10.')}</p><button class="btn primary" data-addlink>${L('Show my calendar')}</button><button class="btn" data-setup="google">${L('Connect fully')}</button></div>`,
+    );
   drawEventForm();
   $('#events')!.insertAdjacentHTML('afterend', '<div id="calendarExtra"></div>');
   drawCalendarExtra(); // the 7 days sit right below the form: they do not disappear when the form opens; if space is short the list scrolls
@@ -387,7 +404,7 @@ export function initCalendar() {
     const b = (e.target as Element).closest<HTMLElement>('[data-t],[data-e]');
     if (!b) return;
     if (b.dataset.e !== undefined) return eventDetails(+b.dataset.e);
-    if (!googleConnected) return toast(L('Connect Google Calendar first to add events'));
+    if (!googleConnected) return needGoogle();
     selectedDate = new Date(b.dataset.t + 'T00:00');
     drawGrid();
     drawEventForm();

@@ -10,10 +10,12 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 mod accounts;
 mod clipboard;
+mod links;
 mod screentime;
 mod sync;
 use accounts::*;
 use clipboard::*;
+use links::*;
 use screentime::*;
 use sync::*;
 
@@ -71,6 +73,12 @@ mod stored {
         pub const REGION: &str = "bolge";
         /// typed by hand by someone who forgot the PIN: the page removes the PIN, then this line
         pub const PIN_RESET: &str = "pinReset";
+        /// calendars shown from a private address; the address is encrypted
+        pub const LINKS: &str = "calendar_links";
+        pub const LINK_ID: &str = "id";
+        pub const LINK_NAME: &str = "name";
+        pub const LINK_COLOR: &str = "color";
+        pub const LINK_URL: &str = "url";
     }
     pub mod tokens {
         pub const MAIL: &str = "posta";
@@ -923,6 +931,7 @@ fn config_get() -> Value {
         "mail_accounts": t[stored::tokens::MAIL].as_object().into_iter().flatten()
             .map(|(e, v)| json!({ "email": e, "type": mail_kind(v), "added": v[stored::tokens::ADDED].as_u64().unwrap_or(0),
                 "status": if v["refresh_token"].is_string() { "ok" } else { "not_connected" } })).collect::<Vec<_>>(),
+        "calendar_links": link_list(&c),
         "pin_reset": c[stored::config::PIN_RESET] == true,
         "version": env!("CARGO_PKG_VERSION"),
         "shortcut": tray::shortcut(),
@@ -1759,6 +1768,12 @@ fn handle(mut req: Request) {
         calendar_add(&b)
     } else if post && path == "/api/calendar/edit" {
         calendar_edit(&b)
+    } else if post && path == "/api/calendar/links/add" {
+        link_add(&b)
+    } else if post && path == "/api/calendar/links/change" {
+        link_change(&b)
+    } else if post && path == "/api/calendar/links/files" {
+        link_files(&b)
     } else if post && path == "/api/notify" {
         notify(&b)
     } else if post && path == "/api/open" {
@@ -2421,7 +2436,7 @@ mod tests {
 
     /// Tests that use files point APPDATA at their own folder: they run one at a time, holding this lock.
     static FILE_TEST: Mutex<()> = Mutex::new(());
-    fn test_folder(name: &str) -> (std::sync::MutexGuard<'static, ()>, PathBuf) {
+    pub(crate) fn test_folder(name: &str) -> (std::sync::MutexGuard<'static, ()>, PathBuf) {
         let k = lock(&FILE_TEST);
         let root = std::env::temp_dir().join(format!("ryocs-test-{name}-{}", now_ms()));
         fs::create_dir_all(root.join("RYOCS")).unwrap();
@@ -2440,6 +2455,7 @@ mod tests {
         assert_eq!([file::DAMAGED, file::BACKUPS, file::UNDO_BACKUP, file::ONEDRIVE_BACKUP, file::EXPORT], ["bozuk.json", "yedekler", "data-geri-alma.json", "data-onedrive.json", "RYOCS-yedek-"]);
         assert_eq!([data::SETTINGS, data::LANGUAGE, data::SHORTCUT, data::SHORTCUT_OFF], ["ayar", "dil", "kisayol", "yok"]);
         assert_eq!([config::CITY, config::PLACE, config::NAME, config::REGION], ["sehir", "konum", "ad", "bolge"]);
+        assert_eq!([config::LINKS, config::LINK_ID, config::LINK_NAME, config::LINK_COLOR, config::LINK_URL], ["calendar_links", "id", "name", "color", "url"]);
         assert_eq!(serde_json::from_str::<Value>(config::TEMPLATE).unwrap(), json!({ "sehir": "Istanbul", "google": { "client_id": "", "client_secret": "" }, "spotify": { "client_id": "", "client_secret": "" } }));
         assert_eq!([tokens::MAIL, tokens::KIND, tokens::ADDED, tokens::EMAIL], ["posta", "tur", "eklendi", "eposta"]);
         assert_eq!([sync::ON, sync::FOLDER, sync::FINGERPRINT, sync::PASSWORD], ["acik", "klasor", "oz", "parola"]);

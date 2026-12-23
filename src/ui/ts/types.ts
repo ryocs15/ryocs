@@ -266,6 +266,10 @@ export interface CalData {
   calendars?: CalInfo[];
   missing_permission?: boolean;
   errors?: { name?: string; error?: string }[];
+  // added by the page (calendarlinks.ts)
+  connected?: boolean; // the Google account: events can be added
+  google_status?: string;
+  link_errors?: string[]; // names of the links that could not be fetched
 }
 // Open-Meteo forecast as src/main.rs forwards it (+ city/region/unit). The hourly/daily/air series are read by index; their keys depend on the query.
 export interface Weather {
@@ -347,6 +351,7 @@ export interface CalInfo {
   name?: string;
   color?: string;
   writable?: boolean;
+  link?: boolean; // shown from a link
 }
 
 // Mail list from the server: thread only from Gmail, link only from Outlook. No catch-all key here: the compiler must see a field name that does not exist

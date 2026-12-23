@@ -1,4 +1,4 @@
-import { $, K, esc, formatTime, toast } from './core';
+import { $, K, esc, formatTime } from './core';
 import { upcoming } from './topbar';
 import {
   timeRangeText,
@@ -7,6 +7,7 @@ import {
   openEvent,
   events,
   googleConnected,
+  needGoogle,
   eventDays,
   drawGrid,
   selectedDate,
@@ -122,13 +123,9 @@ export function commands(): [string, string, () => unknown][] {
               drawEventForm();
               $('#eventName')?.focus();
             })
-          : toast(L('Connect Google Calendar first')),
+          : needGoogle(),
     ],
-    [
-      L('Add important date'),
-      L('birthday anniversary'),
-      () => (googleConnected ? addSpecialDay() : toast(L('Connect Google Calendar first'))),
-    ],
+    [L('Add important date'), L('birthday anniversary'), () => (googleConnected ? addSpecialDay() : needGoogle())],
     [L('Add app'), L('game shortcut'), () => addApps()],
     [L('Go to today'), L('calendar today'), () => goMonth(0)],
     [

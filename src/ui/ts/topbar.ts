@@ -1,6 +1,7 @@
-import { $, is12h, api, esc, dayStr, saveCache, formatTime, time24, formatTimeStr } from './core';
+import { $, is12h, esc, dayStr, saveCache, formatTime, time24, formatTimeStr } from './core';
 import { sortedCountdowns, countdownText } from './clock';
-import { SECOND_CLOCKS, holidayId } from './cardoptions';
+import { SECOND_CLOCKS } from './cardoptions';
+import { loadEvents } from './calendarlinks';
 import { drawCalendarExtra, topPlace } from './extras';
 import {
   timeRangeText,
@@ -41,15 +42,9 @@ export async function fetchUpcoming(force?: boolean) {
   b.setHours(0, 0, 0, 0);
   const s = new Date(b);
   s.setDate(s.getDate() + 183);
-  const r = await api('/api/calendar', { min: b.toISOString(), max: s.toISOString(), holidays: holidayId() });
+  const r = await loadEvents(b, s, force);
   setCalendarTried(true);
-  if (r.status !== 'ok') {
-    if (r.status === 'no_credentials' || r.status === 'not_connected') {
-      upcoming = [];
-      upcomingTime = 0;
-    }
-    return;
-  }
+  if (r.status !== 'ok') return;
   upcomingTime = Date.now();
   upcoming = r.data.items || [];
   saveCache();

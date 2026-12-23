@@ -73,7 +73,7 @@ export function eventDetails(i: number) {
         : L('<button class="btn dangerBtn" data-delete="one">Delete</button>');
   const d =
     openWindow(`<div class="inner"><div class="dh"><h1>${esc(eventName(e))}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div>
-    <p class="m">${esc(what)}</p>${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ''}
+    <p class="m">${esc(what)}</p>${info.link ? `<p class="m small">${L('From a link: change it in your calendar')}</p>` : ''}${e.location ? `<p class="m">${L('Place')}: ${esc(e.location)}</p>` : ''}${description.trim() ? `<div class="about">${esc(description.trim())}</div>` : ''}
     <div class="db">${meet ? `<button class="btn primary" id="eMeet">${L('Join the meeting')}</button>` : ''}${mapUrl ? `<button class="btn" id="eMap">${L('Open in Maps')}</button>` : ''}${info.writable === false ? '' : L('<button class="btn" id="eEdit">Edit</button>')}<button class="btn" id="eStyle"><span class="dot" style="--c:${esc(eventColor(e))}${L('"></span>Color and icon</button>')}${e.htmlLink ? L('<button class="btn" id="eOpen">Open in Google Calendar</button>') : ''}${removeButton}</div></div>`);
   d.querySelector<HTMLElement>('[data-close]')!.focus();
   d.querySelector<HTMLElement>('#eStyle')!.onclick = () => editEventStyle(e);
