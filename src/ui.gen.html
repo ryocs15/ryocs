@@ -8766,6 +8766,7 @@ const savedSun = () => {
       drawSystem();
       pollClipboard();
       checkSync(true);
+      showPlanTip();
     }
   }
   function windowClosed() {
@@ -10615,6 +10616,7 @@ const savedSun = () => {
         if (S && setting("name") === void 0 && !locked) askName();
         else if (S && !locked) {
           notifySync();
+          showPlanTip();
           showTour();
         }
       },
@@ -11651,11 +11653,12 @@ const savedSun = () => {
     if (day === dayStr(new Date(now)) && at > 0)
       items.splice(at, 0, [now, `<div class="planNow"><span>${formatTime(new Date(now))}</span></div>`]);
     const focused = [...new Set(planned.map((t) => t.text))].reduce((n, x) => n + minutesOn(x, day), 0);
+    const focusPart = focused ? " · " + durationText(focused * MIN) + L(" focus") : "";
     const allDay = onDay.filter((e) => !e.start.dateTime), buttons = () => [...$("#plan").querySelectorAll("button")], focusedAt = buttons().indexOf(document.activeElement);
     $("#plan").classList.toggle("h12", is12h());
     setHtml(
       "#plan",
-      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}${focused ? ` · ${durationText(focused * MIN)}${L(" focus@plan")}` : ""}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
+      (planned.length ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(" done@plan")}${focusPart}</div>` : "") + (allDay.length ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join("")}</div>` : "") + items.map((x) => x[1]).join("") + (late.length ? `<div class="planLeft"><h3>${L("Left over")} (${late.length})</h3>${late.map((t) => taskRow(t, false, true)).join("")}<div class="planMove"><button class="btn k" data-left="today"${freeSlots(day).length ? "" : " disabled"}>${L("Later today")}</button><button class="btn k" data-left="tomorrow">${L("Tomorrow")}</button></div></div>` : "") + (planned.length || onDay.length || late.length ? "" : ` <p class="m">${L("Drag a task here, or click a free time.")}</p>`)
     );
     if (focusedAt >= 0 && !$("#plan").contains(document.activeElement)) buttons()[focusedAt]?.focus();
   }
@@ -11787,6 +11790,17 @@ const savedSun = () => {
     endTaskDrag();
     drawPlan();
   };
+  function showPlanTip() {
+    if (!S || locked || isHidden() || setting("planTip") || !setting("tipsShown")) return;
+    if (document.querySelector("dialog[open]") || $("#toast").matches(":popover-open")) return;
+    S.settings.planTip = true;
+    save();
+    if (!cardOpen("plan"))
+      toast(L("New: plan your day with your tasks and calendar"), L("Show card"), () => {
+        setCardOpen("plan", true);
+        $("main [data-card=plan]").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+  }
   function initPlan() {
     $("#planDay").onclick = (e) => {
       const v = e.target.dataset.v;
@@ -14345,6 +14359,7 @@ const savedSun = () => {
         if (setting("name") === void 0) askName();
         else {
           notifySync();
+          showPlanTip();
           showTour();
         }
         return;

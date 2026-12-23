@@ -6,6 +6,7 @@ import { tick } from './clock';
 import { fetchUpcoming, setLastUpdated, setTopbarLast } from './topbar';
 import { setCalendarView, loadCalendar } from './calendar';
 import { loadWeather } from './weather';
+import { showPlanTip } from './plan';
 import { setting, S, save, saveNow, normal, setS } from './state';
 import { fromStored } from './stored';
 import { drawTasks } from './tasks';
@@ -98,6 +99,7 @@ export async function loadData() {
       if (S && setting('name') === undefined && !locked) askName();
       else if (S && !locked) {
         notifySync();
+        showPlanTip(); // before the tips: a first start shows only those
         showTour();
       }
     },

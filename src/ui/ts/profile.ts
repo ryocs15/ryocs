@@ -2,6 +2,7 @@ import { $, api, esc, showHeldToast, toast } from './core';
 import { askForm } from './dialog';
 import { weatherData } from './weather';
 import { checkPlace } from './places';
+import { showPlanTip } from './plan';
 import { setting, S, save } from './state';
 import { openSettings } from './settings';
 import { notifySync } from './sync';
@@ -138,6 +139,7 @@ export function initProfile() {
       if (setting('name') === undefined) askName();
       else {
         notifySync();
+        showPlanTip(); // before the tips: a first start shows only those
         showTour();
       }
       return;

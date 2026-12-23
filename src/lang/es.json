@@ -1342,6 +1342,8 @@
 " tasks moved#one": " tarea movida",
 "Later today": "Más tarde hoy",
 "Left over": "Pendientes",
-" focus@plan": " de enfoque",
-"{0} min left": "quedan {0} min"
+" focus": " de concentración",
+"{0} min left": "quedan {0} min",
+"New: plan your day with your tasks and calendar": "Novedad: planifica tu día con tus tareas y tu calendario",
+"Show card": "Mostrar tarjeta"
 }

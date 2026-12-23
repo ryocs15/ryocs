@@ -1312,6 +1312,8 @@
 " tasks moved": " görev taşındı",
 "Later today": "Bugün sonra",
 "Left over": "Kalanlar",
-" focus@plan": " odak",
-"{0} min left": "{0} dk kaldı"
+" focus": " odak",
+"{0} min left": "{0} dk kaldı",
+"New: plan your day with your tasks and calendar": "Yeni: gününü görevlerin ve takviminle planla",
+"Show card": "Kartı göster"
 }

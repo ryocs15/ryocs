@@ -12,6 +12,7 @@ import { loadNews, drawNews, newsCategory, trackSeen } from './news';
 import { drawSystem } from './system';
 import { pollClipboard } from './clipboard';
 import { loadMail } from './mail';
+import { showPlanTip } from './plan';
 import { checkSync } from './sync';
 import { setters } from './test';
 import type { DialogEl } from './types';
@@ -62,6 +63,7 @@ export function hiddenChanged(hidden: boolean) {
     drawSystem();
     pollClipboard();
     checkSync(true);
+    showPlanTip();
   }
 }
 // Rust calls this when the window is closed (hidden to the tray)

@@ -1402,6 +1402,8 @@
 " tasks moved#one": " zadanie przeniesiono",
 "Later today": "Później dziś",
 "Left over": "Pozostałe",
-" focus@plan": " skupienia",
-"{0} min left": "zostało {0} min"
+" focus": " skupienia",
+"{0} min left": "zostało {0} min",
+"New: plan your day with your tasks and calendar": "Nowość: zaplanuj dzień z zadaniami i kalendarzem",
+"Show card": "Pokaż kartę"
 }

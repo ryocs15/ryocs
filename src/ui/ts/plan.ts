@@ -1,6 +1,6 @@
 import { $, ICONS, PRIORITIES, SVG, dayStr, esc, formatTime, is12h, localIso, shortDate, time24, toast } from './core';
 import { eventName, eventOnDay, eventStart, openEvent } from './calendar';
-import { cardOpen } from './cards';
+import { cardOpen, setCardOpen } from './cards';
 import { cardSubmenu } from './clock';
 import { askForm } from './dialog';
 import { eventColor } from './eventstyles';
@@ -10,6 +10,7 @@ import { showMenu } from './menu';
 import { upcomingVisible } from './reminders';
 import { save, setting, S } from './state';
 import { draggedTask, drawTasks, editTask, endTaskDrag, toggleTask } from './tasks';
+import { locked } from './profile';
 import { PLAYER_ICONS } from './spotify';
 import { setters } from './test';
 import type { CalEvent, MenuItem, Todo } from './types';
@@ -142,6 +143,7 @@ export function drawPlan() {
     items.splice(at, 0, [now, `<div class="planNow"><span>${formatTime(new Date(now))}</span></div>`]);
   // each name once: tasks with the same name share their minutes
   const focused = [...new Set(planned.map((t) => t.text))].reduce((n, x) => n + minutesOn(x, day), 0);
+  const focusPart = focused ? ' · ' + durationText(focused * MIN) + L(' focus') : '';
   const allDay = onDay.filter((e) => !e.start.dateTime),
     buttons = () => [...$('#plan').querySelectorAll('button')],
     focusedAt = buttons().indexOf(document.activeElement as HTMLButtonElement);
@@ -149,7 +151,7 @@ export function drawPlan() {
   setHtml(
     '#plan',
     (planned.length
-      ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}${focused ? ` · ${durationText(focused * MIN)}${L(' focus@plan')}` : ''}</div>`
+      ? `<div class="planSum">${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}${focusPart}</div>`
       : '') +
       (allDay.length
         ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join('')}</div>`
@@ -307,6 +309,18 @@ const endDrag = () => {
   endTaskDrag();
   drawPlan();
 };
+// Tells people once that the card exists (it starts closed): at the start after the first-run tips, when the window is opened, after the PIN
+export function showPlanTip() {
+  if (!S || locked || isHidden() || setting('planTip') || !setting('tipsShown')) return;
+  if (document.querySelector('dialog[open]') || $('#toast').matches(':popover-open')) return; // next time
+  S.settings.planTip = true;
+  save();
+  if (!cardOpen('plan'))
+    toast(L('New: plan your day with your tasks and calendar'), L('Show card'), () => {
+      setCardOpen('plan', true);
+      $('main [data-card=plan]')!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+}
 // wiring, run once by main.ts at startup
 export function initPlan() {
   $('#planDay').onclick = (e) => {

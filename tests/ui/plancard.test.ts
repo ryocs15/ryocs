@@ -144,3 +144,31 @@ await wait(400);
 equal('a deleted task goes', kinds().includes('task'), false);
 q('#toast button').click();
 equal('undo brings it back', kinds().includes('task'), true);
+
+// the one-time message
+const said = () => (q('#toast').matches(':popover-open') ? q('#toast span').textContent : '');
+const tip = (o: any) => {
+  q('#toast').hidePopover();
+  delete R.S.settings.planTip;
+  Object.assign(R.S.settings, { tipsShown: 1, ...o });
+  R.showPlanTip();
+  return [said(), R.S.settings.planTip];
+};
+const TIP = 'New: plan your day with your tasks and calendar';
+for (const d of document.querySelectorAll('dialog[open]') as any) d.close();
+R.setCardOpen('plan', true);
+equal('card open: no message, not asked again', tip({}), ['', true]);
+R.setCardOpen('plan', false);
+equal('before the tips', tip({ tipsShown: undefined }), ['', undefined]);
+R.set({ locked: true });
+equal('locked', tip({}), ['', undefined]);
+R.set({ locked: false, windowHidden: true });
+equal('in the tray', tip({}), ['', undefined]);
+R.set({ windowHidden: false });
+equal('shown', tip({}), [TIP, true]);
+q('#toast button').click();
+equal('the button opens the card', [R.cardOpen('plan'), card.hidden], [true, false]);
+R.setCardOpen('plan', false);
+q('#toast').hidePopover();
+R.showPlanTip();
+equal('only once', said(), '');
