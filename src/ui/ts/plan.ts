@@ -36,7 +36,7 @@ export function dayWindow(day: string): Slot {
     at = (h: number) => new Date(day + 'T00:00').setHours(h);
   return { from: at(ok ? a : 8), to: at(ok ? b : 22) };
 }
-// what takes time on that day: timed events and planned tasks (except skip), cut at midnight and merged
+// what takes time on that day: timed events and open planned tasks (except skip), cut at midnight and merged
 export function busySlots(day: string, skip: Todo[] = []): Slot[] {
   const start = +new Date(day + 'T00:00'),
     end = new Date(start).setHours(24),
@@ -45,7 +45,7 @@ export function busySlots(day: string, skip: Todo[] = []): Slot[] {
     ...upcomingVisible()
       .filter((e) => e.start.dateTime)
       .map((e) => ({ from: +eventStart(e), to: +new Date(e.end?.dateTime || e.start.dateTime!) })),
-    ...S.todos.filter((t) => t.plan && !skip.includes(t)).map(planSlot),
+    ...S.todos.filter((t) => t.plan && !isDone(t) && !skip.includes(t)).map(planSlot),
   ]
     .filter((s) => s.to >= start && s.from < end)
     .map((s) => ({ from: Math.max(s.from, start), to: Math.min(s.to, end) }))
@@ -84,6 +84,7 @@ const isDone = (t: Todo) => t.done || !!t.plan!.done,
   range = (s: Slot) => formatTime(new Date(s.from)) + '–' + formatTime(new Date(s.to)),
   timeCell = (ms: number) => `<span class="planTime">${formatTime(new Date(ms))}</span> `;
 let shownEvents: CalEvent[] = [],
+  shownTodos: Todo[] = [], // S.todos as the rows were drawn (data-plan is an index into it)
   scrolledTo = '', // the day whose list was scrolled to the current time
   dragged: Todo | null = null; // a planned row on its way to another free time
 function taskRow(t: Todo, overlaps: boolean, late = false) {
@@ -98,6 +99,26 @@ function taskRow(t: Todo, overlaps: boolean, late = false) {
     play = running ? L('Pause') : L('Start focus');
   return `<div class="planRow planTask${done ? ' done' : ''}" data-plan="${i}" draggable="${!done}">${late ? '' : timeCell(s.from)}<button class="dot" style="--c:${p.c}"${fixed ? ' disabled' : ''} aria-label="${t.done ? L('Undo') : L('Complete')}: ${esc(t.text)} (${p.name})"></button><span class="planWhat"><b title="${esc(t.text)}">${esc(t.text)}</b><small>${[late ? shortDate(new Date(s.from)) : !running && durationText(s.to - s.from), overlaps && L('overlaps'), minutes && durationText(minutes * MIN) + L(' focus'), running && Lf('{0} min left', Math.ceil((focusRound.bitis - Date.now()) / MIN))].filter(Boolean).join(' · ')}</small></span>${done ? '' : `<button class="rb planPlay" aria-label="${play}: ${esc(t.text)}" title="${play}">${SVG(running ? PLAYER_ICONS.pause : PLAYER_ICONS.play)}</button>`}</div>`;
 }
+// The focused button of the card, found again after a redraw by what it belongs to: a row's number may mean another task then
+function focusedButton(): (() => HTMLElement | null) | null {
+  const b = document.activeElement?.closest<HTMLElement>('#plan button');
+  if (!b) return null;
+  const { gap, planev, left } = b.dataset,
+    row = b.closest<HTMLElement>('[data-plan]');
+  if (row) {
+    const t = shownTodos[+row.dataset.plan!],
+      part = b.classList.contains('dot') ? '.dot' : '.planPlay';
+    return () => $(`#plan [data-plan="${S.todos.indexOf(t)}"] ${part}`);
+  }
+  if (planev) {
+    const id = shownEvents[+planev]?.id;
+    return () => $(`#plan [data-planev="${shownEvents.findIndex((e) => e.id === id)}"]`);
+  }
+  if (left) return () => $(`#plan [data-left="${left}"]`);
+  // the current free time starts later every 5 minutes
+  return () =>
+    [...$('#plan').querySelectorAll<HTMLElement>('[data-gap]')].find((x) => +x.dataset.gap! >= +gap!) || null;
+}
 export function drawPlan() {
   if (!cardOpen('plan') || isHidden()) scrolledTo = ''; // opened again: from the current time
   if (!S || !cardOpen('plan') || isHidden() || dragged || draggedTask !== null) return; // a drag must keep its row; its end draws
@@ -109,10 +130,21 @@ export function drawPlan() {
     onDay = upcomingVisible().filter((e) => eventOnDay(e, day)),
     timed = onDay.filter((e) => e.start.dateTime),
     slotOf = (e: CalEvent) => ({ from: +eventStart(e), to: +new Date(e.end?.dateTime || e.start.dateTime!) }),
-    planned = S.todos.filter((t) => t.plan?.start.slice(0, 10) === day),
+    dayEnd = new Date(dayStart).setHours(24),
+    // that day's tasks, one that goes on over midnight, and an older one whose focus round runs (it must keep its pause button)
+    planned = S.todos.filter((t) => {
+      if (!t.plan) return false;
+      const s = planSlot(t);
+      return (
+        (s.from < dayEnd && s.to > dayStart) ||
+        (planTab === 'today' && s.from < dayStart && !isDone(t) && focusingOn(t.text))
+      );
+    }),
     crosses = (a: Slot, b: Slot) => a.from < b.to && b.from < a.to;
   const late = planTab === 'today' ? leftOver() : [];
+  const focusKey = focusedButton();
   shownEvents = onDay;
+  shownTodos = S.todos.slice();
   const items: [number, string][] = [
     ...timed.map((e): [number, string] => {
       const s = slotOf(e),
@@ -127,10 +159,12 @@ export function drawPlan() {
       .map((t): [number, string] => {
         const s = planSlot(t);
         return [
-          s.from,
+          Math.max(s.from, dayStart),
           taskRow(
             t,
-            timed.some((e) => crosses(slotOf(e), s)) || planned.some((x) => x !== t && crosses(planSlot(x), s)),
+            timed.some((e) => crosses(slotOf(e), s)) ||
+              planned.some((x) => x !== t && !isDone(x) && crosses(planSlot(x), s)),
+            s.from < dayStart,
           ),
         ];
       }),
@@ -148,17 +182,14 @@ export function drawPlan() {
   $('#planSum').textContent = [
     planned.length && `${planned.filter(isDone).length}/${planned.length}${L(' done@plan')}`,
     focused && durationText(focused * MIN) + L(' focus'),
-    late.length && `${late.length}${L(' left over')}`,
+    late.length && `${late.length}${Ln(' left over', late.length)}`,
   ]
     .filter(Boolean)
     .join(' · ');
-  const allDay = onDay.filter((e) => !e.start.dateTime),
-    buttons = () => [...$('#plan').querySelectorAll('button')],
-    focusedAt = buttons().indexOf(document.activeElement as HTMLButtonElement);
+  const allDay = onDay.filter((e) => !e.start.dateTime);
   $('#plan').classList.toggle('h12', is12h());
   setHtml(
     '#plan',
-
     (allDay.length
       ? `<div class="planAllDay">${allDay.map((e) => `<button data-planev="${onDay.indexOf(e)}" style="--c:${esc(eventColor(e))}">${esc(eventName(e))}</button>`).join('')}</div>`
       : '') +
@@ -176,7 +207,7 @@ export function drawPlan() {
       before = now?.previousElementSibling as HTMLElement | null; // the row that is going on stays in view
     $('#plan').scrollTop = before ? before.offsetTop - $('#plan').offsetTop - 4 : 0;
   }
-  if (focusedAt >= 0 && !$('#plan').contains(document.activeElement)) buttons()[focusedAt]?.focus(); // redrawn under the keyboard
+  if (focusKey && !$('#plan').contains(document.activeElement)) focusKey()?.focus(); // redrawn under the keyboard
 }
 // ===== Planning a task
 const LENGTH = 30; // minutes, for a task that had no plan before
@@ -211,7 +242,7 @@ export function unplan(t: Todo) {
   drawPlan();
   save();
   toast(L('Taken off the plan'), L('Undo'), () => {
-    t.plan = old;
+    if (!t.plan) t.plan = old; // planned again in the meantime: that one stays
     drawPlan();
     save();
   });
@@ -225,22 +256,25 @@ export function moveLeftOver(day: string) {
     if (start !== null) t.plan = { ...t.plan!, start: localIso(new Date(start)) };
   });
   const stay = l.filter((t, k) => t.plan === old[k]).length,
-    n = l.length - stay;
+    n = l.length - stay,
+    moved = l.map((t) => t.plan);
   drawPlan();
   save();
   toast(
     `${n}${Ln(' tasks moved', n, ' task moved')}${stay ? `, ${stay}${Ln(' did not fit', stay)}` : ''}`,
     L('Undo'),
     () => {
-      l.forEach((t, k) => (t.plan = old[k]));
+      l.forEach((t, k) => t.plan === moved[k] && (t.plan = old[k])); // not one planned again in the meantime
       drawPlan();
       save();
     },
   );
 }
 export async function askPlan(t: Todo) {
-  const tomorrow = planDay('tomorrow'),
-    first = firstFit(planDay('today'), LENGTH, [t]),
+  const today = planDay('today'),
+    tomorrow = planDay('tomorrow'), // the days shown in the form, also when it is saved after midnight
+    first = firstFit(today, LENGTH, [t]),
+    current = t.plan && planSlot(t).to > +planNow() ? t.plan.start.slice(11) : '', // a passed time is no suggestion
     v = await askForm(L('Plan'), [
       {
         label: L('Day'),
@@ -250,13 +284,17 @@ export async function askPlan(t: Todo) {
       {
         label: L('Start time'),
         type: 'time',
-        v: t.plan ? t.plan.start.slice(11) : first ? time24(new Date(first)) : '',
+        v: current || (first ? time24(new Date(first)) : ''),
         required: 1,
       },
       { label: L('Duration (minutes)'), type: 'number', v: t.plan?.minutes ?? LENGTH, required: 1 },
     ]);
   if (!v || !/^\d\d:\d\d$/.test(v[1])) return;
-  planAt(t, +new Date(planDay(v[0]) + 'T' + v[1]), Math.min(720, Math.max(5, Math.round(+v[2]) || LENGTH)));
+  planAt(
+    t,
+    +new Date((v[0] === 'tomorrow' ? tomorrow : today) + 'T' + v[1]),
+    Math.min(720, Math.max(5, Math.round(+v[2]) || LENGTH)),
+  );
 }
 export const planMenuItems = (t: Todo): MenuItem[] => [
   [L('Today'), () => planFirst(t, planDay('today'))],
@@ -315,8 +353,11 @@ export function gapMenu(x: number, y: number, start: number) {
     ],
   ]);
 }
-const endDrag = () => {
+const clearDrop = () => {
   for (const x of document.querySelectorAll('#plan .rowOver')) x.classList.remove('rowOver');
+};
+const endDrag = () => {
+  clearDrop();
   dragged = null;
   endTaskDrag();
   drawPlan();
@@ -375,6 +416,7 @@ export function initPlan() {
     planInGap(t, +gap.dataset.gap!); // drawn by the end of the drag
   };
   $('#plan').ondragend = endDrag;
+  addEventListener('dragend', clearDrop); // a drag from the Tasks card that was cancelled
   // the list was redrawn under a drag, so its end never came: no pointer moves while something is dragged
   addEventListener('pointermove', () => (dragged || draggedTask !== null) && endDrag());
 }

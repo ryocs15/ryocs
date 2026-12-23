@@ -62,8 +62,7 @@ export function hiddenChanged(hidden: boolean) {
     loadMail();
     drawSystem();
     pollClipboard();
-    checkSync(true);
-    showPlanTip();
+    checkSync(true).then(showPlanTip); // it saves: a change before the answer would turn newer data elsewhere into a conflict
   }
 }
 // Rust calls this when the window is closed (hidden to the tray)

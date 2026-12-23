@@ -1346,5 +1346,6 @@
 "{0} min left": "quedan {0} min",
 "New: plan your day with your tasks and calendar": "Novedad: planifica tu día con tus tareas y tu calendario",
 "Show card": "Mostrar tarjeta",
-" left over": " pendientes"
+" left over": " pendientes",
+" left over#one": " pendiente"
 }

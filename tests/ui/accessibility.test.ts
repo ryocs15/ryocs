@@ -65,7 +65,11 @@ const scan = (label: any) => {
   }
 };
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-for (const k of ['kur', 'sistem', 'pano', 'mail']) R.setCardOpen(k, true);
+R.S.todos.push(
+  { text: 'Today', done: false, plan: { start: R.dayStr(new Date()) + 'T23:00', minutes: 30 } },
+  { text: 'Old', done: false, plan: { start: '2026-01-02T10:00', minutes: 30 } },
+);
+for (const k of ['kur', 'sistem', 'pano', 'mail', 'plan']) R.setCardOpen(k, true);
 await wait(300);
 scan('main');
 for (const k of Object.keys(R.CARD_NAMES)) {

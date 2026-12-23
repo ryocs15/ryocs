@@ -1406,5 +1406,8 @@
 "{0} min left": "zostało {0} min",
 "New: plan your day with your tasks and calendar": "Nowość: zaplanuj dzień z zadaniami i kalendarzem",
 "Show card": "Pokaż kartę",
-" left over": " pozostało"
+" left over": " pozostało",
+" left over#one": " pozostało",
+" left over#few": " pozostały",
+" left over#many": " pozostało"
 }

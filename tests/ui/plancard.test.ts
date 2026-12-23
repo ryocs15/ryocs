@@ -190,3 +190,19 @@ R.setCardOpen('plan', false);
 q('#toast').hidePopover();
 R.showPlanTip();
 equal('only once', said(), '');
+
+// opened from the tray: the message waits for the sync check, so it cannot turn "newer on the other PC" into a conflict
+q('#toast').hidePopover();
+delete R.S.settings.planTip;
+const f0 = window.fetch;
+let answerSync: any;
+(window as any).fetch = (p: string, o: any) =>
+  p === '/api/sync' ? new Promise((r) => (answerSync = r)) : (f0 as any)(p, o);
+R.set({ windowHidden: true });
+R.hiddenChanged(false);
+await wait(30);
+equal('during the check: nothing changed', R.S.settings.planTip, undefined);
+answerSync({ json: async () => ({ status: 'ok', data: { status: 'same' } }) });
+await wait(30);
+equal('after it: shown', [said(), R.S.settings.planTip], [TIP, true]);
+(window as any).fetch = f0;

@@ -171,3 +171,67 @@ R.drawTasks();
 q('#toast').hidePopover();
 equal('no room today', [R.planFirst(R.S.todos[0], D), plan(0), said()], [false, undefined, 'No free time left']);
 await wait(10);
+
+// the keyboard stays on the same task when a row above it goes
+clock('10:45');
+R.set({ upcoming: [] });
+R.S.todos = [
+  task('A', { plan: { start: D + 'T11:00', minutes: 30 } }),
+  task('B', { plan: { start: D + 'T11:30', minutes: 30 } }),
+];
+R.drawTasks();
+document.querySelectorAll('dialog[open]').forEach((d: any) => d.close()); // the welcome window keeps the focus
+const focusedName = () => document.activeElement!.getAttribute('aria-label') || '';
+q('#plan [data-plan="0"] .planPlay').focus();
+clock('10:46');
+R.drawPlan();
+equal('same button', focusedName(), 'Start focus: A');
+q('#plan [data-plan="1"] .dot').focus();
+R.S.todos.unshift(task('new'));
+R.drawTasks();
+truthy('same task after the list moved', focusedName().includes(': B'));
+clock('11:35');
+R.drawPlan();
+truthy('same task in its new place', focusedName().includes(': B'));
+R.S.todos.pop();
+R.drawTasks();
+equal('gone: nothing else gets the focus', document.activeElement!.closest('#plan'), null);
+
+// Undo leaves a newer plan alone
+clock('07:00');
+R.S.todos = [task('U', { plan: { start: D + 'T09:00', minutes: 30 } })];
+R.drawTasks();
+R.unplan(R.S.todos[0]);
+R.planAt(R.S.todos[0], +new Date(D + 'T14:00'));
+q('#toast button').click();
+equal('undo after a new plan', plan(0).start, D + 'T14:00');
+R.S.todos[0].plan = { start: '2026-12-22T09:00', minutes: 30 };
+R.moveLeftOver(D1);
+R.planAt(R.S.todos[0], +new Date(D + 'T15:00'));
+q('#toast button').click();
+equal('undo of the move after a new plan', plan(0).start, D + 'T15:00');
+
+// the form: over midnight, and for a task whose time has passed
+R.set({
+  askForm: async () => {
+    R.set({ planNow: () => new Date(D1 + 'T00:01') });
+    return ['tomorrow', '09:00', '30'];
+  },
+});
+clock('23:59');
+await R.askPlan(R.S.todos[0]);
+equal('tomorrow is the day that was shown', plan(0).start, D1 + 'T09:00');
+clock('15:00');
+R.S.todos = [task('Late', { plan: { start: '2026-12-22T10:00', minutes: 30 } })];
+R.drawTasks();
+answer('today', '16:00', '30');
+await R.askPlan(R.S.todos[0]);
+equal('a passed time is not suggested', asked[1].v, '15:00');
+
+// a cancelled drag leaves no highlight
+R.S.todos = [task('D')];
+R.drawTasks();
+fire(row(0), 'dragstart');
+fire(q('#plan [data-gap]'), 'dragover');
+fire(row(0), 'dragend');
+equal('no highlight left', document.querySelectorAll('.rowOver').length, 0);

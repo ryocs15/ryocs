@@ -78,7 +78,8 @@ delete R.S.settings.planEnd;
 const a = task('a', D + 'T09:00'),
   b = task('b', D + 'T11:00', 30, { done: true });
 R.S.todos = [a, b, task('none')];
-equal('planned tasks, a done one too', hm(R.freeSlots(D)), ['08:00-09:00', '10:00-11:00', '11:30-22:00']);
+equal('planned tasks; a done one gives its time back', hm(R.freeSlots(D)), ['08:00-09:00', '10:00-22:00']);
+b.done = false;
 equal('a skipped task frees its place', hm(R.freeSlots(D, [a])), ['08:00-11:00', '11:30-22:00']);
 equal('60 minutes fit first', place(R.firstFit(D, 60)), D + 'T08:00');
 equal('90 minutes pass the small gaps', place(R.firstFit(D, 90)), D + 'T11:30');

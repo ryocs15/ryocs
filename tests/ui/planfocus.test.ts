@@ -94,3 +94,19 @@ truthy('paused: left over', !!q('#plan .planLeft'));
 R.setCardOpen('odak', false);
 R.focusOn('Report');
 truthy('works with the focus card closed', R.focusingOn('Report'));
+
+// a round for a task of an earlier day keeps its row, and so does a plan that crosses midnight
+const before = R.dayStr(new Date(Date.now() - 864e5));
+R.setCardOpen('plan', true);
+R.S.todos = [{ text: 'Bill', done: false, plan: { start: before + 'T10:00', minutes: 30 } }];
+R.set({ focusRound: { mod: 'calisma', kalan: work, bitis: 0 } });
+R.drawTasks();
+equal('left over', !!q('#plan .planLeft'), true);
+play(0).click();
+equal('running: still on the card, with pause', [q('#plan .planLeft'), play(0)?.title], [null, 'Pause']);
+play(0).click();
+equal('paused: left over again', !!q('#plan .planLeft'), true);
+R.S.todos = [{ text: 'Night', done: false, plan: { start: before + 'T23:30', minutes: 60 } }];
+clock('00:10');
+R.drawTasks();
+truthy('over midnight: shown until it ends', !!q('#plan > [data-plan="0"]'));
