@@ -57,6 +57,13 @@ function toHex(L: number, C: number, h: number) {
   }
 }
 
+// away from the background in steps of 0.01 until the contrast is reached (or black / white is)
+function awayFrom(bg: string, up: boolean, l: number, C: number, h: number, min: number) {
+  let x = toHex(l, C, h);
+  while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex((l += up ? 0.01 : -0.01), C, h);
+  return x;
+}
+
 export function ownColors(o: { color: string; dark: boolean; tint: number; brightness: number }) {
   const p = lchOf(o.color),
     t = o.tint / 100,
@@ -67,12 +74,7 @@ export function ownColors(o: { color: string; dark: boolean; tint: number; brigh
     c = (d ? 0.054 : 0.036) * t * k,
     h = p.h,
     bg = toHex(L, c, h),
-    // away from the background in steps of 0.01 until the contrast is reached
-    away = (l: number, C: number, min: number) => {
-      let x = toHex(l, C, h);
-      while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex((l += d ? 0.01 : -0.01), C, h);
-      return x;
-    };
+    away = (l: number, C: number, min: number) => awayFrom(bg, d, l, C, h, min);
   return [
     bg,
     toHex(Math.min(1, L + (d ? 0.05 : 0.065)), (d ? 1.1 : 0.35) * c, h),
@@ -84,13 +86,37 @@ export function ownColors(o: { color: string; dark: boolean; tint: number; brigh
   ];
 }
 
-// Cards over a picture: the smallest whole solid share (60 to 100) where text and grey text reach 4.5 over both ends of the picture
-export function pictureSurface(r: string[], dark: string, light: string) {
+// Contrast of text and of grey text on the surfaces of the styles; r is always a theme's 7 colours (THEMES in boot.ts)
+const LIMITS: [number, number] = [7, 4.5];
+// A style's surface: the background with as much of another colour as the text allows
+export function surfaceOf(r: string[], toward: string, most: number) {
+  for (let share = most; share > 0.001; share -= 0.05) {
+    const c = mixHex(r[0], toward, share);
+    if (contrastOf(r[3], c) >= LIMITS[0] && contrastOf(r[4], c) >= LIMITS[1]) return c;
+  }
+  return r[0];
+}
+// A card in a colour of its own: 35 % of it, less when no text could be read on it. The theme's texts move away from the card as far as needed.
+export function tintedCard(r: string[], surface: string, color: string, limits = LIMITS) {
+  const up = luminance(r[3]) > luminance(r[0]),
+    text = (c: string, card: string, min: number) => {
+      const p = lchOf(c);
+      return contrastOf(c, card) >= min ? c : awayFrom(card, up, p.L, p.C, p.h, min);
+    };
+  for (let share = 35; ; share -= 5) {
+    const card = mixHex(surface, color, share / 100),
+      t = { card, text: text(r[3], card, limits[0]), muted: text(r[4], card, limits[1]) };
+    if (!share || (contrastOf(t.text, card) >= limits[0] && contrastOf(t.muted, card) >= limits[1])) return t;
+  }
+}
+
+// Cards over a picture: the smallest whole solid share (60 to 100) where text and grey text reach their limits over both ends of the picture
+export function pictureSurface(r: string[], dark: string, light: string, limits: [number, number] = [4.5, 4.5]) {
   const muted = mixHex(r[4], r[3], 0.5);
   let solid = 60;
   while (
     solid < 100 &&
-    [dark, light].some((p) => [r[3], muted].some((t) => contrastOf(mixHex(p, r[0], solid / 100), t) < 4.5))
+    [dark, light].some((p) => [r[3], muted].some((t, i) => contrastOf(mixHex(p, r[0], solid / 100), t) < limits[i]))
   )
     solid++;
   return { solid, muted };
