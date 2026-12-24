@@ -60,7 +60,7 @@ Missing keys mean the default.
 | `style` | Style: `soft` / `flat` / `line` / `glass` / `paper` / `terminal` / `comic`. Missing: Glass when `cam` is on and the theme is light, else Soft. |
 | `textSize`, `corners`, `spacing` | Fine-tuning: `small` / `large`; `sharp` / `round`; `tight` / `airy`. Missing = normal. |
 | `cardColors` | Cards with a colour of their own `{card: "#rrggbb"}`. |
-| `looks` | Your own looks, at most 10: `[{name, style, theme, dayTheme, nightTheme, accent, background, clockStyle, corners, spacing, cardColors}]`. Themes, `background` and `clockStyle` are saved in the words of `tema`, `arka` and `saatModel`. A missing value leaves what is in use; `none` (accent) and `normal` (corners, spacing) are the defaults. Checked on every load; an unknown value is dropped. |
+| `looks` | Your own looks, at most 10: `[{name, style, theme, dayTheme, nightTheme, accent, background, clockStyle, corners, spacing, cardColors}]`. Themes, `background` and `clockStyle` are saved in the words of `tema`, `arka` and `saatModel`. A missing value leaves what is in use; `none` (accent) and `normal` (corners, spacing) are the defaults. Checked on every load: a damaged value is dropped; what a newer version added stays, but is not used. |
 | `uygBoyut`, `notYazi` | App icon size and note font size (`kucuk` / `""` / `buyuk`). |
 | `yerlesim` | Card columns `{sol, orta, sag}` (lists of card names). |
 | `kartYuk` | Card height: `icerik` = fit the content; missing = fill the free space. |

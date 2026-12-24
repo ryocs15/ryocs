@@ -63,31 +63,37 @@ export function cleanOwnThemes(v: unknown): OwnTheme[] {
     }));
 }
 export const LOOK_MAX = 10;
+const isTheme = (x: unknown) =>
+  x === '' || isOwnId(x) || (Object.values(VALUES.theme).includes(x as string) && x !== 'auto' && x !== 'sun');
+const LOOK_CHECKS: Record<string, (x: unknown) => boolean> = {
+  style: (x) => LOOK_VALUES.style.includes(x as string),
+  theme: (x) => isTheme(x) || x === 'auto' || x === 'sun',
+  dayTheme: isTheme,
+  nightTheme: isTheme,
+  accent: (x) => x === 'none' || isColor(x),
+  background: (x) => Object.values(VALUES.background).includes(x as string),
+  clockStyle: (x) => Object.values(VALUES.clockStyle).includes(x as string),
+  corners: (x) => ['normal', ...LOOK_VALUES.corners].includes(x as string),
+  spacing: (x) => ['normal', ...LOOK_VALUES.spacing].includes(x as string),
+  cardColors: (x) => !!x && typeof x === 'object' && !Array.isArray(x),
+};
+export const LOOK_KEYS = ['name', ...Object.keys(LOOK_CHECKS)];
 // A look from data.json or from a file: only known values stay; null when nothing of it is left.
-// newer: also keep what this version does not know, or saving here would delete it from a newer RYOCS on another PC
+// newer: also keep what this version does not know (a name, or a new word such as another style), or saving here would delete it
+// from a newer RYOCS on another PC. Such a look goes through here again, without newer, before it is used.
 export function checkLook(v: any, newer = false): Look | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
-  const isTheme = (x: unknown) =>
-      x === '' || isOwnId(x) || (Object.values(VALUES.theme).includes(x as string) && x !== 'auto' && x !== 'sun'),
-    known: Record<string, (x: unknown) => boolean> = {
-      style: (x) => LOOK_VALUES.style.includes(x as string),
-      theme: (x) => isTheme(x) || x === 'auto' || x === 'sun',
-      dayTheme: isTheme,
-      nightTheme: isTheme,
-      accent: (x) => x === 'none' || isColor(x),
-      background: (x) => Object.values(VALUES.background).includes(x as string),
-      clockStyle: (x) => Object.values(VALUES.clockStyle).includes(x as string),
-      corners: (x) => ['normal', ...LOOK_VALUES.corners].includes(x as string),
-      spacing: (x) => ['normal', ...LOOK_VALUES.spacing].includes(x as string),
-      cardColors: (x) => !!x && typeof x === 'object' && !Array.isArray(x),
-    },
-    values = Object.entries(known).flatMap(([k, ok]) =>
+  const isWord = (x: unknown) => typeof x === 'string' && /^[a-z][\w-]{0,30}$/i.test(x),
+    known = Object.entries(LOOK_CHECKS).flatMap(([k, ok]) =>
       Object.hasOwn(v, k) && ok(v[k]) ? [[k, k === 'cardColors' ? cleanCardColors(v[k]) : v[k]]] : [],
     );
-  if (!values.length) return null;
-  const name = typeof v.name === 'string' ? cleanName(v.name.trim()) : '';
-  const others = newer ? Object.entries(v).filter(([k]) => k !== 'name' && !Object.hasOwn(known, k)) : [];
-  return { name: name || L('My look'), ...Object.fromEntries([...values, ...others]) };
+  if (!known.length) return null;
+  const name = typeof v.name === 'string' ? cleanName(v.name.trim()) : '',
+    values = Object.fromEntries(known),
+    others = Object.entries(v).filter(
+      ([k, x]) => !(k in values) && (!LOOK_KEYS.includes(k) || (k !== 'name' && k !== 'accent' && isWord(x))),
+    );
+  return { name: name || L('My look'), ...values, ...(newer ? Object.fromEntries(others) : {}) };
 }
 // settings the page writes into markup as numbers (the card settings of kind 'number')
 const NUMBER_SETTINGS = [

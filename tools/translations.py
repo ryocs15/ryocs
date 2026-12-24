@@ -132,6 +132,7 @@ def report():
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')  # GitHub's Windows has another default
     a = sys.argv[1:]
     if a[:1] == ['missing']:
         s, (k, counted, _) = read(a[1]), scan()

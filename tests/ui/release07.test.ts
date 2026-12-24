@@ -188,7 +188,7 @@ RT.truthy(
     getComputedStyle(q('.settingsPart.settingsFound:not([hidden])'), '::before').content.includes('Cards'),
 );
 const tilesShown = () =>
-  ['setLooks', 'setMyLooks', 'setStyle', 'setThemeBase', 'setThemeOthers'].filter(
+  ['setLooks', 'setMyLooks', 'setStyle', 'setThemeBase', 'setThemeOthers', 'setThemeOwn'].filter(
     (id) => (q('#' + id) as HTMLElement).offsetParent,
   );
 search('blueprint');
@@ -197,6 +197,8 @@ search('glass');
 equal('search: a style by its name', tilesShown(), ['setStyle']);
 search('my looks');
 equal('search: tiles by their heading', tilesShown(), ['setMyLooks']);
+search('my themes');
+equal('search: themes too', tilesShown(), ['setThemeOwn']);
 search('backup');
 equal('search: tiles that do not match are hidden', tilesShown(), []);
 search('zzqx');

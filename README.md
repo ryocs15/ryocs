@@ -209,6 +209,7 @@ npm run build
 Tests (they also run on every push; run `npm ci` once first):
 
 ```bash
+cargo clippy --release -- -D warnings
 cargo test --release
 npm run format:check
 node tests/next.test.ts
@@ -217,9 +218,10 @@ node tests/api.test.ts
 node tests/icsspeed.test.ts
 python tests/ui/run.py
 node tools/turkish.mjs
+python tools/translations.py
 ```
 
-`tests/ui/run.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md).
+`tests/ui/run.py` opens the UI in headless Microsoft Edge with demo data and runs the `tests/ui/*.test.ts` files; `tests/fixtures/` holds saves from older versions that must keep opening. The data files are described in [docs/DATA.md](docs/DATA.md). `python tools/pictures.py` retakes the pictures of this page and the website.
 
 Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attaches it to a draft release. Then sign and publish it from the PC that holds the release key: `powershell -File tools\sign-release.ps1 0.3.0`. The app installs an update in one click only when the release's `SHA256SUMS` carries a valid signature by that key (`assets/release-key.pub`); the private key never goes to GitHub, so a taken-over account cannot ship an update. See the top of `tools/sign-release.ps1` for making, backing up and restoring the key.
 
@@ -236,7 +238,6 @@ Pushing a tag such as `v0.3.0` builds the installer on GitHub Actions and attach
 - The background picture stays on this PC, not encrypted, and is not in the backups or the OneDrive copy.
 - The OneDrive copy can be password-encrypted (*Settings → Data and backups → Password…*); without a password it is plain JSON.
 - The PIN lock is a privacy screen on top of that, not a key. If you forget the PIN: exit RYOCS from the tray icon, add `"pinReset": true,` after the first `{` in `%APPDATA%\RYOCS\config.json` and start RYOCS again. The PIN is removed, your data stays.
-- The installer is not code-signed yet, so Windows SmartScreen may warn on first run ("More info → Run anyway").
 
 ## License
 

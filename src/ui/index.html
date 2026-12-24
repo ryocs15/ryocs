@@ -127,12 +127,12 @@
   <input type="file" id="lookFile" accept=".json,application/json" hidden>
   <h3 id="styleTitle">Style</h3>
   <div class="themeOthers" id="setStyle" role="group" aria-labelledby="styleTitle"></div>
-  <h3>Basic themes</h3>
-  <div id="setThemeArea"><div class="themeBase" id="setThemeBase"></div>
-  <h3>Other themes</h3>
-  <div class="themeOthers" id="setThemeOthers"></div>
-  <h3>My themes</h3>
-  <div class="themeOthers" id="setThemeOwn"></div></div>
+  <h3 id="baseThemesTitle">Basic themes</h3>
+  <div id="setThemeArea"><div class="themeBase" id="setThemeBase" role="group" aria-labelledby="baseThemesTitle"></div>
+  <h3 id="otherThemesTitle">Other themes</h3>
+  <div class="themeOthers" id="setThemeOthers" role="group" aria-labelledby="otherThemesTitle"></div>
+  <h3 id="myThemesTitle">My themes</h3>
+  <div class="themeOthers" id="setThemeOwn" role="group" aria-labelledby="myThemesTitle"></div></div>
   <form id="themeEditor" hidden>
   <div class="setRow"><label for="ownName">Name</label><input class="in" id="ownName" maxlength="40" placeholder="My theme" autocomplete="off"></div>
   <div class="setRow"><label for="ownColor">Color<small id="ownHint" hidden>Your accent color from Settings is used.</small></label><input class="swatch" type="color" id="ownColor"></div>

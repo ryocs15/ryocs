@@ -5256,11 +5256,8 @@ kbd {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--mu);
   }
-  :root[data-background='picture'] .frame :is(.rain, .subCount.whole, .grid .sel) {
+  :root[data-background='picture'] .frame .rain {
     color: var(--tx);
-  }
-  :root[data-background='picture'] .grid .sel {
-    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
   /* search results keep their solid look, without the light theme's white glow on the picture */
   :root[data-background='picture'] .searchResults {
@@ -5495,6 +5492,12 @@ kbd {
     color: var(--tx);
     text-decoration: underline 2px var(--red);
     text-underline-offset: 3px;
+  }
+  :is(.subCount.whole, .grid .sel) {
+    color: var(--tx);
+  }
+  .grid .sel {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
   :is(.feedItem.read b, .feedSource, .subtask.done) {
     opacity: 1;
@@ -6062,12 +6065,12 @@ const savedSun = () => {
   <input type="file" id="lookFile" accept=".json,application/json" hidden>
   <h3 id="styleTitle">Style</h3>
   <div class="themeOthers" id="setStyle" role="group" aria-labelledby="styleTitle"></div>
-  <h3>Basic themes</h3>
-  <div id="setThemeArea"><div class="themeBase" id="setThemeBase"></div>
-  <h3>Other themes</h3>
-  <div class="themeOthers" id="setThemeOthers"></div>
-  <h3>My themes</h3>
-  <div class="themeOthers" id="setThemeOwn"></div></div>
+  <h3 id="baseThemesTitle">Basic themes</h3>
+  <div id="setThemeArea"><div class="themeBase" id="setThemeBase" role="group" aria-labelledby="baseThemesTitle"></div>
+  <h3 id="otherThemesTitle">Other themes</h3>
+  <div class="themeOthers" id="setThemeOthers" role="group" aria-labelledby="otherThemesTitle"></div>
+  <h3 id="myThemesTitle">My themes</h3>
+  <div class="themeOthers" id="setThemeOwn" role="group" aria-labelledby="myThemesTitle"></div></div>
   <form id="themeEditor" hidden>
   <div class="setRow"><label for="ownName">Name</label><input class="in" id="ownName" maxlength="40" placeholder="My theme" autocomplete="off"></div>
   <div class="setRow"><label for="ownColor">Color<small id="ownHint" hidden>Your accent color from Settings is used.</small></label><input class="swatch" type="color" id="ownColor"></div>
@@ -10745,7 +10748,7 @@ const savedSun = () => {
     brightness
   });
   function lookFile(l) {
-    const look = { ...l };
+    const look = checkLook(l);
     if (look.background === "picture") delete look.background;
     return {
       ryocsLook: 1,
@@ -10836,13 +10839,22 @@ const savedSun = () => {
   var sorted = (v) => JSON.stringify(v && typeof v === "object" ? Object.entries(v).sort() : v);
   function lookInUse(l) {
     const now = currentLook(l.name);
-    return Object.keys(checkLook(l)).every((k) => sorted(l[k]) === sorted(now[k]));
+    return Object.keys(l).every((k) => !LOOK_KEYS.includes(k) || sorted(l[k]) === sorted(now[k]));
   }
   var read = (k) => k === "theme" ? S.theme : S.settings[k];
   function write(k, v) {
     const to = k === "theme" ? S : S.settings;
     if (v === void 0) delete to[k];
     else to[k] = v;
+  }
+  function undoColors(look = {}, before = {}) {
+    const now = { ...S.settings.cardColors };
+    for (const k of Object.keys({ ...look, ...before }))
+      if (now[k] === look[k]) {
+        if (before[k]) now[k] = before[k];
+        else delete now[k];
+      }
+    write("cardColors", Object.keys(now).length ? now : void 0);
   }
   function applyLook(l, x, y) {
     endEditing();
@@ -10866,7 +10878,10 @@ const savedSun = () => {
       L("Undo"),
       () => {
         endEditing();
-        changes.forEach(([k, v], i) => sorted(read(k)) === sorted(v) && write(k, before[i]));
+        changes.forEach(([k, v], i) => {
+          if (k === "cardColors") undoColors(v, before[i]);
+          else if (sorted(read(k)) === sorted(v)) write(k, before[i]);
+        });
         show();
       }
     );
@@ -10878,10 +10893,10 @@ const savedSun = () => {
     drawPictureRow();
   }
   function drawLooks() {
-    const tile = (l, id) => {
-      const theme = isAuto(l.theme) ? l.dayTheme : l.theme, r = [...(THEMES[theme ?? targetTheme()] ?? THEMES[""]).r];
+    const tile = (look, id) => {
+      const l = checkLook(look), theme = isAuto(l.theme) ? l.dayTheme : l.theme, r = [...(THEMES[theme ?? targetTheme()] ?? THEMES[""]).r];
       if (l.accent && l.accent !== "none") r[6] = l.accent;
-      return `<button class="themeCard" data-look-pick="${id}" aria-pressed="${lookInUse(l)}">${styleTile(l.style ?? "soft", r)}<span>${esc(l.name)}</span></button>`;
+      return `<button class="themeCard" data-look-pick="${id}" aria-pressed="${lookInUse(look)}">${styleTile(l.style ?? "soft", r)}<span>${esc(l.name)}</span></button>`;
     };
     const at = document.activeElement?.closest(
       "#setLooks button, #setMyLooks button"
@@ -10905,6 +10920,7 @@ const savedSun = () => {
     const a = await askForm(title, [{ label: L("Name"), v: name, hint: L("My look") }]);
     return a && (cleanName(a[0].trim()) || L("My look"));
   }
+  var unknownIn = (l) => Object.fromEntries(Object.entries(l).filter(([k]) => !LOOK_KEYS.includes(k)));
   async function saveLook() {
     if (myLooks().length >= LOOK_MAX) return full();
     const name = await askName(L("Save current look"), "");
@@ -10926,7 +10942,7 @@ const savedSun = () => {
           if (name !== null) replace((l) => ({ ...l, name }));
         }
       ],
-      [L("Update to the current look"), () => replace((l) => currentLook(l.name))],
+      [L("Update to the current look"), () => replace((l) => ({ ...unknownIn(l), ...currentLook(l.name) }))],
       [L("Save as a file"), () => saveLookFile(look)],
       [
         L("Delete"),
@@ -14101,26 +14117,30 @@ const savedSun = () => {
     }));
   }
   var LOOK_MAX = 10;
+  var isTheme = (x) => x === "" || isOwnId(x) || Object.values(VALUES.theme).includes(x) && x !== "auto" && x !== "sun";
+  var LOOK_CHECKS = {
+    style: (x) => LOOK_VALUES.style.includes(x),
+    theme: (x) => isTheme(x) || x === "auto" || x === "sun",
+    dayTheme: isTheme,
+    nightTheme: isTheme,
+    accent: (x) => x === "none" || isColor(x),
+    background: (x) => Object.values(VALUES.background).includes(x),
+    clockStyle: (x) => Object.values(VALUES.clockStyle).includes(x),
+    corners: (x) => ["normal", ...LOOK_VALUES.corners].includes(x),
+    spacing: (x) => ["normal", ...LOOK_VALUES.spacing].includes(x),
+    cardColors: (x) => !!x && typeof x === "object" && !Array.isArray(x)
+  };
+  var LOOK_KEYS = ["name", ...Object.keys(LOOK_CHECKS)];
   function checkLook(v, newer = false) {
     if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-    const isTheme = (x) => x === "" || isOwnId(x) || Object.values(VALUES.theme).includes(x) && x !== "auto" && x !== "sun", known = {
-      style: (x) => LOOK_VALUES.style.includes(x),
-      theme: (x) => isTheme(x) || x === "auto" || x === "sun",
-      dayTheme: isTheme,
-      nightTheme: isTheme,
-      accent: (x) => x === "none" || isColor(x),
-      background: (x) => Object.values(VALUES.background).includes(x),
-      clockStyle: (x) => Object.values(VALUES.clockStyle).includes(x),
-      corners: (x) => ["normal", ...LOOK_VALUES.corners].includes(x),
-      spacing: (x) => ["normal", ...LOOK_VALUES.spacing].includes(x),
-      cardColors: (x) => !!x && typeof x === "object" && !Array.isArray(x)
-    }, values = Object.entries(known).flatMap(
+    const isWord = (x) => typeof x === "string" && /^[a-z][\w-]{0,30}$/i.test(x), known = Object.entries(LOOK_CHECKS).flatMap(
       ([k, ok]) => Object.hasOwn(v, k) && ok(v[k]) ? [[k, k === "cardColors" ? cleanCardColors(v[k]) : v[k]]] : []
     );
-    if (!values.length) return null;
-    const name = typeof v.name === "string" ? cleanName(v.name.trim()) : "";
-    const others = newer ? Object.entries(v).filter(([k]) => k !== "name" && !Object.hasOwn(known, k)) : [];
-    return { name: name || L("My look"), ...Object.fromEntries([...values, ...others]) };
+    if (!known.length) return null;
+    const name = typeof v.name === "string" ? cleanName(v.name.trim()) : "", values = Object.fromEntries(known), others = Object.entries(v).filter(
+      ([k, x]) => !(k in values) && (!LOOK_KEYS.includes(k) || k !== "name" && k !== "accent" && isWord(x))
+    );
+    return { name: name || L("My look"), ...values, ...newer ? Object.fromEntries(others) : {} };
   }
   var NUMBER_SETTINGS = [
     "dailyGoal",

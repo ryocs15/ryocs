@@ -37,9 +37,9 @@ fn app_name(id: &str) -> String {
     let mut c = last.chars().take(40);
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
-/// Where the track is now: Windows gives the position at the time the player last said it (all in ms).
+/// Where the track is now: Windows gives the position at the time the player last said it (all in ms; not above 0: it never said when).
 fn position_now(position: i64, duration: i64, said: i64, now: i64, playing: bool) -> i64 {
-    let p = if playing { position + (now - said).clamp(0, 24 * 3_600_000) } else { position };
+    let p = if playing && said > 0 { position + (now - said).clamp(0, 24 * 3_600_000) } else { position };
     p.clamp(0, duration.max(0))
 }
 fn cover_type(b: &[u8]) -> Option<&'static str> {
@@ -184,7 +184,8 @@ mod tests {
     fn positions_and_covers() {
         assert_eq!(position_now(10_000, 60_000, 1_000, 6_000, true), 15_000);
         assert_eq!(position_now(10_000, 60_000, 1_000, 6_000, false), 10_000);
-        assert_eq!(position_now(50_000, 60_000, 0, i64::MAX / 2, true), 60_000); // never said when: the end at most
+        assert_eq!(position_now(50_000, 60_000, 1, i64::MAX / 2, true), 60_000); // long ago: the end at most
+        for never in [0, -11_644_473_600_000] { assert_eq!(position_now(10_000, 60_000, never, 6_000, true), 10_000); } // the player never said when
         assert_eq!(position_now(-5, 0, 0, 0, true), 0);
         assert_eq!(cover(&[0x89, b'P', b'N', b'G', 1]).unwrap(), "data:image/png;base64,iVBORwE=");
         assert!(cover(b"<svg onload=x>").is_none() && cover(&[]).is_none());

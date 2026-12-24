@@ -184,6 +184,12 @@
     text-decoration: underline 2px var(--red);
     text-underline-offset: 3px;
   }
+  :is(.subCount.whole, .grid .sel) {
+    color: var(--tx);
+  }
+  .grid .sel {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
   :is(.feedItem.read b, .feedSource, .subtask.done) {
     opacity: 1;
     color: var(--mu);

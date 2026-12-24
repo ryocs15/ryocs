@@ -91,6 +91,11 @@ const texts = [...document.querySelectorAll('body *')].filter(
 );
 truthy('many texts are checked', texts.length > 300);
 
+// a task with all its subtasks done, and the day picked in the calendar
+q('#todos').insertAdjacentHTML('beforeend', '<div class="row"><small class="subCount whole">3/3</small></div>');
+q('#grid').insertAdjacentHTML('beforeend', '<button class="sel">7</button>');
+texts.push(q('#todos .subCount.whole')!, q('#grid > .sel:last-child')!);
+
 const faded = (e: Element | null) => {
   let o = 1;
   for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity;

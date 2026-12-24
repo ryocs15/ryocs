@@ -20,7 +20,7 @@ const onlyKnown = ({ id, name, color, dark, tint, brightness }: OwnTheme) => ({
 });
 
 export function lookFile(l: Look) {
-  const look = { ...l };
+  const look = checkLook(l)!; // only what this version knows
   if (look.background === 'picture') delete look.background; // the picture stays on this PC
   return {
     ryocsLook: 1,

@@ -46,6 +46,9 @@ jobs:
       - name: English everywhere it should be
         run: node tools/turkish.mjs
 
+      - name: Every text is translated
+        run: python tools/translations.py
+
       - name: Saved data format
         run: node tests/stored.test.ts
 

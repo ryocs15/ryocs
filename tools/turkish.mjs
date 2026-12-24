@@ -43,6 +43,7 @@ const PARTS = [
   [/^installer\/.*\.iss$/, /^tr\.(?=\w+=).*$|"(masaustu|baslat)"/g, 'Turkish messages; names Windows keeps for an installed RYOCS'],
   [/^docs\/index\.html$/, / data-tr(-\w+)?="[^"]*"|^const TR=.*|localStorage\.dil\b|Language \/ Dil/g, 'Turkish texts of the page; its saved language'],
   [/^tools\/translations\.py$/, STRING, 'texts of the language setting'],
+  [/^tools\/pictures\.py$/, STRING, 'demo texts of the Turkish pictures, card names'],
   // test data, expected Turkish texts, saved names; the description of a check is not allowed (its first string is put back below)
   [/^tests\//, STRING, 'test data and expected texts'],
   [/^tests\//, REGEX, 'expected texts'],

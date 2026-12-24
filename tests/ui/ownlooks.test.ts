@@ -109,6 +109,16 @@ picker.dispatchEvent(new Event('change', { bubbles: true }));
 undo();
 equal('Undo keeps a card colour picked meanwhile', [s.style, s.cardColors], [undefined, { hava: '#2255aa' }]);
 document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+s.cardColors = { haber: '#111111', saat: '#222222' };
+R.applyLook({ name: 'x', style: 'flat', cardColors: { hava: '#c27b88', haber: '#c27b88' } });
+s.cardColors = { ...s.cardColors, notlar: '#2255aa' };
+undo();
+equal(
+  'and takes back the colours of the look, card by card',
+  sorted(s.cardColors),
+  sorted({ haber: '#111111', saat: '#222222', notlar: '#2255aa' }),
+);
+document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 R.openSettings();
 R.settingsTab('gorunum');
 
@@ -208,14 +218,14 @@ equal(
   load([
     {
       name: 5,
-      style: 'neon',
+      style: '"><b>',
       theme: '"><b>',
-      dayTheme: 'auto',
+      dayTheme: 'a b',
       nightTheme: 'plum',
       accent: 'red',
       background: 'url(x)',
       clockStyle: '<i>',
-      corners: 'none',
+      corners: 7,
       spacing: 'airy',
       cardColors: { hava: '#c27b88', 'a"b': '#c27b88', saat: 'red' },
       extra: 1,
@@ -235,6 +245,22 @@ equal(
 );
 truthy('its look still counts as in use', R.lookInUse(newer));
 equal('a file brings only known values', 'weatherDesign' in R.checkLook(newer), false);
+equal('and is written with them only', 'weatherDesign' in R.lookFile(newer).look, false);
+// a style or a background of a newer version: kept, never used
+const later = { name: 'l', style: 'neon', theme: 'sand', background: 'galaxy' };
+s.looks = load([later, newer]);
+equal('new values of known names stay too', sorted(s.looks[0]), sorted(later));
+s.style = 'flat';
+s.background = 'snow';
+R.S.theme = 'sand';
+R.applySettings();
+equal('such a look is not in use', R.lookInUse(later), false);
+R.applyLook(later);
+equal('and applying it leaves those as they are', [s.style, s.background, R.S.theme], ['flat', 'snow', 'sand']);
+R.openSettings();
+R.settingsTab('gorunum');
+await menu(1, 'Update to the current look');
+equal('Update keeps what this version does not know', [s.looks[1].style, s.looks[1].weatherDesign], ['flat', 'sky']);
 equal('eleven become ten', load(Array.from({ length: 11 }, () => plain)).length, 10);
 truthy('none stays none', !('looks' in R.normal({ version: 1, todos: [], settings: {} }).settings));
 const full = {

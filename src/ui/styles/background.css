@@ -680,11 +680,8 @@
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--mu);
   }
-  :root[data-background='picture'] .frame :is(.rain, .subCount.whole, .grid .sel) {
+  :root[data-background='picture'] .frame .rain {
     color: var(--tx);
-  }
-  :root[data-background='picture'] .grid .sel {
-    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
   /* search results keep their solid look, without the light theme's white glow on the picture */
   :root[data-background='picture'] .searchResults {

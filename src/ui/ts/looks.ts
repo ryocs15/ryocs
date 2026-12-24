@@ -6,7 +6,7 @@ import { showMenu } from './menu';
 import { endEditing } from './ownthemes';
 import { drawAccents, drawFineTuning, drawThemes, themeFrom } from './settings';
 import { drawPictureRow, loadPicture, picture } from './picture';
-import { LOOK_MAX, S, checkLook, cleanName, save, setting } from './state';
+import { LOOK_KEYS, LOOK_MAX, S, checkLook, cleanName, save, setting } from './state';
 import { STYLES, styleNow, styleTile } from './styles';
 import { applySettings, targetTheme, themeTransition } from './theme';
 import type { Look, Settings, StyleId } from './types';
@@ -55,7 +55,7 @@ export function currentLook(name: string): Look {
 const sorted = (v: unknown) => JSON.stringify(v && typeof v === 'object' ? Object.entries(v).sort() : v);
 export function lookInUse(l: Look) {
   const now = currentLook(l.name);
-  return (Object.keys(checkLook(l)!) as (keyof Look)[]).every((k) => sorted(l[k]) === sorted(now[k]));
+  return (Object.keys(l) as (keyof Look)[]).every((k) => !LOOK_KEYS.includes(k) || sorted(l[k]) === sorted(now[k]));
 }
 
 // The saved values a look can change, by the place they are saved in. A default is saved as nothing.
@@ -77,6 +77,16 @@ function write(k: keyof Saved, v: unknown) {
   const to = (k === 'theme' ? S : S.settings) as Record<string, unknown>;
   if (v === undefined) delete to[k];
   else to[k] = v;
+}
+type Colors = Settings['cardColors'];
+function undoColors(look: Colors = {}, before: Colors = {}) {
+  const now = { ...S.settings.cardColors };
+  for (const k of Object.keys({ ...look, ...before }))
+    if (now[k] === look[k]) {
+      if (before[k]) now[k] = before[k];
+      else delete now[k];
+    }
+  write('cardColors', Object.keys(now).length ? now : undefined);
 }
 export function applyLook(l: Look, x?: number, y?: number) {
   endEditing();
@@ -108,7 +118,10 @@ export function applyLook(l: Look, x?: number, y?: number) {
     () => {
       endEditing();
       // only what still has the look's value: a later change of the user's own stays
-      changes.forEach(([k, v], i) => sorted(read(k)) === sorted(v) && write(k, before[i]));
+      changes.forEach(([k, v], i) => {
+        if (k === 'cardColors') undoColors(v as Colors, before[i] as Colors);
+        else if (sorted(read(k)) === sorted(v)) write(k, before[i]);
+      });
       show();
     },
   );
@@ -122,11 +135,12 @@ function drawAppearance() {
 
 // The tiles in Settings → Appearance
 export function drawLooks() {
-  const tile = (l: Look, id: string) => {
-    const theme = isAuto(l.theme) ? l.dayTheme : l.theme,
+  const tile = (look: Look, id: string) => {
+    const l = checkLook(look)!, // a value of a newer version is never drawn
+      theme = isAuto(l.theme) ? l.dayTheme : l.theme,
       r = [...(THEMES[theme ?? targetTheme()] ?? THEMES['']).r];
     if (l.accent && l.accent !== 'none') r[6] = l.accent;
-    return `<button class="themeCard" data-look-pick="${id}" aria-pressed="${lookInUse(l)}">${styleTile(l.style ?? 'soft', r)}<span>${esc(l.name)}</span></button>`;
+    return `<button class="themeCard" data-look-pick="${id}" aria-pressed="${lookInUse(look)}">${styleTile(l.style ?? 'soft', r)}<span>${esc(l.name)}</span></button>`;
   };
   // drawn again after every change: the focus stays on its button
   const at = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
@@ -159,6 +173,8 @@ async function askName(title: string, name: string) {
   const a = await askForm(title, [{ label: L('Name'), v: name, hint: L('My look') }]);
   return a && (cleanName(a[0].trim()) || L('My look'));
 }
+// what a newer version keeps in a look
+const unknownIn = (l: Look) => Object.fromEntries(Object.entries(l).filter(([k]) => !LOOK_KEYS.includes(k)));
 export async function saveLook() {
   if (myLooks().length >= LOOK_MAX) return full();
   const name = await askName(L('Save current look'), '');
@@ -183,7 +199,7 @@ function lookMenu(i: number, b: HTMLElement) {
         if (name !== null) replace((l) => ({ ...l, name }));
       },
     ],
-    [L('Update to the current look'), () => replace((l) => currentLook(l.name))],
+    [L('Update to the current look'), () => replace((l) => ({ ...unknownIn(l), ...currentLook(l.name) }))],
     [L('Save as a file'), () => saveLookFile(look)],
     [
       L('Delete'),

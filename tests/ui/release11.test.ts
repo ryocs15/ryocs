@@ -1,6 +1,8 @@
 // lang: tr
 // 1.1: cache in the encrypted file, recovery screen, retry buttons, keyboard resize, moved-event reminder
 const { equal, truthy } = RT;
+// a running focus round: the page's timer must not deliver the held notices in the middle of the cache checks
+R.set({ focusRound: { mod: 'calisma', kalan: 1500, bitis: Date.now() + 1500e3 } });
 // The cache moves from localStorage (plain text) into onbellek.json once, and is saved there
 {
   const f = window.fetch,
@@ -100,6 +102,7 @@ const { equal, truthy } = RT;
   R.set({ heldNotices: [], cachedTrack: null, cachedWeather: null });
   R.calendarCache.clear();
 }
+R.set({ focusRound: { mod: 'calisma', kalan: 1500, bitis: 0 } });
 // A moved event is reminded again before its new time
 {
   const once = [],
