@@ -1,5 +1,6 @@
 import { $, K, toast } from './core';
-import { mixHex, pictureSurface, surfaceOf } from './colors';
+import { mixHex, pictureSurface, surfaceOf, tintedCard } from './colors';
+import type { Picture } from './picture';
 import { endEditing } from './ownthemes';
 import { drawThemes, themeFrom } from './settings';
 import { S, save, setting } from './state';
@@ -26,7 +27,7 @@ export function setStyle(v: StyleId, x?: number, y?: number) {
   if (v === 'glass' && K.dataset.background === 'picture') toast(L('The glass look shows without a picture'));
 }
 // The style and the fine-tuning on the page; styles.css does the rest. Over a picture Glass and Soft look the same.
-export function applyStyle(dark: boolean, picture: boolean) {
+export function applyStyle(dark: boolean, picture: Picture | null) {
   const style = styleNow(dark);
   K.dataset.style = picture && style === 'glass' ? 'soft' : style;
   K.dataset.skin = K.dataset.style === 'glass' ? 'glass' : '';
@@ -43,11 +44,46 @@ export function applyStyle(dark: boolean, picture: boolean) {
     if (drawn) K.style.setProperty(k, c);
     else K.style.removeProperty(k);
   // Glass in a dark theme: as see-through as the text allows between the darkest and the lightest colour of a background
-  const glass = dark && K.dataset.skin === 'glass' && pictureSurface(r, r[2], mixHex(r[0], r[6], 0.6), [7, 4.5]);
+  const behind = [r[2], dark ? mixHex(r[0], r[6], 0.6) : '#ffffff'] as const,
+    glass = dark && K.dataset.skin === 'glass' && pictureSurface(r, ...behind, [7, 4.5]);
   if (glass) {
     K.style.setProperty('--glassSolid', glass.solid + '%');
     K.style.setProperty('--glassMuted', glass.muted);
   } else for (const k of ['--glassSolid', '--glassMuted']) K.style.removeProperty(k);
+  applyCardColors(
+    r,
+    surfaces['--card'],
+    picture ? [picture.dark, picture.light] : K.dataset.skin === 'glass' ? behind : null,
+    picture ? [4.5, 4.5] : [7, 4.5],
+  );
+}
+// Cards in a colour of their own. behind: the darkest and the lightest colour that may lie under a see-through card
+const TINTED = ['background', 'color', '--bg', '--card', '--control', '--hover', '--layer', '--ln', '--tx', '--mu'];
+function applyCardColors(
+  r: string[],
+  surface: string,
+  behind: readonly [string, string] | null,
+  limits: [number, number],
+) {
+  for (const el of document.querySelectorAll<HTMLElement>('main [data-card]')) {
+    const color = setting('cardColors')?.[el.dataset.card!];
+    for (const k of TINTED) el.style.removeProperty(k);
+    if (!color) continue;
+    // see-through: a little more contrast, the browser rounds the mixed colours
+    const least: [number, number] = behind ? [limits[0] + 0.15, limits[1] + 0.15] : limits,
+      t = tintedCard(r, surface, color, least),
+      p = behind && pictureSurface([t.card, '', '', t.text, t.muted], ...behind, least);
+    const values: Record<string, string> = {
+      background: p ? `color-mix(in srgb, ${t.card} ${p.solid}%, transparent)` : t.card,
+      color: t.text,
+      '--tx': t.text,
+      '--mu': p ? p.muted : t.muted,
+      '--ln': `color-mix(in srgb, ${t.text} 16%, transparent)`,
+      '--layer': `color-mix(in srgb, ${t.card} 45%, transparent)`,
+    };
+    for (const k of ['--bg', '--card', '--control', '--hover']) values[k] = t.card;
+    for (const [k, v] of Object.entries(values)) el.style.setProperty(k, v);
+  }
 }
 // A tile: a small card drawn in the style and the theme's own colours (also used for the looks)
 export const styleTile = (style: StyleId, r: string[]) =>

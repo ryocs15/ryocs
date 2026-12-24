@@ -40,6 +40,11 @@ export let cardDrag: CardDrag | null = null;
 export const draggable = (e: Event, k: HTMLElement) =>
   !(e.target as Element).closest<HTMLElement>('button,input,textarea,select,a,.seg,label') &&
   (e.target === k || !!(e.target as Element).closest<HTMLElement>('h2,.head h1,.clockTop'));
+// what a drag and the pairs of the middle column set; the colour of a tinted card stays
+function clearPlace(k: HTMLElement) {
+  for (const p of ['left', 'top', 'width', 'height', 'translate', 'grid-column', 'margin-left', 'margin-right'])
+    k.style.removeProperty(p);
+}
 export const endCardDrag = (e?: PointerEvent) => {
   if (!cardDrag || (e && e.pointerId !== cardDrag!.id)) return;
   const t = cardDrag;
@@ -58,7 +63,7 @@ export const endCardDrag = (e?: PointerEvent) => {
     else placeholder.replaceWith(k);
     k.classList.remove('dragged');
     K.classList.remove('dragging');
-    k.style.cssText = '';
+    clearPlace(k);
     sizeCards();
   });
   S.settings.layout = Object.fromEntries(
@@ -205,7 +210,7 @@ export function initDrag() {
       t.target?.classList.remove('swapTarget');
       t.k.classList.remove('dragged');
       K.classList.remove('dragging');
-      t.k.style.cssText = '';
+      clearPlace(t.k);
       t.placeholder.remove();
       applyLayout();
     }

@@ -60,8 +60,7 @@
         <h1 id="monthName"></h1>
         <div class="seg k" id="calView" role="group" aria-label="Calendar view"><button data-v="month">Month</button><button data-v="week">Week</button></div>
         <button class="btn" id="todayBtn" title="Back to today">Today</button>
-        <button class="rb" id="prev" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button>
-        <button class="rb" id="next" aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button>
+        <span class="arrows"><button class="rb" id="prev" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button><button class="rb" id="next" aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button></span>
       </div>
         <div class="grid" id="grid"></div>
         <div id="dayEvents"></div>
@@ -139,6 +138,10 @@
   <div class="setRow"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="setAuto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="sun">Daylight</button></div></div>
   <div class="setRow" id="setThemePair" hidden><span>Day / night<small>themes used by the automatic switch</small></span><div class="grp"><select class="in" id="setDay" aria-label="Day theme"></select><select class="in" id="setNight" aria-label="Night theme"></select></div></div>
   <div class="setRow"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="setCardHeight" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="content">Fit content</button></div></div>
+  <h3>Fine-tuning</h3>
+  <div class="setRow"><span>Text size</span><div class="seg" id="setTextSize" role="group" aria-label="Text size"><button data-v="small">Small</button><button data-v="">Normal</button><button data-v="large">Large</button></div></div>
+  <div class="setRow"><span>Corners<small>circles stay circles</small></span><div class="seg" id="setCorners" role="group" aria-label="Corners"><button data-v="sharp">Sharp</button><button data-v="">Normal</button><button data-v="round">Round</button></div></div>
+  <div class="setRow"><span>Spacing<small>in cards, between cards and between rows</small></span><div class="seg" id="setSpacing" role="group" aria-label="Spacing"><button data-v="tight">Tight</button><button data-v="">Normal</button><button data-v="airy">Airy</button></div></div>
   <h3>Effects</h3>
   <div class="setRow"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="swatches" id="setAccent" role="group" aria-label="Accent color"></div></div>
   <div class="setRow"><span>Background<small>pattern or picture behind the cards; patterns stand still on battery</small></span><select class="in" id="setBackground" aria-label="Background"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option><option value="picture">My picture</option></select></div>

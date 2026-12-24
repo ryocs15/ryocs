@@ -194,7 +194,7 @@ export function drawFocusStats() {
   }
   setHtml(
     '#focusExtra',
-    `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayMinutes}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
+    `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:calc(12px * var(--text))"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayMinutes}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
       `<div class="meter"><i style="width:${Math.min(100, (todayRounds / goal) * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? ' ✓' : ''}</span></div></div>` +
       `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.focusDays, L('rounds'))}</div>` +
       drawFocusTopics(),

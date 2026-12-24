@@ -342,6 +342,10 @@
 .head #calView {
   margin-right: auto;
 }
+.head .arrows {
+  display: flex;
+  gap: calc(8px * var(--space));
+} /* they wrap together */
 .head .btn {
   padding: 5px 12px;
   font-size: calc(13px * var(--text));
@@ -630,14 +634,15 @@
 .swatches {
   gap: 6px;
 }
-#setAccent {
+#setAccent,
+#cardColor {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 7px;
   max-width: 240px;
 }
-#setAccent .swatch {
+:is(#setAccent, #cardColor) .swatch {
   width: 22px;
   height: 22px;
 }

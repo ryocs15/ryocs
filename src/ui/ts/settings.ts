@@ -58,6 +58,7 @@ export async function drawSettings() {
     b.setAttribute('aria-pressed', (setting('appSize') || '') === b.dataset.v);
   drawPictureRow();
   drawAccents();
+  drawFineTuning();
   drawCardHeight();
   drawCardList();
   drawPresets();
@@ -223,17 +224,37 @@ export const wireSwitch = (id: string, fn: (on: boolean) => unknown) =>
     (e.currentTarget as HTMLElement).setAttribute('aria-checked', on);
     fn(on);
   });
-// Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
-export function drawAccents() {
-  const v = isColor(setting('accent')) ? setting('accent')! : '',
-    custom = !!v && !PALETTE.includes(v);
-  $('#setAccent').innerHTML =
-    `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` +
+const FINE_TUNING = [
+  ['#setTextSize', 'textSize'],
+  ['#setCorners', 'corners'],
+  ['#setSpacing', 'spacing'],
+] as const;
+export function drawFineTuning() {
+  for (const [id, key] of FINE_TUNING)
+    for (const b of $(id).children as HTMLCollectionOf<HTMLElement>)
+      b.setAttribute('aria-pressed', b.dataset.v === (setting(key) ?? ''));
+}
+// A row of colours: the first tile, the suggested ones and any colour of the user's own
+export function colorRow(v: string, first: string, name: string, ownName: string) {
+  const own = !!v && !PALETTE.includes(v);
+  return (
+    first +
     PALETTE.map(
       (c) =>
-        `<button class="swatch" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`,
+        `<button class="swatch" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}" aria-label="${name} ${c}" title="${c}"></button>`,
     ).join('') +
-    `<label class="swatch custom" style="--c:${custom ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
+    `<label class="swatch custom" style="--c:${own ? v : 'conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)'}" title="${L('Custom color')}" aria-pressed="${own}"><input type="color" value="${own ? v : PALETTE[0]}" aria-label="${ownName}"></label>`
+  );
+}
+// Accent colour: the first option is the theme's own colour (changes with the theme), then preset colours and any custom colour
+export function drawAccents() {
+  const v = isColor(setting('accent')) ? setting('accent')! : '';
+  $('#setAccent').innerHTML = colorRow(
+    v,
+    `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}`,
+    L('Accent color'),
+    L('Custom accent color'),
+  );
 }
 export const pickAccent = (c: string) => {
   S.settings.accent = c;
@@ -353,6 +374,17 @@ export function initSettings() {
     for (const b of $('#setAppSize').children as HTMLCollectionOf<HTMLElement>)
       b.setAttribute('aria-pressed', v === b.dataset.v);
   };
+  for (const [id, key] of FINE_TUNING)
+    $(id).onclick = (e) => {
+      const v = (e.target as HTMLElement).dataset.v;
+      if (v === undefined) return;
+      if (v) (S.settings as Record<string, unknown>)[key] = v;
+      else delete S.settings[key];
+      applySettings();
+      withSlide(sizeCards);
+      save();
+      drawFineTuning();
+    };
   $('#setAccent').onclick = (e) => {
     const c = (e.target as HTMLElement).dataset.c;
     if (c !== undefined) pickAccent(c);

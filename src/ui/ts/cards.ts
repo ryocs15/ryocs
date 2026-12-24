@@ -11,6 +11,7 @@ import { setting, S, save } from './state';
 import { drawTasks } from './tasks';
 import { filterApps } from './apps';
 import { applySettings } from './theme';
+import { colorRow } from './settings';
 import {
   focusRound,
   drawFocus,
@@ -182,6 +183,7 @@ export function cardSettings(k: string) {
   const d = openWindow(
     `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` +
       `${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` +
+      `<div class="setRow"><span>${L('Card color')}</span><div class="swatches" id="cardColor" role="group" aria-label="${L('Card color')}"></div></div>` +
       a.settings.map(settingRow).join('') +
       (a.parts.length ? L('<h3>Show on card</h3>') : '') +
       a.parts
@@ -199,7 +201,31 @@ export function cardSettings(k: string) {
       AFTER_CHANGE[key]?.(v);
       fitExtra(card!);
     };
+  const drawColor = () => {
+      const c = setting('cardColors')?.[k] ?? '';
+      d.querySelector('#cardColor')!.innerHTML = colorRow(
+        c,
+        `<button class="swatch" data-c="" style="--c:linear-gradient(to top right,transparent 46%,var(--mu) 46% 54%,transparent 54%)" aria-pressed="${!c}" aria-label="${L('None')}" title="${L('None')}"></button>`,
+        L('Card color'),
+        L('Custom card color'),
+      );
+    },
+    pickColor = (c: string) => {
+      const all = (S.settings.cardColors ??= {});
+      if (c) all[k] = c;
+      else delete all[k];
+      if (!Object.keys(all).length) delete S.settings.cardColors;
+      applySettings();
+      save();
+      drawColor();
+      d.querySelector<HTMLElement>(
+        '#cardColor [aria-pressed=true]:not(label), #cardColor [aria-pressed=true] input',
+      )?.focus();
+    };
+  drawColor();
   d.onclick = (e) => {
+    const color = (e.target as HTMLElement).dataset.c;
+    if (color !== undefined) return pickColor(color);
     const listButton = (e.target as Element).closest<HTMLElement>('[data-list]');
     if (listButton) {
       const key = listButton.dataset.list as CardKey,
@@ -243,6 +269,7 @@ export function cardSettings(k: string) {
   d.onchange = (e) => {
     const x = e.target as HTMLInputElement,
       key = x.dataset.a as CardKey | undefined;
+    if (x.type === 'color') return pickColor(x.value);
     if (!key) return;
     if (key === 'city' || key === 'cities')
       return (key === 'city' ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {

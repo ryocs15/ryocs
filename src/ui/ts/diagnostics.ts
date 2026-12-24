@@ -78,7 +78,7 @@ export function measureLayout() {
     `${L('overlapping')}: ${rowsAbove.join(', ') || L('none')} · ${innerWidth}×${innerHeight}\n` + lines.join('\n');
   api('/api/log', { message: 'layout: ' + m.replace(/\n/g, ' | ') });
   openWindow(
-    `<div class="inner"><div class="dh"><h1>${L('Layout')}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
+    `<div class="inner"><div class="dh"><h1>${L('Layout')}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:calc(11px * var(--text))">${esc(m)}</pre></div>`,
     true,
   );
 }

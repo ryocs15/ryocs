@@ -403,6 +403,7 @@ html.dragging * {
   text-align: right;
 }
 .clockFoot #countdown {
+  min-width: 24px;
   cursor: pointer;
   overflow: clip visible; /* the hit area reaches past the top and bottom */
 }

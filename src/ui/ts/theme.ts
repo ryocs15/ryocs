@@ -58,7 +58,7 @@ export function applySettings() {
   const background = setting('background') === 'random' ? pickBackground() : setting('background') || 'light',
     shown = background === 'picture' ? picture : null;
   K.dataset.background = background === 'picture' && !shown ? 'light' : background;
-  applyStyle(dark, !!shown);
+  applyStyle(dark, shown);
   if (shown) {
     const { solid, muted } = pictureSurface(THEMES[T].r, shown.dark, shown.light);
     K.style.setProperty('--solid', solid + '%');

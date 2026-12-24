@@ -139,7 +139,7 @@
     font-weight: 400;
   }
   nav #search {
-    flex-basis: 320px; /* wide letters: the hint fits */
+    flex-basis: calc(320px * var(--text)); /* wide letters: the hint fits */
   }
   .card h2 {
     position: relative;
@@ -173,6 +173,39 @@
 /* the ring of a focused control lies outside the thick line */
 :root[data-style]:is([data-style='line'], [data-style='comic']) :focus-visible {
   outline-offset: var(--ringGap);
+}
+/* Fine-tuning (Settings → Appearance): factors over what a style sets, on the same places */
+:root:root:root[data-text-size='small'] {
+  --text: 0.92;
+}
+:root:root:root[data-text-size='large'] {
+  --text: 1.15;
+}
+:root:root:root[data-spacing='tight'] {
+  --space: 0.75;
+}
+:root:root:root[data-spacing='airy'] {
+  --space: 1.25;
+}
+:root:root:root[data-corners='sharp']:not([data-style='paper'], [data-style='terminal']) {
+  &,
+  :is(.frame, #titlebar) {
+    --cornerMax: 2px;
+  }
+}
+:root:root:root[data-corners='sharp']:is([data-style='line'], [data-style='comic']) {
+  &,
+  :is(.frame, #titlebar) {
+    --round: 2px;
+  }
+}
+:root:root:root[data-corners='round'] {
+  &,
+  :is(.frame, #titlebar) {
+    --corner: 1.25;
+    --cornerMax: 999px;
+    --round: 50%;
+  }
 }
 /* Tiles: a small card drawn in its style; the colours come from --tb --th --tl --ty (background, light, dark, accent) and --tt --tm (text, grey) */
 .themeCard i[data-look]::before {

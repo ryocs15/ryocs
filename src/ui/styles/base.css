@@ -344,10 +344,10 @@ img {
   outline-offset: 2px;
 } /* the accent alone is too faint on light themes */
 /* Small controls answer on at least 24 x 24 px: an invisible part grows past the edge by what is missing. The button itself keeps its size */
-:where(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, #setAccent button) {
+:where(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, .mb, :is(#setAccent, #cardColor) button) {
   position: relative;
 }
-:is(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, #setAccent button)::after {
+:is(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, .mb, :is(#setAccent, #cardColor) button)::after {
   content: '';
   position: absolute;
   inset: min(0px, (100% - 24px) / 2);
@@ -606,7 +606,7 @@ nav .sp {
   flex: 1;
 }
 nav #search {
-  flex: 0 1 280px;
+  flex: 0 1 calc(280px * var(--text));
   min-width: 150px;
   border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   padding: 10px 18px;

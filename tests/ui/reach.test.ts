@@ -1,4 +1,4 @@
-// lang: en,tr
+// lang: en,tr,pl,es
 // time: 60000
 // window: 1456,819|1076,772
 // Every button can be hit: at least 24 x 24 px of it answers to the pointer, nothing covers it, it stays inside its card. In every style, small and large
@@ -146,8 +146,11 @@ for (const items of real.slice(0, 4)) {
 R.showMenu(300, 600, [['First', [['Sub', () => 0]]], ...long()]);
 press('ArrowRight');
 truthy('submenu open', !!q('.submenu'));
-(m.querySelector('.menuList') ?? m).scrollTop = 300;
-await wait(100);
+const list = m.querySelector('.menuList');
+list.dispatchEvent(new Event('scroll'));
+truthy('a scroll that moves nothing keeps it', !!q('.submenu'));
+list.scrollTop = 300;
+list.dispatchEvent(new Event('scroll')); // the browser sends it with the next drawn frame, which a hidden test page may never draw
 truthy('scrolling closes the submenu', !q('.submenu'));
 m.hidePopover();
 

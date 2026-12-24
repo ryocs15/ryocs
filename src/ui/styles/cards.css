@@ -728,6 +728,9 @@ main [data-card][hidden] {
 .clipRow:hover {
   background: var(--ln);
 }
+.clipCard h2 {
+  flex-wrap: wrap; /* two buttons: large text needs a second line */
+}
 .clipCard h2 .btn {
   margin-left: 6px;
 }

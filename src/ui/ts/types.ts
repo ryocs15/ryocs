@@ -539,6 +539,9 @@ export interface Ids {
   setNight: HTMLSelectElement;
   setCardHeight: HTMLElement;
   setAccent: HTMLElement;
+  setTextSize: HTMLElement;
+  setCorners: HTMLElement;
+  setSpacing: HTMLElement;
   setBackground: HTMLSelectElement;
   setPictureRow: HTMLElement;
   setPicturePick: HTMLButtonElement;
