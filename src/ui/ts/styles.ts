@@ -68,6 +68,7 @@ function applyCardColors(
   for (const el of document.querySelectorAll<HTMLElement>('main [data-card]')) {
     const color = setting('cardColors')?.[el.dataset.card!];
     for (const k of TINTED) el.style.removeProperty(k);
+    el.toggleAttribute('data-tint', !!color);
     if (!color) continue;
     // see-through: a little more contrast, the browser rounds the mixed colours
     const least: [number, number] = behind ? [limits[0] + 0.15, limits[1] + 0.15] : limits,

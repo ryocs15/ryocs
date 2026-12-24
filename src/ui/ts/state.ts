@@ -63,8 +63,9 @@ export function cleanOwnThemes(v: unknown): OwnTheme[] {
     }));
 }
 export const LOOK_MAX = 10;
-// A look from data.json or from a file: only known values stay; null when nothing of it is left
-export function checkLook(v: any): Look | null {
+// A look from data.json or from a file: only known values stay; null when nothing of it is left.
+// newer: also keep what this version does not know, or saving here would delete it from a newer RYOCS on another PC
+export function checkLook(v: any, newer = false): Look | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const isTheme = (x: unknown) =>
       x === '' || isOwnId(x) || (Object.values(VALUES.theme).includes(x as string) && x !== 'auto' && x !== 'sun'),
@@ -85,7 +86,8 @@ export function checkLook(v: any): Look | null {
     );
   if (!values.length) return null;
   const name = typeof v.name === 'string' ? cleanName(v.name.trim()) : '';
-  return { name: name || L('My look'), ...Object.fromEntries(values) };
+  const others = newer ? Object.entries(v).filter(([k]) => k !== 'name' && !Object.hasOwn(known, k)) : [];
+  return { name: name || L('My look'), ...Object.fromEntries([...values, ...others]) };
 }
 // settings the page writes into markup as numbers (the card settings of kind 'number')
 const NUMBER_SETTINGS = [
@@ -115,7 +117,10 @@ export function normal(v: any): State {
     if (k in settings && !values.includes(settings[k])) delete settings[k];
   if ('cardColors' in settings) settings.cardColors = cleanCardColors(objectOrEmpty(settings.cardColors));
   if ('looks' in settings)
-    settings.looks = listOrEmpty(settings.looks).map(checkLook).filter(Boolean).slice(0, LOOK_MAX);
+    settings.looks = listOrEmpty(settings.looks)
+      .map((l) => checkLook(l, true))
+      .filter(Boolean)
+      .slice(0, LOOK_MAX);
   if ('ownThemes' in settings) settings.ownThemes = cleanOwnThemes(settings.ownThemes);
   const styles = objectOrEmpty(settings.eventStyles);
   if ('eventStyles' in settings)

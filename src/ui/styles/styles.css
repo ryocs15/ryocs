@@ -171,6 +171,24 @@
     box-shadow: 0 0 0 2px var(--tx);
   }
 }
+/* Only the text and the grey text are computed to be readable on the new surfaces, over a picture and on a card with a colour of its own.
+   Coloured texts take the text's colour there and the colour moves into a line; faded texts take the grey. */
+:is(
+  :root[data-style]:not([data-style='soft'], [data-style='glass']),
+  :root[data-skin='glass'][data-theme='dark'] .frame,
+  :root[data-background='picture'] .frame,
+  .card[data-tint]
+) {
+  :is(.late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b, .errorText, .dangerBtn, .menu .danger) {
+    color: var(--tx);
+    text-decoration: underline 2px var(--red);
+    text-underline-offset: 3px;
+  }
+  :is(.feedItem.read b, .feedSource, .subtask.done) {
+    opacity: 1;
+    color: var(--mu);
+  }
+}
 /* the ring of a focused control lies outside the thick line */
 :root[data-style]:is([data-style='line'], [data-style='comic']) :focus-visible {
   outline-offset: var(--ringGap);

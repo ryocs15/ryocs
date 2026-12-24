@@ -5,10 +5,10 @@ import { openLookFile, saveLookFile } from './lookfile';
 import { showMenu } from './menu';
 import { endEditing } from './ownthemes';
 import { drawAccents, drawFineTuning, drawThemes, themeFrom } from './settings';
-import { drawPictureRow } from './picture';
+import { drawPictureRow, loadPicture, picture } from './picture';
 import { LOOK_MAX, S, checkLook, cleanName, save, setting } from './state';
 import { STYLES, styleNow, styleTile } from './styles';
-import { targetTheme, themeTransition } from './theme';
+import { applySettings, targetTheme, themeTransition } from './theme';
 import type { Look, Settings, StyleId } from './types';
 
 // Looks: a style, a theme, a background and a clock face that go together, set with one click
@@ -55,7 +55,7 @@ export function currentLook(name: string): Look {
 const sorted = (v: unknown) => JSON.stringify(v && typeof v === 'object' ? Object.entries(v).sort() : v);
 export function lookInUse(l: Look) {
   const now = currentLook(l.name);
-  return (Object.keys(l) as (keyof Look)[]).every((k) => sorted(l[k]) === sorted(now[k]));
+  return (Object.keys(checkLook(l)!) as (keyof Look)[]).every((k) => sorted(l[k]) === sorted(now[k]));
 }
 
 // The saved values a look can change, by the place they are saved in. A default is saved as nothing.
@@ -80,7 +80,7 @@ function write(k: keyof Saved, v: unknown) {
 }
 export function applyLook(l: Look, x?: number, y?: number) {
   endEditing();
-  const { name, ...values } = structuredClone(l),
+  const { name, ...values } = checkLook(l)!, // a copy with only the values this version knows
     wasAuto = isAuto(S.theme),
     changes = Object.entries(values).map(([k, v]) => [
       k,
@@ -98,6 +98,8 @@ export function applyLook(l: Look, x?: number, y?: number) {
     themeTransition(fromX, fromY);
     save();
     if ($('#settings').open) drawAppearance();
+    // at start the picture is read only when it is the background
+    if (setting('background') === 'picture' && !picture) loadPicture().then(() => (applySettings(), drawPictureRow()));
   };
   show(x, y);
   toast(

@@ -98,6 +98,36 @@ equal('Undo', [s.style, R.S.theme, s.accent, s.cardColors], ['comic', 'plum', '#
 s.looks[1].cardColors.hava = '#000000';
 equal('a saved look and the settings share nothing', s.cardColors.hava, '#c27b88');
 
+// a card colour picked after a look stays when the look is undone
+reset();
+R.applyLook({ name: 'x', style: 'flat', cardColors: { hava: '#c27b88' } });
+R.cardSettings('hava');
+await wait(20);
+const picker = q('#cardColor input[type=color]') as HTMLInputElement;
+picker.value = '#2255aa';
+picker.dispatchEvent(new Event('change', { bubbles: true }));
+undo();
+equal('Undo keeps a card colour picked meanwhile', [s.style, s.cardColors], [undefined, { hava: '#2255aa' }]);
+document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+R.openSettings();
+R.settingsTab('gorunum');
+
+// a look with the own picture, while the picture is not loaded yet (it is read at start only when it shows)
+reset();
+let store: any = { blob: new Blob(['x']), dark: '#202020', light: '#d0d0d0' };
+R.set({ pictureStore: { get: async () => store, put: async () => {}, remove: async () => {} } });
+R.setPicture(null);
+R.applyLook({ name: 'x', style: 'soft', theme: '', background: 'picture' });
+await wait(50);
+equal('a look brings the own picture back', R.K.dataset.background, 'picture');
+R.applyLook({ name: 'y', background: 'none' });
+R.setPicture(null);
+undo();
+await wait(50);
+equal('Undo too', R.K.dataset.background, 'picture');
+store = null;
+R.setPicture(null);
+
 // what is on the screen is saved
 reset();
 s.glass = true;
@@ -191,8 +221,20 @@ equal(
       extra: 1,
     },
   ]),
-  [{ name: 'My look', nightTheme: 'plum', spacing: 'airy', cardColors: { hava: '#c27b88' } }],
+  [{ name: 'My look', nightTheme: 'plum', spacing: 'airy', cardColors: { hava: '#c27b88' }, extra: 1 }],
 );
+// what a newer RYOCS keeps in a look stays in it, and never gets into the settings
+reset();
+const newer = load([{ name: 'n', style: 'paper', weatherDesign: 'sky' }])[0];
+equal('a value of a newer version stays', newer, { name: 'n', style: 'paper', weatherDesign: 'sky' });
+R.applyLook(newer);
+equal(
+  'and is not written into the settings',
+  [s.style, 'weatherDesign' in s, 'weatherDesign' in R.S],
+  ['paper', false, false],
+);
+truthy('its look still counts as in use', R.lookInUse(newer));
+equal('a file brings only known values', 'weatherDesign' in R.checkLook(newer), false);
 equal('eleven become ten', load(Array.from({ length: 11 }, () => plain)).length, 10);
 truthy('none stays none', !('looks' in R.normal({ version: 1, todos: [], settings: {} }).settings));
 const full = {

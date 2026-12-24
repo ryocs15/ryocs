@@ -941,7 +941,8 @@
   font-size: calc(13px * var(--text));
 }
 #settings .searchHidden,
-.settingsPart.settingsFound > :is(h3, p) {
+.settingsPart.settingsFound > p,
+.settingsPart.settingsFound h3 {
   display: none;
 }
 .settingsPart.settingsFound::before {

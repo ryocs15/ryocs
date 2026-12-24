@@ -680,20 +680,8 @@
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--mu);
   }
-  /* only the text and the grey text are computed to be readable: coloured texts take the text's colour, the colour moves into a line */
-  :root[data-background='picture']
-    .frame
-    :is(.rain, .subCount.whole, .late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b, .grid .sel) {
+  :root[data-background='picture'] .frame :is(.rain, .subCount.whole, .grid .sel) {
     color: var(--tx);
-  }
-  :root[data-background='picture'] .frame :is(.late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b) {
-    text-decoration: underline 2px var(--red);
-    text-underline-offset: 3px;
-  }
-  /* faded text would fall below the computed contrast: the grey text says the same */
-  :root[data-background='picture'] .frame :is(.feedItem.read b, .feedSource, .subtask.done) {
-    opacity: 1;
-    color: var(--mu);
   }
   :root[data-background='picture'] .grid .sel {
     box-shadow: inset 0 0 0 1.5px var(--accent);

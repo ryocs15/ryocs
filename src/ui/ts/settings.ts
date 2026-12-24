@@ -306,8 +306,10 @@ export function initSettings() {
     let n = 0;
     for (const s of document.querySelectorAll<HTMLElement>('.settingsPart')) {
       let v = 0;
-      for (const r of s.querySelectorAll('.setRow:not(#themeEditor *)')) {
-        const ok = !(r as HTMLElement).hidden && fold(r.textContent).includes(q);
+      for (const r of s.querySelectorAll('.setRow:not(#themeEditor *), .themeBase, .themeOthers')) {
+        // tiles are found by their names and by the heading above them
+        const head = r.matches('.setRow') ? '' : ($('#' + r.getAttribute('aria-labelledby'))?.textContent ?? ''),
+          ok = !(r as HTMLElement).hidden && fold(head + ' ' + r.textContent).includes(q);
         r.classList.toggle('searchHidden', !ok);
         v += ok as unknown as number;
       }

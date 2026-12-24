@@ -60,8 +60,14 @@ const behind = (e: Element | null) => {
 const css = (s: string, k: string) => getComputedStyle(q(s)!).getPropertyValue(k);
 R.showMenu(20, 90, [
   ['One', () => 0],
-  ['Two', () => 0],
+  ['Two', () => 0, 'danger'],
 ]);
+// texts that carry a colour or are faded, in a card and in a window
+for (const p of ['.card', '#settings .settingsBody'])
+  q(p)!.insertAdjacentHTML(
+    'beforeend',
+    '<div class="row"><small class="late">x</small></div><div class="taskSummary"><b class="chip">x</b></div><div class="scrApp over"><small>x</small></div><div class="scrTotal over"><b>x</b></div><div class="feedItem read"><b>x</b></div><small class="feedSource">x</small><div class="subtask done">x</div><p class="errorText">x</p><button class="btn dangerBtn">x</button>',
+  );
 await wait(50);
 const places = [
   '.card',
@@ -80,10 +86,16 @@ for (const p of places) truthy('the page has ' + p, !!q(p));
 const texts = [...document.querySelectorAll('body *')].filter(
   (e) =>
     [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) &&
-    !e.closest('#RESULT, #toast, #splash, script, svg, option'),
+    !e.closest('#RESULT, #toast, #splash, script, svg, option, button:disabled') &&
+    !e.matches('button > i'), // the letter in an app's icon is part of the drawing
 );
 truthy('many texts are checked', texts.length > 300);
 
+const faded = (e: Element | null) => {
+  let o = 1;
+  for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+  return o;
+};
 const low = new Set<string>();
 for (const style of ['flat', 'line', 'paper', 'terminal', 'comic'])
   for (const theme of Object.keys(THEMES)) {
@@ -96,12 +108,15 @@ for (const style of ['flat', 'line', 'paper', 'terminal', 'comic'])
       const bg = drawn(behind(q(p)));
       if (R.contrastOf(tx, bg) < 7 || R.contrastOf(mu, bg) < 4.5) low.add(at + p);
     }
-    for (const e of texts) {
+    // the look tiles are drawn again with every change, so the ones on the page now are measured
+    for (const e of [...texts.filter((e) => e.isConnected), ...document.querySelectorAll('#setLooks span')]) {
       const own = getComputedStyle(e).color,
         bg = behind(e),
-        color = drawn([...bg, own]),
-        need = color === tx ? 7 : color === mu ? 4.5 : 0;
-      if (need && R.contrastOf(color, drawn(bg)) < need) low.add(`${at}text ${e.id || e.className || e.tagName}`);
+        full = drawn([...bg, own]),
+        o = faded(e),
+        color = o === 1 ? full : R.mixHex(drawn(bg), full, o),
+        need = full === tx ? 7 : 4.5;
+      if (R.contrastOf(color, drawn(bg)) < need) low.add(`${at}text ${e.id || e.className || e.tagName}`);
     }
     // the ring a focused control gets
     const probe = q('#settingsSearch');

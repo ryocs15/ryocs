@@ -3542,7 +3542,8 @@ button.dot:hover {
   font-size: calc(13px * var(--text));
 }
 #settings .searchHidden,
-.settingsPart.settingsFound > :is(h3, p) {
+.settingsPart.settingsFound > p,
+.settingsPart.settingsFound h3 {
   display: none;
 }
 .settingsPart.settingsFound::before {
@@ -5255,20 +5256,8 @@ kbd {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--mu);
   }
-  /* only the text and the grey text are computed to be readable: coloured texts take the text's colour, the colour moves into a line */
-  :root[data-background='picture']
-    .frame
-    :is(.rain, .subCount.whole, .late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b, .grid .sel) {
+  :root[data-background='picture'] .frame :is(.rain, .subCount.whole, .grid .sel) {
     color: var(--tx);
-  }
-  :root[data-background='picture'] .frame :is(.late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b) {
-    text-decoration: underline 2px var(--red);
-    text-underline-offset: 3px;
-  }
-  /* faded text would fall below the computed contrast: the grey text says the same */
-  :root[data-background='picture'] .frame :is(.feedItem.read b, .feedSource, .subtask.done) {
-    opacity: 1;
-    color: var(--mu);
   }
   :root[data-background='picture'] .grid .sel {
     box-shadow: inset 0 0 0 1.5px var(--accent);
@@ -5492,6 +5481,24 @@ kbd {
     .planTask
   ) {
     box-shadow: 0 0 0 2px var(--tx);
+  }
+}
+/* Only the text and the grey text are computed to be readable on the new surfaces, over a picture and on a card with a colour of its own.
+   Coloured texts take the text's colour there and the colour moves into a line; faded texts take the grey. */
+:is(
+  :root[data-style]:not([data-style='soft'], [data-style='glass']),
+  :root[data-skin='glass'][data-theme='dark'] .frame,
+  :root[data-background='picture'] .frame,
+  .card[data-tint]
+) {
+  :is(.late, .taskSummary .chip, .scrApp.over small, .scrTotal.over b, .errorText, .dangerBtn, .menu .danger) {
+    color: var(--tx);
+    text-decoration: underline 2px var(--red);
+    text-underline-offset: 3px;
+  }
+  :is(.feedItem.read b, .feedSource, .subtask.done) {
+    opacity: 1;
+    color: var(--mu);
   }
 }
 /* the ring of a focused control lies outside the thick line */
@@ -10829,7 +10836,7 @@ const savedSun = () => {
   var sorted = (v) => JSON.stringify(v && typeof v === "object" ? Object.entries(v).sort() : v);
   function lookInUse(l) {
     const now = currentLook(l.name);
-    return Object.keys(l).every((k) => sorted(l[k]) === sorted(now[k]));
+    return Object.keys(checkLook(l)).every((k) => sorted(l[k]) === sorted(now[k]));
   }
   var read = (k) => k === "theme" ? S.theme : S.settings[k];
   function write(k, v) {
@@ -10839,7 +10846,7 @@ const savedSun = () => {
   }
   function applyLook(l, x, y) {
     endEditing();
-    const { name, ...values } = structuredClone(l), wasAuto = isAuto(S.theme), changes = Object.entries(values).map(([k, v]) => [
+    const { name, ...values } = checkLook(l), wasAuto = isAuto(S.theme), changes = Object.entries(values).map(([k, v]) => [
       k,
       v === "none" && k === "accent" ? void 0 : v === "normal" || k === "background" && v === "light" ? void 0 : v
     ]);
@@ -10851,6 +10858,7 @@ const savedSun = () => {
       themeTransition(fromX, fromY);
       save();
       if ($("#settings").open) drawAppearance();
+      if (setting("background") === "picture" && !picture) loadPicture().then(() => (applySettings(), drawPictureRow()));
     };
     show(x, y);
     toast(
@@ -11634,8 +11642,8 @@ const savedSun = () => {
       let n = 0;
       for (const s of document.querySelectorAll(".settingsPart")) {
         let v = 0;
-        for (const r of s.querySelectorAll(".setRow:not(#themeEditor *)")) {
-          const ok = !r.hidden && fold(r.textContent).includes(q);
+        for (const r of s.querySelectorAll(".setRow:not(#themeEditor *), .themeBase, .themeOthers")) {
+          const head = r.matches(".setRow") ? "" : $("#" + r.getAttribute("aria-labelledby"))?.textContent ?? "", ok = !r.hidden && fold(head + " " + r.textContent).includes(q);
           r.classList.toggle("searchHidden", !ok);
           v += ok;
         }
@@ -12024,6 +12032,7 @@ const savedSun = () => {
     for (const el of document.querySelectorAll("main [data-card]")) {
       const color = setting("cardColors")?.[el.dataset.card];
       for (const k of TINTED) el.style.removeProperty(k);
+      el.toggleAttribute("data-tint", !!color);
       if (!color) continue;
       const least = behind ? [limits[0] + 0.15, limits[1] + 0.15] : limits, t = tintedCard(r, surface, color, least), p = behind && pictureSurface([t.card, "", "", t.text, t.muted], ...behind, least);
       const values = {
@@ -12449,10 +12458,11 @@ const savedSun = () => {
         L("Custom card color")
       );
     }, pickColor = (c) => {
-      const all2 = S.settings.cardColors ??= {};
+      const all2 = { ...S.settings.cardColors };
       if (c) all2[k] = c;
       else delete all2[k];
-      if (!Object.keys(all2).length) delete S.settings.cardColors;
+      if (Object.keys(all2).length) S.settings.cardColors = all2;
+      else delete S.settings.cardColors;
       applySettings();
       save();
       drawColor();
@@ -14091,7 +14101,7 @@ const savedSun = () => {
     }));
   }
   var LOOK_MAX = 10;
-  function checkLook(v) {
+  function checkLook(v, newer = false) {
     if (!v || typeof v !== "object" || Array.isArray(v)) return null;
     const isTheme = (x) => x === "" || isOwnId(x) || Object.values(VALUES.theme).includes(x) && x !== "auto" && x !== "sun", known = {
       style: (x) => LOOK_VALUES.style.includes(x),
@@ -14109,7 +14119,8 @@ const savedSun = () => {
     );
     if (!values.length) return null;
     const name = typeof v.name === "string" ? cleanName(v.name.trim()) : "";
-    return { name: name || L("My look"), ...Object.fromEntries(values) };
+    const others = newer ? Object.entries(v).filter(([k]) => k !== "name" && !Object.hasOwn(known, k)) : [];
+    return { name: name || L("My look"), ...Object.fromEntries([...values, ...others]) };
   }
   var NUMBER_SETTINGS = [
     "dailyGoal",
@@ -14132,7 +14143,7 @@ const savedSun = () => {
       if (k in settings && !values.includes(settings[k])) delete settings[k];
     if ("cardColors" in settings) settings.cardColors = cleanCardColors(objectOrEmpty(settings.cardColors));
     if ("looks" in settings)
-      settings.looks = listOrEmpty(settings.looks).map(checkLook).filter(Boolean).slice(0, LOOK_MAX);
+      settings.looks = listOrEmpty(settings.looks).map((l) => checkLook(l, true)).filter(Boolean).slice(0, LOOK_MAX);
     if ("ownThemes" in settings) settings.ownThemes = cleanOwnThemes(settings.ownThemes);
     const styles = objectOrEmpty(settings.eventStyles);
     if ("eventStyles" in settings)

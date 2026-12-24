@@ -187,6 +187,18 @@ RT.truthy(
   [...document.querySelectorAll('.settingsPart.settingsFound>h3')].every((h) => !h.offsetParent) &&
     getComputedStyle(q('.settingsPart.settingsFound:not([hidden])'), '::before').content.includes('Cards'),
 );
+const tilesShown = () =>
+  ['setLooks', 'setMyLooks', 'setStyle', 'setThemeBase', 'setThemeOthers'].filter(
+    (id) => (q('#' + id) as HTMLElement).offsetParent,
+  );
+search('blueprint');
+equal('search: a look by its name', [q('#settingsHead').textContent, tilesShown()], ['Search results', ['setLooks']]);
+search('glass');
+equal('search: a style by its name', tilesShown(), ['setStyle']);
+search('my looks');
+equal('search: tiles by their heading', tilesShown(), ['setMyLooks']);
+search('backup');
+equal('search: tiles that do not match are hidden', tilesShown(), []);
 search('zzqx');
 equal('search: nothing found', [q('#settingsHead').textContent, shown()], ['No results', []]);
 q('.settingsNav [data-b="genel"]').click();

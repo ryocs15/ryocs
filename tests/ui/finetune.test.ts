@@ -207,6 +207,19 @@ for (const [theme, t] of Object.entries(THEMES))
     }
   }
 equal('tinted cards are readable', [...low].slice(0, 25), []);
+// the time of a late task: orange would not be readable on a new surface, so the colour moves into a line
+card.insertAdjacentHTML('beforeend', '<div class="row" id="lateRow"><small class="late">x</small></div>');
+const late = (theme: string, style: string, tint?: string) => {
+  R.S.theme = theme;
+  Object.assign(R.S.settings, { style, cardColors: tint ? { gorevler: tint } : {} });
+  R.applySettings();
+  const x = '#lateRow .late';
+  return [css(q(x), 'color') === css(card, 'color'), css(q(x), 'text-decoration-line')];
+};
+equal('late, a card with a colour', late('', 'soft', '#e58f9a'), [true, 'underline']);
+equal('late, dark Glass', late('dark', 'glass'), [true, 'underline']);
+equal('late, Soft as before', late('', 'soft'), [false, 'none']);
+q('#lateRow').remove();
 low.clear();
 R.setPicture({ blob: new Blob(['x']), dark: '#202020', light: '#d0d0d0' });
 R.S.settings.background = 'picture';

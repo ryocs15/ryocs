@@ -213,10 +213,11 @@ export function cardSettings(k: string) {
       );
     },
     pickColor = (c: string) => {
-      const all = (S.settings.cardColors ??= {});
+      const all = { ...S.settings.cardColors }; // a new object: the Undo of a look compares with the old one
       if (c) all[k] = c;
       else delete all[k];
-      if (!Object.keys(all).length) delete S.settings.cardColors;
+      if (Object.keys(all).length) S.settings.cardColors = all;
+      else delete S.settings.cardColors;
       applySettings();
       save();
       drawColor();
