@@ -50,7 +50,7 @@ export function applyColumns() {
     defaults = innerWidth <= 1200 ? [276, 250] : [300, 310]; // the defaults in CSS
   // if the middle column would fall below 400 px (small window), the saved width is not applied
   m.style.gridTemplateColumns =
-    (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 28 >= 400
+    (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 2 * gapNow() >= 400
       ? `${left || defaults[0]}px minmax(0,1fr) ${right || defaults[1]}px`
       : '';
 }
@@ -83,7 +83,9 @@ export function changeCardSize(k: string, factor: number) {
     },
   );
 }
-// Two cards side by side in the middle column: S.settings.sideRatios["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, a 14 px margin between the two cards); each card ≥260 px.
+// the gap between cards and columns in px: the spacing setting changes it
+export const gapNow = () => parseFloat(getComputedStyle(document.querySelector('main')!).columnGap);
+// Two cards side by side in the middle column: S.settings.sideRatios["left|right"] is the left one's share (default 1:1, 1.35:1 below 1200 px). The grid has 100 slices (no column gap, the gap between the two cards is their margins); each card ≥260 px.
 export const pairName = (s: HTMLElement[]) => s.map(cardName).join('|');
 export function applyMiddleRatio() {
   const W = $(COLUMNS.middle)!.clientWidth - 12,
@@ -92,8 +94,8 @@ export function applyMiddleRatio() {
     const v = setting('sideRatios')?.[pairName(s)],
       f = typeof v === 'number' && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5,
       n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
-    Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: '7px' });
-    Object.assign(s[1].style, { gridColumn: `span ${100 - n}`, marginLeft: '7px' });
+    Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: 'calc(7px * var(--space))' });
+    Object.assign(s[1].style, { gridColumn: `span ${100 - n}`, marginLeft: 'calc(7px * var(--space))' });
   }
 }
 // Drag-resizing: the gap between two stacked/side-by-side cards and the gap between columns are handles.
@@ -348,7 +350,7 @@ export function initLayout() {
           240,
           Math.min(
             420,
-            m.clientWidth - otherWidth - 28 - 480,
+            m.clientWidth - otherWidth - 2 * gapNow() - 480,
             b.width! + (b.side === 'left' ? 1 : -1) * (e.clientX - b.x),
           ),
         ),

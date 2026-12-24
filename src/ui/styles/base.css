@@ -123,6 +123,7 @@
   --corner: 1;
   --cornerMax: 999px;
   --round: 50%;
+  --space: 1; /* inside cards, between cards and between rows */
 }
 :root[data-theme='dark'] {
   --bg: #2a2d32;
@@ -363,17 +364,17 @@ body {
   min-height: 0;
   border-radius: min(calc(36px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up);
-  padding: 14px;
+  padding: calc(14px * var(--space));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 0;
 }
 .card {
   border-radius: min(calc(26px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
-  padding: 18px;
+  padding: calc(18px * var(--space));
   min-height: 0;
 }
 .frame,
@@ -445,11 +446,11 @@ code {
 h2 {
   font-weight: 400;
   font-size: calc(14px * var(--text));
-  margin: 0 0 10px;
+  margin: 0 0 calc(10px * var(--space));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   min-height: 22px;
 }
 h2 span {
@@ -578,10 +579,10 @@ textarea::placeholder {
 nav {
   border-radius: min(calc(30px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
-  padding: 9px 12px;
+  padding: calc(9px * var(--space)) calc(12px * var(--space));
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14px * var(--space));
 }
 nav b {
   font-weight: 400;

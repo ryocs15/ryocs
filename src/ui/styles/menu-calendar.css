@@ -22,7 +22,7 @@
   transform: translateY(10px);
 }
 .subtask {
-  padding: 2px 0 6px 21px;
+  padding: 2px 0 calc(6px * var(--space)) calc(21px * var(--space));
   border-bottom: 1px solid var(--ln);
   animation: enter 0.2s;
 }
@@ -32,7 +32,7 @@
 .subRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   padding: 3px 0;
   font-size: calc(13px * var(--text));
   color: var(--mu);
@@ -82,7 +82,7 @@
 .weekRow b {
   font-weight: 500;
   color: var(--tx);
-  margin-right: 4px;
+  margin-right: calc(4px * var(--space));
 }
 .weekRow {
   animation: enter 0.25s backwards;
@@ -102,12 +102,12 @@
   height: 7px;
   border-radius: 50%;
   background: var(--c);
-  margin-right: 6px;
+  margin-right: calc(6px * var(--space));
   vertical-align: 1px;
 }
 .mailAccounts {
   margin: 0 0 2px;
-  padding: 4px 4px 10px;
+  padding: calc(4px * var(--space)) calc(4px * var(--space)) calc(10px * var(--space));
 } /* inside the scrolling mail list: room for the selected chip's frame and shadow, which the list's edge would cut */
 .setRow.nested {
   padding-left: 16px;
@@ -152,7 +152,7 @@
 }
 .week7 {
   display: flex;
-  gap: 5px;
+  gap: calc(5px * var(--space));
 }
 .habitDay {
   width: 14px;
@@ -178,8 +178,8 @@
 .now {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 4px;
+  gap: calc(10px * var(--space));
+  margin-bottom: calc(4px * var(--space));
 }
 .now b {
   font: 200 calc(34px * var(--text)) var(--fontDisplay);
@@ -191,8 +191,8 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   text-align: center;
-  margin: 6px 0 0;
-  padding: 7px 0;
+  margin: calc(6px * var(--space)) 0 0;
+  padding: calc(7px * var(--space)) 0;
   border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
 }
@@ -218,7 +218,7 @@
   width: 30px;
   height: 30px;
   align-self: flex-start;
-  margin-top: 7px;
+  margin-top: calc(7px * var(--space));
   flex: none;
   fill: none;
   stroke: var(--tx);
@@ -299,8 +299,8 @@
 .addRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 8px;
-  margin-top: 10px;
+  gap: calc(8px * var(--space));
+  margin-top: calc(10px * var(--space));
   align-items: center;
 }
 .addRow #taskDue {
@@ -318,7 +318,7 @@
 }
 
 .panel {
-  gap: 10px;
+  gap: calc(10px * var(--space));
   min-width: 0;
 }
 .panel > .head,
@@ -329,7 +329,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: calc(6px * var(--space)) calc(8px * var(--space));
 }
 .head h1 {
   flex: 1 1 100%;
@@ -357,7 +357,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: calc(4px * var(--space));
   align-content: start;
   text-align: center;
   min-height: 0;
@@ -495,14 +495,14 @@
 }
 .notice {
   display: flex;
-  gap: 10px;
+  gap: calc(10px * var(--space));
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: calc(10px * var(--space)) calc(12px * var(--space));
   border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   font-size: calc(13px * var(--text));
-  margin-bottom: 10px;
+  margin-bottom: calc(10px * var(--space));
 }
 .setRow .dot {
   display: inline-block;
@@ -510,7 +510,7 @@
   vertical-align: 0;
 }
 .grid.weekView {
-  gap: 4px;
+  gap: calc(4px * var(--space));
   align-content: start;
 }
 .grid .eventChip {
@@ -519,12 +519,12 @@
 .weekDay {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: calc(5px * var(--space));
   min-width: 0;
 }
 .weekDay > button {
   height: auto;
-  padding: 6px 0;
+  padding: calc(6px * var(--space)) 0;
   display: grid;
 }
 .weekDay > button i {
@@ -539,7 +539,7 @@
   font-size: calc(12px * var(--text));
   line-height: 1.35;
   text-align: left;
-  padding: 5px 7px;
+  padding: calc(5px * var(--space)) calc(7px * var(--space));
   border-radius: min(calc(9px * var(--corner)), var(--cornerMax));
   border-left: 3px solid var(--c);
   overflow: hidden;
@@ -556,7 +556,7 @@
   min-height: 120px;
   contain: size;
   transition: opacity 0.2s;
-  padding-top: 11px;
+  padding-top: calc(11px * var(--space));
 } /* contain: a long list and the 7-day calendar must not stretch the card, they scroll in the remaining space */
 /* scrolling lists: the focus ring (4px outside the item) must not be clipped at the edge. Content stays in place, the clip edge moves 5px out;
    a background line instead of a border so the top line keeps its old width */
@@ -578,7 +578,7 @@
 #dayEvents .row[data-e] {
   cursor: pointer;
   border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
-  padding-inline: 6px;
+  padding-inline: calc(6px * var(--space));
   transition: background-color 0.2s;
 }
 #dayEvents .row[data-e]:hover {
@@ -587,9 +587,9 @@
 #events {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 8px;
-  padding: 4px;
+  gap: calc(8px * var(--space));
+  margin: 0 0 calc(8px * var(--space));
+  padding: calc(4px * var(--space));
 } /* in a narrow column the time and the button wrap to the next line; padding: keeps the focus ring (clipped at the #dayEvents edge) inside */
 #eventName {
   flex: 1 1 150px;
@@ -703,7 +703,7 @@
   flex-basis: 100%;
   cursor: pointer;
   border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
-  padding-inline: 6px;
+  padding-inline: calc(6px * var(--space));
 }
 #events .row:hover {
   background: var(--ln);
@@ -715,7 +715,7 @@
 }
 #sp {
   display: flex;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   align-items: center;
   flex: 1;
   min-height: 0;
@@ -758,7 +758,7 @@
   transition: opacity 0.2s;
 }
 .seek {
-  padding: 6px 0;
+  padding: calc(6px * var(--space)) 0;
   margin-top: 2px;
   cursor: pointer;
   border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
@@ -781,7 +781,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   margin-top: -2px;
 }
 #spTime {
@@ -814,8 +814,8 @@
 }
 .ctl {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: calc(12px * var(--space));
+  margin-top: calc(8px * var(--space));
 }
 .spLike svg {
   fill: none;
@@ -830,9 +830,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: calc(6px * var(--space));
   font-size: calc(12px * var(--text));
-  margin-top: 8px;
+  margin-top: calc(8px * var(--space));
   min-height: 28px;
   color: var(--mu);
 }
@@ -843,7 +843,7 @@
 .focusBody {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: calc(16px * var(--space));
   flex: 1;
 }
 .ring {
@@ -882,13 +882,13 @@
 .focusWhat {
   display: block;
   max-width: 100%;
-  margin: 8px auto 0;
+  margin: calc(8px * var(--space)) auto 0;
   border: 0;
   background: none;
   color: var(--tx);
   font: inherit;
   font-size: calc(12px * var(--text));
-  padding: 3px 8px;
+  padding: 3px calc(8px * var(--space));
   border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   cursor: pointer;
   white-space: nowrap;
@@ -898,9 +898,9 @@
 .focusByTask > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 8px;
+  gap: 2px calc(8px * var(--space));
   font-size: calc(12px * var(--text));
-  margin-top: 6px;
+  margin-top: calc(6px * var(--space));
 }
 .focusByTask span {
   white-space: nowrap;
@@ -971,7 +971,7 @@
   align-items: flex-end;
   gap: 2px;
   height: 14px;
-  margin-right: 6px;
+  margin-right: calc(6px * var(--space));
   vertical-align: -2px;
 }
 .spark i {
@@ -985,7 +985,7 @@
 }
 #noteTabs {
   display: flex;
-  gap: 6px;
+  gap: calc(6px * var(--space));
   overflow-x: auto;
   scrollbar-width: none;
   min-width: 0;

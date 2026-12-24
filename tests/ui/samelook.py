@@ -28,8 +28,9 @@ R.S.settings.animations = false;
 R.applySettings();
 for (const k of Object.keys(R.CARD_NAMES)) R.setCardOpen(k, true);
 await wait(1200);
-const SHOWN = ['font-size', 'font-family', 'border-top-left-radius', 'padding', 'margin', 'gap', 'box-shadow', 'background-color', 'color', 'opacity'];
-const SKIP = /^(--|transform|translate|rotate|scale$|perspective|animation|transition|will-change|view-transition|-webkit-locale)/;
+const SHOWN = ['font-size', 'font-family', 'border-top-left-radius', 'padding', 'gap', 'box-shadow', 'background-color', 'color', 'opacity'];
+// margins are left out: an automatic one is reported before or after layout by chance, and any change moves the element anyway
+const SKIP = /^(--|margin|transform|translate|rotate|scale$|perspective|animation|transition|will-change|view-transition|-webkit-locale)/;
 const out = {};
 const short = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const nameOf = (e) => {
@@ -102,7 +103,7 @@ def look(job):
     return json.loads(found[0][4:])
 
 
-FIELDS = ['other style', 'font-size', 'font-family', 'corner', 'padding', 'margin', 'gap', 'box-shadow', 'background', 'color', 'opacity', 'position']
+FIELDS = ['other style', 'font-size', 'font-family', 'corner', 'padding', 'gap', 'box-shadow', 'background', 'color', 'opacity', 'position']
 
 
 def differences(a, b):

@@ -2,7 +2,7 @@
 main {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr) 310px;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 0;
 }
 /* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (layout.ts) sets their heights:
@@ -11,7 +11,7 @@ main {
 .rightCol {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 0;
   min-width: 0;
   overflow: auto;
@@ -26,7 +26,7 @@ main {
 .middle {
   display: grid;
   grid-template-columns: repeat(100, minmax(0, 1fr));
-  gap: 14px 0;
+  gap: calc(14px * var(--space)) 0;
   min-height: 0;
   min-width: 0;
   overflow: auto;
@@ -94,12 +94,12 @@ main {
   flex-direction: column;
 } /* the clip margin: a block that ends at the bottom edge keeps its shadow and focus ring (the card's 18px padding holds them) */
 .panel > .extra {
-  margin-top: -10px;
+  margin-top: calc(-10px * var(--space));
   flex-grow: 2;
 } /* .panel gap: an empty extra must not stretch the card; extra share for the event list */
 .extra > * {
   flex: none;
-  margin-top: 14px;
+  margin-top: calc(14px * var(--space));
 }
 .extra > :empty,
 .extra > [hidden],
@@ -113,7 +113,7 @@ main {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mu);
-  margin: 0 0 8px;
+  margin: 0 0 calc(8px * var(--space));
 }
 .meter {
   height: 6px;
@@ -131,10 +131,10 @@ main {
 .splitRow {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   font-size: calc(11px * var(--text));
   color: var(--mu);
-  margin-top: 5px;
+  margin-top: calc(5px * var(--space));
   white-space: nowrap;
 }
 .splitRow > * {
@@ -144,7 +144,7 @@ main {
 .bar7 {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: calc(6px * var(--space));
   height: 86px;
   align-items: end;
   text-align: center;

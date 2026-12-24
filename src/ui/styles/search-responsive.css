@@ -112,7 +112,7 @@
 /* Screen size rules come last: they always beat base rules with the same selector */
 @media (max-height: 860px) {
   .clock {
-    padding: 12px 18px;
+    padding: calc(12px * var(--space)) calc(18px * var(--space));
   }
   .dial {
     width: 96px;
@@ -124,10 +124,10 @@
 }
 @media (max-height: 800px) {
   .card {
-    padding: 15px 16px;
+    padding: calc(15px * var(--space)) calc(16px * var(--space));
   }
   .clock {
-    padding: 10px 16px;
+    padding: calc(10px * var(--space)) calc(16px * var(--space));
   }
   .dial {
     width: 80px;
@@ -140,7 +140,7 @@
     font-size: calc(28px * var(--text));
   }
   .hourly {
-    padding: 4px 0;
+    padding: calc(4px * var(--space)) 0;
   }
 }
 @media (max-width: 1200px) {
@@ -170,7 +170,7 @@
     height: 34px;
   }
   .head {
-    column-gap: 5px;
+    column-gap: calc(5px * var(--space));
   }
   .head .btn {
     padding: 5px 9px;
@@ -196,7 +196,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
+    gap: 2px calc(12px * var(--space));
     text-align: left;
   }
   .date span {
@@ -209,7 +209,7 @@
     height: 25px;
   }
   .panel {
-    gap: 8px;
+    gap: calc(8px * var(--space));
   }
 } /* short screen: leave room for the event list, the clock stays digital */
 
