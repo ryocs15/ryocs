@@ -55,8 +55,12 @@ Missing keys mean the default.
 |---|---|
 | `ad`, `foto`, `pin` | Your name, profile picture (data URL), PIN lock `{tuz, oz}` (salted SHA-256, not the PIN itself). |
 | `dil` | Language `"tr"` / `"en"` / `"pl"` / `"es"`; missing = follows Windows. |
-| `cam`, `anim`, `arka`, `vurgu`, `temaGunduz`, `temaGece` | Glass look, animations, background animation (`yok` none, missing = light, `kabarcik`, `serit`, `aurora`, `geometri`, `dalga`, `yildiz`, `bokeh`, `lav`, `kar`, `ates`, `rastgele` random, `picture` your own picture), accent colour, day / night themes for the automatic switch. |
+| `cam`, `anim`, `arka`, `vurgu`, `temaGunduz`, `temaGece` | Glass style (still written next to `style`, so that an older RYOCS shows it; read only when there is no `style`), animations, background animation (`yok` none, missing = light, `kabarcik`, `serit`, `aurora`, `geometri`, `dalga`, `yildiz`, `bokeh`, `lav`, `kar`, `ates`, `rastgele` random, `picture` your own picture), accent colour, day / night themes for the automatic switch. |
 | `ownThemes` | Your own themes `[{id, name, color, dark, tint, brightness}]`, at most 10: `id` is `own-` plus 1 to 12 of `a-z0-9` (used as the theme, day and night theme), `color` `#rrggbb`, `dark` true / false, `tint` and `brightness` whole numbers 0 to 100 (defaults 33 and 50). Checked on every load; a bad entry is dropped. |
+| `style` | Style: `soft` / `flat` / `line` / `glass` / `paper` / `terminal` / `comic`. Missing: Glass when `cam` is on and the theme is light, else Soft. |
+| `textSize`, `corners`, `spacing` | Fine-tuning: `small` / `large`; `sharp` / `round`; `tight` / `airy`. Missing = normal. |
+| `cardColors` | Cards with a colour of their own `{card: "#rrggbb"}`. |
+| `looks` | Your own looks, at most 10: `[{name, style, theme, dayTheme, nightTheme, accent, background, clockStyle, corners, spacing, cardColors}]`. Themes, `background` and `clockStyle` are saved in the words of `tema`, `arka` and `saatModel`. A missing value leaves what is in use; `none` (accent) and `normal` (corners, spacing) are the defaults. Checked on every load; an unknown value is dropped. |
 | `uygBoyut`, `notYazi` | App icon size and note font size (`kucuk` / `""` / `buyuk`). |
 | `yerlesim` | Card columns `{sol, orta, sag}` (lists of card names). |
 | `kartYuk` | Card height: `icerik` = fit the content; missing = fill the free space. |
@@ -122,7 +126,7 @@ Files keep the names above, so every version can read them. The page uses Englis
 
 The same in both on purpose: card names (`saat`, `takvim`, …) and the names of a card's parts (`kartGizle`), because they are also keys and marks in the page; news categories (`sondakika`, `gundem`, …), which the server sends on; event kinds (`onemli`, `diger`, …), which are also in Google Calendar; keys that are data (days, addresses, programs, currencies, event ids).
 
-Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme, the last random background, the open settings tab (`genel`, `kartlar`, …), the focus round and the cached rates are written there in the stored words. `ownTheme` holds the 7 colours of the own theme in use (`{id, k, r}`, `r` as `#rrggbb`), so the first paint is right; it is checked when read and removed when another theme is in use.
+Browser storage: the keys stay too; `STORAGE` in `src/ui/ts/boot.ts` lists them with their names in the code. What is inside them is not renamed; a theme, the last random background, the open settings tab (`genel`, `kartlar`, …), the focus round and the cached rates are written there in the stored words. `ownTheme` holds the 7 colours of the own theme in use (`{id, k, r}`, `r` as `#rrggbb`), so the first paint is right; it is checked when read and removed when another theme is in use. `look` holds the style and the fine-tuning (`{style, textSize, corners, spacing}`) for the same reason.
 
 The background picture is not in `data.json`, its backups or the OneDrive copy; only the choice (`arka`: `picture`) is. The picture stays on this PC in the web view's own database (IndexedDB `ryocs`, store `picture`, key `background`) as `{blob, dark, light}`: a JPEG of at most 2560 px, not encrypted, and the colours of its darkest and lightest area. Without it the Light pattern shows.
 
@@ -142,6 +146,10 @@ The background picture is not in `data.json`, its backups or the OneDrive copy; 
 Forgot the PIN: exit RYOCS, add `"pinReset": true,` after the first `{` and start RYOCS again. The PIN is removed from `data.json` and the line goes away.
 
 `calendar_links`: calendars shown from a link, `[{id, name, color, url}]`, at most 5; `url` is encrypted (`RYOCS-DPAPI1:`). A missing list means none.
+
+## Look files
+
+*Save as a file* in the menu of one of your looks writes `RYOCS look - <name>.json` to Downloads: `{"ryocsLook": 1, "look": {…}, "themes": […]}`. `look` is one entry of `looks`, without a picture of your own; `themes` are the own themes it uses, as in `ownThemes`. Nothing else is in it. A file over 64 KB, or one made by a newer RYOCS (a higher `ryocsLook`), is not opened.
 
 ## Per-computer settings (browser storage, not in data.json)
 

@@ -935,6 +935,7 @@
   line-height: 1.45;
 }
 .settingsSearch {
+  align-self: stretch;
   margin: 0 2px 10px;
   padding: 8px 12px;
   font-size: calc(13px * var(--text));

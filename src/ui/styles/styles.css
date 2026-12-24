@@ -138,6 +138,7 @@
   body {
     font-weight: 400;
   }
+  --navWidth: 250px;
   nav #search {
     flex-basis: calc(320px * var(--text)); /* wide letters: the hint fits */
   }
@@ -207,6 +208,18 @@
     --round: 50%;
   }
 }
+/* the hint of the new-task field stays whole: in a narrow card the buttons move below it */
+:root:is([data-text-size='large'], [data-style='terminal']) .addRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  .t {
+    flex: 1 1 calc(21ch + 28px);
+  }
+  #taskDue {
+    flex-basis: 100%;
+  }
+}
 /* Tiles: a small card drawn in its style; the colours come from --tb --th --tl --ty (background, light, dark, accent) and --tt --tm (text, grey) */
 .themeCard i[data-look]::before {
   border-radius: 7px;
@@ -264,4 +277,11 @@
 }
 .themeCard i[data-look='comic']::after {
   box-shadow: 0 0 0 2px var(--tt);
+}
+/* Windows contrast themes: the same plain edge and background in every style, also on a card with a colour of its own */
+@media (forced-colors: active) {
+  :root[data-style] :is(.card, nav:not(.settingsNav)) {
+    border: 1px solid ButtonBorder;
+    background: Canvas !important;
+  }
 }

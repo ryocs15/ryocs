@@ -1,5 +1,5 @@
 // lang: en,tr
-// Focus rounds keep their own length, today's weather in the morning summary, search with İ, title-only event edits, sunrise in another zone
+// Focus rounds keep their own length, today's weather in the morning summary, search with a dotted capital I, title-only event edits, sunrise in another zone
 const { equal, q, wait } = RT;
 const f0 = window.fetch,
   notices: any[] = [],
@@ -61,7 +61,7 @@ R.S.todos = [{ text: 'İstanbul gezisi', done: false }];
 equal('fold', [R.fold('İSTANBUL'), R.fold('İstanbul').length], ['istanbul', 8]);
 equal('search: found', JSON.stringify(R.findAll('istanbul')).includes('stanbul'), true);
 q('#search').value = 'İstanbul';
-equal('typed with İ', R.matchesSearch('istanbul'), true);
+equal('typed with a dotted capital I', R.matchesSearch('istanbul'), true);
 q('#search').value = '';
 
 // a new title sends no times; a new time keeps the length, however short

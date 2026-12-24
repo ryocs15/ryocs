@@ -5,6 +5,11 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 ## Unreleased
 
 **New**
+- Seven styles in Settings → Appearance: Soft is today's look; Flat, Line, Glass, Paper, Terminal and Comic bring other shapes, letters and edges to any theme. The glass switch is now the Glass style, and it works in dark themes too.
+- Looks: nine ready-made ones (Night city, Newspaper, Console, Cabin …) set style, theme, background and clock face with one click, and Undo brings yours back. Save up to ten of your own and share one as a file; the file holds nothing but the look.
+- Fine-tuning: text size, corners and spacing.
+- A colour of its own for any card (card settings → Card color); the text on it stays readable.
+- Long menus scroll inside the window, and small buttons are easier to hit.
 - My day: a card that shows today's events with your planned tasks between them. Drag a task into a free time, or click the free time to pick one; ▶ starts the focus timer on it and its time is added up. What is left over moves to later today or tomorrow with one click. A plan never changes a task's reminder, and it works without a Google account. The card is closed until you open it (Settings → Cards and layout).
 
 - Your calendar in about a minute: click Show my calendar and paste its private link (Google, Outlook, Apple …; view only, up to five). The full Google connection stays for adding and editing events.

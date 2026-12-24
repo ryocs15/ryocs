@@ -30,7 +30,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 | 🪶 **Small and native** | A single Rust app with WebView2 that lives in the tray. No sign-up, no cloud of its own. |
 | 🔒 **Private by default** | Your data stays in `%APPDATA%\RYOCS`, encrypted with Windows DPAPI. Nothing leaves your PC except the services you connect yourself. |
 | 🧩 **Yours to arrange** | Drag cards to move them, drag the gaps to resize, hide what you don't need, save layouts. |
-| 🎨 **Easy on the eyes** | 16 themes plus your own, a glass look and 11 animated backgrounds or your own picture, with light and dark switching by Windows or by daylight. |
+| 🎨 **Easy on the eyes** | Seven styles, 16 themes plus your own, and 11 animated backgrounds or your own picture, with light and dark switching by Windows or by daylight. |
 | 🌍 **English, Spanish, Polish and Turkish** | Follows your Windows language and region: 12/24 h clock, first day of the week, °C/°F and public holidays. |
 
 ## Screenshots
@@ -38,8 +38,8 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 | Dark theme | Search everything |
 | --- | --- |
 | ![Dark theme with mail, calendar, news, currency, system and clipboard cards](docs/img/dark.png) | ![Search results grouped into commands, tasks, habits, notes and events](docs/img/search.png) |
-| **Themes** | **Glass look** |
-| ![Appearance settings with light and dark themes](docs/img/settings.png) | ![The dashboard in the glass look](docs/img/glass.png) |
+| **Themes** | **Glass style** |
+| ![Appearance settings with light and dark themes](docs/img/settings.png) | ![The dashboard in the Glass style](docs/img/glass.png) |
 | **Weather, made large** | **Screen time** |
 | ![A large weather card with details, a 24-hour curve, air quality and a 7-day forecast](docs/img/weather.png) | ![The screen time card under the focus timer](docs/img/screentime.png) |
 
@@ -65,7 +65,9 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 - Quick search and command palette (Ctrl+F), app and game launcher, quick links with site icons, search in Settings
 - Lives in the tray with a global shortcut you can choose; remembers its window size and position
 - Drag cards to move them, drag the gaps between them to resize; cards fill the free space or fit their content; save and restore layouts
-- 16 themes and your own (a colour and two sliders), glass look, 11 animated backgrounds (lava lamp, snow, fireflies, aurora…), a random one each time or your own picture, PIN lock
+- Seven styles (Soft, Flat, Line, Glass, Paper, Terminal, Comic) and nine ready-made looks that set style, theme, background and clock face with one click; save your own looks and share them as a file
+- Text size, corners and spacing, and a colour of its own for each card
+- 16 themes and your own (a colour and two sliders), 11 animated backgrounds (lava lamp, snow, fireflies, aurora…), a random one each time or your own picture, PIN lock
 - Optional OneDrive sync between two computers, daily backups, JSON export/import
 - Update check: a notice when a new version is on GitHub; click **Update** and RYOCS downloads the installer, checks it against the release's SHA-256 file and that file's signature, installs it and starts again (nothing is installed until you click)
 

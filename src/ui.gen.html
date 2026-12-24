@@ -26,6 +26,8 @@ const STORAGE = {
   timerName: "sayacAd",
   timerMinutes: "sayacDk",
   stopwatch: "kronometre",
+  look: "look",
+  // style, text size, corners and spacing
   ownTheme: "ownTheme",
   // the colours of the own theme in use, so the first paint is right
   siteIcons: "fav",
@@ -193,6 +195,12 @@ function themeRules() {
   }).join("");
 }
 document.head.insertAdjacentHTML("beforeend", '<style id="themeRules">' + themeRules() + "</style>");
+const LOOK_VALUES = {
+  style: ["soft", "flat", "line", "glass", "paper", "terminal", "comic"],
+  textSize: ["small", "large"],
+  corners: ["sharp", "round"],
+  spacing: ["tight", "airy"]
+};
 try {
   const t = localStorage[STORAGE.theme];
   document.documentElement.dataset.theme = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "";
@@ -200,6 +208,11 @@ try {
   document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || "";
   document.documentElement.dataset.skin = localStorage[STORAGE.skin] === "cam" ? "glass" : "";
+  const saved = JSON.parse(localStorage[STORAGE.look] || "{}");
+  for (const [k, values] of Object.entries(LOOK_VALUES)) {
+    const v = saved?.[k];
+    document.documentElement.dataset[k] = values.includes(v) ? v : k === "style" ? "soft" : "";
+  }
 } catch {
 }
 </script>
@@ -320,6 +333,16 @@ try {
   --up-s: 4px 4px 9px var(--lo), -4px -4px 9px var(--hi);
   --in: inset 3px 3px 7px var(--lo), inset -3px -3px 7px var(--hi);
   --spring: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* what a style (styles.css) and the fine-tuning change; these values are the Soft style at its normal size.
+     --text, --corner: factors; --cornerMax: no corner is rounder; --round: the round icon buttons */
+  --text: 1;
+  --font: 'Poppins', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --fontDisplay: 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  --fontSmall: 'Segoe UI', sans-serif;
+  --corner: 1;
+  --cornerMax: 999px;
+  --round: 50%;
+  --space: 1; /* inside cards, between cards and between rows */
 }
 :root[data-theme='dark'] {
   --bg: #2a2d32;
@@ -353,11 +376,7 @@ body {
 body {
   background: var(--bg);
   color: var(--tx);
-  font:
-    300 14px 'Poppins',
-    'Segoe UI Variable Text',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(14px * var(--text)) var(--font);
   padding: 18px;
   overflow: hidden;
   user-select: none;
@@ -378,7 +397,7 @@ body {
   margin: 0 -6px 8px 4px;
   flex: none;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   letter-spacing: 0.5px;
 }
 #titlebar svg.lg {
@@ -392,7 +411,7 @@ body {
 #titlebar .pd {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: var(--round);
   box-shadow: var(--up-s);
   display: grid;
   place-items: center;
@@ -482,24 +501,18 @@ html:not(.ready) .frame {
   }
 }
 #splash b {
-  font:
-    300 30px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(30px * var(--text)) var(--fontDisplay);
   letter-spacing: 9px;
   padding-left: 9px;
   animation: rise 0.6s 0.55s ease both;
 }
 #splash span {
-  font:
-    300 22px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(22px * var(--text)) var(--fontDisplay);
   animation: rise 0.6s 0.75s ease both;
 }
 #splash small {
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   animation: rise 0.6s 0.9s ease both;
 }
 @keyframes rise {
@@ -549,6 +562,15 @@ img {
   outline: 2px solid color-mix(in srgb, var(--accent), var(--tx) 50%);
   outline-offset: 2px;
 } /* the accent alone is too faint on light themes */
+/* Small controls answer on at least 24 x 24 px: an invisible part grows past the edge by what is missing. The button itself keeps its size */
+:where(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, .mb, :is(#setAccent, #cardColor) button) {
+  position: relative;
+}
+:is(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, .mb, :is(#setAccent, #cardColor) button)::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 24px) / 2);
+}
 * {
   scroll-margin: 8px;
 } /* a focused item scrolled into view must not stick to the edge: the focus ring (4px) must not be clipped by the scroll area */
@@ -557,7 +579,7 @@ img {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--lo);
-  border-radius: 5px;
+  border-radius: min(calc(5px * var(--corner)), var(--cornerMax));
   border: 3px solid var(--bg);
 }
 body {
@@ -568,19 +590,19 @@ body {
 .frame {
   flex: 1;
   min-height: 0;
-  border-radius: 36px;
+  border-radius: min(calc(36px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up);
-  padding: 14px;
+  padding: calc(14px * var(--space));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 0;
 }
 .card {
-  border-radius: 26px;
+  border-radius: min(calc(26px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
-  padding: 18px;
+  padding: calc(18px * var(--space));
   min-height: 0;
 }
 .frame,
@@ -596,7 +618,7 @@ nav,
 .rb {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--round);
   box-shadow: var(--up-s);
   display: grid;
   place-items: center;
@@ -619,7 +641,7 @@ nav,
   transition: transform 0.4s var(--spring);
 }
 .btn {
-  border-radius: 18px;
+  border-radius: min(calc(18px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   padding: 9px 16px;
   flex: none;
@@ -636,7 +658,7 @@ nav,
 .m {
   color: var(--mu);
   margin: 6px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.5;
 }
 .loading {
@@ -644,19 +666,19 @@ nav,
 }
 code {
   font:
-    12px Consolas,
+    calc(12px * var(--text)) Consolas,
     monospace;
   word-break: break-all;
   user-select: all;
 }
 h2 {
   font-weight: 400;
-  font-size: 14px;
-  margin: 0 0 10px;
+  font-size: calc(14px * var(--text));
+  margin: 0 0 calc(10px * var(--space));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   min-height: 22px;
 }
 h2 span {
@@ -669,7 +691,7 @@ h2 span {
   color: var(--mu);
   padding: 3px;
   margin-left: 4px;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   display: inline-grid;
   vertical-align: middle;
 }
@@ -683,7 +705,7 @@ h2 span {
 }
 .in {
   border: 0;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   box-shadow: var(--in);
   padding: 9px 14px;
@@ -695,14 +717,14 @@ textarea::placeholder {
 }
 .seg {
   display: flex;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   padding: 4px;
   gap: 4px;
   flex: none;
 }
 .seg button {
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   padding: 6px 14px;
   background: none;
   color: var(--mu);
@@ -719,7 +741,7 @@ textarea::placeholder {
 }
 .seg.k {
   padding: 3px;
-  border-radius: 13px;
+  border-radius: min(calc(13px * var(--corner)), var(--cornerMax));
 }
 /* Sliding selection: the selected segment's background slides from the previous selection (JS positions: --slideX --slideW --slideY --slideH) */
 .seg,
@@ -736,7 +758,7 @@ textarea::placeholder {
   height: var(--slideH, 0);
   width: var(--slideW, 0);
   transform: translateX(var(--slideX, 0));
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   background: var(--hi);
   box-shadow: var(--up-s);
   z-index: -1;
@@ -751,10 +773,10 @@ textarea::placeholder {
   background: color-mix(in srgb, var(--bg), #fff 70%);
 }
 .seg.k::before {
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
 }
 #noteTabs::before {
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   background: none;
   box-shadow: var(--in);
 }
@@ -778,27 +800,24 @@ textarea::placeholder {
 }
 .seg.k button {
   padding: 3px 10px;
-  font-size: 12px;
-  border-radius: 10px;
+  font-size: calc(12px * var(--text));
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
 }
 
 nav {
-  border-radius: 30px;
+  border-radius: min(calc(30px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
-  padding: 9px 12px;
+  padding: calc(9px * var(--space)) calc(12px * var(--space));
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14px * var(--space));
 }
 nav b {
   font-weight: 400;
   white-space: nowrap;
 }
 nav .logo {
-  font:
-    300 22px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(22px * var(--text)) var(--fontDisplay);
   letter-spacing: 5px;
   padding-right: 6px;
 }
@@ -806,9 +825,9 @@ nav .sp {
   flex: 1;
 }
 nav #search {
-  flex: 0 1 280px;
+  flex: 0 1 calc(280px * var(--text));
   min-width: 150px;
-  border-radius: 20px;
+  border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   padding: 10px 18px;
 }
 #links {
@@ -831,13 +850,13 @@ nav #search {
 #links .rb {
   width: 34px;
   height: 34px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   font-weight: 400;
 }
 #links .rb img {
   width: 18px;
   height: 18px;
-  border-radius: 4px;
+  border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
   object-fit: contain;
 }
 #links .rb img + span {
@@ -854,7 +873,7 @@ nav #search {
 main {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr) 310px;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 0;
 }
 /* Columns: the sides stack cards, the middle is a two-column grid. Cards can be dragged and swapped; JS (layout.ts) sets their heights:
@@ -863,7 +882,7 @@ main {
 .rightCol {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 0;
   min-width: 0;
   overflow: auto;
@@ -878,7 +897,7 @@ main {
 .middle {
   display: grid;
   grid-template-columns: repeat(100, minmax(0, 1fr));
-  gap: 14px 0;
+  gap: calc(14px * var(--space)) 0;
   min-height: 0;
   min-width: 0;
   overflow: auto;
@@ -946,12 +965,12 @@ main {
   flex-direction: column;
 } /* the clip margin: a block that ends at the bottom edge keeps its shadow and focus ring (the card's 18px padding holds them) */
 .panel > .extra {
-  margin-top: -10px;
+  margin-top: calc(-10px * var(--space));
   flex-grow: 2;
 } /* .panel gap: an empty extra must not stretch the card; extra share for the event list */
 .extra > * {
   flex: none;
-  margin-top: 14px;
+  margin-top: calc(14px * var(--space));
 }
 .extra > :empty,
 .extra > [hidden],
@@ -959,17 +978,17 @@ main {
   display: none !important;
 }
 :is(.appRecent, .extra) h3 {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mu);
-  margin: 0 0 8px;
+  margin: 0 0 calc(8px * var(--space));
 }
 .meter {
   height: 6px;
-  border-radius: 3px;
+  border-radius: min(calc(3px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   position: relative;
   overflow: hidden;
@@ -977,16 +996,16 @@ main {
 .meter > i {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 3px;
+  border-radius: min(calc(3px * var(--corner)), var(--cornerMax));
   background: var(--accent);
 }
 .splitRow {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 11px;
+  gap: calc(8px * var(--space));
+  font-size: calc(11px * var(--text));
   color: var(--mu);
-  margin-top: 5px;
+  margin-top: calc(5px * var(--space));
   white-space: nowrap;
 }
 .splitRow > * {
@@ -996,7 +1015,7 @@ main {
 .bar7 {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: calc(6px * var(--space));
   height: 86px;
   align-items: end;
   text-align: center;
@@ -1008,13 +1027,13 @@ main {
   justify-content: flex-end;
   height: 100%;
   gap: 3px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   color: var(--mu);
 }
 .bar7 i {
   width: min(70%, 18px);
   min-height: 3px;
-  border-radius: 4px;
+  border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   opacity: 0.75;
 }
@@ -1050,37 +1069,37 @@ main {
 .longDate b {
   display: block;
   font-weight: 400;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 .longDate > small {
   display: block;
   color: var(--mu);
-  font-size: 12px;
-  margin: 2px 0 8px;
+  font-size: calc(12px * var(--text));
+  margin: 2px 0 calc(8px * var(--space));
 }
 /* Calendar: next 7 days (at the end of the event list, when the card is tall); on a wide card event names and week numbers in the cells */
 .panel:not(.tall) #calendarExtra {
   display: none;
 }
 #calendarExtra .next7 {
-  margin: 4px 0 12px;
-  padding-bottom: 10px;
+  margin: calc(4px * var(--space)) 0 calc(12px * var(--space));
+  padding-bottom: calc(10px * var(--space));
   border-bottom: 1px solid var(--ln);
 }
 #calendarExtra h3 {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mu);
-  margin: 0 0 8px;
+  margin: 0 0 calc(8px * var(--space));
 }
 .next7 > div {
   display: flex;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   align-items: baseline;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding: 3px 0;
   min-width: 0;
 }
@@ -1109,9 +1128,7 @@ main {
   left: 4px;
   right: 4px;
   bottom: 4px;
-  font:
-    400 9px/1.2 'Segoe UI',
-    sans-serif;
+  font: 400 max(9px, calc(9px * var(--text)))/1.2 var(--fontSmall);
   font-style: normal;
   white-space: nowrap;
   overflow: hidden;
@@ -1123,15 +1140,15 @@ main {
   display: none;
 } /* if the name is hidden, the dots remain */
 [data-card='notlar'][data-text-size='small'] #note {
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 [data-card='notlar'][data-text-size='large'] #note {
-  font-size: 16px;
+  font-size: calc(16px * var(--text));
   line-height: 1.55;
 }
 .cardHint {
   margin-top: 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 main [data-card][hidden] {
   display: none !important;
@@ -1141,7 +1158,7 @@ main [data-card][hidden] {
   position: absolute;
   top: 3px;
   left: 5px;
-  font-size: 10px;
+  font-size: max(10px, calc(10px * var(--text)));
   color: var(--mu);
 }
 /* Apps: search and most opened (when the card is large) */
@@ -1154,7 +1171,7 @@ main [data-card][hidden] {
 }
 .appPart {
   display: grid;
-  gap: 14px;
+  gap: calc(14px * var(--space));
 }
 .appsCard.wide .appPart {
   grid-template-columns: 1fr 1fr;
@@ -1162,14 +1179,14 @@ main [data-card][hidden] {
 .appPart > div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4px * var(--space));
   min-width: 0;
 }
 /* Tasks */
 .taskSummary {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14px * var(--space));
 }
 .taskSummary svg {
   width: 58px;
@@ -1180,12 +1197,12 @@ main [data-card][hidden] {
 .taskSummary b {
   display: block;
   font-weight: 400;
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
 }
 .taskSummary small {
   display: block;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .taskSummary .chip {
   margin-top: 6px;
@@ -1199,12 +1216,12 @@ main [data-card][hidden] {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  column-gap: 16px;
+  column-gap: calc(16px * var(--space));
 }
 .noteCard.wide #noteList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4px * var(--space));
   grid-row: 1/-1;
   overflow: auto;
   min-height: 0;
@@ -1222,8 +1239,8 @@ main [data-card][hidden] {
 }
 #noteList button {
   text-align: left;
-  padding: 8px 10px;
-  border-radius: 12px;
+  padding: calc(8px * var(--space)) calc(10px * var(--space));
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   min-width: 0;
 }
 #noteList button > * {
@@ -1235,7 +1252,7 @@ main [data-card][hidden] {
 }
 #noteList button small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 #noteList [aria-pressed='true'] {
   box-shadow: var(--in);
@@ -1245,7 +1262,7 @@ main [data-card][hidden] {
 }
 #noteExtra p {
   margin: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   color: var(--mu);
   white-space: nowrap;
   overflow: hidden;
@@ -1270,33 +1287,33 @@ main [data-card][hidden] {
 .spQueue img {
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: min(calc(7px * var(--corner)), var(--cornerMax));
   flex: none;
   object-fit: cover;
 }
 .spQueue .row {
-  padding: 5px 0;
+  padding: calc(5px * var(--space)) 0;
 }
 /* Weather */
 .wxDetails {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-  gap: 8px;
+  gap: calc(8px * var(--space));
 }
 .wxDetails > span {
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
-  padding: 6px 9px;
+  padding: calc(6px * var(--space)) calc(9px * var(--space));
   min-width: 0;
 }
 .wxDetails small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .wxDetails b {
   font-weight: 400;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -1322,9 +1339,9 @@ main [data-card][hidden] {
   display: grid;
   grid-template-columns: 52px 20px 30px minmax(0, 1fr) 30px;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   padding: 3px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .wx7 svg {
   width: 18px;
@@ -1356,9 +1373,9 @@ main [data-card][hidden] {
   background: none;
   color: var(--mu);
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: min(calc(999px * var(--corner)), var(--cornerMax));
   cursor: pointer;
   max-width: 12em;
   white-space: nowrap;
@@ -1386,17 +1403,17 @@ main [data-card][hidden] {
   display: grid;
   grid-template-columns: 20px auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   width: 100%;
   border: 0;
   background: none;
   color: var(--tx);
   font: inherit;
-  font-size: 12px;
-  padding: 4px 2px;
+  font-size: calc(12px * var(--text));
+  padding: calc(4px * var(--space)) 2px;
   cursor: pointer;
   text-align: left;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
 }
 .wxOthers button {
   transition: box-shadow 0.2s;
@@ -1425,7 +1442,7 @@ main [data-card][hidden] {
 /* News */
 .newsCard h2 {
   flex-wrap: wrap;
-  row-gap: 6px;
+  row-gap: calc(6px * var(--space));
 }
 #newsRefresh {
   width: 28px;
@@ -1455,13 +1472,13 @@ main [data-card][hidden] {
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  margin-right: 7px;
+  margin-right: calc(7px * var(--space));
   vertical-align: 2px;
   animation: dotPop 0.5s ease-out;
 }
 #newsList {
   flex: 1;
-  min-height: 0;
+  min-height: 60px; /* one headline: a crowded column shrank the list to nothing */
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -1473,9 +1490,9 @@ main [data-card][hidden] {
 .feedItem {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 6px;
-  border-radius: 12px;
+  gap: calc(10px * var(--space));
+  padding: calc(7px * var(--space)) calc(6px * var(--space));
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   text-align: left;
   min-width: 0;
   width: 100%;
@@ -1488,7 +1505,7 @@ main [data-card][hidden] {
 .feedLogo {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: min(calc(7px * var(--corner)), var(--cornerMax));
   flex: none;
   object-fit: cover;
   background: var(--ln);
@@ -1503,13 +1520,13 @@ main [data-card][hidden] {
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-weight: 400;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.35;
 }
 .feedItem small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -1519,7 +1536,7 @@ main [data-card][hidden] {
   display: none;
   width: 76px;
   height: 50px;
-  border-radius: 9px;
+  border-radius: min(calc(9px * var(--corner)), var(--cornerMax));
   object-fit: cover;
   flex: none;
   background: var(--ln);
@@ -1532,19 +1549,19 @@ main [data-card][hidden] {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 10px;
-  padding: 4px 0;
-  font-size: 13px;
+  gap: calc(10px * var(--space));
+  padding: calc(4px * var(--space)) 0;
+  font-size: calc(13px * var(--text));
 }
 .rateRow[data-c] {
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 .rateRow[data-c]:hover {
   background: var(--ln);
 }
 .rateAlert {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .rateRow b {
   font-weight: 600;
@@ -1553,9 +1570,9 @@ main [data-card][hidden] {
 .rateConvert {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 13px;
+  gap: calc(6px * var(--space));
+  margin-top: calc(8px * var(--space));
+  font-size: calc(13px * var(--text));
   min-width: 0;
 }
 .rateConvert[hidden] {
@@ -1564,10 +1581,10 @@ main [data-card][hidden] {
 .rateConvert input {
   width: 5.5em;
   min-width: 0;
-  padding: 4px 8px;
+  padding: calc(4px * var(--space)) calc(8px * var(--space));
 }
 .rateConvert select {
-  padding: 4px 6px;
+  padding: calc(4px * var(--space)) calc(6px * var(--space));
   min-width: 0;
 }
 .rateConvert b {
@@ -1580,22 +1597,22 @@ main [data-card][hidden] {
 }
 .rateDiff {
   font-weight: 400;
-  margin-left: 4px;
+  margin-left: calc(4px * var(--space));
 }
 .rateRow small,
 .sysRow small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 #system .meter {
-  margin-bottom: 6px;
+  margin-bottom: calc(6px * var(--space));
 }
 #system .meter.full i,
 #screenTime .meter.full i {
   background: #e58f9a;
 }
 #screenTime .meter {
-  margin-bottom: 6px;
+  margin-bottom: calc(6px * var(--space));
 }
 .scrApp {
   margin: -2px 0 10px;
@@ -1603,7 +1620,7 @@ main [data-card][hidden] {
 .scrApp small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 3px;
 }
 .scrApp .meter {
@@ -1627,30 +1644,30 @@ main [data-card][hidden] {
 .scrTotal {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  margin-bottom: 4px;
+  gap: calc(6px * var(--space));
+  margin-bottom: calc(4px * var(--space));
 }
 .scrTotal b {
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
   font-weight: 600;
 }
 .scrTotal small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .scrWeek {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
+  gap: calc(4px * var(--space));
   height: 34px;
-  margin-top: 6px;
+  margin-top: calc(6px * var(--space));
 }
 .scrWeek button {
   flex: 1;
   min-height: 2px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   opacity: 0.45;
   cursor: pointer;
@@ -1664,14 +1681,14 @@ main [data-card][hidden] {
 }
 .scrAverage {
   display: block;
-  margin-top: 4px;
+  margin-top: calc(4px * var(--space));
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .sysCurve {
   width: 57px;
   height: 14px;
-  margin-left: 8px;
+  margin-left: calc(8px * var(--space));
   vertical-align: -2px;
   overflow: visible;
 }
@@ -1685,7 +1702,7 @@ main [data-card][hidden] {
 .sysOpen {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 2px;
 }
 #clips,
@@ -1703,10 +1720,10 @@ main [data-card][hidden] {
 #mailCount:not(:empty) {
   margin-left: 8px;
   padding: 1px 8px;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   color: var(--accentText, #fff);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   font-weight: 600;
 }
 #mailRefresh,
@@ -1734,13 +1751,13 @@ main [data-card][hidden] {
 .clipRow {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   width: 100%;
   flex: none;
   text-align: left;
-  padding: 6px;
-  border-radius: 10px;
-  font-size: 12px;
+  padding: calc(6px * var(--space));
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
+  font-size: calc(12px * var(--text));
   white-space: nowrap;
   overflow: hidden;
 }
@@ -1753,10 +1770,13 @@ main [data-card][hidden] {
 .clipRow > small {
   flex: none;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .clipRow:hover {
   background: var(--ln);
+}
+.clipCard h2 {
+  flex-wrap: wrap; /* two buttons: large text needs a second line */
 }
 .clipCard h2 .btn {
   margin-left: 6px;
@@ -1764,8 +1784,8 @@ main [data-card][hidden] {
 .feedSource {
   align-self: flex-end;
   color: var(--mu);
-  font-size: 11px;
-  margin-top: 6px;
+  font-size: calc(11px * var(--text));
+  margin-top: calc(6px * var(--space));
   opacity: 0.8;
 }
 
@@ -1775,26 +1795,26 @@ main [data-card][hidden] {
 }
 #plan {
   min-height: 270px; /* about six rows: a day in two rows helps nobody */
-  gap: 4px;
+  gap: calc(4px * var(--space));
   padding: 2px;
 }
 .planRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   flex: none;
   width: 100%;
   min-height: 34px;
-  padding: 4px 8px;
-  border-radius: 10px;
+  padding: calc(4px * var(--space)) calc(8px * var(--space));
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   text-align: left;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .planTime {
   flex: none;
   width: 36px;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   font-variant-numeric: tabular-nums;
 }
 #plan.h12 .planTime {
@@ -1821,7 +1841,7 @@ main [data-card][hidden] {
 .planWhat small,
 #planSum {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 #planSum:empty {
   display: none;
@@ -1842,7 +1862,7 @@ main [data-card][hidden] {
 }
 .planEvent .planWhat {
   border-left: 3px solid var(--c);
-  padding-left: 8px;
+  padding-left: calc(8px * var(--space));
 }
 .planGap {
   color: var(--mu);
@@ -1852,7 +1872,7 @@ main [data-card][hidden] {
   width: 11px;
   height: 11px;
   fill: currentColor;
-  margin-right: 6px;
+  margin-right: calc(6px * var(--space));
   vertical-align: -1px;
 }
 .planGap:hover,
@@ -1864,10 +1884,10 @@ main [data-card][hidden] {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px;
+  gap: calc(8px * var(--space));
+  padding: 0 calc(8px * var(--space));
   color: var(--tx);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .planNow::after {
   content: '';
@@ -1879,31 +1899,31 @@ main [data-card][hidden] {
   flex: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 0 6px;
+  gap: calc(4px * var(--space));
+  padding: 0 calc(6px * var(--space));
 }
 .planAllDay button {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   border-left: 3px solid var(--c);
-  padding: 1px 6px;
+  padding: 1px calc(6px * var(--space));
 }
 .planLeft {
   flex: none;
-  margin-top: 6px;
+  margin-top: calc(6px * var(--space));
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4px * var(--space));
 }
 .planLeft h3 {
-  margin: 0 8px;
+  margin: 0 calc(8px * var(--space));
 }
 .planMove {
   display: flex;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   padding: 2px;
 }
 .rb.planPlay {
@@ -1920,8 +1940,8 @@ main [data-card][hidden] {
 .calConnect {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 4px;
+  gap: calc(10px * var(--space));
+  padding: calc(4px * var(--space));
 }
 .calConnect p {
   flex: 1 1 100%;
@@ -1934,7 +1954,7 @@ main .clock {
   cursor: grab;
 }
 .cardSpot {
-  border-radius: 26px;
+  border-radius: min(calc(26px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   min-height: 60px;
 }
@@ -1978,16 +1998,16 @@ html.dragging * {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 14px;
-  padding-top: 13px;
+  gap: calc(4px * var(--space));
+  margin-top: calc(14px * var(--space));
+  padding-top: calc(13px * var(--space));
 }
 .appRecent button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 12px;
+  gap: calc(10px * var(--space));
+  padding: calc(6px * var(--space)) calc(8px * var(--space));
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   text-align: left;
   min-width: 0;
 }
@@ -1999,15 +2019,13 @@ html.dragging * {
   width: 22px;
   height: 22px;
   flex: none;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
   object-fit: contain;
 }
 .appRecent i {
   display: grid;
   place-items: center;
-  font:
-    400 11px 'Segoe UI',
-    sans-serif;
+  font: 400 calc(11px * var(--text)) var(--fontSmall);
   font-style: normal;
   color: #fff;
   background: var(--c);
@@ -2018,11 +2036,11 @@ html.dragging * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .appRecent small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   white-space: nowrap;
 }
 #apps {
@@ -2033,7 +2051,7 @@ html.dragging * {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--appTile), 1fr));
   grid-auto-rows: max-content;
-  gap: 12px;
+  gap: calc(12px * var(--space));
   padding: 8px;
   margin: -8px;
   align-content: start;
@@ -2041,12 +2059,12 @@ html.dragging * {
 :root[data-app-size='small'] #apps {
   --appTile: 64px;
   --appIcon: 26px;
-  gap: 10px;
+  gap: calc(10px * var(--space));
 }
 :root[data-app-size='large'] #apps {
   --appTile: 98px;
   --appIcon: 42px;
-  gap: 14px;
+  gap: calc(14px * var(--space));
 }
 .appBtn {
   display: grid;
@@ -2054,7 +2072,7 @@ html.dragging * {
   align-content: start;
   gap: calc(var(--appIcon) / 4.5);
   padding: calc(var(--appIcon) / 2.6) 5px calc(var(--appIcon) / 3.4);
-  border-radius: calc(var(--appIcon) / 2.2 + 4px);
+  border-radius: min(calc((var(--appIcon) / 2.2 + 4px) * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   min-width: 0;
 }
@@ -2069,22 +2087,20 @@ html.dragging * {
 .appBtn i {
   width: var(--appIcon);
   height: var(--appIcon);
-  border-radius: calc(var(--appIcon) / 4);
+  border-radius: min(calc(var(--appIcon) / 4 * var(--corner)), var(--cornerMax));
   object-fit: contain;
   image-rendering: auto;
 }
 .appBtn i {
   display: grid;
   place-items: center;
-  font:
-    400 calc(var(--appIcon)/2.2) 'Segoe UI',
-    sans-serif;
+  font: 400 calc(var(--appIcon)/2.2) var(--fontSmall);
   font-style: normal;
   color: #fff;
   background: var(--c);
 }
 .appBtn span {
-  font-size: calc(9px + var(--appIcon) / 14);
+  font-size: calc((9px + var(--appIcon) / 14) * var(--text));
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2098,7 +2114,7 @@ html.dragging * {
 .appBtn.isNew i {
   background: none;
   color: var(--mu);
-  font-size: 24px;
+  font-size: calc(24px * var(--text));
   font-weight: 300;
 }
 .appBtn.opening {
@@ -2116,8 +2132,8 @@ html.dragging * {
   grid-column: 1/-1;
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: 18px;
+  gap: calc(10px * var(--space));
+  padding: calc(18px * var(--space));
   text-align: center;
 }
 .pickList {
@@ -2134,7 +2150,7 @@ html.dragging * {
   align-items: center;
   gap: 9px;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   text-align: left;
   box-shadow: var(--up-s);
   min-width: 0;
@@ -2151,7 +2167,7 @@ html.dragging * {
   width: 24px;
   height: 24px;
   flex: none;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 .pickList i {
   background: var(--ln);
@@ -2160,7 +2176,7 @@ html.dragging * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 [data-card='odak'] .focusBody {
   justify-content: center;
@@ -2211,10 +2227,7 @@ html.dragging * {
 .dial:not(.w7) #dialFace text {
   fill: var(--tx);
   stroke: none;
-  font:
-    400 8.5px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 400 8.5px var(--fontDisplay);
 }
 #dialFace.roman text {
   font-size: 6.6px;
@@ -2230,10 +2243,7 @@ html.dragging * {
   inset: 0;
   place-content: center;
   text-align: center;
-  font:
-    200 23cqw/1 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 23cqw/1 var(--fontDisplay);
   letter-spacing: 1px;
 }
 #digital small {
@@ -2336,20 +2346,22 @@ html.dragging * {
 } /* the second hand ticks with a small spring */
 .clockTop {
   flex-wrap: wrap;
-  row-gap: 10px;
+  row-gap: calc(10px * var(--space));
 }
 .date {
   text-align: right;
 }
 .clockFoot #countdown {
+  min-width: 24px;
   cursor: pointer;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
 }
 .clockFoot {
   flex-basis: 100%;
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
+  gap: calc(10px * var(--space));
+  font-size: calc(12px * var(--text));
   color: var(--mu);
   min-width: 0;
 }
@@ -2357,8 +2369,8 @@ html.dragging * {
   flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 12px;
+  gap: calc(4px * var(--space)) calc(14px * var(--space));
+  font-size: calc(12px * var(--text));
   color: var(--mu);
 }
 #clockTimers:empty {
@@ -2370,8 +2382,8 @@ html.dragging * {
   color: var(--tx);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  border-radius: 6px;
-  padding: 1px 4px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
+  padding: 1px calc(4px * var(--space));
 }
 :is(#clockTimers, #freeTimer) b.paused {
   color: var(--mu);
@@ -2391,7 +2403,7 @@ html.dragging * {
 #sunTimes {
   flex-shrink: 0;
   display: flex;
-  gap: 9px;
+  gap: calc(9px * var(--space));
 }
 #sunTimes span {
   display: inline-flex;
@@ -2430,7 +2442,7 @@ html.dragging * {
 }
 .greeting small {
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2440,7 +2452,8 @@ html.dragging * {
 }
 #nextEvent {
   max-width: 260px;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 0 1 auto;
@@ -2462,7 +2475,7 @@ html.dragging * {
 .date span {
   display: block;
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 #dateText,
 #dayName {
@@ -2470,21 +2483,18 @@ html.dragging * {
 }
 #clockAlarm {
   cursor: pointer;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .date b {
-  font:
-    200 30px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 calc(30px * var(--text)) var(--fontDisplay);
   letter-spacing: 2px;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 0;
+  gap: calc(10px * var(--space));
+  padding: calc(7px * var(--space)) 0;
   border-bottom: 1px solid var(--ln);
 }
 .row:last-child {
@@ -2535,7 +2545,7 @@ button.dot:hover {
   display: grid;
   opacity: 0;
   background: none;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 .x svg {
   width: 14px;
@@ -2555,6 +2565,11 @@ button.dot:hover {
 }
 .x:hover {
   color: var(--red);
+}
+@media (hover: none) {
+  .x {
+    opacity: 1; /* no pointer to hover with */
+  }
 }
 .row.isNew {
   animation: enter 0.3s var(--spring);
@@ -2608,7 +2623,7 @@ button.dot:hover {
   transform: translateY(10px);
 }
 .subtask {
-  padding: 2px 0 6px 21px;
+  padding: 2px 0 calc(6px * var(--space)) calc(21px * var(--space));
   border-bottom: 1px solid var(--ln);
   animation: enter 0.2s;
 }
@@ -2618,9 +2633,9 @@ button.dot:hover {
 .subRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   padding: 3px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   color: var(--mu);
 }
 .subRow > span {
@@ -2641,7 +2656,7 @@ button.dot:hover {
 .subDot {
   width: 13px;
   height: 13px;
-  border-radius: 4px;
+  border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
   padding: 0;
   flex: none;
   background: var(--bg);
@@ -2668,7 +2683,7 @@ button.dot:hover {
 .weekRow b {
   font-weight: 500;
   color: var(--tx);
-  margin-right: 4px;
+  margin-right: calc(4px * var(--space));
 }
 .weekRow {
   animation: enter 0.25s backwards;
@@ -2688,12 +2703,12 @@ button.dot:hover {
   height: 7px;
   border-radius: 50%;
   background: var(--c);
-  margin-right: 6px;
+  margin-right: calc(6px * var(--space));
   vertical-align: 1px;
 }
 .mailAccounts {
   margin: 0 0 2px;
-  padding: 4px 4px 10px;
+  padding: calc(4px * var(--space)) calc(4px * var(--space)) calc(10px * var(--space));
 } /* inside the scrolling mail list: room for the selected chip's frame and shadow, which the list's edge would cut */
 .setRow.nested {
   padding-left: 16px;
@@ -2722,7 +2737,7 @@ button.dot:hover {
 .subCount {
   font-variant-numeric: tabular-nums;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .subCount.whole {
   color: var(--accent);
@@ -2738,7 +2753,7 @@ button.dot:hover {
 }
 .week7 {
   display: flex;
-  gap: 5px;
+  gap: calc(5px * var(--space));
 }
 .habitDay {
   width: 14px;
@@ -2764,14 +2779,11 @@ button.dot:hover {
 .now {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 4px;
+  gap: calc(10px * var(--space));
+  margin-bottom: calc(4px * var(--space));
 }
 .now b {
-  font:
-    200 34px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 calc(34px * var(--text)) var(--fontDisplay);
 }
 #weather > * {
   animation: fade 0.4s;
@@ -2780,9 +2792,9 @@ button.dot:hover {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   text-align: center;
-  margin: 6px 0 0;
-  padding: 7px 0;
-  border-radius: 16px;
+  margin: calc(6px * var(--space)) 0 0;
+  padding: calc(7px * var(--space)) 0;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
 }
 .hourly.daily {
@@ -2807,7 +2819,7 @@ button.dot:hover {
   width: 30px;
   height: 30px;
   align-self: flex-start;
-  margin-top: 7px;
+  margin-top: calc(7px * var(--space));
   flex: none;
   fill: none;
   stroke: var(--tx);
@@ -2820,7 +2832,7 @@ button.dot:hover {
 }
 [data-g7] {
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
 }
 .wx7 > div.sel {
   box-shadow: var(--up-s);
@@ -2831,7 +2843,7 @@ button.dot:hover {
 }
 #weather h2 .seg.k button {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .wxName {
   min-width: 0;
@@ -2850,11 +2862,11 @@ button.dot:hover {
 .hourly small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .hourly b {
   font-weight: 400;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .hourly .rain {
   color: var(--blue);
@@ -2865,8 +2877,8 @@ button.dot:hover {
   flex-direction: column;
 }
 .chip {
-  font-size: 12px;
-  border-radius: 10px;
+  font-size: calc(12px * var(--text));
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   padding: 2px 6px 2px 9px;
   margin-right: 6px;
   box-shadow: var(--in);
@@ -2888,8 +2900,8 @@ button.dot:hover {
 .addRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 8px;
-  margin-top: 10px;
+  gap: calc(8px * var(--space));
+  margin-top: calc(10px * var(--space));
   align-items: center;
 }
 .addRow #taskDue {
@@ -2907,7 +2919,7 @@ button.dot:hover {
 }
 
 .panel {
-  gap: 10px;
+  gap: calc(10px * var(--space));
   min-width: 0;
 }
 .panel > .head,
@@ -2918,15 +2930,12 @@ button.dot:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: calc(6px * var(--space)) calc(8px * var(--space));
 }
 .head h1 {
   flex: 1 1 100%;
   margin: 0 0 2px;
-  font:
-    300 19px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(19px * var(--text)) var(--fontDisplay);
 }
 .head h1::first-letter {
   text-transform: uppercase;
@@ -2934,9 +2943,13 @@ button.dot:hover {
 .head #calView {
   margin-right: auto;
 }
+.head .arrows {
+  display: flex;
+  gap: calc(8px * var(--space));
+} /* they wrap together */
 .head .btn {
   padding: 5px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .head .rb {
   width: 32px;
@@ -2949,7 +2962,7 @@ button.dot:hover {
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: calc(4px * var(--space));
   align-content: start;
   text-align: center;
   min-height: 0;
@@ -2960,18 +2973,18 @@ button.dot:hover {
 .grid i {
   font-style: normal;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding-bottom: 4px;
 }
 .grid button {
   height: 31px;
-  border-radius: 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax));
   position: relative;
   padding: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .grid i {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .grid button:hover {
   box-shadow: var(--up-s);
@@ -3030,15 +3043,15 @@ button.dot:hover {
 .grid .band.bandStart::before {
   left: 3px;
   border-left-width: 1.5px;
-  border-radius: 11px 0 0 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax)) 0 0 min(calc(11px * var(--corner)), var(--cornerMax));
 }
 .grid .band.bandEnd::before {
   right: 3px;
   border-right-width: 1.5px;
-  border-radius: 0 11px 11px 0;
+  border-radius: 0 min(calc(11px * var(--corner)), var(--cornerMax)) min(calc(11px * var(--corner)), var(--cornerMax)) 0;
 }
 .grid .band.bandStart.bandEnd::before {
-  border-radius: 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax));
 }
 .grid .band.rowStart::before {
   left: 0;
@@ -3057,9 +3070,7 @@ button.dot:hover {
   left: 4px;
   right: 4px;
   bottom: 5px;
-  font:
-    600 8px/1 'Segoe UI',
-    sans-serif;
+  font: 600 max(8px, calc(8px * var(--text)))/1 var(--fontSmall);
   letter-spacing: 0.2px;
   white-space: nowrap;
   overflow: hidden;
@@ -3073,7 +3084,7 @@ button.dot:hover {
   }
   .grid .bandLabel b::after {
     content: attr(data-k);
-    font-size: 8px;
+    font-size: max(8px, calc(8px * var(--text)));
   }
 }
 @container (max-width:24px) {
@@ -3089,14 +3100,14 @@ button.dot:hover {
 }
 .notice {
   display: flex;
-  gap: 10px;
+  gap: calc(10px * var(--space));
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 14px;
+  padding: calc(10px * var(--space)) calc(12px * var(--space));
+  border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
-  font-size: 13px;
-  margin-bottom: 10px;
+  font-size: calc(13px * var(--text));
+  margin-bottom: calc(10px * var(--space));
 }
 .setRow .dot {
   display: inline-block;
@@ -3104,7 +3115,7 @@ button.dot:hover {
   vertical-align: 0;
 }
 .grid.weekView {
-  gap: 4px;
+  gap: calc(4px * var(--space));
   align-content: start;
 }
 .grid .eventChip {
@@ -3113,12 +3124,12 @@ button.dot:hover {
 .weekDay {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: calc(5px * var(--space));
   min-width: 0;
 }
 .weekDay > button {
   height: auto;
-  padding: 6px 0;
+  padding: calc(6px * var(--space)) 0;
   display: grid;
 }
 .weekDay > button i {
@@ -3126,15 +3137,15 @@ button.dot:hover {
 }
 .weekDay > button b {
   font-weight: 400;
-  font-size: 18px;
+  font-size: calc(18px * var(--text));
 }
 .grid .eventChip {
   height: auto;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   line-height: 1.35;
   text-align: left;
-  padding: 5px 7px;
-  border-radius: 9px;
+  padding: calc(5px * var(--space)) calc(7px * var(--space));
+  border-radius: min(calc(9px * var(--corner)), var(--cornerMax));
   border-left: 3px solid var(--c);
   overflow: hidden;
   overflow-wrap: break-word;
@@ -3150,7 +3161,7 @@ button.dot:hover {
   min-height: 120px;
   contain: size;
   transition: opacity 0.2s;
-  padding-top: 11px;
+  padding-top: calc(11px * var(--space));
 } /* contain: a long list and the 7-day calendar must not stretch the card, they scroll in the remaining space */
 /* scrolling lists: the focus ring (4px outside the item) must not be clipped at the edge. Content stays in place, the clip edge moves 5px out;
    a background line instead of a border so the top line keeps its old width */
@@ -3162,6 +3173,10 @@ button.dot:hover {
   margin-inline: -5px;
   padding-bottom: 5px;
 }
+#todos {
+  padding-left: 7px;
+  margin-left: -7px; /* the hit area of the dots */
+}
 #dayEvents,
 .appRecent {
   background: linear-gradient(var(--ln), var(--ln)) 5px 0 / calc(100% - 10px) 1px no-repeat;
@@ -3171,8 +3186,8 @@ button.dot:hover {
 }
 #dayEvents .row[data-e] {
   cursor: pointer;
-  border-radius: 10px;
-  padding-inline: 6px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
+  padding-inline: calc(6px * var(--space));
   transition: background-color 0.2s;
 }
 #dayEvents .row[data-e]:hover {
@@ -3181,9 +3196,9 @@ button.dot:hover {
 #events {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 8px;
-  padding: 4px;
+  gap: calc(8px * var(--space));
+  margin: 0 0 calc(8px * var(--space));
+  padding: calc(4px * var(--space));
 } /* in a narrow column the time and the button wrap to the next line; padding: keeps the focus ring (clipped at the #dayEvents edge) inside */
 #eventName {
   flex: 1 1 150px;
@@ -3220,14 +3235,15 @@ button.dot:hover {
 .swatches {
   gap: 6px;
 }
-#setAccent {
+#setAccent,
+#cardColor {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 7px;
   max-width: 240px;
 }
-#setAccent .swatch {
+:is(#setAccent, #cardColor) .swatch {
   width: 22px;
   height: 22px;
 }
@@ -3244,10 +3260,10 @@ button.dot:hover {
 } /* the theme's colour: set apart by an inner ring */
 .swatch.custom input {
   position: absolute;
-  inset: 0;
+  inset: -1px; /* 24 x 24 px */
   opacity: 0;
-  width: 100%;
-  height: 100%;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   cursor: pointer;
 }
 .swatch.custom[aria-pressed='true'] {
@@ -3269,8 +3285,8 @@ button.dot:hover {
 .iconBtn {
   width: 38px;
   height: 38px;
-  border-radius: 12px;
-  font-size: 18px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
+  font-size: calc(18px * var(--text));
   line-height: 1;
   background: var(--bg);
   box-shadow: var(--up-s);
@@ -3296,8 +3312,8 @@ button.dot:hover {
 #events .row {
   flex-basis: 100%;
   cursor: pointer;
-  border-radius: 10px;
-  padding-inline: 6px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
+  padding-inline: calc(6px * var(--space));
 }
 #events .row:hover {
   background: var(--ln);
@@ -3309,7 +3325,7 @@ button.dot:hover {
 }
 #sp {
   display: flex;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   align-items: center;
   flex: 1;
   min-height: 0;
@@ -3318,7 +3334,7 @@ button.dot:hover {
 #sp .noart {
   width: 76px;
   height: 76px;
-  border-radius: 20px;
+  border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   object-fit: cover;
   flex: none;
@@ -3345,22 +3361,22 @@ button.dot:hover {
 }
 .tr span {
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .tr.waiting {
   opacity: 0.45;
   transition: opacity 0.2s;
 }
 .seek {
-  padding: 6px 0;
+  padding: calc(6px * var(--space)) 0;
   margin-top: 2px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
 } /* the padding makes the 4 px bar easy to hit */
 .seek > span {
   display: block;
   height: 4px;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--ln);
   overflow: hidden;
 }
@@ -3375,13 +3391,13 @@ button.dot:hover {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: calc(8px * var(--space));
   margin-top: -2px;
 }
 #spTime {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   flex: none;
 }
 .spDevice {
@@ -3390,7 +3406,7 @@ button.dot:hover {
   padding: 0;
   color: var(--mu);
   font: inherit;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   cursor: pointer;
   min-width: 0;
   overflow: hidden;
@@ -3408,8 +3424,8 @@ button.dot:hover {
 }
 .ctl {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: calc(12px * var(--space));
+  margin-top: calc(8px * var(--space));
 }
 .spLike svg {
   fill: none;
@@ -3424,9 +3440,9 @@ button.dot:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  margin-top: 8px;
+  gap: calc(6px * var(--space));
+  font-size: calc(12px * var(--text));
+  margin-top: calc(8px * var(--space));
   min-height: 28px;
   color: var(--mu);
 }
@@ -3437,7 +3453,7 @@ button.dot:hover {
 .focusBody {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: calc(16px * var(--space));
   flex: 1;
 }
 .ring {
@@ -3458,10 +3474,7 @@ button.dot:hover {
   inset: 0;
   display: grid;
   place-items: center;
-  font:
-    200 24px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 calc(24px * var(--text)) var(--fontDisplay);
 }
 .ring small {
   position: absolute;
@@ -3469,7 +3482,7 @@ button.dot:hover {
   right: 0;
   top: 64%;
   text-align: center;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   color: var(--mu);
   white-space: nowrap;
   overflow: hidden;
@@ -3479,25 +3492,25 @@ button.dot:hover {
 .focusWhat {
   display: block;
   max-width: 100%;
-  margin: 8px auto 0;
+  margin: calc(8px * var(--space)) auto 0;
   border: 0;
   background: none;
   color: var(--tx);
   font: inherit;
-  font-size: 12px;
-  padding: 3px 8px;
-  border-radius: 8px;
+  font-size: calc(12px * var(--text));
+  padding: 3px calc(8px * var(--space));
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
   text-overflow: ellipsis;
 }
 .focusByTask > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 8px;
-  font-size: 12px;
-  margin-top: 6px;
+  gap: 2px calc(8px * var(--space));
+  font-size: calc(12px * var(--text));
+  margin-top: calc(6px * var(--space));
 }
 .focusByTask span {
   white-space: nowrap;
@@ -3510,7 +3523,7 @@ button.dot:hover {
 .focusByTask i {
   grid-column: 1/-1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   opacity: 0.7;
 }
@@ -3519,13 +3532,14 @@ button.dot:hover {
   padding-left: 20px;
   display: grid;
   gap: 10px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   line-height: 1.45;
 }
 .settingsSearch {
+  align-self: stretch;
   margin: 0 2px 10px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 #settings .searchHidden,
 .settingsPart.settingsFound > :is(h3, p) {
@@ -3534,7 +3548,7 @@ button.dot:hover {
 .settingsPart.settingsFound::before {
   content: attr(data-name);
   display: block;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--mu);
@@ -3568,13 +3582,13 @@ button.dot:hover {
   align-items: flex-end;
   gap: 2px;
   height: 14px;
-  margin-right: 6px;
+  margin-right: calc(6px * var(--space));
   vertical-align: -2px;
 }
 .spark i {
   width: 4px;
   min-height: 2px;
-  border-radius: 1px;
+  border-radius: min(calc(1px * var(--corner)), var(--cornerMax));
   background: var(--accent);
 }
 .spark i:last-child {
@@ -3582,7 +3596,7 @@ button.dot:hover {
 }
 #noteTabs {
   display: flex;
-  gap: 6px;
+  gap: calc(6px * var(--space));
   overflow-x: auto;
   scrollbar-width: none;
   min-width: 0;
@@ -3593,15 +3607,15 @@ button.dot:hover {
   display: none;
 }
 .tab {
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   padding: 2px 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   white-space: nowrap;
   flex: none;
   background: none;
   color: var(--mu);
   max-width: 150px;
-  overflow: hidden;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
   text-overflow: ellipsis;
 }
 .tab svg {
@@ -3631,7 +3645,7 @@ textarea {
 dialog {
   border: 0;
   padding: 0;
-  border-radius: 28px;
+  border-radius: min(calc(28px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   color: var(--tx);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
@@ -3660,14 +3674,14 @@ dialog.closing {
 #lock .avatar {
   width: 72px;
   height: 72px;
-  font-size: 28px;
+  font-size: calc(28px * var(--text));
   margin: 0 auto 10px;
 }
 #lock .in {
   width: 100%;
   text-align: center;
   letter-spacing: 6px;
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
   margin-top: 14px;
 }
 .avatar {
@@ -3680,9 +3694,7 @@ dialog.closing {
   overflow: hidden;
   background: var(--accent);
   color: var(--accentText, #fff);
-  font:
-    600 17px 'Segoe UI',
-    sans-serif;
+  font: 600 calc(17px * var(--text)) var(--fontSmall);
   box-shadow: var(--up-s);
 }
 .avatar {
@@ -3714,7 +3726,7 @@ dialog.closing::backdrop {
 }
 .settingsFrame {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
+  grid-template-columns: max(var(--navWidth, 224px), var(--navWidth, 224px) * var(--text)) minmax(0, 1fr);
   height: min(660px, calc(100vh - 48px));
 }
 .settingsNav {
@@ -3737,7 +3749,7 @@ dialog.closing::backdrop {
   text-align: left;
   align-self: stretch;
   margin: 10px 12px 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mu);
@@ -3751,7 +3763,7 @@ dialog.closing::backdrop {
   gap: 11px;
   padding: 7px 12px;
   white-space: nowrap;
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   text-align: left;
   color: var(--mu);
   transition:
@@ -3776,10 +3788,7 @@ dialog.closing::backdrop {
   min-height: 0;
 }
 .settingsHead {
-  font:
-    300 18px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(18px * var(--text)) var(--fontDisplay);
   margin: 0;
 }
 .settingsPart > h3:first-child {
@@ -3829,7 +3838,7 @@ dialog.closing::backdrop {
 .themeOthers > small {
   grid-column: 1/-1;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 4px;
 }
 .themeCard {
@@ -3837,10 +3846,10 @@ dialog.closing::backdrop {
   flex-direction: column;
   gap: 7px;
   padding: 7px 7px 9px;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   text-align: left;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   color: var(--tx);
   transition:
     box-shadow 0.2s,
@@ -3852,7 +3861,7 @@ dialog.closing::backdrop {
 .themeCard i {
   display: block;
   height: 46px;
-  border-radius: 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax));
   background: var(--tb);
   box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.2);
   position: relative;
@@ -3865,7 +3874,7 @@ dialog.closing::backdrop {
   top: 10px;
   bottom: 10px;
   width: 42%;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   background: var(--tb);
   box-shadow:
     3px 3px 6px var(--tl),
@@ -3890,7 +3899,7 @@ dialog.closing::backdrop {
 }
 .themeBase .themeCard {
   padding: 9px 9px 11px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 .themeBase .themeCard i {
   height: 76px;
@@ -3968,16 +3977,13 @@ input.swatch::-webkit-color-swatch {
   border: 0;
 }
 dialog h1 {
-  font:
-    300 20px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(20px * var(--text)) var(--fontDisplay);
   margin: 0;
   overflow-wrap: anywhere;
 }
 dialog h3 {
   font-weight: 400;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--mu);
@@ -4013,7 +4019,7 @@ dialog h3 {
 .setRow small {
   display: block;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .setRow {
   flex-wrap: wrap;
@@ -4050,7 +4056,7 @@ dialog h3 {
 .sw {
   width: 46px;
   height: 26px;
-  border-radius: 13px;
+  border-radius: min(calc(13px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   position: relative;
   flex: none;
@@ -4075,10 +4081,10 @@ dialog h3 {
 }
 kbd {
   font:
-    12px Consolas,
+    calc(12px * var(--text)) Consolas,
     monospace;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
 }
 #ask,
@@ -4090,21 +4096,21 @@ kbd {
   gap: 6px;
   margin-top: 14px;
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 :is(#ask, #ask2) .in {
   color: var(--tx);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 .about {
   white-space: pre-wrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.5;
   max-height: 240px;
   overflow: auto;
   margin: 12px 0 0;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   user-select: text;
 }
@@ -4120,7 +4126,7 @@ kbd {
 }
 .btn.k {
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .btn.k svg {
   width: 13px;
@@ -4142,7 +4148,7 @@ kbd {
   display: flex;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.45;
 }
 .steps li::before {
@@ -4154,7 +4160,7 @@ kbd {
   box-shadow: var(--in);
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   color: var(--mu);
 }
 .steps li span {
@@ -4165,7 +4171,7 @@ kbd {
   width: fit-content;
   margin-top: 4px;
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
 }
 #credJson {
@@ -4173,12 +4179,12 @@ kbd {
 }
 .errorText {
   color: var(--red);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   margin: 8px 0 0;
   min-height: 1.2em;
 }
 .small {
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .status {
   display: flex;
@@ -4208,7 +4214,7 @@ kbd {
   color: var(--accentText, #fff);
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: calc(22px * var(--text));
   animation: pop 0.3s var(--spring);
 }
 .menu {
@@ -4216,7 +4222,7 @@ kbd {
   margin: 0;
   border: 0;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   color: var(--tx);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -4230,14 +4236,16 @@ kbd {
   width: 100%;
   text-align: left;
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   background: none;
 }
 .menu button:hover,
 .menu button:focus-visible,
 .menu button[aria-expanded='true'] {
   background: var(--ln);
-  outline: 0;
+}
+.menu button:focus-visible {
+  outline-offset: -2px; /* inside the item: the list would clip it */
 }
 .menu .danger {
   color: var(--red);
@@ -4249,6 +4257,10 @@ kbd {
 .menu {
   overflow: visible;
 } /* the submenu is absolutely placed outside the box */
+.menuList {
+  max-height: calc(100vh - 28px); /* 8 px to the window's edge, 6 px padding */
+  overflow-y: auto;
+}
 .menu button[aria-haspopup]::after {
   content: '▸';
   float: right;
@@ -4268,7 +4280,7 @@ kbd {
   max-height: calc(100vh - 16px);
   overflow: auto;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   color: var(--tx);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -4283,7 +4295,7 @@ kbd {
   translate: -50% 0;
   margin: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   padding: 10px 20px;
   background: var(--tx);
   color: var(--bg);
@@ -4303,7 +4315,7 @@ kbd {
   text-decoration: underline;
   font-weight: 400;
   padding: 2px 4px;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 /* Startup: cards settle into place one after another */
 .ready nav,
@@ -4503,7 +4515,7 @@ kbd {
 .wave i {
   width: 3px;
   height: 100%;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   transform-origin: bottom;
   animation: equalizer 0.9s ease-in-out infinite alternate;
@@ -4561,7 +4573,7 @@ kbd {
   animation: none !important;
   transition: none !important;
 }
-/* Glass look (light theme only): translucent layers, blurred background, a glossy reflection on top, thin white edge, soft shadow */
+/* Glass in a light theme: translucent layers, blurred background, a glossy reflection on top, thin white edge, soft shadow */
 :root[data-skin='glass']:not([data-theme='dark']) {
   --bg: color-mix(in srgb, var(--glassBase), #fff 30%);
   --hi: rgba(255, 255, 255, 0.9);
@@ -5100,6 +5112,81 @@ kbd {
 :root[data-skin='glass']:not([data-theme='dark']) .seg::before {
   background: var(--glass);
 }
+/* Glass in a dark theme: every surface is the theme's background colour, as see-through as the text allows (--glassSolid, from applyStyle).
+   As over a picture, what lies inside takes only that colour or nothing: another one could lower the contrast that was computed */
+:root[data-skin='glass'][data-theme='dark'] {
+  --mu: var(--glassMuted);
+  --ln: color-mix(in srgb, var(--tx) 16%, transparent);
+  --layer: color-mix(in srgb, var(--bg) 45%, transparent);
+  --hi: rgba(255, 255, 255, 0.08);
+  --lo: rgba(0, 0, 0, 0.35);
+  --up:
+    0 18px 40px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --up-s:
+    0 8px 20px -8px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --in: inset 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+:root[data-skin='glass'][data-theme='dark'] #backdrop {
+  --a: 0.5;
+}
+:root[data-skin='glass'][data-theme='dark'] .frame {
+  background: color-mix(in srgb, var(--bg) 25%, transparent);
+  backdrop-filter: blur(10px) saturate(1.3);
+}
+:root[data-skin='glass'][data-theme='dark'] :is(.card, nav:not(.settingsNav)) {
+  background: color-mix(in srgb, var(--bg) var(--glassSolid, 100%), transparent);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+:root[data-skin='glass'][data-theme='dark']:is([data-background='light'], [data-background='aurora'])
+  :is(.frame, .card:not(.dragged), nav) {
+  backdrop-filter: none;
+}
+:where(:root[data-skin='glass'][data-theme='dark']) button {
+  background: transparent;
+}
+:root[data-skin='glass'][data-theme='dark']
+  :is(
+    .btn:not(.primary),
+    .rb,
+    .in,
+    .ring,
+    .dial,
+    .appBtn,
+    .iconBtn,
+    .chip,
+    .pickList button,
+    .seg [aria-pressed='true'],
+    .grid .sel,
+    .grid .today
+  ),
+:root[data-skin='glass'][data-theme='dark'] .seg::before {
+  background: var(--layer);
+}
+:root[data-skin='glass'][data-theme='dark']
+  :is(.feedItem, .clipRow, .rateRow[data-c], .row[data-e], #events .row, .hourly.daily > div, .wx7 > div):hover,
+:root[data-skin='glass'][data-theme='dark']
+  :is(.menu, .submenu)
+  button:is(:hover, :focus-visible, [aria-expanded='true']),
+:root[data-skin='glass'][data-theme='dark'] .searchResults button[aria-selected='true'] {
+  background: var(--layer);
+  box-shadow: inset 0 0 0 1px var(--ln);
+}
+/* over text and pictures of the page: nearly solid */
+:root[data-skin='glass'][data-theme='dark'] :is(dialog, .menu, .submenu, .searchResults) {
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow: var(--up);
+}
+:root[data-skin='glass'][data-theme='dark'] .submenu {
+  backdrop-filter: none;
+  background: var(--bg);
+}
+:root[data-skin='glass'][data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: transparent;
+  background-clip: padding-box;
+}
 /* A picture of the user's own behind the cards: every surface is the theme's background colour, as see-through as the text allows
    (--solid, from pictureSurface). Inside, only transparent or more of that colour: another colour could lower the contrast that was computed */
 @media (forced-colors: none) {
@@ -5139,7 +5226,7 @@ kbd {
   }
   /* not during the splash screen: the title bar's content would move */
   :root.ready[data-background='picture'] #titlebar {
-    border-radius: 17px;
+    border-radius: min(calc(17px * var(--corner)), var(--cornerMax));
     padding: 0 2px 0 12px;
     box-shadow: var(--up-s);
   }
@@ -5234,6 +5321,293 @@ kbd {
     transform: none;
   }
 }
+/* Styles (Settings → Appearance → Style): shape, depth, lines and font; the colours always come from the theme. Soft is everything above.
+   A style mostly fills in variables: --card, --control and --hover are surfaces on which the theme's text stays readable (applyStyle in styles.ts),
+   --cardUp is the edge of a card. Set on the frame and the title bar too: over a picture those two have values of their own. */
+:root {
+  --card: var(--bg);
+  --control: var(--bg);
+  --hover: var(--ln);
+}
+:root:root[data-style='flat'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 #0000;
+    --up-s: 0 0 0 1px color-mix(in srgb, var(--ln), var(--mu) 35%); /* the line colour alone does not show on dark themes */
+    --in: inset 0 0 0 1px var(--mu);
+    --corner: 0.5;
+  }
+}
+:root:root[data-style='line'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 0 1.5px var(--tx);
+    --up-s: 0 0 0 1.5px var(--tx);
+    --in: inset 0 0 0 1.5px var(--mu);
+    --cornerMax: 4px;
+    --round: 4px;
+  }
+}
+:root:root[data-style='paper'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 #0000;
+    --up-s: 0 0 0 1px var(--mu);
+    --in: inset 0 -1px 0 var(--tx);
+    --cornerMax: 0px;
+    --font: Georgia, serif;
+    --fontDisplay: Georgia, serif;
+    --fontSmall: Georgia, serif;
+  }
+}
+:root:root[data-style='terminal'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 #0000;
+    --up-s: 0 0 0 1px var(--mu);
+    --in: inset 0 0 0 1px var(--mu);
+    --cornerMax: 0px;
+    --round: 0px;
+    --font: Consolas, monospace;
+    --fontDisplay: Consolas, monospace;
+    --fontSmall: Consolas, monospace;
+  }
+}
+:root:root[data-style='comic'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 0 2.5px var(--tx), 4px 4px 0 2.5px var(--tx);
+    --up-s: 0 0 0 2.5px var(--tx), 2px 2px 0 2.5px var(--tx);
+    --in: inset 0 0 0 2px var(--tx);
+    --cornerMax: 10px;
+    --round: 8px;
+  }
+}
+
+/* What the five new styles share. Glass has rules of its own (background.css). */
+:root[data-style]:not([data-style='soft'], [data-style='glass']) {
+  .frame {
+    box-shadow: none;
+    background: none;
+  }
+  .card,
+  nav:not(.settingsNav) {
+    box-shadow: var(--cardUp);
+  }
+  .card.scrOver {
+    box-shadow:
+      var(--cardUp),
+      inset 0 0 0 2px var(--red);
+  }
+  .card.dragged {
+    box-shadow:
+      0 24px 50px -10px rgba(0, 0, 0, 0.28),
+      var(--cardUp);
+  }
+  dialog {
+    box-shadow:
+      var(--up-s),
+      0 24px 60px rgba(0, 0, 0, 0.28);
+  }
+  :is(.menu, .submenu, .searchResults) {
+    box-shadow:
+      var(--up-s),
+      0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  /* inside a surface --bg is that surface: everything that takes the background's colour to disappear still does */
+  &:not([data-background='picture']) :is(.card, nav:not(.settingsNav)),
+  :is(dialog, .menu, .submenu, .searchResults) {
+    --bg: var(--card);
+    background: var(--card);
+  }
+  &:not([data-background='picture']) .frame :is(.btn, .rb, .in, .seg, .chip, .appBtn):not(.primary),
+  #titlebar .pd:not(:hover),
+  dialog :is(.btn, .rb, .in, .seg, .sw, .chip, .iconBtn, .themeCard, .pickList button):not(.primary) {
+    background: var(--control);
+  }
+  /* the line colour is too strong under grey text */
+  :is(.feedItem, .clipRow, .rateRow[data-c], .row[data-e], #events .row, .hourly.daily > div, .wx7 > div):hover,
+  :is(.menu, .submenu) button:is(:hover, :focus-visible, [aria-expanded='true']),
+  .searchResults button[aria-selected='true'] {
+    background: var(--hover);
+  }
+  :is(.seg [aria-pressed='true'], .seg::before) {
+    background: var(--bg);
+  }
+}
+:root[data-style='flat'] .settingsNav [aria-selected='true'] {
+  background: var(--control);
+}
+:root[data-style='line'] {
+  --ringGap: 4px;
+}
+/* Paper: no box, a double line on top */
+:root[data-style='paper'] {
+  :is(.card, nav:not(.settingsNav)) {
+    border-top: 3px double var(--tx);
+  }
+  body {
+    font-variant-numeric: lining-nums;
+  }
+  body,
+  :is(#focusTime, .now b, .logo, #splash b, #splash span) {
+    font-weight: 400;
+  }
+}
+:root[data-style='terminal'] {
+  :is(.card, nav:not(.settingsNav)) {
+    border: 1px dashed var(--mu);
+  }
+  body {
+    font-weight: 400;
+  }
+  --navWidth: 250px;
+  nav #search {
+    flex-basis: calc(320px * var(--text)); /* wide letters: the hint fits */
+  }
+  .card h2 {
+    position: relative;
+    padding-left: 2ch;
+  }
+  .card h2::before {
+    content: '>' / '';
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+  }
+}
+:root[data-style='comic'] {
+  --ringGap: 4px;
+  :is(h1, h2, h3) {
+    font-weight: 700;
+  }
+  /* close neighbours: the line without the solid shadow */
+  :is(
+    .seg [aria-pressed='true'],
+    .seg::before,
+    .chips [aria-pressed='true'],
+    .grid button:hover,
+    .grid .eventChip,
+    .swatch,
+    .planTask
+  ) {
+    box-shadow: 0 0 0 2px var(--tx);
+  }
+}
+/* the ring of a focused control lies outside the thick line */
+:root[data-style]:is([data-style='line'], [data-style='comic']) :focus-visible {
+  outline-offset: var(--ringGap);
+}
+/* Fine-tuning (Settings → Appearance): factors over what a style sets, on the same places */
+:root:root:root[data-text-size='small'] {
+  --text: 0.92;
+}
+:root:root:root[data-text-size='large'] {
+  --text: 1.15;
+}
+:root:root:root[data-spacing='tight'] {
+  --space: 0.75;
+}
+:root:root:root[data-spacing='airy'] {
+  --space: 1.25;
+}
+:root:root:root[data-corners='sharp']:not([data-style='paper'], [data-style='terminal']) {
+  &,
+  :is(.frame, #titlebar) {
+    --cornerMax: 2px;
+  }
+}
+:root:root:root[data-corners='sharp']:is([data-style='line'], [data-style='comic']) {
+  &,
+  :is(.frame, #titlebar) {
+    --round: 2px;
+  }
+}
+:root:root:root[data-corners='round'] {
+  &,
+  :is(.frame, #titlebar) {
+    --corner: 1.25;
+    --cornerMax: 999px;
+    --round: 50%;
+  }
+}
+/* the hint of the new-task field stays whole: in a narrow card the buttons move below it */
+:root:is([data-text-size='large'], [data-style='terminal']) .addRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  .t {
+    flex: 1 1 calc(21ch + 28px);
+  }
+  #taskDue {
+    flex-basis: 100%;
+  }
+}
+/* Tiles: a small card drawn in its style; the colours come from --tb --th --tl --ty (background, light, dark, accent) and --tt --tm (text, grey) */
+.themeCard i[data-look]::before {
+  border-radius: 7px;
+}
+.themeCard i[data-look]::after {
+  pointer-events: none;
+}
+.themeCard i[data-look='flat']::before {
+  background: color-mix(in srgb, var(--tb), var(--th) 80%);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.themeCard i[data-look='line']::before {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--tt);
+}
+.themeCard i[data-look='line']::after {
+  border-radius: 3px;
+}
+.themeCard i[data-look='glass'] {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tb), var(--ty) 45%), var(--tb) 70%);
+}
+.themeCard i[data-look='glass']::before {
+  background: color-mix(in srgb, var(--tb) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 45%, transparent),
+    0 4px 8px -3px rgba(0, 0, 0, 0.3);
+}
+.themeCard i[data-look='paper']::before {
+  border-top: 3px double var(--tt);
+  border-radius: 0;
+  background: linear-gradient(var(--tm), var(--tm)) 0 7px / 70% 1px no-repeat;
+  box-shadow: none;
+}
+.themeCard i[data-look='terminal']::before {
+  content: '>';
+  border: 1px dashed var(--tm);
+  border-radius: 0;
+  color: var(--tt);
+  font:
+    400 12px/1.4 Consolas,
+    monospace;
+  padding-left: 4px;
+  box-shadow: none;
+}
+.themeCard i[data-look='terminal']::after {
+  border-radius: 0;
+}
+.themeCard i[data-look='comic']::before {
+  background: color-mix(in srgb, var(--tb), var(--th) 80%);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 2px var(--tt),
+    3px 3px 0 2px var(--tt);
+}
+.themeCard i[data-look='comic']::after {
+  box-shadow: 0 0 0 2px var(--tt);
+}
+/* Windows contrast themes: the same plain edge and background in every style, also on a card with a colour of its own */
+@media (forced-colors: active) {
+  :root[data-style] :is(.card, nav:not(.settingsNav)) {
+    border: 1px solid ButtonBorder;
+    background: Canvas !important;
+  }
+}
 /* Search results: grouped list below the search box */
 .searchResults {
   position: fixed;
@@ -5242,7 +5616,7 @@ kbd {
   max-height: min(62vh, 520px);
   overflow: auto;
   padding: 8px;
-  border-radius: 20px;
+  border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   box-shadow:
     0 18px 44px rgba(0, 0, 0, 0.22),
@@ -5255,7 +5629,7 @@ kbd {
 }
 .searchResults h6 {
   margin: 8px 10px 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   font-weight: 500;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -5267,7 +5641,7 @@ kbd {
   gap: 10px;
   width: 100%;
   padding: 7px 10px;
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   background: none;
   text-align: left;
   min-width: 0;
@@ -5281,8 +5655,8 @@ kbd {
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  font-size: 14px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
+  font-size: calc(14px * var(--text));
   font-style: normal;
 }
 .searchResults img.si {
@@ -5303,7 +5677,7 @@ kbd {
 }
 .searchResults small {
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5313,24 +5687,24 @@ kbd {
 .searchResults mark {
   background: color-mix(in srgb, var(--orange) 35%, transparent);
   color: inherit;
-  border-radius: 3px;
+  border-radius: min(calc(3px * var(--corner)), var(--cornerMax));
 }
 .searchResults .hint {
   display: flex;
   justify-content: center;
   gap: 14px;
   padding: 8px 6px 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   color: var(--mu);
   border-top: 1px solid var(--ln);
   margin-top: 6px;
 }
 .searchResults kbd {
   font:
-    11px Consolas,
+    calc(11px * var(--text)) Consolas,
     monospace;
   padding: 0 5px;
-  border-radius: 5px;
+  border-radius: min(calc(5px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
 }
 .flash {
@@ -5348,35 +5722,35 @@ kbd {
 /* Screen size rules come last: they always beat base rules with the same selector */
 @media (max-height: 860px) {
   .clock {
-    padding: 12px 18px;
+    padding: calc(12px * var(--space)) calc(18px * var(--space));
   }
   .dial {
     width: 96px;
     height: 96px;
   }
   .date b {
-    font-size: 26px;
+    font-size: calc(26px * var(--text));
   }
 }
 @media (max-height: 800px) {
   .card {
-    padding: 15px 16px;
+    padding: calc(15px * var(--space)) calc(16px * var(--space));
   }
   .clock {
-    padding: 10px 16px;
+    padding: calc(10px * var(--space)) calc(16px * var(--space));
   }
   .dial {
     width: 80px;
     height: 80px;
   }
   .date b {
-    font-size: 24px;
+    font-size: calc(24px * var(--text));
   }
   .now b {
-    font-size: 28px;
+    font-size: calc(28px * var(--text));
   }
   .hourly {
-    padding: 4px 0;
+    padding: calc(4px * var(--space)) 0;
   }
 }
 @media (max-width: 1200px) {
@@ -5399,14 +5773,14 @@ kbd {
     height: 80px;
   }
   .focusBody .ring b {
-    font-size: 19px;
+    font-size: calc(19px * var(--text));
   }
   .focusBody .rb {
     width: 34px;
     height: 34px;
   }
   .head {
-    column-gap: 5px;
+    column-gap: calc(5px * var(--space));
   }
   .head .btn {
     padding: 5px 9px;
@@ -5421,7 +5795,7 @@ kbd {
     height: 27px;
   }
   .head h1 {
-    font-size: 17px;
+    font-size: calc(17px * var(--text));
   }
 }
 @media (max-height: 760px) {
@@ -5432,7 +5806,7 @@ kbd {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
+    gap: 2px calc(12px * var(--space));
     text-align: left;
   }
   .date span {
@@ -5445,7 +5819,7 @@ kbd {
     height: 25px;
   }
   .panel {
-    gap: 8px;
+    gap: calc(8px * var(--space));
   }
 } /* short screen: leave room for the event list, the clock stays digital */
 
@@ -5614,8 +5988,7 @@ const savedSun = () => {
         <h1 id="monthName"></h1>
         <div class="seg k" id="calView" role="group" aria-label="Calendar view"><button data-v="month">Month</button><button data-v="week">Week</button></div>
         <button class="btn" id="todayBtn" title="Back to today">Today</button>
-        <button class="rb" id="prev" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button>
-        <button class="rb" id="next" aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button>
+        <span class="arrows"><button class="rb" id="prev" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button><button class="rb" id="next" aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button></span>
       </div>
         <div class="grid" id="grid"></div>
         <div id="dayEvents"></div>
@@ -5674,6 +6047,14 @@ const savedSun = () => {
   <div class="setRow"><span>Profile picture<small>your initial is shown if empty</small></span><div class="grp"><span class="avatar" id="setAvatar" aria-hidden="true"></span><button class="btn" id="setPhotoPick">Choose</button><button class="btn" id="setPhotoRemove">Remove</button><input type="file" id="setPhoto" accept="image/*" hidden></div></div>
   </section>
   <section class="settingsPart" data-b="gorunum" role="tabpanel" aria-label="Appearance" hidden>
+  <h3 id="looksTitle">Looks</h3>
+  <p class="m">A style, theme, background and clock face that go together. Everything can still be changed on its own.</p>
+  <div class="themeOthers" id="setLooks" role="group" aria-labelledby="looksTitle"></div>
+  <h3 id="myLooksTitle">My looks</h3>
+  <div class="themeOthers" id="setMyLooks" role="group" aria-labelledby="myLooksTitle"></div>
+  <input type="file" id="lookFile" accept=".json,application/json" hidden>
+  <h3 id="styleTitle">Style</h3>
+  <div class="themeOthers" id="setStyle" role="group" aria-labelledby="styleTitle"></div>
   <h3>Basic themes</h3>
   <div id="setThemeArea"><div class="themeBase" id="setThemeBase"></div>
   <h3>Other themes</h3>
@@ -5691,8 +6072,11 @@ const savedSun = () => {
   <div class="setRow"><span>Automatic switch<small>switches between two themes for day and night</small></span><div class="seg" id="setAuto" role="group" aria-label="Automatic theme switch"><button data-v="">Off</button><button data-v="auto">Windows</button><button data-v="sun">Daylight</button></div></div>
   <div class="setRow" id="setThemePair" hidden><span>Day / night<small>themes used by the automatic switch</small></span><div class="grp"><select class="in" id="setDay" aria-label="Day theme"></select><select class="in" id="setNight" aria-label="Night theme"></select></div></div>
   <div class="setRow"><span>Card height<small>cards fill the free space or are as tall as their content</small></span><div class="seg" id="setCardHeight" role="group" aria-label="Card height"><button data-v="">Fill the space</button><button data-v="content">Fit content</button></div></div>
+  <h3>Fine-tuning</h3>
+  <div class="setRow"><span>Text size</span><div class="seg" id="setTextSize" role="group" aria-label="Text size"><button data-v="small">Small</button><button data-v="">Normal</button><button data-v="large">Large</button></div></div>
+  <div class="setRow"><span>Corners<small>circles stay circles</small></span><div class="seg" id="setCorners" role="group" aria-label="Corners"><button data-v="sharp">Sharp</button><button data-v="">Normal</button><button data-v="round">Round</button></div></div>
+  <div class="setRow"><span>Spacing<small>in cards, between cards and between rows</small></span><div class="seg" id="setSpacing" role="group" aria-label="Spacing"><button data-v="tight">Tight</button><button data-v="">Normal</button><button data-v="airy">Airy</button></div></div>
   <h3>Effects</h3>
-  <div class="setRow"><span>Glass look<small>light themes only: translucent, glossy surfaces</small></span><button class="sw" role="switch" id="setGlass" aria-label="Glass look"></button></div>
   <div class="setRow"><span>Accent color<small>buttons, bars, switches and the focus ring</small></span><div class="swatches" id="setAccent" role="group" aria-label="Accent color"></div></div>
   <div class="setRow"><span>Background<small>pattern or picture behind the cards; patterns stand still on battery</small></span><select class="in" id="setBackground" aria-label="Background"><option value="none">None</option><option value="">Light</option><option value="bubbles">Bubbles</option><option value="ribbon">Ribbon</option><option value="aurora">Aurora</option><option value="geometry">Geometry</option><option value="waves">Wave</option><option value="stars">Stars</option><option value="bokeh">Bokeh</option><option value="lava">Lava lamp</option><option value="snow">Snow</option><option value="fireflies">Fireflies</option><option value="random">Random</option><option value="picture">My picture</option></select></div>
   <div class="setRow" id="setPictureRow" hidden><span>Picture<small>kept on this PC only</small></span><div class="grp"><button class="btn" id="setPicturePick">Choose picture</button><button class="btn" id="setPictureRemove">Remove</button><input type="file" id="setPictureFile" accept="image/*" hidden></div></div>
@@ -5911,7 +6295,12 @@ const savedSun = () => {
     if (x + w > innerWidth - 8) x = Math.max(8, br.left - w);
     a.style.left = x - mr.left + "px";
     a.style.top = Math.max(8, Math.min(br.top - 6, innerHeight - 8 - h)) - mr.top + "px";
+    m.querySelector(".menuList").onscroll = () => b.getBoundingClientRect().top !== br.top && closeSubmenu();
     if (focusIndex) a.querySelector("button")?.focus();
+  }
+  function placeMenu() {
+    const m = $("#menu"), home = $("#settings").open ? $("#settings") : document.body;
+    if (m.parentElement !== home) home.append(m);
   }
   function showMenu(x, y, items) {
     const m = $("#menu");
@@ -5926,8 +6315,8 @@ const savedSun = () => {
     while (items.at(-1) === null) items.pop();
     m.items = items;
     clearTimeout(m.hoverTimer);
-    m.innerHTML = menuHtml(items);
-    wireMenu(m, items);
+    m.innerHTML = `<div class="menuList" role="presentation">${menuHtml(items)}</div>`;
+    wireMenu(m.querySelector(".menuList"), items);
     m.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
@@ -5936,6 +6325,7 @@ const savedSun = () => {
       b._o[1]();
     };
     m.hidePopover();
+    placeMenu();
     m.showPopover();
     m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + "px";
     m.style.top = Math.max(8, Math.min(y, innerHeight - m.offsetHeight - 8)) + "px";
@@ -5976,7 +6366,7 @@ const savedSun = () => {
       }
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
-      const b = [...(a || m).querySelectorAll(":scope>button")], i = b.indexOf(f);
+      const b = [...(a || m.querySelector(".menuList")).querySelectorAll(":scope>button")], i = b.indexOf(f);
       b[(i + (e.key === "ArrowUp" ? -1 : 1) + b.length) % b.length].focus();
     };
   }
@@ -6784,181 +7174,6 @@ const savedSun = () => {
     if (r.status === "ok") await loadWeather();
   }
 
-  // src/ui/ts/picture.ts
-  var MAX_SIDE = 2560;
-  var hex = (v) => "#" + v.map((x) => x.toString(16).padStart(2, "0")).join("");
-  function areaRange(rgba) {
-    const lo = [255, 255, 255], hi = [0, 0, 0];
-    for (let i = 0; i < rgba.length; i += 4)
-      for (let c = 0; c < 3; c++) {
-        lo[c] = Math.min(lo[c], rgba[i + c]);
-        hi[c] = Math.max(hi[c], rgba[i + c]);
-      }
-    return [hex(lo), hex(hi)];
-  }
-  var open = () => new Promise((ok, no) => {
-    const q = indexedDB.open("ryocs", 1);
-    q.onupgradeneeded = () => q.result.createObjectStore("picture");
-    q.onsuccess = () => ok(q.result);
-    q.onerror = () => no(q.error);
-  });
-  var run = (mode, f) => open().then(
-    (db) => new Promise((ok, no) => {
-      const t = db.transaction("picture", mode), q = f(t.objectStore("picture"));
-      t.oncomplete = () => ok(q.result);
-      t.onabort = t.onerror = () => no(t.error || q.error);
-    }).finally(() => db.close())
-  );
-  var pictureStore = {
-    get: () => run("readonly", (s) => s.get("background")),
-    put: (p) => run("readwrite", (s) => s.put(p, "background")).then(() => {
-    }),
-    remove: () => run("readwrite", (s) => s.delete("background")).then(() => {
-    })
-  };
-  function decodePicture(f) {
-    return createImageBitmap(f);
-  }
-  var context = (w, h) => {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const x = c.getContext("2d");
-    if (!x) throw new Error("no canvas");
-    x.fillStyle = "#fff";
-    x.fillRect(0, 0, w, h);
-    return { c, x };
-  };
-  async function readPicture(f) {
-    const img = await decodePicture(f);
-    try {
-      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height)), { c, x } = context(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
-      x.drawImage(img, 0, 0, c.width, c.height);
-      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
-      if (!blob) throw new Error("no picture");
-      const s = context(32, 18);
-      s.x.imageSmoothingQuality = "high";
-      s.x.drawImage(c, 0, 0, 32, 18);
-      const [dark, light] = areaRange(s.x.getImageData(0, 0, 32, 18).data);
-      return { blob, dark, light };
-    } finally {
-      img.close?.();
-    }
-  }
-  var asPicture = (v) => {
-    const p = v;
-    return p && p.blob instanceof Blob && isColor(p.dark) && isColor(p.light) ? { blob: p.blob, dark: p.dark, light: p.light } : null;
-  };
-  var picture = null;
-  var address = "";
-  function setPicture(p) {
-    const old = address;
-    picture = p;
-    address = p ? URL.createObjectURL(p.blob) : "";
-    if (p) K.style.setProperty("--picture", `url("${address}")`);
-    else K.style.removeProperty("--picture");
-    if (old) URL.revokeObjectURL(old);
-  }
-  var loadPicture = () => pictureStore.get().then(
-    (v) => setPicture(asPicture(v)),
-    () => setPicture(null)
-  );
-  var latest = 0;
-  var tail = Promise.resolve();
-  var inLine = (f) => {
-    const p = tail.then(f);
-    tail = p.catch(() => {
-    });
-    return p;
-  };
-  var failed = (e) => toast(L("Could not save: ") + String(e?.message ?? e).slice(0, 120));
-  function useBackground(v) {
-    if (!S) return;
-    if (v) S.settings.background = v;
-    else delete S.settings.background;
-    applySettings();
-    save();
-    drawPictureRow();
-  }
-  function drawPictureRow() {
-    const b = setting("background");
-    $("#setBackground").value = b || "";
-    $("#setPictureRow").hidden = b !== "picture";
-    $("#setPictureRemove").hidden = !picture;
-    $("#setPicturePick").textContent = picture ? L("Change picture") : L("Choose picture");
-  }
-  function showPicture(p, n) {
-    setPicture(p);
-    if (n !== latest) {
-      if (S) applySettings();
-      return drawPictureRow();
-    }
-    useBackground("picture");
-    if (setting("glass")) toast(L("The glass look shows without a picture"));
-  }
-  function usePicture(f) {
-    const n = ++latest;
-    return inLine(async () => {
-      if (n !== latest) return;
-      let p;
-      try {
-        p = await readPicture(f);
-      } catch {
-        return n === latest ? toast(L("Could not open this image")) : void 0;
-      }
-      if (n !== latest) return;
-      try {
-        await pictureStore.put(p);
-      } catch (e) {
-        return n === latest ? failed(e) : void 0;
-      }
-      showPicture(p, n);
-    });
-  }
-  var openChooser = () => $("#setPictureFile").click();
-  async function choosePicture() {
-    const n = ++latest;
-    let p = picture;
-    if (!p) p = asPicture(await pictureStore.get().catch(() => null));
-    if (n !== latest) return;
-    if (p) return showPicture(p, n);
-    if (navigator.userActivation && !navigator.userActivation.isActive)
-      return toast(L("My picture"), L("Choose picture"), openChooser);
-    openChooser();
-  }
-  function initPicture() {
-    $("#setBackground").onchange = () => {
-      const v = $("#setBackground").value;
-      if (v !== "picture") {
-        latest++;
-        return useBackground(v);
-      }
-      $("#setPictureRow").classList.remove("searchHidden");
-      drawPictureRow();
-      choosePicture();
-    };
-    $("#setPicturePick").onclick = openChooser;
-    $("#setPictureFile").onchange = (e) => {
-      const f = e.target.files[0];
-      e.target.value = "";
-      if (f) usePicture(f);
-    };
-    $("#setPictureRemove").onclick = () => {
-      latest++;
-      return inLine(async () => {
-        try {
-          await pictureStore.remove();
-        } catch (e) {
-          return failed(e);
-        }
-        setPicture(null);
-        if (!S) return;
-        if (setting("background") === "picture") useBackground(void 0);
-        else drawPictureRow();
-      });
-    };
-  }
-
   // src/ui/ts/colors.ts
   var rgbOf = (h) => {
     const s = h.length === 4 ? h.replace(/[^#]/g, "$&$&") : h;
@@ -6996,12 +7211,13 @@ const savedSun = () => {
       C = Math.max(0, C - 2e-3);
     }
   }
+  function awayFrom(bg, up, l, C, h, min) {
+    let x = toHex(l, C, h);
+    while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex(l += up ? 0.01 : -0.01, C, h);
+    return x;
+  }
   function ownColors(o) {
-    const p = lchOf(o.color), t = o.tint / 100, b = o.brightness / 100, k = Math.min(1, p.C / 0.08), d = o.dark, L2 = d ? 0.235 + 0.115 * b : 0.865 + 0.085 * b, c = (d ? 0.054 : 0.036) * t * k, h = p.h, bg = toHex(L2, c, h), away = (l, C, min) => {
-      let x = toHex(l, C, h);
-      while (contrastOf(x, bg) < min && l > 0 && l < 1) x = toHex(l += d ? 0.01 : -0.01, C, h);
-      return x;
-    };
+    const p = lchOf(o.color), t = o.tint / 100, b = o.brightness / 100, k = Math.min(1, p.C / 0.08), d = o.dark, L2 = d ? 0.235 + 0.115 * b : 0.865 + 0.085 * b, c = (d ? 0.054 : 0.036) * t * k, h = p.h, bg = toHex(L2, c, h), away = (l, C, min) => awayFrom(bg, d, l, C, h, min);
     return [
       bg,
       toHex(Math.min(1, L2 + (d ? 0.05 : 0.065)), (d ? 1.1 : 0.35) * c, h),
@@ -7012,342 +7228,30 @@ const savedSun = () => {
       away(Math.max(d ? 0.65 : 0.45, Math.min(d ? 0.85 : 0.68, p.L)), p.C, d ? 3 : 1.8)
     ];
   }
-  function pictureSurface(r, dark, light) {
+  var LIMITS = [7, 4.5];
+  function surfaceOf(r, toward, most) {
+    for (let share = most; share > 1e-3; share -= 0.05) {
+      const c = mixHex(r[0], toward, share);
+      if (contrastOf(r[3], c) >= LIMITS[0] && contrastOf(r[4], c) >= LIMITS[1]) return c;
+    }
+    return r[0];
+  }
+  function tintedCard(r, surface, color, limits = LIMITS) {
+    const up = luminance(r[3]) > luminance(r[0]), text = (c, card, min) => {
+      const p = lchOf(c);
+      return contrastOf(c, card) >= min ? c : awayFrom(card, up, p.L, p.C, p.h, min);
+    };
+    for (let share = 35; ; share -= 5) {
+      const card = mixHex(surface, color, share / 100), t = { card, text: text(r[3], card, limits[0]), muted: text(r[4], card, limits[1]) };
+      if (!share || contrastOf(t.text, card) >= limits[0] && contrastOf(t.muted, card) >= limits[1]) return t;
+    }
+  }
+  function pictureSurface(r, dark, light, limits = [4.5, 4.5]) {
     const muted = mixHex(r[4], r[3], 0.5);
     let solid = 60;
-    while (solid < 100 && [dark, light].some((p) => [r[3], muted].some((t) => contrastOf(mixHex(p, r[0], solid / 100), t) < 4.5)))
+    while (solid < 100 && [dark, light].some((p) => [r[3], muted].some((t, i) => contrastOf(mixHex(p, r[0], solid / 100), t) < limits[i])))
       solid++;
     return { solid, muted };
-  }
-
-  // src/ui/ts/stored.ts
-  var names = (pairs) => {
-    const load = new Map(pairs), save2 = new Map(pairs.map(([s, en]) => [en, s]));
-    if (save2.size !== load.size) throw new Error("two stored names share one English name");
-    if ([...save2.keys()].some((en) => /^(~|\d+$)/.test(en))) throw new Error("not usable as an English name");
-    return { load, save: save2 };
-  };
-  var objectOf = (fields) => ({
-    kind: "object",
-    ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
-    of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
-  });
-  var valuesOf = (values) => ({
-    kind: "values",
-    ...names(Object.entries(values))
-  });
-  var listOf = (of) => ({ kind: "list", of });
-  var recordOf = (of) => ({ kind: "record", of });
-  function word(n, w, save2) {
-    const known = (save2 ? n.save : n.load).get(w);
-    if (known !== void 0) return known;
-    if (!n.save.has(w.replace(/^~+/, ""))) return w;
-    return save2 ? w.replace("~", "") : "~" + w;
-  }
-  function translate(shape, v, save2 = false) {
-    if (shape.kind === "values") return typeof v === "string" ? word(shape, v, save2) : v;
-    if (shape.kind === "list") return Array.isArray(v) ? v.map((x) => translate(shape.of, x, save2)) : v;
-    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
-    return Object.fromEntries(
-      Object.entries(v).flatMap(([k, x]) => {
-        if (shape.kind === "record") return [[k, translate(shape.of, x, save2)]];
-        const en = save2 && !shape.save.has(k) && shape.load.get(k);
-        if (en && Object.hasOwn(v, en)) return [];
-        const to = word(shape, k, save2), of = shape.of.get(save2 ? to : k);
-        return [[to, of ? translate(of, x, save2) : x]];
-      })
-    );
-  }
-  var VALUES = {
-    repeat: { gun: "day", isgunu: "workday", hafta: "week", ay: "month" },
-    calendarView: { ay: "month", hafta: "week" },
-    weekStart: { pzt: "monday", paz: "sunday" },
-    holidays: { yok: "off" },
-    size: { kucuk: "small", buyuk: "large" },
-    cardHeight: { icerik: "content" },
-    rateType: { al: "buying", ef: "banknote" },
-    goldUnit: { gram: "gram", ons: "ounce" },
-    shortcut: { yok: "off" },
-    background: {
-      yok: "none",
-      isik: "light",
-      kabarcik: "bubbles",
-      serit: "ribbon",
-      aurora: "aurora",
-      geometri: "geometry",
-      dalga: "waves",
-      yildiz: "stars",
-      bokeh: "bokeh",
-      lav: "lava",
-      kar: "snow",
-      ates: "fireflies",
-      rastgele: "random",
-      picture: "picture"
-    },
-    clockStyle: {
-      sade: "plain",
-      cizgi: "ticks",
-      nokta: "dots",
-      rakam: "numbers",
-      klasik: "classic",
-      dort: "fourNumbers",
-      romen: "roman",
-      romenDort: "romanFour",
-      minimal: "minimal",
-      dijital: "digital",
-      krom: "chrome",
-      gece: "night",
-      ahsap: "wood",
-      cicek: "flower",
-      istasyon: "station",
-      cam: "glass",
-      gumus: "silver"
-    },
-    theme: {
-      dark: "dark",
-      kum: "sand",
-      buz: "ice",
-      adacayi: "sage",
-      lavanta: "lavender",
-      gul: "rose",
-      nane: "mint",
-      seftali: "peach",
-      kontrast: "contrast",
-      gece: "midnight",
-      orman: "forest",
-      kahve: "coffee",
-      grafit: "graphite",
-      okyanus: "ocean",
-      erik: "plum",
-      auto: "auto",
-      gunes: "sun"
-    }
-  };
-  var fromWord = (table, w) => table[w] ?? w;
-  var toWord = (table, w) => Object.keys(table).find((k) => table[k] === w) ?? w;
-  var SUBTASK = objectOf({ t: ["text"], d: ["done"] });
-  var TODO = objectOf({
-    t: ["text"],
-    d: ["done"],
-    p: ["priority"],
-    tek: ["repeat", valuesOf(VALUES.repeat)],
-    ayGun: ["monthDay"],
-    n: ["reminded"],
-    alt: ["subtasks", listOf(SUBTASK)],
-    plan: ["plan"]
-  });
-  var EVENT_STYLE = objectOf({ c: ["color"], i: ["icon"], ad: ["name"] });
-  var RATE_ALARM = objectOf({ y: ["when"], b: ["base"], u: ["unit", valuesOf(VALUES.goldUnit)] });
-  var LAYOUT = {
-    yerlesim: ["layout", objectOf({ sol: ["left"], orta: ["middle"], sag: ["right"] })],
-    kartBoy: ["cardWeights"],
-    sutunEn: ["columnWidths", objectOf({ sol: ["left"], sag: ["right"] })],
-    yanOran: ["sideRatios"],
-    kartMin: ["cardMinHeights"],
-    kartKapali: ["closedCards"],
-    kartGizle: ["hiddenParts"]
-  };
-  var SETTINGS = objectOf({
-    ...LAYOUT,
-    ad: ["name"],
-    foto: ["photo"],
-    pin: ["pin", objectOf({ tuz: ["salt"], oz: ["hash"] })],
-    dil: ["language"],
-    tur: ["tipsShown"],
-    planTip: ["planTip"],
-    otherPlayers: ["otherPlayers"],
-    planStart: ["planStart"],
-    planEnd: ["planEnd"],
-    saatBicim: ["timeFormat"],
-    saat2: ["secondClock"],
-    saatModel: ["clockStyle", valuesOf(VALUES.clockStyle)],
-    saniye: ["secondHand"],
-    temaGunduz: ["dayTheme", valuesOf(VALUES.theme)],
-    temaGece: ["nightTheme", valuesOf(VALUES.theme)],
-    vurgu: ["accent"],
-    ownThemes: ["ownThemes"],
-    arka: ["background", valuesOf(VALUES.background)],
-    cam: ["glass"],
-    anim: ["animations"],
-    gorunum: ["calendarView", valuesOf(VALUES.calendarView)],
-    kartBilinen: ["knownCards"],
-    kartYuk: ["cardHeight", valuesOf(VALUES.cardHeight)],
-    yerYedek: ["layoutBackups", listOf(objectOf({ ad: ["name"], v: ["v", objectOf(LAYOUT)] }))],
-    uygBoyut: ["appSize", valuesOf(VALUES.size)],
-    sehirler: ["cities", listOf(objectOf({ ad: ["name"], bolge: ["region"] }))],
-    yerUlke: ["placeCountry"],
-    birim: ["units"],
-    havaGun: ["threeDayWeather"],
-    haftaBasi: ["weekStart", valuesOf(VALUES.weekStart)],
-    tatil: ["holidays", valuesOf(VALUES.holidays)],
-    gizliTakvim: ["hiddenCalendars"],
-    etk: ["eventNotices"],
-    etkDk: ["eventNoticeMinutes"],
-    havaUyari: ["weatherAlert"],
-    havaAksam: ["eveningWeather"],
-    ozet: ["morningSummary"],
-    haftaOzet: ["weekSummary"],
-    rahatsiz: ["doNotDisturb"],
-    stil: ["eventStyles", objectOf({ tur: ["byKind", recordOf(EVENT_STYLE)], ev: ["byEvent", recordOf(EVENT_STYLE)] })],
-    mailHesap: ["mailAccount"],
-    mailRenk: ["mailColors"],
-    mailBildir: ["mailNotices"],
-    mailSayi: ["mailCount"],
-    ekranGizli: ["hiddenPrograms"],
-    ekranToplam: ["screenTimeLimit"],
-    ekranSinir: ["programLimits"],
-    ekranAd: ["programNames"],
-    kurAlarm: ["rateAlarms", recordOf(RATE_ALARM)],
-    kurCevir: ["converterOpen"],
-    kurListe: ["currencies"],
-    kurTaban: ["homeCurrency"],
-    kurTur: ["rateType", valuesOf(VALUES.rateType)],
-    kurDegisim: ["rateChange"],
-    altinBirim: ["goldUnit", valuesOf(VALUES.goldUnit)],
-    gumus: ["silverRow"],
-    haberGizli: ["hiddenSources"],
-    haberKat: ["newsCategory"],
-    haberKelime: ["hiddenWords"],
-    bitenGizle: ["hideDone"],
-    odakNe: ["focusTask"],
-    calisma: ["workMinutes"],
-    mola: ["breakMinutes"],
-    calismaAd: ["workLabel"],
-    molaAd: ["breakLabel"],
-    odakOto: ["focusAuto"],
-    uzunMola: ["longBreak"],
-    uzunAralik: ["longBreakEvery"],
-    hedef: ["dailyGoal"],
-    notYazi: ["noteSize", valuesOf(VALUES.size)],
-    gelistirici: ["developer"],
-    kisayol: ["shortcut", valuesOf(VALUES.shortcut)],
-    tepsiBilgi: ["trayNoticeShown"]
-  });
-  var SHAPE = objectOf({
-    surum: ["version"],
-    todos: ["todos", listOf(TODO)],
-    links: ["links", listOf(objectOf({ a: ["name"], u: ["url"] }))],
-    notlar: ["noteList", listOf(objectOf({ ad: ["name"], metin: ["text"] }))],
-    aktifNot: ["activeNote"],
-    uygulamalar: [
-      "apps",
-      listOf(objectOf({ ad: ["name"], yol: ["path"], simge: ["icon"], n: ["opens"], son: ["lastOpened"] }))
-    ],
-    aliskanlik: ["habits", listOf(objectOf({ ad: ["name"], g: ["days"] }))],
-    haberKayit: ["savedNews", listOf(objectOf({ l: ["link"], b: ["title"], k: ["source"] }))],
-    ayar: ["settings", SETTINGS],
-    odak: ["focusDays"],
-    biten: ["doneDays"],
-    odakLog: ["focusLog", listOf(objectOf({ g: ["day"], dk: ["minutes"], ne: ["task"] }))],
-    alarmlar: ["alarms", listOf(objectOf({ s: ["time"], ad: ["name"], tekrar: ["daily"], acik: ["on"] }))],
-    sayimlar: ["countdowns", listOf(objectOf({ ad: ["name"], t: ["date"] }))],
-    tema: ["theme", valuesOf(VALUES.theme)],
-    ozet: ["summaryDay"],
-    haftaOzet: ["weekSummaryDay"],
-    havaUyari: ["weatherAlertDay"],
-    havaAksam: ["eveningWeatherDay"]
-  });
-  var fromStored = (v) => translate(SHAPE, v);
-  var toStored = (v) => translate(SHAPE, v, true);
-  var EVENTS = objectOf({
-    takvimler: ["calendars", listOf(objectOf({ ad: ["name"], renk: ["color"], yaz: ["writable"] }))],
-    eksik_izin: ["missing_permission"],
-    hatalar: ["errors", listOf(objectOf({ ad: ["name"], hata: ["error"] }))]
-  });
-  var reply = (data) => objectOf({ durum: ["status"], veri: ["data", data] });
-  var WEATHER = objectOf({
-    sehir: ["city"],
-    bolge: ["region"],
-    birim: ["unit"],
-    dun: ["yesterday"],
-    kalite: ["air_quality"]
-  });
-  var CACHE = objectOf({
-    ileri: ["upcoming"],
-    bekleyen: ["heldNotices"],
-    ad: ["name"],
-    tCache: ["calendarReplies", listOf(listOf(reply(EVENTS)))],
-    sp: ["track", reply()],
-    hava: ["weather", objectOf({ v: ["v", WEATHER] })]
-  });
-  var cacheFromStored = (v) => translate(CACHE, v);
-  var cacheToStored = (v) => translate(CACHE, v, true);
-  var looksLikeSave = (v) => (
-    // why: any file the user picks
-    !!v && typeof v === "object" && !Array.isArray(v) && (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string")
-  );
-
-  // src/ui/ts/background.ts
-  var BACKGROUNDS = [
-    "light",
-    "bubbles",
-    "ribbon",
-    "aurora",
-    "geometry",
-    "waves",
-    "stars",
-    "bokeh",
-    "lava",
-    "snow",
-    "fireflies"
-  ];
-  var randomBackground = "";
-  function pickBackground() {
-    if (!randomBackground) {
-      let last2 = "";
-      try {
-        last2 = fromWord(VALUES.background, localStorage[STORAGE.lastBackground] || "");
-      } catch {
-      }
-      const l = BACKGROUNDS.filter((x) => x !== last2);
-      randomBackground = l[Math.floor(Math.random() * l.length)];
-      try {
-        localStorage[STORAGE.lastBackground] = toWord(VALUES.background, randomBackground);
-      } catch {
-      }
-    }
-    return randomBackground;
-  }
-  var refreshBackground = () => {
-    randomBackground = "";
-    if (S && setting("background") === "random") K.dataset.background = pickBackground();
-  };
-  var frameRate = () => new Promise((done) => {
-    const t = [];
-    const step = (now) => {
-      t.push(now);
-      if (t.length < 31) return requestAnimationFrame(step);
-      const g = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
-      done(1e3 / g[g.length >> 1]);
-    };
-    requestAnimationFrame(step);
-  });
-  function limitFrames(fps) {
-    for (const e of document.querySelectorAll("#backdrop i"))
-      for (const a of e.getAnimations()) {
-        const ms = Number(a.effect.getTiming().duration);
-        a.effect.updateTiming({ easing: fps > 90 ? "steps(" + Math.round(ms / 1e3 * 60) + ")" : "linear" });
-      }
-  }
-  var measuring = false;
-  async function measure() {
-    if (measuring) return;
-    measuring = true;
-    try {
-      limitFrames(await frameRate());
-    } finally {
-      measuring = false;
-    }
-  }
-  var batteryChanged = (charging) => K.classList.toggle("onBattery", !charging);
-  function initBackground() {
-    document.getElementById("backdrop").addEventListener("animationstart", measure);
-    window.addEventListener("focus", measure);
-    navigator.getBattery?.().then((b) => {
-      batteryChanged(b.charging);
-      b.onchargingchange = () => batteryChanged(b.charging);
-    }).catch(() => {
-    });
   }
 
   // src/ui/ts/reminders.ts
@@ -7758,6 +7662,349 @@ const savedSun = () => {
       });
       if (v) saveStyle("byKind", t, v);
     };
+  }
+
+  // src/ui/ts/stored.ts
+  var names = (pairs) => {
+    const load = new Map(pairs), save3 = new Map(pairs.map(([s, en]) => [en, s]));
+    if (save3.size !== load.size) throw new Error("two stored names share one English name");
+    if ([...save3.keys()].some((en) => /^(~|\d+$)/.test(en))) throw new Error("not usable as an English name");
+    return { load, save: save3 };
+  };
+  var objectOf = (fields) => ({
+    kind: "object",
+    ...names(Object.entries(fields).map(([s, [en]]) => [s, en])),
+    of: new Map(Object.entries(fields).flatMap(([s, [, shape]]) => shape ? [[s, shape]] : []))
+  });
+  var valuesOf = (values) => ({
+    kind: "values",
+    ...names(Object.entries(values))
+  });
+  var listOf = (of) => ({ kind: "list", of });
+  var recordOf = (of) => ({ kind: "record", of });
+  function word(n, w, save3) {
+    const known = (save3 ? n.save : n.load).get(w);
+    if (known !== void 0) return known;
+    if (!n.save.has(w.replace(/^~+/, ""))) return w;
+    return save3 ? w.replace("~", "") : "~" + w;
+  }
+  function translate(shape, v, save3 = false) {
+    if (shape.kind === "values") return typeof v === "string" ? word(shape, v, save3) : v;
+    if (shape.kind === "list") return Array.isArray(v) ? v.map((x) => translate(shape.of, x, save3)) : v;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+    return Object.fromEntries(
+      Object.entries(v).flatMap(([k, x]) => {
+        if (shape.kind === "record") return [[k, translate(shape.of, x, save3)]];
+        const en = save3 && !shape.save.has(k) && shape.load.get(k);
+        if (en && Object.hasOwn(v, en)) return [];
+        const to = word(shape, k, save3), of = shape.of.get(save3 ? to : k);
+        return [[to, of ? translate(of, x, save3) : x]];
+      })
+    );
+  }
+  var VALUES = {
+    repeat: { gun: "day", isgunu: "workday", hafta: "week", ay: "month" },
+    calendarView: { ay: "month", hafta: "week" },
+    weekStart: { pzt: "monday", paz: "sunday" },
+    holidays: { yok: "off" },
+    size: { kucuk: "small", buyuk: "large" },
+    cardHeight: { icerik: "content" },
+    rateType: { al: "buying", ef: "banknote" },
+    goldUnit: { gram: "gram", ons: "ounce" },
+    shortcut: { yok: "off" },
+    background: {
+      yok: "none",
+      isik: "light",
+      kabarcik: "bubbles",
+      serit: "ribbon",
+      aurora: "aurora",
+      geometri: "geometry",
+      dalga: "waves",
+      yildiz: "stars",
+      bokeh: "bokeh",
+      lav: "lava",
+      kar: "snow",
+      ates: "fireflies",
+      rastgele: "random",
+      picture: "picture"
+    },
+    clockStyle: {
+      sade: "plain",
+      cizgi: "ticks",
+      nokta: "dots",
+      rakam: "numbers",
+      klasik: "classic",
+      dort: "fourNumbers",
+      romen: "roman",
+      romenDort: "romanFour",
+      minimal: "minimal",
+      dijital: "digital",
+      krom: "chrome",
+      gece: "night",
+      ahsap: "wood",
+      cicek: "flower",
+      istasyon: "station",
+      cam: "glass",
+      gumus: "silver"
+    },
+    theme: {
+      dark: "dark",
+      kum: "sand",
+      buz: "ice",
+      adacayi: "sage",
+      lavanta: "lavender",
+      gul: "rose",
+      nane: "mint",
+      seftali: "peach",
+      kontrast: "contrast",
+      gece: "midnight",
+      orman: "forest",
+      kahve: "coffee",
+      grafit: "graphite",
+      okyanus: "ocean",
+      erik: "plum",
+      auto: "auto",
+      gunes: "sun"
+    }
+  };
+  var fromWord = (table, w) => table[w] ?? w;
+  var toWord = (table, w) => Object.keys(table).find((k) => table[k] === w) ?? w;
+  var SUBTASK = objectOf({ t: ["text"], d: ["done"] });
+  var TODO = objectOf({
+    t: ["text"],
+    d: ["done"],
+    p: ["priority"],
+    tek: ["repeat", valuesOf(VALUES.repeat)],
+    ayGun: ["monthDay"],
+    n: ["reminded"],
+    alt: ["subtasks", listOf(SUBTASK)],
+    plan: ["plan"]
+  });
+  var EVENT_STYLE = objectOf({ c: ["color"], i: ["icon"], ad: ["name"] });
+  var RATE_ALARM = objectOf({ y: ["when"], b: ["base"], u: ["unit", valuesOf(VALUES.goldUnit)] });
+  var LAYOUT = {
+    yerlesim: ["layout", objectOf({ sol: ["left"], orta: ["middle"], sag: ["right"] })],
+    kartBoy: ["cardWeights"],
+    sutunEn: ["columnWidths", objectOf({ sol: ["left"], sag: ["right"] })],
+    yanOran: ["sideRatios"],
+    kartMin: ["cardMinHeights"],
+    kartKapali: ["closedCards"],
+    kartGizle: ["hiddenParts"]
+  };
+  var LOOK = objectOf({
+    theme: ["theme", valuesOf(VALUES.theme)],
+    dayTheme: ["dayTheme", valuesOf(VALUES.theme)],
+    nightTheme: ["nightTheme", valuesOf(VALUES.theme)],
+    background: ["background", valuesOf(VALUES.background)],
+    clockStyle: ["clockStyle", valuesOf(VALUES.clockStyle)]
+  });
+  var SETTINGS = objectOf({
+    ...LAYOUT,
+    ad: ["name"],
+    foto: ["photo"],
+    pin: ["pin", objectOf({ tuz: ["salt"], oz: ["hash"] })],
+    dil: ["language"],
+    tur: ["tipsShown"],
+    planTip: ["planTip"],
+    otherPlayers: ["otherPlayers"],
+    planStart: ["planStart"],
+    planEnd: ["planEnd"],
+    saatBicim: ["timeFormat"],
+    saat2: ["secondClock"],
+    saatModel: ["clockStyle", valuesOf(VALUES.clockStyle)],
+    saniye: ["secondHand"],
+    temaGunduz: ["dayTheme", valuesOf(VALUES.theme)],
+    temaGece: ["nightTheme", valuesOf(VALUES.theme)],
+    vurgu: ["accent"],
+    ownThemes: ["ownThemes"],
+    arka: ["background", valuesOf(VALUES.background)],
+    cam: ["glass"],
+    style: ["style"],
+    textSize: ["textSize"],
+    corners: ["corners"],
+    spacing: ["spacing"],
+    cardColors: ["cardColors"],
+    looks: ["looks", listOf(LOOK)],
+    anim: ["animations"],
+    gorunum: ["calendarView", valuesOf(VALUES.calendarView)],
+    kartBilinen: ["knownCards"],
+    kartYuk: ["cardHeight", valuesOf(VALUES.cardHeight)],
+    yerYedek: ["layoutBackups", listOf(objectOf({ ad: ["name"], v: ["v", objectOf(LAYOUT)] }))],
+    uygBoyut: ["appSize", valuesOf(VALUES.size)],
+    sehirler: ["cities", listOf(objectOf({ ad: ["name"], bolge: ["region"] }))],
+    yerUlke: ["placeCountry"],
+    birim: ["units"],
+    havaGun: ["threeDayWeather"],
+    haftaBasi: ["weekStart", valuesOf(VALUES.weekStart)],
+    tatil: ["holidays", valuesOf(VALUES.holidays)],
+    gizliTakvim: ["hiddenCalendars"],
+    etk: ["eventNotices"],
+    etkDk: ["eventNoticeMinutes"],
+    havaUyari: ["weatherAlert"],
+    havaAksam: ["eveningWeather"],
+    ozet: ["morningSummary"],
+    haftaOzet: ["weekSummary"],
+    rahatsiz: ["doNotDisturb"],
+    stil: ["eventStyles", objectOf({ tur: ["byKind", recordOf(EVENT_STYLE)], ev: ["byEvent", recordOf(EVENT_STYLE)] })],
+    mailHesap: ["mailAccount"],
+    mailRenk: ["mailColors"],
+    mailBildir: ["mailNotices"],
+    mailSayi: ["mailCount"],
+    ekranGizli: ["hiddenPrograms"],
+    ekranToplam: ["screenTimeLimit"],
+    ekranSinir: ["programLimits"],
+    ekranAd: ["programNames"],
+    kurAlarm: ["rateAlarms", recordOf(RATE_ALARM)],
+    kurCevir: ["converterOpen"],
+    kurListe: ["currencies"],
+    kurTaban: ["homeCurrency"],
+    kurTur: ["rateType", valuesOf(VALUES.rateType)],
+    kurDegisim: ["rateChange"],
+    altinBirim: ["goldUnit", valuesOf(VALUES.goldUnit)],
+    gumus: ["silverRow"],
+    haberGizli: ["hiddenSources"],
+    haberKat: ["newsCategory"],
+    haberKelime: ["hiddenWords"],
+    bitenGizle: ["hideDone"],
+    odakNe: ["focusTask"],
+    calisma: ["workMinutes"],
+    mola: ["breakMinutes"],
+    calismaAd: ["workLabel"],
+    molaAd: ["breakLabel"],
+    odakOto: ["focusAuto"],
+    uzunMola: ["longBreak"],
+    uzunAralik: ["longBreakEvery"],
+    hedef: ["dailyGoal"],
+    notYazi: ["noteSize", valuesOf(VALUES.size)],
+    gelistirici: ["developer"],
+    kisayol: ["shortcut", valuesOf(VALUES.shortcut)],
+    tepsiBilgi: ["trayNoticeShown"]
+  });
+  var SHAPE = objectOf({
+    surum: ["version"],
+    todos: ["todos", listOf(TODO)],
+    links: ["links", listOf(objectOf({ a: ["name"], u: ["url"] }))],
+    notlar: ["noteList", listOf(objectOf({ ad: ["name"], metin: ["text"] }))],
+    aktifNot: ["activeNote"],
+    uygulamalar: [
+      "apps",
+      listOf(objectOf({ ad: ["name"], yol: ["path"], simge: ["icon"], n: ["opens"], son: ["lastOpened"] }))
+    ],
+    aliskanlik: ["habits", listOf(objectOf({ ad: ["name"], g: ["days"] }))],
+    haberKayit: ["savedNews", listOf(objectOf({ l: ["link"], b: ["title"], k: ["source"] }))],
+    ayar: ["settings", SETTINGS],
+    odak: ["focusDays"],
+    biten: ["doneDays"],
+    odakLog: ["focusLog", listOf(objectOf({ g: ["day"], dk: ["minutes"], ne: ["task"] }))],
+    alarmlar: ["alarms", listOf(objectOf({ s: ["time"], ad: ["name"], tekrar: ["daily"], acik: ["on"] }))],
+    sayimlar: ["countdowns", listOf(objectOf({ ad: ["name"], t: ["date"] }))],
+    tema: ["theme", valuesOf(VALUES.theme)],
+    ozet: ["summaryDay"],
+    haftaOzet: ["weekSummaryDay"],
+    havaUyari: ["weatherAlertDay"],
+    havaAksam: ["eveningWeatherDay"]
+  });
+  var fromStored = (v) => translate(SHAPE, v);
+  var toStored = (v) => translate(SHAPE, v, true);
+  var EVENTS = objectOf({
+    takvimler: ["calendars", listOf(objectOf({ ad: ["name"], renk: ["color"], yaz: ["writable"] }))],
+    eksik_izin: ["missing_permission"],
+    hatalar: ["errors", listOf(objectOf({ ad: ["name"], hata: ["error"] }))]
+  });
+  var reply = (data) => objectOf({ durum: ["status"], veri: ["data", data] });
+  var WEATHER = objectOf({
+    sehir: ["city"],
+    bolge: ["region"],
+    birim: ["unit"],
+    dun: ["yesterday"],
+    kalite: ["air_quality"]
+  });
+  var CACHE = objectOf({
+    ileri: ["upcoming"],
+    bekleyen: ["heldNotices"],
+    ad: ["name"],
+    tCache: ["calendarReplies", listOf(listOf(reply(EVENTS)))],
+    sp: ["track", reply()],
+    hava: ["weather", objectOf({ v: ["v", WEATHER] })]
+  });
+  var cacheFromStored = (v) => translate(CACHE, v);
+  var cacheToStored = (v) => translate(CACHE, v, true);
+  var looksLikeSave = (v) => (
+    // why: any file the user picks
+    !!v && typeof v === "object" && !Array.isArray(v) && (Array.isArray(v.todos) || Array.isArray(v.notlar) || typeof v.notes === "string")
+  );
+
+  // src/ui/ts/background.ts
+  var BACKGROUNDS = [
+    "light",
+    "bubbles",
+    "ribbon",
+    "aurora",
+    "geometry",
+    "waves",
+    "stars",
+    "bokeh",
+    "lava",
+    "snow",
+    "fireflies"
+  ];
+  var randomBackground = "";
+  function pickBackground() {
+    if (!randomBackground) {
+      let last2 = "";
+      try {
+        last2 = fromWord(VALUES.background, localStorage[STORAGE.lastBackground] || "");
+      } catch {
+      }
+      const l = BACKGROUNDS.filter((x) => x !== last2);
+      randomBackground = l[Math.floor(Math.random() * l.length)];
+      try {
+        localStorage[STORAGE.lastBackground] = toWord(VALUES.background, randomBackground);
+      } catch {
+      }
+    }
+    return randomBackground;
+  }
+  var refreshBackground = () => {
+    randomBackground = "";
+    if (S && setting("background") === "random") K.dataset.background = pickBackground();
+  };
+  var frameRate = () => new Promise((done) => {
+    const t = [];
+    const step = (now) => {
+      t.push(now);
+      if (t.length < 31) return requestAnimationFrame(step);
+      const g = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
+      done(1e3 / g[g.length >> 1]);
+    };
+    requestAnimationFrame(step);
+  });
+  function limitFrames(fps) {
+    for (const e of document.querySelectorAll("#backdrop i"))
+      for (const a of e.getAnimations()) {
+        const ms = Number(a.effect.getTiming().duration);
+        a.effect.updateTiming({ easing: fps > 90 ? "steps(" + Math.round(ms / 1e3 * 60) + ")" : "linear" });
+      }
+  }
+  var measuring = false;
+  async function measure() {
+    if (measuring) return;
+    measuring = true;
+    try {
+      limitFrames(await frameRate());
+    } finally {
+      measuring = false;
+    }
+  }
+  var batteryChanged = (charging) => K.classList.toggle("onBattery", !charging);
+  function initBackground() {
+    document.getElementById("backdrop").addEventListener("animationstart", measure);
+    window.addEventListener("focus", measure);
+    navigator.getBattery?.().then((b) => {
+      batteryChanged(b.charging);
+      b.onchargingchange = () => batteryChanged(b.charging);
+    }).catch(() => {
+    });
   }
 
   // src/ui/ts/mail.ts
@@ -9539,16 +9786,16 @@ const savedSun = () => {
     drawScreenTime();
   }
   function hiddenAppItems() {
-    const hidden = setting("hiddenPrograms") || [], write = (l) => {
+    const hidden = setting("hiddenPrograms") || [], write2 = (l) => {
       if (l.length) S.settings.hiddenPrograms = l;
       else delete S.settings.hiddenPrograms;
       save();
       drawScreenTime();
     };
     return [
-      ...hidden.map((p) => [L("Show: ") + p, () => write(hidden.filter((z) => z !== p))]),
+      ...hidden.map((p) => [L("Show: ") + p, () => write2(hidden.filter((z) => z !== p))]),
       null,
-      [L("Show all"), () => write([])]
+      [L("Show all"), () => write2([])]
     ];
   }
   function screenTimeMenu(x, y, p) {
@@ -9647,15 +9894,15 @@ const savedSun = () => {
     }
     return r;
   }
-  async function showWeek(start, full = false) {
+  async function showWeek(start, full2 = false) {
     if (!start) {
       start = mondayOf(/* @__PURE__ */ new Date());
       if ((/* @__PURE__ */ new Date()).getDay() === 1) {
         start.setDate(start.getDate() - 7);
-        full = true;
+        full2 = true;
       }
     }
-    const n = full || mondayOf(/* @__PURE__ */ new Date()) - start !== 0 ? 7 : ((/* @__PURE__ */ new Date()).getDay() + 6) % 7 + 1, r = await loadWeek(start, n);
+    const n = full2 || mondayOf(/* @__PURE__ */ new Date()) - start !== 0 ? 7 : ((/* @__PURE__ */ new Date()).getDay() + 6) % 7 + 1, r = await loadWeek(start, n);
     const end = new Date(start);
     end.setDate(end.getDate() + 6);
     const diff = (a, b, f = (x) => x) => a === b ? L("same as last week") : (a > b ? "↑ " : "↓ ") + f(Math.abs(a - b));
@@ -9747,7 +9994,7 @@ const savedSun = () => {
       }
       const p = [a.offsetLeft, a.offsetWidth, a.offsetTop, a.offsetHeight], next = p.join();
       if (g.dataset.kp === next) continue;
-      const write = (q) => {
+      const write2 = (q) => {
         g.style.setProperty("--slideX", q[0] + "px");
         g.style.setProperty("--slideW", q[1] + "px");
         g.style.setProperty("--slideY", q[2] + "px");
@@ -9756,11 +10003,11 @@ const savedSun = () => {
       if (!g.dataset.kp) {
         const o = lastSlider.get(k);
         g.classList.add("sliding", "placed");
-        write(o || p);
+        write2(o || p);
         void g.offsetWidth;
         g.classList.remove("placed");
       }
-      write(p);
+      write2(p);
       g.dataset.kp = next;
       lastSlider.set(k, p);
     }
@@ -9804,6 +10051,10 @@ const savedSun = () => {
   }
   var cardDrag = null;
   var draggable = (e, k) => !e.target.closest("button,input,textarea,select,a,.seg,label") && (e.target === k || !!e.target.closest("h2,.head h1,.clockTop"));
+  function clearPlace(k) {
+    for (const p of ["left", "top", "width", "height", "translate", "grid-column", "margin-left", "margin-right"])
+      k.style.removeProperty(p);
+  }
   var endCardDrag = (e) => {
     if (!cardDrag || e && e.pointerId !== cardDrag.id) return;
     const t = cardDrag;
@@ -9820,7 +10071,7 @@ const savedSun = () => {
       } else placeholder.replaceWith(k);
       k.classList.remove("dragged");
       K.classList.remove("dragging");
-      k.style.cssText = "";
+      clearPlace(k);
       sizeCards();
     });
     S.settings.layout = Object.fromEntries(
@@ -9944,7 +10195,7 @@ const savedSun = () => {
         t.target?.classList.remove("swapTarget");
         t.k.classList.remove("dragged");
         K.classList.remove("dragging");
-        t.k.style.cssText = "";
+        clearPlace(t.k);
         t.placeholder.remove();
         applyLayout();
       }
@@ -9987,7 +10238,7 @@ const savedSun = () => {
   function applyColumns() {
     const m = document.querySelector("main"), widths = setting("columnWidths"), px = (v) => typeof v === "number" && v >= 240 && v <= 420 ? Math.round(v) : 0;
     const left = px(widths?.left), right = px(widths?.right), defaults = innerWidth <= 1200 ? [276, 250] : [300, 310];
-    m.style.gridTemplateColumns = (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 28 >= 400 ? `${left || defaults[0]}px minmax(0,1fr) ${right || defaults[1]}px` : "";
+    m.style.gridTemplateColumns = (left || right) && m.clientWidth - (left || defaults[0]) - (right || defaults[1]) - 2 * gapNow() >= 400 ? `${left || defaults[0]}px minmax(0,1fr) ${right || defaults[1]}px` : "";
   }
   function changeCardSize(k, factor) {
     const el = $(`[data-card="${k}"]`), old = [setting("cardWeights")?.[k] ?? null, setting("cardMinHeights")?.[k] ?? null], h0 = el.getBoundingClientRect().height;
@@ -10016,13 +10267,14 @@ const savedSun = () => {
       }
     );
   }
+  var gapNow = () => parseFloat(getComputedStyle(document.querySelector("main")).columnGap);
   var pairName = (s) => s.map(cardName).join("|");
   function applyMiddleRatio() {
     const W = $(COLUMNS.middle).clientWidth - 12, lo = Math.min(50, Math.max(30, Math.ceil(100 * 267 / W)));
     for (const s of sizeCards.pairs || []) {
       const v = setting("sideRatios")?.[pairName(s)], f = typeof v === "number" && isFinite(v) ? v : innerWidth <= 1200 ? 1.35 / 2.35 : 0.5, n = Math.min(100 - lo, Math.max(lo, Math.round(f * 100)));
-      Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: "7px" });
-      Object.assign(s[1].style, { gridColumn: `span ${100 - n}`, marginLeft: "7px" });
+      Object.assign(s[0].style, { gridColumn: `span ${n}`, marginRight: "calc(7px * var(--space))" });
+      Object.assign(s[1].style, { gridColumn: `span ${100 - n}`, marginLeft: "calc(7px * var(--space))" });
     }
   }
   var grows = (e) => e.classList.contains("grow") || e.parentElement === $(COLUMNS.middle) && isGrowing(cardName(e));
@@ -10207,7 +10459,7 @@ const savedSun = () => {
             240,
             Math.min(
               420,
-              m.clientWidth - otherWidth - 28 - 480,
+              m.clientWidth - otherWidth - 2 * gapNow() - 480,
               b.width + (b.side === "left" ? 1 : -1) * (e.clientX - b.x)
             )
           )
@@ -10285,7 +10537,7 @@ const savedSun = () => {
       if (p) battery = ` · ${L("battery")} ${Math.round(p.level * 100)}%${p.charging ? L(" (charging)") : ""}`;
     } catch {
     }
-    const m = `${a.fps} fps (${L("longest frame")} ${a.long} ms) · ${L("background hidden")}: ${b.fps} fps (${b.long} ms) · ${L("glass")}: ${setting("glass") ? L("on") : L("off")} · ${L("background")}: ${K.dataset.background || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
+    const m = `${a.fps} fps (${L("longest frame")} ${a.long} ms) · ${L("background hidden")}: ${b.fps} fps (${b.long} ms) · ${L("Style@theme")}: ${STYLES[K.dataset.style]} · ${L("background")}: ${K.dataset.background || "-"} · ${L("animation")}: ${K.dataset.anim || L("on")} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
     api("/api/log", { message: "frames: " + m });
     openWindow(
       `<div class="inner"><div class="dh"><h1>${L("Frame rate")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`
@@ -10315,7 +10567,7 @@ const savedSun = () => {
 ` + lines.join("\n");
     api("/api/log", { message: "layout: " + m.replace(/\n/g, " | ") });
     openWindow(
-      `<div class="inner"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:11px">${esc(m)}</pre></div>`,
+      `<div class="inner"><div class="dh"><h1>${L("Layout")}</h1><button class="rb" data-close aria-label="${L("Close")}" title="${L("Close (Esc)")}">${SVG(ICONS.close)}</button></div><pre class="m" style="user-select:text;white-space:pre-wrap;font-size:calc(11px * var(--text))">${esc(m)}</pre></div>`,
       true
     );
   }
@@ -10473,6 +10725,233 @@ const savedSun = () => {
     };
   }
 
+  // src/ui/ts/lookfile.ts
+  var MAX_SIZE = 65536;
+  var THEME_KEYS = ["theme", "dayTheme", "nightTheme"];
+  var usedBy = (l, themes) => themes.filter((t) => THEME_KEYS.some((k) => l[k] === t.id));
+  var onlyKnown = ({ id, name, color, dark, tint, brightness }) => ({
+    id,
+    name,
+    color,
+    dark,
+    tint,
+    brightness
+  });
+  function lookFile(l) {
+    const look = { ...l };
+    if (look.background === "picture") delete look.background;
+    return {
+      ryocsLook: 1,
+      look: translate(LOOK, look, true),
+      themes: usedBy(l, S.settings.ownThemes ?? []).map(onlyKnown)
+    };
+  }
+  function readLookFile(text) {
+    if (text.length > MAX_SIZE) return { error: L("This file is too large for a look") };
+    let v;
+    try {
+      v = JSON.parse(text);
+    } catch {
+      return { error: L("Could not read the file: not valid JSON") };
+    }
+    if (typeof v?.ryocsLook === "number" && v.ryocsLook > 1)
+      return { error: L("This look was made by a newer RYOCS. Update RYOCS to open it.") };
+    const look = v?.ryocsLook === 1 ? checkLook(translate(LOOK, v.look)) : null, none = { error: L("This is not a RYOCS look") };
+    if (!look) return none;
+    if (look.background === "picture") delete look.background;
+    const themes = usedBy(look, cleanOwnThemes(v.themes)).map(onlyKnown);
+    for (const k of THEME_KEYS) if (look[k]?.startsWith("own-") && !themes.some((t) => t.id === look[k])) delete look[k];
+    return Object.keys(look).length > 1 ? { look, themes } : none;
+  }
+  async function openLookFile(file) {
+    const r = readLookFile(file.size > MAX_SIZE ? " ".repeat(MAX_SIZE + 1) : await file.text());
+    if ("error" in r) return toast(r.error);
+    const looks = S.settings.looks ?? [], own = [...S.settings.ownThemes ?? []], same = (a, b) => JSON.stringify(onlyKnown({ ...a, id: "" })) === JSON.stringify({ ...b, id: "" }), ids = {};
+    if (looks.length >= LOOK_MAX) return toast(L("10 looks are saved already. Delete one first."));
+    for (const t of r.themes) {
+      const known = own.find((o) => same(o, t));
+      ids[t.id] = known?.id ?? newOwnId(own);
+      if (!known) own.push({ ...t, id: ids[t.id] });
+    }
+    if (own.length > OWN_MAX) return toast(L("10 themes are saved already. Delete one first."));
+    for (const k of THEME_KEYS) if (r.look[k] && ids[r.look[k]]) r.look[k] = ids[r.look[k]];
+    if (r.themes.length) {
+      S.settings.ownThemes = own;
+      useOwnThemes();
+      if ($("#settings").open) drawThemes();
+    }
+    setLooks([...looks, r.look]);
+    toast(Lf("Look added: {0}", r.look.name));
+  }
+  async function saveLookFile(l) {
+    const r = await api("/api/looks/export", { name: l.name, data: lookFile(l) });
+    toast(r.status === "ok" ? L("Saved to the Downloads folder") : String(r.status).slice(0, 120));
+  }
+
+  // src/ui/ts/looks.ts
+  var ready = (name, style, theme, background, clockStyle) => ({
+    name,
+    style,
+    theme,
+    accent: "none",
+    background,
+    clockStyle,
+    corners: "normal"
+  });
+  var READY_LOOKS = [
+    ready("RYOCS", "soft", "", "light", "plain"),
+    ready(L("Clean desk"), "flat", "sage", "none", "station"),
+    ready(L("Blueprint"), "line", "ice", "geometry", "ticks"),
+    ready(L("Night city"), "glass", "midnight", "bokeh", "night"),
+    ready(L("Northern lights"), "glass", "dark", "aurora", "minimal"),
+    ready(L("Newspaper"), "paper", "sand", "none", "roman"),
+    ready(L("Console"), "terminal", "forest", "none", "digital"),
+    ready(L("Comic book"), "comic", "peach", "bubbles", "numbers"),
+    ready(L("Cabin"), "soft", "coffee", "fireflies", "wood")
+  ];
+  var myLooks = () => setting("looks") ?? [];
+  var isAuto = (theme) => theme === "auto" || theme === "sun";
+  function currentLook(name) {
+    const theme = S.theme || "", clock = setting("clockStyle");
+    return {
+      name,
+      style: styleNow(!!THEMES[targetTheme()].k),
+      theme,
+      ...isAuto(theme) ? { dayTheme: setting("dayTheme") ?? "", nightTheme: setting("nightTheme") ?? "dark" } : {},
+      accent: setting("accent") || "none",
+      background: setting("background") || "light",
+      clockStyle: clock && CLOCK_MODELS[clock] ? clock : "plain",
+      corners: setting("corners") ?? "normal",
+      spacing: setting("spacing") ?? "normal",
+      cardColors: { ...setting("cardColors") }
+    };
+  }
+  var sorted = (v) => JSON.stringify(v && typeof v === "object" ? Object.entries(v).sort() : v);
+  function lookInUse(l) {
+    const now = currentLook(l.name);
+    return Object.keys(l).every((k) => sorted(l[k]) === sorted(now[k]));
+  }
+  var read = (k) => k === "theme" ? S.theme : S.settings[k];
+  function write(k, v) {
+    const to = k === "theme" ? S : S.settings;
+    if (v === void 0) delete to[k];
+    else to[k] = v;
+  }
+  function applyLook(l, x, y) {
+    endEditing();
+    const { name, ...values } = structuredClone(l), wasAuto = isAuto(S.theme), changes = Object.entries(values).map(([k, v]) => [
+      k,
+      v === "none" && k === "accent" ? void 0 : v === "normal" || k === "background" && v === "light" ? void 0 : v
+    ]);
+    if (l.style) changes.push(["glass", l.style === "glass"]);
+    for (const c of changes) if (c[0] === "cardColors" && !Object.keys(c[1]).length) c[1] = void 0;
+    const before = changes.map(([k]) => read(k));
+    for (const [k, v] of changes) write(k, v);
+    const show = (fromX, fromY) => {
+      themeTransition(fromX, fromY);
+      save();
+      if ($("#settings").open) drawAppearance();
+    };
+    show(x, y);
+    toast(
+      Lf("Look: {0}", name) + (wasAuto && !isAuto(S.theme) ? " · " + L("the automatic switch is off") : ""),
+      L("Undo"),
+      () => {
+        endEditing();
+        changes.forEach(([k, v], i) => sorted(read(k)) === sorted(v) && write(k, before[i]));
+        show();
+      }
+    );
+  }
+  function drawAppearance() {
+    drawThemes();
+    drawAccents();
+    drawFineTuning();
+    drawPictureRow();
+  }
+  function drawLooks() {
+    const tile = (l, id) => {
+      const theme = isAuto(l.theme) ? l.dayTheme : l.theme, r = [...(THEMES[theme ?? targetTheme()] ?? THEMES[""]).r];
+      if (l.accent && l.accent !== "none") r[6] = l.accent;
+      return `<button class="themeCard" data-look-pick="${id}" aria-pressed="${lookInUse(l)}">${styleTile(l.style ?? "soft", r)}<span>${esc(l.name)}</span></button>`;
+    };
+    const at = document.activeElement?.closest(
+      "#setLooks button, #setMyLooks button"
+    ), key = at && ["lookPick", "lookMenu", "lookNew", "lookOpen"].find((k) => k in at.dataset), value = key && at.dataset[key];
+    $("#setLooks").innerHTML = READY_LOOKS.map((l, i) => tile(l, "ready" + i)).join("");
+    $("#setMyLooks").innerHTML = myLooks().map((l, i) => {
+      const more = esc(Lf("Options for {0}", l.name));
+      return `<div class="ownTile" title="${esc(l.name)}">${tile(l, "own" + i)}<button class="rb" data-look-menu="${i}" aria-haspopup="menu" aria-label="${more}" title="${more}">⋯</button></div>`;
+    }).join("") + `<button class="themeCard newTheme" data-look-new><i>${SVG(ICONS.plus)}</i><span>${L("Save current look")}</span></button><button class="themeCard newTheme" data-look-open><i>${SVG(ICONS.folder)}</i><span>${L("Open a look file")}</span></button>`;
+    if (key)
+      [...document.querySelectorAll("#setLooks button, #setMyLooks button")].find((b) => b.dataset[key] === value)?.focus();
+  }
+  function setLooks(l) {
+    S.settings.looks = l;
+    save();
+    if ($("#settings").open) drawLooks();
+  }
+  var full = () => toast(L("10 looks are saved already. Delete one first."));
+  var focusOn = (selector) => $("#setMyLooks").querySelector(selector)?.focus();
+  async function askName(title, name) {
+    const a = await askForm(title, [{ label: L("Name"), v: name, hint: L("My look") }]);
+    return a && (cleanName(a[0].trim()) || L("My look"));
+  }
+  async function saveLook() {
+    if (myLooks().length >= LOOK_MAX) return full();
+    const name = await askName(L("Save current look"), "");
+    if (name === null) return;
+    if (myLooks().length >= LOOK_MAX) return full();
+    setLooks([...myLooks(), currentLook(name)]);
+    focusOn(`[data-look-menu="${myLooks().length - 1}"]`);
+  }
+  function lookMenu(i, b) {
+    const look = myLooks()[i], r = b.getBoundingClientRect(), replace = (by) => {
+      setLooks(myLooks().map((l) => l === look ? by(l) : l));
+      focusOn(`[data-look-menu="${i}"]`);
+    };
+    showMenu(r.left, r.bottom + 4, [
+      [
+        L("Rename"),
+        async () => {
+          const name = await askName(L("Rename"), look.name);
+          if (name !== null) replace((l) => ({ ...l, name }));
+        }
+      ],
+      [L("Update to the current look"), () => replace((l) => currentLook(l.name))],
+      [L("Save as a file"), () => saveLookFile(look)],
+      [
+        L("Delete"),
+        () => {
+          setLooks(myLooks().filter((l) => l !== look));
+          focusOn("[data-look-new]");
+          toast(L("Look deleted"), L("Undo"), () => {
+            const now = myLooks();
+            if (now.length >= LOOK_MAX) return full();
+            setLooks([...now.slice(0, i), look, ...now.slice(i)]);
+          });
+        },
+        "danger"
+      ]
+    ]);
+  }
+  function initLooks() {
+    $("#setLooks").onclick = $("#setMyLooks").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.lookMenu) return lookMenu(+b.dataset.lookMenu, b);
+      if (b.dataset.lookNew !== void 0) return void saveLook();
+      if (b.dataset.lookOpen !== void 0) return $("#lookFile").click();
+      const [, kind, i] = b.dataset.lookPick.match(/^(ready|own)(\d+)$/);
+      applyLook((kind === "ready" ? READY_LOOKS : myLooks())[+i], ...themeFrom(b));
+    };
+    $("#lookFile").onchange = (e) => {
+      const input = e.target, file = input.files[0];
+      input.value = "";
+      if (file) openLookFile(file);
+    };
+  }
+
   // src/ui/ts/currency.ts
   var rates = null;
   var ratesError = false;
@@ -10485,11 +10964,11 @@ const savedSun = () => {
   var parseTcmb = (xml, ounce, silver, world) => {
     const d = new DOMParser().parseFromString(xml, "text/xml"), k = {};
     for (const c of d.querySelectorAll("Currency[CurrencyCode]")) {
-      const u2 = +c.querySelector("Unit")?.textContent || 1, read = (t) => +c.querySelector(t)?.textContent / u2 || 0;
+      const u2 = +c.querySelector("Unit")?.textContent || 1, read2 = (t) => +c.querySelector(t)?.textContent / u2 || 0;
       k[c.getAttribute("CurrencyCode")] = {
-        s: read("ForexSelling"),
-        a: read("ForexBuying"),
-        e: read("BanknoteSelling")
+        s: read2("ForexSelling"),
+        a: read2("ForexBuying"),
+        e: read2("BanknoteSelling")
       };
     }
     const u = k.USD, w = u?.s > 0 ? crossRates(k, world, (r) => ({ s: u.s / r, a: u.a / r, e: u.e / r })) : [];
@@ -10793,7 +11272,7 @@ const savedSun = () => {
         K.classList.add("ready");
         $("#splash").classList.add("finished");
         setTimeout(() => $("#splash").remove(), 600);
-        if (S && setting("name") === void 0 && !locked) askName();
+        if (S && setting("name") === void 0 && !locked) askName2();
         else if (S && !locked) {
           notifySync();
           showPlanTip();
@@ -10826,7 +11305,7 @@ const savedSun = () => {
     );
     $("#ask [data-close]").focus();
   }
-  async function askName() {
+  async function askName2() {
     const v = await askForm(
       L("Welcome"),
       [{ label: L("Your name"), hint: L("What should we call you?") }],
@@ -10953,11 +11432,11 @@ const savedSun = () => {
   async function drawSettings() {
     drawThemes();
     $("#setAnim").setAttribute("aria-checked", K.dataset.anim !== "off");
-    $("#setGlass").setAttribute("aria-checked", !!setting("glass"));
     for (const b2 of $("#setAppSize").children)
       b2.setAttribute("aria-pressed", (setting("appSize") || "") === b2.dataset.v);
     drawPictureRow();
     drawAccents();
+    drawFineTuning();
     drawCardHeight();
     drawCardList();
     drawPresets();
@@ -11050,6 +11529,8 @@ const savedSun = () => {
   var otherThemes = (dark) => themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith("own") && !!t.k === dark);
   var themeOptions = "";
   function drawThemes() {
+    drawLooks();
+    drawStyles();
     const auto = ["auto", "sun"].includes(S.theme), now = targetTheme();
     const k = ([v, t]) => `<button class="themeCard" data-t="${v}" aria-pressed="${!auto && (S.theme || "") === v}" style="--tb:${t.r[0]};--th:${t.r[1]};--tl:${t.r[2]};--ty:${t.r[6]}"><i></i><span>${t.name}${auto && now === v ? L("<small> · now</small>") : ""}</span></button>`;
     $("#setThemeBase").innerHTML = themeList((v) => BASE_THEMES.includes(v)).map(k).join("");
@@ -11084,11 +11565,30 @@ const savedSun = () => {
     e.currentTarget.setAttribute("aria-checked", on);
     fn(on);
   };
+  var FINE_TUNING = [
+    ["#setTextSize", "textSize"],
+    ["#setCorners", "corners"],
+    ["#setSpacing", "spacing"]
+  ];
+  function drawFineTuning() {
+    for (const [id, key] of FINE_TUNING)
+      for (const b of $(id).children)
+        b.setAttribute("aria-pressed", b.dataset.v === (setting(key) ?? ""));
+  }
+  function colorRow(v, first, name, ownName) {
+    const own = !!v && !PALETTE.includes(v);
+    return first + PALETTE.map(
+      (c) => `<button class="swatch" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}" aria-label="${name} ${c}" title="${c}"></button>`
+    ).join("") + `<label class="swatch custom" style="--c:${own ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}" title="${L("Custom color")}" aria-pressed="${own}"><input type="color" value="${own ? v : PALETTE[0]}" aria-label="${ownName}"></label>`;
+  }
   function drawAccents() {
-    const v = isColor(setting("accent")) ? setting("accent") : "", custom = !!v && !PALETTE.includes(v);
-    $("#setAccent").innerHTML = `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}` + PALETTE.map(
-      (c) => `<button class="swatch" data-c="${c}" style="--c:${c}" aria-pressed="${c === v}${L('" aria-label="Accent color ')}${c}" title="${c}"></button>`
-    ).join("") + `<label class="swatch custom" style="--c:${custom ? v : "conic-gradient(#e58f9a,#e6c35c,#8fb996,#8db5dd,#a99bd6,#e58f9a)"}${L('" title="Custom color" aria-pressed="')}${custom}"><input type="color" value="${custom ? v : PALETTE[0]}${L('" aria-label="Custom accent color"></label>')}`;
+    const v = isColor(setting("accent")) ? setting("accent") : "";
+    $("#setAccent").innerHTML = colorRow(
+      v,
+      `<button class="swatch themeTile" data-c="" style="--c:var(--accentTheme)" aria-pressed="${!v}${L('" aria-label="Theme color" title="Theme color (follows the theme)"></button>')}`,
+      L("Accent color"),
+      L("Custom accent color")
+    );
   }
   var pickAccent = (c) => {
     S.settings.accent = c;
@@ -11204,6 +11704,17 @@ const savedSun = () => {
       for (const b of $("#setAppSize").children)
         b.setAttribute("aria-pressed", v === b.dataset.v);
     };
+    for (const [id, key] of FINE_TUNING)
+      $(id).onclick = (e) => {
+        const v = e.target.dataset.v;
+        if (v === void 0) return;
+        if (v) S.settings[key] = v;
+        else delete S.settings[key];
+        applySettings();
+        withSlide(sizeCards);
+        save();
+        drawFineTuning();
+      };
     $("#setAccent").onclick = (e) => {
       const c = e.target.dataset.c;
       if (c !== void 0) pickAccent(c);
@@ -11225,10 +11736,6 @@ const savedSun = () => {
       S.settings.animations = on;
       applySettings();
       save();
-    });
-    wireSwitch("#setGlass", (on) => {
-      const k = $("#setGlass").getBoundingClientRect();
-      switchGlass(on, k.left + k.width / 2, k.top + k.height / 2);
     });
     wireSwitch("#setEventNotify", (on) => {
       S.settings.eventNotices = on;
@@ -11352,14 +11859,17 @@ const savedSun = () => {
       b.setAttribute("aria-pressed", b.dataset.v === "dark" === dark);
   };
   var focusEditButton = (id) => ($(`#setThemeOwn [data-edit="${id}"]`) ?? $('#setThemeOwn [data-edit=""]')).focus();
+  function newOwnId(list) {
+    let id = "own-" + Date.now().toString(36);
+    while (list.some((o) => o.id === id)) id += "a";
+    return id;
+  }
   function editTheme(id) {
     const list = S.settings.ownThemes ?? [], saved = list.find((o2) => o2.id === id);
     if (!saved && list.length >= OWN_MAX) return toast(L("10 themes are saved already. Delete one first."));
     endEditing();
-    let newId = "own-" + Date.now().toString(36);
-    while (list.some((o2) => o2.id === newId)) newId += "a";
     const now = THEMES[targetTheme()], o = saved ?? {
-      id: newId,
+      id: newOwnId(list),
       name: "",
       color: setting("accent") || now.r[6],
       dark: !!now.k,
@@ -11466,6 +11976,262 @@ const savedSun = () => {
     d.addEventListener("close", closed);
   }
 
+  // src/ui/ts/styles.ts
+  var STYLES = {
+    soft: L("Soft"),
+    flat: L("Flat"),
+    line: L("Line"),
+    glass: L("Glass"),
+    paper: L("Paper"),
+    terminal: L("Terminal"),
+    comic: L("Comic")
+  };
+  var styleNow = (dark) => setting("style") ?? (setting("glass") && !dark ? "glass" : "soft");
+  function setStyle(v, x, y) {
+    S.settings.style = v;
+    S.settings.glass = v === "glass";
+    themeTransition(x, y);
+    save();
+    if (v === "glass" && K.dataset.background === "picture") toast(L("The glass look shows without a picture"));
+  }
+  function applyStyle(dark, picture2) {
+    const style = styleNow(dark);
+    K.dataset.style = picture2 && style === "glass" ? "soft" : style;
+    K.dataset.skin = K.dataset.style === "glass" ? "glass" : "";
+    for (const k of ["textSize", "corners", "spacing"]) K.dataset[k] = setting(k) || "";
+    const r = THEMES[targetTheme()].r, drawn = !["soft", "glass"].includes(K.dataset.style), surfaces = {
+      "--card": ["flat", "comic"].includes(style) ? surfaceOf(r, r[1], 1) : r[0],
+      "--control": style === "flat" ? surfaceOf(r, r[5], 1) : r[0],
+      "--hover": surfaceOf(r, r[5], 1)
+    };
+    for (const [k, c] of Object.entries(surfaces))
+      if (drawn) K.style.setProperty(k, c);
+      else K.style.removeProperty(k);
+    const behind = [r[2], dark ? mixHex(r[0], r[6], 0.6) : "#ffffff"], glass = dark && K.dataset.skin === "glass" && pictureSurface(r, ...behind, [7, 4.5]);
+    if (glass) {
+      K.style.setProperty("--glassSolid", glass.solid + "%");
+      K.style.setProperty("--glassMuted", glass.muted);
+    } else for (const k of ["--glassSolid", "--glassMuted"]) K.style.removeProperty(k);
+    applyCardColors(
+      r,
+      surfaces["--card"],
+      picture2 ? [picture2.dark, picture2.light] : K.dataset.skin === "glass" ? behind : null,
+      picture2 ? [4.5, 4.5] : [7, 4.5]
+    );
+  }
+  var TINTED = ["background", "color", "--bg", "--card", "--control", "--hover", "--layer", "--ln", "--tx", "--mu"];
+  function applyCardColors(r, surface, behind, limits) {
+    for (const el of document.querySelectorAll("main [data-card]")) {
+      const color = setting("cardColors")?.[el.dataset.card];
+      for (const k of TINTED) el.style.removeProperty(k);
+      if (!color) continue;
+      const least = behind ? [limits[0] + 0.15, limits[1] + 0.15] : limits, t = tintedCard(r, surface, color, least), p = behind && pictureSurface([t.card, "", "", t.text, t.muted], ...behind, least);
+      const values = {
+        background: p ? `color-mix(in srgb, ${t.card} ${p.solid}%, transparent)` : t.card,
+        color: t.text,
+        "--tx": t.text,
+        "--mu": p ? p.muted : t.muted,
+        "--ln": `color-mix(in srgb, ${t.text} 16%, transparent)`,
+        "--layer": `color-mix(in srgb, ${t.card} 45%, transparent)`
+      };
+      for (const k of ["--bg", "--card", "--control", "--hover"]) values[k] = t.card;
+      for (const [k, v] of Object.entries(values)) el.style.setProperty(k, v);
+    }
+  }
+  var styleTile = (style, r) => `<i data-look="${style}" style="--tb:${r[0]};--th:${r[1]};--tl:${r[2]};--tt:${r[3]};--tm:${r[4]};--ty:${r[6]}"></i>`;
+  function drawStyles() {
+    const theme = THEMES[targetTheme()], now = styleNow(!!theme.k);
+    $("#setStyle").innerHTML = Object.keys(STYLES).map(
+      (s) => `<button class="themeCard" data-style-pick="${s}" aria-pressed="${s === now}">${styleTile(s, theme.r)}<span>${STYLES[s]}</span></button>`
+    ).join("");
+  }
+  function initStyles() {
+    $("#styleTitle").textContent = L("Style@theme");
+    $("#setStyle").onclick = (e) => {
+      const b = e.target.closest("[data-style-pick]");
+      if (!b) return;
+      endEditing();
+      setStyle(b.dataset.stylePick, ...themeFrom(b));
+      drawThemes();
+      $(`#setStyle [data-style-pick="${b.dataset.stylePick}"]`).focus();
+    };
+  }
+
+  // src/ui/ts/picture.ts
+  var MAX_SIDE = 2560;
+  var hex = (v) => "#" + v.map((x) => x.toString(16).padStart(2, "0")).join("");
+  function areaRange(rgba) {
+    const lo = [255, 255, 255], hi = [0, 0, 0];
+    for (let i = 0; i < rgba.length; i += 4)
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.min(lo[c], rgba[i + c]);
+        hi[c] = Math.max(hi[c], rgba[i + c]);
+      }
+    return [hex(lo), hex(hi)];
+  }
+  var open = () => new Promise((ok, no) => {
+    const q = indexedDB.open("ryocs", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("picture");
+    q.onsuccess = () => ok(q.result);
+    q.onerror = () => no(q.error);
+  });
+  var run = (mode, f) => open().then(
+    (db) => new Promise((ok, no) => {
+      const t = db.transaction("picture", mode), q = f(t.objectStore("picture"));
+      t.oncomplete = () => ok(q.result);
+      t.onabort = t.onerror = () => no(t.error || q.error);
+    }).finally(() => db.close())
+  );
+  var pictureStore = {
+    get: () => run("readonly", (s) => s.get("background")),
+    put: (p) => run("readwrite", (s) => s.put(p, "background")).then(() => {
+    }),
+    remove: () => run("readwrite", (s) => s.delete("background")).then(() => {
+    })
+  };
+  function decodePicture(f) {
+    return createImageBitmap(f);
+  }
+  var context = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    if (!x) throw new Error("no canvas");
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, w, h);
+    return { c, x };
+  };
+  async function readPicture(f) {
+    const img = await decodePicture(f);
+    try {
+      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height)), { c, x } = context(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+      if (!blob) throw new Error("no picture");
+      const s = context(32, 18);
+      s.x.imageSmoothingQuality = "high";
+      s.x.drawImage(c, 0, 0, 32, 18);
+      const [dark, light] = areaRange(s.x.getImageData(0, 0, 32, 18).data);
+      return { blob, dark, light };
+    } finally {
+      img.close?.();
+    }
+  }
+  var asPicture = (v) => {
+    const p = v;
+    return p && p.blob instanceof Blob && isColor(p.dark) && isColor(p.light) ? { blob: p.blob, dark: p.dark, light: p.light } : null;
+  };
+  var picture = null;
+  var address = "";
+  function setPicture(p) {
+    const old = address;
+    picture = p;
+    address = p ? URL.createObjectURL(p.blob) : "";
+    if (p) K.style.setProperty("--picture", `url("${address}")`);
+    else K.style.removeProperty("--picture");
+    if (old) URL.revokeObjectURL(old);
+  }
+  var loadPicture = () => pictureStore.get().then(
+    (v) => setPicture(asPicture(v)),
+    () => setPicture(null)
+  );
+  var latest = 0;
+  var tail = Promise.resolve();
+  var inLine = (f) => {
+    const p = tail.then(f);
+    tail = p.catch(() => {
+    });
+    return p;
+  };
+  var failed = (e) => toast(L("Could not save: ") + String(e?.message ?? e).slice(0, 120));
+  function useBackground(v) {
+    if (!S) return;
+    if (v) S.settings.background = v;
+    else delete S.settings.background;
+    applySettings();
+    save();
+    drawPictureRow();
+  }
+  function drawPictureRow() {
+    const b = setting("background");
+    $("#setBackground").value = b || "";
+    $("#setPictureRow").hidden = b !== "picture";
+    $("#setPictureRemove").hidden = !picture;
+    $("#setPicturePick").textContent = picture ? L("Change picture") : L("Choose picture");
+  }
+  function showPicture(p, n) {
+    setPicture(p);
+    if (n !== latest) {
+      if (S) applySettings();
+      return drawPictureRow();
+    }
+    useBackground("picture");
+    if (styleNow(!!THEMES[targetTheme()].k) === "glass") toast(L("The glass look shows without a picture"));
+  }
+  function usePicture(f) {
+    const n = ++latest;
+    return inLine(async () => {
+      if (n !== latest) return;
+      let p;
+      try {
+        p = await readPicture(f);
+      } catch {
+        return n === latest ? toast(L("Could not open this image")) : void 0;
+      }
+      if (n !== latest) return;
+      try {
+        await pictureStore.put(p);
+      } catch (e) {
+        return n === latest ? failed(e) : void 0;
+      }
+      showPicture(p, n);
+    });
+  }
+  var openChooser = () => $("#setPictureFile").click();
+  async function choosePicture() {
+    const n = ++latest;
+    let p = picture;
+    if (!p) p = asPicture(await pictureStore.get().catch(() => null));
+    if (n !== latest) return;
+    if (p) return showPicture(p, n);
+    if (navigator.userActivation && !navigator.userActivation.isActive)
+      return toast(L("My picture"), L("Choose picture"), openChooser);
+    openChooser();
+  }
+  function initPicture() {
+    $("#setBackground").onchange = () => {
+      const v = $("#setBackground").value;
+      if (v !== "picture") {
+        latest++;
+        return useBackground(v);
+      }
+      $("#setPictureRow").classList.remove("searchHidden");
+      drawPictureRow();
+      choosePicture();
+    };
+    $("#setPicturePick").onclick = openChooser;
+    $("#setPictureFile").onchange = (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (f) usePicture(f);
+    };
+    $("#setPictureRemove").onclick = () => {
+      latest++;
+      return inLine(async () => {
+        try {
+          await pictureStore.remove();
+        } catch (e) {
+          return failed(e);
+        }
+        setPicture(null);
+        if (!S) return;
+        if (setting("background") === "picture") useBackground(void 0);
+        else drawPictureRow();
+      });
+    };
+  }
+
   // src/ui/ts/theme.ts
   var isNight = () => {
     const n = /* @__PURE__ */ new Date(), w = weatherData, [rise] = w?.daily?.sunrise || [], [set] = w?.daily?.sunset || [];
@@ -11499,7 +12265,7 @@ const savedSun = () => {
     K.dataset.appSize = setting("appSize") || "";
     const background = setting("background") === "random" ? pickBackground() : setting("background") || "light", shown2 = background === "picture" ? picture : null;
     K.dataset.background = background === "picture" && !shown2 ? "light" : background;
-    K.dataset.skin = setting("glass") && !shown2 ? "glass" : "";
+    applyStyle(dark, shown2);
     if (shown2) {
       const { solid, muted } = pictureSurface(THEMES[T].r, shown2.dark, shown2.light);
       K.style.setProperty("--solid", solid + "%");
@@ -11518,18 +12284,24 @@ const savedSun = () => {
         localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
         localStorage[STORAGE.animations] = K.dataset.anim;
         localStorage[STORAGE.skin] = K.dataset.skin ? "cam" : "";
+        const { style, textSize, corners, spacing } = K.dataset;
+        localStorage[STORAGE.look] = JSON.stringify({ style, textSize, corners, spacing });
         if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
         else localStorage.removeItem(STORAGE.ownTheme);
       } catch {
       }
     drawDial();
+    if ($("#settings").open) drawLooks();
     sendTitleColor();
   }
   function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
-    const look = () => K.dataset.theme + "|" + K.dataset.skin + "|" + K.dataset.palette, before = look();
-    if (!document.startViewTransition || K.dataset.anim === "off") return applySettings();
+    const look = () => K.dataset.theme + "|" + K.dataset.style + "|" + K.dataset.palette, before = look(), change = () => {
+      applySettings();
+      sizeCards();
+    };
+    if (!document.startViewTransition || K.dataset.anim === "off") return change();
     K.classList.add("themeSwitch");
-    const t = document.startViewTransition(applySettings);
+    const t = document.startViewTransition(change);
     t.ready.then(() => {
       if (before === look()) return;
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -11540,13 +12312,6 @@ const savedSun = () => {
     }).catch(() => {
     });
     t.finished.finally(() => K.classList.remove("themeSwitch"));
-  }
-  function switchGlass(on, x, y) {
-    S.settings.glass = on;
-    themeTransition(x, y);
-    save();
-    if (on && K.dataset.background === "picture") toast(L("The glass look shows without a picture"));
-    else if (on && K.dataset.theme === "dark") toast(L("The glass look shows in light themes"));
   }
   function initTheme() {
     matchMedia("(prefers-color-scheme: dark)").onchange = () => S && themeTransition();
@@ -11612,6 +12377,7 @@ const savedSun = () => {
     clockStyle: () => {
       drawDial();
       tick();
+      if ($("#settings").open) drawLooks();
     },
     secondHand: () => drawDial(),
     secondClock: () => {
@@ -11664,17 +12430,40 @@ const savedSun = () => {
       return `<div class="setRow"><span>${name}</span>` + (kind === "sw" ? `<button class="sw" role="switch" data-a="${key}" aria-checked="${!!v}" aria-label="${name}"></button>` : kind === "select" ? `<select class="in" data-a="${key}" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<option value="${o}"${s === o ? " selected" : ""}>${t}</option>`).join("")}</select>` : kind === "seg" ? `<div class="seg" role="group" aria-label="${name}">${Object.entries(choices).map(([o, t]) => `<button data-a="${key}" data-v="${o}" aria-pressed="${s === o}">${t}</button>`).join("")}</div>` : kind === "number" ? `<input class="in" type="number" data-a="${key}" min="${choices[0]}" max="${choices[1]}" value="${esc(v)}" aria-label="${name}">` : key === "city" || key === "cities" ? `<div class="setPair"><input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}"><button class="btn" type="button" data-list="${key}">${L("Pick from list")}</button></div>` : `<input class="in" data-a="${key}" maxlength="200" value="${esc(v)}" aria-label="${name}">`) + "</div>";
     };
     const d = openWindow(
-      `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}` + a.settings.map(settingRow).join("") + (a.parts.length ? L("<h3>Show on card</h3>") : "") + a.parts.map(
+      `<div class="inner"><div class="dh"><h1>${CARD_NAMES[k]}${L(' settings</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>${L('<div class="setRow"><span>Show card<small>a closed card can be reopened from Settings → Cards and layout</small></span><button class="sw" role="switch" data-kg="')}${k}" aria-checked="${cardOpen(k)}" aria-label="${CARD_NAMES[k]}${L(' card"></button></div>')}<div class="setRow"><span>${L("Card color")}</span><div class="swatches" id="cardColor" role="group" aria-label="${L("Card color")}"></div></div>` + a.settings.map(settingRow).join("") + (a.parts.length ? L("<h3>Show on card</h3>") : "") + a.parts.map(
         ([id, name]) => `<div class="setRow"><span>${name}</span><button class="sw" role="switch" data-g="${id}" aria-checked="${!hidden.includes(id)}" aria-label="${name}"></button></div>`
       ).join("") + L('<p class="m cardHint">You can also open this window by right-clicking an empty spot on the card.</p></div>')
     );
-    const card = $(`main [data-card="${k}"]`), write = (key, v) => {
+    const card = $(`main [data-card="${k}"]`), write2 = (key, v) => {
       S.settings[key] = v;
       save();
       AFTER_CHANGE[key]?.(v);
       fitExtra(card);
     };
+    const drawColor = () => {
+      const c = setting("cardColors")?.[k] ?? "";
+      d.querySelector("#cardColor").innerHTML = colorRow(
+        c,
+        `<button class="swatch" data-c="" style="--c:linear-gradient(to top right,transparent 46%,var(--mu) 46% 54%,transparent 54%)" aria-pressed="${!c}" aria-label="${L("None")}" title="${L("None")}"></button>`,
+        L("Card color"),
+        L("Custom card color")
+      );
+    }, pickColor = (c) => {
+      const all2 = S.settings.cardColors ??= {};
+      if (c) all2[k] = c;
+      else delete all2[k];
+      if (!Object.keys(all2).length) delete S.settings.cardColors;
+      applySettings();
+      save();
+      drawColor();
+      d.querySelector(
+        "#cardColor [aria-pressed=true]:not(label), #cardColor [aria-pressed=true] input"
+      )?.focus();
+    };
+    drawColor();
     d.onclick = (e) => {
+      const color = e.target.dataset.c;
+      if (color !== void 0) return pickColor(color);
       const listButton = e.target.closest("[data-list]");
       if (listButton) {
         const key = listButton.dataset.list, x = d.querySelector(`input[data-a="${key}"]`);
@@ -11708,13 +12497,14 @@ const savedSun = () => {
       if (b.classList.contains("sw")) {
         const on = b.getAttribute("aria-checked") !== "true";
         b.setAttribute("aria-checked", on);
-        return write(b.dataset.a, on);
+        return write2(b.dataset.a, on);
       }
       for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x === b);
-      write(b.dataset.a, b.dataset.a === "threeDayWeather" ? b.dataset.v === "days" : b.dataset.v);
+      write2(b.dataset.a, b.dataset.a === "threeDayWeather" ? b.dataset.v === "days" : b.dataset.v);
     };
     d.onchange = (e) => {
       const x = e.target, key = x.dataset.a;
+      if (x.type === "color") return pickColor(x.value);
       if (!key) return;
       if (key === "city" || key === "cities")
         return (key === "city" ? saveCity(x.value.trim()) : saveCities(x.value)).then(() => {
@@ -11723,9 +12513,9 @@ const savedSun = () => {
       if (x.type === "number") {
         const [lo, hi] = x.min ? [+x.min, +x.max] : [1, 180], v = Math.round(+x.value), n = Math.min(hi, Math.max(lo, x.value.trim() !== "" && Number.isFinite(v) ? v : +x.defaultValue));
         x.value = n;
-        return write(key, n);
+        return write2(key, n);
       }
-      write(key, x.value);
+      write2(key, x.value);
     };
   }
   function initCards() {
@@ -11958,7 +12748,7 @@ const savedSun = () => {
     const t = S.todos[i];
     showMenu(x, y, [
       ...isDone(t) ? [] : [
-        [focusingOn(t.text) ? L("Pause") : L("Start focus"), () => focusOn(t.text)],
+        [focusingOn(t.text) ? L("Pause") : L("Start focus"), () => focusOn2(t.text)],
         [L("Choose a time…"), () => askPlan(t)],
         [
           L("Length"),
@@ -12035,7 +12825,7 @@ const savedSun = () => {
       if (b.dataset.planev) return openEvent(shownEvents[+b.dataset.planev]);
       const i = b.closest("[data-plan]")?.dataset.plan;
       if (i && b.classList.contains("dot")) toggleTask(+i);
-      else if (i) focusOn(S.todos[+i].text);
+      else if (i) focusOn2(S.todos[+i].text);
     };
     $("#plan").ondragstart = (e) => {
       const r = e.target.closest("[data-plan]");
@@ -12096,7 +12886,7 @@ const savedSun = () => {
   var focusName = (text) => text.slice(0, 60).replace(/[\ud800-\udbff]$/, "");
   var focusingOn = (text) => focusRound.mod === "calisma" && focusRound.bitis > Date.now() && setting("focusTask") === focusName(text);
   var minutesOn = (text, day) => (S.focusLog || []).reduce((n, x) => n + (x.day === day && x.task === focusName(text) ? x.minutes : 0), 0);
-  function focusOn(text) {
+  function focusOn2(text) {
     const same = setting("focusTask") === focusName(text);
     if (focusingOn(text)) focusRound.bitis = 0;
     else if (focusRound.mod !== "calisma" || !focusRound.bitis) {
@@ -12197,7 +12987,7 @@ const savedSun = () => {
     }
     setHtml(
       "#focusExtra",
-      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayMinutes}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
+      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:calc(12px * var(--text))"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayMinutes}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
     );
   }
   function drawFocusTopics() {
@@ -13021,17 +13811,22 @@ const savedSun = () => {
           save();
         }
       ],
-      [
-        setting("glass") ? L("Turn off glass look") : L("Turn on glass look"),
-        L("glass theme skin"),
-        () => switchGlass(!setting("glass"))
-      ],
       [focusRound.bitis ? L("Pause focus") : L("Start focus"), L("pomodoro focus timer"), () => $("#focusStart").click()],
       [L("Weekly summary"), L("summary week report stats"), () => showWeek()],
       ...setting("developer") ? [
         [L("Measure the frame rate"), L("fps animation stutter developer"), () => measureFrames()],
         [L("Check the layout"), L("card overlap developer"), () => measureLayout()]
       ] : [],
+      ...[...READY_LOOKS, ...setting("looks") ?? []].map((l) => [
+        Lf("Look: {0}", l.name),
+        L("look theme appearance"),
+        () => applyLook(l)
+      ]),
+      ...Object.keys(STYLES).map((s) => [
+        Lf("Style: {0}", STYLES[s]),
+        L("look theme appearance"),
+        () => setStyle(s)
+      ]),
       [L("Settings"), L("settings options"), () => openSettings()],
       [L("Refresh"), L("update reload"), () => refreshAll()]
     ];
@@ -13283,6 +14078,39 @@ const savedSun = () => {
   var isColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
   var OWN_MAX = 10;
   var isOwnId = (v) => typeof v === "string" && /^own-[a-z0-9]{1,12}$/.test(v);
+  var cleanName = (s) => s.slice(0, 40).replace(/[\ud800-\udbff]$/, "").toWellFormed();
+  var cleanCardColors = (v) => Object.fromEntries(Object.entries(v).filter(([k, c]) => /^[a-z]{1,20}$/i.test(k) && isColor(c)));
+  function cleanOwnThemes(v) {
+    const seen = /* @__PURE__ */ new Set(), pct2 = (x, d) => Number.isInteger(x) && x >= 0 && x <= 100 ? x : d;
+    return (Array.isArray(v) ? v : []).filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id)).slice(0, OWN_MAX).map((x) => ({
+      ...x,
+      name: typeof x.name === "string" ? cleanName(x.name) : L("My theme"),
+      dark: x.dark === true,
+      tint: pct2(x.tint, 33),
+      brightness: pct2(x.brightness, 50)
+    }));
+  }
+  var LOOK_MAX = 10;
+  function checkLook(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    const isTheme = (x) => x === "" || isOwnId(x) || Object.values(VALUES.theme).includes(x) && x !== "auto" && x !== "sun", known = {
+      style: (x) => LOOK_VALUES.style.includes(x),
+      theme: (x) => isTheme(x) || x === "auto" || x === "sun",
+      dayTheme: isTheme,
+      nightTheme: isTheme,
+      accent: (x) => x === "none" || isColor(x),
+      background: (x) => Object.values(VALUES.background).includes(x),
+      clockStyle: (x) => Object.values(VALUES.clockStyle).includes(x),
+      corners: (x) => ["normal", ...LOOK_VALUES.corners].includes(x),
+      spacing: (x) => ["normal", ...LOOK_VALUES.spacing].includes(x),
+      cardColors: (x) => !!x && typeof x === "object" && !Array.isArray(x)
+    }, values = Object.entries(known).flatMap(
+      ([k, ok]) => Object.hasOwn(v, k) && ok(v[k]) ? [[k, k === "cardColors" ? cleanCardColors(v[k]) : v[k]]] : []
+    );
+    if (!values.length) return null;
+    const name = typeof v.name === "string" ? cleanName(v.name.trim()) : "";
+    return { name: name || L("My look"), ...Object.fromEntries(values) };
+  }
   var NUMBER_SETTINGS = [
     "dailyGoal",
     "workMinutes",
@@ -13300,17 +14128,12 @@ const savedSun = () => {
     const settings = { ...objectOrEmpty(o.settings) };
     for (const k of NUMBER_SETTINGS) if (k in settings && !isCount(settings[k])) delete settings[k];
     if ("accent" in settings && !isColor(settings.accent)) delete settings.accent;
-    if ("ownThemes" in settings) {
-      const seen = /* @__PURE__ */ new Set(), pct2 = (x, d) => Number.isInteger(x) && x >= 0 && x <= 100 ? x : d;
-      settings.ownThemes = listOrEmpty(settings.ownThemes).filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id)).slice(0, OWN_MAX).map((x) => ({
-        ...x,
-        // the host refuses to save half an emoji: none left by the cut, none from the file
-        name: typeof x.name === "string" ? x.name.slice(0, 40).replace(/[\ud800-\udbff]$/, "").toWellFormed() : L("My theme"),
-        dark: x.dark === true,
-        tint: pct2(x.tint, 33),
-        brightness: pct2(x.brightness, 50)
-      }));
-    }
+    for (const [k, values] of Object.entries(LOOK_VALUES))
+      if (k in settings && !values.includes(settings[k])) delete settings[k];
+    if ("cardColors" in settings) settings.cardColors = cleanCardColors(objectOrEmpty(settings.cardColors));
+    if ("looks" in settings)
+      settings.looks = listOrEmpty(settings.looks).map(checkLook).filter(Boolean).slice(0, LOOK_MAX);
+    if ("ownThemes" in settings) settings.ownThemes = cleanOwnThemes(settings.ownThemes);
     const styles = objectOrEmpty(settings.eventStyles);
     if ("eventStyles" in settings)
       settings.eventStyles = Object.fromEntries(
@@ -22152,7 +22975,7 @@ END:VCALENDAR`));
         $("#lock").close();
         showHeldToast();
         checkPlace();
-        if (setting("name") === void 0) askName();
+        if (setting("name") === void 0) askName2();
         else {
           notifySync();
           showPlanTip();
@@ -22522,14 +23345,14 @@ END:VCALENDAR`));
   function countdownWindow() {
     const today = dayStr(/* @__PURE__ */ new Date()), l = sortedCountdowns(), longDay = (t) => (/* @__PURE__ */ new Date(t + "T00:00")).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" });
     const row = (x, i) => `<div class="setRow"${x.date < today ? ' style="opacity:.55"' : ""}><span>${esc(x.name)}<small>${longDay(x.date)}${i < 0 ? L(" · from calendar") : ""}</small></span><div class="grp"><b>${countdownText(x.date, today)}</b>` + (i < 0 ? "" : `<button class="btn k" data-sd="${i}${L('">Edit</button><button class="btn k dangerBtn" data-ss="')}${i}${L('">Delete</button>')}`) + "</div></div>";
-    const sorted = [
+    const sorted2 = [
       ...l.map((x) => [x, S.countdowns.indexOf(x)]),
       ...calendarCountdowns.map((x) => [x, -1])
     ].sort(
       (a, b) => (a[0].date < today) - (b[0].date < today) || (a[0].date < today ? a[0].date < b[0].date ? 1 : -1 : a[0].date < b[0].date ? -1 : 1)
     );
     const d = openWindow(
-      `${L('<div class="inner"><div class="dh"><h1>Countdowns</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` + (sorted.map(([x, i]) => row(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn primary" data-se>${SVG(ICONS.plus)}${L("Add date</button></div></div>")}`
+      `${L('<div class="inner"><div class="dh"><h1>Countdowns</h1><button class="rb" data-close aria-label="Close" title="Close (Esc)">')}${SVG(ICONS.close)}</button></div>` + (sorted2.map(([x, i]) => row(x, i)).join("") || L('<p class="m">No countdowns yet. Add an exam, a holiday or a deadline.</p>')) + `<div class="db"><button class="btn primary" data-se>${SVG(ICONS.plus)}${L("Add date</button></div></div>")}`
     );
     d.onclick = async (e) => {
       const b = e.target.closest("[data-sd],[data-ss],[data-se]");
@@ -22796,6 +23619,7 @@ END:VCALENDAR`));
   var ICONS = {
     close: "M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z",
     plus: "M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z",
+    folder: "M4 5h6l2 2h8v12H4z",
     repeat: "M17 3.5 21 7.5l-4 4V8.5H8.5A3.5 3.5 0 0 0 5 12H3a5.5 5.5 0 0 1 5.5-5.5H17zM7 20.5l-4-4 4-4v3h8.5A3.5 3.5 0 0 0 19 12h2a5.5 5.5 0 0 1-5.5 5.5H7z"
   };
   var PRIORITIES = [
@@ -23023,6 +23847,8 @@ END:VCALENDAR`));
   initLinkdialog();
   initContextmenu();
   initTheme();
+  initStyles();
+  initLooks();
   initSettings();
   initOwnThemes();
   initCards();

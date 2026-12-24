@@ -83,7 +83,7 @@ dialog.closing::backdrop {
 }
 .settingsFrame {
   display: grid;
-  grid-template-columns: max(224px, 224px * var(--text)) minmax(0, 1fr);
+  grid-template-columns: max(var(--navWidth, 224px), var(--navWidth, 224px) * var(--text)) minmax(0, 1fr);
   height: min(660px, calc(100vh - 48px));
 }
 .settingsNav {

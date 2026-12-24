@@ -26,6 +26,29 @@ for (const [skin, accent] of [
   );
   equal('no moving background' + n, css('#backdrop', 'display'), 'none');
 }
+// every style: solid edges, no tint and no solid shadow (Windows chooses the colours)
+const first = document.querySelector('[data-card]') as HTMLElement;
+R.S.settings.cardColors = { [first.dataset.card!]: '#c27b88' };
+for (const style of Object.keys(R.STYLES)) {
+  R.S.settings.style = style;
+  R.applySettings();
+  await wait(50);
+  for (const s of ['.card', 'nav', '.btn', '.rb', '.in', '.seg'])
+    equal(
+      `${style}: ${s} has solid edges and no shadow`,
+      [css(s, 'border-top-style'), css(s, 'border-left-style'), css(s, 'box-shadow')],
+      ['solid', 'solid', 'none'],
+    );
+  const plain = [...document.querySelectorAll('[data-card]')].find((c) => c !== first)!;
+  equal(
+    style + ': a card colour is not shown',
+    getComputedStyle(first).backgroundColor,
+    getComputedStyle(plain).backgroundColor,
+  );
+}
+delete R.S.settings.cardColors;
+delete R.S.settings.style;
+R.applySettings();
 // a picture of the user's own gives way to the contrast theme
 const jpeg = await new Promise<Blob>((r) => {
   const c = document.createElement('canvas');

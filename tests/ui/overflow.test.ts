@@ -1,4 +1,4 @@
-// lang: pl,es
+// lang: tr,pl,es
 // Translated texts fit: a label from the dictionary is not cut (nowrap/ellipsis/hidden) and does not stick out of its card or window.
 // On the dashboard only texts that are dictionary values are checked, so user data cut on purpose (event, app, song names) is left out.
 // Checked as is and with settings windows forced narrow (a small or scaled screen), like ayarsatir.
@@ -50,28 +50,43 @@ await wait(800);
   }
   g.remove();
 }
-inspect('dashboard', document.querySelector('main'));
-for (const width of ['', 420]) {
-  for (const k of Object.keys(R.CARD_OPTIONS)) {
-    R.cardSettings(k);
-    const d = document.querySelector('dialog[open]');
-    if (width) d.style.width = width + 'px';
-    await wait(30);
-    inspect(k + (width && ' ' + width), d);
+// today's look, then the styles with other letters or thicker edges, at the largest text and spacing
+for (const [style, textSize, spacing] of [
+  ['', '', ''],
+  ['terminal', '', ''],
+  ['paper', 'large', 'airy'],
+  ['terminal', 'large', 'airy'],
+  ['comic', 'large', 'airy'],
+]) {
+  Object.assign(R.S.settings, { style, textSize, spacing });
+  R.applySettings();
+  await wait(100);
+  const at = style && [style, textSize, ''].join(' ');
+  inspect(at + 'dashboard', document.querySelector('main'));
+  for (const width of ['', 420]) {
+    for (const k of Object.keys(R.CARD_OPTIONS)) {
+      R.cardSettings(k);
+      const d = document.querySelector('dialog[open]');
+      if (width) d.style.width = width + 'px';
+      await wait(30);
+      inspect(at + k + (width && ' ' + width), d);
+      d.close();
+    }
+    R.openSettings();
+    const d = R.$('#settings');
+    if (width) d.style.width = (width as number) + 200 + 'px';
+    await wait(50);
+    for (const b of document.querySelectorAll('#settings .settingsNav [role=tab]')) {
+      b.click();
+      await wait(30);
+      inspect(at + 'settings/' + b.dataset.b + (width && ' ' + width), d);
+    }
     d.close();
+    d.style.width = '';
   }
-  R.openSettings();
-  const d = R.$('#settings');
-  if (width) d.style.width = (width as number) + 200 + 'px';
-  await wait(50);
-  for (const b of document.querySelectorAll('#settings .settingsNav [role=tab]')) {
-    b.click();
-    await wait(30);
-    inspect('settings/' + b.dataset.b + (width && ' ' + width), d);
-  }
-  d.close();
-  d.style.width = '';
 }
+for (const k of ['style', 'textSize', 'spacing']) delete R.S.settings[k];
+R.applySettings();
 // right-click clock menu and its open Model submenu: no cut text, menu and submenu inside the window (also at the right edge, where the submenu flips left)
 for (const [where, x] of [
   ['clock menu', 300],
