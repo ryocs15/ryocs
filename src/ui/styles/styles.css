@@ -1,0 +1,234 @@
+/* Styles (Settings → Appearance → Style): shape, depth, lines and font; the colours always come from the theme. Soft is everything above.
+   A style mostly fills in variables: --card, --control and --hover are surfaces on which the theme's text stays readable (applyStyle in styles.ts),
+   --cardUp is the edge of a card. Set on the frame and the title bar too: over a picture those two have values of their own. */
+:root {
+  --card: var(--bg);
+  --control: var(--bg);
+  --hover: var(--ln);
+}
+:root:root[data-style='flat'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 #0000;
+    --up-s: 0 0 0 1px color-mix(in srgb, var(--ln), var(--mu) 35%); /* the line colour alone does not show on dark themes */
+    --in: inset 0 0 0 1px var(--mu);
+    --corner: 0.5;
+  }
+}
+:root:root[data-style='line'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 0 1.5px var(--tx);
+    --up-s: 0 0 0 1.5px var(--tx);
+    --in: inset 0 0 0 1.5px var(--mu);
+    --cornerMax: 4px;
+    --round: 4px;
+  }
+}
+:root:root[data-style='paper'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 #0000;
+    --up-s: 0 0 0 1px var(--mu);
+    --in: inset 0 -1px 0 var(--tx);
+    --cornerMax: 0px;
+    --font: Georgia, serif;
+    --fontDisplay: Georgia, serif;
+    --fontSmall: Georgia, serif;
+  }
+}
+:root:root[data-style='terminal'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 #0000;
+    --up-s: 0 0 0 1px var(--mu);
+    --in: inset 0 0 0 1px var(--mu);
+    --cornerMax: 0px;
+    --round: 0px;
+    --font: Consolas, monospace;
+    --fontDisplay: Consolas, monospace;
+    --fontSmall: Consolas, monospace;
+  }
+}
+:root:root[data-style='comic'] {
+  &,
+  :is(.frame, #titlebar) {
+    --cardUp: 0 0 0 2.5px var(--tx), 4px 4px 0 2.5px var(--tx);
+    --up-s: 0 0 0 2.5px var(--tx), 2px 2px 0 2.5px var(--tx);
+    --in: inset 0 0 0 2px var(--tx);
+    --cornerMax: 10px;
+    --round: 8px;
+  }
+}
+
+/* What the five new styles share. Glass has rules of its own (background.css). */
+:root[data-style]:not([data-style='soft'], [data-style='glass']) {
+  .frame {
+    box-shadow: none;
+    background: none;
+  }
+  .card,
+  nav:not(.settingsNav) {
+    box-shadow: var(--cardUp);
+  }
+  .card.scrOver {
+    box-shadow:
+      var(--cardUp),
+      inset 0 0 0 2px var(--red);
+  }
+  .card.dragged {
+    box-shadow:
+      0 24px 50px -10px rgba(0, 0, 0, 0.28),
+      var(--cardUp);
+  }
+  dialog {
+    box-shadow:
+      var(--up-s),
+      0 24px 60px rgba(0, 0, 0, 0.28);
+  }
+  :is(.menu, .submenu, .searchResults) {
+    box-shadow:
+      var(--up-s),
+      0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  /* inside a surface --bg is that surface: everything that takes the background's colour to disappear still does */
+  &:not([data-background='picture']) :is(.card, nav:not(.settingsNav)),
+  :is(dialog, .menu, .submenu, .searchResults) {
+    --bg: var(--card);
+    background: var(--card);
+  }
+  &:not([data-background='picture']) .frame :is(.btn, .rb, .in, .seg, .chip, .appBtn):not(.primary),
+  #titlebar .pd:not(:hover),
+  dialog :is(.btn, .rb, .in, .seg, .sw, .chip, .iconBtn, .themeCard, .pickList button):not(.primary) {
+    background: var(--control);
+  }
+  /* the line colour is too strong under grey text */
+  :is(.feedItem, .clipRow, .rateRow[data-c], .row[data-e], #events .row, .hourly.daily > div, .wx7 > div):hover,
+  :is(.menu, .submenu) button:is(:hover, :focus-visible, [aria-expanded='true']),
+  .searchResults button[aria-selected='true'] {
+    background: var(--hover);
+  }
+  :is(.seg [aria-pressed='true'], .seg::before) {
+    background: var(--bg);
+  }
+}
+:root[data-style='flat'] .settingsNav [aria-selected='true'] {
+  background: var(--control);
+}
+:root[data-style='line'] {
+  --ringGap: 4px;
+}
+/* Paper: no box, a double line on top */
+:root[data-style='paper'] {
+  :is(.card, nav:not(.settingsNav)) {
+    border-top: 3px double var(--tx);
+  }
+  body {
+    font-variant-numeric: lining-nums;
+  }
+  body,
+  :is(#focusTime, .now b, .logo, #splash b, #splash span) {
+    font-weight: 400;
+  }
+}
+:root[data-style='terminal'] {
+  :is(.card, nav:not(.settingsNav)) {
+    border: 1px dashed var(--mu);
+  }
+  body {
+    font-weight: 400;
+  }
+  nav #search {
+    flex-basis: 320px; /* wide letters: the hint fits */
+  }
+  .card h2 {
+    position: relative;
+    padding-left: 2ch;
+  }
+  .card h2::before {
+    content: '>' / '';
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+  }
+}
+:root[data-style='comic'] {
+  --ringGap: 4px;
+  :is(h1, h2, h3) {
+    font-weight: 700;
+  }
+  /* close neighbours: the line without the solid shadow */
+  :is(
+    .seg [aria-pressed='true'],
+    .seg::before,
+    .chips [aria-pressed='true'],
+    .grid button:hover,
+    .grid .eventChip,
+    .swatch,
+    .planTask
+  ) {
+    box-shadow: 0 0 0 2px var(--tx);
+  }
+}
+/* the ring of a focused control lies outside the thick line */
+:root[data-style]:is([data-style='line'], [data-style='comic']) :focus-visible {
+  outline-offset: var(--ringGap);
+}
+/* Tiles: a small card drawn in its style; the colours come from --tb --th --tl --ty (background, light, dark, accent) and --tt --tm (text, grey) */
+.themeCard i[data-look]::before {
+  border-radius: 7px;
+}
+.themeCard i[data-look]::after {
+  pointer-events: none;
+}
+.themeCard i[data-look='flat']::before {
+  background: color-mix(in srgb, var(--tb), var(--th) 80%);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.themeCard i[data-look='line']::before {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--tt);
+}
+.themeCard i[data-look='line']::after {
+  border-radius: 3px;
+}
+.themeCard i[data-look='glass'] {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tb), var(--ty) 45%), var(--tb) 70%);
+}
+.themeCard i[data-look='glass']::before {
+  background: color-mix(in srgb, var(--tb) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 45%, transparent),
+    0 4px 8px -3px rgba(0, 0, 0, 0.3);
+}
+.themeCard i[data-look='paper']::before {
+  border-top: 3px double var(--tt);
+  border-radius: 0;
+  background: linear-gradient(var(--tm), var(--tm)) 0 7px / 70% 1px no-repeat;
+  box-shadow: none;
+}
+.themeCard i[data-look='terminal']::before {
+  content: '>';
+  border: 1px dashed var(--tm);
+  border-radius: 0;
+  color: var(--tt);
+  font:
+    400 12px/1.4 Consolas,
+    monospace;
+  padding-left: 4px;
+  box-shadow: none;
+}
+.themeCard i[data-look='terminal']::after {
+  border-radius: 0;
+}
+.themeCard i[data-look='comic']::before {
+  background: color-mix(in srgb, var(--tb), var(--th) 80%);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 2px var(--tt),
+    3px 3px 0 2px var(--tt);
+}
+.themeCard i[data-look='comic']::after {
+  box-shadow: 0 0 0 2px var(--tt);
+}

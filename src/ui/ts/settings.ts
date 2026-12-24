@@ -21,6 +21,7 @@ import { measureFrames, measureLayout } from './diagnostics';
 import { fold } from './search';
 import { applySettings, switchGlass, themeTransition, targetTheme } from './theme';
 import { editTheme, endEditing } from './ownthemes';
+import { drawStyles } from './styles';
 import { drawCardList } from './cards';
 import { SERVICES, connectService, setupService } from './setup';
 import { FOCUS_DEFAULTS, focusMinutes, drawFocusStats, lengthChanged } from './focus';
@@ -169,6 +170,7 @@ export const BASE_THEMES = ['', 'dark'],
     themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith('own') && !!t.k === dark);
 let themeOptions = '';
 export function drawThemes() {
+  drawStyles();
   const auto = ['auto', 'sun'].includes(S.theme!),
     now = targetTheme();
   const k = ([v, t]: [string, Theme]) =>
@@ -210,7 +212,7 @@ export function drawThemes() {
 }
 export const themeFrom = (el: HTMLElement) => {
   const k = el.getBoundingClientRect();
-  return [k.left + k.width / 2, k.top + k.height / 2];
+  return [k.left + k.width / 2, k.top + k.height / 2] as const;
 }; // the reveal starts from the chosen tile
 export const drawCardHeight = () => {
   for (const b of $('#setCardHeight').children as HTMLCollectionOf<HTMLElement>)

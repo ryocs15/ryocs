@@ -1,6 +1,9 @@
-import { K } from './core';
+import { $, K } from './core';
+import { surfaceOf } from './colors';
+import { endEditing } from './ownthemes';
+import { drawThemes, themeFrom } from './settings';
 import { S, save, setting } from './state';
-import { themeTransition } from './theme';
+import { targetTheme, themeTransition } from './theme';
 import type { StyleId } from './types';
 
 // Styles: shape, depth, lines and font of the whole app (styles.css); a theme only gives the colours
@@ -27,4 +30,40 @@ export function applyStyle(dark: boolean, picture: boolean) {
   K.dataset.style = picture && style === 'glass' ? 'soft' : style;
   K.dataset.skin = K.dataset.style === 'glass' ? 'glass' : '';
   for (const k of ['textSize', 'corners', 'spacing'] as const) K.dataset[k] = setting(k) || '';
+  // surfaces on which the theme's text stays readable; Soft and Glass keep their own
+  const r = THEMES[targetTheme()].r,
+    drawn = !['soft', 'glass'].includes(K.dataset.style),
+    surfaces = {
+      '--card': ['flat', 'comic'].includes(style) ? surfaceOf(r, r[1], 1) : r[0],
+      '--control': style === 'flat' ? surfaceOf(r, r[5], 1) : r[0],
+      '--hover': surfaceOf(r, r[5], 1),
+    };
+  for (const [k, c] of Object.entries(surfaces))
+    if (drawn) K.style.setProperty(k, c);
+    else K.style.removeProperty(k);
+}
+// A tile: a small card drawn in the style and the theme's own colours (also used for the looks)
+export const styleTile = (style: StyleId, r: string[]) =>
+  `<i data-look="${style}" style="--tb:${r[0]};--th:${r[1]};--tl:${r[2]};--tt:${r[3]};--tm:${r[4]};--ty:${r[6]}"></i>`;
+export function drawStyles() {
+  const theme = THEMES[targetTheme()],
+    now = styleNow(!!theme.k);
+  $('#setStyle').innerHTML = (Object.keys(STYLES) as StyleId[])
+    .map(
+      (s) =>
+        `<button class="themeCard" data-style-pick="${s}" aria-pressed="${s === now}">${styleTile(s, theme.r)}<span>${STYLES[s]}</span></button>`,
+    )
+    .join('');
+}
+// wiring, run once by main.ts at startup
+export function initStyles() {
+  $('#styleTitle').textContent = L('Style@theme'); // "Style" alone has another meaning
+  $('#setStyle').onclick = (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-style-pick]');
+    if (!b) return;
+    endEditing();
+    setStyle(b.dataset.stylePick as StyleId, ...themeFrom(b));
+    drawThemes();
+    $(`#setStyle [data-style-pick="${b.dataset.stylePick}"]`)!.focus();
+  };
 }

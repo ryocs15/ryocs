@@ -123,7 +123,7 @@ html.dragging * {
   align-content: start;
   gap: calc(var(--appIcon) / 4.5);
   padding: calc(var(--appIcon) / 2.6) 5px calc(var(--appIcon) / 3.4);
-  border-radius: calc(var(--appIcon) / 2.2 + 4px);
+  border-radius: min(calc((var(--appIcon) / 2.2 + 4px) * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   min-width: 0;
 }
@@ -138,7 +138,7 @@ html.dragging * {
 .appBtn i {
   width: var(--appIcon);
   height: var(--appIcon);
-  border-radius: calc(var(--appIcon) / 4);
+  border-radius: min(calc(var(--appIcon) / 4 * var(--corner)), var(--cornerMax));
   object-fit: contain;
   image-rendering: auto;
 }

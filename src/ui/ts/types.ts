@@ -517,6 +517,8 @@ export interface Ids {
   setPhotoRemove: HTMLButtonElement;
   setPhoto: HTMLInputElement;
   setThemeArea: HTMLElement;
+  styleTitle: HTMLElement;
+  setStyle: HTMLElement;
   setThemeBase: HTMLElement;
   setThemeOthers: HTMLElement;
   setThemeOwn: HTMLElement;
