@@ -55,23 +55,23 @@ equal('only the damaged dates go', n.todos, [
   { text: 'c', due: '2026-12-19T10:00', snoozedFrom: '2026-12-18T10:00', repeat: 'day' },
 ]);
 
-// the glass command says why nothing changes, like the switch in Settings
-const glass = () => R.commands().find((k: any) => k[1] === 'glass theme skin')[2]();
+// picking Glass says why nothing changes
 const look = async (theme: string, picture: boolean, on: boolean) => {
   q('#toast').hidePopover();
   R.S.theme = theme;
   R.S.settings.background = picture ? 'picture' : '';
   R.setPicture(picture ? { blob: new Blob(['x']), dark: '#202020', light: '#909090' } : null);
-  R.S.settings.glass = !on;
+  R.S.settings.style = on ? 'soft' : 'glass';
   R.applySettings();
-  glass();
+  R.setStyle(on ? 'glass' : 'soft');
   await wait(50);
   return shown() ? said() : '';
 };
 equal('glass over a picture', await look('', true, true), 'The glass look shows without a picture');
-equal('glass in a dark theme', await look('dark', false, true), 'The glass look shows in light themes');
+equal('glass in a dark theme: it shows, no message', await look('dark', false, true), '');
 equal('glass in a light theme: it shows, no message', await look('', false, true), '');
-equal('glass off: no message', await look('', true, false), '');
+equal('another style over a picture: no message', await look('', true, false), '');
+delete R.S.settings.style;
 
 // unread mails: the number is readable on every theme's accent
 const rgb = (s: string) => {

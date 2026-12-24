@@ -1,7 +1,8 @@
 // The background picture: read, scaled, measured and kept in the web view's database on this PC
 import { $, K, toast } from './core';
 import { isColor, S, save, setting } from './state';
-import { applySettings } from './theme';
+import { applySettings, targetTheme } from './theme';
+import { styleNow } from './styles';
 import { setters } from './test';
 
 export interface Picture {
@@ -140,7 +141,7 @@ function showPicture(p: Picture, n: number) {
     return drawPictureRow();
   }
   useBackground('picture');
-  if (setting('glass')) toast(L('The glass look shows without a picture'));
+  if (styleNow(!!THEMES[targetTheme()].k) === 'glass') toast(L('The glass look shows without a picture'));
 }
 export function usePicture(f: Blob) {
   const n = ++latest;

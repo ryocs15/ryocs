@@ -1,5 +1,5 @@
-import { $, K } from './core';
-import { surfaceOf } from './colors';
+import { $, K, toast } from './core';
+import { mixHex, pictureSurface, surfaceOf } from './colors';
 import { endEditing } from './ownthemes';
 import { drawThemes, themeFrom } from './settings';
 import { S, save, setting } from './state';
@@ -23,6 +23,7 @@ export function setStyle(v: StyleId, x?: number, y?: number) {
   S.settings.glass = v === 'glass'; // for a RYOCS older than the styles
   themeTransition(x, y);
   save();
+  if (v === 'glass' && K.dataset.background === 'picture') toast(L('The glass look shows without a picture'));
 }
 // The style and the fine-tuning on the page; styles.css does the rest. Over a picture Glass and Soft look the same.
 export function applyStyle(dark: boolean, picture: boolean) {
@@ -41,6 +42,12 @@ export function applyStyle(dark: boolean, picture: boolean) {
   for (const [k, c] of Object.entries(surfaces))
     if (drawn) K.style.setProperty(k, c);
     else K.style.removeProperty(k);
+  // Glass in a dark theme: as see-through as the text allows between the darkest and the lightest colour of a background
+  const glass = dark && K.dataset.skin === 'glass' && pictureSurface(r, r[2], mixHex(r[0], r[6], 0.6), [7, 4.5]);
+  if (glass) {
+    K.style.setProperty('--glassSolid', glass.solid + '%');
+    K.style.setProperty('--glassMuted', glass.muted);
+  } else for (const k of ['--glassSolid', '--glassMuted']) K.style.removeProperty(k);
 }
 // A tile: a small card drawn in the style and the theme's own colours (also used for the looks)
 export const styleTile = (style: StyleId, r: string[]) =>

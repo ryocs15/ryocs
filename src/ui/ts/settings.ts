@@ -19,7 +19,7 @@ import { pickPlace, saveCity } from './places';
 import { setting, S, save, saveNow, isColor, isOwnId } from './state';
 import { measureFrames, measureLayout } from './diagnostics';
 import { fold } from './search';
-import { applySettings, switchGlass, themeTransition, targetTheme } from './theme';
+import { applySettings, themeTransition, targetTheme } from './theme';
 import { editTheme, endEditing } from './ownthemes';
 import { drawStyles } from './styles';
 import { drawCardList } from './cards';
@@ -54,7 +54,6 @@ export const backupName = (a: string) =>
 export async function drawSettings() {
   drawThemes();
   $('#setAnim').setAttribute('aria-checked', K.dataset.anim !== 'off');
-  $('#setGlass').setAttribute('aria-checked', !!setting('glass'));
   for (const b of $('#setAppSize').children as HTMLCollectionOf<HTMLElement>)
     b.setAttribute('aria-pressed', (setting('appSize') || '') === b.dataset.v);
   drawPictureRow();
@@ -375,10 +374,6 @@ export function initSettings() {
     S.settings.animations = on;
     applySettings();
     save();
-  });
-  wireSwitch('#setGlass', (on) => {
-    const k = $('#setGlass').getBoundingClientRect();
-    switchGlass(on, k.left + k.width / 2, k.top + k.height / 2);
   });
   wireSwitch('#setEventNotify', (on) => {
     S.settings.eventNotices = on;

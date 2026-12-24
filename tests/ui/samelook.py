@@ -129,7 +129,8 @@ def main():
         r = list(pool.map(look, [(p, t, w, demo, base) for t, w in cases for p in (old, new)]))
     total = 0
     for i, (t, w) in enumerate(cases):
-        d = differences(r[2 * i], r[2 * i + 1])
+        skip = os.environ.get('SKIP')  # e.g. 'settings gorunum': a place that is meant to differ
+        d = [x for x in differences(r[2 * i], r[2 * i + 1]) if not (skip and x.startswith(skip))]
         total += len(d)
         print(f'{t} {w}: {len(r[2 * i])} parts, {len(d)} differences')
         for x in d[:int(os.environ.get('SHOW', 40))]:

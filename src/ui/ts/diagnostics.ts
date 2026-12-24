@@ -1,3 +1,5 @@
+import { STYLES } from './styles';
+import type { StyleId } from './types';
 import { $, ICONS, K, SVG, api, notify, esc, dayStr, toast } from './core';
 import { openWindow } from './dialog';
 import { setting, S, save } from './state';
@@ -40,7 +42,7 @@ export async function measureFrames() {
     ).getBattery?.();
     if (p) battery = ` · ${L('battery')} ${Math.round(p.level * 100)}%${p.charging ? L(' (charging)') : ''}`;
   } catch {}
-  const m = `${a.fps} fps (${L('longest frame')} ${a.long} ms) · ${L('background hidden')}: ${b.fps} fps (${b.long} ms) · ${L('glass')}: ${setting('glass') ? L('on') : L('off')} · ${L('background')}: ${K.dataset.background || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
+  const m = `${a.fps} fps (${L('longest frame')} ${a.long} ms) · ${L('background hidden')}: ${b.fps} fps (${b.long} ms) · ${L('Style@theme')}: ${STYLES[K.dataset.style as StyleId]} · ${L('background')}: ${K.dataset.background || '-'} · ${L('animation')}: ${K.dataset.anim || L('on')} · ${innerWidth}×${innerHeight}@${devicePixelRatio}${battery} · GPU: ${gpu}`;
   api('/api/log', { message: 'frames: ' + m });
   openWindow(
     `<div class="inner"><div class="dh"><h1>${L('Frame rate')}</h1><button class="rb" data-close aria-label="${L('Close')}" title="${L('Close (Esc)')}">${SVG(ICONS.close)}</button></div><p class="m" style="user-select:text">${esc(m)}</p></div>`,

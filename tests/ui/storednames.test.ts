@@ -163,7 +163,7 @@ R.openSettings();
 await wait(100);
 for (const id of [
   '#setAnim',
-  '#setGlass',
+  '#setStyle [data-style-pick="glass"]',
   '#setEventNotify',
   '#setDeveloper',
   '#setSummary',
