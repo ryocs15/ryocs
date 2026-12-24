@@ -126,6 +126,7 @@ q('.card')!.classList.add('dragged');
 equal('a dragged card is solid', alpha('.card'), 1);
 q('.card')!.classList.remove('dragged');
 R.S.settings.background = 'random';
+R.S.theme = '';
 R.applySettings();
 truthy('Random never picks it', R.K.dataset.background !== 'picture' && !R.BACKGROUNDS.includes('picture'));
 equal('glass is back', R.K.dataset.skin, 'glass');

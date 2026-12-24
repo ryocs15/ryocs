@@ -9,6 +9,7 @@ import { placeInstant, placeToday } from './extras';
 import { setting, S, isOwnId, save } from './state';
 import { pickBackground } from './background';
 import { applyCardSettings } from './cards';
+import { applyStyle } from './styles';
 import { setters } from './test';
 import { PREVIEW, preview, useOwnThemes } from './ownthemes';
 
@@ -57,7 +58,7 @@ export function applySettings() {
   const background = setting('background') === 'random' ? pickBackground() : setting('background') || 'light',
     shown = background === 'picture' ? picture : null;
   K.dataset.background = background === 'picture' && !shown ? 'light' : background;
-  K.dataset.skin = setting('glass') && !shown ? 'glass' : ''; // over a picture the cards have a surface of their own
+  applyStyle(dark, !!shown);
   if (shown) {
     const { solid, muted } = pictureSurface(THEMES[T].r, shown.dark, shown.light);
     K.style.setProperty('--solid', solid + '%');
@@ -76,6 +77,8 @@ export function applySettings() {
       localStorage[STORAGE.palette] = THEMES[T].stored ?? T;
       localStorage[STORAGE.animations] = K.dataset.anim;
       localStorage[STORAGE.skin] = K.dataset.skin ? 'cam' : ''; // the saved word
+      const { style, textSize, corners, spacing } = K.dataset;
+      localStorage[STORAGE.look] = JSON.stringify({ style, textSize, corners, spacing });
       if (isOwnId(T)) localStorage[STORAGE.ownTheme] = JSON.stringify({ id: T, k: dark ? 1 : 0, r: THEMES[T].r });
       else localStorage.removeItem(STORAGE.ownTheme);
     } catch {}
@@ -84,7 +87,7 @@ export function applySettings() {
 }
 // Applies a theme/glass change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
 export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
-  const look = () => K.dataset.theme + '|' + K.dataset.skin + '|' + K.dataset.palette,
+  const look = () => K.dataset.theme + '|' + K.dataset.style + '|' + K.dataset.palette,
     before = look();
   if (!document.startViewTransition || K.dataset.anim === 'off') return applySettings();
   K.classList.add('themeSwitch');

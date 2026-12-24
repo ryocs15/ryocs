@@ -105,6 +105,8 @@ export interface OwnTheme {
   brightness: number;
 }
 
+export type StyleId = 'soft' | 'flat' | 'line' | 'glass' | 'paper' | 'terminal' | 'comic';
+
 export interface Settings {
   name?: string;
   photo?: string;
@@ -125,6 +127,11 @@ export interface Settings {
   accent?: string;
   background?: string;
   glass?: boolean;
+  style?: StyleId;
+  textSize?: 'small' | 'large';
+  corners?: 'sharp' | 'round';
+  spacing?: 'tight' | 'airy';
+  cardColors?: Record<string, string>;
   animations?: boolean;
   calendarView?: string;
   closedCards?: string[];

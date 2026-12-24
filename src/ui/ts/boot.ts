@@ -15,6 +15,7 @@ const STORAGE = {
   timerName: 'sayacAd',
   timerMinutes: 'sayacDk',
   stopwatch: 'kronometre',
+  look: 'look', // style, text size, corners and spacing
   ownTheme: 'ownTheme', // the colours of the own theme in use, so the first paint is right
   siteIcons: 'fav',
   newsTimes: 'hbT',
@@ -213,6 +214,13 @@ function themeRules() {
     .join('');
 }
 document.head.insertAdjacentHTML('beforeend', '<style id="themeRules">' + themeRules() + '</style>');
+// The values these settings can have; the first paint and the check of the saved data (state.ts) use them
+const LOOK_VALUES = {
+  style: ['soft', 'flat', 'line', 'glass', 'paper', 'terminal', 'comic'],
+  textSize: ['small', 'large'],
+  corners: ['sharp', 'round'],
+  spacing: ['tight', 'airy'],
+};
 // Apply the theme and animation preference before the data loads, so the splash screen does not flash in the wrong colour
 try {
   const t = localStorage[STORAGE.theme];
@@ -223,4 +231,9 @@ try {
   document.documentElement.dataset.palette = Object.keys(THEMES).find((v) => THEMES[v].stored === palette) ?? palette;
   document.documentElement.dataset.anim = localStorage[STORAGE.animations] || '';
   document.documentElement.dataset.skin = localStorage[STORAGE.skin] === 'cam' ? 'glass' : '';
+  const saved = JSON.parse(localStorage[STORAGE.look] || '{}');
+  for (const [k, values] of Object.entries(LOOK_VALUES)) {
+    const v = saved?.[k];
+    document.documentElement.dataset[k] = values.includes(v) ? v : k === 'style' ? 'soft' : '';
+  }
 } catch {}

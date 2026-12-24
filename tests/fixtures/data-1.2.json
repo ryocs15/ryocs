@@ -46,6 +46,7 @@
     "ownThemes": [{ "id": "own-a1", "name": "Sunset", "color": "#c27b88", "dark": true, "tint": 40, "brightness": 60 }],
     "arka": "kabarcik",
     "cam": true,
+    "style": "paper", "textSize": "large", "corners": "round", "spacing": "airy", "cardColors": {"hava": "#c27b88"},
     "anim": false,
     "gorunum": "hafta",
     "kartKapali": ["pano", "ekran"],

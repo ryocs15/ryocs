@@ -34,6 +34,7 @@ export * from './colors';
 export * from './ownthemes';
 export * from './picture';
 export * from './theme';
+export * from './styles';
 export * from './background';
 export * from './settings';
 export * from './cards';

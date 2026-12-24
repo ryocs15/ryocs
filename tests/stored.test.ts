@@ -54,7 +54,7 @@ const code = Object.fromEntries(fs.readdirSync(src).filter((f:any) => f.endsWith
 const all = Object.values(code).join('\n');
 const cut = (start:any) => { const i = all.indexOf(start); assert(i >= 0, start); return all.slice(i, i + all.slice(i).search(/\n(?=[^\s}\])])/)); };
 class FixedDate extends Date { static now() { return new Date(2026, 11, 2, 12).getTime(); } }
-const normal = new Function('Date', "const L=en=>en,pad2=n=>String(n).padStart(2,'0');" + cut('const dayStr =') + cut('const isCount =') + cut('const isColor =') + cut('const OWN_MAX =') + cut('const isOwnId =') + cut('const NUMBER_SETTINGS =') + cut('const DATA_VERSION =') + cut('function normal(') + ';return normal')(FixedDate);
+const normal = new Function('Date', "const L=en=>en,pad2=n=>String(n).padStart(2,'0');" + cut('const LOOK_VALUES =') + cut('const dayStr =') + cut('const isCount =') + cut('const isColor =') + cut('const OWN_MAX =') + cut('const isOwnId =') + cut('const NUMBER_SETTINGS =') + cut('const DATA_VERSION =') + cut('function normal(') + ';return normal')(FixedDate);
 const dir = __dirname + '/fixtures/', read = (f:any) => JSON.parse(fs.readFileSync(dir + f, 'utf8'));
 // normal() of the released 1.2.5, with the same date
 const normal125 = new Function('Date', fs.readFileSync(dir + 'v1.2.5/normal.js', 'utf8'))(FixedDate);
@@ -110,6 +110,15 @@ const bootOwn = (v:any) => { const themes:any = {}; new Function('STORAGE', 'THE
 const seven = ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#abcdef'];
 assert.deepStrictEqual(bootOwn(JSON.stringify({ id: 'own-a1', k: 1, r: seven })), { 'own-a1': { name: '', k: 1, r: seven, glass: '#111111' } });
 for (const v of ['{', 'null', undefined, '{"id":"own-a","r":["red"]}', JSON.stringify({ id: 'own-a', k: 1, r: seven.map((c, i) => (i == 2 ? '#fff;}x{' : c)) }), JSON.stringify({ id: 'sand', k: 1, r: seven }), JSON.stringify({ id: 'own-a', k: 1, r: [...seven, '#000000'] })]) assert.deepStrictEqual(bootOwn(v), {}, 'own theme on the splash: ' + v);
+// style and fine-tuning on the splash: only known words reach the page, one bad value does not take the others
+const bootLook = (look:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'LOOK_VALUES', 'localStorage', 'document', code['boot.ts'].match(/const saved = JSON\.parse\(localStorage\[STORAGE\.look\][\s\S]*?\n  \}\n/)![0])({ look: 'look' }, new Function('return ' + code['boot.ts'].match(/const LOOK_VALUES = (\{[\s\S]*?\});/)![1])(), { look }, document); return document.documentElement.dataset; };
+assert.deepStrictEqual(bootLook('{"style":"paper","textSize":"large","corners":"round","spacing":"tight"}'), { style: 'paper', textSize: 'large', corners: 'round', spacing: 'tight' });
+assert.deepStrictEqual(bootLook('{"style":"x","textSize":3,"corners":"sharp","spacing":["tight"]}'), { style: 'soft', textSize: '', corners: 'sharp', spacing: '' });
+for (const v of [undefined, 'null', '5']) assert.deepStrictEqual(bootLook(v), { style: 'soft', textSize: '', corners: '', spacing: '' });
+// a released version keeps the fields it does not know
+const newer = { style: 'paper', textSize: 'large', corners: 'round', spacing: 'tight', cardColors: { hava: '#c27b88' } };
+const through125 = normal125({ surum: 1, todos: [], ayar: { ...newer } }).ayar;
+for (const [k, v] of Object.entries(newer)) assert.deepStrictEqual(through125[k], v, '1.2.5 keeps ' + k);
 const bootSkin = (skin:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'localStorage', 'document', code['boot.ts'].match(/document\.documentElement\.dataset\.skin = .*/)![0])({ skin: 'skin' }, { skin }, document); return document.documentElement.dataset.skin; };
 assert.deepStrictEqual(['cam', '', undefined, 'other'].map(bootSkin), ['glass', '', '', '']); // only the saved word of the glass look turns it on
 for (const [o, en] of [...Object.entries(VALUES.theme).filter(([k]) => !['auto', 'gunes'].includes(k)), ['', ''], ['unknown', 'unknown'], [undefined, '']] as any) assert.strictEqual(bootPalette(o), en, 'theme on the splash: ' + o);
@@ -194,7 +203,7 @@ for (const v of [null, 5, 'x', [], Object.assign([], { todos: [] }), {}, { todos
 
 // the browser storage keys are on users' computers: a renamed one silently loses a setting. They are written in one table (boot.ts).
 assert.deepStrictEqual(STORAGE, {
-  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', ownTheme: 'ownTheme', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', alarmsChecked: 'alarmsChecked', announced: 'announced', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
+  language: 'dil', theme: 'tema', palette: 'palet', animations: 'anim', skin: 'skin', look: 'look', ownTheme: 'ownTheme', sunTimes: 'gunes', settingsTab: 'ayKat', lastBackground: 'arkaSon', alarmsChecked: 'alarmsChecked', announced: 'announced', clipboardPaused: 'panoDur', rates: 'kur', focusRound: 'odakO',
   timer: 'sayac', timerName: 'sayacAd', timerMinutes: 'sayacDk', stopwatch: 'kronometre', siteIcons: 'fav', newsTimes: 'hbT', readNews: 'hbOkundu', seenNews: 'hbGorulen', screenWarned: 'ekranUyar', updateChecked: 'gunT', updateShown: 'gunGoster',
   news: 'haber_', old: ['ileri', 'tCache', 'bekleyen', 'hava', 'sp', 'ad'],
 });

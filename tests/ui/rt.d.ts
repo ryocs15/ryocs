@@ -43,6 +43,7 @@ declare const THEMES: Record<
   string,
   { stored?: string; name: string; k?: number; r: string[]; glass?: string; vars?: string }
 >;
+declare const LOOK_VALUES: Record<'style' | 'textSize' | 'corners' | 'spacing', string[]>;
 declare function themeRules(): string;
 declare const greetName: (s: string, a: string | undefined) => string;
 declare function greeting(n: Date, d?: { sunrise?: string[]; sunset?: string[] } | null): string;

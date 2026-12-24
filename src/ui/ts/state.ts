@@ -61,6 +61,13 @@ export function normal(v: any): State {
   const settings = { ...objectOrEmpty(o.settings) };
   for (const k of NUMBER_SETTINGS) if (k in settings && !isCount(settings[k])) delete settings[k];
   if ('accent' in settings && !isColor(settings.accent)) delete settings.accent;
+  for (const [k, values] of Object.entries(LOOK_VALUES))
+    if (k in settings && !values.includes(settings[k])) delete settings[k];
+  // a card of a newer version keeps its colour; only cards that exist are drawn with one
+  if ('cardColors' in settings)
+    settings.cardColors = Object.fromEntries(
+      Object.entries(objectOrEmpty(settings.cardColors)).filter(([k, c]) => /^[a-z]{1,20}$/i.test(k) && isColor(c)),
+    );
   // own themes: the colour and the id go straight into a stylesheet, so a bad entry is dropped, a bad number gets its default
   if ('ownThemes' in settings) {
     const seen = new Set<string>(),
