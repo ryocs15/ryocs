@@ -568,6 +568,10 @@
   margin-inline: -5px;
   padding-bottom: 5px;
 }
+#todos {
+  padding-left: 7px;
+  margin-left: -7px; /* the hit area of the dots */
+}
 #dayEvents,
 .appRecent {
   background: linear-gradient(var(--ln), var(--ln)) 5px 0 / calc(100% - 10px) 1px no-repeat;
@@ -650,10 +654,10 @@
 } /* the theme's colour: set apart by an inner ring */
 .swatch.custom input {
   position: absolute;
-  inset: 0;
+  inset: -1px; /* 24 x 24 px */
   opacity: 0;
-  width: 100%;
-  height: 100%;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   cursor: pointer;
 }
 .swatch.custom[aria-pressed='true'] {
@@ -892,7 +896,7 @@
   border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
   text-overflow: ellipsis;
 }
 .focusByTask > div {
@@ -1004,7 +1008,7 @@
   background: none;
   color: var(--mu);
   max-width: 150px;
-  overflow: hidden;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
   text-overflow: ellipsis;
 }
 .tab svg {

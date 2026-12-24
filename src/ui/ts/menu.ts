@@ -39,7 +39,7 @@ export function openSubmenu(b: MenuButton, focusIndex?: number) {
   const l = (b._o[1] as MenuEntry[]).filter((o) => o !== 0);
   a.innerHTML = menuHtml(l);
   wireMenu(a, l);
-  m.append(a);
+  m.append(a); // beside the list, not in it: the list scrolls and would clip it
   // absolute inside #menu (a fixed child would be offset by the skin's backdrop-filter); measured after insert
   const mr = m.getBoundingClientRect(),
     br = b.getBoundingClientRect(),
@@ -49,7 +49,15 @@ export function openSubmenu(b: MenuButton, focusIndex?: number) {
   if (x + w > innerWidth - 8) x = Math.max(8, br.left - w);
   a.style.left = x - mr.left + 'px';
   a.style.top = Math.max(8, Math.min(br.top - 6, innerHeight - 8 - h)) - mr.top + 'px';
+  m.querySelector<HTMLElement>('.menuList')!.onscroll = () =>
+    b.getBoundingClientRect().top !== br.top && closeSubmenu(); // its item moved away
   if (focusIndex) a.querySelector('button')?.focus();
+}
+// a menu opened from the settings window belongs in it: a modal window makes everything outside it unclickable
+function placeMenu() {
+  const m = $('#menu'),
+    home = $('#settings').open ? $('#settings') : document.body;
+  if (m.parentElement !== home) home.append(m);
 }
 export function showMenu(x: number, y: number, items: MenuEntry[]) {
   const m = $('#menu');
@@ -65,8 +73,8 @@ export function showMenu(x: number, y: number, items: MenuEntry[]) {
   while (items.at(-1) === null) items.pop();
   m.items = items; // the menu last shown (tests read it)
   clearTimeout(m.hoverTimer);
-  m.innerHTML = menuHtml(items);
-  wireMenu(m, items);
+  m.innerHTML = `<div class="menuList" role="presentation">${menuHtml(items)}</div>`;
+  wireMenu(m.querySelector<HTMLElement>('.menuList')!, items);
   m.onclick = (e) => {
     const b = (e.target as Element).closest<MenuButton>('button');
     if (!b) return;
@@ -75,6 +83,7 @@ export function showMenu(x: number, y: number, items: MenuEntry[]) {
     b._o[1]();
   };
   m.hidePopover();
+  placeMenu();
   m.showPopover();
   m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(y, innerHeight - m.offsetHeight - 8)) + 'px';
@@ -120,7 +129,7 @@ export function initMenu() {
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const b = [...(a || m).querySelectorAll<HTMLElement>(':scope>button')],
+    const b = [...(a || m.querySelector('.menuList'))!.querySelectorAll(':scope>button')] as HTMLElement[],
       i = b.indexOf(f);
     b[(i + (e.key === 'ArrowUp' ? -1 : 1) + b.length) % b.length].focus();
   };

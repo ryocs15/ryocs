@@ -27,7 +27,7 @@ equal(
   [...m.querySelectorAll('.menuTitle')].map((b) => b.textContent),
   ['Başlık A'],
 );
-equal('no trailing or double separators', m.querySelectorAll(':scope>hr').length, 1);
+equal('no trailing or double separators', m.querySelectorAll('.menuList>hr').length, 1);
 equal('focus skips the header', (document.activeElement as any).textContent, 'Bir');
 press('ArrowDown');
 const parent = document.activeElement as any;
@@ -78,7 +78,7 @@ R.showMenu(20, 20, [
   ['A', [['a1', () => {}]]],
   ['B', [['b1', () => {}]]],
 ]);
-const [first, second] = m.querySelectorAll(':scope>button');
+const [first, second] = m.querySelectorAll('.menuList>button');
 first.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 await wait(400);
 second.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -109,7 +109,7 @@ R.showMenu(20, 20, [
   ['Düz', () => {}],
 ]);
 {
-  const [opener, plain] = m.querySelectorAll(':scope>button');
+  const [opener, plain] = m.querySelectorAll('.menuList>button');
   opener.focus();
   press('ArrowRight');
   truthy('focus is inside the submenu', !!(document.activeElement as any).closest('.submenu'));
@@ -124,7 +124,7 @@ R.showMenu(20, 20, [
   ['Düz', () => {}],
 ]);
 {
-  const [opener, plain] = m.querySelectorAll(':scope>button');
+  const [opener, plain] = m.querySelectorAll('.menuList>button');
   opener.click();
   truthy(
     'expanded parent has a highlight background',
@@ -134,7 +134,7 @@ R.showMenu(20, 20, [
 // separator pruning for any run of nulls
 const hr = (items: any) => {
   R.showMenu(10, 10, items);
-  return m.querySelectorAll(':scope>hr').length;
+  return m.querySelectorAll('.menuList>hr').length;
 };
 const f = () => {};
 equal('two trailing nulls leave no hr', hr([['a', f], null, null]), 0);
@@ -160,7 +160,7 @@ equal('runs of nulls collapse to one hr', hr([null, null, ['a', f], null, null, 
 // a skipped (0) entry inside a submenu draws no button and does not shift the actions of the buttons after it
 hit = '';
 R.showMenu(20, 20, [['Alt', [['X', () => (hit = 'x')], 0, ['Z', () => (hit = 'z')]]]]);
-q('#menu>button').click();
+q('#menu .menuList>button').click();
 equal(
   '0 inside a submenu is skipped',
   [...m.querySelectorAll('.submenu button')].map((b) => b.textContent),

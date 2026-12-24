@@ -600,7 +600,9 @@ kbd {
 .menu button:focus-visible,
 .menu button[aria-expanded='true'] {
   background: var(--ln);
-  outline: 0;
+}
+.menu button:focus-visible {
+  outline-offset: -2px; /* inside the item: the list would clip it */
 }
 .menu .danger {
   color: var(--red);
@@ -612,6 +614,10 @@ kbd {
 .menu {
   overflow: visible;
 } /* the submenu is absolutely placed outside the box */
+.menuList {
+  max-height: calc(100vh - 28px); /* 8 px to the window's edge, 6 px padding */
+  overflow-y: auto;
+}
 .menu button[aria-haspopup]::after {
   content: '▸';
   float: right;

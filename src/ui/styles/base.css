@@ -343,6 +343,15 @@ img {
   outline: 2px solid color-mix(in srgb, var(--accent), var(--tx) 50%);
   outline-offset: 2px;
 } /* the accent alone is too faint on light themes */
+/* Small controls answer on at least 24 x 24 px: an invisible part grows past the edge by what is missing. The button itself keeps its size */
+:where(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, #setAccent button) {
+  position: relative;
+}
+:is(.seg button, .tab, .focusWhat, #nextEvent, #countdown, .x, #setAccent button)::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 24px) / 2);
+}
 * {
   scroll-margin: 8px;
 } /* a focused item scrolled into view must not stick to the edge: the focus ring (4px) must not be clipped by the scroll area */

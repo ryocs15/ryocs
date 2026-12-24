@@ -431,7 +431,7 @@ main [data-card][hidden] {
 }
 #newsList {
   flex: 1;
-  min-height: 0;
+  min-height: 60px; /* one headline: a crowded column shrank the list to nothing */
   overflow: auto;
   display: flex;
   flex-direction: column;

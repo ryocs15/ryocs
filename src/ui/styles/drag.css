@@ -404,6 +404,7 @@ html.dragging * {
 }
 .clockFoot #countdown {
   cursor: pointer;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
 }
 .clockFoot {
   flex-basis: 100%;
@@ -501,7 +502,8 @@ html.dragging * {
 }
 #nextEvent {
   max-width: 260px;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible; /* the hit area reaches past the top and bottom */
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 0 1 auto;
@@ -613,6 +615,11 @@ button.dot:hover {
 }
 .x:hover {
   color: var(--red);
+}
+@media (hover: none) {
+  .x {
+    opacity: 1; /* no pointer to hover with */
+  }
 }
 .row.isNew {
   animation: enter 0.3s var(--spring);
