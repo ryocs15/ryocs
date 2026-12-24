@@ -196,7 +196,7 @@
 .wave i {
   width: 3px;
   height: 100%;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   transform-origin: bottom;
   animation: equalizer 0.9s ease-in-out infinite alternate;

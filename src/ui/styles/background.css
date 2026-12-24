@@ -576,7 +576,7 @@
   }
   /* not during the splash screen: the title bar's content would move */
   :root.ready[data-background='picture'] #titlebar {
-    border-radius: 17px;
+    border-radius: min(calc(17px * var(--corner)), var(--cornerMax));
     padding: 0 2px 0 12px;
     box-shadow: var(--up-s);
   }

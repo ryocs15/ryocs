@@ -5,7 +5,7 @@ main .clock {
   cursor: grab;
 }
 .cardSpot {
-  border-radius: 26px;
+  border-radius: min(calc(26px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   min-height: 60px;
 }
@@ -58,7 +58,7 @@ html.dragging * {
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   text-align: left;
   min-width: 0;
 }
@@ -70,15 +70,13 @@ html.dragging * {
   width: 22px;
   height: 22px;
   flex: none;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
   object-fit: contain;
 }
 .appRecent i {
   display: grid;
   place-items: center;
-  font:
-    400 11px 'Segoe UI',
-    sans-serif;
+  font: 400 calc(11px * var(--text)) var(--fontSmall);
   font-style: normal;
   color: #fff;
   background: var(--c);
@@ -89,11 +87,11 @@ html.dragging * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .appRecent small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   white-space: nowrap;
 }
 #apps {
@@ -147,15 +145,13 @@ html.dragging * {
 .appBtn i {
   display: grid;
   place-items: center;
-  font:
-    400 calc(var(--appIcon)/2.2) 'Segoe UI',
-    sans-serif;
+  font: 400 calc(var(--appIcon)/2.2) var(--fontSmall);
   font-style: normal;
   color: #fff;
   background: var(--c);
 }
 .appBtn span {
-  font-size: calc(9px + var(--appIcon) / 14);
+  font-size: calc((9px + var(--appIcon) / 14) * var(--text));
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -169,7 +165,7 @@ html.dragging * {
 .appBtn.isNew i {
   background: none;
   color: var(--mu);
-  font-size: 24px;
+  font-size: calc(24px * var(--text));
   font-weight: 300;
 }
 .appBtn.opening {
@@ -205,7 +201,7 @@ html.dragging * {
   align-items: center;
   gap: 9px;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   text-align: left;
   box-shadow: var(--up-s);
   min-width: 0;
@@ -222,7 +218,7 @@ html.dragging * {
   width: 24px;
   height: 24px;
   flex: none;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 .pickList i {
   background: var(--ln);
@@ -231,7 +227,7 @@ html.dragging * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 [data-card='odak'] .focusBody {
   justify-content: center;
@@ -282,10 +278,7 @@ html.dragging * {
 .dial:not(.w7) #dialFace text {
   fill: var(--tx);
   stroke: none;
-  font:
-    400 8.5px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 400 8.5px var(--fontDisplay);
 }
 #dialFace.roman text {
   font-size: 6.6px;
@@ -301,10 +294,7 @@ html.dragging * {
   inset: 0;
   place-content: center;
   text-align: center;
-  font:
-    200 23cqw/1 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 23cqw/1 var(--fontDisplay);
   letter-spacing: 1px;
 }
 #digital small {
@@ -420,7 +410,7 @@ html.dragging * {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   color: var(--mu);
   min-width: 0;
 }
@@ -429,7 +419,7 @@ html.dragging * {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   color: var(--mu);
 }
 #clockTimers:empty {
@@ -441,7 +431,7 @@ html.dragging * {
   color: var(--tx);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
   padding: 1px 4px;
 }
 :is(#clockTimers, #freeTimer) b.paused {
@@ -501,7 +491,7 @@ html.dragging * {
 }
 .greeting small {
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -533,7 +523,7 @@ html.dragging * {
 .date span {
   display: block;
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 #dateText,
 #dayName {
@@ -541,13 +531,10 @@ html.dragging * {
 }
 #clockAlarm {
   cursor: pointer;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .date b {
-  font:
-    200 30px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 calc(30px * var(--text)) var(--fontDisplay);
   letter-spacing: 2px;
 }
 
@@ -606,7 +593,7 @@ button.dot:hover {
   display: grid;
   opacity: 0;
   background: none;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 .x svg {
   width: 14px;

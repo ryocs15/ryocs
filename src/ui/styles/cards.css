@@ -22,12 +22,12 @@
 .longDate b {
   display: block;
   font-weight: 400;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 .longDate > small {
   display: block;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   margin: 2px 0 8px;
 }
 /* Calendar: next 7 days (at the end of the event list, when the card is tall); on a wide card event names and week numbers in the cells */
@@ -40,7 +40,7 @@
   border-bottom: 1px solid var(--ln);
 }
 #calendarExtra h3 {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.08em;
@@ -52,7 +52,7 @@
   display: flex;
   gap: 8px;
   align-items: baseline;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding: 3px 0;
   min-width: 0;
 }
@@ -81,9 +81,7 @@
   left: 4px;
   right: 4px;
   bottom: 4px;
-  font:
-    400 9px/1.2 'Segoe UI',
-    sans-serif;
+  font: 400 max(9px, calc(9px * var(--text)))/1.2 var(--fontSmall);
   font-style: normal;
   white-space: nowrap;
   overflow: hidden;
@@ -95,15 +93,15 @@
   display: none;
 } /* if the name is hidden, the dots remain */
 [data-card='notlar'][data-text-size='small'] #note {
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 [data-card='notlar'][data-text-size='large'] #note {
-  font-size: 16px;
+  font-size: calc(16px * var(--text));
   line-height: 1.55;
 }
 .cardHint {
   margin-top: 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 main [data-card][hidden] {
   display: none !important;
@@ -113,7 +111,7 @@ main [data-card][hidden] {
   position: absolute;
   top: 3px;
   left: 5px;
-  font-size: 10px;
+  font-size: max(10px, calc(10px * var(--text)));
   color: var(--mu);
 }
 /* Apps: search and most opened (when the card is large) */
@@ -152,12 +150,12 @@ main [data-card][hidden] {
 .taskSummary b {
   display: block;
   font-weight: 400;
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
 }
 .taskSummary small {
   display: block;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .taskSummary .chip {
   margin-top: 6px;
@@ -195,7 +193,7 @@ main [data-card][hidden] {
 #noteList button {
   text-align: left;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   min-width: 0;
 }
 #noteList button > * {
@@ -207,7 +205,7 @@ main [data-card][hidden] {
 }
 #noteList button small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 #noteList [aria-pressed='true'] {
   box-shadow: var(--in);
@@ -217,7 +215,7 @@ main [data-card][hidden] {
 }
 #noteExtra p {
   margin: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   color: var(--mu);
   white-space: nowrap;
   overflow: hidden;
@@ -242,7 +240,7 @@ main [data-card][hidden] {
 .spQueue img {
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: min(calc(7px * var(--corner)), var(--cornerMax));
   flex: none;
   object-fit: cover;
 }
@@ -256,7 +254,7 @@ main [data-card][hidden] {
   gap: 8px;
 }
 .wxDetails > span {
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   padding: 6px 9px;
   min-width: 0;
@@ -264,11 +262,11 @@ main [data-card][hidden] {
 .wxDetails small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .wxDetails b {
   font-weight: 400;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -296,7 +294,7 @@ main [data-card][hidden] {
   align-items: center;
   gap: 8px;
   padding: 3px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .wx7 svg {
   width: 18px;
@@ -328,9 +326,9 @@ main [data-card][hidden] {
   background: none;
   color: var(--mu);
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: min(calc(999px * var(--corner)), var(--cornerMax));
   cursor: pointer;
   max-width: 12em;
   white-space: nowrap;
@@ -364,11 +362,11 @@ main [data-card][hidden] {
   background: none;
   color: var(--tx);
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding: 4px 2px;
   cursor: pointer;
   text-align: left;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
 }
 .wxOthers button {
   transition: box-shadow 0.2s;
@@ -447,7 +445,7 @@ main [data-card][hidden] {
   align-items: center;
   gap: 10px;
   padding: 7px 6px;
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   text-align: left;
   min-width: 0;
   width: 100%;
@@ -460,7 +458,7 @@ main [data-card][hidden] {
 .feedLogo {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: min(calc(7px * var(--corner)), var(--cornerMax));
   flex: none;
   object-fit: cover;
   background: var(--ln);
@@ -475,13 +473,13 @@ main [data-card][hidden] {
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-weight: 400;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.35;
 }
 .feedItem small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -491,7 +489,7 @@ main [data-card][hidden] {
   display: none;
   width: 76px;
   height: 50px;
-  border-radius: 9px;
+  border-radius: min(calc(9px * var(--corner)), var(--cornerMax));
   object-fit: cover;
   flex: none;
   background: var(--ln);
@@ -506,17 +504,17 @@ main [data-card][hidden] {
   align-items: baseline;
   gap: 10px;
   padding: 4px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .rateRow[data-c] {
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }
 .rateRow[data-c]:hover {
   background: var(--ln);
 }
 .rateAlert {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .rateRow b {
   font-weight: 600;
@@ -527,7 +525,7 @@ main [data-card][hidden] {
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   min-width: 0;
 }
 .rateConvert[hidden] {
@@ -557,7 +555,7 @@ main [data-card][hidden] {
 .rateRow small,
 .sysRow small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 #system .meter {
   margin-bottom: 6px;
@@ -575,7 +573,7 @@ main [data-card][hidden] {
 .scrApp small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 3px;
 }
 .scrApp .meter {
@@ -603,12 +601,12 @@ main [data-card][hidden] {
   margin-bottom: 4px;
 }
 .scrTotal b {
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
   font-weight: 600;
 }
 .scrTotal small {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .scrWeek {
   display: flex;
@@ -622,7 +620,7 @@ main [data-card][hidden] {
   min-height: 2px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   opacity: 0.45;
   cursor: pointer;
@@ -638,7 +636,7 @@ main [data-card][hidden] {
   display: block;
   margin-top: 4px;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .sysCurve {
   width: 57px;
@@ -657,7 +655,7 @@ main [data-card][hidden] {
 .sysOpen {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 2px;
 }
 #clips,
@@ -675,10 +673,10 @@ main [data-card][hidden] {
 #mailCount:not(:empty) {
   margin-left: 8px;
   padding: 1px 8px;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   color: var(--accentText, #fff);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   font-weight: 600;
 }
 #mailRefresh,
@@ -711,8 +709,8 @@ main [data-card][hidden] {
   flex: none;
   text-align: left;
   padding: 6px;
-  border-radius: 10px;
-  font-size: 12px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
+  font-size: calc(12px * var(--text));
   white-space: nowrap;
   overflow: hidden;
 }
@@ -725,7 +723,7 @@ main [data-card][hidden] {
 .clipRow > small {
   flex: none;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .clipRow:hover {
   background: var(--ln);
@@ -736,7 +734,7 @@ main [data-card][hidden] {
 .feedSource {
   align-self: flex-end;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 6px;
   opacity: 0.8;
 }
@@ -758,15 +756,15 @@ main [data-card][hidden] {
   width: 100%;
   min-height: 34px;
   padding: 4px 8px;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   text-align: left;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .planTime {
   flex: none;
   width: 36px;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   font-variant-numeric: tabular-nums;
 }
 #plan.h12 .planTime {
@@ -793,7 +791,7 @@ main [data-card][hidden] {
 .planWhat small,
 #planSum {
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 #planSum:empty {
   display: none;
@@ -839,7 +837,7 @@ main [data-card][hidden] {
   gap: 8px;
   padding: 0 8px;
   color: var(--tx);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .planNow::after {
   content: '';
@@ -859,7 +857,7 @@ main [data-card][hidden] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   border-left: 3px solid var(--c);
   padding: 1px 6px;
 }

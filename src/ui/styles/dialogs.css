@@ -2,7 +2,7 @@
 dialog {
   border: 0;
   padding: 0;
-  border-radius: 28px;
+  border-radius: min(calc(28px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   color: var(--tx);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
@@ -31,14 +31,14 @@ dialog.closing {
 #lock .avatar {
   width: 72px;
   height: 72px;
-  font-size: 28px;
+  font-size: calc(28px * var(--text));
   margin: 0 auto 10px;
 }
 #lock .in {
   width: 100%;
   text-align: center;
   letter-spacing: 6px;
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
   margin-top: 14px;
 }
 .avatar {
@@ -51,9 +51,7 @@ dialog.closing {
   overflow: hidden;
   background: var(--accent);
   color: var(--accentText, #fff);
-  font:
-    600 17px 'Segoe UI',
-    sans-serif;
+  font: 600 calc(17px * var(--text)) var(--fontSmall);
   box-shadow: var(--up-s);
 }
 .avatar {
@@ -108,7 +106,7 @@ dialog.closing::backdrop {
   text-align: left;
   align-self: stretch;
   margin: 10px 12px 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mu);
@@ -122,7 +120,7 @@ dialog.closing::backdrop {
   gap: 11px;
   padding: 7px 12px;
   white-space: nowrap;
-  border-radius: 12px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
   text-align: left;
   color: var(--mu);
   transition:
@@ -147,10 +145,7 @@ dialog.closing::backdrop {
   min-height: 0;
 }
 .settingsHead {
-  font:
-    300 18px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(18px * var(--text)) var(--fontDisplay);
   margin: 0;
 }
 .settingsPart > h3:first-child {
@@ -200,7 +195,7 @@ dialog.closing::backdrop {
 .themeOthers > small {
   grid-column: 1/-1;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   margin-top: 4px;
 }
 .themeCard {
@@ -208,10 +203,10 @@ dialog.closing::backdrop {
   flex-direction: column;
   gap: 7px;
   padding: 7px 7px 9px;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   text-align: left;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   color: var(--tx);
   transition:
     box-shadow 0.2s,
@@ -223,7 +218,7 @@ dialog.closing::backdrop {
 .themeCard i {
   display: block;
   height: 46px;
-  border-radius: 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax));
   background: var(--tb);
   box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.2);
   position: relative;
@@ -236,7 +231,7 @@ dialog.closing::backdrop {
   top: 10px;
   bottom: 10px;
   width: 42%;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   background: var(--tb);
   box-shadow:
     3px 3px 6px var(--tl),
@@ -261,7 +256,7 @@ dialog.closing::backdrop {
 }
 .themeBase .themeCard {
   padding: 9px 9px 11px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 .themeBase .themeCard i {
   height: 76px;
@@ -339,16 +334,13 @@ input.swatch::-webkit-color-swatch {
   border: 0;
 }
 dialog h1 {
-  font:
-    300 20px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(20px * var(--text)) var(--fontDisplay);
   margin: 0;
   overflow-wrap: anywhere;
 }
 dialog h3 {
   font-weight: 400;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--mu);
@@ -384,7 +376,7 @@ dialog h3 {
 .setRow small {
   display: block;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .setRow {
   flex-wrap: wrap;
@@ -421,7 +413,7 @@ dialog h3 {
 .sw {
   width: 46px;
   height: 26px;
-  border-radius: 13px;
+  border-radius: min(calc(13px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   position: relative;
   flex: none;
@@ -446,10 +438,10 @@ dialog h3 {
 }
 kbd {
   font:
-    12px Consolas,
+    calc(12px * var(--text)) Consolas,
     monospace;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
 }
 #ask,
@@ -461,21 +453,21 @@ kbd {
   gap: 6px;
   margin-top: 14px;
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 :is(#ask, #ask2) .in {
   color: var(--tx);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 .about {
   white-space: pre-wrap;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.5;
   max-height: 240px;
   overflow: auto;
   margin: 12px 0 0;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
   user-select: text;
 }
@@ -491,7 +483,7 @@ kbd {
 }
 .btn.k {
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .btn.k svg {
   width: 13px;
@@ -513,7 +505,7 @@ kbd {
   display: flex;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   line-height: 1.45;
 }
 .steps li::before {
@@ -525,7 +517,7 @@ kbd {
   box-shadow: var(--in);
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   color: var(--mu);
 }
 .steps li span {
@@ -536,7 +528,7 @@ kbd {
   width: fit-content;
   margin-top: 4px;
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
 }
 #credJson {
@@ -544,12 +536,12 @@ kbd {
 }
 .errorText {
   color: var(--red);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   margin: 8px 0 0;
   min-height: 1.2em;
 }
 .small {
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
 }
 .status {
   display: flex;
@@ -579,7 +571,7 @@ kbd {
   color: var(--accentText, #fff);
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: calc(22px * var(--text));
   animation: pop 0.3s var(--spring);
 }
 .menu {
@@ -587,7 +579,7 @@ kbd {
   margin: 0;
   border: 0;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   color: var(--tx);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -601,7 +593,7 @@ kbd {
   width: 100%;
   text-align: left;
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   background: none;
 }
 .menu button:hover,
@@ -639,7 +631,7 @@ kbd {
   max-height: calc(100vh - 16px);
   overflow: auto;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   background: var(--bg);
   color: var(--tx);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -654,7 +646,7 @@ kbd {
   translate: -50% 0;
   margin: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   padding: 10px 20px;
   background: var(--tx);
   color: var(--bg);
@@ -674,5 +666,5 @@ kbd {
   text-decoration: underline;
   font-weight: 400;
   padding: 2px 4px;
-  border-radius: 6px;
+  border-radius: min(calc(6px * var(--corner)), var(--cornerMax));
 }

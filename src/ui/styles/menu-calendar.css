@@ -34,7 +34,7 @@
   align-items: center;
   gap: 8px;
   padding: 3px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   color: var(--mu);
 }
 .subRow > span {
@@ -55,7 +55,7 @@
 .subDot {
   width: 13px;
   height: 13px;
-  border-radius: 4px;
+  border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
   padding: 0;
   flex: none;
   background: var(--bg);
@@ -136,7 +136,7 @@
 .subCount {
   font-variant-numeric: tabular-nums;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .subCount.whole {
   color: var(--accent);
@@ -182,10 +182,7 @@
   margin-bottom: 4px;
 }
 .now b {
-  font:
-    200 34px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 calc(34px * var(--text)) var(--fontDisplay);
 }
 #weather > * {
   animation: fade 0.4s;
@@ -196,7 +193,7 @@
   text-align: center;
   margin: 6px 0 0;
   padding: 7px 0;
-  border-radius: 16px;
+  border-radius: min(calc(16px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
 }
 .hourly.daily {
@@ -234,7 +231,7 @@
 }
 [data-g7] {
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
 }
 .wx7 > div.sel {
   box-shadow: var(--up-s);
@@ -245,7 +242,7 @@
 }
 #weather h2 .seg.k button {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .wxName {
   min-width: 0;
@@ -264,11 +261,11 @@
 .hourly small {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .hourly b {
   font-weight: 400;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .hourly .rain {
   color: var(--blue);
@@ -279,8 +276,8 @@
   flex-direction: column;
 }
 .chip {
-  font-size: 12px;
-  border-radius: 10px;
+  font-size: calc(12px * var(--text));
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   padding: 2px 6px 2px 9px;
   margin-right: 6px;
   box-shadow: var(--in);
@@ -337,10 +334,7 @@
 .head h1 {
   flex: 1 1 100%;
   margin: 0 0 2px;
-  font:
-    300 19px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 300 calc(19px * var(--text)) var(--fontDisplay);
 }
 .head h1::first-letter {
   text-transform: uppercase;
@@ -350,7 +344,7 @@
 }
 .head .btn {
   padding: 5px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .head .rb {
   width: 32px;
@@ -374,18 +368,18 @@
 .grid i {
   font-style: normal;
   color: var(--mu);
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding-bottom: 4px;
 }
 .grid button {
   height: 31px;
-  border-radius: 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax));
   position: relative;
   padding: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .grid i {
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
 }
 .grid button:hover {
   box-shadow: var(--up-s);
@@ -444,15 +438,15 @@
 .grid .band.bandStart::before {
   left: 3px;
   border-left-width: 1.5px;
-  border-radius: 11px 0 0 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax)) 0 0 min(calc(11px * var(--corner)), var(--cornerMax));
 }
 .grid .band.bandEnd::before {
   right: 3px;
   border-right-width: 1.5px;
-  border-radius: 0 11px 11px 0;
+  border-radius: 0 min(calc(11px * var(--corner)), var(--cornerMax)) min(calc(11px * var(--corner)), var(--cornerMax)) 0;
 }
 .grid .band.bandStart.bandEnd::before {
-  border-radius: 11px;
+  border-radius: min(calc(11px * var(--corner)), var(--cornerMax));
 }
 .grid .band.rowStart::before {
   left: 0;
@@ -471,9 +465,7 @@
   left: 4px;
   right: 4px;
   bottom: 5px;
-  font:
-    600 8px/1 'Segoe UI',
-    sans-serif;
+  font: 600 max(8px, calc(8px * var(--text)))/1 var(--fontSmall);
   letter-spacing: 0.2px;
   white-space: nowrap;
   overflow: hidden;
@@ -487,7 +479,7 @@
   }
   .grid .bandLabel b::after {
     content: attr(data-k);
-    font-size: 8px;
+    font-size: max(8px, calc(8px * var(--text)));
   }
 }
 @container (max-width:24px) {
@@ -507,9 +499,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: min(calc(14px * var(--corner)), var(--cornerMax));
   box-shadow: var(--in);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   margin-bottom: 10px;
 }
 .setRow .dot {
@@ -540,15 +532,15 @@
 }
 .weekDay > button b {
   font-weight: 400;
-  font-size: 18px;
+  font-size: calc(18px * var(--text));
 }
 .grid .eventChip {
   height: auto;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   line-height: 1.35;
   text-align: left;
   padding: 5px 7px;
-  border-radius: 9px;
+  border-radius: min(calc(9px * var(--corner)), var(--cornerMax));
   border-left: 3px solid var(--c);
   overflow: hidden;
   overflow-wrap: break-word;
@@ -585,7 +577,7 @@
 }
 #dayEvents .row[data-e] {
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   padding-inline: 6px;
   transition: background-color 0.2s;
 }
@@ -683,8 +675,8 @@
 .iconBtn {
   width: 38px;
   height: 38px;
-  border-radius: 12px;
-  font-size: 18px;
+  border-radius: min(calc(12px * var(--corner)), var(--cornerMax));
+  font-size: calc(18px * var(--text));
   line-height: 1;
   background: var(--bg);
   box-shadow: var(--up-s);
@@ -710,7 +702,7 @@
 #events .row {
   flex-basis: 100%;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   padding-inline: 6px;
 }
 #events .row:hover {
@@ -732,7 +724,7 @@
 #sp .noart {
   width: 76px;
   height: 76px;
-  border-radius: 20px;
+  border-radius: min(calc(20px * var(--corner)), var(--cornerMax));
   box-shadow: var(--up-s);
   object-fit: cover;
   flex: none;
@@ -759,7 +751,7 @@
 }
 .tr span {
   color: var(--mu);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 .tr.waiting {
   opacity: 0.45;
@@ -769,12 +761,12 @@
   padding: 6px 0;
   margin-top: 2px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: min(calc(4px * var(--corner)), var(--cornerMax));
 } /* the padding makes the 4 px bar easy to hit */
 .seek > span {
   display: block;
   height: 4px;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--ln);
   overflow: hidden;
 }
@@ -795,7 +787,7 @@
 #spTime {
   display: block;
   color: var(--mu);
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   flex: none;
 }
 .spDevice {
@@ -804,7 +796,7 @@
   padding: 0;
   color: var(--mu);
   font: inherit;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   cursor: pointer;
   min-width: 0;
   overflow: hidden;
@@ -839,7 +831,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   margin-top: 8px;
   min-height: 28px;
   color: var(--mu);
@@ -872,10 +864,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font:
-    200 24px 'Segoe UI Variable Display',
-    'Segoe UI',
-    sans-serif;
+  font: 200 calc(24px * var(--text)) var(--fontDisplay);
 }
 .ring small {
   position: absolute;
@@ -883,7 +872,7 @@
   right: 0;
   top: 64%;
   text-align: center;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   color: var(--mu);
   white-space: nowrap;
   overflow: hidden;
@@ -898,9 +887,9 @@
   background: none;
   color: var(--tx);
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: min(calc(8px * var(--corner)), var(--cornerMax));
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -910,7 +899,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text));
   margin-top: 6px;
 }
 .focusByTask span {
@@ -924,7 +913,7 @@
 .focusByTask i {
   grid-column: 1/-1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: min(calc(2px * var(--corner)), var(--cornerMax));
   background: var(--accent);
   opacity: 0.7;
 }
@@ -933,13 +922,13 @@
   padding-left: 20px;
   display: grid;
   gap: 10px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   line-height: 1.45;
 }
 .settingsSearch {
   margin: 0 2px 10px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 #settings .searchHidden,
 .settingsPart.settingsFound > :is(h3, p) {
@@ -948,7 +937,7 @@
 .settingsPart.settingsFound::before {
   content: attr(data-name);
   display: block;
-  font-size: 11px;
+  font-size: calc(11px * var(--text));
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--mu);
@@ -988,7 +977,7 @@
 .spark i {
   width: 4px;
   min-height: 2px;
-  border-radius: 1px;
+  border-radius: min(calc(1px * var(--corner)), var(--cornerMax));
   background: var(--accent);
 }
 .spark i:last-child {
@@ -1007,9 +996,9 @@
   display: none;
 }
 .tab {
-  border-radius: 10px;
+  border-radius: min(calc(10px * var(--corner)), var(--cornerMax));
   padding: 2px 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   white-space: nowrap;
   flex: none;
   background: none;
