@@ -2,7 +2,9 @@
 
 All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your data (`%APPDATA%\RYOCS`) is kept by every update.
 
-## Unreleased
+## 1.4.0 (2026-12-24)
+
+A new look with one click: seven styles, nine ready-made looks and your own. Also a card that plans your day, your calendar from a link, and music from any player without a sign-in.
 
 **New**
 - Seven styles in Settings → Appearance: Soft is today's look; Flat, Line, Glass, Paper, Terminal and Comic bring other shapes, letters and edges to any theme. The glass switch is now the Glass style, and it works in dark themes too.
@@ -12,7 +14,6 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 - A colour of its own for any card (card settings → Card color); the text on it stays readable.
 - Long menus scroll inside the window, and small buttons are easier to hit.
 - My day: a card that shows today's events with your planned tasks between them. Drag a task into a free time, or click the free time to pick one; ▶ starts the focus timer on it and its time is added up. What is left over moves to later today or tomorrow with one click. A plan never changes a task's reminder, and it works without a Google account. The card is closed until you open it (Settings → Cards and layout).
-
 - Your calendar in about a minute: click Show my calendar and paste its private link (Google, Outlook, Apple …; view only, up to five). The full Google connection stays for adding and editing events.
 - Public holidays show without any account.
 - The Spotify card is now Music and needs no sign-in: it shows what plays on this PC in Spotify, a browser or another player, with its buttons. With Spotify connected everything stays as it was; Show other players in the card's settings adds the others.
