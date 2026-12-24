@@ -32,17 +32,20 @@ const pressStyle = (dark: boolean) => {
 };
 const focusEditButton = (id: string) =>
   ($(`#setThemeOwn [data-edit="${id}"]`) ?? $('#setThemeOwn [data-edit=""]'))!.focus();
+export function newOwnId(list: OwnTheme[]) {
+  let id = 'own-' + Date.now().toString(36);
+  while (list.some((o) => o.id === id)) id += 'a';
+  return id;
+}
 // no id: a new theme
 export function editTheme(id?: string) {
   const list = S.settings.ownThemes ?? [],
     saved = list.find((o) => o.id === id);
   if (!saved && list.length >= OWN_MAX) return toast(L('10 themes are saved already. Delete one first.'));
   endEditing();
-  let newId = 'own-' + Date.now().toString(36);
-  while (list.some((o) => o.id === newId)) newId += 'a';
   const now = THEMES[targetTheme()],
     o = saved ?? {
-      id: newId,
+      id: newOwnId(list),
       name: '',
       color: setting('accent') || now.r[6],
       dark: !!now.k,

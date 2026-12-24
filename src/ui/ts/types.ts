@@ -556,6 +556,7 @@ export interface Ids {
   setCardHeight: HTMLElement;
   setLooks: HTMLElement;
   setMyLooks: HTMLElement;
+  lookFile: HTMLInputElement;
   setAccent: HTMLElement;
   setTextSize: HTMLElement;
   setCorners: HTMLElement;

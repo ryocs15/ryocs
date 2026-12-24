@@ -149,6 +149,7 @@ export const SVG = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><
 export const ICONS = {
   close: 'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z',
   plus: 'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',
+  folder: 'M4 5h6l2 2h8v12H4z',
   repeat:
     'M17 3.5 21 7.5l-4 4V8.5H8.5A3.5 3.5 0 0 0 5 12H3a5.5 5.5 0 0 1 5.5-5.5H17zM7 20.5l-4-4 4-4v3h8.5A3.5 3.5 0 0 0 19 12h2a5.5 5.5 0 0 1-5.5 5.5H7z',
 };

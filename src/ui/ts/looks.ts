@@ -1,6 +1,7 @@
 import { $, ICONS, K, SVG, esc, toast } from './core';
 import { CLOCK_MODELS } from './cardoptions';
 import { askForm } from './dialog';
+import { openLookFile, saveLookFile } from './lookfile';
 import { showMenu } from './menu';
 import { endEditing } from './ownthemes';
 import { drawAccents, drawFineTuning, drawThemes, themeFrom } from './settings';
@@ -129,7 +130,7 @@ export function drawLooks() {
   const at = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
       '#setLooks button, #setMyLooks button',
     ),
-    key = at && ['lookPick', 'lookMenu', 'lookNew'].find((k) => k in at.dataset),
+    key = at && ['lookPick', 'lookMenu', 'lookNew', 'lookOpen'].find((k) => k in at.dataset),
     value = key && at.dataset[key];
   $('#setLooks').innerHTML = READY_LOOKS.map((l, i) => tile(l, 'ready' + i)).join('');
   $('#setMyLooks').innerHTML =
@@ -139,13 +140,13 @@ export function drawLooks() {
         return `<div class="ownTile" title="${esc(l.name)}">${tile(l, 'own' + i)}<button class="rb" data-look-menu="${i}" aria-haspopup="menu" aria-label="${more}" title="${more}">⋯</button></div>`;
       })
       .join('') +
-    `<button class="themeCard newTheme" data-look-new><i>${SVG(ICONS.plus)}</i><span>${L('Save current look')}</span></button>`;
+    `<button class="themeCard newTheme" data-look-new><i>${SVG(ICONS.plus)}</i><span>${L('Save current look')}</span></button><button class="themeCard newTheme" data-look-open><i>${SVG(ICONS.folder)}</i><span>${L('Open a look file')}</span></button>`;
   if (key)
     [...document.querySelectorAll<HTMLElement>('#setLooks button, #setMyLooks button')]
       .find((b) => b.dataset[key] === value)
       ?.focus();
 }
-function setLooks(l: Look[]) {
+export function setLooks(l: Look[]) {
   S.settings.looks = l;
   save();
   if ($('#settings').open) drawLooks();
@@ -181,6 +182,7 @@ function lookMenu(i: number, b: HTMLElement) {
       },
     ],
     [L('Update to the current look'), () => replace((l) => currentLook(l.name))],
+    [L('Save as a file'), () => saveLookFile(look)],
     [
       L('Delete'),
       () => {
@@ -203,7 +205,14 @@ export function initLooks() {
     if (!b) return;
     if (b.dataset.lookMenu) return lookMenu(+b.dataset.lookMenu, b);
     if (b.dataset.lookNew !== undefined) return void saveLook();
+    if (b.dataset.lookOpen !== undefined) return $('#lookFile').click();
     const [, kind, i] = b.dataset.lookPick!.match(/^(ready|own)(\d+)$/)!;
     applyLook((kind === 'ready' ? READY_LOOKS : myLooks())[+i], ...themeFrom(b));
+  };
+  $('#lookFile').onchange = (e) => {
+    const input = e.target as HTMLInputElement,
+      file = input.files![0];
+    input.value = ''; // the same file can be chosen again
+    if (file) openLookFile(file);
   };
 }

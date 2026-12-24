@@ -2,7 +2,7 @@ import { $, api, dayStr, toast } from './core';
 import { fold } from './search';
 import { VALUES, toStored } from './stored';
 import { setters } from './test';
-import type { Look, Settings, State } from './types';
+import type { Look, OwnTheme, Settings, State } from './types';
 
 // Persistent state (data.json)
 export let S: State = null!,
@@ -46,6 +46,22 @@ export const cleanName = (s: string) =>
 // a card of a newer version keeps its colour; only cards that exist are drawn with one
 const cleanCardColors = (v: object) =>
   Object.fromEntries(Object.entries(v).filter(([k, c]) => /^[a-z]{1,20}$/i.test(k) && isColor(c)));
+// own themes: the colour and the id go straight into a stylesheet, so a bad entry is dropped, a bad number gets its default
+export function cleanOwnThemes(v: unknown): OwnTheme[] {
+  const seen = new Set<string>(),
+    pct = (x: unknown, d: number) =>
+      Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 100 ? (x as number) : d;
+  return (Array.isArray(v) ? v : [])
+    .filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id))
+    .slice(0, OWN_MAX)
+    .map((x) => ({
+      ...x,
+      name: typeof x.name === 'string' ? cleanName(x.name) : L('My theme'),
+      dark: x.dark === true,
+      tint: pct(x.tint, 33),
+      brightness: pct(x.brightness, 50),
+    }));
+}
 export const LOOK_MAX = 10;
 // A look from data.json or from a file: only known values stay; null when nothing of it is left
 export function checkLook(v: any): Look | null {
@@ -100,22 +116,7 @@ export function normal(v: any): State {
   if ('cardColors' in settings) settings.cardColors = cleanCardColors(objectOrEmpty(settings.cardColors));
   if ('looks' in settings)
     settings.looks = listOrEmpty(settings.looks).map(checkLook).filter(Boolean).slice(0, LOOK_MAX);
-  // own themes: the colour and the id go straight into a stylesheet, so a bad entry is dropped, a bad number gets its default
-  if ('ownThemes' in settings) {
-    const seen = new Set<string>(),
-      pct = (x: unknown, d: number) =>
-        Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 100 ? (x as number) : d;
-    settings.ownThemes = listOrEmpty(settings.ownThemes)
-      .filter((x) => isOwnId(x?.id) && isColor(x.color) && !seen.has(x.id) && !!seen.add(x.id))
-      .slice(0, OWN_MAX)
-      .map((x) => ({
-        ...x,
-        name: typeof x.name === 'string' ? cleanName(x.name) : L('My theme'),
-        dark: x.dark === true,
-        tint: pct(x.tint, 33),
-        brightness: pct(x.brightness, 50),
-      }));
-  }
+  if ('ownThemes' in settings) settings.ownThemes = cleanOwnThemes(settings.ownThemes);
   const styles = objectOrEmpty(settings.eventStyles);
   if ('eventStyles' in settings)
     settings.eventStyles = Object.fromEntries(

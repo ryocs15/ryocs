@@ -1594,17 +1594,48 @@ fn downloads_folder() -> Option<PathBuf> {
     }
 }
 
-fn export_data() -> Result<Value, String> {
+/// Downloads, or its usual place when Windows cannot tell.
+fn downloads() -> Result<PathBuf, String> {
+    downloads_folder().map_or_else(|| Ok(PathBuf::from(std::env::var("USERPROFILE").map_err(|e| e.to_string())?).join("Downloads")), Ok)
+}
+
+/// Opens the folder with the file selected.
+fn show_in_explorer(file: &std::path::Path) {
     use std::os::windows::process::CommandExt;
-    let folder = match downloads_folder() {
-        Some(k) => k,
-        None => PathBuf::from(std::env::var("USERPROFILE").map_err(|e| e.to_string())?).join("Downloads"),
-    };
-    let target = folder.join(format!("{}{}.json", stored::file::EXPORT, today()));
+    quiet("explorer").raw_arg(format!("/select,\"{}\"", file.display())).spawn().ok();
+}
+
+fn export_data() -> Result<Value, String> {
+    let target = downloads()?.join(format!("{}{}.json", stored::file::EXPORT, today()));
     // plain JSON on purpose: the only copy that still opens after a Windows reinstall or on another PC (the UI says it is not encrypted)
     fs::write(&target, serde_json::to_string_pretty(&read_data()?).unwrap_or_default()).map_err(|e| e.to_string())?;
-    quiet("explorer").raw_arg(format!("/select,\"{}\"", target.display())).spawn().ok();
+    show_in_explorer(&target);
     Ok(json!(target))
+}
+
+/// The name of a look's file. The user's name for it is only a part: no path, no character Windows forbids.
+fn look_file_name(name: &str) -> String {
+    let name: String = name.chars().filter(|c| !c.is_control() && !"<>:\"/\\|?*".contains(*c)).collect();
+    let name: String = name.trim_matches([' ', '.']).chars().take(40).collect();
+    if name.is_empty() { "RYOCS look.json".into() } else { format!("RYOCS look - {name}.json") }
+}
+
+/// Writes a look (`{ name, data }`) into the folder, never over an existing file.
+fn save_look(folder: &std::path::Path, b: &str) -> Result<PathBuf, String> {
+    use std::io::Write;
+    let v: Value = serde_json::from_str(b).map_err(|e| e.to_string())?;
+    let text = serde_json::to_string_pretty(&v["data"]).unwrap_or_default();
+    if !v["data"].is_object() || text.len() > 65536 { return Err(l("Invalid value").into()); }
+    let name = look_file_name(v["name"].as_str().unwrap_or_default());
+    for n in 1..1000 {
+        let path = folder.join(if n == 1 { name.clone() } else { format!("{} ({n}).json", name.trim_end_matches(".json")) });
+        match fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut f) => return f.write_all(text.as_bytes()).map(|_| path).map_err(|e| e.to_string()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err(l("Invalid value").into())
 }
 
 /// A Spotify player command's query value, checked before any request (the UI is the only caller, but the values reach the URL).
@@ -1824,6 +1855,8 @@ fn handle(mut req: Request) {
         serde_json::from_str::<Value>(&b).map_err(|e| e.to_string()).and_then(|v| replace_data(v["data"].clone()))
     } else if post && path == "/api/export" {
         export_data()
+    } else if post && path == "/api/looks/export" {
+        downloads().and_then(|d| save_look(&d, &b)).map(|p| { show_in_explorer(&p); json!(p) })
     } else if !post && path == "/api/config" {
         Ok(config_get())
     } else if post && path == "/api/config" {
@@ -2341,6 +2374,31 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn look_files_have_safe_names() {
+        assert_eq!(look_file_name("Night city"), "RYOCS look - Night city.json");
+        assert_eq!(look_file_name("..\\..\\x"), "RYOCS look - x.json");
+        assert_eq!(look_file_name("a/b:c*"), "RYOCS look - abc.json");
+        assert_eq!(look_file_name("CON"), "RYOCS look - CON.json");
+        assert_eq!(look_file_name("★★★"), "RYOCS look - ★★★.json");
+        for empty in ["", " . ", "\"", "\n\u{0}"] { assert_eq!(look_file_name(empty), "RYOCS look.json", "{empty:?}"); }
+        assert!(look_file_name(&"x".repeat(5000)).len() < 100);
+    }
+
+    #[test]
+    fn a_look_file_is_checked_and_never_overwrites() {
+        let folder = std::env::temp_dir().join(format!("ryocs-look-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let b = r#"{"name":"A","data":{"ryocsLook":1}}"#;
+        let (first, second) = (save_look(&folder, b).unwrap(), save_look(&folder, b).unwrap());
+        assert_eq!([&first, &second].map(|p| p.file_name().unwrap().to_str().unwrap().to_string()), ["RYOCS look - A.json", "RYOCS look - A (2).json"]);
+        assert_eq!(serde_json::from_str::<Value>(&fs::read_to_string(&first).unwrap()).unwrap(), json!({"ryocsLook": 1}));
+        let big = json!({"name": "A", "data": {"x": "x".repeat(65536)}}).to_string();
+        for bad in [r#"{"name":"A","data":[1]}"#, r#"{"name":"A"}"#, "x", &big] { assert!(save_look(&folder, bad).is_err()); }
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 2);
+        fs::remove_dir_all(&folder).unwrap();
+    }
 
     #[test]
     fn fonts_are_embedded() {

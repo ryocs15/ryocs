@@ -51,6 +51,7 @@ export * from './screentime';
 export * from './clipboard';
 export * from './mail';
 export * from './looks';
+export * from './lookfile';
 export * from './presets';
 export * from './sync';
 export * from './slider';
