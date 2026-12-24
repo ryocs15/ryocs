@@ -19,7 +19,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 
 <br>
 
-<img src="docs/img/dashboard.png" alt="The RYOCS dashboard with clock, calendar, apps, tasks, notes, news, weather, Spotify and focus cards" width="900">
+<img src="docs/img/dashboard.png" alt="The RYOCS dashboard with clock, calendar, apps, tasks, notes, news, weather, My day and Music cards" width="900">
 
 </div>
 
@@ -35,13 +35,15 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 
 ## Screenshots
 
-| Dark theme | Search everything |
+| Nine ready-made looks | Pick a look, or tune your own |
 | --- | --- |
+| ![The same dashboard in nine looks: RYOCS, Clean desk, Blueprint, Night city, Northern lights, Newspaper, Console, Comic book and Cabin](docs/img/looks.png) | ![Appearance settings with ready-made looks, your own looks and styles](docs/img/settings.png) |
+| **Dark theme** | **Search everything** |
 | ![Dark theme with mail, calendar, news, currency, system and clipboard cards](docs/img/dark.png) | ![Search results grouped into commands, tasks, habits, notes and events](docs/img/search.png) |
-| **Themes** | **Glass style** |
-| ![Appearance settings with light and dark themes](docs/img/settings.png) | ![The dashboard in the Glass style](docs/img/glass.png) |
-| **Weather, made large** | **Screen time** |
-| ![A large weather card with details, a 24-hour curve, air quality and a 7-day forecast](docs/img/weather.png) | ![The screen time card under the focus timer](docs/img/screentime.png) |
+| **Glass style on a dark theme** | **Weather, made large** |
+| ![The Northern lights look: see-through cards over an aurora](docs/img/glass.png) | ![A large weather card with details, a 24-hour curve, air quality and a 7-day forecast](docs/img/weather.png) |
+| **Focus timer and screen time** | |
+| ![The screen time card under the focus timer](docs/img/screentime.png) | |
 
 *Screenshots use demo data.*
 
@@ -50,7 +52,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 <details open>
 <summary><b>Everything on the dashboard</b></summary>
 
-- **Clock** with many dial styles (plain ones and seven Win7-style dials: Chrome, Night, Wood, Flower, Station, Glass, Silver), alarms, a second clock (about 35 cities), sunrise/sunset, countdowns, a free timer you can pause and a stopwatch
+- **Clock** with 17 dial styles (ten plain ones and seven Win7-style dials: Chrome, Night, Wood, Flower, Station, Glass, Silver), alarms, a second clock (36 cities), sunrise/sunset, countdowns, a free timer you can pause and a stopwatch
 - **Calendar**: month and week views and regional holidays without an account; your own calendars from a link (Google, Outlook, Apple …, view only), or a full Google Calendar connection to add, edit and delete events, birthdays and important dates
 - **Tasks and habits** with reminders (type "tomorrow 15:00" at the end of a task), snooze, repeats (daily, weekdays, weekly, monthly or specific days), subtasks and streaks
 - **My day**: today's or tomorrow's events with the tasks you planned between them; drag a task into a free time, start the focus timer on it, and move what is left over with one click (closed until you open it)
@@ -66,7 +68,7 @@ A personal dashboard for Windows: clock, calendar, tasks, notes, weather, news, 
 - Lives in the tray with a global shortcut you can choose; remembers its window size and position
 - Drag cards to move them, drag the gaps between them to resize; cards fill the free space or fit their content; save and restore layouts
 - Seven styles (Soft, Flat, Line, Glass, Paper, Terminal, Comic) and nine ready-made looks that set style, theme, background and clock face with one click; save your own looks and share them as a file
-- Text size, corners and spacing, and a colour of its own for each card
+- Fine-tuning: text size, corners, spacing, accent colour and a colour of its own for each card
 - 16 themes and your own (a colour and two sliders), 11 animated backgrounds (lava lamp, snow, fireflies, aurora…), a random one each time or your own picture, PIN lock
 - Optional OneDrive sync between two computers, daily backups, JSON export/import
 - Update check: a notice when a new version is on GitHub; click **Update** and RYOCS downloads the installer, checks it against the release's SHA-256 file and that file's signature, installs it and starts again (nothing is installed until you click)
