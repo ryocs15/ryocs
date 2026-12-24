@@ -13,6 +13,15 @@ All releases: [GitHub Releases](https://github.com/ryocs15/ryocs/releases). Your
 
 **Fixes**
 - The guide said a free Spotify account is enough for the connection; since 2026 Spotify asks for Premium.
+- OneDrive sync no longer writes its copy again every few minutes when nothing has changed.
+- Changing only the title of a Google event no longer makes a short event 15 minutes long.
+- Focus timer: changing the work or break length no longer resets a paused round, and a round counts with the length it was started with.
+- The morning summary no longer shows yesterday's weather when the PC has just woken up.
+- Search finds words with "İ" in every language ("istanbul" finds "İstanbul"), and the search in notes ignores accents too.
+- A new birthday or anniversary on 29 February shows every year, on 28 February when there is no 29th.
+- RYOCS opens maximized again when it was closed while minimized.
+- The theme that follows the sun is right for a city in another time zone.
+- Picking a city from the list starts on your own country.
 
 ## 1.3.0 (2026-12-19)
 

@@ -1,9 +1,11 @@
+import type { DateN } from './types';
 import { sendTitleColor } from './titlebar';
-import { K, dayStr, toast } from './core';
+import { K, toast } from './core';
 import { drawDial } from './clock';
 import { picture } from './picture';
 import { pictureSurface } from './colors';
 import { weatherData } from './weather';
+import { placeInstant, placeToday } from './extras';
 import { setting, S, isOwnId, save } from './state';
 import { pickBackground } from './background';
 import { applyCardSettings } from './cards';
@@ -13,10 +15,12 @@ import { PREVIEW, preview, useOwnThemes } from './ownthemes';
 // Theme
 // S.theme: one of THEMES (<head>) or 'auto' (follows Windows) / 'sun' (follows sunrise–sunset)
 export const isNight = () => {
-  const n = new Date(),
-    d = weatherData?.daily;
-  if (d?.sunrise?.[0] && dayStr(new Date(d.sunrise[0])) === dayStr(n))
-    return n < new Date(d.sunrise[0]) || n >= new Date(d.sunset![0]);
+  const n = new Date() as DateN,
+    w = weatherData,
+    [rise] = w?.daily?.sunrise || [],
+    [set] = w?.daily?.sunset || [];
+  if (w && rise && set && rise.slice(0, 10) === placeToday(w))
+    return n < placeInstant(w, rise) || n >= placeInstant(w, set);
   const s = n.getHours();
   return s < 7 || s >= 19;
 }; // without weather data, day is 07–19

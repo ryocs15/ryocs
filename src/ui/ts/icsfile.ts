@@ -14,6 +14,28 @@ const files = new Map<string, { text: string; l: FileEvent[] }>();
 const STEPS = 5000; // a rule never takes longer than this many repeats per period
 const seconds = (t: ICAL.Time) => t.toUnixTime();
 
+// A zone the file names but does not describe: the browser knows the usual names ("America/New_York").
+// shortcut: Windows' own names ("Eastern Standard Time") stay local time; a table of names if a real calendar needs it
+class NamedZone extends ICAL.Timezone {
+  private wall: Intl.DateTimeFormat;
+  constructor(name: string) {
+    super({ tzid: name });
+    this.wall = new Intl.DateTimeFormat('sv', { timeZone: name, dateStyle: 'short', timeStyle: 'medium' }); // unknown: throws
+  }
+  utcOffset(t: ICAL.Time) {
+    const local = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second),
+      offset = (ms: number) => Date.parse(this.wall.format(ms).replace(' ', 'T') + 'Z') - ms || 0;
+    return offset(local - offset(local)) / 1000; // the second look: near a change to or from summer time
+  }
+}
+function addZones(text: string) {
+  for (const name of new Set([...text.matchAll(/;TZID="?([^":;\r\n]+)/g)].map((m) => m[1])))
+    if (!ICAL.TimezoneService.has(name))
+      try {
+        ICAL.TimezoneService.register(new NamedZone(name), name);
+      } catch {}
+}
+
 // the events of a file; several calendars in one file are a list of them
 const eventsOf = (text: string): ICAL.Component[] => {
   const p = ICAL.parse(text) as unknown[];
@@ -22,6 +44,7 @@ const eventsOf = (text: string): ICAL.Component[] => {
   );
 };
 function parseIcs(text: string): FileEvent[] {
+  addZones(text); // a description in the file comes first
   let all: ICAL.Component[] = [];
   try {
     all = eventsOf(text);

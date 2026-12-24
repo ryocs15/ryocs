@@ -33,6 +33,7 @@ import { refreshAll } from './load';
 // Turkish- and accent-insensitive: "odev" finds "Ödev", "saglik" finds "Sağlık" (the mapping keeps the length, so the match position is used on the text as is)
 export const fold = (x: unknown) =>
   String(x ?? '')
+    .replace(/İ/g, 'i') // outside Turkish its lower case is two characters
     .toLocaleLowerCase(LOC)
     .replace(
       /[çğıöşüâîûąćęłńóśźżáéíñú]/g,
@@ -392,7 +393,7 @@ export function initSearch() {
     if (e.key !== 'Enter' || !q || !S) return;
     const matches: [number, number][] = [];
     S.noteList.forEach((n, k) => {
-      const m = n.text.toLocaleLowerCase(LOC);
+      const m = fold(n.text);
       for (let i = m.indexOf(q); i >= 0; i = m.indexOf(q, i + 1)) matches.push([k, i]);
     });
     if (!matches.length) return;

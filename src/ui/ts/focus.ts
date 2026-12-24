@@ -19,6 +19,7 @@ export interface FocusRound {
   kalan: number;
   bitis: number;
   uzun?: boolean | number;
+  min?: number; // its length, set when it starts: a later change of the settings is for the next round
 }
 export let focusRound: FocusRound,
   focusRestored = false;
@@ -32,7 +33,16 @@ export const longBreakMinutes = () => {
   },
   longBreakEvery = () => setting('longBreakEvery') || 4;
 export const roundSeconds = () =>
-  focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod as 'calisma' | 'mola'); // length of the current round
+  focusRound.min
+    ? focusRound.min * 60
+    : focusRound.uzun
+      ? longBreakMinutes() * 60
+      : focusSeconds(focusRound.mod as 'calisma' | 'mola'); // length of the current round
+// a length was changed: only a round of that kind that has not started takes it
+export function lengthChanged(m: 'calisma' | 'mola') {
+  if (!focusRound.min && !focusRound.uzun && focusRound.mod === m) focusRound.kalan = focusSeconds(m);
+  drawFocus();
+}
 // the next round after the current one ends or is skipped; a finished work round counts toward the long break
 export function nextRound(counted: boolean): FocusRound {
   if (focusRound.mod === 'mola') return { mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 };
@@ -93,6 +103,7 @@ type DrawFocusEx = typeof drawFocus & { last?: string; state?: string };
 type FocusStatsEx = typeof drawFocusStats & { last?: number };
 export function drawFocus() {
   if (focusRound.bitis) {
+    focusRound.min ??= roundSeconds() / 60;
     focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1000));
     // the data must be loaded first: a round that ended while RYOCS was closed is counted, not lost at startup
     if (!focusRound.kalan && S) {
@@ -101,8 +112,8 @@ export function drawFocus() {
         S.focusDays[g] = (S.focusDays[g] || 0) + 1;
         (S.focusLog ??= []).push(
           setting('focusTask')
-            ? { day: g, minutes: focusMinutes('calisma'), task: setting('focusTask') }
-            : { day: g, minutes: focusMinutes('calisma') },
+            ? { day: g, minutes: focusRound.min, task: setting('focusTask') }
+            : { day: g, minutes: focusRound.min },
         );
         save();
         drawFocusStats();
@@ -174,6 +185,7 @@ export function drawFocusStats() {
   (drawFocusStats as FocusStatsEx).last = g[6][1];
   // extra (on a tall card): today, streak, daily goal, the large 7-day chart
   const todayRounds = g[6][1],
+    todayMinutes = (S.focusLog || []).reduce((n, x) => n + (x.day === dayStr(new Date()) ? x.minutes : 0), 0),
     goal = +setting('dailyGoal')! || 4;
   let streak = 0;
   for (let d = new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
@@ -182,7 +194,7 @@ export function drawFocusStats() {
   }
   setHtml(
     '#focusExtra',
-    `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayRounds * focusMinutes('calisma')}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
+    `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(' rounds · ', todayRounds, ' round · ')}${todayMinutes}${L(' min</b></span><span>')}${streak ? streak + Ln('-day streak', streak) : L('No streak')}</span></div>` +
       `<div class="meter"><i style="width:${Math.min(100, (todayRounds / goal) * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? ' ✓' : ''}</span></div></div>` +
       `${L('<div><h3>Last 7 days</h3>')}${weekBars(S.focusDays, L('rounds'))}</div>` +
       drawFocusTopics(),
@@ -361,7 +373,13 @@ export function initFocus() {
   try {
     const o = JSON.parse(localStorage[STORAGE.focusRound] || 'null');
     if ((o?.mod === 'calisma' || o?.mod === 'mola') && o.kalan >= 0 && o.bitis >= 0) {
-      focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...(o.uzun && o.mod === 'mola' ? { uzun: 1 } : {}) };
+      focusRound = {
+        mod: o.mod,
+        kalan: +o.kalan,
+        bitis: +o.bitis,
+        ...(o.uzun && o.mod === 'mola' ? { uzun: 1 } : {}),
+        ...(o.min > 0 ? { min: +o.min } : {}),
+      };
       focusRestored = true;
     }
   } catch {}

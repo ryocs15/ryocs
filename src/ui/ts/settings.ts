@@ -23,15 +23,7 @@ import { applySettings, switchGlass, themeTransition, targetTheme } from './them
 import { editTheme, endEditing } from './ownthemes';
 import { drawCardList } from './cards';
 import { SERVICES, connectService, setupService } from './setup';
-import {
-  focusRound,
-  FOCUS_DEFAULTS,
-  focusMinutes,
-  drawFocus,
-  drawFocusStats,
-  setFocusRound,
-  focusSeconds,
-} from './focus';
+import { FOCUS_DEFAULTS, focusMinutes, drawFocusStats, lengthChanged } from './focus';
 import { PALETTE, drawStyleSettings } from './eventstyles';
 import { spotify } from './spotify';
 import { mailColor } from './mail';
@@ -451,8 +443,7 @@ export function initSettings() {
       const n = Math.min(180, Math.max(1, Math.round(+(e.target as HTMLInputElement).value) || FOCUS_DEFAULTS[k]));
       (e.target as HTMLInputElement).value = (S.settings[k === 'mola' ? 'breakMinutes' : 'workMinutes'] =
         n) as unknown as string;
-      if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 }); // a running timer is not disturbed; the new duration applies from the next round
-      drawFocus();
+      lengthChanged(k);
       save();
     };
   for (const p of ['google', 'spotify'] as const) {

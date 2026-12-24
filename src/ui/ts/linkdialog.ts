@@ -1,5 +1,5 @@
 import { $, ICONS, SVG, api, esc, toast } from './core';
-import { reloadCalendar } from './calendar';
+import { calendars, reloadCalendar } from './calendar';
 import { askForm, closeDialog, openWindow } from './dialog';
 import { drawSettings } from './settings';
 // The quick way to one's own calendar: its private address, pasted once (kept encrypted by the server, never shown again)
@@ -52,8 +52,11 @@ export function addLinkWindow() {
   };
 }
 function linksChanged() {
-  reloadCalendar();
-  if ($('#settings').open) drawSettings();
+  const draw = () => {
+    if ($('#settings').open) drawSettings();
+  };
+  draw();
+  reloadCalendar().then(draw); // only then is it known which Google links are shown
 }
 let shown: CalendarLink[] = [];
 // Settings → Accounts
@@ -62,7 +65,7 @@ export function drawCalendarLinks(l: CalendarLink[], googleOk: boolean) {
   $('#setCalendarLinks').innerHTML = l
     .map(
       (x) =>
-        `<div class="setRow nested"><span><span class="dot" style="--c:${esc(x.color)}"></span>${esc(x.name)}${x.google && googleOk ? `<small>${L('not needed while Google is connected')}</small>` : ''}</span><div class="grp"><button class="btn" data-linkedit="${esc(x.id)}" aria-label="${L('Edit')}: ${esc(x.name)}">${L('Edit')}</button><button class="btn" data-linkremove="${esc(x.id)}" aria-label="${L('Remove')}: ${esc(x.name)}">${L('Remove')}</button></div></div>`,
+        `<div class="setRow nested"><span><span class="dot" style="--c:${esc(x.color)}"></span>${esc(x.name)}${x.google && googleOk && !calendars.some((c) => c.id === x.id) ? `<small>${L('not needed while Google is connected')}</small>` : ''}</span><div class="grp"><button class="btn" data-linkedit="${esc(x.id)}" aria-label="${L('Edit')}: ${esc(x.name)}">${L('Edit')}</button><button class="btn" data-linkremove="${esc(x.id)}" aria-label="${L('Remove')}: ${esc(x.name)}">${L('Remove')}</button></div></div>`,
     )
     .join('');
 }

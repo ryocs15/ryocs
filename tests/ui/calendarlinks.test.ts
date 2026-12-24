@@ -71,6 +71,11 @@ truthy('a link event in the list', has('#dayEvents', 'Stand-up'));
 equal('no offer any more', q('#dayEvents .calConnect'), null);
 const e = R.upcoming.find((x: any) => x.summary === 'Stand-up');
 truthy('in the coming events', !!e);
+equal('in the colour of its link', R.eventColor(e), '#112233');
+equal('a holiday keeps its own', R.eventColor(R.upcoming.find((x: any) => x.summary === 'Big holiday')), '#e6c35c');
+R.S.settings.eventStyles = { byKind: { diger: { color: '#336699' } } };
+equal('a colour the user set for the type wins', R.eventColor(e), '#336699');
+delete R.S.settings.eventStyles;
 R.drawTopbar();
 truthy('in the top bar', has('#nextEvent', 'Stand-up'));
 R.setCardOpen('plan', true);
@@ -129,6 +134,10 @@ const body = asked.find((x) => x[0] === '/api/calendar')[1];
 equal('the request to Google', Object.keys(body), ['min', 'max', 'holidays']);
 truthy('both are shown', has('#dayEvents', 'From Google') && has('#dayEvents', 'Stand-up'));
 truthy('important dates can be added', !!q('#specialAdd'));
+R.drawCalendarLinks([{ id: 'w1', name: 'Work', color: '#112233', google: true }], true);
+equal('a Google link that is shown has no note', q('#setCalendarLinks').textContent.includes('not needed'), false);
+R.drawCalendarLinks([{ id: 'w2', name: 'Mine', color: '#112233', google: true }], true);
+truthy('one that Google shows already has it', q('#setCalendarLinks').textContent.includes('not needed'));
 
 // the connection has expired: the server noticed it only during the request, so the files are asked for again
 answer = { status: 'not_connected' };

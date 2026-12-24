@@ -52,6 +52,9 @@ jobs:
       - name: API names of the server and the page
         run: node tests/api.test.ts
 
+      - name: Speed of reading calendar files
+        run: node tests/icsspeed.test.ts
+
       - name: UI tests (headless Edge)
         run: python tests/ui/run.py
 

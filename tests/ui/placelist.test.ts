@@ -17,7 +17,7 @@ const KY = { name: 'Köyceğiz', region: 'Muğla', country: 'Türkiye', lat: 36.
   BD = { name: 'Bodrum', region: 'Muğla', country: 'Türkiye', lat: 37.04, lon: 27.43 };
 (window as any).fetch = async (p: any, a: any) => {
   const ok = (v: any) => ({ json: async () => ({ status: 'ok', data: v }) });
-  if (p === '/api/places') return ok(['DE', 'TR']);
+  if (p === '/api/places') return ok(['DE', 'TR', REGION]);
   if (p === '/api/places?country=TR') return ok(PROVINCES);
   if (p === '/api/places?country=DE') return ok([{ code: '02', id: '2951839', name: 'Bayern' }]);
   if (p === '/api/places?country=TR&province=48') return ok(DISTRICTS);
@@ -43,11 +43,20 @@ const pick = (n: any, v: any) => {
 };
 const options = (n: any) => [...q(`#ask2 [name=${n}]`).options].map((o) => o.textContent);
 
-// main city: Türkiye is the default, provinces sorted, districts after a province
+// the first time: the country of this PC
+delete R.S.settings.placeCountry;
 let p = R.pickPlace(false);
 await wait(300);
+equal('picker: starts on this country', q('#ask2 [name=u]').value, REGION);
+R.closeDialog(q('#ask2'));
+await p;
+
+// main city: the country chosen last, provinces sorted, districts after a province
+R.S.settings.placeCountry = 'TR';
+p = R.pickPlace(false);
+await wait(300);
 equal(
-  'picker: Turkey is the default',
+  'picker: the last country',
   [q('#ask2 [name=u]').value, /^(Turkey|Türkiye)$/.test(q('#ask2 [name=u]').selectedOptions[0].textContent)],
   ['TR', true],
 );

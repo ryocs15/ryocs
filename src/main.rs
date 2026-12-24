@@ -1384,19 +1384,24 @@ fn calendar_list(fetch: impl FnOnce() -> Result<Value, String>) -> Result<Value,
     Ok(v)
 }
 
+/// The calendars Google shows: the ones ticked there, and the main one.
+fn google_calendars(auth: &str) -> Result<Vec<Value>, String> {
+    let l = calendar_list(|| body(AGENT.get("https://www.googleapis.com/calendar/v3/users/me/calendarList")
+        .query("fields", "items(id,summary,summaryOverride,primary,selected,backgroundColor,accessRole)")
+        .set("Authorization", auth).call()))?;
+    Ok(l["items"].as_array().cloned().unwrap_or_default().into_iter().filter(|c| c["selected"] == true || c["primary"] == true).collect())
+}
+
 /// Events of all visible calendars (and the regional holidays); each event gets its calendar as "_t".
 fn calendar(req_body: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(req_body).unwrap_or_default();
     let auth = format!("Bearer {}", token(&provider("google")?)?);
     let (min, max) = (r["min"].as_str().unwrap_or(""), r["max"].as_str().unwrap_or(""));
-    let list = calendar_list(|| body(AGENT.get("https://www.googleapis.com/calendar/v3/users/me/calendarList")
-        .query("fields", "items(id,summary,summaryOverride,primary,selected,backgroundColor,accessRole)")
-        .set("Authorization", &auth).call()));
+    let list = google_calendars(&auth);
     // 403: an old connection only has the events permission; continue with the primary calendar, the UI suggests updating the permission
     let missing_permission = matches!(&list, Err(e) if e.starts_with("403"));
     let mut calendars: Vec<Value> = match list {
-        Ok(l) => l["items"].as_array().cloned().unwrap_or_default().into_iter()
-            .filter(|c| c["selected"].as_bool() == Some(true) || c["primary"].as_bool() == Some(true))
+        Ok(l) => l.into_iter()
             .map(|c| json!({
                 "id": c["id"],
                 // the primary calendar's name is the e-mail address; show the user "Main calendar"
@@ -1462,6 +1467,11 @@ fn calendar(req_body: &str) -> Result<Value, String> {
     Ok(json!({ "items": items, "calendars": calendars, "missing_permission": missing_permission, "errors": errors }))
 }
 
+/// Every year on that day. Calendars skip 29 February in other years: it is then on the last day of February.
+fn yearly_rule(start: &Value) -> &'static str {
+    if start["date"].as_str().is_some_and(|d| d.ends_with("-02-29")) { "RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1" } else { "RRULE:FREQ=YEARLY" }
+}
+
 /// Adds an event. Important dates (types) can repeat every year, do not show as busy, and keep their type in the event.
 fn calendar_add(req_body: &str) -> Result<Value, String> {
     let r: Value = serde_json::from_str(req_body).map_err(|e| e.to_string())?;
@@ -1474,7 +1484,7 @@ fn calendar_add(req_body: &str) -> Result<Value, String> {
     }
     let mut event = json!({ "summary": r["summary"], "start": r["start"], "end": r["end"] });
     if r["yearly"].as_bool() == Some(true) {
-        event["recurrence"] = json!(["RRULE:FREQ=YEARLY"]);
+        event["recurrence"] = json!([yearly_rule(&r["start"])]);
     }
     if let Some(kind) = r["kind"].as_str().filter(|t| stored::event::KINDS.contains(t)) {
         event["transparency"] = json!("transparent");
@@ -2071,10 +2081,18 @@ fn window_place(v: &Value, screens: &[(i32, i32, i32, i32)]) -> Option<(i32, i32
     screens.iter().any(|&(ex, ey, ew, eh)| x + w - 100 > ex && x + 100 < ex + ew && y >= ey - 10 && y + 40 < ey + eh).then_some((x, y, w as u32, h as u32))
 }
 
+/// Whether a minimized window comes back maximized (tao forgets that it was).
+fn returns_maximized(w: windows_sys::Win32::Foundation::HWND) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowPlacement, WINDOWPLACEMENT, WPF_RESTORETOMAXIMIZED};
+    let mut p = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+    unsafe { GetWindowPlacement(w, &mut p) != 0 && p.flags & WPF_RESTORETOMAXIMIZED != 0 }
+}
+
 /// Remembers maximized or not, and the normal size and position (only when the window is in its normal state).
 fn save_window(w: &tao::window::Window) {
     let mut v = read_json(stored::file::WINDOW);
-    v[stored::window::MAXIMIZED] = json!(w.is_maximized());
+    use tao::platform::windows::WindowExtWindows;
+    v[stored::window::MAXIMIZED] = json!(w.is_maximized() || w.is_minimized() && returns_maximized(w.hwnd() as _));
     if !w.is_maximized() && !w.is_minimized() {
         if let Ok(p) = w.outer_position() {
             let s = w.inner_size();
@@ -2732,6 +2750,12 @@ mod tests {
         assert!(sync_request(&json!({"on": true, "folder": root.join("yok")}).to_string()).is_err());
         assert_eq!(d(&json!({"on": true, "folder": od}).to_string()), "ok"); // first start: no remote, send
         assert_eq!(fs::read_to_string(&remote).unwrap(), plain()); // no password: plain copy as before
+        // nothing changed: the copy is not written again (OneDrive would upload it every 5 minutes)
+        let written = || fs::metadata(&remote).unwrap().modified().unwrap();
+        let before = written();
+        thread::sleep(Duration::from_millis(30));
+        assert_eq!(d("{}"), "ok");
+        assert_eq!(written(), before);
         fs::write(&remote, r#"{"a":2}"#).unwrap(); // another computer wrote, local unchanged
         assert_eq!(d("{}"), "remote_newer"); // not pulled without asking
         assert_eq!(d(r#"{"startup":true}"#), "updated");
@@ -2757,7 +2781,9 @@ mod tests {
         fs::write(&remote, plain_now).unwrap();
         assert_eq!(d(r#"{"password":"uzun-parola-1"}"#), "ok");
         assert!(fs::read_to_string(&remote).unwrap().starts_with(PASSWORD_PREFIX));
+        let encrypted = fs::read(&remote).unwrap();
         assert_eq!(d("{}"), "ok"); // same plain text: no conflict
+        assert_eq!(fs::read(&remote).unwrap(), encrypted); // nor encrypted anew
         assert_eq!(d(r#"{"password":"yeni-parola-22"}"#), "ok"); // change: the copy is written again with the new one
         assert!(password_decrypt("yeni-parola-22", &fs::read_to_string(&remote).unwrap()).is_some());
         let mut e = read_json("esitle.json");
@@ -3009,6 +3035,28 @@ mod tests {
         assert!(check_credentials("spotify", "0123456789abcdef0123456789ABCDEF", "").is_ok());
         assert!(check_credentials("spotify", "0123", "").is_err());
         assert!(check_credentials("google", "1.apps.googleusercontent.com", "bosluk var").is_err());
+    }
+
+    #[test]
+    fn yearly_events() {
+        assert_eq!(yearly_rule(&json!({ "date": "2024-02-28" })), "RRULE:FREQ=YEARLY");
+        assert_eq!(yearly_rule(&json!({ "date": "2024-02-29" })), "RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1"); // 28 February in other years
+        assert_eq!(yearly_rule(&json!({ "dateTime": "x" })), "RRULE:FREQ=YEARLY");
+    }
+
+    /// A maximized window that is minimized comes back maximized: that is what must be remembered.
+    #[test]
+    fn maximized_behind_minimized() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, ShowWindow, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_OVERLAPPEDWINDOW};
+        let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+        unsafe {
+            // layered without attributes: Windows never draws it
+            let w = CreateWindowExW(WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, class.as_ptr(), std::ptr::null(), WS_OVERLAPPEDWINDOW, 0, 0, 300, 300, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null());
+            assert!(!w.is_null());
+            let after = |steps: &[i32]| { for s in steps { ShowWindow(w, *s); } returns_maximized(w) };
+            assert_eq!([after(&[SW_RESTORE, SW_MINIMIZE]), after(&[SW_RESTORE, SW_MAXIMIZE, SW_MINIMIZE])], [false, true]);
+            DestroyWindow(w);
+        }
     }
 
     #[test]

@@ -139,6 +139,12 @@ pub(crate) fn sync_push() {
     let (d, Some(k)) = sync_state() else { return };
     if d != "ok" { return; }
     let Some(plain) = local_text() else { return };
+    // already there: writing it again would make OneDrive upload it at every check
+    if remote_text(&k).is_some_and(|r| r.as_deref() == Ok(plain.as_str())) {
+        let o = fingerprint(plain.as_bytes());
+        if read_json(stored::file::SYNC)[stored::sync::FINGERPRINT] != o { save_fingerprint(&o); }
+        return;
+    }
     let target = k.join("RYOCS");
     // with a password the copy is encrypted; without one it stays plain JSON as before (the UI warns about that)
     // a password that is set but cannot be read now must not turn into a plain copy

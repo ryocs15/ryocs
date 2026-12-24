@@ -140,6 +140,15 @@ equal(
   ).map(utc),
   ['2027-03-22T08:00:00.000Z', '2027-03-29T07:00:00.000Z', '2027-04-05T07:00:00.000Z'],
 );
+const newYork = (...l: string[]) => cal(ev('DTSTART;TZID=America/New_York:20261210T090000', 'DURATION:PT1H', ...l));
+equal('a zone the file does not describe', utc(read(newYork())[0]), '2026-12-10T14:00:00.000Z');
+equal(
+  'also over the change to summer time, and with an exception',
+  read(newYork('RRULE:FREQ=WEEKLY', 'EXDATE;TZID=America/New_York:20270318T090000'), '2027-03-05', '2027-03-28').map(
+    utc,
+  ),
+  ['2027-03-11T14:00:00.000Z', '2027-03-25T13:00:00.000Z'],
+);
 equal('an unknown time zone: local', starts(cal(ev('DTSTART;TZID=Mars/Base:20261210T090000'))), ['2026-12-10T09:00']);
 
 // the edges of the period

@@ -11,7 +11,15 @@ import { setting, S, save } from './state';
 import { drawTasks } from './tasks';
 import { filterApps } from './apps';
 import { applySettings } from './theme';
-import { focusRound, drawFocus, drawFocusStats, setFocusRound, focusSeconds, longBreakMinutes } from './focus';
+import {
+  focusRound,
+  drawFocus,
+  drawFocusStats,
+  setFocusRound,
+  focusSeconds,
+  lengthChanged,
+  longBreakMinutes,
+} from './focus';
 import { otherPlayers } from './music';
 import { spotify } from './spotify';
 import { loadNews, drawNews } from './news';
@@ -122,17 +130,11 @@ export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
   goldUnit: () => drawRates(),
   silverRow: (v) => (v ? loadRates(true) : drawRates()),
   rateChange: () => drawRates(),
-  workMinutes: () => {
-    if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 });
-    drawFocus();
-  },
-  breakMinutes: () => {
-    if (!focusRound.bitis) setFocusRound({ mod: 'calisma', kalan: focusSeconds('calisma'), bitis: 0 });
-    drawFocus();
-  },
+  workMinutes: () => lengthChanged('calisma'),
+  breakMinutes: () => lengthChanged('mola'),
   // a long break waiting to start takes the new length; 0 turns it into a normal break
   longBreak: () => {
-    if (!focusRound.bitis && focusRound.uzun)
+    if (!focusRound.min && focusRound.uzun)
       setFocusRound(
         longBreakMinutes() > 0
           ? { ...focusRound, kalan: longBreakMinutes() * 60 }

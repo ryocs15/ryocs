@@ -89,7 +89,7 @@ To *see* your calendar you need no key and no sign-in:
 2. On a computer open the [settings of Google Calendar](https://calendar.google.com/calendar/u/0/r/settings) and choose your calendar on the left.
 3. Under **Integrate calendar** copy the **Secret address in iCal format**, paste it into RYOCS and click **Add**.
 
-Calendars of Outlook, Apple and others work the same way if they give you a link that starts with `https://` or `webcal://`. You can add five. The events are view only and are fetched again every 10 minutes. Whoever has such a link can read the calendar: RYOCS keeps it encrypted on this PC and never shows it again. If the secret address is missing, your work or school may have turned it off.
+Calendars of Outlook, Apple and others work the same way if they give you a link that starts with `https://` or `webcal://`. You can add five. While Google is connected, a link to a calendar it already shows is left out, so no event appears twice. The events are view only and are fetched again every 10 minutes. Whoever has such a link can read the calendar: RYOCS keeps it encrypted on this PC and never shows it again. If the secret address is missing, your work or school may have turned it off.
 
 The rest of this section is for the full connections: adding and editing **Google Calendar** events, **Gmail**, and **Spotify** on all your devices.
 

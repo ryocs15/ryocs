@@ -108,7 +108,7 @@ export async function pickFromLists() {
       }
     };
   const sortByName = (l: GeoItem[]) => l.sort((a: GeoItem, b: GeoItem) => a.name.localeCompare(b.name, LOC)),
-    savedCountry = setting('placeCountry') || 'TR';
+    savedCountry = setting('placeCountry') || REGION;
   const d: DialogEl = openWindow(
     `<form class="inner"><h1>${L('Pick from list')}</h1>` +
       [

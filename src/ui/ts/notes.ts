@@ -5,7 +5,7 @@ import { menuGroup, cardSubmenu } from './clock';
 import { setHtml } from './extras';
 import { S, searchText, save } from './state';
 import { playTransition } from './tasks';
-import { setNoteSearchPos } from './search';
+import { fold, setNoteSearchPos } from './search';
 import { timeAgo } from './apps';
 
 // Notes: tabs, checklist boxes
@@ -51,7 +51,7 @@ export function drawNoteCount() {
     m = S.noteList[S.activeNote].text;
   let t = '';
   if (q) {
-    const n = S.noteList.reduce((a, x) => a + x.text.toLocaleLowerCase(LOC).split(q).length - 1, 0);
+    const n = S.noteList.reduce((a, x) => a + fold(x.text).split(q).length - 1, 0);
     t = n + Ln(' matches', n, ' match') + (n ? L(' · Enter to go') : '');
   } else {
     const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;

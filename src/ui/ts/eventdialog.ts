@@ -109,14 +109,7 @@ export async function editEvent(e: CalEvent) {
   const allDay = !e.start.dateTime,
     z = eventStart(e),
     dayCount = eventDays(e).length,
-    min = allDay
-      ? 0
-      : Math.max(
-          15,
-          Math.round(
-            (((e.end?.dateTime ? new Date(e.end.dateTime) : new Date(z.getTime() + 36e5)) as DateN) - z) / 6e4,
-          ),
-        );
+    lasts = !allDay && e.end?.dateTime ? (new Date(e.end.dateTime) as DateN) - z : 36e5;
   const fields: Field[] = [
     { label: L('Title'), v: e.summary || '', required: 1 },
     { label: L('Date'), type: 'date', v: dayStr(z), required: 1 },
@@ -139,13 +132,15 @@ export async function editEvent(e: CalEvent) {
       id: scope === 'all' ? e.recurringEventId : e.id,
       summary: name.slice(0, 300),
     };
-  if (scope !== 'all' && /^\d{4}-\d\d-\d\d$/.test(date)) {
+  // the same date and time: not sent, so a new title never moves the event
+  const moved = date !== fields[1].v || time !== fields[2].v;
+  if (scope !== 'all' && moved && /^\d{4}-\d\d-\d\d$/.test(date)) {
     if (time) {
       const [h, m] = time.split(':'),
         b = new Date(date + 'T00:00');
       b.setHours(+h, +m, 0, 0);
       g.start = { dateTime: offsetIso(b), date: null };
-      g.end = { dateTime: offsetIso(new Date(b.getTime() + (min || 60) * 6e4)), date: null };
+      g.end = { dateTime: offsetIso(new Date(b.getTime() + lasts)), date: null };
     } else {
       const s = new Date(date + 'T00:00');
       s.setDate(s.getDate() + (allDay ? dayCount : 1));

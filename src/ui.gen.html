@@ -6422,7 +6422,7 @@ const savedSun = () => {
     const q = searchText(), m = S.noteList[S.activeNote].text;
     let t = "";
     if (q) {
-      const n = S.noteList.reduce((a, x) => a + x.text.toLocaleLowerCase(LOC).split(q).length - 1, 0);
+      const n = S.noteList.reduce((a, x) => a + fold(x.text).split(q).length - 1, 0);
       t = n + Ln(" matches", n, " match") + (n ? L(" · Enter to go") : "");
     } else {
       const k = (m.match(/^\s*- \[[ xX]\]/gm) || []).length;
@@ -6657,7 +6657,7 @@ const savedSun = () => {
         return k;
       }
     };
-    const sortByName = (l) => l.sort((a, b) => a.name.localeCompare(b.name, LOC)), savedCountry = setting("placeCountry") || "TR";
+    const sortByName = (l) => l.sort((a, b) => a.name.localeCompare(b.name, LOC)), savedCountry = setting("placeCountry") || REGION;
     const d = openWindow(
       `<form class="inner"><h1>${L("Pick from list")}</h1>` + [
         ["u", L("Country")],
@@ -7481,12 +7481,7 @@ const savedSun = () => {
     });
   }
   async function editEvent(e) {
-    const allDay = !e.start.dateTime, z = eventStart(e), dayCount = eventDays(e).length, min = allDay ? 0 : Math.max(
-      15,
-      Math.round(
-        ((e.end?.dateTime ? new Date(e.end.dateTime) : new Date(z.getTime() + 36e5)) - z) / 6e4
-      )
-    );
+    const allDay = !e.start.dateTime, z = eventStart(e), dayCount = eventDays(e).length, lasts = !allDay && e.end?.dateTime ? new Date(e.end.dateTime) - z : 36e5;
     const fields = [
       { label: L("Title"), v: e.summary || "", required: 1 },
       { label: L("Date"), type: "date", v: dayStr(z), required: 1 },
@@ -7508,12 +7503,13 @@ const savedSun = () => {
       id: scope === "all" ? e.recurringEventId : e.id,
       summary: name.slice(0, 300)
     };
-    if (scope !== "all" && /^\d{4}-\d\d-\d\d$/.test(date)) {
+    const moved = date !== fields[1].v || time !== fields[2].v;
+    if (scope !== "all" && moved && /^\d{4}-\d\d-\d\d$/.test(date)) {
       if (time) {
         const [h, m] = time.split(":"), b = /* @__PURE__ */ new Date(date + "T00:00");
         b.setHours(+h, +m, 0, 0);
         g.start = { dateTime: offsetIso(b), date: null };
-        g.end = { dateTime: offsetIso(new Date(b.getTime() + (min || 60) * 6e4)), date: null };
+        g.end = { dateTime: offsetIso(new Date(b.getTime() + lasts)), date: null };
       } else {
         const s = /* @__PURE__ */ new Date(date + "T00:00");
         s.setDate(s.getDate() + (allDay ? dayCount : 1));
@@ -7632,9 +7628,13 @@ const savedSun = () => {
     ...setting("eventStyles")?.byKind?.[eventKind(e) || "diger"],
     ...setting("eventStyles")?.byEvent?.[eventKey(e)]
   });
+  var plainColor = (e) => {
+    const { link, color } = calendarInfo(e);
+    return link && isColor(color) ? color : KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
+  };
   var eventColor = (e) => {
     const c = getStyle(e).color;
-    return isColor(c) ? c : KIND_COLORS[eventKind(e)] || KIND_COLORS[""];
+    return isColor(c) ? c : plainColor(e);
   };
   var eventIcon = (e) => {
     const s = getStyle(e);
@@ -7733,7 +7733,7 @@ const savedSun = () => {
   async function editEventStyle(e) {
     const kindStyle = setting("eventStyles")?.byKind?.[eventKind(e) || "diger"] || {};
     const v = await pickStyle(L("Color and icon"), setting("eventStyles")?.byEvent?.[eventKey(e)] || {}, {
-      c: kindStyle.color || KIND_COLORS[eventKind(e)] || KIND_COLORS[""],
+      c: kindStyle.color || plainColor(e),
       i: kindStyle.icon ?? KIND_ICONS[eventKind(e)] ?? "",
       name: e.summary || L("(untitled)")
     });
@@ -9709,13 +9709,14 @@ const savedSun = () => {
       );
       if (tomorrowEvents.length) p.push(L("Tomorrow: ") + tomorrowEvents.map(eventName).join(", "));
     }
-    if (weatherData) {
-      const d = weatherData.daily, y = d.precipitation_probability_max?.[0] ?? 0;
+    const row = weatherData ? weatherData.daily.time.indexOf(placeToday(weatherData)) : -1;
+    if (row >= 0) {
+      const d = weatherData.daily, y = d.precipitation_probability_max?.[row] ?? 0;
       p.push(
-        `${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°${y >= 40 ? L(", rain ") + pct(y) : ""}`
+        `${Math.round(d.temperature_2m_max[row])}° / ${Math.round(d.temperature_2m_min[row])}°${y >= 40 ? L(", rain ") + pct(y) : ""}`
       );
     }
-    if (weatherData?.current)
+    if (row === 0 && weatherData?.current)
       c.push(
         `${L("weather")} ${trLower(WMO[weatherData.current.weather_code] || "")} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
           "  ",
@@ -10430,14 +10431,17 @@ const savedSun = () => {
     };
   }
   function linksChanged() {
-    reloadCalendar();
-    if ($("#settings").open) drawSettings();
+    const draw = () => {
+      if ($("#settings").open) drawSettings();
+    };
+    draw();
+    reloadCalendar().then(draw);
   }
   var shown = [];
   function drawCalendarLinks(l, googleOk) {
     shown = l;
     $("#setCalendarLinks").innerHTML = l.map(
-      (x) => `<div class="setRow nested"><span><span class="dot" style="--c:${esc(x.color)}"></span>${esc(x.name)}${x.google && googleOk ? `<small>${L("not needed while Google is connected")}</small>` : ""}</span><div class="grp"><button class="btn" data-linkedit="${esc(x.id)}" aria-label="${L("Edit")}: ${esc(x.name)}">${L("Edit")}</button><button class="btn" data-linkremove="${esc(x.id)}" aria-label="${L("Remove")}: ${esc(x.name)}">${L("Remove")}</button></div></div>`
+      (x) => `<div class="setRow nested"><span><span class="dot" style="--c:${esc(x.color)}"></span>${esc(x.name)}${x.google && googleOk && !calendars.some((c) => c.id === x.id) ? `<small>${L("not needed while Google is connected")}</small>` : ""}</span><div class="grp"><button class="btn" data-linkedit="${esc(x.id)}" aria-label="${L("Edit")}: ${esc(x.name)}">${L("Edit")}</button><button class="btn" data-linkremove="${esc(x.id)}" aria-label="${L("Remove")}: ${esc(x.name)}">${L("Remove")}</button></div></div>`
     ).join("");
   }
   async function changeLink(b) {
@@ -11290,8 +11294,7 @@ const savedSun = () => {
       $(k === "mola" ? "#setBreak" : "#setWork").onchange = (e) => {
         const n = Math.min(180, Math.max(1, Math.round(+e.target.value) || FOCUS_DEFAULTS[k]));
         e.target.value = S.settings[k === "mola" ? "breakMinutes" : "workMinutes"] = n;
-        if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
-        drawFocus();
+        lengthChanged(k);
         save();
       };
     for (const p of ["google", "spotify"]) {
@@ -11465,9 +11468,9 @@ const savedSun = () => {
 
   // src/ui/ts/theme.ts
   var isNight = () => {
-    const n = /* @__PURE__ */ new Date(), d = weatherData?.daily;
-    if (d?.sunrise?.[0] && dayStr(new Date(d.sunrise[0])) === dayStr(n))
-      return n < new Date(d.sunrise[0]) || n >= new Date(d.sunset[0]);
+    const n = /* @__PURE__ */ new Date(), w = weatherData, [rise] = w?.daily?.sunrise || [], [set] = w?.daily?.sunset || [];
+    if (w && rise && set && rise.slice(0, 10) === placeToday(w))
+      return n < placeInstant(w, rise) || n >= placeInstant(w, set);
     const s = n.getHours();
     return s < 7 || s >= 19;
   };
@@ -11643,17 +11646,11 @@ const savedSun = () => {
     goldUnit: () => drawRates(),
     silverRow: (v) => v ? loadRates(true) : drawRates(),
     rateChange: () => drawRates(),
-    workMinutes: () => {
-      if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
-      drawFocus();
-    },
-    breakMinutes: () => {
-      if (!focusRound.bitis) setFocusRound({ mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 });
-      drawFocus();
-    },
+    workMinutes: () => lengthChanged("calisma"),
+    breakMinutes: () => lengthChanged("mola"),
     // a long break waiting to start takes the new length; 0 turns it into a normal break
     longBreak: () => {
-      if (!focusRound.bitis && focusRound.uzun)
+      if (!focusRound.min && focusRound.uzun)
         setFocusRound(
           longBreakMinutes() > 0 ? { ...focusRound, kalan: longBreakMinutes() * 60 } : { mod: "mola", kalan: focusSeconds("mola"), bitis: 0 }
         );
@@ -12078,7 +12075,11 @@ const savedSun = () => {
     return typeof v === "number" ? v : 15;
   };
   var longBreakEvery = () => setting("longBreakEvery") || 4;
-  var roundSeconds = () => focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
+  var roundSeconds = () => focusRound.min ? focusRound.min * 60 : focusRound.uzun ? longBreakMinutes() * 60 : focusSeconds(focusRound.mod);
+  function lengthChanged(m) {
+    if (!focusRound.min && !focusRound.uzun && focusRound.mod === m) focusRound.kalan = focusSeconds(m);
+    drawFocus();
+  }
   function nextRound(counted) {
     if (focusRound.mod === "mola") return { mod: "calisma", kalan: focusSeconds("calisma"), bitis: 0 };
     const n = S?.focusDays[dayStr(/* @__PURE__ */ new Date())] || 0, isLong = counted && longBreakMinutes() > 0 && n > 0 && n % longBreakEvery() === 0;
@@ -12117,13 +12118,14 @@ const savedSun = () => {
   }
   function drawFocus() {
     if (focusRound.bitis) {
+      focusRound.min ??= roundSeconds() / 60;
       focusRound.kalan = Math.max(0, Math.round((focusRound.bitis - Date.now()) / 1e3));
       if (!focusRound.kalan && S) {
         if (focusRound.mod === "calisma") {
           const g = dayStr(new Date(focusRound.bitis));
           S.focusDays[g] = (S.focusDays[g] || 0) + 1;
           (S.focusLog ??= []).push(
-            setting("focusTask") ? { day: g, minutes: focusMinutes("calisma"), task: setting("focusTask") } : { day: g, minutes: focusMinutes("calisma") }
+            setting("focusTask") ? { day: g, minutes: focusRound.min, task: setting("focusTask") } : { day: g, minutes: focusRound.min }
           );
           save();
           drawFocusStats();
@@ -12187,7 +12189,7 @@ const savedSun = () => {
     if (drawFocusStats.last !== void 0 && drawFocusStats.last < g[6][1])
       popNumber($("#focusStats"));
     drawFocusStats.last = g[6][1];
-    const todayRounds = g[6][1], goal = +setting("dailyGoal") || 4;
+    const todayRounds = g[6][1], todayMinutes = (S.focusLog || []).reduce((n, x) => n + (x.day === dayStr(/* @__PURE__ */ new Date()) ? x.minutes : 0), 0), goal = +setting("dailyGoal") || 4;
     let streak2 = 0;
     for (let d = /* @__PURE__ */ new Date(), k = 0; k < 90; k++, d.setDate(d.getDate() - 1)) {
       if (S.focusDays[dayStr(d)]) streak2++;
@@ -12195,7 +12197,7 @@ const savedSun = () => {
     }
     setHtml(
       "#focusExtra",
-      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayRounds * focusMinutes("calisma")}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
+      `${L('<div><div class="splitRow" style="margin:0 0 6px;font-size:12px"><span>Today <b>')}${todayRounds}${Ln(" rounds · ", todayRounds, " round · ")}${todayMinutes}${L(" min</b></span><span>")}${streak2 ? streak2 + Ln("-day streak", streak2) : L("No streak")}</span></div><div class="meter"><i style="width:${Math.min(100, todayRounds / goal * 100)}${L('%"></i></div><div class="splitRow"><span>Daily goal</span><span>')}${todayRounds}/${goal}${todayRounds >= goal ? " ✓" : ""}</span></div></div>${L("<div><h3>Last 7 days</h3>")}${weekBars(S.focusDays, L("rounds"))}</div>` + drawFocusTopics()
     );
   }
   function drawFocusTopics() {
@@ -12347,7 +12349,13 @@ const savedSun = () => {
     try {
       const o = JSON.parse(localStorage[STORAGE.focusRound] || "null");
       if ((o?.mod === "calisma" || o?.mod === "mola") && o.kalan >= 0 && o.bitis >= 0) {
-        focusRound = { mod: o.mod, kalan: +o.kalan, bitis: +o.bitis, ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {} };
+        focusRound = {
+          mod: o.mod,
+          kalan: +o.kalan,
+          bitis: +o.bitis,
+          ...o.uzun && o.mod === "mola" ? { uzun: 1 } : {},
+          ...o.min > 0 ? { min: +o.min } : {}
+        };
         focusRestored = true;
       }
     } catch {
@@ -12927,7 +12935,7 @@ const savedSun = () => {
   }
 
   // src/ui/ts/search.ts
-  var fold = (x) => String(x ?? "").toLocaleLowerCase(LOC).replace(
+  var fold = (x) => String(x ?? "").replace(/İ/g, "i").toLocaleLowerCase(LOC).replace(
     /[çğıöşüâîûąćęłńóśźżáéíñú]/g,
     (c) => ({
       ç: "c",
@@ -13225,7 +13233,7 @@ const savedSun = () => {
       if (e.key !== "Enter" || !q || !S) return;
       const matches = [];
       S.noteList.forEach((n, k2) => {
-        const m = n.text.toLocaleLowerCase(LOC);
+        const m = fold(n.text);
         for (let i2 = m.indexOf(q); i2 >= 0; i2 = m.indexOf(q, i2 + 1)) matches.push([k2, i2]);
       });
       if (!matches.length) return;
@@ -13266,9 +13274,9 @@ const savedSun = () => {
     saveTimeout = setTimeout(saveNow, 300);
   };
   var setting = (k) => S?.settings?.[k];
-  var searchText = () => $("#search").value.trim().toLocaleLowerCase(LOC);
+  var searchText = () => fold($("#search").value.trim());
   var matchesSearch = (s) => {
-    const q = fold(searchText());
+    const q = searchText();
     return !q || fold(s).includes(q);
   };
   var isCount = (v) => typeof v === "number" && isFinite(v) && v >= 0;
@@ -21108,6 +21116,25 @@ const savedSun = () => {
   var files = /* @__PURE__ */ new Map();
   var STEPS = 5e3;
   var seconds = (t) => t.toUnixTime();
+  var NamedZone = class extends ICALmodule.Timezone {
+    wall;
+    constructor(name) {
+      super({ tzid: name });
+      this.wall = new Intl.DateTimeFormat("sv", { timeZone: name, dateStyle: "short", timeStyle: "medium" });
+    }
+    utcOffset(t) {
+      const local = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second), offset = (ms) => Date.parse(this.wall.format(ms).replace(" ", "T") + "Z") - ms || 0;
+      return offset(local - offset(local)) / 1e3;
+    }
+  };
+  function addZones(text) {
+    for (const name of new Set([...text.matchAll(/;TZID="?([^":;\r\n]+)/g)].map((m) => m[1])))
+      if (!ICALmodule.TimezoneService.has(name))
+        try {
+          ICALmodule.TimezoneService.register(new NamedZone(name), name);
+        } catch {
+        }
+  }
   var eventsOf = (text) => {
     const p = ICALmodule.parse(text);
     return (Array.isArray(p[0]) ? p : [p]).flatMap(
@@ -21115,6 +21142,7 @@ const savedSun = () => {
     );
   };
   function parseIcs(text) {
+    addZones(text);
     let all2 = [];
     try {
       all2 = eventsOf(text);

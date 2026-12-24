@@ -28,9 +28,14 @@ export const getStyle = (e: CalEvent) => ({
   ...setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'],
   ...setting('eventStyles')?.byEvent?.[eventKey(e)],
 });
+// without a choice of the user: the colour given to a calendar link, else the type's
+const plainColor = (e: CalEvent) => {
+  const { link, color } = calendarInfo(e);
+  return link && isColor(color) ? color : KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
+};
 export const eventColor = (e: CalEvent) => {
   const c = getStyle(e).color;
-  return isColor(c) ? c : KIND_COLORS[eventKind(e)] || KIND_COLORS[''];
+  return isColor(c) ? c : plainColor(e);
 };
 export const eventIcon = (e: CalEvent) => {
   const s = getStyle(e);
@@ -138,7 +143,7 @@ export function saveStyle(group: 'byKind' | 'byEvent', k: string, v: EventStyle 
 export async function editEventStyle(e: CalEvent) {
   const kindStyle = setting('eventStyles')?.byKind?.[eventKind(e) || 'diger'] || {};
   const v = await pickStyle(L('Color and icon'), setting('eventStyles')?.byEvent?.[eventKey(e)] || {}, {
-    c: kindStyle.color || KIND_COLORS[eventKind(e)] || KIND_COLORS[''],
+    c: kindStyle.color || plainColor(e),
     i: kindStyle.icon ?? KIND_ICONS[eventKind(e)] ?? '',
     name: e.summary || L('(untitled)'),
   });

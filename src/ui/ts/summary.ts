@@ -2,7 +2,7 @@ import type { DateN } from './types';
 import { ICONS, SVG, api, notify, esc, dayStr, formatTime } from './core';
 import { openWindow } from './dialog';
 import { upcomingTime } from './topbar';
-import { durationText } from './extras';
+import { durationText, placeToday } from './extras';
 import { eventName, eventDay, eventOnDay, calendarTried } from './calendar';
 import { WMO, weatherTried, weatherData } from './weather';
 import { setting, S, save } from './state';
@@ -178,15 +178,17 @@ export function showSummary() {
     );
     if (tomorrowEvents.length) p.push(L('Tomorrow: ') + tomorrowEvents.map(eventName).join(', '));
   }
-  if (weatherData) {
-    const d = weatherData.daily,
-      y = d.precipitation_probability_max?.[0] ?? 0;
+  // after a night asleep the forecast can still be yesterday's: its row for today, and no temperature of now
+  const row = weatherData ? weatherData.daily.time.indexOf(placeToday(weatherData)) : -1;
+  if (row >= 0) {
+    const d = weatherData!.daily,
+      y = d.precipitation_probability_max?.[row] ?? 0;
     p.push(
-      `${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°${y >= 40 ? L(', rain ') + pct(y) : ''}`,
+      `${Math.round(d.temperature_2m_max[row])}° / ${Math.round(d.temperature_2m_min[row])}°${y >= 40 ? L(', rain ') + pct(y) : ''}`,
     );
   }
   // one sentence: first event, weather, waiting tasks; missing parts are skipped
-  if (weatherData?.current)
+  if (row === 0 && weatherData?.current)
     c.push(
       `${L('weather')} ${trLower(WMO[weatherData.current.weather_code] || '')} ${Math.round(weatherData.current.temperature_2m)}°`.replace(
         '  ',

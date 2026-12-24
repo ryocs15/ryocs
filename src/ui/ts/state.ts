@@ -28,11 +28,11 @@ export const save = () => {
   saveTimeout = setTimeout(saveNow, 300);
 };
 export const setting = <K extends keyof Settings>(k: K): Settings[K] | undefined => S?.settings?.[k];
-export const searchText = () => $('#search').value.trim().toLocaleLowerCase(LOC);
+export const searchText = () => fold($('#search').value.trim()); // accent-insensitive
 export const matchesSearch = (s: string) => {
-  const q = fold(searchText());
+  const q = searchText();
   return !q || fold(s).includes(q);
-}; // accent-insensitive (see fold below)
+};
 const isCount = (v: unknown) => typeof v === 'number' && isFinite(v) && v >= 0;
 export const isColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 export const OWN_MAX = 10;
