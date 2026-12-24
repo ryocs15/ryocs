@@ -37,7 +37,7 @@ const strange = (v: any, s: any, at = ''): string[] => {
   return Object.keys(v).flatMap((k) => {
     if (
       k.startsWith('future') ||
-      ['ownThemes', 'otherPlayers', 'style', 'textSize', 'corners', 'spacing', 'cardColors'].includes(k) ||
+      ['ownThemes', 'otherPlayers', 'style', 'textSize', 'corners', 'spacing', 'cardColors', 'looks'].includes(k) ||
       k.startsWith('plan')
     )
       return []; // newer than 1.2.5

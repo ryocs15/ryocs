@@ -150,6 +150,14 @@ const LAYOUT: Record<string, [string, Shape?]> = {
   kartKapali: ['closedCards'],
   kartGizle: ['hiddenParts'],
 };
+// a saved look, also in a look file; names not listed here are the same in both
+export const LOOK: Shape = objectOf({
+  theme: ['theme', valuesOf(VALUES.theme)],
+  dayTheme: ['dayTheme', valuesOf(VALUES.theme)],
+  nightTheme: ['nightTheme', valuesOf(VALUES.theme)],
+  background: ['background', valuesOf(VALUES.background)],
+  clockStyle: ['clockStyle', valuesOf(VALUES.clockStyle)],
+});
 const SETTINGS: Shape = objectOf({
   ...LAYOUT,
   ad: ['name'],
@@ -176,6 +184,7 @@ const SETTINGS: Shape = objectOf({
   corners: ['corners'],
   spacing: ['spacing'],
   cardColors: ['cardColors'],
+  looks: ['looks', listOf(LOOK)],
   anim: ['animations'],
   gorunum: ['calendarView', valuesOf(VALUES.calendarView)],
   kartBilinen: ['knownCards'],

@@ -1,6 +1,6 @@
 import type { DateN } from './types';
 import { sendTitleColor } from './titlebar';
-import { K } from './core';
+import { $, K } from './core';
 import { drawDial } from './clock';
 import { picture } from './picture';
 import { pictureSurface } from './colors';
@@ -10,6 +10,8 @@ import { setting, S, isOwnId } from './state';
 import { pickBackground } from './background';
 import { applyCardSettings } from './cards';
 import { applyStyle } from './styles';
+import { sizeCards } from './layout';
+import { drawLooks } from './looks';
 import { setters } from './test';
 import { PREVIEW, preview, useOwnThemes } from './ownthemes';
 
@@ -83,15 +85,20 @@ export function applySettings() {
       else localStorage.removeItem(STORAGE.ownTheme);
     } catch {}
   drawDial();
+  if ($('#settings').open) drawLooks(); // which one is in use may have changed
   sendTitleColor(); // the window's title bar follows the theme too
 }
 // Applies a theme or style change with a circular reveal (x,y: centre of the reveal, usually the clicked button)
 export function themeTransition(x = innerWidth / 2, y = innerHeight / 2) {
   const look = () => K.dataset.theme + '|' + K.dataset.style + '|' + K.dataset.palette,
-    before = look();
-  if (!document.startViewTransition || K.dataset.anim === 'off') return applySettings();
+    before = look(),
+    change = () => {
+      applySettings();
+      sizeCards(); // another font or other spacing: other heights
+    };
+  if (!document.startViewTransition || K.dataset.anim === 'off') return change();
   K.classList.add('themeSwitch');
-  const t = document.startViewTransition(applySettings);
+  const t = document.startViewTransition(change);
   t.ready
     .then(() => {
       if (before === look()) return; // the look did not change (e.g. System = Light)

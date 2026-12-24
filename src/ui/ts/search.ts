@@ -23,6 +23,7 @@ import { letterColor, openApp, addApps } from './apps';
 import { openLink } from './links';
 import { themeTransition } from './theme';
 import { STYLES, setStyle } from './styles';
+import { READY_LOOKS, applyLook } from './looks';
 import type { StyleId } from './types';
 import { openSettings } from './settings';
 import { focusRound } from './focus';
@@ -149,6 +150,11 @@ export function commands(): [string, string, () => unknown][] {
           [L('Check the layout'), L('card overlap developer'), () => measureLayout()],
         ]
       : []) as [string, string, () => unknown][]),
+    ...[...READY_LOOKS, ...(setting('looks') ?? [])].map((l): [string, string, () => unknown] => [
+      Lf('Look: {0}', l.name),
+      L('look theme appearance'),
+      () => applyLook(l),
+    ]),
     ...(Object.keys(STYLES) as StyleId[]).map((s): [string, string, () => unknown] => [
       Lf('Style: {0}', STYLES[s]),
       L('look theme appearance'),

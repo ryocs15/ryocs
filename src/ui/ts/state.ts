@@ -1,8 +1,8 @@
 import { $, api, dayStr, toast } from './core';
 import { fold } from './search';
-import { toStored } from './stored';
+import { VALUES, toStored } from './stored';
 import { setters } from './test';
-import type { Settings, State } from './types';
+import type { Look, Settings, State } from './types';
 
 // Persistent state (data.json)
 export let S: State = null!,
@@ -37,6 +37,40 @@ const isCount = (v: unknown) => typeof v === 'number' && isFinite(v) && v >= 0;
 export const isColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 export const OWN_MAX = 10;
 export const isOwnId = (v: unknown): v is string => typeof v === 'string' && /^own-[a-z0-9]{1,12}$/.test(v);
+// a name the user typed or a file holds: the host refuses to save half an emoji, so none is left by the cut or from the file
+export const cleanName = (s: string) =>
+  s
+    .slice(0, 40)
+    .replace(/[\ud800-\udbff]$/, '')
+    .toWellFormed();
+// a card of a newer version keeps its colour; only cards that exist are drawn with one
+const cleanCardColors = (v: object) =>
+  Object.fromEntries(Object.entries(v).filter(([k, c]) => /^[a-z]{1,20}$/i.test(k) && isColor(c)));
+export const LOOK_MAX = 10;
+// A look from data.json or from a file: only known values stay; null when nothing of it is left
+export function checkLook(v: any): Look | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const isTheme = (x: unknown) =>
+      x === '' || isOwnId(x) || (Object.values(VALUES.theme).includes(x as string) && x !== 'auto' && x !== 'sun'),
+    known: Record<string, (x: unknown) => boolean> = {
+      style: (x) => LOOK_VALUES.style.includes(x as string),
+      theme: (x) => isTheme(x) || x === 'auto' || x === 'sun',
+      dayTheme: isTheme,
+      nightTheme: isTheme,
+      accent: (x) => x === 'none' || isColor(x),
+      background: (x) => Object.values(VALUES.background).includes(x as string),
+      clockStyle: (x) => Object.values(VALUES.clockStyle).includes(x as string),
+      corners: (x) => ['normal', ...LOOK_VALUES.corners].includes(x as string),
+      spacing: (x) => ['normal', ...LOOK_VALUES.spacing].includes(x as string),
+      cardColors: (x) => !!x && typeof x === 'object' && !Array.isArray(x),
+    },
+    values = Object.entries(known).flatMap(([k, ok]) =>
+      Object.hasOwn(v, k) && ok(v[k]) ? [[k, k === 'cardColors' ? cleanCardColors(v[k]) : v[k]]] : [],
+    );
+  if (!values.length) return null;
+  const name = typeof v.name === 'string' ? cleanName(v.name.trim()) : '';
+  return { name: name || L('My look'), ...Object.fromEntries(values) };
+}
 // settings the page writes into markup as numbers (the card settings of kind 'number')
 const NUMBER_SETTINGS = [
   'dailyGoal',
@@ -63,11 +97,9 @@ export function normal(v: any): State {
   if ('accent' in settings && !isColor(settings.accent)) delete settings.accent;
   for (const [k, values] of Object.entries(LOOK_VALUES))
     if (k in settings && !values.includes(settings[k])) delete settings[k];
-  // a card of a newer version keeps its colour; only cards that exist are drawn with one
-  if ('cardColors' in settings)
-    settings.cardColors = Object.fromEntries(
-      Object.entries(objectOrEmpty(settings.cardColors)).filter(([k, c]) => /^[a-z]{1,20}$/i.test(k) && isColor(c)),
-    );
+  if ('cardColors' in settings) settings.cardColors = cleanCardColors(objectOrEmpty(settings.cardColors));
+  if ('looks' in settings)
+    settings.looks = listOrEmpty(settings.looks).map(checkLook).filter(Boolean).slice(0, LOOK_MAX);
   // own themes: the colour and the id go straight into a stylesheet, so a bad entry is dropped, a bad number gets its default
   if ('ownThemes' in settings) {
     const seen = new Set<string>(),
@@ -78,14 +110,7 @@ export function normal(v: any): State {
       .slice(0, OWN_MAX)
       .map((x) => ({
         ...x,
-        // the host refuses to save half an emoji: none left by the cut, none from the file
-        name:
-          typeof x.name === 'string'
-            ? x.name
-                .slice(0, 40)
-                .replace(/[\ud800-\udbff]$/, '')
-                .toWellFormed()
-            : L('My theme'),
+        name: typeof x.name === 'string' ? cleanName(x.name) : L('My theme'),
         dark: x.dark === true,
         tint: pct(x.tint, 33),
         brightness: pct(x.brightness, 50),

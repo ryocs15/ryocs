@@ -32,6 +32,7 @@ import { drawPresets } from './presets';
 import { drawCalendarLinks } from './linkdialog';
 import { showSync } from './sync';
 import { sizeCards, applyLayout } from './layout';
+import { drawLooks } from './looks';
 import { withSlide } from './drag';
 import { saveName } from './load';
 import { showUpdate } from './update';
@@ -170,6 +171,7 @@ export const BASE_THEMES = ['', 'dark'],
     themeList((v, t) => !BASE_THEMES.includes(v) && !v.startsWith('own') && !!t.k === dark);
 let themeOptions = '';
 export function drawThemes() {
+  drawLooks();
   drawStyles();
   const auto = ['auto', 'sun'].includes(S.theme!),
     now = targetTheme();

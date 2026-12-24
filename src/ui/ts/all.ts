@@ -50,6 +50,7 @@ export * from './system';
 export * from './screentime';
 export * from './clipboard';
 export * from './mail';
+export * from './looks';
 export * from './presets';
 export * from './sync';
 export * from './slider';

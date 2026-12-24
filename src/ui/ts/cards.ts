@@ -12,6 +12,7 @@ import { drawTasks } from './tasks';
 import { filterApps } from './apps';
 import { applySettings } from './theme';
 import { colorRow } from './settings';
+import { drawLooks } from './looks';
 import {
   focusRound,
   drawFocus,
@@ -97,6 +98,7 @@ export const AFTER_CHANGE: Partial<Record<CardKey, (v: any) => void>> = {
   clockStyle: () => {
     drawDial();
     tick();
+    if ($('#settings').open) drawLooks(); // the look in use may have changed
   },
   secondHand: () => drawDial(),
   secondClock: () => {

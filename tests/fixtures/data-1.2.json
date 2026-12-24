@@ -47,6 +47,7 @@
     "arka": "kabarcik",
     "cam": true,
     "style": "paper", "textSize": "large", "corners": "round", "spacing": "airy", "cardColors": {"hava": "#c27b88"},
+    "looks": [{ "name": "Evening", "style": "glass", "theme": "gunes", "dayTheme": "kum", "nightTheme": "gece", "accent": "none", "background": "kar", "clockStyle": "ahsap", "corners": "normal", "spacing": "airy", "cardColors": {} }],
     "anim": false,
     "gorunum": "hafta",
     "kartKapali": ["pano", "ekran"],

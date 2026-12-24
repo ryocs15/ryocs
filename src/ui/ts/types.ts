@@ -105,6 +105,21 @@ export interface OwnTheme {
   brightness: number;
 }
 
+// a missing value keeps what is in use; 'none' and 'normal' are the defaults, written out
+export interface Look {
+  name: string;
+  style?: StyleId;
+  theme?: string; // '' is Light; 'auto' and 'sun' too
+  dayTheme?: string;
+  nightTheme?: string;
+  accent?: string; // '#rrggbb' or 'none'
+  background?: string;
+  clockStyle?: string;
+  corners?: 'sharp' | 'normal' | 'round';
+  spacing?: 'tight' | 'normal' | 'airy';
+  cardColors?: Record<string, string>;
+}
+
 export type StyleId = 'soft' | 'flat' | 'line' | 'glass' | 'paper' | 'terminal' | 'comic';
 
 export interface Settings {
@@ -132,6 +147,7 @@ export interface Settings {
   corners?: 'sharp' | 'round';
   spacing?: 'tight' | 'airy';
   cardColors?: Record<string, string>;
+  looks?: Look[];
   animations?: boolean;
   calendarView?: string;
   closedCards?: string[];
@@ -538,6 +554,8 @@ export interface Ids {
   setDay: HTMLSelectElement;
   setNight: HTMLSelectElement;
   setCardHeight: HTMLElement;
+  setLooks: HTMLElement;
+  setMyLooks: HTMLElement;
   setAccent: HTMLElement;
   setTextSize: HTMLElement;
   setCorners: HTMLElement;

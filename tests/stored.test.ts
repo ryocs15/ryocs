@@ -54,7 +54,7 @@ const code = Object.fromEntries(fs.readdirSync(src).filter((f:any) => f.endsWith
 const all = Object.values(code).join('\n');
 const cut = (start:any) => { const i = all.indexOf(start); assert(i >= 0, start); return all.slice(i, i + all.slice(i).search(/\n(?=[^\s}\])])/)); };
 class FixedDate extends Date { static now() { return new Date(2026, 11, 2, 12).getTime(); } }
-const normal = new Function('Date', "const L=en=>en,pad2=n=>String(n).padStart(2,'0');" + cut('const LOOK_VALUES =') + cut('const dayStr =') + cut('const isCount =') + cut('const isColor =') + cut('const OWN_MAX =') + cut('const isOwnId =') + cut('const NUMBER_SETTINGS =') + cut('const DATA_VERSION =') + cut('function normal(') + ';return normal')(FixedDate);
+const normal = new Function('Date', "const L=en=>en,pad2=n=>String(n).padStart(2,'0');" + cut('const LOOK_VALUES =') + cut('const dayStr =') + cut('const isCount =') + cut('const isColor =') + cut('const OWN_MAX =') + cut('const isOwnId =') + 'const VALUES=' + JSON.stringify(VALUES) + ';' + cut('const cleanName =') + cut('const cleanCardColors =') + cut('const LOOK_MAX =') + cut('function checkLook(') + cut('const NUMBER_SETTINGS =') + cut('const DATA_VERSION =') + cut('function normal(') + ';return normal')(FixedDate);
 const dir = __dirname + '/fixtures/', read = (f:any) => JSON.parse(fs.readFileSync(dir + f, 'utf8'));
 // normal() of the released 1.2.5, with the same date
 const normal125 = new Function('Date', fs.readFileSync(dir + 'v1.2.5/normal.js', 'utf8'))(FixedDate);
@@ -116,7 +116,7 @@ assert.deepStrictEqual(bootLook('{"style":"paper","textSize":"large","corners":"
 assert.deepStrictEqual(bootLook('{"style":"x","textSize":3,"corners":"sharp","spacing":["tight"]}'), { style: 'soft', textSize: '', corners: 'sharp', spacing: '' });
 for (const v of [undefined, 'null', '5']) assert.deepStrictEqual(bootLook(v), { style: 'soft', textSize: '', corners: '', spacing: '' });
 // a released version keeps the fields it does not know
-const newer = { style: 'paper', textSize: 'large', corners: 'round', spacing: 'tight', cardColors: { hava: '#c27b88' } };
+const newer = { style: 'paper', textSize: 'large', corners: 'round', spacing: 'tight', cardColors: { hava: '#c27b88' }, looks: [{ name: 'a', style: 'flat' }] };
 const through125 = normal125({ surum: 1, todos: [], ayar: { ...newer } }).ayar;
 for (const [k, v] of Object.entries(newer)) assert.deepStrictEqual(through125[k], v, '1.2.5 keeps ' + k);
 const bootSkin = (skin:any) => { const document = { documentElement: { dataset: {} as any } }; new Function('STORAGE', 'localStorage', 'document', code['boot.ts'].match(/document\.documentElement\.dataset\.skin = .*/)![0])({ skin: 'skin' }, { skin }, document); return document.documentElement.dataset.skin; };
